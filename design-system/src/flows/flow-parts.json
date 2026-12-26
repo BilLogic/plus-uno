@@ -1627,6 +1627,49 @@
     }
   },
   "Toolkit": {
+    "AddToRosterModal": {
+      "name": "Add to roster modal",
+      "componentName": "AddToRosterModal",
+      "flow": "Toolkit",
+      "description": "Add a student to today's session, by looking for them first. A name as it reads in Zoom finds who is already here, who is at this school, and who it may be by a nickname, a typo or a last name. Add puts that student on the roster. A new record is always the last choice, never the first, so the same student is not added twice; a name changed on the way is looked up again before it is saved.",
+      "source": "design-system/src/flows/toolkit/session/AddToRosterModal.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/AddToRosterModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Checkbox",
+          "EmptyState",
+          "FooterActions",
+          "Heading",
+          "SearchField",
+          "SectionMessage",
+          "StatusTag",
+          "TextField",
+          "VisuallyHidden"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Forms",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "NothingTyped",
+        "Found",
+        "PossibleMatch",
+        "Many",
+        "NoOne",
+        "NewStudent",
+        "NoLastName"
+      ]
+    },
     "AiNoteCleanup": {
       "name": "AI note cleanup",
       "componentName": "AiNoteCleanup",

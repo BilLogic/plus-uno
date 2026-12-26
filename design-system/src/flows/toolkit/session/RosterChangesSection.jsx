@@ -36,11 +36,14 @@ export const shownAs = (student, saved) => {
     return { ...student, name: `${saved.name} ${lastOf(legalName)}`.trim(), firstName: saved.name, legalName };
 };
 
-/** The tag beside a student's name: Move pending once a roster change is sent, Added today for a walk-in. */
+/** The tag beside a student's name: Move pending once a roster change is sent, Added today for a walk-in, or Last name needed for one added without it. */
 export const rosterTagOf = (student, { report, walkIn, supervisor }) => {
     const first = student.firstName ?? student.name.split(' ')[0];
     if (report) {
         return { text: 'Move pending', appearance: 'warning', tip: `Sent to ${supervisor} at ${report.at}. ${first} stays here until it's approved.` };
+    }
+    if (walkIn?.isLastNameMissing) {
+        return { text: 'Last name needed', appearance: 'warning', tip: `${walkIn.addedBy} added ${first} at ${walkIn.at}. PLUS staff add the last name from the school's record.` };
     }
     if (walkIn) {
         return { text: 'Added today', appearance: 'info', tip: `${walkIn.addedBy} added ${first} at ${walkIn.at}. ${first} stays on this roster.` };

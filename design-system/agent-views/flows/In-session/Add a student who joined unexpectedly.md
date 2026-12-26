@@ -2,7 +2,7 @@
 
 # Add a student who joined unexpectedly
 
-As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.
+As a tutor, I want to find a student who joined unexpectedly before I add anyone new so that one student does not end up with two records.
 
 - **Kind:** Variant
 - **Role:** Tutor
@@ -12,16 +12,26 @@ As a tutor, I want to answer the usual-class prompt for a walk-in student tagged
 
 ## Steps
 
-1. In Work with students, find the student tagged Added today and answer the usual-class prompt under the list ("Is this Ana's usual class?") with Yes, usual class, Only visiting today, or Not sure.
+1. In Work with students, press Add student under the list and type the name you see in Zoom. Students already in this session show first, then others at this school, then possible matches such as a nickname. Press Add on the student.
+   - **Screen:** Toolkit/Sessions/Detail
+   - **State:** `AddStudentFound`
+   - **Parts:** Add to roster modal
+
+2. If none of them is the student, press Add as a new student under the list and enter their name. Tick "I couldn't get their last name" if they don't say.
+   - **Screen:** Toolkit/Sessions/Detail
+   - **State:** `AddStudentNew`
+   - **Parts:** Add to roster modal
+
+3. Find the student at the end of the list, tagged Added today, and answer the usual-class prompt under the list ("Is this Ana's usual class?") with Yes, usual class, Only visiting today, or Not sure.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterWalkIn`
    - **Parts:** Roster changes section, Student table
 
 ## Done when
 
-Done when choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.
+Done when the student is on the roster once, and choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.
 
 ## Walk
 
 - **Screen:** Toolkit/Sessions/Detail
-- **State:** `TestAnswerWalkIn`
+- **State:** `TestAddStudentAndUndo`

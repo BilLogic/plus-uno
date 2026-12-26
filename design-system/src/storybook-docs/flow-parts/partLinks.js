@@ -17,6 +17,7 @@ export const PART_LINKS = {
     'Checklist row': 'screens-toolkit-sessions-checklist-row--docs',
     'Goal check-in section': 'screens-toolkit-sessions-goal-check-in-section--docs',
     'Roster changes section': 'screens-toolkit-sessions-roster-changes-section--docs',
+    'Add to roster modal': 'screens-toolkit-sessions-add-to-roster-modal--docs',
 
     // Reflection
     'Session info card': 'screens-toolkit-reflections-session-info-card--docs',

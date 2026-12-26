@@ -175,22 +175,25 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
             return tutor ? shortNameOf(tutor, everyone) : null;
         };
         const assigned = {};
-        const students = (lead?.students ?? NONE).map((student) => {
-            const said = lead.assigned[student.id] ?? null;
+        // A student the lead added is theirs until they move them.
+        const added = lead ? state.added.map((a) => a.student).filter((s) => !lead.students.some((known) => known.id === s.id)) : NONE;
+        const said = { ...Object.fromEntries(added.map((s) => [s.id, leadTutor?.id ?? null])), ...lead?.assigned };
+        const students = [...(lead?.students ?? NONE), ...added].map((student) => {
+            const saidNow = said[student.id] ?? null;
             const move = kept.moves?.[student.id];
-            assigned[student.id] = over(move, said);
+            assigned[student.id] = over(move, saidNow);
             const moved = {};
             const theirs = lead.moves?.[student.id];
             const from = move && assigned[student.id] === move.value && move.from !== move.value ? nameOf(move.from) : null;
             if (from) moved.moved = { text: `Moved from ${from}`, tip: `You moved ${student.name} here from ${from}.` };
-            else if (theirs && !holds(move, said)) moved.moved = { text: `Moved by ${theirs.by} · ${theirs.at}`, tip: `${theirs.by} moved ${student.name} here at ${theirs.at}.` };
+            else if (theirs && !holds(move, saidNow)) moved.moved = { text: `Moved by ${theirs.by} · ${theirs.at}`, tip: `${theirs.by} moved ${student.name} here at ${theirs.at}.` };
             // The lead marks their own students in Work with students; what they mark there counts here.
             return { ...student, attendance: state.recorded[student.id]?.attendance ?? student.attendance ?? null, ...moved };
         });
         const own = leadTutor ? students.filter((s) => assigned[s.id] === leadTutor.id) : NONE;
-        return { tutors, students, assigned, nameOf, own, ...groupsOf({ tutors, lead: leadTutor, students, assigned }) };
-    }, [kept.moves, kept.tutorAttendance, lead, leadTutor, state.recorded]);
-    const { tutors, students, assigned, nameOf, own, groups, needing } = people;
+        return { tutors, students, said, assigned, nameOf, own, ...groupsOf({ tutors, lead: leadTutor, students, assigned }) };
+    }, [kept.moves, kept.tutorAttendance, lead, leadTutor, state.added, state.recorded]);
+    const { tutors, students, said: saidTutors, assigned, nameOf, own, groups, needing } = people;
 
     const here = {
         tutors: tutors.filter((t) => isHere(t.attendance)).length,
@@ -211,7 +214,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     /** Moves students, shows it, and sends every move not yet saved, so a failed one goes with the next. */
     const move = (list) => {
         const made = Object.fromEntries(list.map(({ studentId, tutorId }) => {
-            const said = lead.assigned[studentId] ?? null;
+            const said = saidTutors[studentId] ?? null;
             const before = kept.moves?.[studentId];
             return [studentId, { value: tutorId, base: said, from: holds(before, said) ? before.from : said, sent: false }];
         }));
@@ -219,7 +222,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         const next = { ...assigned, ...Object.fromEntries(list.map(({ studentId, tutorId }) => [studentId, tutorId])) };
         update((was) => ({ moves: { ...was.moves, ...made }, ...(was.rooms ? { rooms: settleRooms(was.rooms, students, next, needing.filter((s) => !made[s.id])) } : null) }));
         const unsent = Object.entries(all)
-            .filter(([studentId, m]) => !m.sent && holds(m, lead.assigned[studentId]))
+            .filter(([studentId, m]) => !m.sent && holds(m, saidTutors[studentId]))
             .map(([studentId, m]) => ({ studentId, tutorId: m.value }));
         saveLead('assignments', 'Assignments didn’t save', async () => {
             await lead.onAssign?.(unsent);
@@ -328,7 +331,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         focusLater(() => root.current?.querySelector('[data-edit-assignments]'));
     };
 
-    if (!lead) return { isLed: false, own: NONE };
+    if (!lead) return { isLed: false, own: NONE, everyone: NONE };
 
     let count = null;
     if (status === 'ready') {
@@ -498,6 +501,8 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         overlay,
         here,
         own,
+        // Everyone on the roster, so Add student knows who is here with any tutor.
+        everyone: students,
         ownStatus: status,
         // Said inside the Panel while it is open.
         hiddenFailure: requesting ? requestKey : null,

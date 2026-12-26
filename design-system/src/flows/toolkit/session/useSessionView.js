@@ -24,6 +24,7 @@ const indexOfStage = (id) => LEAD_SESSION_STAGES.findIndex((stage) => stage.id =
  * note, at }`); `goalReports` each report of wrong goal data, by student id
  * (`{ expected, at }`), and `goalReportDrafts` what is typed of one not yet
  * sent; `walkIns` each walk-in's usual-class answer, by student id;
+ * `added` each student the tutor added (`{ student, addedBy, at }`), in order;
  * `furthest` is the index
  * of the furthest stage the tutor has been on; `reportDrafts` and
  * `checkinDrafts` hold, by student id, a roster change not yet sent and a
@@ -31,7 +32,7 @@ const indexOfStage = (id) => LEAD_SESSION_STAGES.findIndex((stage) => stage.id =
  * Reflect last reported it (`{ screen, answers }`). `lead` holds what only a
  * lead tutor does (`useLeadStages`): tutors marked and students moved, by id.
  */
-const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, goalReports: {}, reportDrafts: {}, goalReportDrafts: {}, checkinDrafts: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null, lead: {} };
+const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, goalReports: {}, reportDrafts: {}, goalReportDrafts: {}, checkinDrafts: {}, walkIns: {}, added: [], furthest: 0, reflected: false, draft: null, leadRequestedAt: null, lead: {} };
 
 const without = (map, key) => {
     const { [key]: _gone, ...rest } = map;
@@ -57,11 +58,11 @@ const startOf = (given = {}) => ({
  * and back, finds it as it was: the stage they were on, Get ready's
  * checklist, each student's attendance and engagement, each student's
  * Today's note and finished goal check-in, preferred names saved, roster
- * changes sent and walk-ins answered, whether the share message was
+ * changes sent, students added and walk-ins answered, whether the share message was
  * hidden, the stages they moved past, the reflection's step and answers, whether it was sent, and when they
  * asked for a lead tutor. `saves` (`useSaves`) holds what is on its way to
  * the server or failed to get there. `initial` seeds sessions by id
- * (`{ stage, checked, recorded, notes, goals, names, reports, walkIns, shareHidden, leadRequestedAt }`), as a story draws
+ * (`{ stage, checked, recorded, notes, goals, names, reports, walkIns, added, shareHidden, leadRequestedAt }`), as a story draws
  * them; `reset` returns to it, as Log out does.
  */
 const useSessionView = (initial) => {
@@ -155,6 +156,18 @@ const useSessionView = (initial) => {
         walkIns: { ...s.walkIns, [studentId]: answer },
     })), [change]);
 
+    const addStudent = useCallback((id, entry) => change(id, (s) => ({
+        ...s,
+        added: [...s.added.filter((a) => a.student.id !== entry.student.id), entry],
+    })), [change]);
+
+    // Off the roster only: what was recorded or written for them is kept by their id, never erased.
+    const removeStudent = useCallback((id, studentId) => change(id, (s) => ({
+        ...s,
+        added: s.added.filter((a) => a.student.id !== studentId),
+        walkIns: without(s.walkIns, studentId),
+    })), [change]);
+
     const hideShare = useCallback((id) => change(id, (s) => ({ ...s, shareHidden: true })), [change]);
 
     const requestLead = useCallback((id, time) => change(id, (s) => ({ ...s, leadRequestedAt: time })), [change]);
@@ -172,8 +185,8 @@ const useSessionView = (initial) => {
     }, [resetSaves, seed]);
 
     return useMemo(
-        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, sendGoalReport, keepGoalReport, keepCheckin, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, updateLead, saves, reset }),
-        [answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepGoalReport, keepReport, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendGoalReport, sendReport, startGoalEdit, stateOf, updateLead]
+        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, sendGoalReport, keepGoalReport, keepCheckin, answerWalkIn, addStudent, removeStudent, hideShare, requestLead, markReflected, saveDraft, updateLead, saves, reset }),
+        [addStudent, answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepGoalReport, keepReport, markReflected, record, removeStudent, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendGoalReport, sendReport, startGoalEdit, stateOf, updateLead]
     );
 };
 

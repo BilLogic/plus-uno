@@ -1,5 +1,6 @@
 import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { LEAD_SESSION, LEAD_SESSION_BEFORE } from './leadFixtures.js';
@@ -57,6 +58,27 @@ describe('Flows › Toolkit › Session view (Lead tutor)', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Ask supervisors' }));
         expect(await screen.findByText(/^Supervisors asked/)).toBeInTheDocument();
         expect(screen.queryByText('No students marked here after 10 minutes')).toBeNull();
+    });
+
+    it('knows every student in the session when the lead adds one, and counts the new one as the lead’s', async () => {
+        const other = LEAD_SESSION.students.find((s) => LEAD_SESSION.assigned[s.id] === 'sam-okafor');
+        render(<SessionFlow lead={LEAD_SESSION} initialStage="work-with-students" now="2026-11-19T15:45:00" />);
+        fireEvent.click(screen.getByRole('button', { name: 'Add student' }));
+        const dialog = within(await within(document.body).findByRole('dialog', { name: 'Add student' }));
+        const user = userEvent.setup();
+        await user.type(dialog.getByRole('searchbox'), other.name);
+        const here = within(await dialog.findByRole('list', { name: 'In this session' }));
+        expect(here.getByText(other.name), 'a student of another tutor').toBeInTheDocument();
+        expect(here.queryByRole('button')).toBeNull();
+
+        await user.clear(dialog.getByRole('searchbox'));
+        await user.type(dialog.getByRole('searchbox'), 'Bianca Moss');
+        fireEvent.click(await dialog.findByRole('button', { name: /^Add Bianca Moss/ }));
+        expect(await screen.findByText('Bianca added')).toBeInTheDocument();
+        expect(screen.getAllByRole('row', { name: /Bianca Moss/ })).toHaveLength(1);
+        fireEvent.click(screen.getByRole('button', { name: 'Back: Assignments' }));
+        expect(await screen.findByRole('heading', { level: 1, name: 'Assignments' })).toBeInTheDocument();
+        expect(screen.getAllByText('Bianca Moss')).toHaveLength(1);
     });
 
     for (const [key, Story] of Object.entries(composed)) {

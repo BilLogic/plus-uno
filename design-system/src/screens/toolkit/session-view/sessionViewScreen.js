@@ -32,6 +32,11 @@ export const SESSION_VIEW_PARTS = [
         purpose: FLOW_PARTS_DATA.Toolkit.RosterChangesSection.description,
         docsId: 'screens-toolkit-sessions-roster-changes-section--docs',
     },
+    {
+        name: FLOW_PARTS_DATA.Toolkit.AddToRosterModal.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.AddToRosterModal.description,
+        docsId: 'screens-toolkit-sessions-add-to-roster-modal--docs',
+    },
 ];
 
 export const SESSION_VIEW_STATES_PREFIX = 'screens-toolkit-sessions-detail';

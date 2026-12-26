@@ -1173,6 +1173,8 @@ StudentModal.propTypes = {
         firstName: PropTypes.string,
         /** The legal name, never shown; the name itself when none is saved. */
         legalName: PropTypes.string,
+        /** Set when the record holds a legal name this view was not given: the editor says it stays without naming it. */
+        hasOtherLegalName: PropTypes.bool,
         goalStatus: PropTypes.oneOf(GOAL_STATUSES),
         /** Whether the student is not part of goal setting this term. */
         goalExempt: PropTypes.bool,

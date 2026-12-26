@@ -299,7 +299,7 @@ export const ADD_A_STUDENT_WHO_JOINED_UNEXPECTEDLY = {
     docsId: 'flows-in-session-roster-changes-add-a-student-who-joined-unexpectedly--docs',
     name: 'Add a student who joined unexpectedly',
     figmaNode: '16404:12210',
-    story: 'As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.',
+    story: 'As a tutor, I want to find a student who joined unexpectedly before I add anyone new so that one student does not end up with two records.',
     role: 'Tutor',
     kind: 'Variant',
     scenario: 'Roster Changes',
@@ -307,14 +307,28 @@ export const ADD_A_STUDENT_WHO_JOINED_UNEXPECTEDLY = {
     steps: [
         {
             number: 1,
-            text: 'In Work with students, find the student tagged Added today and answer the usual-class prompt under the list ("Is this Ana\'s usual class?") with Yes, usual class, Only visiting today, or Not sure.',
+            text: 'In Work with students, press Add student under the list and type the name you see in Zoom. Students already in this session show first, then others at this school, then possible matches such as a nickname. Press Add on the student.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'AddStudentFound',
+            parts: ['Add to roster modal'],
+        },
+        {
+            number: 2,
+            text: 'If none of them is the student, press Add as a new student under the list and enter their name. Tick "I couldn\'t get their last name" if they don\'t say.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'AddStudentNew',
+            parts: ['Add to roster modal'],
+        },
+        {
+            number: 3,
+            text: 'Find the student at the end of the list, tagged Added today, and answer the usual-class prompt under the list ("Is this Ana\'s usual class?") with Yes, usual class, Only visiting today, or Not sure.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'RosterWalkIn',
             parts: ['Roster changes section', 'Student table'],
         },
     ],
-    doneWhen: 'Done when choosing an answer dismisses the usual-class prompt and keeps the student\'s Added today tag on the roster.',
-    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestAnswerWalkIn' },
+    doneWhen: 'Done when the student is on the roster once, and choosing an answer dismisses the usual-class prompt and keeps the student\'s Added today tag on the roster.',
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestAddStudentAndUndo' },
 };
 
 export const FIX_A_STUDENT_S_PREFERRED_NAME = {

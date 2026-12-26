@@ -37,7 +37,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Roster Changes
 
-- [Add a student who joined unexpectedly](In-session/Add a student who joined unexpectedly.md) — 1 step
+- [Add a student who joined unexpectedly](In-session/Add a student who joined unexpectedly.md) — 3 steps
 - [Fix a student's preferred name](In-session/Fix a student's preferred name.md) — 3 steps
 - [Report a student in the wrong class](In-session/Report a student in the wrong class.md) — 4 steps
 
@@ -308,7 +308,8 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Reflections table](Screens/Toolkit/Reflections/Overview/Reflections table.md)
 - [Reflections/Report what happened](Screens/Toolkit/Reflections/Report what happened.md) — Toolkit; 1 part
   - [Report card](Screens/Toolkit/Reflections/Report what happened/Report card.md)
-- [Sessions/Detail](Screens/Toolkit/Sessions/Detail.md) — Toolkit; 5 parts
+- [Sessions/Detail](Screens/Toolkit/Sessions/Detail.md) — Toolkit; 6 parts
+  - [Add to roster modal](Screens/Toolkit/Sessions/Detail/Add to roster modal.md)
   - [Checklist row](Screens/Toolkit/Sessions/Detail/Checklist row.md)
   - [Goal check-in section](Screens/Toolkit/Sessions/Detail/Goal check-in section.md)
   - [Roster changes section](Screens/Toolkit/Sessions/Detail/Roster changes section.md)

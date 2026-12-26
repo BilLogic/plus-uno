@@ -56534,6 +56534,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -56576,6 +56577,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -56762,6 +56764,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -56804,6 +56807,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -56955,6 +56959,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -56997,6 +57002,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -57214,6 +57220,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -57256,6 +57263,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -57399,6 +57407,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -57441,6 +57450,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -57653,6 +57663,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -57695,6 +57706,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -57877,6 +57889,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -57919,6 +57932,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -58105,6 +58119,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -58147,6 +58162,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -58265,15 +58281,15 @@
 			"phase": "In-session",
 			"area": "In-session",
 			"title": "Flows/In-session/Roster Changes/Add a student who joined unexpectedly",
-			"story": "As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.",
+			"story": "As a tutor, I want to find a student who joined unexpectedly before I add anyone new so that one student does not end up with two records.",
 			"kind": "Variant",
 			"role": "Tutor",
-			"doneWhen": "Done when choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.",
+			"doneWhen": "Done when the student is on the roster once, and choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.",
 			"walk": {
 				"screen": "Toolkit/Sessions/Detail",
-				"state": "TestAnswerWalkIn"
+				"state": "TestAddStudentAndUndo"
 			},
-			"purpose": "As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.",
+			"purpose": "As a tutor, I want to find a student who joined unexpectedly before I add anyone new so that one student does not end up with two records.",
 			"view": "design-system/agent-views/flows/In-session/Add a student who joined unexpectedly.md",
 			"sourceFile": "design-system/src/flows/in-session/AddAStudentWhoJoinedUnexpectedly.stories.jsx",
 			"source": "design-system/src/flows/in-session",
@@ -58295,6 +58311,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -58337,6 +58354,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -58357,6 +58375,64 @@
 				"Common actions"
 			],
 			"screens": [
+				{
+					"name": "Toolkit/Sessions/Detail",
+					"area": "Toolkit",
+					"id": "Toolkit/Sessions/Detail",
+					"state": "AddStudentFound",
+					"parts": [
+						"Add to roster modal"
+					],
+					"containers": [
+						"Card",
+						"Frame",
+						"FrameToggle",
+						"Modal",
+						"Page",
+						"PanelBody",
+						"PanelCloseAction",
+						"PanelContainer",
+						"PanelFooter",
+						"PanelHeader",
+						"PanelOverlay",
+						"Popup",
+						"Section",
+						"Table"
+					],
+					"patterns": [
+						"Navigation",
+						"Common actions"
+					]
+				},
+				{
+					"name": "Toolkit/Sessions/Detail",
+					"area": "Toolkit",
+					"id": "Toolkit/Sessions/Detail",
+					"state": "AddStudentNew",
+					"parts": [
+						"Add to roster modal"
+					],
+					"containers": [
+						"Card",
+						"Frame",
+						"FrameToggle",
+						"Modal",
+						"Page",
+						"PanelBody",
+						"PanelCloseAction",
+						"PanelContainer",
+						"PanelFooter",
+						"PanelHeader",
+						"PanelOverlay",
+						"Popup",
+						"Section",
+						"Table"
+					],
+					"patterns": [
+						"Navigation",
+						"Common actions"
+					]
+				},
 				{
 					"name": "Toolkit/Sessions/Detail",
 					"area": "Toolkit",
@@ -58394,7 +58470,7 @@
 					"\n",
 					"# Add a student who joined unexpectedly\n",
 					"\n",
-					"As a tutor, I want to answer the usual-class prompt for a walk-in student tagged Added today so that my supervisor can keep the class roster accurate.\n",
+					"As a tutor, I want to find a student who joined unexpectedly before I add anyone new so that one student does not end up with two records.\n",
 					"\n",
 					"- **Kind:** Variant\n",
 					"- **Role:** Tutor\n",
@@ -58404,19 +58480,29 @@
 					"\n",
 					"## Steps\n",
 					"\n",
-					"1. In Work with students, find the student tagged Added today and answer the usual-class prompt under the list (\"Is this Ana's usual class?\") with Yes, usual class, Only visiting today, or Not sure.\n",
+					"1. In Work with students, press Add student under the list and type the name you see in Zoom. Students already in this session show first, then others at this school, then possible matches such as a nickname. Press Add on the student.\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
+					"   - **State:** `AddStudentFound`\n",
+					"   - **Parts:** Add to roster modal\n",
+					"\n",
+					"2. If none of them is the student, press Add as a new student under the list and enter their name. Tick \"I couldn't get their last name\" if they don't say.\n",
+					"   - **Screen:** Toolkit/Sessions/Detail\n",
+					"   - **State:** `AddStudentNew`\n",
+					"   - **Parts:** Add to roster modal\n",
+					"\n",
+					"3. Find the student at the end of the list, tagged Added today, and answer the usual-class prompt under the list (\"Is this Ana's usual class?\") with Yes, usual class, Only visiting today, or Not sure.\n",
 					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterWalkIn`\n",
 					"   - **Parts:** Roster changes section, Student table\n",
 					"\n",
 					"## Done when\n",
 					"\n",
-					"Done when choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.\n",
+					"Done when the student is on the roster once, and choosing an answer dismisses the usual-class prompt and keeps the student's Added today tag on the roster.\n",
 					"\n",
 					"## Walk\n",
 					"\n",
 					"- **Screen:** Toolkit/Sessions/Detail\n",
-					"- **State:** `TestAnswerWalkIn`\n"
+					"- **State:** `TestAddStudentAndUndo`\n"
 				]
 			}
 		},
@@ -58456,6 +58542,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -58498,6 +58585,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -58684,6 +58772,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -58726,6 +58815,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -58943,6 +59033,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -58985,6 +59076,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -59173,6 +59265,7 @@
 				"AI note cleanup",
 				"AI question block",
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"AiNoteCleanup",
 				"AiQuestionBlock",
@@ -59226,6 +59319,7 @@
 				"Roster changes section",
 				"Roster recap section",
 				"RowAction",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -59582,6 +59676,7 @@
 				"Range",
 				"Request tutors panel (Lead tutor)",
 				"Roster section (Lead tutor)",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -59910,6 +60005,7 @@
 				"Range",
 				"Request tutors panel (Lead tutor)",
 				"Roster section (Lead tutor)",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -60453,6 +60549,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -60495,6 +60592,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -60680,6 +60778,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -60722,6 +60821,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -60907,6 +61007,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -60949,6 +61050,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -61100,6 +61202,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -61142,6 +61245,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -61324,6 +61428,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -61366,6 +61471,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -61543,6 +61649,7 @@
 			],
 			"parts": [
 				"Accordion",
+				"Add to roster modal",
 				"AiIcon",
 				"Avatar",
 				"BulletChart",
@@ -61585,6 +61692,7 @@
 				"RadioGroup",
 				"Range",
 				"Roster changes section",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -74808,6 +74916,7 @@
 				"Range",
 				"Request tutors panel (Lead tutor)",
 				"Roster section (Lead tutor)",
+				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -82972,6 +83081,7 @@
 				"ProgressTracker",
 				"RadioGroup",
 				"Range",
+				"SearchField",
 				"SectionMessage",
 				"Select",
 				"Sidebar",
@@ -83022,6 +83132,9 @@
 				"NeedHelpRequest",
 				"NeedHelpRequested",
 				"RosterWalkIn",
+				"AddStudentFound",
+				"AddStudentPossible",
+				"AddStudentNew",
 				"RosterPopupMore",
 				"RosterEditName",
 				"RosterNameSaveFailed",
@@ -83047,7 +83160,8 @@
 				"Student modal",
 				"Checklist row",
 				"Goal check-in section",
-				"Roster changes section"
+				"Roster changes section",
+				"Add to roster modal"
 			],
 			"flows": [
 				{
@@ -83158,13 +83272,13 @@
 					"\n",
 					"Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect. A goal check-in covers the page while it is open, so it is safe to share with the student.\n",
 					"\n",
-					"**Summary:** main container `Frame`; 53 states; 5 parts.\n",
+					"**Summary:** main container `Frame`; 56 states; 6 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/toolkit/session/`\n",
 					"\n",
 					"## States\n",
 					"\n",
-					"WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpButton, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome, GoalExempt, GoalExemptPopup, GoalExemptHelped, GoalReportForm, GoalReportSendFailed, GoalReportSent, FewStudents, NeedHelpLead, SupervisorsAsked, FirstTimeNote\n",
+					"WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpButton, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, AddStudentFound, AddStudentPossible, AddStudentNew, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome, GoalExempt, GoalExemptPopup, GoalExemptHelped, GoalReportForm, GoalReportSendFailed, GoalReportSent, FewStudents, NeedHelpLead, SupervisorsAsked, FirstTimeNote\n",
 					"\n",
 					"## Parts\n",
 					"\n",
@@ -83173,6 +83287,7 @@
 					"- **Checklist row:** One step of a session's setup checklist: a bordered row with a checkbox and the step in words, and an optional second line under it. One click anywhere on the row checks it; another unchecks it.\n",
 					"- **Goal check-in section:** The goal check-in: the view the student pop-up switches to, safe to share with the student. A message asks the tutor to share their screen, with Don't show again; the steps tracker names where the check-in is (Progress, Effort and, for a student prompted for one, Strategy), and a finished step opens again. A set or update cycle asks for each goal as a number, with its unit, steppers and a slider moving together, and last week under it (none when setting first goals); a check cycle reads the goals back with last week's bar. Strategy asks \"If I…\" and \"Then I will…\".\n",
 					"- **Roster changes section:** Roster changes in the session view. Report a roster change is the form the student pop-up switches to from its More menu, sent to the supervisor to approve; around it, the preferred-name editor, the record matcher, the walk-in prompt and the supervisor's decisions at the next session.\n",
+					"- **Add to roster modal:** Add a student to today's session, by looking for them first. A name as it reads in Zoom finds who is already here, who is at this school, and who it may be by a nickname, a typo or a last name. Add puts that student on the roster. A new record is always the last choice, never the first, so the same student is not added twice; a name changed on the way is looked up again before it is saved.\n",
 					"\n",
 					"## Flows\n",
 					"\n",
@@ -83184,7 +83299,7 @@
 					"- [Read what works for a student](../../../In-session/Read what works for a student.md) — Variant; 3 steps\n",
 					"- [Run a goal check-in](../../../In-session/Run a goal check-in.md) — Happy path; 3 steps\n",
 					"- [Catch up goals for a student who missed last session](../../../In-session/Catch up goals for a student who missed last session.md) — Exception; 2 steps\n",
-					"- [Add a student who joined unexpectedly](../../../In-session/Add a student who joined unexpectedly.md) — Variant; 1 step\n",
+					"- [Add a student who joined unexpectedly](../../../In-session/Add a student who joined unexpectedly.md) — Variant; 3 steps\n",
 					"- [Fix a student's preferred name](../../../In-session/Fix a student's preferred name.md) — Variant; 3 steps\n",
 					"- [Report a student in the wrong class](../../../In-session/Report a student in the wrong class.md) — Variant; 4 steps\n",
 					"- [Ask the lead tutor for help](../../../In-session/Ask the lead tutor for help.md) — Happy path; 3 steps\n",
@@ -83201,7 +83316,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Popup`, `Section`, `Table`\n",
-					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CheckboxGroup`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CheckboxGroup`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -83259,6 +83374,7 @@
 				"ProgressTracker",
 				"RadioGroup",
 				"Range",
+				"SearchField",
 				"SectionMessage",
 				"Select",
 				"Sidebar",
@@ -83368,7 +83484,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Popup`, `Section`, `Table`\n",
-					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CheckboxGroup`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CheckboxGroup`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},

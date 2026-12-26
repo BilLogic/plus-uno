@@ -353,5 +353,10 @@
     "kind": "Part",
     "title": "Screens/Toolkit/Sessions/Leave slot modal",
     "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Add to roster modal",
+    "reason": "Built from its design card. Its Figma frame follows once this merges."
   }
 ]
