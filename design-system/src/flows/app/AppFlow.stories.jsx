@@ -1718,6 +1718,10 @@ export const TestSupervisorInboxOpenUpdateMarksRead = {
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: /^Inbox, 1 unread/i })).toBeInTheDocument();
         });
+
+        // The page behind the Inbox may still be fading in, which the contrast check would read
+        const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'));
     },
 };
 
