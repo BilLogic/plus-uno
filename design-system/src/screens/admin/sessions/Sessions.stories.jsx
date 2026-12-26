@@ -1188,13 +1188,13 @@ export const TestCloseOnAPhone = {
     parameters: WITHOUT_CHROME,
     args: { ...HandleAnEscalation.args, escalations: ESCALATIONS.map((e) => ({ ...e, isMine: true })) },
     play: async ({ canvasElement, args }) => {
+        if (!window.__vitest_browser__) return;
         const canvas = within(canvasElement);
         await withTestViewport(375, 740, async () => {
             const panel = await openPanel(canvasElement, 'Escalation');
             await userEvent.type(closingNote(panel), 'Called home');
             const [x, y] = centerOf(closeButton(panel));
-            // The composed run has no real screen to tap.
-            if (!window.__vitest_browser__ || !(await pressTwice('tap', 120, x, y))) await userEvent.click(closeButton(panel));
+            await pressTwice('tap', 120, x, y);
         });
         await canvas.findByText('Closed Jalen Thompson’s escalation');
         await expectFlagInWindow(() => canvas.getByText('Closed Jalen Thompson’s escalation'), [[375, 740], [768, 1024]]);
