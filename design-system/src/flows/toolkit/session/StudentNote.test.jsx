@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components';
 
 import { REFLECTION_SESSION, WORKING_RECORDED } from '../fixtures.js';
+import { SUBMITTED_REFLECTION_ANSWERS } from '../reflection/ReflectionFlow.fixtures.js';
 import SessionFlow from './SessionFlow.jsx';
 import useSessionView from './useSessionView.js';
 
@@ -140,5 +141,26 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         await user.type(noteField(await popup('Wren Haddad')), 'New today.');
         await waitFor(() => expect(onSaveNote).toHaveBeenCalledWith('wren-haddad', 'New today.'));
         expect(await screen.findByText('Saved')).toBeInTheDocument();
+    });
+});
+
+describe('Flows › Toolkit › Session view › Sharing a note', () => {
+    it('posts the polished note under the tutor’s name once the reflection is submitted', async () => {
+        const user = userEvent.setup();
+        const draft = { screen: 'wrap-up', answers: SUBMITTED_REFLECTION_ANSWERS };
+        const Probe = () => {
+            const view = useSessionView({ [REFLECTION_SESSION.id]: { stage: 'reflect', recorded: { ...WORKING_RECORDED, 'wren-haddad': { attendance: 'Present', engagement: 'Fully engaged' } }, draft, notes: { 'iris-calloway': REFLECTION_SESSION.students[0].note.text } } });
+            return (
+                <>
+                    <SessionFlow view={view} initialStage="reflect" />
+                    <output>{JSON.stringify(view.postedNotes('iris-calloway'))}</output>
+                </>
+            );
+        };
+        render(<Probe />);
+        const shown = (await screen.findByTestId('shared-notes-section')).querySelector('[data-shared-note="iris-calloway"] p').textContent;
+        expect(document.querySelector('output').textContent, 'nothing is shared before Submit').toBe('[]');
+        await user.click(screen.getByRole('button', { name: 'Submit' }));
+        await waitFor(() => expect(document.querySelector('output').textContent).toContain(JSON.stringify(shown).slice(1, -1)));
     });
 });
