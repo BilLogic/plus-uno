@@ -3,7 +3,7 @@ import React from 'react';
 import { BADGE_ART } from './art.js';
 import { AREAS } from './milestones.js';
 
-/** The five skill area badges side by side, small: what a Certified Tutor earned on the way. */
+/** The five skill area badges side by side: what a Certified Tutor earned on the way. */
 const AreaBadgeRow = () => (
     <ul
         aria-label="Skill areas completed"
@@ -11,7 +11,7 @@ const AreaBadgeRow = () => (
     >
         {AREAS.map(({ id, name }) => (
             <li key={id}>
-                <img src={BADGE_ART[id]} alt={name} width={40} height={40} />
+                <img src={BADGE_ART[id]} alt={name} width={56} height={56} />
             </li>
         ))}
     </ul>

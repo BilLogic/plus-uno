@@ -3,6 +3,9 @@ import PropTypes from 'prop-types';
 
 import { BADGE_ART } from './art.js';
 
+/** A badge still ahead: a pale gray cast of the art, so its shape shows and its color waits. */
+const LOCKED_STYLE = { filter: 'grayscale(1) contrast(0.55) brightness(1.18)', opacity: 0.6 };
+
 /**
  * A row of milestone badges. An earned badge is in color; one still ahead is
  * gray. Its line says what happened, or what would earn it, so color is never
@@ -27,9 +30,9 @@ const MilestoneShelf = ({ label, milestones }) => (
                     <img
                         src={BADGE_ART[id]}
                         alt=""
-                        width={96}
-                        height={96}
-                        style={isEarned ? undefined : { filter: 'grayscale(1)', opacity: 0.4 }}
+                        width={112}
+                        height={112}
+                        style={isEarned ? undefined : LOCKED_STYLE}
                     />
                     <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
                     <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
