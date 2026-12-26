@@ -11,7 +11,7 @@ import { ESCALATIONS } from '@/flows/admin/sessions/escalationFixtures.js';
 import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
 import { REFLECTIONS } from '@/flows/admin/sessions/reflectionFixtures.js';
 import { listen } from '@/lib/heard.js';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { centerOf, pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 const TEST = ['!dev'];
 
@@ -927,5 +927,278 @@ export const TestNoClippedCellsAt1280 = {
         await expect(tableFaults(table('Automated call-offs')), 'Automated, My tutors').toEqual([]);
         await pick('Scope: My tutors', /All tutors/);
         await expect(tableFaults(table('Automated call-offs')), 'Automated, All tutors').toEqual([]);
+    },
+};
+
+/* ---------- Tests: Schedule, Escalations and Reflections ---------- */
+
+/** Rejects the first time and lands the second, as a dropped connection does. */
+const failsOnce = () => {
+    let sends = 0;
+    return fn(() => {
+        sends += 1;
+        return sends === 1 ? Promise.reject(new Error('offline')) : Promise.resolve();
+    });
+};
+
+/** A failed send is still reported to the page's error handling; held here so the run doesn't count it as its own. */
+const holdReports = () => {
+    const report = globalThis.reportError;
+    globalThis.reportError = fn();
+    return () => { globalThis.reportError = report; };
+};
+
+const selectedTab = (canvas) => canvas.getByRole('tab', { selected: true });
+/** The control with focus, by name: an empty page body never passes. */
+const focused = (canvasElement, name) => {
+    const { activeElement, body } = canvasElement.ownerDocument;
+    expect(activeElement, 'focus is on a control, not lost to the page').not.toBe(body);
+    expect(activeElement).toHaveAccessibleName(name);
+};
+
+/** An hour of the week opens its day, on that hour's first session, and its Panel gives focus back. */
+export const TestHourOpensItsDay = {
+    name: 'Test: an hour opens its day',
+    tags: TEST,
+    args: { defaultTab: 'schedule' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const hour = await waitFor(() => {
+            const found = canvasElement.querySelector('[data-hour-cell="2026-11-19 14"]');
+            expect(found).not.toBeNull();
+            return found;
+        });
+        await userEvent.click(hour);
+        await canvas.findByRole('heading', { level: 2, name: 'Thursday, Nov 19' });
+        await waitFor(() => focused(canvasElement, /^Garfield 2:10 PM/));
+        await userEvent.keyboard('{Enter}');
+        await openPanel(canvasElement, 'Session');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => focused(canvasElement, /^Garfield 2:10 PM/));
+    },
+};
+
+/** A lead made and a call-off decided are one record: the Schedule follows both, and the way to Approvals opens the request. */
+export const TestScheduleFollowsApprovals = {
+    name: 'Test: the Schedule follows what was decided',
+    tags: TEST,
+    args: { defaultTab: 'schedule', schedule: { defaultView: 'day', defaultSelectedId: '2026-11-19-1410-garfield' } },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const session = await openPanel(canvasElement, 'Session');
+        await userEvent.click(session.getByRole('button', { name: 'Make Kofi Mensah lead' }));
+        await waitFor(() => expect(session.queryByRole('button', { name: /^Make/ })).toBeNull());
+        await expect(args.onMakeLead).toHaveBeenCalledTimes(1);
+
+        await userEvent.click(session.getByRole('button', { name: 'Decide call-off' }));
+        await waitFor(() => expect(selectedTab(canvas)).toHaveAccessibleName('Approvals'));
+        const request = within(await panelOf(canvasElement));
+        await expect(request.getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
+        await answer(request, 'Excused');
+        await canvas.findByText('Excused Amelia Blue');
+
+        await userEvent.click(canvas.getByRole('tab', { name: 'Schedule' }));
+        const needs = within(await canvas.findByRole('list', { name: 'Needs you' }));
+        await waitFor(() => expect(needs.getAllByRole('button')).toHaveLength(2));
+        await expect(needs.queryByText(/Garfield/)).toBeNull();
+        await expect(canvas.getByRole('button', { name: 'Undo' }), 'its Undo stays through the change of tab').toBeInTheDocument();
+    },
+};
+
+/** A lead that did not save goes back, and the Flag sends it again. */
+export const TestLeadNotSaved = {
+    name: 'Test: a lead that does not save is told',
+    tags: TEST,
+    args: { ...SessionWithNoLead.args, onMakeLead: failsOnce() },
+    beforeEach: holdReports,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const session = await openPanel(canvasElement, 'Session');
+        await userEvent.click(session.getByRole('button', { name: 'Make Kofi Mensah lead' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Try again' })).toBeNull());
+        await waitFor(() => expect(session.queryByRole('button', { name: /^Make/ })).toBeNull());
+    },
+};
+
+const closingNote = (panel) => panel.getByRole('textbox', { name: /^Closing note/ });
+const closeButton = (panel) => panel.getByRole('button', { name: 'Close escalation' });
+
+/** Closing asks for the note, keeps a half-written one through a close and a change of tab, and waits for Undo before it is sent. */
+export const TestCloseAnEscalation = {
+    name: 'Test: closing an escalation',
+    tags: TEST,
+    args: HandleAnEscalation.args,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        let panel = await openPanel(canvasElement, 'Escalation');
+        await userEvent.click(closeButton(panel));
+        await expect(await panel.findByText('Write what you did before closing')).toBeInTheDocument();
+        await waitFor(() => expect(closingNote(panel)).toHaveFocus());
+
+        await userEvent.type(closingNote(panel), 'Called home');
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => focused(canvasElement, /^Jalen Thompson/));
+        await userEvent.click(canvas.getByRole('tab', { name: 'Reflections' }));
+        await userEvent.click(canvas.getByRole('tab', { name: 'Escalations' }));
+        await userEvent.click(await canvas.findByRole('link', { name: /^Jalen Thompson/ }));
+        panel = await openPanel(canvasElement, 'Escalation');
+        await expect(closingNote(panel)).toHaveValue('Called home');
+
+        await userEvent.click(panel.getByRole('switch', { name: 'Share this note with Grace' }));
+        await userEvent.click(closeButton(panel));
+        await canvas.findByText('Closed Jalen Thompson’s escalation');
+        await canvas.findByRole('heading', { name: 'No open escalations' });
+        await expect(args.onCloseEscalation, 'nothing is sent while Undo is there').not.toHaveBeenCalled();
+        await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
+        await waitFor(() => focused(canvasElement, /^Jalen Thompson/));
+        await expect(args.onUndoCloseEscalation).toHaveBeenCalledTimes(1);
+        await expect(args.onCloseEscalation).not.toHaveBeenCalled();
+    },
+};
+
+/** A close that did not reach the server opens the escalation again with its note, and Try again closes it. */
+export const TestCloseNotSaved = {
+    name: 'Test: a close that does not save is told',
+    tags: TEST,
+    args: { ...HandleAnEscalation.args, onCloseEscalation: failsOnce() },
+    beforeEach: holdReports,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const panel = await openPanel(canvasElement, 'Escalation');
+        await userEvent.type(closingNote(panel), 'Called home');
+        await userEvent.click(closeButton(panel));
+        const flag = (await canvas.findByText('Closed Jalen Thompson’s escalation')).closest('.plus-flag');
+        await userEvent.click(within(flag).getByRole('button', { name: /^Dismiss/ }));
+        await canvas.findByText('Jalen Thompson’s escalation didn’t close');
+        await userEvent.click(await canvas.findByRole('link', { name: /^Jalen Thompson/ }));
+        await expect(closingNote(await openPanel(canvasElement, 'Escalation'))).toHaveValue('Called home');
+        await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+        await canvas.findByText('Closed Jalen Thompson’s escalation');
+        await waitFor(() => expect(canvas.queryByText('Jalen Thompson’s escalation didn’t close')).toBeNull());
+    },
+};
+
+/** A priority that did not save goes back; Try again saves it, and the due day follows it. */
+export const TestPriorityNotSaved = {
+    name: 'Test: a priority that does not save goes back',
+    tags: TEST,
+    args: { ...HandleAnEscalation.args, onChangeEscalation: failsOnce() },
+    beforeEach: holdReports,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const panel = await openPanel(canvasElement, 'Escalation');
+        const due = panel.getByText('High is due the next school day');
+        await userEvent.click(panel.getByRole('combobox', { name: 'Priority' }));
+        await userEvent.click(await body.findByRole('option', { name: 'Low' }));
+        await canvas.findByText('Jalen Thompson’s priority didn’t save');
+        await waitFor(() => expect(panel.getByRole('combobox', { name: 'Priority' })).toHaveTextContent('High'));
+        await expect(due).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(panel.getByRole('combobox', { name: 'Priority' })).toHaveTextContent('Low'));
+        await waitFor(() => expect(canvas.queryByText('Jalen Thompson’s priority didn’t save')).toBeNull());
+        await expect(panel.queryByText('High is due the next school day')).toBeNull();
+    },
+};
+
+let closeElsewhere = () => {};
+/** The page over escalations that another supervisor can close. */
+const LiveEscalations = ({ escalations = ESCALATIONS, ...args }) => {
+    const [rows, setRows] = useState(escalations);
+    useEffect(() => {
+        closeElsewhere = (id) => setRows((prev) => prev.map((e) => (e.id === id
+            ? { ...e, closed: { by: 'Dana Morris', at: '2026-11-19T13:50', note: 'Spoke with the family.', isShared: false } }
+            : e)));
+    }, []);
+    return <SessionsPage {...args} escalations={rows} />;
+};
+
+/** Another supervisor closes it while this one's close waits for its Flag: theirs stands, and this one is told. */
+export const TestClosedElsewhereWhilePending = {
+    name: 'Test: an escalation is closed by someone else first',
+    tags: TEST,
+    args: HandleAnEscalation.args,
+    render: (args) => <LiveEscalations {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const panel = await openPanel(canvasElement, 'Escalation');
+        await userEvent.type(closingNote(panel), 'Called home');
+        await userEvent.click(closeButton(panel));
+        await canvas.findByText('Closed Jalen Thompson’s escalation');
+        closeElsewhere('jalen-thompson');
+        await canvas.findByText('Jalen Thompson’s escalation was already closed');
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull());
+        await expect(args.onCloseEscalation).not.toHaveBeenCalled();
+    },
+};
+
+/** Another supervisor closes the one that is open in the Panel: it says so, and the note can't be sent. */
+export const TestClosedElsewhereWhileOpen = {
+    name: 'Test: the open escalation is closed by someone else',
+    tags: TEST,
+    args: HandleAnEscalation.args,
+    render: (args) => <LiveEscalations {...args} />,
+    play: async ({ canvasElement }) => {
+        const panel = await openPanel(canvasElement, 'Escalation');
+        await userEvent.type(closingNote(panel), 'Called home');
+        closeElsewhere('jalen-thompson');
+        await waitFor(() => expect(panel.queryByRole('button', { name: 'Close escalation' })).toBeNull());
+        await expect(panel.getByText('Spoke with the family.')).toBeInTheDocument();
+        await expect(panel.getByText(/^Dana Morris, Nov 19/)).toBeInTheDocument();
+        await waitFor(() => expect(canvasElement.ownerDocument.activeElement.closest('[role="complementary"]'), 'focus stays in the Panel').not.toBeNull());
+    },
+};
+
+/** The links between the tabs: a reflection's escalation, then its session, each open in the Panel. */
+export const TestFromReflectionToSession = {
+    name: 'Test: from a reflection to its escalation and session',
+    tags: TEST,
+    args: ReadAReflection.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click((await openPanel(canvasElement, 'Reflection')).getByRole('button', { name: 'Open escalation' }));
+        await waitFor(() => expect(selectedTab(canvas)).toHaveAccessibleName('Escalations'));
+        const escalation = await openPanel(canvasElement, 'Escalation');
+        await userEvent.click(escalation.getByRole('button', { name: 'Open the session, Wed, Nov 18, 2:10 PM' }));
+        await waitFor(() => expect(selectedTab(canvas)).toHaveAccessibleName('Schedule'));
+        const session = await openPanel(canvasElement, 'Session');
+        await expect(session.getByRole('heading', { name: 'Carver Middle' })).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => focused(canvasElement, /^Carver 2:10 PM/));
+    },
+};
+
+/** One handed to the supervisor about someone else's tutor shows without a change of filter. */
+export const TestHandedToMeShows = {
+    name: 'Test: an escalation handed to me shows',
+    tags: TEST,
+    args: { defaultTab: 'escalations', escalations: ESCALATIONS.map((e) => (e.id === 'noor-haddad' ? { ...e, owner: 'Sam Rivera' } : e)) },
+    play: async ({ canvasElement }) => {
+        const table = within(await within(canvasElement).findByRole('table', { name: 'Open escalations' }));
+        await expect(table.getByRole('link', { name: /^Noor Haddad/ })).toBeInTheDocument();
+        await expect(table.queryByRole('link', { name: /^Theo Lang/ })).toBeNull();
+    },
+};
+
+/** On a phone: a double tap closes one escalation, and its Flag and Undo stay in the window. */
+export const TestCloseOnAPhone = {
+    name: 'Test: closing an escalation on a phone',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: { ...HandleAnEscalation.args, escalations: ESCALATIONS.map((e) => ({ ...e, isMine: true })) },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await withTestViewport(375, 740, async () => {
+            const panel = await openPanel(canvasElement, 'Escalation');
+            await userEvent.type(closingNote(panel), 'Called home');
+            const [x, y] = centerOf(closeButton(panel));
+            // The composed run has no real screen to tap.
+            if (!window.__vitest_browser__ || !(await pressTwice('tap', 120, x, y))) await userEvent.click(closeButton(panel));
+        });
+        await canvas.findByText('Closed Jalen Thompson’s escalation');
+        await expectFlagInWindow(() => canvas.getByText('Closed Jalen Thompson’s escalation'), [[375, 740], [768, 1024]]);
+        await expect(canvas.getAllByText(/^Closed .*’s escalation$/)).toHaveLength(1);
+        await expect(args.onCloseEscalation).not.toHaveBeenCalled();
     },
 };
