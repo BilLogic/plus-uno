@@ -296,7 +296,7 @@ const StudentQuestionsSection = ({
                     onTidy={onTidy}
                     onResolve={onResolveTidy}
                 />
-                <p id={readersId} className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>Fellow tutors and supervisors can read this note.</p>
+                <p id={readersId} className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>Fellow tutors and supervisors can read this note and see who wrote it.</p>
             </div>
             <ChoiceQuestion
                 legend="Goal progress this week"
