@@ -25,9 +25,9 @@ const STATUS_OPTIONS = [{ value: ALL, label: 'All' }, ...Object.entries(RUN_STAT
 const WIDTH = {
     run: 'calc(var(--width-500) * 0.75)',
     change: 'calc(var(--width-500) * 2.75)',
-    area: 'calc(var(--width-500) * 1.5)',
+    area: 'calc(var(--width-500) * 1.75)',
     decided: 'calc(var(--width-500) * 2)',
-    agreement: 'calc(var(--width-500) * 2.25)',
+    agreement: 'calc(var(--width-500) * 2.125)',
     status: 'calc(var(--width-500) * 1.25)',
 };
 
