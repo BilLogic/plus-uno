@@ -298,5 +298,60 @@
     "blob": "d2ca6a6d5369954c5d60c5b1fc1cb623",
     "size": 292,
     "sha256": "2f3dfb42a48c835f0cc368a6174c9f904b55e98d754784f657df76282352356d"
+  },
+  "Badges/advocacy.webp": {
+    "blob": "cbc0a74f5331c7ea089d59232dc9d606",
+    "size": 22556,
+    "sha256": "170c0b3ad5118046209808e610d7eaeb24f0fbac92f8a228040580a5884c4dc2"
+  },
+  "Badges/first-session.webp": {
+    "blob": "7fa0782c108ab5f2d912a045fb7258ce",
+    "size": 23734,
+    "sha256": "0a69d36748a4492762789d7c0b9dd1570914856a95685389793149a331f55ce4"
+  },
+  "Badges/goal-reached.webp": {
+    "blob": "5233c74c77fbaba7293282a4f431cfa1",
+    "size": 19742,
+    "sha256": "f163459900c730c5cf0ad291f1a314b94e0690c6cb0efe7f4119176d7bbec2ac"
+  },
+  "Badges/grew-from-feedback.webp": {
+    "blob": "ca07595022cf82ee0c1eeefdf3d5459b",
+    "size": 26802,
+    "sha256": "e7994e39564b8a8e4de9a0c531fee1df19882efc8b15dec5824279e497935cd4"
+  },
+  "Badges/hundred-sessions.webp": {
+    "blob": "02428e88bbe93d477c48b469e08c2832",
+    "size": 25192,
+    "sha256": "f8a0e8a30f406bfbd1523ececcedb85242fc81a81be6eb4640803865d64626dd"
+  },
+  "Badges/led-the-room.webp": {
+    "blob": "70cf4ea61067a3788f4b25ee886f4650",
+    "size": 27316,
+    "sha256": "a539ce329334829cae01b0dd8838f26a12b050842b9c0e136fe12ea98ad94dbf"
+  },
+  "Badges/mastering-content.webp": {
+    "blob": "9f2205860e264bf53bd242a95c99c140",
+    "size": 25206,
+    "sha256": "afbbeaeca39988ba27606cdfc230098040bf56b389e431ad42dbe5d18408d086"
+  },
+  "Badges/relationships.webp": {
+    "blob": "43e081ecb31e850d0f7970a7481012af",
+    "size": 21910,
+    "sha256": "946dd5300fb57cc08eec6f350aecd18ec727d74ec6fbdff74a09410fb418780c"
+  },
+  "Badges/social-emotional.webp": {
+    "blob": "3b07ddf00409a391c641487e5e651ae1",
+    "size": 24096,
+    "sha256": "f842d7b575ed5473164d23f127af002b1427eeaf8e73c5d5d7a09b084b994c81"
+  },
+  "Badges/stepped-in.webp": {
+    "blob": "b4d6895293492ee68e3f8266349b3f36",
+    "size": 32692,
+    "sha256": "a215a3e9ad1b4a701f5597b00249027bf28f4bbcaee85cbfc8c11d402c83ae12"
+  },
+  "Badges/technology-tools.webp": {
+    "blob": "0ce530e6304b31917ab1d8f299c68aff",
+    "size": 23696,
+    "sha256": "c54b310bcac4c573fedb0c4fdcf48a730d96ab5c075ae684ec8f778e44d8dd16"
   }
 }
