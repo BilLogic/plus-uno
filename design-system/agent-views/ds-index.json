@@ -74120,7 +74120,10 @@
 				"SaveAndExitDidntSave",
 				"QuizNotQuite",
 				"QuizSelectAll",
-				"QuizDone"
+				"QuizDone",
+				"DuringASession",
+				"AfterASession",
+				"QuizDoneFinishes"
 			],
 			"parts": [],
 			"flows": [
@@ -74142,13 +74145,13 @@
 					"\n",
 					"Training › Module: one onboarding module read inside the app, laid out like a Lesson. The inner Sidebar lists the module's sections; a step past the tutor's answers is off until the ones before it are done. Before you start shows its cover and what it covers; each reading section is built from text, numbered steps, a note and a status glossary, and a block that depends on the tutor's profile shows only the version that fits.\n",
 					"\n",
-					"**Summary:** main container `Frame`; 13 states; 0 parts.\n",
+					"**Summary:** main container `Frame`; 16 states; 0 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/training/onboarding/`\n",
 					"\n",
 					"## States\n",
 					"\n",
-					"BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Reflect, ModuleDone, DoneModuleReopened, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone\n",
+					"BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Reflect, ModuleDone, DoneModuleReopened, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone, DuringASession, AfterASession, QuizDoneFinishes\n",
 					"\n",
 					"## Parts\n",
 					"\n",

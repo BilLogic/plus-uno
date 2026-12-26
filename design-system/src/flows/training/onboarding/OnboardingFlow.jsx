@@ -24,7 +24,8 @@ export const FLOW_PATTERNS = ['Common actions', 'Navigation'];
  *   question until its answer is right; the Sidebar ticks each
  *   one passed. Steps past the tutor's answers are off; one done before stays
  *   open.
- * - Reflect is a written answer; Finish module completes the module. Onboarding
+ * - Reflect is a written answer; Finish module completes the module, from the
+ *   quiz summary when it asks for no reflection. Onboarding
  *   then shows it done and the next module open, and Module done offers Start
  *   next module and Back to onboarding.
  * - A done module opens read-only with its answers kept.
@@ -40,6 +41,7 @@ const OnboardingFlow = ({
     initialScreen = 'onboarding',
     initialModuleId = null,
     initialModulesDone = MODULES_DONE,
+    initialKept = {},
     onExit,
     onModuleUnavailable,
     onStartLesson,
@@ -52,7 +54,7 @@ const OnboardingFlow = ({
     const [failedSaves, setFailedSaves] = useState({});
     const [modulesDone, setModulesDone] = useState(initialModulesDone);
     // What each module's tutor has written, kept for when a done module is reopened.
-    const [kept, setKept] = useState({});
+    const [kept, setKept] = useState(initialKept);
     const rootRef = useRef(null);
     const previousScreen = useRef(`${initialScreen}/${initialScreen === 'module' ? firstModuleId ?? '' : ''}`);
 
@@ -164,6 +166,8 @@ OnboardingFlow.propTypes = {
     initialModuleId: PropTypes.string,
     /** How many of the ten modules are done when the journey opens; defaults to the drawn four. */
     initialModulesDone: PropTypes.number,
+    /** What the tutor wrote in modules finished before the journey opens, by module id: `{ answers, reflection }`. */
+    initialKept: PropTypes.objectOf(PropTypes.object),
     /** Called after Save and exit saves. */
     onExit: PropTypes.func,
     /** Called with a module id that has no content yet. */
