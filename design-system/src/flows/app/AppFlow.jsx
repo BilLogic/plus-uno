@@ -38,6 +38,8 @@ import useCertificateModal from '../home/useCertificateModal.js';
 import { MY_TUTORS, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 import useTutorsSession from '../admin/tutors/useTutorsSession.js';
 import TutorsViews from '../admin/tutors/TutorsViews.jsx';
+import { CoachingPageBody } from '../admin/coaching/CoachingPage.jsx';
+import { COACHING_TODAY, DECIDED_RECORDINGS, ME, OPEN_RECORDINGS, SCOPE_OPTIONS, SCOPES } from '../admin/coaching/fixtures.js';
 
 /** The patterns the Connected App follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation'];
@@ -406,14 +408,19 @@ const AppFlow = ({
         doSignOut();
     };
 
+    // A supervisor's move to another area asks first when a tutor's record has unsaved edits.
+    const leaveFor = (next) => {
+        if (tutorsSession.isRecordDirty && area === 'tutors') {
+            tutorsSession.confirmLeave(() => setArea(next));
+            return;
+        }
+        setArea(next);
+    };
+
     const handleSelect = (rowId) => {
         if (currentRole === 'supervisor') {
-            if (rowId === 'home') {
-                if (tutorsSession.isRecordDirty && area === 'tutors') {
-                    tutorsSession.confirmLeave(() => setArea('home'));
-                    return;
-                }
-                setArea('home');
+            if (rowId === 'home' || rowId === 'coaching') {
+                leaveFor(rowId);
                 return;
             }
             if (rowId === 'tutors') {
@@ -589,7 +596,7 @@ const AppFlow = ({
     const isDrilledLesson = isDrilled && (area === 'lessons' || currentDrillController.current?.screen === 'lesson');
 
     const activeId = currentRole === 'supervisor'
-        ? (area === 'home' ? 'home' : tutorsSession.sidebarActiveId)
+        ? (area === 'tutors' ? tutorsSession.sidebarActiveId : area)
         : (isDrilled
             ? (isDrilledLesson ? session.activeSectionId : (formSidebar?.activeId ?? (area === 'sessions' ? 'sessions' : 'toolkit-reflections')))
             : ({ lessons: 'lessons', reflections: 'toolkit-reflections', sessions: 'sessions' }[area] ?? 'home'));
@@ -708,12 +715,27 @@ const AppFlow = ({
                                         )}
                                     />
                                 </FrameOverlay.Provider>
+                            ) : area === 'coaching' ? (
+                                <FrameOverlay.Provider value={modalHost}>
+                                    <CoachingPageBody
+                                        recordings={OPEN_RECORDINGS}
+                                        decided={DECIDED_RECORDINGS}
+                                        supervisor={ME}
+                                        scopes={SCOPES}
+                                        scopeOptions={SCOPE_OPTIONS}
+                                        today={COACHING_TODAY}
+                                        host={modalHost}
+                                    />
+                                </FrameOverlay.Provider>
                             ) : area === 'home' ? (
                                 currentRole === 'supervisor' ? (
                                     <SupervisorHomePageBody
                                         now={now === DEFAULT_NOW ? SUPERVISOR_DEFAULT_NOW : now}
                                         account={currentAccount}
-                                        onCoaching={onCoaching}
+                                        onCoaching={() => {
+                                            setArea('coaching');
+                                            onCoaching?.();
+                                        }}
                                         onOpenSchedule={onOpenSchedule}
                                         onAction={onAction}
                                         panelContainer={modalHost}
@@ -988,7 +1010,7 @@ AppFlow.propTypes = {
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors']),
+    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors', 'coaching']),
     /** Home's fixed "now" (Date object or ISO string). Defaults to the day the Sessions state is drawn on. */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** A day drawn for Home by hand, in place of the one read from Sessions; Home then no longer follows Sessions. */

@@ -1401,6 +1401,39 @@ export const TestSupervisorWalksTheWholeApp = {
     },
 };
 
+/** Test walk: Coaching opens from Home and from the Sidebar, inside the app's own Frame. */
+export const TestSupervisorOpensCoaching = {
+    name: 'Test: supervisor opens Coaching from Home and the sidebar',
+    tags: TEST,
+    args: {
+        ...HOME_ARGS,
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        onCoaching: fn(),
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const row = (name) => within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name });
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await userEvent.click(within(canvasElement.querySelector('main')).getByRole('button', { name: 'Coaching' }));
+        const title = await canvas.findByRole('heading', { level: 1, name: 'Coaching' });
+        await waitFor(() => expect(title).toHaveFocus(), { timeout: 4000 });
+        await expect(args.onCoaching).toHaveBeenCalledTimes(1);
+        await expect(row(/^Coaching/)).toHaveAttribute('aria-current', 'page');
+        await expect(canvas.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1);
+
+        // A recording's Panel floats over the app, and leaves with the area.
+        await userEvent.click(canvasElement.querySelector('main [data-recording-id]'));
+        await canvas.findByRole('complementary');
+        await userEvent.click(row('Home'));
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await waitFor(() => expect(canvas.queryByRole('complementary')).toBeNull(), { timeout: 4000 });
+
+        await userEvent.click(row(/^Coaching/));
+        await canvas.findByRole('heading', { level: 1, name: 'Coaching' });
+    },
+};
+
 /**
  * Test walk: tutor walks the whole app under reduced motion.
  */
