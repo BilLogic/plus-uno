@@ -126,6 +126,8 @@ export const TestFitsPhone = {
                             const box = field.getBoundingClientRect();
                             expect(box.top, `a field sits under the name at ${width}`).toBeGreaterThanOrEqual(name.getBoundingClientRect().bottom);
                             expect(box.right, `a field ends inside the card at ${width}`).toBeLessThanOrEqual(edge);
+                            const cut = [...field.querySelectorAll('*')].filter((el) => getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth);
+                            expect(cut.map((el) => el.textContent), `every value reads whole at ${width}`).toEqual([]);
                         }
                     }
                 });

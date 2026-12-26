@@ -323,7 +323,7 @@ const FlagsTable = ({
         <EmptyState
             spacing="compact"
             image={<Illustration scene="no-matches" size={160} />}
-            header="No results. Try other filters."
+            header={search.trim() ? `No flags match “${search.trim()}”` : 'No results. Try other filters.'}
             primaryAction={<Button appearance="default" text="Reset filters" onClick={resetFilters} />}
         />
     );

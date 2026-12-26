@@ -7,6 +7,15 @@ import { useOwnWidth } from '@/components';
  */
 export const NARROW_TABLE_BELOW = 976;
 
+/**
+ * Below this width, a phone's, a pinned action leaves no room for two columns
+ * beside it, so a table puts what belongs together in one cell (#4461).
+ */
+export const PHONE_TABLE_BELOW = 480;
+
+/** Whether the box `ref` points at is as narrow as a phone. */
+export const usePhoneTable = (ref) => useOwnWidth(ref) < PHONE_TABLE_BELOW;
+
 /** Whether the box `ref` points at is too narrow for every column. */
 export const useNarrowTable = (ref) => useOwnWidth(ref) < NARROW_TABLE_BELOW;
 

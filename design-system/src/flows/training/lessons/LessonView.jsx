@@ -183,7 +183,9 @@ export const LessonViewBody = ({
     useAnnounceLoaded(status, 'Lesson loaded');
     const isLastSection = isReady && Boolean(lesson?.sections?.length) &&
         activeSectionId === lesson.sections[lesson.sections.length - 1].id;
-    const nextButtonText = !readOnly && isLastSection ? 'Finish' : 'Next';
+    // A finished lesson ends where it came from, so its last button says so.
+    const lastText = readOnly ? 'Back to lessons' : 'Finish';
+    const nextButtonText = isLastSection ? lastText : 'Next';
 
     // The one thing Next still needs on this question. While AI reads, nothing is missing and there is only the wait.
     const isAsking = Boolean(question) && !readOnly;
@@ -333,13 +335,15 @@ export const LessonViewBody = ({
             )}
             // A key for each section's action, so the rest of a double press never lands on the next section's.
             actions={[
-                <Button
-                    key={`back-${activeSectionId}`}
-                    appearance="default"
-                    spacing="default"
-                    text="Back"
-                    onClick={onBack}
-                />,
+                sectionIndex === 0 ? null : (
+                    <Button
+                        key={`back-${activeSectionId}`}
+                        appearance="default"
+                        spacing="default"
+                        text="Back"
+                        onClick={onBack}
+                    />
+                ),
                 <Button
                     key={`next-${activeSectionId}`}
                     appearance="primary"

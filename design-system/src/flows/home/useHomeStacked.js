@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
  * main column's minimum, the gap and the side column's minimum, the same sum
  * `HomeColumns.scss` wraps on. Written as CSS so it reads the same tokens.
  */
-export const HOME_SPLIT_WIDTH = 'calc(var(--width-1400) * 2 + var(--inline-lg) + var(--width-2000))';
+export const HOME_SPLIT_WIDTH = 'calc(var(--width-1400) * 2 + var(--inline-lg) + var(--width-2000) * 1.125)';
 
 /**
  * useHomeStacked: whether Home's content is too narrow for two columns. The

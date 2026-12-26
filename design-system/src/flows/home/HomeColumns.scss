@@ -19,6 +19,11 @@
         flex: 1 1 0;
         min-inline-size: min(100%, var(--width-2000));
     }
+
+    /* 360 where the column holds the five days: their tiles, padding and gaps need about 350. */
+    &:not(.plus-home-columns--stacked) > :last-child:has(.plus-home-days) {
+        min-inline-size: min(100%, calc(var(--width-2000) * 1.125));
+    }
 }
 
 /*

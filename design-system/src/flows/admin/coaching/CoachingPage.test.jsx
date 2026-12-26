@@ -255,7 +255,7 @@ describe('Flows › Admin › Coaching', () => {
     it('says when nothing matches, with one Reset filters', () => {
         render(<CoachingPage {...PROPS} />);
         fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'nobody' } });
-        expect(screen.getByText('No results. Try other filters.')).toBeInTheDocument();
+        expect(screen.getByText('No flags match “nobody”')).toBeInTheDocument();
         expect(count()).toHaveTextContent('0 of 14 recordings');
         const resets = screen.getAllByRole('button', { name: 'Reset filters' });
         expect(resets).toHaveLength(1);

@@ -60,6 +60,9 @@ The focus ring shows keyboard users where they are. It is a ring, never a fill: 
 Do: The field keeps its fill and gains the ring.
 Don't: A filled field reads as selected and hides what is typed.
 
+Do: The clipping parent leaves 4 px, so the ring shows whole.
+Don't: The parent clips at the button’s edge, and the ring is cut away.
+
 ## Selected states
 
 A selected tile takes `Border/width-selected` (2 px) in `color/border/selected` on every side, with a selected fill as the second cue. An active tab takes the same line along its lower edge only. A selected table row takes no border: a fill covers the whole row, and its checkbox is the second cue.
