@@ -19,6 +19,9 @@ export const PART_PATTERNS = [];
 /** The certificate's caption, and what the finished steps under it are called to a screen reader and an agent. */
 const CERTIFICATE = 'Certificate of onboarding';
 
+/** What finishing makes the tutor, the certificate's title under their name. */
+const READY = 'Ready to tutor';
+
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
 
 /**
@@ -33,7 +36,8 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-lg)' }}>
                     <CertificateFace frame="onboarding">
                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{CERTIFICATE}</span>
-                        <Heading size="sm">{certificate.name}</Heading>
+                        <Heading size="md">{certificate.name}</Heading>
+                        <span style={{ font: 'var(--body-lg)', fontWeight: 'var(--type-weight-medium)' }}>{READY}</span>
                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
                             {certificate.detail}
                         </span>
