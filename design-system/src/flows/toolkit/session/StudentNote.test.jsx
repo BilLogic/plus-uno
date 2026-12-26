@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -162,5 +162,37 @@ describe('Flows › Toolkit › Session view › Sharing a note', () => {
         expect(document.querySelector('output').textContent, 'nothing is shared before Submit').toBe('[]');
         await user.click(screen.getByRole('button', { name: 'Submit' }));
         await waitFor(() => expect(document.querySelector('output').textContent).toContain(JSON.stringify(shown).slice(1, -1)));
+    });
+});
+
+describe('Flows › Toolkit › Session view › Only what Wrap-up listed is shared', () => {
+    const rough = REFLECTION_SESSION.students[0].note.text;
+    const posted = () => JSON.parse(document.querySelector('output').textContent);
+    const Probe = ({ recorded, notes }) => {
+        const draft = { screen: 'wrap-up', answers: SUBMITTED_REFLECTION_ANSWERS };
+        const view = useSessionView({ [REFLECTION_SESSION.id]: { stage: 'reflect', recorded, draft, notes } });
+        return (
+            <>
+                <SessionFlow view={view} initialStage="reflect" />
+                <output>{JSON.stringify(view.postedNotes('iris-calloway'))}</output>
+            </>
+        );
+    };
+
+    it('lists the note of a student marked Absent, and posts it as listed, never raw', async () => {
+        const user = userEvent.setup();
+        const absent = { ...WORKING_RECORDED, 'iris-calloway': { attendance: 'Absent' }, 'wren-haddad': { attendance: 'Present', engagement: 'Fully engaged' } };
+        render(<Probe recorded={absent} notes={{ 'iris-calloway': rough }} />);
+        const listed = (await screen.findByTestId('shared-notes-section')).querySelector('[data-shared-note="iris-calloway"] p').textContent;
+        await user.click(screen.getByRole('button', { name: 'Submit' }));
+        await waitFor(() => expect(posted().map((n) => n.text)).toEqual([listed]));
+    });
+
+    it('posts no note for a report of a session that did not happen', () => {
+        const { result } = renderHook(() => useSessionView());
+        act(() => result.current.saveNote(REFLECTION_SESSION.id, 'iris-calloway', rough));
+        // The report's answers hold no Students step, so there is no list to post from.
+        act(() => result.current.markReflected(REFLECTION_SESSION.id, undefined));
+        expect(result.current.postedNotes('iris-calloway')).toEqual([]);
     });
 });

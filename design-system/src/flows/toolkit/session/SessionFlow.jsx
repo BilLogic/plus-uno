@@ -910,7 +910,7 @@ export const SessionFlowBody = ({
             initialScreen={state.draft?.screen}
             initialAnswers={reflectAnswers(state.draft?.answers, students, state.recorded, state.notes)}
             onLeave={leave}
-            onSubmit={(sent) => store.markReflected(shown.id, sent?.[STUDENTS_STEP]?.notes)}
+            onSubmit={(sent) => store.markReflected(shown.id, sent?.[STUDENTS_STEP]?.shared)}
             onDraftChange={saveReflectDraft}
         />
     ) : (

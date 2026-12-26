@@ -369,7 +369,8 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
             {students.map((student) => {
                 const id = student.id;
                 const recorded = attendance[id] ?? student;
-                const note = answers.notes?.[id] ?? student.note?.text ?? '';
+                // Sent, the note reads as it was shared.
+                const note = answers.shared?.[id] ?? answers.notes?.[id] ?? student.note?.text ?? '';
                 const noteAsRecorded = Boolean(student.note) && note === student.note.text;
                 const goals = GOALS[id];
                 const progress = answers.progress?.[id]?.choice;
@@ -422,12 +423,16 @@ const StudentsStep = {
     Screen: StudentsScreen,
     View: StudentsView,
     /** Only the students who were there, and for each only what shows. */
-    sent: (answers, { session, flowAnswers }) => Object.fromEntries(Object.entries(SENT_AS)
-        .filter(([key]) => answers[key])
-        .map(([key, sentAs]) => [key, Object.fromEntries(reflectedStudents(flowAnswers, session)
-            .filter(({ id }) => answers[key][id] !== undefined)
-            .map((student) => [student.id, sentAs(answers[key][student.id], student, answers)])
-            .filter(([, answer]) => answer !== undefined))])),
+    sent: (answers, { session, flowAnswers }) => ({
+        ...Object.fromEntries(Object.entries(SENT_AS)
+            .filter(([key]) => answers[key])
+            .map(([key, sentAs]) => [key, Object.fromEntries(reflectedStudents(flowAnswers, session)
+                .filter(({ id }) => answers[key][id] !== undefined)
+                .map((student) => [student.id, sentAs(answers[key][student.id], student, answers)])
+                .filter(([, answer]) => answer !== undefined))])),
+        // What Wrap-up listed, to be posted as it is (`sharedNotes.js`).
+        ...(answers.shared ? { shared: answers.shared } : null),
+    }),
     /** One gap per student with questions left, naming how many. */
     validate: (answers, { session, flowAnswers }) => reflectedStudents(flowAnswers, session)
         .map((student) => ({ student, left: questionsLeft(answers, student.id) }))

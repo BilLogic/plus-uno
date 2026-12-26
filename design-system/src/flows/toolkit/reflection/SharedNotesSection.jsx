@@ -95,11 +95,11 @@ SharedNote.propTypes = {
 const SharedNotesSection = ({ notes, onChoose }) => {
     if (!notes.length) return null;
     return (
-        <div id={SHARED_NOTES_ID} data-testid="shared-notes-section">
+        <div id={SHARED_NOTES_ID} data-testid="shared-notes-section" tabIndex={-1} style={{ borderRadius: 'var(--card-radius)' }}>
             <Card
                 surface="default"
                 title="Notes you’re sharing"
-                description="On Submit, fellow tutors and supervisors see these with your name."
+                description="Once sent, fellow tutors and supervisors see these with your name."
                 gap="lg"
             >
                 <ul style={{ ...LIST, listStyle: 'none', margin: 0, padding: 0 }}>

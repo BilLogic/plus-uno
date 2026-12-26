@@ -172,11 +172,11 @@ const useSessionView = (initial) => {
 
     const requestLead = useCallback((id, time) => change(id, (s) => ({ ...s, leadRequestedAt: time })), [change]);
 
-    // `notes` are the reflection's session notes as sent: with Today's notes, they are now shared.
+    // `notes` are what Wrap-up listed, and only they are shared: a report of a session that did not happen lists none.
     const markReflected = useCallback((id, notes) => change(id, (s) => ({
         ...s,
         reflected: true,
-        posted: { ...s.notes, ...notes },
+        posted: notes ?? {},
     })), [change]);
 
     /** The signed-in tutor's shared notes about a student, from every session they have reflected on, as `STUDENT_NOTES` rows. */

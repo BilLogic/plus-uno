@@ -27,7 +27,8 @@ import useSubmit from '../useSubmit.js';
 import { ReportFlowBody } from '../report/ReportFlow.jsx';
 import DidNotHappenTick, { DID_NOT_HAPPEN_ID } from '../../shared/DidNotHappenTick.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
-import { sharedNotesOf, withSharedNotes } from './sharedNotes.js';
+import { asAlreadyShared, sharedNotesOf, sharingChanged, withSharedNotes } from './sharedNotes.js';
+import { SHARED_NOTES_ID } from './SharedNotesSection.jsx';
 
 /** Where the tutor opened Reflect from: the area the Sidebar's Back returns to, and the confirmation's way back. */
 const ENTRIES = {
@@ -82,7 +83,10 @@ export const ReflectionFlowBody = ({
     const startAt = Math.min(REFLECTION_SCREENS.indexOf(initialScreen), lastStep);
     const [at, setAt] = useState(startAt);
     const [submitted, setSubmitted] = useState(initialScreen === SUBMITTED);
-    const [start] = useState(() => startAnswers(session, initialAnswers));
+    const [start] = useState(() => {
+        const given = startAnswers(session, initialAnswers);
+        return readOnly || initialScreen === SUBMITTED ? asAlreadyShared(given, session) : given;
+    });
     const [answers, setAnswers] = useState(start);
     const [tried, setTried] = useState(() => Object.fromEntries(initialTried.map((id) => [id, true])));
     const [focusTarget, setFocusTarget] = useState(null);
@@ -199,6 +203,12 @@ export const ReflectionFlowBody = ({
             if (other) gaps = ownGaps(other).map((gap) => ({ ...gap, step: other.id }));
         }
         if (!gaps.length) {
+            // Saving from an earlier step would share a note Wrap-up has not shown: go there first.
+            if (editing && !isLast && sharingChanged(answers, session)) {
+                setAt(lastStep);
+                setFocusTarget({ kind: 'id', id: SHARED_NOTES_ID });
+                return undefined;
+            }
             if (isLast || editing) return submit(sentAnswers(withSharedNotes(answers, session), session));
             else {
                 setFocusTarget(titleFor(event));
