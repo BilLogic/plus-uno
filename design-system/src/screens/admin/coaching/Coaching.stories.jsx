@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
 import { listen } from '@/lib/heard.js';
@@ -25,12 +26,13 @@ import {
  * floating Panel over the list, with Previous and Next through the list as
  * it is sorted. A View select switches To review and Decided; Scope, Area
  * and Severity filter the list, and a tutor search narrows it, with a count
- * and Reset filters once filtered. Start reviewing, a row's moment and the Panel's Review
- * recording report the recording through `onStartReviewing` and
- * `onReviewRecording`; the review screen is not built yet, so nothing opens.
- * When another supervisor decides the open recording, the Panel says so and
- * leads back to the list. Only Flags is built, so the page shows no tabs. Data lives in memory and
- * resets on reload.
+ * and Reset filters once filtered. Start reviewing and the Panel's Review
+ * recording open the review over the page: the recording, its transcript and
+ * its flags, decided one by one. When another supervisor decides the open
+ * recording, the Panel says so and leads back to the list.
+ *
+ * Highlights, Feedback (coach reviews and follow-ups) and Debrief are the
+ * page's other tabs. Data lives in memory and resets on reload.
  *
  * One story per drawn board (1 Flags in my scope, 1.1 the recording Panel),
  * each ending on its board; walks beyond a board are `Test: …` stories, kept
@@ -94,7 +96,8 @@ const pickFilter = async (canvasElement, name, option) => {
 /** The page as board 1 draws it: Coaching › Flags, my 14 recordings to review. */
 const expectMine = async (canvas) => {
     await expect(canvas.getByRole('heading', { level: 1, name: 'Coaching' })).toBeInTheDocument();
-    await expect(canvas.queryByRole('tab'), 'only Flags is built, so there are no tabs').toBeNull();
+    await expect(canvas.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Flags', 'Highlights', 'Feedback', 'Debrief']);
+    await expect(canvas.getByRole('tab', { name: 'Flags' })).toHaveAttribute('aria-selected', 'true');
     const nav = canvas.getByRole('navigation', { name: 'Main' });
     await expect(within(nav).getByText('Coaching').closest('a, button')).toHaveAttribute('aria-current', 'page');
     await expect(canvas.getByRole('heading', { level: 2, name: 'Flagged recordings' })).toBeInTheDocument();
@@ -258,7 +261,7 @@ export const DecidedElsewhereAfterStepping = {
     },
 };
 
-/** Start reviewing and Review recording report their recording; a row's moment is text, and pressing it opens the Panel. */
+/** Start reviewing and Review recording open their recording, and leaving it puts focus back on the row; a row's moment is text, and pressing it opens the Panel. */
 export const ReviewActions = {
     name: 'Test: review actions report their recording',
     tags: TEST,
@@ -266,6 +269,11 @@ export const ReviewActions = {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Start reviewing' }));
         await expect(args.onStartReviewing).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm1', severity: 'High' }));
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await newPress();
+        await press(canvasElement, 'button', 'Coaching');
+        await level1(canvasElement, 'Coaching');
+        await newPress();
         await expect(canvas.queryByRole('button', { name: 'Camera off for 4 minutes of breakout goal setting.' })).toBeNull();
         await userEvent.click(canvas.getByText('Camera off for 4 minutes of breakout goal setting.'));
         await body(canvasElement).findByRole('complementary');
@@ -276,6 +284,11 @@ export const ReviewActions = {
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Elena Hayes' });
         await userEvent.click(within(panel).getByRole('button', { name: 'Review recording' }));
         await expect(args.onReviewRecording).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm3' }));
+        await level1(canvasElement, /^Elena Hayes/);
+        await newPress();
+        await press(canvasElement, 'button', 'Coaching');
+        await level1(canvasElement, 'Coaching');
+        await waitFor(() => expect(canvas.getByRole('link', { name: 'Elena Hayes' })).toHaveFocus());
         await expectMine(canvas);
     },
 };
@@ -462,6 +475,476 @@ export const ExportCsvAllTutors = {
         await expect(await canvas.findByText('CSV exported')).toBeInTheDocument();
         await expect(canvas.getByText('All tutors, last 4 weeks.')).toBeInTheDocument();
         await expectFlagInWindow(() => canvas.getByText('CSV exported'));
+    },
+};
+
+/** The morning coach reviews are drafted: Mon Nov 30, ten days after the page's other stories. */
+const DRAFTS_READY = '2026-11-30T09:10';
+
+/** Waits until the Sidebar has finished turning into the review's or the presentation's own. */
+const settled = (canvasElement) => waitFor(() => expect(canvasElement.querySelector('[data-swapping]')).toBeNull(), { timeout: 3000 });
+const level1 = async (canvasElement, name) => {
+    const title = await within(canvasElement).findByRole('heading', { level: 1, name });
+    await settled(canvasElement);
+    return title;
+};
+/** The Coaching tab the page shows. */
+const expectTab = async (canvasElement, name) => expect(await within(canvasElement).findByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+const press = async (canvasElement, role, name) => clickWhenPointable(await body(canvasElement).findByRole(role, { name }));
+const said = async (canvasElement, words) => expect(await body(canvasElement).findByText(words)).toBeInTheDocument();
+
+/** A recording's review: the player over its timeline, the decision, and the transcript beside them. */
+export const Review = {
+    name: 'Review: the first flag',
+    args: { defaultReviewId: 'm1' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await expect(title, 'opening a review puts focus on its title').toHaveFocus();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Flag 1 of 3' })).toBeInTheDocument();
+        await expect(canvas.getByRole('radio', { name: 'Unexcused' })).not.toBeChecked();
+        await expect(canvas.getByRole('slider', { name: 'Time in the recording' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { name: 'Transcript' })).toBeInTheDocument();
+    },
+};
+
+/** A decision that failed to save keeps the answer, and offers Try again. */
+export const ReviewSaveFailed = {
+    name: 'Review: the decision didn’t save',
+    args: { defaultReviewId: 'm1', onDecideFlag: fn(async () => { throw new Error('offline'); }) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await press(canvasElement, 'radio', 'Excused');
+        await press(canvasElement, 'button', 'Save and escalate');
+        await expect(await canvas.findByRole('heading', { name: 'Your decision didn’t save' })).toBeInTheDocument();
+        await expect(canvas.getByRole('radio', { name: 'Excused' }), 'the answer is kept').toBeChecked();
+        await expect(canvas.getByRole('button', { name: 'Try again' })).toBeEnabled();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Flag 1 of 3' }), 'it stays on the flag').toBeInTheDocument();
+    },
+};
+
+/** A High conduct flag that was escalated: it leads to the escalation, and can still change. */
+export const ReviewEscalated = {
+    name: 'Review: escalated',
+    args: { defaultReviewId: 'm1', onDecideFlag: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await press(canvasElement, 'radio', 'Unexcused');
+        await expect(await canvas.findByRole('heading', { name: 'This goes to Escalations, not coaching' })).toBeInTheDocument();
+        await press(canvasElement, 'button', 'Add a note');
+        await userEvent.type(await canvas.findByRole('textbox', { name: /Note for the record/ }), 'Spoke over Noor twice.');
+        await press(canvasElement, 'button', 'Save and escalate');
+        await said(canvasElement, 'Lucas’s flag was escalated');
+        await expect(args.onDecideFlag).toHaveBeenLastCalledWith(expect.objectContaining({ area: 'Communication & conduct' }), expect.objectContaining({ escalation: expect.objectContaining({ about: 'Lucas Ferreira', priority: 'High', owner: ME }) }));
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Flag 2 of 3' })).toBeInTheDocument();
+        await press(canvasElement, 'button', 'Previous flag');
+        await expect(await canvas.findByRole('button', { name: 'Change decision' })).toBeInTheDocument();
+    },
+};
+
+/** The recording is on its way. */
+export const ReviewLoading = {
+    name: 'Review: loading',
+    args: { defaultReviewId: 'm1', review: { status: 'loading' } },
+    play: async ({ canvasElement }) => {
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await expect(within(canvasElement).queryByRole('radio')).toBeNull();
+    },
+};
+
+/** The recording didn't load. */
+export const ReviewError = {
+    name: 'Review: didn’t load',
+    args: { defaultReviewId: 'm1', review: { status: 'error' } },
+    play: async ({ canvasElement, args }) => {
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await press(canvasElement, 'button', 'Try again');
+        await expect(args.onRetry).toHaveBeenCalled();
+    },
+};
+
+/** The video didn't load: the transcript still tells what happened, so the flag can be decided. */
+export const ReviewVideoError = {
+    name: 'Review: the video didn’t load',
+    args: { defaultReviewId: 'm1', review: { videoStatus: 'error' } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await expect(canvas.getByText('The video didn’t load')).toBeInTheDocument();
+        await expect(canvas.getByRole('radio', { name: 'Unexcused' })).toBeEnabled();
+    },
+};
+
+/** Add to highlights, from the moment playing. */
+export const ReviewAddHighlight = {
+    name: 'Review: add to highlights',
+    args: { defaultReviewId: 'm1', review: { defaultTime: 1150, defaultIsAddingHighlight: true } },
+    play: async ({ canvasElement }) => {
+        const dialog = await body(canvasElement).findByRole('dialog', { name: 'Add to highlights' });
+        await expect(within(dialog).getByRole('textbox', { name: 'Start' })).toHaveValue('19:10');
+        await settled(canvasElement);
+    },
+};
+
+/** Start to finish: every flag decided in turn, then the next recording, and back to the list where the decided ones are gone. */
+export const ReviewAll = {
+    name: 'Test: decide every flag, then the next recording',
+    tags: TEST,
+    args: { onDecideFlag: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await press(canvasElement, 'button', 'Start reviewing');
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await press(canvasElement, 'button', 'Save and next');
+        await expect(args.onDecideFlag, 'nothing chosen, nothing saved').not.toHaveBeenCalled();
+        for (const [i, next] of ['Flag 2 of 3', 'Flag 3 of 3', null].entries()) {
+            await press(canvasElement, 'radio', 'Excused');
+            await newPress();
+            await press(canvasElement, 'button', /^Save/);
+            await waitFor(() => expect(args.onDecideFlag).toHaveBeenCalledTimes(i + 1));
+            if (next) await expect(await canvas.findByRole('heading', { level: 2, name: next })).toHaveFocus();
+            await newPress();
+        }
+        await expect(await canvas.findByRole('heading', { name: 'Lucas Ferreira’s recording is done' })).toHaveFocus();
+        await press(canvasElement, 'button', 'Next: Ben Adler');
+        await level1(canvasElement, /^Ben Adler/);
+        await newPress();
+        await press(canvasElement, 'button', 'Coaching');
+        await level1(canvasElement, 'Coaching');
+        await expect(tutors(canvas)[0], 'the decided recording left the list').toBe('Ben Adler');
+        await settled(canvasElement);
+    },
+};
+
+/** Undo on the Flag takes a decision back, and the answer is there to change. */
+export const ReviewUndo = {
+    name: 'Test: undo a decision',
+    tags: TEST,
+    args: { defaultReviewId: 'm1', review: { defaultFlagId: 'm1-2' }, onDecideFlag: fn(), onUndoFlag: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        await press(canvasElement, 'radio', 'Excused');
+        await press(canvasElement, 'button', 'Save and next');
+        await said(canvasElement, 'Decision saved');
+        await newPress();
+        await press(canvasElement, 'button', 'Undo');
+        await expect(args.onUndoFlag).toHaveBeenCalledTimes(1);
+        await press(canvasElement, 'button', 'Previous flag');
+        await waitFor(() => expect(canvas.getByRole('radio', { name: 'Excused' })).toBeChecked());
+        await expect(canvas.getByRole('button', { name: /^Save/ })).toBeEnabled();
+    },
+};
+
+/** A card's words: who suggested the moment, and nothing a filter says. */
+const SUGGESTION = /Suggested by (AI|the research team)|Picked by/;
+
+/** Highlights to approve: moments leads, the AI and the research team suggested. */
+export const Highlights = {
+    name: 'Highlights: to approve',
+    args: { defaultTab: 'highlights' },
+    play: async ({ canvasElement }) => {
+        await expectTab(canvasElement, 'Highlights');
+        await expect(within(canvasElement).getAllByRole('button', { name: SUGGESTION })).toHaveLength(3);
+    },
+};
+
+/** One highlight in its Panel: where it goes, and who is asked first. */
+export const HighlightOpen = {
+    name: 'Highlights: approve one',
+    args: { defaultTab: 'highlights', highlightsView: { defaultSelectedId: 'grace-check' } },
+    play: async ({ canvasElement }) => {
+        const panel = await body(canvasElement).findByRole('complementary', { name: 'Letting the student check their own answer' });
+        await expect(within(panel).getByRole('checkbox', { name: 'Clips library' })).toBeChecked();
+        await expect(within(panel).getByText(/one Slack reminder on day 5/)).toBeInTheDocument();
+    },
+};
+
+/** Approve, and the tutor is asked; with only their own review picked, nobody has to be. */
+export const HighlightApprove = {
+    name: 'Test: approve a highlight',
+    tags: TEST,
+    args: { defaultTab: 'highlights', highlightsView: { defaultSelectedId: 'grace-check' } },
+    play: async ({ canvasElement }) => {
+        await press(canvasElement, 'checkbox', 'Clips library');
+        await expect(await body(canvasElement).findByRole('button', { name: 'Approve' })).toBeEnabled();
+        await newPress();
+        await press(canvasElement, 'checkbox', 'Clips library');
+        await newPress();
+        await press(canvasElement, 'button', 'Approve and ask Grace');
+        await said(canvasElement, 'Grace is asked to share it');
+        await waitFor(() => expect(within(canvasElement).getAllByRole('button', { name: SUGGESTION })).toHaveLength(2));
+        await newPress();
+        await press(canvasElement, 'button', 'Undo');
+        await waitFor(() => expect(within(canvasElement).getAllByRole('button', { name: SUGGESTION })).toHaveLength(3));
+    },
+};
+
+/** Approved, and asked: each waits for its tutor's yes. */
+export const HighlightsWaiting = {
+    name: 'Highlights: waiting on tutors',
+    args: { defaultTab: 'highlights', highlightsView: { defaultStatus: 'waiting' } },
+    play: async ({ canvasElement }) => {
+        await expect(await within(canvasElement).findByText('Asked, until Fri, Nov 20')).toBeInTheDocument();
+    },
+};
+
+/** Nothing suggested. */
+export const HighlightsEmpty = {
+    name: 'Highlights: none to approve',
+    args: { defaultTab: 'highlights', highlights: [] },
+    play: async ({ canvasElement }) => {
+        await press(canvasElement, 'button', 'Go to Flags');
+        await expectTab(canvasElement, 'Flags');
+        await press(canvasElement, 'tab', 'Highlights');
+        await expectTab(canvasElement, 'Highlights');
+    },
+};
+
+/** Coach reviews drafted: each suggestion once, for every tutor who would get it. */
+export const Feedback = {
+    name: 'Feedback: by suggestion',
+    args: { defaultTab: 'feedback', now: DRAFTS_READY },
+    play: async ({ canvasElement }) => {
+        await expectTab(canvasElement, 'Feedback');
+        await expect(await within(canvasElement).findByRole('button', { name: 'Accept all ready (7)' })).toBeEnabled();
+    },
+};
+
+/** Accept all ready leaves only what needs a look. */
+export const FeedbackAcceptReady = {
+    name: 'Test: accept every ready suggestion',
+    tags: TEST,
+    args: { defaultTab: 'feedback', now: DRAFTS_READY },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await press(canvasElement, 'button', 'Accept all ready (7)');
+        await said(canvasElement, '7 suggestions accepted');
+        await waitFor(() => expect(within(canvas.getByRole('table', { name: 'Suggestions' })).getAllByRole('row')).toHaveLength(2));
+        await expect(canvas.getByRole('button', { name: 'Review Visit each assigned student once before anyone twice' })).toBeInTheDocument();
+        await newPress();
+        await press(canvasElement, 'button', 'Undo');
+        await expect(await canvas.findByRole('button', { name: 'Accept all ready (7)' })).toBeEnabled();
+    },
+};
+
+/** One suggestion in its Panel: its words, and who gets it. */
+export const FeedbackSuggestion = {
+    name: 'Feedback: one suggestion',
+    args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultSelectedId: 'quiet-minutes' } } },
+    play: async ({ canvasElement }) => {
+        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 4 tutors' })).toBeEnabled();
+        await userEvent.click(body(canvasElement).getByRole('checkbox', { name: 'Nadia Farah' }));
+        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 3 tutors' })).toBeEnabled();
+        await newPress();
+        await userEvent.click(body(canvasElement).getByRole('checkbox', { name: 'Nadia Farah' }));
+        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 4 tutors' })).toBeEnabled();
+    },
+};
+
+/** The same reviews, one row a tutor. */
+export const FeedbackByTutor = {
+    name: 'Feedback: by tutor',
+    args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultGroup: 'tutor' } } },
+    play: async ({ canvasElement }) => {
+        await expect(await within(canvasElement).findByRole('link', { name: 'Ben Adler' })).toBeInTheDocument();
+        await expect(within(canvasElement).getByText('1–10 of 19')).toBeInTheDocument();
+    },
+};
+
+/** One tutor's review, item by item. */
+export const FeedbackTutor = {
+    name: 'Feedback: one tutor',
+    args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultGroup: 'tutor', defaultSelectedId: 'Ben Adler' } } },
+    play: async ({ canvasElement }) => {
+        await expect(await body(canvasElement).findByRole('button', { name: 'Accept all (4)' })).toBeEnabled();
+    },
+};
+
+/** An item the supervisor adds to a tutor's review. */
+export const FeedbackAddItem = {
+    name: 'Feedback: add an item',
+    args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultGroup: 'tutor', defaultSelectedId: 'Ben Adler', defaultIsAdding: true } } },
+    play: async ({ canvasElement }) => {
+        await expect(await body(canvasElement).findByRole('textbox', { name: 'What went well' })).toBeInTheDocument();
+        await expect(body(canvasElement).getByRole('button', { name: 'Add item' })).toBeInTheDocument();
+    },
+};
+
+/** Before the drafts are written. */
+export const FeedbackNotDrafted = {
+    name: 'Feedback: drafts not ready',
+    args: { defaultTab: 'feedback', feedbackView: { defaultView: 'reviews' } },
+    play: async ({ canvasElement }) => {
+        await expect(await within(canvasElement).findByText('No coach reviews to check yet')).toBeInTheDocument();
+    },
+};
+
+/** Tutors whose earlier advice hasn't landed, and what to try next. */
+export const FollowUps = {
+    name: 'Follow-ups',
+    args: { defaultTab: 'feedback' },
+    play: async ({ canvasElement }) => {
+        await expect(await within(canvasElement).findByRole('button', { name: 'Assign a lesson to Marcus Bell' })).toBeInTheDocument();
+    },
+};
+
+/** Assign a lesson, with a due date and a note. */
+export const FollowUpLesson = {
+    name: 'Follow-ups: assign a lesson',
+    args: { defaultTab: 'feedback', feedbackView: { followUps: { defaultOpenId: 'marcus' } } },
+    play: async ({ canvasElement }) => {
+        const dialog = await body(canvasElement).findByRole('dialog', { name: 'Assign a lesson to Marcus Bell' });
+        await expect(within(dialog).getByLabelText('Due')).toBeInTheDocument();
+    },
+};
+
+/** Assigned: the row moves to In progress, and focus goes back to the list. */
+export const FollowUpAssign = {
+    name: 'Test: assign a lesson and remind',
+    tags: TEST,
+    args: { defaultTab: 'feedback', onFollowUp: fn() },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await press(canvasElement, 'button', 'Assign a lesson to Marcus Bell');
+        await newPress();
+        await press(canvasElement, 'button', 'Assign lesson');
+        await said(canvasElement, 'Lesson assigned');
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Assign a lesson to Marcus Bell' })).toBeNull());
+        await waitFor(() => expect(canvasElement).toContainElement(document.activeElement));
+        await newPress();
+        await press(canvasElement, 'button', 'Remind Tomás Greer');
+        await newPress();
+        await press(canvasElement, 'button', 'Send on Slack');
+        await said(canvasElement, 'Tomás gets a reminder');
+        await expect(await canvas.findByText('Reminded today')).toBeInTheDocument();
+    },
+};
+
+/** Send a note: now on Slack, in the Friday digest by email, or with the next coach review. */
+export const FollowUpNote = {
+    name: 'Follow-ups: send a note',
+    args: { defaultTab: 'feedback', feedbackView: { followUps: { defaultOpenId: 'ada' } } },
+    play: async ({ canvasElement }) => {
+        await expect(await body(canvasElement).findByRole('button', { name: 'Add to Friday digest' })).toBeEnabled();
+        await press(canvasElement, 'radio', 'Now, on Slack');
+        await expect(await body(canvasElement).findByRole('button', { name: 'Send on Slack' })).toBeEnabled();
+    },
+};
+
+/** Remind a tutor of what is under way. */
+export const FollowUpRemind = {
+    name: 'Follow-ups: remind',
+    args: { defaultTab: 'feedback', feedbackView: { followUps: { defaultOpenId: 'tomas' } } },
+    play: async ({ canvasElement }) => {
+        await expect(await body(canvasElement).findByRole('dialog', { name: 'Remind Tomás Greer?' })).toBeInTheDocument();
+    },
+};
+
+/** Nobody to follow up with. */
+export const FollowUpsEmpty = {
+    name: 'Follow-ups: none',
+    args: { defaultTab: 'feedback', followUps: [] },
+    play: async ({ canvasElement }) => {
+        await expect(await within(canvasElement).findByText('No follow-ups')).toBeInTheDocument();
+    },
+};
+
+/** The week's debrief, before it goes to the leads. */
+export const Debrief = {
+    name: 'Debrief: draft',
+    args: { defaultTab: 'debrief' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectTab(canvasElement, 'Debrief');
+        await expect(canvas.getByRole('button', { name: 'Send to 8 leads' })).toBeEnabled();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'This week’s agenda' })).toBeInTheDocument();
+    },
+};
+
+/** What each lead gets, before it is sent. */
+export const DebriefSend = {
+    name: 'Debrief: send',
+    args: { defaultTab: 'debrief', debriefView: { defaultModal: 'send' } },
+    play: async ({ canvasElement }) => {
+        await expect(await body(canvasElement).findByRole('dialog', { name: 'Send the debrief to 8 leads?' })).toBeInTheDocument();
+    },
+};
+
+/** Carry over what wasn't done, take a point off and put it back, then send. */
+export const DebriefPrepare = {
+    name: 'Test: prepare and send the debrief',
+    tags: TEST,
+    args: { defaultTab: 'debrief', onSendDebrief: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await press(canvasElement, 'button', /^Carry to this week/);
+        await waitFor(() => expect(canvas.queryByRole('button', { name: /^Carry to this week/ })).toBeNull());
+        await newPress();
+        const first = canvas.getAllByRole('button', { name: /^Remove: Quiet stretches/ })[0];
+        await clickWhenPointable(first);
+        await waitFor(() => expect(canvas.queryByRole('button', { name: /^Remove: Quiet stretches/ })).toBeNull());
+        await newPress();
+        await press(canvasElement, 'button', 'Undo');
+        await expect(await canvas.findByRole('button', { name: /^Remove: Quiet stretches/ })).toBeInTheDocument();
+        await newPress();
+        await press(canvasElement, 'button', 'Send to 8 leads');
+        await newPress();
+        await press(canvasElement, 'button', 'Send');
+        await waitFor(() => expect(args.onSendDebrief).toHaveBeenCalledTimes(1));
+        await said(canvasElement, 'Debrief sent');
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Send to 8 leads' })).toBeNull());
+    },
+};
+
+/** Changed after the leads got it: they get the update only when it is sent. */
+export const DebriefChanged = {
+    name: 'Debrief: changed since it was sent',
+    args: { defaultTab: 'debrief', debriefView: { defaults: { sentAt: '2026-11-19T13:40', isChanged: true } } },
+    play: async ({ canvasElement }) => {
+        await expect(await within(canvasElement).findByRole('button', { name: 'Send update' })).toBeEnabled();
+    },
+};
+
+/** The draft didn't save. */
+export const DebriefNotSaved = {
+    name: 'Debrief: not saved',
+    args: { defaultTab: 'debrief', debriefView: { defaults: { saveStatus: 'failed' } } },
+    play: async ({ canvasElement }) => {
+        await expect(await within(canvasElement).findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+/** On the shared screen: one step at a time, with nothing about where a point came from. */
+export const DebriefPresenting = {
+    name: 'Debrief: presenting',
+    args: { defaultTab: 'debrief', defaultIsPresenting: true },
+    play: async ({ canvasElement }) => {
+        await expect(await level1(canvasElement, 'Last week: 3 of 4 actions done')).toHaveFocus();
+    },
+};
+
+/** Through every step, then back to Present. */
+export const DebriefPresentThrough = {
+    name: 'Test: present the debrief to the end',
+    tags: TEST,
+    args: { defaultTab: 'debrief' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await press(canvasElement, 'button', 'Present');
+        await level1(canvasElement, 'Last week: 3 of 4 actions done');
+        for (let i = 0; i < 4; i += 1) {
+            for (const source of canvas.queryAllByText('Suggested by AI')) await expect(source, 'the leads don’t see where a point came from').not.toBeVisible();
+            await newPress();
+            await press(canvasElement, 'button', 'Next');
+        }
+        await level1(canvasElement, 'New actions');
+        await newPress();
+        await press(canvasElement, 'button', 'Done');
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Present' })).toHaveFocus());
+        await settled(canvasElement);
     },
 };
 

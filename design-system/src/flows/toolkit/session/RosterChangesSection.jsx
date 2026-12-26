@@ -28,7 +28,7 @@ const lastOf = (name) => name.split(' ').slice(1).join(' ');
 /**
  * A student as the session view shows them once a preferred name is saved:
  * the preferred name in place of the first name everywhere, with the legal
- * name kept for the editor's caption. With no name saved, as they are.
+ * name kept to tell when a student goes back to it, never to show. With no name saved, as they are.
  */
 export const shownAs = (student, saved) => {
     const legalName = student.name;
@@ -93,13 +93,14 @@ const LINE = { margin: 0, color: 'var(--ds-text-subtle)' };
 /**
  * The preferred-name editor the student pop-up's More menu opens in place of
  * its title: the Preferred name field, starting from the name the student
- * goes by now, Save and Cancel beside it, and the legal name under it. It
+ * goes by now, Save and Cancel beside it, and under it that the legal name
+ * doesn't change. It never says what that name is: the student may not want it
+ * seen, and a tutor's screen can be shared. It
  * takes focus as it opens. Enter saves and Escape cancels, without closing
  * the pop-up; Save with the name emptied or unchanged is a Cancel.
  */
 export const PreferredNameEdit = ({
-    legalName,
-    isLegalNameHidden = false,
+    name,
     defaultValue = '',
     onSave,
     onCancel,
@@ -153,7 +154,7 @@ export const PreferredNameEdit = ({
         }
     };
 
-    // The failure message and the legal name sit under the whole row, so neither pushes the field above Save and Cancel; the field names the legal name as its description, Try again names the message.
+    // The failure message and the legal name line sit under the whole row, so neither pushes the field above Save and Cancel; the field has the legal name line as its description, Try again names the message.
     return (
         <div style={EDITOR} data-name-edit>
             <div style={EDIT_ROW}>
@@ -175,7 +176,7 @@ export const PreferredNameEdit = ({
                     aria-describedby={failed ? errorId : undefined}
                     onClick={save}
                     isLoading={isSaving}
-                    data-agent-confirm={`Changes the name every tutor sees for ${legalName}\n${newName ? `Shows “${newName}” instead` : 'No new name is typed yet'}`}
+                    data-agent-confirm={`Changes the name every tutor sees for ${name}\n${newName ? `Shows “${newName}” instead` : 'No new name is typed yet'}`}
                 />
                 <Button text="Cancel" onClick={onCancel} disabled={isSaving} />
             </div>
@@ -189,16 +190,14 @@ export const PreferredNameEdit = ({
                     The name you typed is kept. Check your connection, then Try again.
                 </SectionMessage>
             ) : null}
-            <p id={helperId} className="body-sm" style={HELPER}>{isLegalNameHidden ? 'Their legal name stays on the record.' : `Legal name stays ${legalName}.`}</p>
+            <p id={helperId} className="body-sm" style={HELPER}>Their legal name doesn’t change.</p>
         </div>
     );
 };
 
 PreferredNameEdit.propTypes = {
-    /** The student's legal name, which the caption says stays. */
-    legalName: PropTypes.string.isRequired,
-    /** The record holds another legal name, not known here: the caption says it stays, without naming it. */
-    isLegalNameHidden: PropTypes.bool,
+    /** The student's name as tutors see it now, for an agent's confirm. */
+    name: PropTypes.string.isRequired,
     /** The name the field starts from: the first name the student goes by now. */
     defaultValue: PropTypes.string,
     /** Save, or Enter: called with the name as typed, trimmed, when it is new. */

@@ -102,7 +102,7 @@ describe('Training › LessonsPage', () => {
             expect(topHeading).toBeInTheDocument();
             expect(screen.getByText('From your November feedback')).toBeInTheDocument();
             expect(screen.getByText('40% · about 9 min left')).toBeInTheDocument();
-            expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
+            expect(screen.getByRole('progressbar', { name: 'Responding to Negative Self-Talk progress' })).toHaveAttribute('aria-valuenow', '40');
 
             // Icon chosen by hasAi (true -> wand-magic-sparkles / AI feedback)
             expect(within(topHeading).getByRole('img', { name: 'AI feedback' })).toBeInTheDocument();

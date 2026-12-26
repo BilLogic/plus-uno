@@ -65,7 +65,7 @@ describe('FeedbackPageBody', () => {
             expect(screen.getByText(/sessions · /)).toHaveTextContent('8 sessions · 7 reflections on time · you tried last time’s tip with Kiera');
 
             const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-            expect(headings).toEqual(['You have 6 on-time reflections in a row', 'Doing well', 'Try next']);
+            expect(headings).toEqual(['You have 6 on-time reflections in a row', 'Doing well', 'Try next', 'Milestones']);
 
             const well = within(group('Doing well')).getAllByRole('button');
             expect(well).toHaveLength(1);

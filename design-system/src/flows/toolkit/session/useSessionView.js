@@ -1,17 +1,18 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { JOIN_AND_RECORD_STEPS, SESSION_STAGES } from '../fixtures.js';
+import { JOIN_AND_RECORD_STEPS, LEAD_SESSION_STAGES, SESSION_STAGES } from '../fixtures.js';
 import useSaves from '../../shared/useSaves.js';
 import { reportToSend } from './RosterChangesSection.jsx';
 
-const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id);
+// A lead's stages hold every stage a tutor has, in the same order.
+const indexOfStage = (id) => LEAD_SESSION_STAGES.findIndex((stage) => stage.id === id);
 
 /**
  * A session as the tutor first opens it: on Get ready, nothing checked or
  * moved past, no reflection sent or drafted, no lead tutor asked for and
  * no student marked or noted. `checked` holds Get ready's checklist by step id;
  * `recorded` holds Work with students' attendance and engagement by student
- * id (`{ attendance, engagement }`); `notes` holds each student's Today's
+ * id (`{ attendance, engagement }`, with `helped` for a goal-exempt student); `notes` holds each student's Today's
  * note from the student pop-up, by student id; `goals` holds each finished
  * goal check-in, by student id (`{ effort, progress, strategy }`), which
  * marks the student Checked; `editingGoal` holds the student whose check-in
@@ -20,15 +21,18 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
  * hides the goal check-in's share message; `names` holds each preferred
  * name saved, by student id (`{ name, was, at }`); `reports` each roster
  * change sent to the supervisor, by student id (`{ change, detail, match,
- * note, at }`); `walkIns` each walk-in's usual-class answer, by student id;
+ * note, at }`); `goalReports` each report of wrong goal data, by student id
+ * (`{ expected, at }`), and `goalReportDrafts` what is typed of one not yet
+ * sent; `walkIns` each walk-in's usual-class answer, by student id;
  * `added` each student the tutor added (`{ student, addedBy, at }`), in order;
  * `furthest` is the index
  * of the furthest stage the tutor has been on; `reportDrafts` and
  * `checkinDrafts` hold, by student id, a roster change not yet sent and a
  * goal check-in not yet finished, so closing the pop-up keeps them; `draft` is the reflection as
- * Reflect last reported it (`{ screen, answers }`).
+ * Reflect last reported it (`{ screen, answers }`). `lead` holds what only a
+ * lead tutor does (`useLeadStages`): tutors marked and students moved, by id.
  */
-const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, reportDrafts: {}, checkinDrafts: {}, walkIns: {}, added: [], furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
+const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, goalReports: {}, reportDrafts: {}, goalReportDrafts: {}, checkinDrafts: {}, walkIns: {}, added: [], furthest: 0, reflected: false, draft: null, leadRequestedAt: null, lead: {} };
 
 const without = (map, key) => {
     const { [key]: _gone, ...rest } = map;
@@ -107,6 +111,17 @@ const useSessionView = (initial) => {
         reportDrafts: { ...s.reportDrafts, [studentId]: draft },
     })), [change]);
 
+    const sendGoalReport = useCallback((id, studentId, goalReport) => change(id, (s) => ({
+        ...s,
+        goalReports: { ...s.goalReports, [studentId]: goalReport },
+        goalReportDrafts: without(s.goalReportDrafts, studentId),
+    })), [change]);
+
+    const keepGoalReport = useCallback((id, studentId, expected) => change(id, (s) => ({
+        ...s,
+        goalReportDrafts: { ...s.goalReportDrafts, [studentId]: expected },
+    })), [change]);
+
     const keepCheckin = useCallback((id, studentId, draft) => change(id, (s) => ({
         ...s,
         checkinDrafts: { ...s.checkinDrafts, [studentId]: draft },
@@ -161,6 +176,8 @@ const useSessionView = (initial) => {
 
     const saveDraft = useCallback((id, draft) => change(id, (s) => ({ ...s, draft })), [change]);
 
+    const updateLead = useCallback((id, next) => change(id, (s) => ({ ...s, lead: { ...s.lead, ...next(s.lead) } })), [change]);
+
     const { reset: resetSaves } = saves;
     const reset = useCallback(() => {
         setById(seed);
@@ -168,22 +185,22 @@ const useSessionView = (initial) => {
     }, [resetSaves, seed]);
 
     return useMemo(
-        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, keepCheckin, answerWalkIn, addStudent, removeStudent, hideShare, requestLead, markReflected, saveDraft, saves, reset }),
-        [addStudent, answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepReport, markReflected, record, removeStudent, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendReport, startGoalEdit, stateOf]
+        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, sendGoalReport, keepGoalReport, keepCheckin, answerWalkIn, addStudent, removeStudent, hideShare, requestLead, markReflected, saveDraft, updateLead, saves, reset }),
+        [addStudent, answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepGoalReport, keepReport, markReflected, record, removeStudent, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendGoalReport, sendReport, startGoalEdit, stateOf, updateLead]
     );
 };
 
-/** Whether every Get ready step is checked. */
-export const isChecklistDone = (checked = {}) => JOIN_AND_RECORD_STEPS.every((step) => checked[step.id]);
+/** Whether every Get ready step is checked: a tutor's Join and record, or the `steps` given. */
+export const isChecklistDone = (checked = {}, steps = JOIN_AND_RECORD_STEPS) => steps.every((step) => checked[step.id]);
 
 /**
  * Whether a stage shows done: the tutor has moved past it; for Get ready,
  * also every step checked; for Reflect, the reflection sent.
  */
-export const isStageDone = (state, stageId) => {
+export const isStageDone = (state, stageId, steps) => {
     if (stageId === 'reflect') return state.reflected;
     const passed = indexOfStage(stageId) < state.furthest;
-    return stageId === SESSION_STAGES[0].id ? passed || isChecklistDone(state.checked) : passed;
+    return stageId === SESSION_STAGES[0].id ? passed || isChecklistDone(state.checked, steps) : passed;
 };
 
 export default useSessionView;

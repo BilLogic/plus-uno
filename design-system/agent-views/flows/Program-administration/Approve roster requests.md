@@ -22,27 +22,32 @@ As a supervisor, I want to see what a roster request changes before I decide it 
    - **State:** `MoveRequest`
    - **Parts:** Requests table
 
-3. To turn one down, select Decline and write why. The person who asked reads it, a tutor at their next session and a teacher in the Weekly Class Report. It asks for the reason if it is empty.
+3. In a busy week, tick several moves and select Approve. One list shows the class each student leaves and joins and the day it starts, before anything is saved. A move to another school, or one that another request or a school update speaks against, is left out with why.
+   - **Screen:** Admin/Students/Overview
+   - **State:** `ApproveSeveralMoves`
+   - **Parts:** Requests table
+
+4. To turn one down, select Decline and write why. The person who asked reads it, a tutor at their next session and a teacher in the Weekly Class Report. It asks for the reason if it is empty.
    - **Screen:** Admin/Students/Overview
    - **State:** `DeclineRequest`
    - **Parts:** Requests table
 
-4. A tutor who is not sure of a class leaves it to you: pick the class, or email the teacher to check first. The request stays until you pick.
+5. A tutor who is not sure of a class leaves it to you: pick the class, or email the teacher to check first. The request stays until you pick.
    - **Screen:** Admin/Students/Overview
    - **State:** `ConfirmTheClass`
    - **Parts:** Requests table
 
-5. For a student added in session, pick the teacher and group they are missing. The grade follows the class.
+6. For a student added in session, pick the teacher and group they are missing. The grade follows the class.
    - **Screen:** Admin/Students/Overview
    - **State:** `MissingDetails`
    - **Parts:** Requests table
 
-6. For a preferred name, keep it or go back to the legal name. The legal name stays on the record either way.
+7. For a preferred name, keep it or go back to the legal name. The legal name stays on the record either way.
    - **Screen:** Admin/Students/Overview
    - **State:** `PreferredName`
    - **Parts:** Requests table
 
-7. Each decision saves at once and lands as a Flag with Undo. Recently decided keeps Undo for 14 days, until the same student changes again. A decision that did not save puts the request back and says so.
+8. Each decision saves at once and lands as a Flag with Undo. Recently decided keeps Undo for 14 days, until the same student changes again. A decision that did not save puts the request back and says so.
    - **Screen:** Admin/Students/Overview
    - **State:** `NothingToDecide`
    - **Parts:** Requests table

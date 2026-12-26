@@ -49,7 +49,7 @@ export const ANATOMY = [
     { label: 'Not now', selector: `${DIALOG} .plus-dialog-footer button:first-child`, component: 'Button, default', description: 'Back to the pop-up, nothing sent', side: 'start', at: 'end' },
     { label: 'Send', selector: `${DIALOG} .plus-dialog-footer button:last-child`, component: 'Button, primary', description: '"Send to {supervisor}"; with something missing, marks the field to fix', side: 'end', at: 'end' },
     { label: 'Pop-up More menu', selector: '[role="menu"]', component: 'DropdownMenu', description: `${OTHER_STATES}from More in the student pop-up's header: Edit preferred name and Report a roster change`, side: 'end', at: 'start' },
-    { label: 'Preferred name editor', selector: `${DIALOG} [data-name-edit]`, component: 'Flow-local form: TextField and Buttons', description: `${OTHER_STATES}in place of the pop-up's title: Preferred name, the legal name under it, Save and Cancel`, side: 'end', at: 'start' },
+    { label: 'Preferred name editor', selector: `${DIALOG} [data-name-edit]`, component: 'Flow-local form: TextField and Buttons', description: `${OTHER_STATES}in place of the pop-up's title: Preferred name, Save and Cancel`, side: 'end', at: 'start' },
     { label: 'Record matcher', selector: `${REPORT} [data-record-matcher]`, component: 'Flow-local: RadioGroup, card, in the option\'s reveal', description: `${OTHER_STATES}under Same student as another record: the school's other records, each with initials, then name over grade, teacher and when last seen; the picked one tagged Selected`, side: 'end', at: 'middle' },
     { label: 'Walk-in prompt', selector: '[data-walk-in]', component: 'SectionMessage, info, with ButtonGroup', description: `${OTHER_STATES}under the list for a student added today: is this their usual class? Each answer is a button`, side: 'end', at: 'end' },
     { label: 'Roster tag', selector: '[data-roster-tag]', component: 'StatusTag with Tooltip', description: `${OTHER_STATES}beside the name, or under it when the column is narrow: Added today (info) or Move pending (warning), its tooltip saying who and when`, side: 'end', at: 'middle' },
@@ -64,7 +64,7 @@ export const RULES = [
     'Optional fields are marked (optional), as Anything to add? is.',
     'Send goes to the session\'s supervisor with only the answers for the change picked. Sent with something missing, the report stays, marks the field to fix and moves focus to it.',
     'Nothing changes on the roster until the supervisor approves: the student stays, tagged Move pending, and the tooltip says who it went to and when. While a report waits, the student\'s More menu offers no second one.',
-    'Edit preferred name puts the Preferred name field in place of the pop-up\'s title, with Save and Cancel beside it and the legal name under it. Enter saves and Escape cancels. Saved, the name shows everywhere in the session view, and a Flag offers Undo; Undo puts the old name back and focus goes to the student\'s row. Saving the name emptied or unchanged is a Cancel.',
+    'Edit preferred name puts the Preferred name field in place of the pop-up\'s title, with Save and Cancel beside it. The line under it says the legal name doesn’t change, and never what it is; neither does the Flag or Reflect. Enter saves and Escape cancels. Saved, the name shows everywhere in the session view, and a Flag offers Undo; Undo puts the old name back and focus goes to the student\'s row. Saving the name emptied or unchanged is a Cancel.',
     'A student added during the session is tagged Added today and stays on the roster. Under the list, a prompt asks whether this is their usual class; each answer is a button, and pressing one sends it and the prompt goes.',
     'The next session shows the supervisor\'s decisions above Students: approved in success, declined in warning with the reason. Each has a corner Dismiss, and a double press on it dismisses one.',
     'Reflect\'s wrap-up lists the session\'s roster changes: each change sent, pending, then each preferred name saved.',
@@ -286,7 +286,7 @@ export const PopupMore = {
     },
 };
 
-/** Edit preferred name: the field in place of Iris's name, her legal name under it, Save and Cancel. */
+/** Edit preferred name: the field in place of Iris's name, Save and Cancel, and under it that her legal name doesn’t change. */
 export const EditName = {
     tags: ['!dev'],
     name: 'Edit preferred name',
@@ -295,7 +295,7 @@ export const EditName = {
         const dialog = dialogOf(canvasElement);
         const field = dialog.getByRole('textbox', { name: 'Preferred name' });
         await expect(field).toHaveValue('Iris');
-        await expect(field).toHaveAccessibleDescription('Legal name stays Iris Calloway.');
+        await expect(field).toHaveAccessibleDescription('Their legal name doesn’t change.');
         await expect(dialog.getByRole('button', { name: 'Save' })).toBeInTheDocument();
         await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
     },

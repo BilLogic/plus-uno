@@ -131,6 +131,154 @@
         "NoSessionsYet"
       ]
     },
+    "CancelSessionModal": {
+      "name": "Cancel session modal",
+      "componentName": "CancelSessionModal",
+      "flow": "Admin",
+      "description": "Cancel a session before it starts: which one, a reason, and a note its tutors can read. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.",
+      "source": "design-system/src/flows/admin/session-view/CancelSessionModal.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/CancelSessionModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "CloseButton",
+          "SectionMessage",
+          "Select",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Form",
+        "Sending",
+        "Failed",
+        "AlreadyCanceled",
+        "Started"
+      ]
+    },
+    "CoachReviewTable": {
+      "name": "Coach review table",
+      "componentName": "CoachReviewTable",
+      "flow": "Admin",
+      "description": "Coach reviews to check before tutors read them, one row for each suggestion or for each tutor: the same items, so a choice made in one shows in the other. Accept all ready leaves out what needs a look. A suggestion is edited for everyone it fits; a tutor's review item by item. Before the drafts are ready, it says when they will be and how the last ones went.",
+      "source": "design-system/src/flows/admin/coaching/CoachReviewTable.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/CoachReviewTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "Avatar",
+          "AvatarGroup",
+          "Button",
+          "Checkbox",
+          "DynamicTable",
+          "EmptyState",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "RadioGroup",
+          "RowAction",
+          "SectionMessage",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Generative AI",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "ByTutor",
+        "SuggestionOpen",
+        "TutorOpen",
+        "DraftsNotReady",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "DebriefView": {
+      "name": "Debrief",
+      "componentName": "DebriefView",
+      "flow": "Admin",
+      "description": "Admin › Coaching, Debrief: the weekly meeting with the leads, prepared as a draft that saves itself. Last week's actions, this week's points, what the AI suggests and the new actions, then Send to the leads on Slack. After it is sent it can still change, and says so until the update is sent.",
+      "source": "design-system/src/flows/admin/coaching/DebriefView.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Debrief.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "BarChart",
+          "Button",
+          "DatePicker",
+          "EmptyState",
+          "Heading",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "Modal",
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Forms",
+          "Generative AI",
+          "Loading",
+          "Notifications",
+          "Saving"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "SendModal",
+        "Sent",
+        "Changed",
+        "NotSaved",
+        "Empty",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
     "EscalationsTable": {
       "name": "Escalations table",
       "componentName": "EscalationsTable",
@@ -201,6 +349,48 @@
         "CouldntLoad"
       ]
     },
+    "FlagDecision": {
+      "name": "Flag decision",
+      "componentName": "FlagDecision",
+      "flow": "Admin",
+      "description": "One flag and its decision: what the AI saw and how sure it is, then Unexcused, Excused or Not a violation. Area and severity start as the AI's, behind Change. Saving asks for whatever is missing, keeps the answers when it fails, and says before it saves when a High conduct flag will be escalated.",
+      "source": "design-system/src/flows/admin/coaching/FlagDecision.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/FlagDecision.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Heading",
+          "IconButton",
+          "RadioGroup",
+          "SectionMessage",
+          "Select",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "NotAViolation",
+        "Escalates",
+        "Saving",
+        "DidntSave",
+        "Decided",
+        "YourFlag"
+      ]
+    },
     "FlagsTable": {
       "name": "Flags table",
       "componentName": "FlagsTable",
@@ -249,6 +439,200 @@
         "Loading",
         "CouldntLoad",
         "CaughtUp"
+      ]
+    },
+    "FollowUpsTable": {
+      "name": "Follow-ups table",
+      "componentName": "FollowUpsTable",
+      "flow": "Admin",
+      "description": "Follow-ups: tutors whose earlier advice hasn't landed, and the next thing to try with each. A row's action assigns the lesson or sends the note, with its words and channel in a Modal, or reminds a tutor of what is under way.",
+      "source": "design-system/src/flows/admin/coaching/FollowUpsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/FollowUpsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CheckboxGroup",
+          "DatePicker",
+          "DynamicTable",
+          "EmptyState",
+          "Icon",
+          "Illustration",
+          "RadioGroup",
+          "RowAction",
+          "Select",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "AssignALesson",
+        "SendANote",
+        "None",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "HighlightsView": {
+      "name": "Highlights",
+      "componentName": "HighlightsView",
+      "flow": "Admin",
+      "description": "Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes. Only the tutor sees a clip until they agree to share it.",
+      "source": "design-system/src/flows/admin/coaching/HighlightsView.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Highlights.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "Avatar",
+          "Button",
+          "CheckboxGroup",
+          "EmptyState",
+          "Facts",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "SectionMessage",
+          "Skeleton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Open",
+        "BlurringFaces",
+        "Waiting",
+        "Shared",
+        "NoneToApprove",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "LiveStudentsTable": {
+      "name": "Live students table",
+      "componentName": "LiveStudentsTable",
+      "flow": "Admin",
+      "description": "Work with students as the supervisor follows it: one row for each tutor with how many of their students are here and how many are still to mark. A row opens that tutor's students in a Panel. Nothing here can be changed.",
+      "source": "design-system/src/flows/admin/session-view/LiveStudentsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/LiveStudentsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "Heading",
+          "HeadingContextProvider",
+          "StatusTag"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Running",
+        "NotAssigned",
+        "BeforeItStarts",
+        "Loading",
+        "CouldntLoad",
+        "TutorsStudents"
+      ]
+    },
+    "RecordingPlayer": {
+      "name": "Recording player",
+      "componentName": "RecordingPlayer",
+      "flow": "Admin",
+      "description": "A recording's player: the picture, its controls, then the timeline. The slider moves through the recording by key or pointer; the lanes under it share its scale, so a flag, a visit and a quiet stretch line up. A flag is numbered and named, never told by color alone.",
+      "source": "design-system/src/flows/admin/coaching/RecordingPlayer.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/RecordingPlayer.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "CheckboxItem",
+          "DropdownMenu",
+          "DropdownMenuSection",
+          "EmptyState",
+          "Icon",
+          "IconButton",
+          "Illustration",
+          "RadioItem",
+          "Range",
+          "Skeleton"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Loading"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Playing",
+        "AllLanes",
+        "VideoLoading",
+        "VideoCouldntLoad"
       ]
     },
     "ReflectionsTable": {
@@ -314,7 +698,7 @@
       "name": "Requests table",
       "componentName": "RequestsTable",
       "flow": "Admin",
-      "description": "Roster requests: everything that would change a roster and waits for a supervisor, whoever sent it. A row opens the request in a floating Panel that shows what changes before anything is saved. Below the queue, Recently decided keeps each decision with its Undo for 14 days.",
+      "description": "Roster requests: everything that would change a roster and waits for a supervisor, whoever sent it. A row opens the request in a floating Panel that shows what changes before anything is saved. Several simple moves can be approved together, after one list of what each changes. Below the queue, Recently decided keeps each decision with its Undo for 14 days.",
       "source": "design-system/src/flows/admin/students/RequestsTable.jsx",
       "storyFile": "design-system/src/screens/admin/students/RequestsTable.stories.jsx",
       "builtFrom": {
@@ -325,6 +709,8 @@
           "EmptyState",
           "Facts",
           "FlagGroup",
+          "FooterActions",
+          "Heading",
           "HeadingContextProvider",
           "Icon",
           "Illustration",
@@ -338,6 +724,7 @@
           "VisuallyHidden"
         ],
         "containers": [
+          "Modal",
           "PanelBody",
           "PanelCloseAction",
           "PanelContainer",
@@ -366,6 +753,7 @@
         "TwoSchoolIds",
         "SchoolUpdate",
         "BrokenUpdate",
+        "SeveralMoves",
         "NothingToDecide",
         "NoMatch",
         "Loading",
@@ -523,6 +911,149 @@
         "NothingNeedsYou",
         "NoMatch",
         "NoSessions",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "SessionReflectionsTable": {
+      "name": "Session reflections table",
+      "componentName": "SessionReflectionsTable",
+      "flow": "Admin",
+      "description": "The reflections one session's tutors owe, for its supervisor: who has sent theirs, when, and who is late. A sent one opens in a Panel to read. One still owed has an email link, to ask for it.",
+      "source": "design-system/src/flows/admin/session-view/SessionReflectionsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/SessionReflectionsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "DynamicTable",
+          "EmptyState",
+          "LinkButton",
+          "StatusTag"
+        ],
+        "containers": [
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Due",
+        "Overdue",
+        "NotEnded",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "Transcript": {
+      "name": "Transcript",
+      "componentName": "Transcript",
+      "flow": "Admin",
+      "description": "What was said and what happened, by visit. A line's time moves the recording there; its box picks it, and a second box picks everything between. A flagged stretch opens with its flag, which opens the decision. Flagged keeps only the visits that hold one.",
+      "source": "design-system/src/flows/admin/coaching/Transcript.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Transcript.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "Avatar",
+          "Button",
+          "Checkbox",
+          "EmptyState",
+          "ScrollBar",
+          "SegmentedControl",
+          "Select",
+          "StatusTag"
+        ],
+        "containers": [
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Selection"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Flagged",
+        "LinesPicked"
+      ]
+    },
+    "TutorGroupsSection": {
+      "name": "Tutor groups section",
+      "componentName": "TutorGroupsSection",
+      "flow": "Admin",
+      "description": "Who works with whom in one session, to read: a card for each tutor with the students the lead gave them. An absent or late student says so. The lead moves students in their own view, never the supervisor here.",
+      "source": "design-system/src/flows/admin/session-view/TutorGroupsSection.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/TutorGroupsSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "EmptyState",
+          "Skeleton"
+        ],
+        "containers": [
+          "Card",
+          "Section"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Assigned",
+        "NotAssigned",
+        "BeforeItStarts",
+        "NoLead",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "TutorRosterTable": {
+      "name": "Tutor roster table",
+      "componentName": "TutorRosterTable",
+      "flow": "Admin",
+      "description": "The tutors on one session, for its supervisor: who leads, who called off, who could step in and, once it starts, who the lead has marked. Each has an email link, since contact stays outside the app.",
+      "source": "design-system/src/flows/admin/session-view/TutorRosterTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/TutorRosterTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "DynamicTable",
+          "LinkButton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Table"
+        ],
+        "patterns": [
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "BeforeItStarts",
+        "Running",
+        "PartlyMarked",
+        "Canceled",
         "Loading",
         "CouldntLoad"
       ]
@@ -877,6 +1408,224 @@
       "states": []
     }
   },
+  "Research": {
+    "AgreementTable": {
+      "name": "Agreement table",
+      "componentName": "AgreementTable",
+      "flow": "Research",
+      "description": "Agreement: how often supervisors called the AI's flags a violation, for one week. Four figures sum it up, then one row for each area, the most decided first. An area's row opens why supervisors disagreed. Spot-check opens a random sample of last week's flags to rate. A small sample gets no verdict.",
+      "source": "design-system/src/flows/research/ai-accuracy/AgreementTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/AgreementTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ChangeTag",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Illustration",
+          "ProgressBar",
+          "RadioGroup",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Indicators",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "LastWeek",
+        "AnExperiment",
+        "NothingDecided",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ConfigurationsTable": {
+      "name": "Configurations table",
+      "componentName": "ConfigurationsTable",
+      "flow": "Research",
+      "description": "Configurations: the model, temperature, prompt and rule set of every run the AI pipeline recorded, Live first. Read only: each row leads to its experiment. A draft has not run, so it is not here.",
+      "source": "design-system/src/flows/research/ai-accuracy/ConfigurationsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ConfigurationsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "ChangeTag",
+          "Code",
+          "DynamicTable",
+          "EmptyState",
+          "ProgressBar",
+          "Skeleton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Card",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "Recorded",
+        "NoneYet",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ExperimentsTable": {
+      "name": "Experiments table",
+      "componentName": "ExperimentsTable",
+      "flow": "Research",
+      "description": "Experiments: each change tried on the AI, newest first, with how far along it is and how it compares with Live. A row opens the comparison in a Panel. New experiment opens the form there. A change takes a color only once a finished run beats chance.",
+      "source": "design-system/src/flows/research/ai-accuracy/ExperimentsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ExperimentsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ChangeTag",
+          "Code",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "ProgressBar",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Indicators",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "All",
+        "Running",
+        "NoneYet",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ReportsTable": {
+      "name": "Reports table",
+      "componentName": "ReportsTable",
+      "flow": "Research",
+      "description": "Reports: what supervisors say the AI gets wrong, new ones first. A row opens the report in a Panel, where a researcher turns it into a draft experiment, watches it, or closes it as not an AI issue. A report that led to an experiment names it and leads there.",
+      "source": "design-system/src/flows/research/ai-accuracy/ReportsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ReportsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "ChangeTag",
+          "DropdownMenu",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Illustration",
+          "ProgressBar",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelMoreAction",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "Open",
+        "Closed",
+        "NoneOpen",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    }
+  },
   "Toolkit": {
     "AddToRosterModal": {
       "name": "Add to roster modal",
@@ -970,6 +1719,46 @@
         "ReadingAPastTranscript",
         "CheckingAPastRecording",
         "QuestionReady"
+      ]
+    },
+    "AssignmentsSection": {
+      "name": "Assignments section",
+      "componentName": "AssignmentsSection",
+      "flow": "Toolkit",
+      "description": "Who works with whom: one card per tutor with their students, those who are here first. Each card counts how many of its students are here; a student who isn't has a fainter name and the word for it, and a moved one a tag saying where from. Students no tutor has sit in a card of their own, first. Given `onMove`, a tutor with nobody offers Give students; while `isEditing`, a student is moved by dragging the row to another card or from its Move menu, which names every tutor and how many they have. Without it, it only reads. Given `rooms`, each card says the tutor's breakout rooms and each row the student's. Past six tutors the cards fold.",
+      "source": "design-system/src/flows/toolkit/session/AssignmentsSection.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/AssignmentsSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "DropdownMenu",
+          "Heading",
+          "Icon",
+          "IconButton",
+          "StatusTag",
+          "Tooltip"
+        ],
+        "containers": [
+          "Card",
+          "Popup"
+        ],
+        "patterns": [
+          "Empty",
+          "Indicators"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Editing",
+        "NeedATutor",
+        "FillInTutor",
+        "BeforeTheStart",
+        "Folded",
+        "ReadOnly"
       ]
     },
     "CalendarSyncModal": {
@@ -1240,6 +2029,41 @@
         "WriteYourOwn"
       ]
     },
+    "LeaveSlotModal": {
+      "name": "Leave slot modal",
+      "componentName": "LeaveSlotModal",
+      "flow": "Toolkit",
+      "description": "Leave a weekly slot, opened from the More actions of any session in it. It names the slot (\"Leave Tuesdays at Lincoln Middle?\"), says how many sessions the tutor would leave and what happens, and asks for a Reason. The supervisor approves it; until then the tutor stays on every session. A slot signed up for by mistake in the last 24 hours (`canUndoSignUp`) needs no approval: the primary Button reads Leave slot.",
+      "source": "design-system/src/flows/toolkit/sessions/LeaveSlotModal.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/LeaveSlotModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "CloseButton",
+          "Facts",
+          "SectionMessage",
+          "Select",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Forms",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "LeaveForm",
+        "Mistake",
+        "NextSessionSoon",
+        "OtherReason",
+        "Failed"
+      ]
+    },
     "NoShowModal": {
       "name": "No-show modal",
       "componentName": "NoShowModal",
@@ -1412,6 +2236,45 @@
         "Sent"
       ]
     },
+    "RequestTutorsPanelLeadTutor": {
+      "name": "Request tutors panel (Lead tutor)",
+      "componentName": "RequestTutorsPanelLeadTutor",
+      "flow": "Toolkit",
+      "description": "Request tutors: how many, until when, why, and the Slack message that says so, written from the answers until the lead edits it. Send to Slack posts it and opens the spots under Fill-ins; when Slack doesn't take it, nothing is requested and everything typed stays. A request already out can ask for more, never fewer.",
+      "source": "design-system/src/flows/toolkit/session/RequestTutorsPanelLeadTutor.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/RequestTutorsPanelLeadTutor.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CheckboxGroup",
+          "HeadingContextProvider",
+          "RadioGroup",
+          "SectionMessage",
+          "TextArea",
+          "TextField"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "AlreadySent",
+        "LateInTheSession",
+        "DidNotSend"
+      ]
+    },
     "RosterChangesSection": {
       "name": "Roster changes section",
       "componentName": "RosterChangesSection",
@@ -1477,6 +2340,45 @@
       "states": [
         "OpenPendingAndSaved",
         "Collapsed"
+      ]
+    },
+    "RosterSectionLeadTutor": {
+      "name": "Roster section (Lead tutor)",
+      "componentName": "RosterSectionLeadTutor",
+      "flow": "Toolkit",
+      "description": "Who is on the session, for the lead: each tutor with an attendance menu, and beside them each student as they stand, to read. Tutors mark their own students in Work with students. Marking a tutor moves nobody's students.",
+      "source": "design-system/src/flows/toolkit/session/RosterSectionLeadTutor.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/RosterSectionLeadTutor.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "DynamicTable",
+          "EmptyState",
+          "IconButton",
+          "Illustration",
+          "Skeleton",
+          "StatusTag",
+          "Tooltip",
+          "VisuallyHidden"
+        ],
+        "containers": [
+          "Section",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Indicators"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "BeforeTheStart",
+        "TutorAbsent",
+        "Empty"
       ]
     },
     "SessionInfoCard": {
@@ -1606,6 +2508,7 @@
           "DropdownMenu",
           "DynamicTable",
           "EmptyState",
+          "Facts",
           "FooterActions",
           "HeadCell",
           "Heading",
@@ -1701,7 +2604,7 @@
       "name": "Student table",
       "componentName": "StudentTable",
       "flow": "Toolkit",
-      "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.",
+      "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. A student who is not part of goal setting shows Goal-exempt there, a menu to mark them Helped. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.",
       "source": "design-system/src/flows/toolkit/session/StudentTable.jsx",
       "storyFile": "design-system/src/screens/toolkit/session-view/StudentTable.stories.jsx",
       "builtFrom": {
@@ -1866,7 +2769,6 @@
           "RowLink",
           "Skeleton",
           "StatusTag",
-          "Tile",
           "Tooltip"
         ],
         "containers": [
@@ -1880,6 +2782,42 @@
       ],
       "states": [
         "Done"
+      ]
+    },
+    "ClipComments": {
+      "name": "Clip comments",
+      "componentName": "ClipComments",
+      "flow": "Training",
+      "description": "Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.",
+      "source": "design-system/src/flows/training/clips/ClipComments.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipComments.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "Comment",
+          "EmptyState",
+          "Tag",
+          "TextArea",
+          "Toggle"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips"
+      ],
+      "states": [
+        "Thread",
+        "Own",
+        "DidNotPost",
+        "None"
       ]
     },
     "ClipLibrarySection": {
@@ -1927,6 +2865,106 @@
         "NothingSaved",
         "Loading",
         "LoadError"
+      ]
+    },
+    "ClipTranscript": {
+      "name": "Clip transcript",
+      "componentName": "ClipTranscript",
+      "flow": "Training",
+      "description": "What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too. The times are one tab stop: Up, Down, Home and End move between them.",
+      "source": "design-system/src/flows/training/clips/ClipTranscript.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipTranscript.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "EmptyState",
+          "VisuallyHidden"
+        ],
+        "containers": [],
+        "patterns": [
+          "Empty",
+          "Navigation"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Playing",
+        "Picking",
+        "None"
+      ]
+    },
+    "ClipTrim": {
+      "name": "Clip trim",
+      "componentName": "ClipTrim",
+      "flow": "Training",
+      "description": "Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.",
+      "source": "design-system/src/flows/training/clips/ClipTrim.jsx",
+      "storyFile": "design-system/src/screens/training/suggest-clip/ClipTrim.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "IconButton",
+          "TextField"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Picked",
+        "Short",
+        "Previewing",
+        "ShortRecording"
+      ]
+    },
+    "ClipVideo": {
+      "name": "Clip video",
+      "componentName": "ClipVideo",
+      "flow": "Training",
+      "description": "A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.",
+      "source": "design-system/src/flows/training/clips/ClipVideo.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipVideo.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CompetencyTag",
+          "DropdownMenu",
+          "DropdownMenuSection",
+          "EmptyState",
+          "Icon",
+          "IconButton",
+          "RadioItem",
+          "Range",
+          "Tile"
+        ],
+        "containers": [
+          "Card"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Stopped",
+        "AtTheEnd",
+        "DidNotPlay"
       ]
     },
     "OnboardingModuleCard": {

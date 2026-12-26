@@ -77,5 +77,5 @@ export const SESSION_AI_QUESTION = {
  */
 export const ROSTER_CHANGES = [
     { id: 'lena-move', student: 'Lena Duarte', change: "Move to Mr. Osei's class · sent 3:52 PM", status: 'pending' },
-    { id: 'iris-name', student: 'Izzy Calloway', change: 'Preferred name, was Iris · saved 3:44 PM', status: 'saved' },
+    { id: 'iris-name', student: 'Izzy Calloway', change: 'Preferred name changed · 3:44 PM', status: 'saved' },
 ];

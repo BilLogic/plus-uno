@@ -18,11 +18,12 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
-    'It opens from a link in the email, with no log-in, and shows names only: no school IDs, sessions or notes.',
+    'It opens from a link in the email, with no log-in, and shows each student by the name they go by: no legal name beside a preferred one, no school ID, sessions or notes.',
     'Every student starts at No issue, so a right roster takes one press.',
     'Nothing changes on the roster when it is sent. Each issue becomes a request for the supervisor.',
     'A link stops working after 14 days, and the page says who to ask for a new one.',
     'If it did not send, the answers stay.',
+    'Before the link goes live it needs a privacy check: anyone it is forwarded to sees the names until it stops working.',
 ];
 
 const DEFAULT_PROPS = {

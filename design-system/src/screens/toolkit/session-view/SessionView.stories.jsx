@@ -3,6 +3,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import {
     GET_READY_TIPS,
+    GOAL_EXEMPT_ROSTER,
+    GOAL_REPORT_TIME,
     JOIN_AND_RECORD_STEPS,
     MATCH_RECORDS,
     NAME_SAVED_TIME,
@@ -59,7 +61,8 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flow
  * check, plan), per Need help? state (the menu open, the request popup, the request
  * sent), and per roster board (walk-in, the pop-up's More menu, editing and
  * saving a preferred name, the report moved and same student, sent, and the
- * next session's outcome), each ending on its state, and the whole flow. A story with a play is a
+ * next session's outcome), per goal-exempt, wrong goal data and few students
+ * state, each ending on its state, and the whole flow. A story with a play is a
  * test: `SessionView.test.jsx` runs each one on jsdom, and the Storybook run
  * in the browser.
  *
@@ -574,8 +577,9 @@ export const StudentPopupNoNotes = {
     args: POPUP_ARGS,
     play: async ({ canvasElement }) => {
         const popup = within(await openPopup(canvasElement, 'Wren Haddad'));
-        await expect(popup.getByText('No tips yet')).toBeInTheDocument();
-        await expect(popup.getByText('Tips show up here once tutors reflect on Wren.')).toBeInTheDocument();
+        await expect(popup.getByRole('heading', { name: 'First time with Wren' })).toBeInTheDocument();
+        await expect(popup.getByText('Say hi to Wren by name and ask how their day is going.')).toBeInTheDocument();
+        await expect(popup.queryByText('No tips yet')).toBeNull();
         await expect(popup.queryByRole('button', { name: 'See all notes' })).toBeNull();
     },
 };
@@ -969,7 +973,8 @@ export const NeedHelpRequest = {
         const help = await openNeedHelp(canvasElement);
         await expect(help).toHaveTextContent('Ask in the room first');
         await expect(help).toHaveTextContent('Ask the lead in the main room or in the Zoom chat. They can see you there.');
-        await expect(help).toHaveTextContent('Leads and supervisors read it.');
+        await expect(help).toHaveTextContent('Need another tutor for a student?');
+        await expect(help).toHaveTextContent('Ask the lead: they can move the student to another tutor.');
         await expect(help).toHaveTextContent('This posts to #in-session-support in Slack. Leads and supervisors read it.');
         await expect(within(help).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
         await expect(within(help).getByRole('button', { name: 'Request lead tutor' })).toBeInTheDocument();
@@ -1422,17 +1427,17 @@ export const AddStudentNew = {
     },
 };
 
-/** Roster board 2: the More menu open in Iris's pop-up header, with Edit preferred name and Report a roster change. */
+/** Roster board 2: the More menu open in Iris's pop-up header, with Edit preferred name, Report a roster change and Report goal data. */
 export const RosterPopupMore = {
     name: 'Pop-up More: name and roster',
     args: { ...POPUP_ARGS, initialPopup: { studentId: 'iris-calloway', moreOpen: true } },
     play: async ({ canvasElement }) => {
         const items = await page(canvasElement).findAllByRole('menuitem');
-        await expect(items.map((i) => i.textContent)).toEqual(['Edit preferred name', 'Report a roster change']);
+        await expect(items.map((i) => i.textContent)).toEqual(['Edit preferred name', 'Report a roster change', 'Report goal data']);
     },
 };
 
-/** Roster board 3: the Preferred name field in place of Iris's name, Save and Cancel beside it, her legal name under it. */
+/** Roster board 3: the Preferred name field in place of Iris's name, Save and Cancel beside it, and under it that her legal name doesn’t change. */
 export const RosterEditName = {
     name: 'Edit preferred name',
     args: { ...POPUP_ARGS, initialPopup: { studentId: 'iris-calloway', nameEdit: true } },
@@ -1440,7 +1445,7 @@ export const RosterEditName = {
         const dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
         const field = within(dialog).getByRole('textbox', { name: 'Preferred name' });
         await expect(field).toHaveValue('Iris');
-        await expect(field).toHaveAccessibleDescription('Legal name stays Iris Calloway.');
+        await expect(field).toHaveAccessibleDescription('Their legal name doesn’t change.');
         await expect(within(dialog).getByRole('button', { name: 'Save' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
         await expect(page(canvasElement).queryByRole('menuitem')).toBeNull();
@@ -2350,5 +2355,260 @@ export const TestLastWeekHeadsItsBar = {
         const words = within(dialog).getByText(/^Last week:/);
         const bar = within(dialog).getByRole('progressbar', { name: /last week/ });
         await expect(box(words).bottom).toBeLessThanOrEqual(box(bar).top);
+    },
+};
+
+/* ---------- A student who is not part of goal setting ---------- */
+
+const EXEMPT_ARGS = { ...POPUP_ARGS, roster: GOAL_EXEMPT_ROSTER, initialRecorded: { ...WORKING_RECORDED, 'wren-haddad': { attendance: 'Present', engagement: 'Fully engaged' } } };
+const helpOf = (canvas, name) => canvas.getByRole('button', { name: new RegExp(`^Help for ${name}`) });
+
+/** Goal-exempt: Wren's Goals cell reads Goal-exempt, a menu to mark them helped, where the others show a goal status. */
+export const GoalExempt = {
+    name: 'Goal-exempt student',
+    args: EXEMPT_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(helpOf(canvas, 'Wren Haddad')).toHaveAccessibleName('Help for Wren Haddad: Goal-exempt');
+        await expect(canvas.queryByRole('button', { name: /^Help for Iris/ })).toBeNull();
+    },
+};
+
+/** Goal-exempt, the pop-up on Goals: why there are none, and Mark helped in place of the goal check-in. */
+export const GoalExemptPopup = {
+    name: 'Goal-exempt student: Goals tab',
+    args: { ...EXEMPT_ARGS, initialPopup: { studentId: 'wren-haddad', tab: 'goals' } },
+    play: async ({ canvasElement }) => {
+        const dialog = await page(canvasElement).findByRole('dialog', { name: 'Wren Haddad' });
+        await expect(within(dialog).getByText('Wren is goal-exempt')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Mark helped' })).toBeInTheDocument();
+        await expect(within(dialog).queryByRole('button', { name: 'Start goal check-in' })).toBeNull();
+    },
+};
+
+/** Goal-exempt, helped: the row's tag reads Helped. */
+export const GoalExemptHelped = {
+    name: 'Goal-exempt student: helped',
+    args: { ...EXEMPT_ARGS, initialRecorded: { ...EXEMPT_ARGS.initialRecorded, 'wren-haddad': { attendance: 'Present', engagement: 'Fully engaged', helped: true } } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(helpOf(canvas, 'Wren Haddad')).toHaveAccessibleName('Help for Wren Haddad: Helped');
+    },
+};
+
+/** Test: Mark helped in the pop-up shows on the row, and changing engagement or going to Reflect and back keeps it. */
+export const TestMarkHelpedStays = {
+    name: 'Test: Helped stays through other changes and Reflect',
+    tags: TEST,
+    args: EXEMPT_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openPopup(canvasElement, 'Wren Haddad');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Mark helped' }));
+        await expect(await within(dialog).findByRole('button', { name: 'Undo helped' })).toBeInTheDocument();
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(page(canvasElement).queryByRole('dialog')).toBeNull());
+        await waitFor(() => expect(helpOf(canvas, 'Wren Haddad')).toHaveAccessibleName('Help for Wren Haddad: Helped'));
+        await pickIn(userEvent, page(canvasElement), engagementOf(canvas, 'Wren Haddad'), 'Partially engaged');
+        await pickIn(userEvent, page(canvasElement), attendanceOf(canvas, 'Wren Haddad'), 'Late');
+        await userEvent.click(within(footer(canvas)).getByRole('button', { name: 'Next: Reflect' }));
+        await pageTitle(canvas, 'Session information');
+        await userEvent.click(canvas.getByRole('combobox', { name: 'Attendance for Wren Haddad' }));
+        await userEvent.click(await page(canvasElement).findByRole('option', { name: 'Present' }));
+        await userEvent.click(stage(canvas, 'Work with students'));
+        await pageTitle(canvas, 'Work with students');
+        await expect(helpOf(canvas, 'Wren Haddad')).toHaveAccessibleName('Help for Wren Haddad: Helped');
+    },
+};
+
+/** Test: marked Absent, the student can't be helped: the tag takes no press and the pop-up has no Mark helped. */
+export const TestAbsentIsNotHelped = {
+    name: 'Test: an absent student can’t be marked helped',
+    tags: TEST,
+    args: GoalExemptHelped.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await pickIn(userEvent, page(canvasElement), attendanceOf(canvas, 'Wren Haddad'), 'Absent');
+        await expect(helpOf(canvas, 'Wren Haddad')).toHaveAccessibleName('Help for Wren Haddad: Goal-exempt');
+        await expect(helpOf(canvas, 'Wren Haddad')).toBeDisabled();
+        const dialog = await openPopup(canvasElement, 'Wren Haddad');
+        await expect(within(dialog).queryByRole('button', { name: 'Mark helped' })).toBeNull();
+    },
+};
+
+/* ---------- Goal data that looks wrong ---------- */
+
+const GOAL_REPORT = 'Report goal data: Iris Calloway';
+const goalReportArgs = (expected) => ({ ...POPUP_ARGS, initialPopup: { studentId: 'iris-calloway', view: 'goal-report', expected } });
+
+/** Report goal data: what PLUS shows for Iris, filled in, and what the tutor expected; where it posts, without the name. */
+export const GoalReportForm = {
+    name: 'Report goal data',
+    args: goalReportArgs('IXL shows 45 minutes this week'),
+    play: async ({ canvasElement }) => {
+        const dialog = await page(canvasElement).findByRole('dialog', { name: GOAL_REPORT });
+        await expect(dialog).toHaveAccessibleDescription('Posts to #plus-app-bug-reporting in Slack with a link, not Iris’s name. Keep working on math.');
+        await expect(within(dialog).getByText('14 of 25 min, this week so far')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('textbox', { name: 'What did you expect?' })).toHaveValue('IXL shows 45 minutes this week');
+    },
+};
+
+/** Report goal data, the send failed: what was typed is kept, and Send report reads Try again. */
+export const GoalReportSendFailed = {
+    name: 'Report goal data: send failed',
+    args: { ...goalReportArgs('IXL shows 45 minutes this week'), fails: ['goalReport'] },
+    play: async ({ canvasElement }) => {
+        const dialog = await page(canvasElement).findByRole('dialog', { name: GOAL_REPORT });
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Send report' }));
+        await expect(await within(dialog).findByText('Report wasn’t sent')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('textbox', { name: 'What did you expect?' })).toHaveValue('IXL shows 45 minutes this week');
+        await expect(await within(dialog).findByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    },
+};
+
+/** Report goal data, sent: Goals says when, and who can see it. */
+export const GoalReportSent = {
+    name: 'Report goal data: sent',
+    args: { ...POPUP_ARGS, initialGoalReports: { 'iris-calloway': { expected: 'IXL shows 45 minutes this week', at: GOAL_REPORT_TIME } }, initialPopup: { studentId: 'iris-calloway', tab: 'goals' } },
+    play: async ({ canvasElement }) => {
+        const dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
+        await expect(within(dialog).getByText(`Goal data reported at ${GOAL_REPORT_TIME}`)).toBeInTheDocument();
+    },
+};
+
+/** Test: from the More menu; empty it asks for what was expected, sent it comes back to Goals, and the menu offers no second one. */
+export const TestReportGoalData = {
+    name: 'Test: report goal data',
+    tags: TEST,
+    args: { ...POPUP_ARGS, onSendGoalReport: fn(() => Promise.resolve()) },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'More' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Report goal data' }));
+        const form = await page(canvasElement).findByRole('dialog', { name: GOAL_REPORT });
+        const field = within(form).getByRole('textbox', { name: 'What did you expect?' });
+        await waitFor(() => expect(field).toHaveFocus());
+        await userEvent.click(within(form).getByRole('button', { name: 'Send report' }));
+        await expect(await within(form).findByText('Say what you expected to see')).toBeInTheDocument();
+        await waitFor(() => expect(field).toHaveFocus());
+        await expect(args.onSendGoalReport).not.toHaveBeenCalled();
+        await userEvent.type(field, 'IXL shows 45 minutes');
+        await newPress();
+        await userEvent.click(within(form).getByRole('button', { name: 'Send report' }));
+        const goals = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
+        await expect(await within(goals).findByText(`Goal data reported at ${GOAL_REPORT_TIME}`)).toBeInTheDocument();
+        await expect(args.onSendGoalReport).toHaveBeenCalledTimes(1);
+        await expect(args.onSendGoalReport).toHaveBeenCalledWith('iris-calloway', 'IXL shows 45 minutes');
+        await waitFor(() => expect(within(goals).getByRole('button', { name: 'More' })).toHaveFocus());
+        await userEvent.click(within(goals).getByRole('button', { name: 'More' }));
+        const items = await page(canvasElement).findAllByRole('menuitem');
+        await expect(items.map((i) => i.textContent)).toEqual(['Edit preferred name', 'Report a roster change']);
+    },
+};
+
+/** Test: a goal report closed unsent is found again as it was typed. */
+export const TestGoalReportDraftKept = {
+    name: 'Test: a goal report not sent is kept',
+    tags: TEST,
+    args: goalReportArgs(''),
+    play: async ({ canvasElement }) => {
+        const form = await page(canvasElement).findByRole('dialog', { name: GOAL_REPORT });
+        await userEvent.type(within(form).getByRole('textbox', { name: 'What did you expect?' }), 'Four skills');
+        await userEvent.click(within(form).getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(page(canvasElement).queryByRole('dialog')).toBeNull());
+        const dialog = await openPopup(canvasElement, 'Iris Calloway');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'More' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Report goal data' }));
+        await expect(await page(canvasElement).findByRole('textbox', { name: 'What did you expect?' })).toHaveValue('Four skills');
+    },
+};
+
+/* ---------- A lead short of students ---------- */
+
+const FEW_ARGS = { initialStage: 'work-with-students', isLead: true, now: '2026-11-19T15:41:00', leadRequestTime: '3:41 PM', initialRecorded: { 'iris-calloway': { attendance: 'Present', engagement: null } } };
+
+/** Few students: ten minutes in with one of five here, the lead is told, with Ask supervisors on the message. */
+export const FewStudents = {
+    name: 'Few students: ten minutes in',
+    args: FEW_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(canvas.getByText('Only 1 of 5 students marked here after 10 minutes')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Ask supervisors' })).toBeInTheDocument();
+    },
+};
+
+/** Need help?, a lead's popup: what to do when few students come, and Ask supervisors in place of Request lead tutor. */
+export const NeedHelpLead = {
+    name: 'Need help?: a lead asks supervisors',
+    args: { ...FEW_ARGS, now: '2026-11-19T15:32:00' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(canvas.queryByText(/marked here after/), 'nothing is said before ten minutes').toBeNull();
+        const help = await openNeedHelp(canvasElement);
+        await expect(help).toHaveTextContent('Few or no students?');
+        await expect(within(help).getByRole('button', { name: 'Ask supervisors' })).toBeInTheDocument();
+        await expect(within(help).queryByRole('button', { name: 'Request lead tutor' })).toBeNull();
+    },
+};
+
+/** Few students, asked: "Supervisors asked" with its time beside the title, and the message gone. */
+export const SupervisorsAsked = {
+    name: 'Few students: supervisors asked',
+    args: { ...FEW_ARGS, initialLeadRequestedAt: '3:41 PM' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await expect(canvas.getByText('Supervisors asked · 3:41 PM')).toBeInTheDocument();
+        await expect(canvas.queryByText(/marked here after/)).toBeNull();
+    },
+};
+
+/** Test: Ask supervisors on the message asks once and moves focus to the title; and enough students marked ends the message with nothing sent. */
+export const TestFewStudentsAsk = {
+    name: 'Test: ask supervisors about few students',
+    tags: TEST,
+    args: { ...FEW_ARGS, onRequestLead: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const title = await pageTitle(canvas, 'Work with students');
+        await userEvent.click(canvas.getByRole('button', { name: 'Ask supervisors' }));
+        await expect(await canvas.findByText('Supervisors asked · 3:41 PM')).toBeInTheDocument();
+        await expect(args.onRequestLead).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(title).toHaveFocus());
+        await expect(canvas.queryByRole('button', { name: 'Need help?' })).toBeNull();
+    },
+};
+
+/** Test: students who come late end the message with nothing sent. */
+export const TestFewStudentsArrive = {
+    name: 'Test: the few students message ends as students arrive',
+    tags: TEST,
+    args: { ...FEW_ARGS, onRequestLead: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await pickIn(userEvent, page(canvasElement), attendanceOf(canvas, 'Wren Haddad'), 'Late');
+        await expect(canvas.getByText('Only 2 of 5 students marked here after 10 minutes')).toBeInTheDocument();
+        await pickIn(userEvent, page(canvasElement), attendanceOf(canvas, 'Mateo Brandt'), 'Present');
+        await waitFor(() => expect(canvas.queryByText(/marked here after/)).toBeNull());
+        await expect(args.onRequestLead).not.toHaveBeenCalled();
+    },
+};
+
+/** The kickoff's note: what the tutor learned from Wren, in Today's note, under the topics. */
+export const FirstTimeNote = {
+    name: 'Student pop-up: first time, note written',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await openPopup(canvasElement, 'Wren Haddad');
+        await userEvent.type(noteOf(dialog), 'Plays drums. Drawing the problem first helped.');
+        await expect(await within(dialog).findByText('Saved')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('heading', { name: 'First time with Wren' })).toBeInTheDocument();
     },
 };

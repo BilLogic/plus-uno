@@ -523,6 +523,7 @@
       "Home",
       [
         "Overview",
+        "Profile",
         "Today card",
         "Today card (Lead tutor)",
         "Notice message",
@@ -553,7 +554,13 @@
         "Clips",
         [
           "Overview",
+          "Detail",
+          "Suggest a clip",
           "Clip library section",
+          "Clip video",
+          "Clip transcript",
+          "Clip comments",
+          "Clip trim",
           "*"
         ],
         "Onboarding",
@@ -573,6 +580,7 @@
         [
           "Overview",
           "Detail",
+          "Detail (Lead tutor)",
           "Sessions table",
           "Sign-up modal",
           "Call-off modal",
@@ -584,6 +592,9 @@
           "Goal check-in section",
           "Roster changes section",
           "Add to roster modal",
+          "Roster section (Lead tutor)",
+          "Assignments section",
+          "Request tutors panel (Lead tutor)",
           "*"
         ],
         "Reflections",
@@ -635,10 +646,16 @@
         "Sessions",
         [
           "Overview",
+          "Detail",
           "Schedule",
           "Approvals table",
           "Escalations table",
           "Reflections table",
+          "Tutor roster table",
+          "Tutor groups section",
+          "Live students table",
+          "Session reflections table",
+          "Cancel session modal",
           "*"
         ],
         "Students",
@@ -654,6 +671,26 @@
         [
           "Overview",
           "Flags table",
+          "Recording player",
+          "Transcript",
+          "Flag decision",
+          "Highlights",
+          "Coach review table",
+          "Follow-ups table",
+          "Debrief",
+          "*"
+        ],
+        "*"
+      ],
+      "Research",
+      [
+        "AI accuracy",
+        [
+          "Overview",
+          "Reports table",
+          "Agreement table",
+          "Experiments table",
+          "Configurations table",
           "*"
         ],
         "*"
@@ -684,12 +721,14 @@
         "Onboarding Modules",
         [
           "Get started as a new tutor",
+          "Complete my profile",
           "Finish my onboarding modules",
           "Complete lead tutor onboarding (Lead tutor)"
         ],
         "Session Sign Up",
         [
-          "Finish onboarding to unlock sign-up"
+          "Finish onboarding to unlock sign-up",
+          "Sign up for a slot that overlaps another"
         ],
         "No blueprint scenario",
         [
@@ -717,7 +756,8 @@
         [
           "Act on my latest notice",
           "Pick up a fill-in",
-          "Find another fill-in when someone took mine first"
+          "Find another fill-in when someone took mine first",
+          "Request more tutors for my session (Lead tutor)"
         ],
         "Call-off Request",
         [
@@ -728,7 +768,8 @@
           "Try again when call-offs did not load (Supervisor)",
           "Decide late call-offs",
           "Name a new lead before deciding a lead's call-off",
-          "Decide weekly slot changes"
+          "Decide weekly slot changes",
+          "Leave a weekly slot"
         ],
         "Session Prep & Resources",
         [
@@ -738,7 +779,8 @@
         "Supervisor Program Administration",
         [
           "Settle my To do list (Supervisor)",
-          "Manage the session schedule"
+          "Manage the session schedule",
+          "Cancel a session"
         ]
       ],
       "In-session",
@@ -748,17 +790,23 @@
           "Get ready for a session",
           "Join my session on time",
           "Switch to another of today's sessions",
-          "Read what works for a student"
+          "Read what works for a student",
+          "Assign students to tutors (Lead tutor)",
+          "Reassign students when a tutor is missing (Lead tutor)"
         ],
         "Student Just Joined",
         [
           "Mark attendance and engagement",
-          "Try again when my students did not load"
+          "Try again when my students did not load",
+          "Warm up with a student",
+          "Run the kickoff interview with a new student"
         ],
         "Goal Setting",
         [
           "Run a goal check-in",
-          "Catch up goals for a student who missed last session"
+          "Catch up goals for a student who missed last session",
+          "Help a student who is not part of goal setting",
+          "Report goal data that looks wrong"
         ],
         "Roster Changes",
         [
@@ -768,11 +816,17 @@
         ],
         "Help Request",
         [
-          "Ask the lead tutor for help"
+          "Ask the lead tutor for help",
+          "Ask to rematch a student with another tutor",
+          "Get help when few students join (Lead tutor)"
         ],
         "Wrap-Up",
         [
           "Wrap up the session and go to Reflect"
+        ],
+        "Supervisor Program Administration",
+        [
+          "Watch a session as it runs"
         ],
         "No blueprint scenario",
         [
@@ -815,7 +869,9 @@
           "Rate an AI feedback item",
           "Reply to my supervisor's feedback",
           "Look back at an earlier feedback period",
-          "Claim and share my Certified Tutor certificate"
+          "Claim and share my Certified Tutor certificate",
+          "Share highlights with a tutor",
+          "Give a tutor feedback and follow up"
         ],
         "Continued learning",
         [
@@ -825,11 +881,14 @@
           "Try again when my answer did not save",
           "Review a lesson I finished",
           "Browse session clips",
-          "Save a clip for later"
+          "Save a clip for later",
+          "Watch a clip",
+          "Suggest a clip"
         ],
         "Supervisor Program Administration",
         [
-          "Review flagged recordings"
+          "Review flagged recordings",
+          "Prepare a debrief"
         ]
       ],
       "Program Administration",
@@ -842,6 +901,7 @@
           "Remove a tutor",
           "Remind tutors who owe work",
           "Export the tutor list",
+          "Email tutors",
           "Make a tutor a lead tutor",
           "Move a tutor to another supervisor",
           "Approve roster requests",
@@ -857,7 +917,11 @@
         "No blueprint scenario",
         [
           "Read my updates in the Inbox",
-          "Move between areas of the app"
+          "Move between areas of the app",
+          "Read research results",
+          "Turn a report into an experiment",
+          "Spot-check decided flags",
+          "Check how an experiment is doing"
         ]
       ]
     ],

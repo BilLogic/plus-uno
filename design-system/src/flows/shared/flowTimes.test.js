@@ -27,6 +27,26 @@ const ALLOWLIST = [
         reason: 'Recording playback position offsets (e.g. 14:20 = 14 min 20 sec into session recording)',
     },
     {
+        file: 'admin/coaching/reviewFixtures.js',
+        match: (text) => /^\d{1,2}:\d{2}$/.test(text),
+        reason: '24-hour machine values joined into a session start, formatted before they show',
+    },
+    {
+        file: 'admin/coaching/feedbackFixtures.js',
+        match: (text) => /question at 22:48/.test(text),
+        reason: 'Recording playback position a note points to (22 min 48 sec into the recording)',
+    },
+    {
+        file: 'admin/coaching/debriefFixtures.js',
+        match: (text) => /^A 0:47 clip/.test(text),
+        reason: 'Highlight clip length (47 seconds)',
+    },
+    {
+        file: 'research/ai-accuracy/fixtures.js',
+        match: (text) => /^\d{1,2}:\d{2}$/.test(text),
+        reason: 'Recording playback position offsets of sampled flags (e.g. 12:04 = 12 min 4 sec into the session recording)',
+    },
+    {
         file: 'training/clips/fixtures.js',
         match: (text) => /^\d{1,2}:\d{2}$/.test(text),
         reason: 'Video clip duration lengths (e.g. 0:52 = 52 seconds)',
@@ -59,6 +79,11 @@ const ALLOWLIST = [
         file: 'toolkit/fixtures.js',
         match: (text, prop) => /(?:^|· )0:\d{2}$/.test(text) || ((!prop || prop === 'time') && /^\d{1,2}:\d{2} to \d{1,2}:\d{2}$/.test(text)),
         reason: 'Clip duration (0:42) and raw session table slot values formatted by formatRowTime',
+    },
+    {
+        file: 'training/clips/ClipTrim.jsx',
+        match: (text) => text === 'Write minutes and seconds, such as 2:05.',
+        reason: 'How to write a place in a recording, in minutes and seconds',
     },
 ];
 

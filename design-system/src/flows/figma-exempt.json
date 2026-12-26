@@ -1,6 +1,46 @@
 [
   {
     "kind": "Flow",
+    "title": "Post-session/Watch a clip",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Flow",
+    "title": "Post-session/Suggest a clip",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Training/Clips/Detail",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Training/Clips/Suggest a clip",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Training/Clips/Clip video",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Training/Clips/Clip transcript",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Training/Clips/Clip comments",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Training/Clips/Clip trim",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Flow",
     "title": "Pre-session/Manage the session schedule",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
@@ -32,6 +72,96 @@
   {
     "kind": "Part",
     "title": "Screens/Admin/Sessions/Reflections table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Watch a session as it runs",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Pre-session/Cancel a session",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Admin/Sessions/Detail",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Tutor roster table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Tutor groups section",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Live students table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Session reflections table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Cancel session modal",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Post-session/Share highlights with a tutor",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Post-session/Give a tutor feedback and follow up",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Post-session/Prepare a debrief",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Coaching/Recording player",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Coaching/Transcript",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Coaching/Flag decision",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Coaching/Highlights",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Coaching/Coach review table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Coaching/Follow-ups table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Coaching/Debrief",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
   {
@@ -83,6 +213,146 @@
     "kind": "Screen",
     "title": "Screens/Admin/Students/Overview",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Read research results",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Turn a report into an experiment",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Spot-check decided flags",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Check how an experiment is doing",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Research/AI accuracy/Overview",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Research/AI accuracy/Reports table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Research/AI accuracy/Agreement table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Research/AI accuracy/Experiments table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Research/AI accuracy/Configurations table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Assign students to tutors (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Reassign students when a tutor is missing (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Flow",
+    "title": "Pre-session/Request more tutors for my session (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Toolkit/Sessions/Detail (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Roster section (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Assignments section",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Request tutors panel (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Help a student who is not part of goal setting",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Report goal data that looks wrong",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Ask to rematch a student with another tutor",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Get help when few students join (Lead tutor)",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Warm up with a student",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Run the kickoff interview with a new student",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Onboarding/Sign up for a slot that overlaps another",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Onboarding/Complete my profile",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Pre-session/Leave a weekly slot",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Email tutors",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Home/Profile",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Leave slot modal",
+    "reason": "New in code, with no board before it. Its Figma frame follows once this merges."
   },
   {
     "kind": "Part",

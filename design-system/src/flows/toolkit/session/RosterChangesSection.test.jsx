@@ -86,7 +86,7 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         const outside = vi.fn();
         render(
             <div onKeyDown={(event) => { if (event.key === 'Escape') outside(); }}>
-                <PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} onCancel={onCancel} />
+                <PreferredNameEdit name="Iris Calloway" defaultValue="Iris" onSave={onSave} onCancel={onCancel} />
             </div>
         );
         const field = screen.getByRole('textbox', { name: 'Preferred name' });
@@ -102,7 +102,7 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         const user = userEvent.setup();
         const onSave = vi.fn();
         const onCancel = vi.fn();
-        render(<PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} onCancel={onCancel} />);
+        render(<PreferredNameEdit name="Iris Calloway" defaultValue="Iris" onSave={onSave} onCancel={onCancel} />);
         await user.click(screen.getByRole('button', { name: 'Save' }));
         const field = screen.getByRole('textbox', { name: 'Preferred name' });
         await user.clear(field);
@@ -116,7 +116,7 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         const onSave = vi.fn()
             .mockImplementationOnce(() => Promise.reject(new Error('offline')))
             .mockImplementation(() => Promise.resolve());
-        render(<PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
+        render(<PreferredNameEdit name="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
         const field = screen.getByRole('textbox', { name: 'Preferred name' });
         await user.clear(field);
         await user.type(field, 'Izzy');
@@ -134,7 +134,7 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
     it('puts the failure message under the field row, announced as an alert, and Try again is described by it', async () => {
         const user = userEvent.setup();
         const onSave = vi.fn(() => Promise.reject(new Error('offline')));
-        render(<PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
+        render(<PreferredNameEdit name="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
         const field = screen.getByRole('textbox', { name: 'Preferred name' });
         await user.clear(field);
         await user.type(field, 'Izzy');
@@ -146,8 +146,8 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         expect(field.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(retry.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(retry).toHaveAccessibleDescription(/Preferred name didn’t save/);
-        // The field keeps the legal name as its description.
-        expect(field).toHaveAccessibleDescription('Legal name stays Iris Calloway.');
+        // The field keeps the legal name line as its description.
+        expect(field).toHaveAccessibleDescription('Their legal name doesn’t change.');
     });
 
     it('ignores second press on Try again while save is in flight', async () => {
@@ -156,7 +156,7 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         const onSave = vi.fn()
             .mockImplementationOnce(() => Promise.reject(new Error('offline')))
             .mockImplementation(() => new Promise((resolve) => { finishSave = resolve; }));
-        render(<PreferredNameEdit legalName="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
+        render(<PreferredNameEdit name="Iris Calloway" defaultValue="Iris" onSave={onSave} />);
         const field = screen.getByRole('textbox', { name: 'Preferred name' });
         await user.clear(field);
         await user.type(field, 'Izzy');

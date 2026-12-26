@@ -6,12 +6,14 @@
 /** @type {Record<string, string>} */
 export const SCREEN_LABELS = {
     'Home/Overview': 'Home',
+    'Home/Profile': 'Profile',
     'Login/Overview': 'Log in',
     'Login/Before you start': 'Before you start',
     'Login/Try a demo': 'Try a demo',
     'Training/Lessons/Overview': 'Lessons',
     'Training/Lessons/Detail': 'Lesson',
     'Training/Clips/Overview': 'Clips',
+    'Training/Clips/Detail': 'Clip',
     'Training/Onboarding/Overview': 'Onboarding',
     'Training/Onboarding/Detail': 'Module',
     'Toolkit/Sessions/Overview': 'Sessions',

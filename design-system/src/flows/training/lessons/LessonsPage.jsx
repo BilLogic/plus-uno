@@ -18,6 +18,7 @@ import {
 } from '@/components';
 
 import AlsoAssignedTable from './AlsoAssignedTable';
+import CertificateProgressCard from './CertificateProgressCard';
 import { INBOX_COUNT, LESSONS_COUNT, SKILL_GROUPS, TUTOR } from './fixtures';
 import LessonsTopCard, { TOP_CARD } from './LessonsTopCard';
 import SkillGroup from './SkillGroup';
@@ -106,6 +107,7 @@ export const LessonsPageBody = ({
     onResume,
     onStart,
     onOpenLesson,
+    onOpenClips,
     onRetry,
     onFilterChange,
 }) => {
@@ -275,6 +277,8 @@ export const LessonsPageBody = ({
                         <AlsoAssignedTable assigned={tableLessons} onStart={onStart} />
                     ) : null}
 
+                    {lessons.length > 0 ? <CertificateProgressCard lessons={lessons} /> : null}
+
                     <Section
                         title="All lessons"
                         description={`${doneCount} of ${lessons.length} done`}
@@ -311,6 +315,7 @@ export const LessonsPageBody = ({
                                         doneCount={groupCountsMap[group.id]?.done}
                                         totalCount={groupCountsMap[group.id]?.total}
                                         onOpenLesson={onOpenLesson}
+                                        onOpenClips={onOpenClips}
                                     />
                                 ))}
                             </div>
@@ -355,6 +360,8 @@ LessonsPageBody.propTypes = {
     onResume: PropTypes.func,
     onStart: PropTypes.func,
     onOpenLesson: PropTypes.func,
+    /** "Clips in this competency": called with the skill group's id. */
+    onOpenClips: PropTypes.func,
     onRetry: PropTypes.func,
     onFilterChange: PropTypes.func,
 };
@@ -401,6 +408,7 @@ const LessonsPage = ({
     onResume,
     onStart,
     onOpenLesson,
+    onOpenClips,
     onRetry,
     onFilterChange,
     onInbox = () => {},
@@ -434,6 +442,7 @@ const LessonsPage = ({
                 onResume={onResume}
                 onStart={onStart}
                 onOpenLesson={onOpenLesson}
+                onOpenClips={onOpenClips}
                 onRetry={onRetry}
                 onFilterChange={onFilterChange}
             />

@@ -126,7 +126,7 @@ const EscalationPanel = ({ escalation, supervisor, now, draft, onDraft, onChange
                 )
                 : session,
         },
-        { label: 'School', value: `${escalation.school} · ${escalation.teacher}` },
+        { label: 'School', value: [escalation.school, escalation.teacher].filter(Boolean).join(' · ') },
         { label: 'Recording', value: escalation.recording },
         ...(closed ? [{ label: 'Priority', value: escalation.priority }, { label: 'Owner', value: escalation.owner }] : []),
     ];

@@ -11,16 +11,26 @@ As a tutor, I want to save a clip for later so that I can keep saved clips under
 
 ## Steps
 
-1. Switch to the Saved tab to see saved clips in one grid with no groups, where each card carries its competency tag. Not built yet: a save control on a clip card has no screen or button.
+1. Open a clip and choose Save. It stays pressed, and a save that fails goes back with a message and Try again.
+   - **Screen:** Training/Clips/Detail
+   - **State:** `LikedAndSaved`
+   - **Parts:** none
+
+2. Switch to the Saved tab to see saved clips in one grid with no groups, where each card carries its competency tag.
    - **Screen:** Training/Clips/Overview
    - **State:** `Saved`
    - **Parts:** Clip library section
 
-2. When nothing is saved yet, the Saved view shows Nothing saved yet and Browse all clips goes back to All.
+3. When nothing is saved yet, the Saved view shows Nothing saved yet and Browse all clips goes back to All.
    - **Screen:** Training/Clips/Overview
    - **State:** `SavedEmpty`
    - **Parts:** Clip library section
 
 ## Done when
 
-Done when saved clips appear under the Saved tab (not built yet: saving a clip from a clip card or player).
+Done when the clip appears under the Saved tab.
+
+## Walk
+
+- **Screen:** Training/Clips/Detail
+- **State:** `WholeFlow`

@@ -58,6 +58,9 @@ export const weekLabel = (monday) => {
     return `${MONTHS[start.getMonth()]} ${start.getDate()} to ${to}`;
 };
 
+/** The day of the week a day falls on, plural: "Tuesdays". */
+export const weekdaysOfDay = (day) => `${WEEKDAYS[dateOf(day).getDay()]}s`;
+
 /** The day of the week a weekly slot meets, 0 for Sunday, read from its first session. */
 export const weekdayOf = (slot) => dateOf(slot.sortDate).getDay();
 

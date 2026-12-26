@@ -168,3 +168,11 @@ export const TWO_ID_DUPLICATE = {
     id: 'duplicate-aziz', type: 'duplicate', studentId: 'omar-aziz', otherId: 'tariq-aziz',
     from: 'Owen Hartley', role: 'tutor', sentAt: '2026-11-19T10:10:00', note: 'One student, two spellings?', why: 'Same last name, same class, never in a session together.',
 };
+
+/** A busy week: more moves waiting, the longest first. Theo's goes against what his school sent, so it needs its own answer. */
+export const BUSY_WEEK_MOVES = [
+    ['dev-patil', 'grant-7', null, 'Aisha Bello', 'tutor', '2026-11-13T15:10:00', 'He told me he switched periods.'],
+    ['caleb-moore', 'whitaker-7', '2026-11-30', 'Mr. Park', 'teacher', '2026-11-13T15:30:00', 'Moving up to Grade 7 math after the break.'],
+    ['ruby-hayes', 'hale-6', '2026-11-23', 'Owen Hartley', 'tutor', '2026-11-13T16:05:00', null],
+    ['theo-lambert', 'lopez-8', null, 'Diego Alvarez', 'tutor', '2026-11-13T16:20:00', 'He says Ms. Lopez has him now.'],
+].map(([studentId, toClassId, on, from, role, sentAt, note]) => ({ id: `move-${studentId.split('-')[0]}`, type: 'move', studentId, toClassId, on, from, role, sentAt, note }));

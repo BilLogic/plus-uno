@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 const MOVE = { id: 'lena-move', student: 'Lena Duarte', change: "Move to Mr. Osei's class · sent 3:52 PM", status: 'pending' };
-const NAME = { id: 'iris-name', student: 'Izzy Calloway', change: 'Preferred name, was Iris · saved 3:44 PM', status: 'saved' };
+const NAME = { id: 'iris-name', student: 'Izzy Calloway', change: 'Preferred name changed · 3:44 PM', status: 'saved' };
 
 describe('RosterRecapSection', () => {
     it('describes moves and saved name changes when both are present', () => {

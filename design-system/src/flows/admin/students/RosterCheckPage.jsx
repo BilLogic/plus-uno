@@ -11,9 +11,15 @@ import { classOf } from './studentModel.js';
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Empty', 'Loading', 'Errors', 'Common actions'];
 
-/** The page a teacher lands on from the email: no Sidebar and no log-in, since teachers have no PLUS account. */
+/**
+ * The page a teacher lands on from the email: no Sidebar and no log-in, since teachers have no PLUS account.
+ *
+ * Needs a privacy check before it goes live: whoever has the link sees the students' names until it stops working.
+ */
 const RosterCheckPage = ({ classId = 'whitaker-7', students = STUDENTS, supervisor = SUPERVISOR_ACCOUNT.name, ...form }) => {
     const roster = classOf(classId);
+    // Only what the page shows: a legal name, school ID or anything else on the record must not travel with an open link.
+    const onRoster = students.filter((s) => s.classId === classId && s.status === 'active').map(({ id, name }) => ({ id, name }));
     return (
         <Frame surfaceDirect>
             <Page
@@ -31,7 +37,7 @@ const RosterCheckPage = ({ classId = 'whitaker-7', students = STUDENTS, supervis
                     />
                 )}
             >
-                <RosterCheckForm roster={roster} students={students.filter((s) => s.classId === classId && s.status === 'active')} supervisor={supervisor} {...form} />
+                <RosterCheckForm roster={roster} students={onRoster} supervisor={supervisor} {...form} />
             </Page>
         </Frame>
     );
