@@ -72,7 +72,7 @@ const ReportPanel = ({
                     title={report.title}
                     actions={(
                         <>
-                            {canTest && (
+                            {canTest && !isSaving && (
                                 <DropdownMenu placement="bottom-end" trigger={<PanelMoreAction />}>
                                     <ButtonItem onClick={() => onSettle(isWatching ? 'unwatch' : 'watch')}>{isWatching ? 'Stop watching' : 'Watch for now'}</ButtonItem>
                                 </DropdownMenu>

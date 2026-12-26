@@ -117,9 +117,27 @@ export function useResearch({
         // eslint-disable-next-line react-hooks/exhaustive-deps -- only a report that changed is news
     }, [theirs]);
 
+    // Another researcher's change to a draft, or this one's once the server has it, takes the place of what was typed here.
+    const drafts = useRef(experiments);
+    useLayoutEffect(() => {
+        const was = new Map(drafts.current.map((run) => [run.id, run]));
+        drafts.current = experiments;
+        const isNews = ({ id, area, change, reviewers }) => {
+            const before = was.get(id);
+            return !before || before.area !== area || before.change !== change || before.reviewers.map((r) => r.name).join() !== reviewers.map((r) => r.name).join();
+        };
+        const changed = new Set(experiments.filter(isNews).map(({ id }) => id));
+        if (changed.size > 0) setEdited((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !changed.has(id))));
+    }, [experiments]);
+
+    /** Sends what still waits on a report, or on the draft it led to, so a later choice never arrives before it. */
+    const settleFirst = (report) => pending.waiting
+        .filter(({ decision }) => decision && (decision.report?.id === report.id || decision.run?.reportId === report.id || (report.runId && decision.run?.id === report.runId)))
+        .forEach(({ id }) => pending.commit(id));
+
     const settle = (report, action) => {
         // A second choice on one report makes the first final, so Undo goes back one step.
-        pending.waiting.filter(({ decision }) => decision?.report?.id === report.id).forEach(({ id }) => pending.commit(id));
+        settleFirst(report);
         const before = settled[report.id];
         setSettled((prev) => ({ ...prev, [report.id]: settledAs(action, researcher, now) }));
         pending.add({ report, action, before });
@@ -133,6 +151,7 @@ export function useResearch({
 
     /** Saves the form under `key`. `onSaved` gets the experiment. */
     const saveExperiment = (key, form, { report, run, onSaved } = {}) => {
+        if (report) settleFirst(report);
         const clean = { ...form, change: form.change.trim() };
         const reviewers = clean.reviewers.map((name) => ({ name, reviewed: run?.reviewers.find((r) => r.name === name)?.reviewed ?? 0 }));
         saves.save(`experiment ${key}`, async () => {
@@ -163,9 +182,9 @@ export function useResearch({
         }, { what: 'experiment', isEdit: Boolean(run) }).catch(reportError);
     };
 
-    const ratingOf = (flag) => rated[flag.id] ?? flag.rated;
-    const underWay = (flag) => saves.entries[`rating ${flag.id}`]?.status === 'saving';
-    const isRated = (flag) => Boolean(ratingOf(flag)) || underWay(flag);
+    // A rating on its way counts as given. One that fails comes back.
+    const ratingOf = (flag) => rated[flag.id] ?? flag.rated ?? (saves.entries[`rating ${flag.id}`]?.status === 'saving' ? ratingDrafts[flag.id] : undefined);
+    const isRated = (flag) => Boolean(ratingOf(flag));
     const left = sample.filter((flag) => !isRated(flag));
     // A skipped one comes back after the rest.
     const queue = [...left.filter(({ id }) => !skipped.includes(id)), ...skipped.map((id) => left.find((flag) => flag.id === id)).filter(Boolean)];

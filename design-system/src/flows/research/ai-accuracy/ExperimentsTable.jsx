@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -144,6 +144,9 @@ const ExperimentsTable = ({
             return element?.querySelector('[data-panel-main]') ?? element;
         };
     };
+    // Read when a save comes back: by then the person may have opened something else.
+    const openId = useRef(panel.selectedId);
+    openId.current = panel.selectedId;
     const isFocusInPanel = () => Boolean(panel.panelElement()?.contains(document.activeElement));
 
     const handleDiscard = () => {
@@ -197,10 +200,11 @@ const ExperimentsTable = ({
                     setForm(NEW_FORM, form);
                     saveExperiment(NEW_FORM, form, {
                         onSaved: ({ id }) => {
+                            // A person who moved on keeps what they opened and is told by the Flag.
+                            if (openId.current !== NEW_FORM) return;
                             clearFilters();
-                            // Only while the form is still open: a person who moved on is told by the Flag.
                             if (isFocusInPanel()) panel.showFromAfar(id);
-                            else panel.close();
+                            else panel.show(id);
                         },
                     });
                 },
@@ -213,8 +217,8 @@ const ExperimentsTable = ({
                     saveExperiment(selected.id, form, {
                         run: selected,
                         onSaved: () => {
-                            setEditingId(null);
-                            if (isFocusInPanel()) focusPanel();
+                            setEditingId((id) => (id === selected.id ? null : id));
+                            if (openId.current === selected.id && isFocusInPanel()) focusPanel();
                         },
                     });
                 },
