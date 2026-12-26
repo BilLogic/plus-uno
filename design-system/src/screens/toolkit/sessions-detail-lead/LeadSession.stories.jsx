@@ -577,6 +577,25 @@ export const TestRequestKeepsDraft = {
     },
 };
 
+/** The next stage opens at its top, however far down the last one was read. */
+export const TestStageOpensAtTheTop = {
+    name: 'Test: the next stage opens at its top',
+    args: { initialStage: 'roster', lead: led(LEAD_SESSION) },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const canvas = within(canvasElement);
+        await withTestViewport(1280, 700, async () => {
+            await canvas.findByText(/5 of 5 tutors here/);
+            const before = canvas.getByRole('heading', { level: 1, name: 'Roster' }).getBoundingClientRect().top;
+            canvas.getAllByRole('button', { name: /^Attendance for/ }).at(-1).scrollIntoView({ block: 'start' });
+            await waitFor(() => expect(canvas.getByRole('heading', { level: 1, name: 'Roster' }).getBoundingClientRect().top).toBeLessThan(before));
+            await userEvent.click(button(foot(canvas), 'Next: Assignments'));
+            const next = await canvas.findByRole('heading', { level: 1, name: 'Assignments' });
+            await waitFor(() => expect(Math.abs(next.getBoundingClientRect().top - before)).toBeLessThan(2));
+        });
+    },
+};
+
 /** On a phone, the footer and the cards fit the screen. */
 export const TestPhone = {
     name: 'Test: fits a phone',

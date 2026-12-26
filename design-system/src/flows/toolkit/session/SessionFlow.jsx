@@ -91,6 +91,11 @@ const useUnder = (query) => {
     return matches;
 };
 
+/** Scrolls the page around `title` back to its top: the next stage would open where the last one was left. */
+const toTop = (title) => {
+    for (let box = title.parentElement; box; box = box.parentElement) if (box.scrollTop) box.scrollTop = 0;
+};
+
 /** A function that stays the same from draw to draw and calls the latest `fn`. */
 const useStable = (fn) => {
     const latest = useRef(fn);
@@ -347,6 +352,7 @@ export const SessionFlowBody = ({
         moved.current = false;
         const title = root.current?.querySelector('h1');
         if (!title) return;
+        toTop(title);
         title.tabIndex = -1;
         title.focus({ preventScroll: true });
     }, [shown.id, state.stage]);
