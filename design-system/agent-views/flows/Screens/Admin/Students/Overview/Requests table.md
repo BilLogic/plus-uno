@@ -2,7 +2,7 @@
 
 # Requests table
 
-Roster requests: everything that would change a roster and waits for a supervisor, whoever sent it. A row opens the request in a floating Panel that shows what changes before anything is saved. Below the queue, Recently decided keeps each decision with its Undo for 14 days.
+Roster requests: everything that would change a roster and waits for a supervisor, whoever sent it. A row opens the request in a floating Panel that shows what changes before anything is saved. Several simple moves can be approved together, after one list of what each changes. Below the queue, Recently decided keeps each decision with its Undo for 14 days.
 
 - **Screen:** Students/Overview
 - **Story file:** `design-system/src/screens/admin/students/RequestsTable.stories.jsx`
@@ -10,8 +10,8 @@ Roster requests: everything that would change a roster and waits for a superviso
 
 ## Built from
 
-- **Containers:** `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Table`
-- **Components:** `Button`, `CheckboxGroup`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `HeadingContextProvider`, `Icon`, `Illustration`, `RadioGroup`, `RowAction`, `SectionMessage`, `Select`, `StaticTable`, `StatusTag`, `TextArea`, `VisuallyHidden`
+- **Containers:** `Modal`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Table`
+- **Components:** `Button`, `CheckboxGroup`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `RadioGroup`, `RowAction`, `SectionMessage`, `Select`, `StaticTable`, `StatusTag`, `TextArea`, `VisuallyHidden`
 - **Patterns:** `Common actions`, `Empty`, `Errors`, `Filtering`, `Loading`, `Notifications`, `Search`
 
 ## Where used
@@ -20,4 +20,4 @@ Students
 
 ## States
 
-ToDecide, Move, Duplicate, TwoSchoolIds, SchoolUpdate, BrokenUpdate, NothingToDecide, NoMatch, Loading, CouldntLoad
+ToDecide, Move, Duplicate, TwoSchoolIds, SchoolUpdate, BrokenUpdate, SeveralMoves, NothingToDecide, NoMatch, Loading, CouldntLoad

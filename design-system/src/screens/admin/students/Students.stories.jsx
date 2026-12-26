@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '@/components';
 import RosterCheckPage from '@/flows/admin/students/RosterCheckPage.jsx';
 import StudentsPage from '@/flows/admin/students/StudentsPage.jsx';
-import { BROKEN_UPDATE, REQUESTS, STUDENTS, TWO_ID_DUPLICATE } from '@/flows/admin/students/studentFixtures.js';
+import { BROKEN_UPDATE, BUSY_WEEK_MOVES, REQUESTS, STUDENTS, TWO_ID_DUPLICATE } from '@/flows/admin/students/studentFixtures.js';
 
 const TEST = ['!dev'];
 
@@ -13,6 +13,16 @@ const panelOf = async (canvasElement, name = 'Roster request') => within(await b
 const requestRow = (canvas, name) => canvas.findByRole('link', { name });
 const queue = (canvas) => within(canvas.getByRole('table', { name: 'Roster requests to decide' }));
 const decidedList = (canvas) => within(canvas.getByRole('table', { name: 'Recently decided' }));
+const BUSY_WEEK = [...BUSY_WEEK_MOVES, ...REQUESTS];
+const FOUR_MOVES = BUSY_WEEK_MOVES.map((r) => r.id);
+const pickMoves = async (canvas, names) => {
+    for (const name of names) await userEvent.click(within((await requestRow(canvas, name)).closest('tr')).getByRole('checkbox'));
+};
+const quietReports = () => {
+    const was = globalThis.reportError;
+    globalThis.reportError = () => {};
+    return () => { globalThis.reportError = was; };
+};
 const openAt = (id) => ({ defaultTab: 'requests', requestsView: { defaultSelectedId: id } });
 
 /**
@@ -174,6 +184,28 @@ export const SchoolUpdateThatLooksBroken = {
     },
 };
 
+/** Several moves ticked: the head row counts the ones that can be approved together. */
+export const SeveralMovesPicked = {
+    name: 'Several moves picked',
+    args: { defaultTab: 'requests', requests: BUSY_WEEK, requestsView: { defaultPickedIds: FOUR_MOVES } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('button', { name: 'Approve, 3' })).toBeInTheDocument();
+        await expect(queue(canvas).getByText('4 selected')).toBeInTheDocument();
+    },
+};
+
+/** What each move changes, in one list, before any of it is saved. The one a school update speaks against stays behind. */
+export const ApproveSeveralMoves = {
+    name: 'Approve several moves',
+    args: { ...SeveralMovesPicked.args, requestsView: { defaultPickedIds: FOUR_MOVES, defaultIsApproving: true } },
+    play: async ({ canvasElement }) => {
+        const dialog = within(await bodyOf(canvasElement).findByRole('dialog', { name: 'Approve 3 moves?' }));
+        await expect(within(dialog.getByRole('list', { name: 'Moves to approve' })).getAllByRole('listitem')).toHaveLength(3);
+        await expect(within(dialog.getByRole('list', { name: 'Not included' })).getByText('Carver Middle’s update says something else')).toBeInTheDocument();
+    },
+};
+
 /** Nothing waits: only what was decided. */
 export const NothingToDecide = {
     name: 'Nothing to decide',
@@ -276,6 +308,84 @@ export const TestApproveAndUndo = {
     },
 };
 
+/** Three moves approved with one press: each is saved, one Flag speaks for them, and its Undo puts all of them back. */
+export const TestApproveSeveralAndUndo = {
+    name: 'Test: approve several moves and undo them',
+    tags: TEST,
+    args: { defaultTab: 'requests', requests: BUSY_WEEK, onDecide: fn(), onUndo: fn() },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = bodyOf(canvasElement);
+        await pickMoves(canvas, [/^Dev Patil/, /^Caleb Moore/, /^Ruby Hayes/, /^Theo Lambert/]);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Approve, 3' }));
+        const dialog = within(await body.findByRole('dialog', { name: 'Approve 3 moves?' }));
+        await expect(args.onDecide).not.toHaveBeenCalled();
+        await userEvent.click(dialog.getByRole('button', { name: 'Approve 3 moves' }));
+        await waitFor(() => expect(args.onDecide).toHaveBeenCalledTimes(3));
+        await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+        const next = await requestRow(canvas, /^Theo Lambert/);
+        await waitFor(() => expect(next).toHaveFocus());
+        await expect(queue(canvas).queryByRole('link', { name: /^Dev Patil/ })).toBeNull();
+        // One taken back on its own leaves the Flag speaking for the other two.
+        await userEvent.click(decidedList(canvas).getByRole('button', { name: /^Undo: Approved.*Ruby Hayes/ }));
+        await expect(await body.findByText('Approved 2 moves')).toBeInTheDocument();
+        await userEvent.click(within(body.getByText('Approved 2 moves').closest('[role="listitem"], li, .plus-flag')).getByRole('button', { name: 'Undo' }));
+        const back = await requestRow(canvas, /^Dev Patil/);
+        await waitFor(() => expect(back).toHaveFocus());
+        await waitFor(() => expect(args.onUndo).toHaveBeenCalledTimes(3));
+        await expect(body.queryByText(/^Approved \d moves?$/)).toBeNull();
+    },
+};
+
+/** Two of three don't save: those come back under one Flag, and Try again sends only them. */
+export const TestSomeMovesDidNotSave = {
+    name: 'Test: some moves did not save',
+    tags: TEST,
+    args: { ...ApproveSeveralMoves.args, onDecide: fn() },
+    beforeEach: quietReports,
+    play: async ({ args, canvasElement }) => {
+        const fail = () => Promise.reject(new Error('offline'));
+        args.onDecide.mockImplementationOnce(fail).mockImplementationOnce(fail);
+        const canvas = within(canvasElement);
+        const body = bodyOf(canvasElement);
+        await userEvent.click(within(await body.findByRole('dialog', { name: 'Approve 3 moves?' })).getByRole('button', { name: 'Approve 3 moves' }));
+        await expect(await body.findByText('2 moves didn’t save')).toBeInTheDocument();
+        await expect(body.getByText('Dev Patil, Caleb Moore: back in the list.')).toBeInTheDocument();
+        await expect(body.getByText('Approved 1 move')).toBeInTheDocument();
+        await expect(await requestRow(canvas, /^Dev Patil/)).toBeInTheDocument();
+        await userEvent.click(body.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(args.onDecide).toHaveBeenCalledTimes(5));
+        await waitFor(() => expect(queue(canvas).queryByRole('link', { name: /^Caleb Moore/ })).toBeNull());
+    },
+};
+
+/** Someone else decides a move while the list is open: it drops out, and the list says so. */
+export const TestMovesDecidedMeanwhile = {
+    name: 'Test: moves decided by someone else while asking',
+    tags: TEST,
+    args: ApproveSeveralMoves.args,
+    render: function Taken(args) {
+        const [requests, setRequests] = React.useState(BUSY_WEEK);
+        return (
+            <>
+                <Button text="Decide one" onClick={() => setRequests((all) => all.filter((r) => r.id !== 'move-dev'))} />
+                <Button text="Decide the rest" onClick={() => setRequests((all) => all.filter((r) => !FOUR_MOVES.includes(r.id)))} />
+                <StudentsPage {...args} requests={requests} students={STUDENTS} />
+            </>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const body = bodyOf(canvasElement);
+        await body.findByRole('dialog', { name: 'Approve 3 moves?' });
+        within(canvasElement).getByRole('button', { name: 'Decide one', hidden: true }).click();
+        const dialog = await body.findByRole('dialog', { name: 'Approve 2 moves?' });
+        await expect(within(dialog).getByText('1 request already decided')).toBeInTheDocument();
+        within(canvasElement).getByRole('button', { name: 'Decide the rest', hidden: true }).click();
+        await body.findByRole('dialog', { name: 'No moves left to approve' });
+        await waitFor(() => expect(body.getByRole('button', { name: 'Back to requests' })).toHaveFocus());
+    },
+};
+
 /** Combining two records adds up what they hold, and Undo brings both back. */
 export const TestCombineAndUndo = {
     name: 'Test: combine two records and undo it',
@@ -320,11 +430,7 @@ export const TestDecisionDidNotSave = {
     name: 'Test: a decision that did not save',
     tags: TEST,
     args: { ...openAt('left-ava'), onDecide: fn() },
-    beforeEach: () => {
-        const was = globalThis.reportError;
-        globalThis.reportError = () => {};
-        return () => { globalThis.reportError = was; };
-    },
+    beforeEach: quietReports,
     play: async ({ args, canvasElement }) => {
         args.onDecide.mockImplementationOnce(() => Promise.reject(new Error('offline')));
         const canvas = within(canvasElement);

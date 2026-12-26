@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { NOW } from '../sessions/scheduleFixtures.js';
-import { BROKEN_UPDATE, REQUESTS, STUDENTS } from './studentFixtures.js';
-import { applyDecision, combined, findStudent, looksBroken, lookUp, readUpdate, restore, staleOf, touchedBy, undoOf } from './studentModel.js';
+import { BROKEN_UPDATE, BUSY_WEEK_MOVES, REQUESTS, STUDENTS } from './studentFixtures.js';
+import { applyDecision, combined, findStudent, looksBroken, lookUp, readUpdate, restore, staleOf, touchedBy, undoOf, whyAlone } from './studentModel.js';
 
 const request = (id) => REQUESTS.find((r) => r.id === id);
 const student = (id, students = STUDENTS) => findStudent(students, id);
@@ -95,6 +95,25 @@ describe('Admin › Students: requests against what PLUS has now', () => {
         expect(looksBroken(request('update-carver'))).toBe(false);
         const leaves = (n) => ({ rosterSize: 10, changes: Array.from({ length: n }, () => ({ kind: 'leaves' })) });
         expect([looksBroken(leaves(2)), looksBroken(leaves(3))]).toEqual([false, true]);
+    });
+});
+
+describe('Admin › Students: which requests can be approved together', () => {
+    const all = [...BUSY_WEEK_MOVES, ...REQUESTS];
+    const move = request('move-jose');
+
+    it('takes a move that nothing else waiting speaks against, an agreeing school update included', () => {
+        expect(BUSY_WEEK_MOVES.filter((r) => !whyAlone(r, STUDENTS, all)).map((r) => r.id)).toEqual(['move-dev', 'move-caleb', 'move-ruby']);
+        expect(whyAlone(move, STUDENTS, all)).toBe('');
+    });
+
+    it('leaves the rest for their own answer, and says why', () => {
+        expect(whyAlone(BUSY_WEEK_MOVES.find((r) => r.id === 'move-theo'), STUDENTS, all)).toBe('Carver Middle’s update says something else');
+        expect(whyAlone(request('left-ava'), STUDENTS, all)).toBe('Left the school: needs its own answer');
+        expect(whyAlone({ ...move, toClassId: 'park-6' }, STUDENTS, [])).toBe('Moves to another school');
+        expect(whyAlone(move, STUDENTS, [move, { ...move, id: 'again', toClassId: 'lopez-8' }])).toBe('Another request is about them too');
+        expect(whyAlone(move, STUDENTS, [move, { id: 'two', type: 'duplicate', studentId: 'milo-thorne', otherId: 'jose-delgado' }])).toBe('Another request is about them too');
+        expect(whyAlone({ ...move, toClassId: 'grant-7' }, STUDENTS, [])).toMatch(/already set for/);
     });
 });
 

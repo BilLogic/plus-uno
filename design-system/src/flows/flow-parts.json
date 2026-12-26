@@ -698,7 +698,7 @@
       "name": "Requests table",
       "componentName": "RequestsTable",
       "flow": "Admin",
-      "description": "Roster requests: everything that would change a roster and waits for a supervisor, whoever sent it. A row opens the request in a floating Panel that shows what changes before anything is saved. Below the queue, Recently decided keeps each decision with its Undo for 14 days.",
+      "description": "Roster requests: everything that would change a roster and waits for a supervisor, whoever sent it. A row opens the request in a floating Panel that shows what changes before anything is saved. Several simple moves can be approved together, after one list of what each changes. Below the queue, Recently decided keeps each decision with its Undo for 14 days.",
       "source": "design-system/src/flows/admin/students/RequestsTable.jsx",
       "storyFile": "design-system/src/screens/admin/students/RequestsTable.stories.jsx",
       "builtFrom": {
@@ -709,6 +709,8 @@
           "EmptyState",
           "Facts",
           "FlagGroup",
+          "FooterActions",
+          "Heading",
           "HeadingContextProvider",
           "Icon",
           "Illustration",
@@ -722,6 +724,7 @@
           "VisuallyHidden"
         ],
         "containers": [
+          "Modal",
           "PanelBody",
           "PanelCloseAction",
           "PanelContainer",
@@ -750,6 +753,7 @@
         "TwoSchoolIds",
         "SchoolUpdate",
         "BrokenUpdate",
+        "SeveralMoves",
         "NothingToDecide",
         "NoMatch",
         "Loading",

@@ -182,7 +182,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Supervisor Program Administration
 
 - [Add a student by searching first](Program-administration/Add a student by searching first.md) — 4 steps
-- [Approve roster requests](Program-administration/Approve roster requests.md) — 7 steps
+- [Approve roster requests](Program-administration/Approve roster requests.md) — 8 steps
 - [Check a teacher's roster](Program-administration/Check a teacher's roster.md) — 5 steps
 - [Check whether tutors are keeping up (Supervisor)](Program-administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
 - [Export the tutor list](Program-administration/Export the tutor list.md) — 2 steps
