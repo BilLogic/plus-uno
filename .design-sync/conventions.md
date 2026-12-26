@@ -68,6 +68,22 @@ const { Frame, Page, Section, Button, TextField, Sidebar } = window.PlusDS;
 </Frame>
 ```
 
+## Pages you can rearrange
+
+For these four pages, start here and not from `renderScreen`: each block is its own element, so it can
+be moved, removed or swapped, and its visible strings are props. Wrap them in
+`<Frame sidebar={<Sidebar user="…" activeId="…" />}><Page title="…">…</Page></Frame>`, and give columns
+`display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)'`.
+
+- **Tutor Home** (`user="tutor"`, `activeId="home"`). Wide column: `HomeNextSession` (`school teacher time countdown`),
+  `HomeToDo` (`task1Title task1Detail task1Due task1Action` … 10), `HomeSessionsMap`. Narrow column:
+  `HomeNextDays` (`day1 day1Time day1Status` … 5), `HomeStudents` (`title caption moreCount student1Name student1Note` … 6). Also `HomeClips`.
+- **Tutor Sessions** (`user="tutor"`, `activeId="toolkit-sessions"`): `SessionsList` (`row1Date row1Time row1School row1Teacher row1Tutors` … 10).
+- **Supervisor Home** (`user="supervisor"`, `activeId="home"`). Wide column: `SupervisorToday` (`title live detail action fix1Tag fix1Text` … 4;
+  it leaves out the day timeline), `SupervisorToDo` (`task1Title task1Detail task1Due task1Action` … 12). Narrow column:
+  `SupervisorFillIns` (`title count countCaption item1School item1Detail` … 4), `SupervisorKeepingUp` (`title note metric1Label metric1Value metric1Text` … 4).
+- **Admin Students** (`user="supervisor"`, `activeId="admin-students"`): `Tabs` above `StudentsRoster` (`student1Name` … 30).
+
 ## Start from a real page
 
 `window.PlusDS.screens` holds the product's screens and screen parts, one entry per state.
