@@ -693,6 +693,12 @@ export const TestFinishThenReopen = {
         await userEvent.click(canvas.getByRole('button', { name: /Reflect/ }));
         await expect(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection })).toHaveValue('I would check on quiet students first.');
         await expect(canvas.queryByRole('button', { name: 'Finish module' })).toBeNull();
+
+        // The last step leads back, with no dead Next and no line about finishing
+        await expect(canvas.queryByRole('button', { name: 'Next' })).toBeNull();
+        await expect(canvas.queryByText(/Your answer finishes this module/)).toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: 'Back to onboarding' }));
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
     },
 };
 

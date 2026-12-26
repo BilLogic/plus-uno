@@ -406,6 +406,8 @@ export const SearchAndReset = {
         await expect(canvas.getByRole('searchbox')).toHaveValue('');
         await expect(canvas.queryByRole('columnheader', { name: /Supervisor/ })).toBeNull();
         await expect(canvas.getByText('1–14 of 14 recordings')).toBeInTheDocument();
+        await userEvent.type(canvas.getByRole('searchbox'), 'zed');
+        await expect(await canvas.findByText('No flags match “zed”')).toBeInTheDocument();
     },
 };
 

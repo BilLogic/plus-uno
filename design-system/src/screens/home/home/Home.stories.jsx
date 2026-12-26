@@ -171,7 +171,7 @@ export const Tutor = {
  * Next session, in the DOM as well as on screen; at 1100 and wider the side column sits beside the main one.
  */
 export const TestColumnsStackTablet = {
-    name: 'Test: columns stack at 768 and 1024',
+    name: 'Test: columns stack up to 1100',
     tags: ['!dev'],
     parameters: {
         redline: {
@@ -190,7 +190,7 @@ export const TestColumnsStackTablet = {
         const nextDays = () => nextDaysEl().getBoundingClientRect();
         const toDo = () => toDoEl().getBoundingClientRect();
         const follows = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-        for (const width of [768, 1024]) {
+        for (const width of [768, 1024, 1100]) {
             await withTestViewport(width, 1024, async () => {
                 await waitFor(() => expect(nextDays().top).toBeGreaterThanOrEqual(nextSession().bottom));
                 await waitFor(() => expect(nextDays().bottom).toBeLessThanOrEqual(toDo().top));
@@ -204,10 +204,13 @@ export const TestColumnsStackTablet = {
                 }
             });
         }
-        for (const width of [1100, 1280, 1440]) {
+        for (const width of [1150, 1280, 1440]) {
             await withTestViewport(width, 800, async () => {
                 await waitFor(() => expect(nextDays().left).toBeGreaterThanOrEqual(nextSession().right));
                 await waitFor(() => expect(Math.abs(nextDays().top - nextSession().top)).toBeLessThan(1));
+                // Five across: none of the days drops to a second row.
+                const tops = [...nextDaysEl().querySelectorAll('[role="group"]')].map((day) => Math.round(day.getBoundingClientRect().top));
+                await waitFor(() => expect(new Set(tops).size).toBe(1));
             });
         }
     },
