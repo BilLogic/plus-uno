@@ -2,7 +2,7 @@
 
 # Roster section (Lead tutor)
 
-Who is on the session, for the lead: each tutor with an attendance menu, and beside them each student as they stand, to read. Tutors mark their own students in Work with students. Marking a tutor moves nobody's students.
+Who is on the session, for the lead: each tutor with an attendance menu, and beside them each student as they stand, to read. Tutors mark their own students in Work with students. Marking a tutor moves nobody's students. Add tutor is for one who joined but isn't in the list.
 
 - **Screen:** Sessions/Detail (Lead tutor)
 - **Story file:** `design-system/src/screens/toolkit/sessions-detail-lead/RosterSectionLeadTutor.stories.jsx`

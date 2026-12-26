@@ -291,6 +291,11 @@
   },
   {
     "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Add tutor modal (Lead tutor)",
+    "reason": "Built from the add-student search ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
     "title": "Screens/Toolkit/Sessions/Request tutors panel (Lead tutor)",
     "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
   },

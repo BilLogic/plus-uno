@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, EmptyState, Section } from '@/components';
+import { Avatar, Button, EmptyState, Section } from '@/components';
 
 import { isHere, whereabouts } from './assignments.js';
 import { FieldMenu } from './StudentTable.jsx';
@@ -15,7 +15,7 @@ export const PART_PATTERNS = ['Empty', 'Indicators'];
 const confirmOf = (tutor, value) => `Marks ${tutor.name} ${value}\n${value === 'Absent' ? 'Their students need a tutor until you reassign them' : 'Nobody’s students move'}`;
 
 const Row = ({ person, children }) => (
-    <li className="plus-lead-roster-row">
+    <li className="plus-lead-roster-row" data-person={person.id}>
         <Avatar initials={person.initials} size={32} />
         <span className="body-default plus-lead-roster-name">{person.name}</span>
         {children}
@@ -23,7 +23,7 @@ const Row = ({ person, children }) => (
 );
 
 Row.propTypes = {
-    person: PropTypes.shape({ name: PropTypes.string.isRequired, initials: PropTypes.string }).isRequired,
+    person: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string }).isRequired,
     children: PropTypes.node,
 };
 
@@ -31,10 +31,11 @@ Row.propTypes = {
  * Who is on the session, for the lead: each tutor with an attendance menu,
  * and beside them each student as they stand, to read. Tutors mark their own
  * students in Work with students. Marking a tutor moves nobody's students.
+ * Add tutor is for one who joined but isn't in the list.
  */
-const RosterSectionLeadTutor = ({ tutors, students, onMarkTutor }) => (
+const RosterSectionLeadTutor = ({ tutors, students, onMarkTutor, onAddTutor }) => (
     <div className="plus-lead-roster">
-        <Section title={`Tutors (${tutors.length})`}>
+        <Section title={`Tutors (${tutors.length})`} actions={onAddTutor ? <Button text="Add tutor" iconBefore="plus" onClick={onAddTutor} /> : undefined}>
             {tutors.length ? (
                 <ul className="plus-lead-roster-list" aria-label="Tutors">
                     {tutors.map((tutor) => (
@@ -88,6 +89,8 @@ RosterSectionLeadTutor.propTypes = {
     students: PropTypes.arrayOf(personShape).isRequired,
     /** Marks a tutor: called with the tutor's id and `Present`, `Late` or `Absent`. */
     onMarkTutor: PropTypes.func,
+    /** Opens Add tutor; without it there is no button. */
+    onAddTutor: PropTypes.func,
 };
 
 export default RosterSectionLeadTutor;

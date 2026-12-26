@@ -841,7 +841,7 @@ export const SessionFlowBody = ({
     // Over a pop-up, someone else's failure is said inside it, without their name.
     const failedElsewhere = failures.some(([, entry]) => entry.sessionId !== shown.id || entry.studentId !== popup?.student.id);
     // Confirmations wait for the pop-up to close too: one landing late would sit over whoever is open now.
-    const shownFlags = popup?.open || addModal.open ? NONE : [...failedFlags, ...flags];
+    const shownFlags = popup?.open || addModal.open || leading.isModalOpen ? NONE : [...failedFlags, ...flags];
 
     const studentPopup = popupStudent ? (
         <StudentModal

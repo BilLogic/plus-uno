@@ -5,6 +5,7 @@ import { Button, Card, Facts, PageHeader, PanelOverlay, Popup, Section, SectionM
 
 import { LEAD_ZOOM_STEPS } from '../fixtures.js';
 import { OverFrame } from '../../shared/FrameOverlay.jsx';
+import AddTutorModalLeadTutor from './AddTutorModalLeadTutor.jsx';
 import AssignmentsSection from './AssignmentsSection.jsx';
 import ChecklistRow from './ChecklistRow.jsx';
 import RosterSectionLeadTutor from './RosterSectionLeadTutor.jsx';
@@ -152,6 +153,9 @@ const LoadingPeople = () => (
  * so leaving and coming back finds them. Every change shows at once, saves on
  * its own, and one that fails says so with Try again.
  *
+ * Add tutor puts one who joined but isn't in the list on the session, marked
+ * Present and with nobody yet; the lead gives them students in Assignments.
+ *
  * Marking a tutor Absent moves nobody: their students are counted, and
  * Reassign shares them out in one press, with Undo.
  */
@@ -161,6 +165,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     const [isEditing, setEditing] = useState(false);
     const [requesting, setRequesting] = useState(false);
     const [layer, setLayer] = useState(null);
+    const [addTutor, setAddTutor] = useState({ open: false, key: 0 });
     const requestTrigger = useRef(null);
     const update = (next) => store.updateLead(session.id, next);
 
@@ -168,7 +173,10 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     useEffect(() => { setEditing(false); }, [stageId, session.id]);
 
     const people = useMemo(() => {
-        const tutors = (lead?.tutors ?? NONE).map((t) => ({ ...t, attendance: over(kept.tutorAttendance?.[t.id], t.attendance) ?? null }));
+        const known = lead?.tutors ?? NONE;
+        // One the lead added shows until the session itself lists them.
+        const listed = lead ? [...known, ...(kept.addedTutors ?? NONE).filter((t) => !known.some((k) => k.id === t.id))] : NONE;
+        const tutors = listed.map((t) => ({ ...t, attendance: over(kept.tutorAttendance?.[t.id], t.attendance) ?? null }));
         const everyone = leadTutor ? [...tutors, leadTutor] : tutors;
         const nameOf = (id) => {
             const tutor = everyone.find((t) => t.id === id);
@@ -192,7 +200,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         });
         const own = leadTutor ? students.filter((s) => assigned[s.id] === leadTutor.id) : NONE;
         return { tutors, students, said, assigned, nameOf, own, ...groupsOf({ tutors, lead: leadTutor, students, assigned }) };
-    }, [kept.moves, kept.tutorAttendance, lead, leadTutor, state.added, state.recorded]);
+    }, [kept.addedTutors, kept.moves, kept.tutorAttendance, lead, leadTutor, state.added, state.recorded]);
     const { tutors, students, said: saidTutors, assigned, nameOf, own, groups, needing } = people;
 
     const here = {
@@ -206,9 +214,43 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     const saveLead = (kind, title, run) => store.saves.save(`${session.id}/lead/${kind}`, run, { sessionId: session.id, kind, title });
 
     const markTutor = (tutorId, value) => {
-        const said = lead.tutors.find((t) => t.id === tutorId);
+        const said = [...lead.tutors, ...(kept.addedTutors ?? NONE)].find((t) => t.id === tutorId);
         update((was) => ({ tutorAttendance: { ...was.tutorAttendance, [tutorId]: { value, base: said.attendance ?? null } } }));
         saveLead(`attendance-${tutorId}`, `${said.name}’s attendance didn’t save`, () => lead.onMarkTutor?.(tutorId, value)).catch(toldByFlag);
+    };
+
+    const closeAddTutor = () => setAddTutor((was) => ({ ...was, open: false }));
+    const isAddingTutor = useRef(false);
+    isAddingTutor.current = addTutor.open;
+
+    /** Takes an added tutor off again. Students given to them since need a tutor. */
+    const undoAddTutor = (tutor) => {
+        const first = tutor.name.split(' ')[0];
+        update((was) => {
+            const { [tutor.id]: _marked, ...tutorAttendance } = was.tutorAttendance ?? {};
+            return { addedTutors: (was.addedTutors ?? NONE).filter((t) => t.id !== tutor.id), tutorAttendance };
+        });
+        saveLead(`tutor-${tutor.id}`, `Taking ${first} off this session didn’t save`, () => lead.onRemoveTutor?.(tutor.id)).catch(toldByFlag);
+    };
+
+    // They join the end of the list once it is saved. A failure is said in the Modal, and by its Flag once that closes.
+    const addOne = ({ id, name, initials, email }) => {
+        const tutor = { id, name, initials, email, attendance: 'Present', isFillIn: true };
+        const first = name.split(' ')[0];
+        return saveLead(`tutor-${id}`, `${first} wasn’t added to this session`, async () => {
+            await lead.onAddTutor?.(id);
+            update((was) => ({ addedTutors: [...(was.addedTutors ?? NONE).filter((t) => t.id !== id), tutor] }));
+            // Closed while it was being sent: focus is somewhere else by now, and stays there.
+            if (isAddingTutor.current) focusLater(() => root.current?.querySelector(`[data-person="${id}"] button`));
+            closeAddTutor();
+            addFlag({
+                key: `tutor-${id}`,
+                title: `${first} added`,
+                children: `${first} is marked Present, with no students yet. Give them some in Assignments.`,
+                undo: () => undoAddTutor(tutor),
+                confirm: `Takes ${name} off this session\nIt leaves their schedule`,
+            });
+        });
     };
 
     /** Moves students, shows it, and sends every move not yet saved, so a failed one goes with the next. */
@@ -402,7 +444,12 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
                     {blocked ?? (
                         <>
                             {needs}
-                            <RosterSectionLeadTutor tutors={tutors} students={students} onMarkTutor={markTutor} />
+                            <RosterSectionLeadTutor
+                                tutors={tutors}
+                                students={students}
+                                onMarkTutor={markTutor}
+                                onAddTutor={lead.everyTutor ? () => setAddTutor((was) => ({ open: true, key: was.key + 1 })) : undefined}
+                            />
                         </>
                     )}
                 </div>
@@ -466,6 +513,17 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     const overlay = (
         <OverFrame>
             <div ref={setLayer} style={{ display: 'contents' }} />
+            {lead.everyTutor ? (
+                <AddTutorModalLeadTutor
+                    key={`add-tutor-${addTutor.key}`}
+                    inline
+                    open={addTutor.open}
+                    inSession={leadTutor ? [...tutors, leadTutor] : tutors}
+                    everyTutor={lead.everyTutor}
+                    onAdd={addOne}
+                    onClose={closeAddTutor}
+                />
+            ) : null}
             {layer ? (
                 <PanelOverlay
                     open={requesting}
@@ -504,6 +562,8 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         // Everyone on the roster, so Add student knows who is here with any tutor.
         everyone: students,
         ownStatus: status,
+        // Flags wait for the Modal to close: a failed add is said inside it.
+        isModalOpen: addTutor.open,
         // Said inside the Panel while it is open.
         hiddenFailure: requesting ? requestKey : null,
     };
@@ -514,6 +574,8 @@ export const leadShape = PropTypes.shape({
     leadTutor: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string }).isRequired,
     /** The session's other tutors with their attendance; `isFillIn` for one who took an open spot. */
     tutors: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string, attendance: PropTypes.string, isFillIn: PropTypes.bool })).isRequired,
+    /** Every active tutor, for Add tutor: `{ id, name, initials, email }` each. Without it there is no Add tutor. */
+    everyTutor: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string, email: PropTypes.string })),
     /** Everyone on the class roster, with the attendance their tutor marked. */
     students: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string.isRequired, attendance: PropTypes.string })).isRequired,
     /** Each student's tutor, by student id. */
@@ -532,6 +594,10 @@ export const leadShape = PropTypes.shape({
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Marks a tutor: called with the tutor's id and the attendance; reject to show the failure. */
     onMarkTutor: PropTypes.func,
+    /** Adds a tutor who joined but isn't on the session, marked Present: called with the tutor's id; reject to show the failure. Refuse one who is already on it. */
+    onAddTutor: PropTypes.func,
+    /** Takes a tutor added here off the session again: called with the tutor's id. Their account stays as it is. */
+    onRemoveTutor: PropTypes.func,
     /** Saves who works with whom: called with every move not yet saved, `[{ studentId, tutorId }]`. */
     onAssign: PropTypes.func,
     /** Looks good: assignments are set, so each tutor's room range step checks itself. Called with the breakout rooms (`firstRooms` in assignments.js). */

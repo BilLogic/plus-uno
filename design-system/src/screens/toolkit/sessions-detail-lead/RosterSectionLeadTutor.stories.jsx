@@ -10,6 +10,7 @@ import * as stories from './RosterSectionLeadTutor.stories.jsx';
 export const ANATOMY = [
     { label: 'Tutors', selector: '.plus-lead-roster > :nth-child(1) h2', component: 'Section', description: 'Every tutor on the session but the lead, with how many', side: 'top', at: 'start' },
     { label: 'Tutor attendance', selector: '[data-cell="tutor-attendance"]', component: 'StatusTag (menu)', description: 'Present (success), Late (warning) or Absent (danger); "Not set" (neutral) until marked', side: 'top', at: 'end' },
+    { label: 'Add tutor', selector: '.plus-lead-roster > :nth-child(1) .plus-container-section-actions button', component: 'Button, default', description: 'Opens Add tutor, for one who joined but isn’t in the list', side: 'start', at: 'start' },
     { label: 'Students', selector: '.plus-lead-roster > :nth-child(2) h2', component: 'Section', description: 'Everyone on the class roster, with how many', side: 'top', at: 'middle' },
     { label: 'Student attendance', selector: '.plus-lead-roster > :nth-child(2) li .body-sm', component: 'Page-specific', description: 'Plain words, since only the student’s tutor marks it', side: 'end', at: 'middle' },
 ];
@@ -22,7 +23,7 @@ export const RULES = [
     'Side by side where both fit; on a phone Tutors come first.',
 ];
 
-const DEFAULT_PROPS = { tutors: LEAD_SESSION.tutors, students: LEAD_SESSION.students, onMarkTutor: fn() };
+const DEFAULT_PROPS = { tutors: LEAD_SESSION.tutors, students: LEAD_SESSION.students, onMarkTutor: fn(), onAddTutor: fn() };
 
 const renderPage = () => (
     <PartPage

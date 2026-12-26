@@ -25,6 +25,8 @@ import { centerOf, pressKey, pressTwice, withTestViewport } from '@/storybook-do
  * Request tutors asks for more in Slack from either stage. Work with students
  * then lists the lead's own students, and Reflect is the same as a tutor's.
  *
+ * Add tutor, in Roster, is for one who joined but isn't in the list.
+ *
  * One story per drawn board (Get ready, Roster, Assignments, editing, tutor
  * absent, reassigned, fill-in, giving students, two leads, the busiest
  * session) and per state the boards leave out (copied, copying refused, more
@@ -35,7 +37,7 @@ import { centerOf, pressKey, pressTwice, withTestViewport } from '@/storybook-do
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/sessions-detail-lead/LeadSession.stories.jsx
  */
 const ok = () => fn(() => Promise.resolve());
-const led = (data, more = {}) => ({ ...data, onMarkTutor: ok(), onAssign: ok(), onConfirmAssignments: ok(), onRequestTutors: ok(), onRetry: fn(), ...more });
+const led = (data, more = {}) => ({ ...data, onMarkTutor: ok(), onAddTutor: ok(), onRemoveTutor: ok(), onAssign: ok(), onConfirmAssignments: ok(), onRequestTutors: ok(), onRetry: fn(), ...more });
 
 export default {
     title: 'Screens/Toolkit/Sessions/Detail (Lead tutor)',
@@ -139,6 +141,46 @@ export const RosterTutorAbsent = {
         await expect(args.lead.onMarkTutor).toHaveBeenCalledWith('sam-okafor', 'Absent');
         await expect(args.lead.onAssign, 'marking a tutor moves nobody').not.toHaveBeenCalled();
         await expect(button(foot(canvas), 'Reassign 4 students')).toBeEnabled();
+    },
+};
+
+const openAddTutor = async (canvasElement, typed) => {
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Add tutor' }));
+    const dialog = within(await page(canvasElement).findByRole('dialog', { name: 'Add tutor' }));
+    const search = dialog.getByRole('searchbox', { name: 'Find a tutor by name' });
+    await waitFor(() => expect(search).toHaveFocus());
+    await userEvent.type(search, typed);
+    return dialog;
+};
+const addTutorGone = (canvasElement) => waitFor(() => expect(page(canvasElement).queryByRole('dialog', { name: 'Add tutor' })).toBeNull());
+
+/** Add tutor: whoever is already here has no Add, and an email tells two with one name apart. */
+export const AddTutor = {
+    name: 'Roster: add a tutor',
+    args: { initialStage: 'roster', lead: led({ ...LEAD_SESSION, tutors: [...LEAD_SESSION.tutors, FILL_IN_TUTOR] }) },
+    play: async ({ canvasElement }) => {
+        const dialog = await openAddTutor(canvasElement, 'Priya');
+        await expect(within(dialog.getByRole('list', { name: 'In this session' })).queryByRole('button')).toBeNull();
+        await expect(dialog.getByText('In session')).toBeInTheDocument();
+        await expect(dialog.getByRole('button', { name: 'Add Priya Raman, priya.raman@example.edu' })).toBeEnabled();
+    },
+};
+
+/** Added: last in the list, marked Present, with Undo. Nobody's students moved. */
+export const TutorAdded = {
+    name: 'Roster: a tutor added',
+    args: { initialStage: 'roster', lead: led(LEAD_SESSION) },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openAddTutor(canvasElement, 'Priya N');
+        await userEvent.click(dialog.getByRole('button', { name: 'Add Priya Nair, priya.nair@example.edu' }));
+        await addTutorGone(canvasElement);
+        await shown(canvas, 'Priya added');
+        await expect(args.lead.onAddTutor).toHaveBeenCalledWith('priya-nair');
+        await expect(args.lead.onAssign).not.toHaveBeenCalled();
+        await expect(canvas.getByRole('heading', { name: 'Tutors (6)' })).toBeInTheDocument();
+        await expect(namesIn(group(canvas, 'Tutors')).at(-1)).toMatch(/Priya Nair/);
+        await waitFor(() => expect(button(canvas, 'Attendance for Priya Nair: Present')).toHaveFocus());
     },
 };
 
@@ -634,5 +676,51 @@ export const TestPhone = {
             await expect(card.left).toBeGreaterThanOrEqual(0);
             await expect(card.right).toBeLessThanOrEqual(375);
         });
+    },
+};
+
+/** A tutor added can be marked, given students and taken off again; what they were given then needs a tutor. */
+export const TestAddTutorThenUndo = {
+    name: 'Test: a tutor added, given a student, then taken off',
+    args: { initialStage: 'roster', lead: led(LEAD_SESSION) },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = await openAddTutor(canvasElement, 'Priya N');
+        await userEvent.click(dialog.getByRole('button', { name: /^Add Priya Nair/ }));
+        await addTutorGone(canvasElement);
+        await newPress();
+        await markTutor(canvasElement, 'Priya Nair', 'Late');
+        await expect(args.lead.onMarkTutor).toHaveBeenCalledWith('priya-nair', 'Late');
+        await newPress();
+        await userEvent.click(button(foot(canvas), 'Next: Assignments'));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Give students to Priya Nair' }));
+        const popup = within(await page(canvasElement).findByRole('dialog', { name: 'Give students to Priya Nair' }));
+        await userEvent.click(popup.getByRole('button', { name: 'Move Hermione Granger to Priya Nair' }));
+        await waitFor(() => expect(within(group(canvas, 'Priya Nair')).getByText('Hermione Granger')).toBeInTheDocument());
+        await newPress();
+        await userEvent.click(button(canvas, 'Undo'));
+        await expect(args.lead.onRemoveTutor).toHaveBeenCalledWith('priya-nair');
+        await waitFor(() => expect(canvas.queryByRole('list', { name: 'Priya Nair' })).toBeNull());
+        await expect(within(group(canvas, 'Need a tutor')).getByText('Hermione Granger')).toBeInTheDocument();
+    },
+};
+
+/** An add that fails is said in the pop-up, with the search kept; the next press can work. */
+export const TestAddTutorFails = {
+    name: 'Test: adding a tutor fails, then works',
+    args: { initialStage: 'roster', lead: led(LEAD_SESSION) },
+    play: async ({ args, canvasElement }) => {
+        args.lead.onAddTutor.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+        const canvas = within(canvasElement);
+        const dialog = await openAddTutor(canvasElement, 'Priya N');
+        await userEvent.click(dialog.getByRole('button', { name: /^Add Priya Nair/ }));
+        await expect(await dialog.findByText('Priya wasn’t added')).toBeInTheDocument();
+        await expect(dialog.getByRole('searchbox')).toHaveValue('Priya N');
+        await expect(canvas.getByText(/5 of 5 tutors here/)).toBeInTheDocument();
+        await newPress();
+        await userEvent.click(dialog.getByRole('button', { name: /^Add Priya Nair/ }));
+        await addTutorGone(canvasElement);
+        await expect(canvas.getByText(/6 of 6 tutors here/)).toBeInTheDocument();
+        await expect(canvas.queryByText(/wasn’t added/)).toBeNull();
     },
 };
