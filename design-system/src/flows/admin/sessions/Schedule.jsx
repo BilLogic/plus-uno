@@ -28,10 +28,10 @@ import { loadingTable, LoadFailed } from './tableStates.jsx';
 import {
     ALL,
     byNeed,
-    callOffFor,
     comingTo,
     dayOfSession,
     DEFAULT_FILTERS,
+    factsFor,
     hasEnded,
     inRange,
     keptBy,
@@ -131,6 +131,7 @@ const Schedule = ({
     panelContainer,
     onPanelOpenChange,
     onDecideCallOff,
+    onOpenSession,
     status = 'ready',
     onRetry,
 }) => {
@@ -145,10 +146,7 @@ const Schedule = ({
     const { decided, leadsMade, makeLead } = decisions;
     const waiting = useMemo(() => callOffs.filter((request) => !decided[request.id]), [callOffs, decided]);
     // A session's call-off, decided or not, and the tutor made lead since.
-    const factsOf = (session) => {
-        const request = callOffFor(session, callOffs);
-        return { request, leadName: request && leadsMade[request.id] ? request.fillIn : undefined };
-    };
+    const factsOf = (session) => factsFor(session, callOffs, leadsMade);
     const needs = (session) => needOf(session, { waiting, leadName: factsOf(session).leadName, now });
 
     const range = inRange(sessions, view, day);
@@ -337,6 +335,7 @@ const Schedule = ({
                         panel.focusNext.current = panel.panelElement;
                     }}
                     onDecideCallOff={() => onDecideCallOff?.(facts.request)}
+                    onOpenSession={onOpenSession ? () => onOpenSession(selected) : undefined}
                     onPrevious={panel.previous}
                     onNext={panel.next}
                     onClose={panel.close}
@@ -395,6 +394,8 @@ Schedule.propTypes = {
     onPanelOpenChange: PropTypes.func,
     /** Called with the request from "Decide call-off". */
     onDecideCallOff: PropTypes.func,
+    /** Called with the session from "Open session" in the Panel. */
+    onOpenSession: PropTypes.func,
     /** Whether the sessions are ready, on their way, or failed to load. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Called when Try again is pressed after the sessions failed to load. */

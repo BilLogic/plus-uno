@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import {
+    Button,
     Heading,
     HeadingContextProvider,
     PanelBody,
@@ -25,7 +26,7 @@ const tagFor = (tutor, lead, needsLead) => {
 };
 
 /** What the session is short of, in the words of its message; null when it is fine, over or canceled. */
-const messageFor = ({ session, request, isWaiting, lead, now }) => {
+export const messageFor = ({ session, request, isWaiting, lead, now }) => {
     if (session.canceled || hasEnded(session, now)) return null;
     const gone = session.tutors.find((tutor) => tutor.hasCalledOff);
     const calledOff = request && gone
@@ -41,7 +42,7 @@ const messageFor = ({ session, request, isWaiting, lead, now }) => {
  * One session, read from the Schedule: when it is, what it still needs from the
  * supervisor with the button for it, who is on it and how many students.
  */
-const SessionPanel = ({ session, request, isWaiting, leadName, now, onMakeLead, onDecideCallOff, onPrevious, onNext, onClose }) => {
+const SessionPanel = ({ session, request, isWaiting, leadName, now, onMakeLead, onDecideCallOff, onOpenSession, onPrevious, onNext, onClose }) => {
     const lead = leadOf(session, leadName);
     const isOver = hasEnded(session, now);
     const message = messageFor({ session, request, isWaiting, lead, now });
@@ -97,6 +98,7 @@ const SessionPanel = ({ session, request, isWaiting, leadName, now, onMakeLead, 
                 </PanelBody>
                 <PanelFooter>
                     <PanelSteps noun="session" onPrevious={onPrevious} onNext={onNext} />
+                    {onOpenSession && <Button text="Open session" onClick={onOpenSession} />}
                 </PanelFooter>
             </PanelContainer>
         </HeadingContextProvider>
@@ -115,6 +117,8 @@ SessionPanel.propTypes = {
     now: PropTypes.string.isRequired,
     onMakeLead: PropTypes.func,
     onDecideCallOff: PropTypes.func,
+    /** Opens the session on its own: its roster, assignments, students and reflections. */
+    onOpenSession: PropTypes.func,
     onPrevious: PropTypes.func,
     onNext: PropTypes.func,
     onClose: PropTypes.func.isRequired,

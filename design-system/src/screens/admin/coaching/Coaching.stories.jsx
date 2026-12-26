@@ -25,12 +25,13 @@ import {
  * floating Panel over the list, with Previous and Next through the list as
  * it is sorted. A View select switches To review and Decided; Scope, Area
  * and Severity filter the list, and a tutor search narrows it, with a count
- * and Reset filters once filtered. Start reviewing, a row's moment and the Panel's Review
- * recording report the recording through `onStartReviewing` and
- * `onReviewRecording`; the review screen is not built yet, so nothing opens.
- * When another supervisor decides the open recording, the Panel says so and
- * leads back to the list. Only Flags is built, so the page shows no tabs. Data lives in memory and
- * resets on reload.
+ * and Reset filters once filtered. Start reviewing and the Panel's Review
+ * recording open the review over the page: the recording, its transcript and
+ * its flags, decided one by one. When another supervisor decides the open
+ * recording, the Panel says so and leads back to the list.
+ *
+ * Highlights, Feedback (coach reviews and follow-ups) and Debrief are the
+ * page's other tabs. Data lives in memory and resets on reload.
  *
  * One story per drawn board (1 Flags in my scope, 1.1 the recording Panel),
  * each ending on its board; walks beyond a board are `Test: …` stories, kept
@@ -94,7 +95,8 @@ const pickFilter = async (canvasElement, name, option) => {
 /** The page as board 1 draws it: Coaching › Flags, my 14 recordings to review. */
 const expectMine = async (canvas) => {
     await expect(canvas.getByRole('heading', { level: 1, name: 'Coaching' })).toBeInTheDocument();
-    await expect(canvas.queryByRole('tab'), 'only Flags is built, so there are no tabs').toBeNull();
+    await expect(canvas.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Flags', 'Highlights', 'Feedback', 'Debrief']);
+    await expect(canvas.getByRole('tab', { name: 'Flags' })).toHaveAttribute('aria-selected', 'true');
     const nav = canvas.getByRole('navigation', { name: 'Main' });
     await expect(within(nav).getByText('Coaching').closest('a, button')).toHaveAttribute('aria-current', 'page');
     await expect(canvas.getByRole('heading', { level: 2, name: 'Flagged recordings' })).toBeInTheDocument();
@@ -464,6 +466,99 @@ export const ExportCsvAllTutors = {
         await expectFlagInWindow(() => canvas.getByText('CSV exported'));
     },
 };
+
+/** Back to the page's own tests: a browser lays things out, jsdom does not. */
+const DRAFTS_READY = '2026-11-30T09:10';
+
+/** A recording's review: the player over its timeline, the decision, and the transcript beside them. */
+export const Review = {
+    name: 'Review: the first flag',
+    args: { defaultReviewId: 'm1' },
+};
+
+/** A decision that failed to save keeps the answer, and offers Try again. */
+export const ReviewSaveFailed = {
+    name: 'Review: the decision didn’t save',
+    args: { defaultReviewId: 'm1', onDecideFlag: fn(async () => { throw new Error('offline'); }) },
+};
+
+/** A High conduct flag that was escalated: it leads to the escalation, and can still change. */
+export const ReviewEscalated = {
+    name: 'Review: escalated',
+    args: { defaultReviewId: 'm1' },
+};
+
+/** The recording is on its way. */
+export const ReviewLoading = { name: 'Review: loading', args: { defaultReviewId: 'm1', review: { status: 'loading' } } };
+
+/** The recording didn't load. */
+export const ReviewError = { name: 'Review: didn’t load', args: { defaultReviewId: 'm1', review: { status: 'error' } } };
+
+/** The video didn't load: the transcript still tells what happened, so the flag can be decided. */
+export const ReviewVideoError = { name: 'Review: the video didn’t load', args: { defaultReviewId: 'm1', review: { videoStatus: 'error' } } };
+
+/** Add to highlights, from the moment playing. */
+export const ReviewAddHighlight = { name: 'Review: add to highlights', args: { defaultReviewId: 'm1', review: { defaultTime: 1150, defaultIsAddingHighlight: true } } };
+
+/** Highlights to approve. */
+export const Highlights = { name: 'Highlights: to approve', args: { defaultTab: 'highlights' } };
+
+/** One highlight open: its clip, and where it goes. */
+export const HighlightOpen = { name: 'Highlights: approve one', args: { defaultTab: 'highlights', highlightsView: { defaultSelectedId: 'grace-check' } } };
+
+/** Clips waiting on their tutor's yes. */
+export const HighlightsWaiting = { name: 'Highlights: waiting on tutors', args: { defaultTab: 'highlights', highlightsView: { defaultStatus: 'waiting' } } };
+
+/** Nothing to approve. */
+export const HighlightsEmpty = { name: 'Highlights: none to approve', args: { defaultTab: 'highlights', highlights: [] } };
+
+/** The coach reviews to check, by suggestion. */
+export const Feedback = { name: 'Feedback: by suggestion', args: { defaultTab: 'feedback', now: DRAFTS_READY } };
+
+/** One suggestion, with every tutor it fits. */
+export const FeedbackSuggestion = { name: 'Feedback: one suggestion', args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultSelectedId: 'quiet-minutes' } } } };
+
+/** The coach reviews, by tutor. */
+export const FeedbackByTutor = { name: 'Feedback: by tutor', args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultGroup: 'tutor' } } } };
+
+/** One tutor's coach review, item by item. */
+export const FeedbackTutor = { name: 'Feedback: one tutor', args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultGroup: 'tutor', defaultSelectedId: 'Ben Adler' } } } };
+
+/** The supervisor's own item for a tutor. */
+export const FeedbackAddItem = { name: 'Feedback: add an item', args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultGroup: 'tutor', defaultSelectedId: 'Ben Adler', defaultIsAdding: true } } } };
+
+/** Before the drafts are ready. */
+export const FeedbackNotDrafted = { name: 'Feedback: drafts not ready', args: { defaultTab: 'feedback', feedbackView: { defaultView: 'reviews' } } };
+
+/** Follow-ups on advice that hasn't landed. */
+export const FollowUps = { name: 'Follow-ups', args: { defaultTab: 'feedback' } };
+
+/** Assign a lesson. */
+export const FollowUpLesson = { name: 'Follow-ups: assign a lesson', args: { defaultTab: 'feedback', feedbackView: { followUps: { defaultOpenId: 'marcus' } } } };
+
+/** Send a note, and how it reaches the tutor. */
+export const FollowUpNote = { name: 'Follow-ups: send a note', args: { defaultTab: 'feedback', feedbackView: { followUps: { defaultOpenId: 'ada' } } } };
+
+/** Remind a tutor of what is under way. */
+export const FollowUpRemind = { name: 'Follow-ups: remind', args: { defaultTab: 'feedback', feedbackView: { followUps: { defaultOpenId: 'tomas' } } } };
+
+/** No follow-ups. */
+export const FollowUpsEmpty = { name: 'Follow-ups: none', args: { defaultTab: 'feedback', followUps: [] } };
+
+/** The debrief's draft. */
+export const Debrief = { name: 'Debrief: draft', args: { defaultTab: 'debrief' } };
+
+/** Who gets what, before it goes out. */
+export const DebriefSend = { name: 'Debrief: send', args: { defaultTab: 'debrief', debriefView: { defaultModal: 'send' } } };
+
+/** Changed after it was sent: nothing goes out again until the update is sent. */
+export const DebriefChanged = { name: 'Debrief: changed since it was sent', args: { defaultTab: 'debrief', debriefView: { defaults: { sentAt: '2026-11-19T13:40', isChanged: true } } } };
+
+/** The draft didn't save. */
+export const DebriefNotSaved = { name: 'Debrief: not saved', args: { defaultTab: 'debrief', debriefView: { defaults: { saveStatus: 'failed' } } } };
+
+/** Presenting, on last week's actions. */
+export const DebriefPresenting = { name: 'Debrief: presenting', args: { defaultTab: 'debrief', defaultIsPresenting: true } };
 
 /** Caught up in my scope: See all tutors lists the recordings waiting in Dana Morris’s scope. */
 export const CaughtUpSeeAll = {
