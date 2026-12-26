@@ -21,22 +21,27 @@ As a lead tutor, I want to set who works with whom so that every student who joi
    - **State:** `Roster`
    - **Parts:** Roster section (Lead tutor)
 
-3. In Assignments, read each tutor’s list: who is here, and how many each tutor has.
+3. If a tutor joins who isn’t in the list, press Add tutor, type the name you see in Zoom, and press Add. They are marked Present with no students yet, and the session goes on their schedule. Undo takes them off.
+   - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
+   - **State:** `AddTutor`
+   - **Parts:** Add tutor modal (Lead tutor)
+
+4. In Assignments, read each tutor’s list: who is here, and how many each tutor has.
    - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
    - **State:** `Assignments`
    - **Parts:** Assignments section
 
-4. To change a list, press Edit assignments, then drag a student to another tutor or pick one from Move. Each move saves on its own.
+5. To change a list, press Edit assignments, then drag a student to another tutor or pick one from Move. Each move saves on its own.
    - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
    - **State:** `EditAssignments`
    - **Parts:** Assignments section
 
-5. Under Then in Zoom, create that many breakout rooms, then press Copy assignments and paste it in the Zoom chat: each tutor’s rooms, and who is in which.
+6. Under Then in Zoom, create that many breakout rooms, then press Copy assignments and paste it in the Zoom chat: each tutor’s rooms, and who is in which.
    - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
    - **State:** `CopyAssignments`
    - **Parts:** Checklist row
 
-6. Press Looks good, and Work with students opens.
+7. Press Looks good, and Work with students opens.
    - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
    - **State:** `WorkNoStudents`
    - **Parts:** Student table

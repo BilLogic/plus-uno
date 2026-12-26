@@ -16,6 +16,11 @@ export const LEAD_SESSION_PARTS = [
         docsId: 'screens-toolkit-sessions-roster-section-lead-tutor--docs',
     },
     {
+        name: FLOW_PARTS_DATA.Toolkit.AddTutorModalLeadTutor.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.AddTutorModalLeadTutor.description,
+        docsId: 'screens-toolkit-sessions-add-tutor-modal-lead-tutor--docs',
+    },
+    {
         name: FLOW_PARTS_DATA.Toolkit.AssignmentsSection.name,
         purpose: FLOW_PARTS_DATA.Toolkit.AssignmentsSection.description,
         docsId: 'screens-toolkit-sessions-assignments-section--docs',

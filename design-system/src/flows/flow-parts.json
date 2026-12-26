@@ -1669,6 +1669,43 @@
         "NoLastName"
       ]
     },
+    "AddTutorModalLeadTutor": {
+      "name": "Add tutor modal (Lead tutor)",
+      "componentName": "AddTutorModalLeadTutor",
+      "flow": "Toolkit",
+      "description": "Add a tutor who joined but isn't on the session, by looking for them. It is Add student's search, over tutors: whoever is already in the session shows first with no Add, so nobody is added twice, and an account email tells two with one name apart. Every tutor has an account, so none is ever created here.",
+      "source": "design-system/src/flows/toolkit/session/AddTutorModalLeadTutor.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/AddTutorModalLeadTutor.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "EmptyState",
+          "Heading",
+          "SearchField",
+          "SectionMessage",
+          "StatusTag",
+          "VisuallyHidden"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "NothingTyped",
+        "Found",
+        "SameName",
+        "PossibleMatch",
+        "NoOne"
+      ]
+    },
     "AiNoteCleanup": {
       "name": "AI note cleanup",
       "componentName": "AiNoteCleanup",
@@ -2345,7 +2382,7 @@
       "name": "Roster section (Lead tutor)",
       "componentName": "RosterSectionLeadTutor",
       "flow": "Toolkit",
-      "description": "Who is on the session, for the lead: each tutor with an attendance menu, and beside them each student as they stand, to read. Tutors mark their own students in Work with students. Marking a tutor moves nobody's students.",
+      "description": "Who is on the session, for the lead: each tutor with an attendance menu, and beside them each student as they stand, to read. Tutors mark their own students in Work with students. Marking a tutor moves nobody's students. Add tutor is for one who joined but isn't in the list.",
       "source": "design-system/src/flows/toolkit/session/RosterSectionLeadTutor.jsx",
       "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/RosterSectionLeadTutor.stories.jsx",
       "builtFrom": {

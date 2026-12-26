@@ -8,25 +8,26 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Session view (Lead tutor): one session as the tutor who leads it sees it, from setting up Zoom to Reflect. Roster and Assignments come before the students: who is here, and who works with whom.
 
-**Summary:** main container `Frame`; 29 states; 5 parts.
+**Summary:** main container `Frame`; 31 states; 6 parts.
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
 ## States
 
-GetReady, SessionInfo, RosterBefore, Roster, RosterTutorAbsent, RosterLoading, RosterFailed, AssignmentsBefore, Assignments, CopyAssignments, CopyRefused, AboveTheSchoolsNumber, EditAssignments, NeedATutor, Reassigned, NoOneToReassign, FillInArrived, GiveStudents, TwoLeads, StudentAdded, Peak, SaveFailed, RequestTutors, RequestSent, RequestFailed, RequestMessageEdited, WorkNoStudents, WorkWithStudents, WholeFlow
+GetReady, SessionInfo, RosterBefore, Roster, RosterTutorAbsent, AddTutor, TutorAdded, RosterLoading, RosterFailed, AssignmentsBefore, Assignments, CopyAssignments, CopyRefused, AboveTheSchoolsNumber, EditAssignments, NeedATutor, Reassigned, NoOneToReassign, FillInArrived, GiveStudents, TwoLeads, StudentAdded, Peak, SaveFailed, RequestTutors, RequestSent, RequestFailed, RequestMessageEdited, WorkNoStudents, WorkWithStudents, WholeFlow
 
 ## Parts
 
 - **Checklist row:** One step of a session's setup checklist: a bordered row with a checkbox and the step in words, and an optional second line under it. One click anywhere on the row checks it; another unchecks it.
-- **Roster section (Lead tutor):** Who is on the session, for the lead: each tutor with an attendance menu, and beside them each student as they stand, to read. Tutors mark their own students in Work with students. Marking a tutor moves nobody's students.
+- **Roster section (Lead tutor):** Who is on the session, for the lead: each tutor with an attendance menu, and beside them each student as they stand, to read. Tutors mark their own students in Work with students. Marking a tutor moves nobody's students. Add tutor is for one who joined but isn't in the list.
+- **Add tutor modal (Lead tutor):** Add a tutor who joined but isn't on the session, by looking for them. It is Add student's search, over tutors: whoever is already in the session shows first with no Add, so nobody is added twice, and an account email tells two with one name apart. Every tutor has an account, so none is ever created here.
 - **Assignments section:** Who works with whom: one card per tutor with their students, those who are here first. Each card counts how many of its students are here; a student who isn't has a fainter name and the word for it, and a moved one a tag saying where from. Students no tutor has sit in a card of their own, first. Given `onMove`, a tutor with nobody offers Give students; while `isEditing`, a student is moved by dragging the row to another card or from its Move menu, which names every tutor and how many they have. Without it, it only reads. Given `rooms`, each card says the tutor's breakout rooms and each row the student's. Past six tutors the cards fold.
 - **Request tutors panel (Lead tutor):** Request tutors: how many, until when, why, and the Slack message that says so, written from the answers until the lead edits it. Send to Slack posts it and opens the spots under Fill-ins; when Slack doesn't take it, nothing is requested and everything typed stays. A request already out can ask for more, never fewer.
 - **Student table:** The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. A student who is not part of goal setting shows Goal-exempt there, a menu to mark them Helped. The list keeps the session's fixed order: no sorting, selection, search or pages. Its "Students" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.
 
 ## Flows
 
-- [Assign students to tutors (Lead tutor)](../../../In-session/Assign students to tutors (Lead tutor).md) — Happy path; 6 steps
+- [Assign students to tutors (Lead tutor)](../../../In-session/Assign students to tutors (Lead tutor).md) — Happy path; 7 steps
 - [Reassign students when a tutor is missing (Lead tutor)](../../../In-session/Reassign students when a tutor is missing (Lead tutor).md) — Exception; 4 steps
 - [Request more tutors for my session (Lead tutor)](../../../Pre-session/Request more tutors for my session (Lead tutor).md) — Happy path; 4 steps
 

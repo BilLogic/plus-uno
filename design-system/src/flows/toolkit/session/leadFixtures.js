@@ -34,11 +34,22 @@ const studentsIn = (roster, isUnderway) => roster.flatMap(([, names]) => names.m
 
 const assignedIn = (roster) => Object.fromEntries(roster.flatMap(([tutor, names]) => names.map((name) => [slug(name.replace('·', '')), slug(tutor)])));
 
+const emailOf = (name) => `${name.toLowerCase().replace(' ', '.')}@example.edu`;
+const tutorOf = (name, more = {}) => person(name, { email: emailOf(name), ...more });
+
+/** Every active tutor, as Add tutor looks through them: a name, and the account email that tells two apart. */
+export const EVERY_TUTOR = [
+    ...[...ROSTER, ...PEAK_ADDS].map(([name]) => tutorOf(name)),
+    ...['Priya Nair', 'Priya Raman', 'Robert Quinn', 'Ana Costa', 'Marcus Webb'].map((name) => tutorOf(name)),
+    tutorOf('Marcus Webb', { id: 'marcus-webb-2', email: 'marcus.webb2@example.edu' }),
+];
+
 const leadSession = (roster, { isUnderway = true, tutorAttendance = 'Present' } = {}) => ({
     leadTutor: person(LEAD_TUTOR.name, { id: LEAD_TUTOR.id, initials: 'MR' }),
-    tutors: roster.map(([name]) => person(name, { attendance: tutorAttendance })),
+    tutors: roster.map(([name]) => tutorOf(name, { attendance: tutorAttendance })),
     students: studentsIn(roster, isUnderway),
     assigned: assignedIn(roster),
+    everyTutor: EVERY_TUTOR,
     hostKey: '483920',
     studentsPerTutor: 5,
 });
