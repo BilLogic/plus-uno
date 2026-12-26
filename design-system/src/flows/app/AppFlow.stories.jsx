@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { chooseReason, reasonField } from '../toolkit/no-show/NoShowFlow.play.js';
@@ -1496,6 +1497,36 @@ export const TestSupervisorOpensSessionAndTutor = {
     },
 };
 
+/** Test walk: a High conduct flag escalated in Coaching opens as an escalation in Sessions, and the review is kept. */
+export const TestSupervisorEscalatesAFlag = {
+    name: 'Test: a flag escalated in Coaching is in Sessions',
+    tags: TEST,
+    args: {
+        ...HOME_ARGS,
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialArea: 'coaching',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Start reviewing' }, { timeout: 4000 }));
+        await canvas.findByRole('heading', { level: 1, name: 'Lucas Ferreira, Carver Middle' });
+        await userEvent.click(await canvas.findByRole('radio', { name: 'Unexcused' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and escalate' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Flag 2 of 3' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Previous flag' }));
+        await newPress();
+        await userEvent.click(await canvas.findByRole('button', { name: 'Open escalation' }));
+
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+        await expect(canvas.getByRole('tab', { name: 'Escalations', selected: true })).toBeInTheDocument();
+        const panel = within(await canvas.findByRole('complementary', { name: 'Escalation' }));
+        await expect(panel.getByRole('heading', { name: 'Lucas Ferreira' })).toBeInTheDocument();
+        await userEvent.click(panel.getByRole('button', { name: 'Close' }));
+        await expect(await within(canvas.getByRole('table', { name: 'Open escalations' })).findByRole('link', { name: /^Lucas Ferreira/ })).toBeInTheDocument();
+    },
+};
+
 /** Test walk: a roster request decided in Students stays decided after a visit elsewhere, and can still be undone. */
 export const TestSupervisorStudentsKept = {
     name: 'Test: a roster decision is kept through another area',
@@ -1590,7 +1621,7 @@ export const TestResearcherLogsIn = {
         await expect(args.onDone).toHaveBeenCalledWith('AI accuracy');
         const sidebar = within(await canvas.findByRole('navigation', { name: 'Main' }, { timeout: 4000 }));
         await canvas.findByRole('heading', { level: 1, name: 'AI accuracy' });
-        await expect(sidebar.queryByRole('button', { name: /^(Tutors|Lessons)/ })).toBeNull();
+        await expect(sidebar.queryByRole('button', { name: /^(Home|Tutors|Lessons)/ })).toBeNull();
         await expect(canvas.getByRole('button', { name: /Kai Chen, .*account menu/ })).toBeInTheDocument();
         await userEvent.click(await canvas.findByRole('link', { name: 'Camera on flags point at the student tile' }));
         await canvas.findByRole('complementary', { name: 'Report' });

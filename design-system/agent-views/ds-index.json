@@ -73170,7 +73170,7 @@
 					"   - **State:** `BeforeItStarts`\n",
 					"   - **Parts:** Tutor roster table\n",
 					"\n",
-					"2. Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told on Slack. A cancellation that does not save keeps the reason and offers Try again.\n",
+					"2. Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told by email, and that the school isn’t told. A cancellation that does not save keeps the reason and offers Try again.\n",
 					"   - **Screen:** Admin/Sessions/Detail\n",
 					"   - **State:** `CancelTheSession`\n",
 					"   - **Parts:** Cancel session modal\n",

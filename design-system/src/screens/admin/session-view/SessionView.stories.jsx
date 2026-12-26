@@ -191,7 +191,7 @@ export const CancelTheSession = {
         await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Cancel session' }));
         const modal = await modalOf(canvasElement);
         await expect(modal.getByText('Garfield Middle · Thu, Nov 19 · 2:10–3:10 PM')).toBeInTheDocument();
-        await expect(modal.getByText('Its 5 tutors are told on Slack. You can undo this until the session starts.')).toBeInTheDocument();
+        await expect(modal.getByText('Its 5 tutors are told by email. The school isn’t told. You can undo this until the session starts.')).toBeInTheDocument();
         await expect(modal.getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Choose a reason');
     },
 };
