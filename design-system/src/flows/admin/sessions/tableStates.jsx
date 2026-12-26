@@ -4,7 +4,8 @@ import PropTypes from 'prop-types';
 import { Button, EmptyState, Illustration, Skeleton } from '@/components';
 
 const ROWS = 6;
-const WIDTHS = ['72%', '56%', '64%'];
+// A cell hugs what it holds, so a share of its width would draw nothing.
+const WIDTHS = ['calc(var(--width-500) * 0.75)', 'calc(var(--width-500) * 0.5)', 'calc(var(--width-500) * 0.625)'];
 
 /** A DynamicTable's `head` and `rows` while its records are on their way: the same columns, nothing to sort yet. */
 export const loadingTable = (head) => ({

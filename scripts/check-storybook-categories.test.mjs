@@ -615,7 +615,7 @@ test('the real taxonomy lists the Flows root, its source folder, and no Specs ro
 test('shelf names come from the taxonomy: Screen areas, and Flow phases without the legacy area names', () => {
   const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
   const { phases, areas } = shelfNames(tax);
-  assert.deepEqual(areas, ['Home', 'Login', 'Training', 'Toolkit', 'Admin']);
+  assert.deepEqual(areas, ['Home', 'Login', 'Training', 'Toolkit', 'Admin', 'Research']);
   assert.deepEqual(phases, ['Application', 'Onboarding', 'Pre-session', 'In-session', 'Post-session', 'Program Administration']);
 });
 

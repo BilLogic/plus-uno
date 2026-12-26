@@ -589,3 +589,53 @@ export const REASSIGN_STUDENTS_WHEN_A_TUTOR_IS_MISSING = {
     changesForOthers: "The tutors who took the students see them in Work with students.",
     walk: { screen: 'Toolkit/Sessions/Detail (Lead tutor)', state: 'TestReassignAndUndo' },
 };
+
+export const WATCH_A_SESSION_AS_IT_RUNS = {
+    id: 'in-session-watch-a-session-as-it-runs',
+    docsId: 'flows-in-session-supervisor-program-administration-watch-a-session-as-it-runs--docs',
+    name: 'Watch a session as it runs',
+    story: 'As a supervisor, I want to follow a session while it runs so that I can step in when a tutor or a student needs it.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Select a session in the Schedule, then Open session. It takes the page’s place, on Work with students while it runs, and the Sidebar lists its stages. Each tutor’s row says how many of their students are here and how many are not marked yet.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'Default',
+            parts: ['Live students table'],
+        },
+        {
+            number: 2,
+            text: 'Select a tutor to read each student’s attendance, engagement, goal and note in the Panel. If updates stop, the page says when it last heard and offers Try again.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'TutorsStudents',
+            parts: ['Live students table'],
+        },
+        {
+            number: 3,
+            text: 'Select Roster to see which tutors the lead has marked, or to email one. Join Zoom is on the page from 10 minutes before the start until the session ends.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'RosterRunning',
+            parts: ['Tutor roster table'],
+        },
+        {
+            number: 4,
+            text: 'Select Assignments to see who works with whom, as the lead assigned them.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'Assignments',
+            parts: ['Tutor groups section'],
+        },
+        {
+            number: 5,
+            text: 'Once it ends, the session opens on Reflect. It says who has submitted, who still owes theirs and when it is due. Select a submitted one to read it, or email a tutor who is late.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'Reflect',
+            parts: ['Session reflections table'],
+        },
+    ],
+    doneWhen: 'Done when every student is marked, and every tutor who was there has submitted a reflection.',
+    walk: { screen: 'Admin/Sessions/Detail', state: 'TestOpenAndGoBack' },
+};

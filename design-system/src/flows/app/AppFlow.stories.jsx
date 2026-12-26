@@ -75,10 +75,14 @@ export default {
         onAddTutorsSuccess: fn(),
         onImportTutorsSuccess: fn(),
     },
-    // A walk can end while the Sidebar still fades its rows in. Wait for the
-    // swap to finish, so the accessibility scan reads the settled colors.
+    // A walk can end while the Sidebar still fades its rows in, or the page it
+    // led to fades in. Wait for both, so the accessibility scan reads the settled colors.
     afterEach: async ({ canvasElement }) => {
         await waitFor(() => expect(canvasElement.querySelector('[data-swapping]')).toBeNull());
+        await waitFor(() => {
+            const fading = (canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
+            expect(fading).toHaveLength(0);
+        }, { timeout: 4000 });
     },
 };
 
@@ -1398,6 +1402,157 @@ export const TestSupervisorWalksTheWholeApp = {
     },
     play: async ({ canvasElement }) => {
         await walkSupervisor(canvasElement, { reduced: false });
+    },
+};
+
+/** Test walk: Coaching opens from Home and from the Sidebar, inside the app's own Frame. */
+export const TestSupervisorOpensCoaching = {
+    name: 'Test: supervisor opens Coaching from Home and the sidebar',
+    tags: TEST,
+    args: {
+        ...HOME_ARGS,
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        onCoaching: fn(),
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const row = (name) => within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name });
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await userEvent.click(within(canvasElement.querySelector('main')).getByRole('button', { name: 'Coaching' }));
+        const title = await canvas.findByRole('heading', { level: 1, name: 'Coaching' });
+        await waitFor(() => expect(title).toHaveFocus(), { timeout: 4000 });
+        await expect(args.onCoaching).toHaveBeenCalledTimes(1);
+        await expect(row(/^Coaching/)).toHaveAttribute('aria-current', 'page');
+        await expect(canvas.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1);
+
+        // A recording's Panel floats over the app, and leaves with the area.
+        await userEvent.click(canvasElement.querySelector('main [data-recording-id]'));
+        await canvas.findByRole('complementary');
+        await userEvent.click(row('Home'));
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await waitFor(() => expect(canvas.queryByRole('complementary')).toBeNull(), { timeout: 4000 });
+
+        await userEvent.click(row(/^Coaching/));
+        await canvas.findByRole('heading', { level: 1, name: 'Coaching' });
+    },
+};
+
+/** Test walk: what a supervisor decides in one place is decided everywhere, and is there after a visit elsewhere. */
+export const TestSupervisorDecisionsAgree = {
+    name: 'Test: a call-off decided on Home is decided in Sessions',
+    tags: TEST,
+    args: {
+        ...HOME_ARGS,
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        onOpenSchedule: fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const row = (name) => within(canvas.getByRole('navigation', { name: 'Main' })).getAllByRole('button', { name }).at(-1);
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await userEvent.click(canvas.getByRole('button', { name: /^Decide Nina Becker/ }));
+        const panel = within(await canvas.findByRole('complementary'));
+        await userEvent.click(panel.getByRole('radio', { name: 'Excused' }));
+        await userEvent.click(panel.getByRole('button', { name: 'Save and next' }));
+
+        await userEvent.click(row(/^Sessions/));
+        const title = await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+        await waitFor(() => expect(title).toHaveFocus(), { timeout: 4000 });
+        await userEvent.click(canvas.getByRole('tab', { name: 'Approvals' }));
+        await expect(await canvas.findByText('Amelia Blue')).toBeInTheDocument();
+        await expect(canvas.queryByText('Nina Becker')).toBeNull();
+    },
+};
+
+/** Test walk: a session swaps the Sidebar to its stages and Back returns; a call-off leads to its tutor's record. */
+export const TestSupervisorOpensSessionAndTutor = {
+    name: 'Test: Sessions opens a session, and a tutor’s record',
+    tags: TEST,
+    args: {
+        ...HOME_ARGS,
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialArea: 'admin-sessions',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' }, { timeout: 4000 });
+        await userEvent.click(await canvas.findByRole('button', { name: /^Garfield 2:10 PM/ }));
+        await userEvent.click(within(await canvas.findByRole('complementary')).getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('heading', { level: 1, name: /Garfield/ });
+        const sidebar = within(canvas.getByRole('navigation', { name: 'Main' }));
+        await expect(sidebar.queryByRole('button', { name: 'Tutors' })).toBeNull();
+        await userEvent.click(sidebar.getByRole('button', { name: 'Sessions' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+
+        await userEvent.click(canvas.getByRole('tab', { name: 'Approvals' }));
+        await userEvent.click(await canvas.findByRole('link', { name: /^Nina Becker/ }));
+        await userEvent.click(within(await canvas.findByRole('complementary')).getByRole('link', { name: "Open Nina's page" }));
+        await canvas.findByRole('heading', { level: 1, name: /Nina Becker/ });
+        await waitFor(() => expect(canvasElement.querySelector('[data-drill-phase]')).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
+    },
+};
+
+/** Test walk: a roster request decided in Students stays decided after a visit elsewhere, and can still be undone. */
+export const TestSupervisorStudentsKept = {
+    name: 'Test: a roster decision is kept through another area',
+    tags: TEST,
+    args: {
+        ...HOME_ARGS,
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialArea: 'admin-students',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const sidebar = within(await canvas.findByRole('navigation', { name: 'Main' }, { timeout: 4000 }));
+        const row = (name) => sidebar.getAllByRole('button', { name }).at(-1);
+        await canvas.findByRole('heading', { level: 1, name: 'Students' });
+        const before = row(/^Students/).textContent;
+        await userEvent.click(canvas.getByRole('tab', { name: /^Roster requests/ }));
+        const jose = { name: 'Jose Delgado, Move to Mr. Osei’s class' };
+        await userEvent.click(await canvas.findByRole('link', jose));
+        await userEvent.click(within(await canvas.findByRole('complementary')).getByRole('button', { name: 'Approve' }));
+        await waitFor(() => expect(row(/^Students/).textContent).not.toBe(before));
+
+        await userEvent.click(row(/^Coaching/));
+        await canvas.findByRole('heading', { level: 1, name: 'Coaching' });
+        await userEvent.click(row(/^Students/));
+        await canvas.findByRole('heading', { level: 1, name: 'Students' });
+        await expect(canvas.getByRole('tab', { name: /^Roster requests/, selected: true })).toBeInTheDocument();
+        await expect(canvas.queryByRole('link', jose)).toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: /^Undo: Approved, .*Jose Delgado$/ }));
+        await expect(await canvas.findByRole('link', jose)).toBeInTheDocument();
+        await waitFor(() => expect(row(/^Students/).textContent).toBe(before));
+    },
+};
+
+/** Whole connected app as a researcher, resting at AI accuracy. */
+export const WholeAppResearcher = {
+    name: 'Whole app as a researcher',
+    tags: TEST,
+    args: { role: 'researcher', account: undefined, inboxCount: undefined, initialSignedIn: true, initialArea: 'ai-accuracy' },
+};
+
+/** Test walk: a researcher logs in to AI accuracy, opens a report, and logs out. */
+export const TestResearcherLogsIn = {
+    name: 'Test: researcher logs in and lands on AI accuracy',
+    tags: TEST,
+    args: { role: 'researcher', account: undefined, inboxCount: undefined, initialSignedIn: false, initialScreen: 'login' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Continue with Google' }, { timeout: 4000 }));
+        await expect(args.onDone).toHaveBeenCalledWith('AI accuracy');
+        const sidebar = within(await canvas.findByRole('navigation', { name: 'Main' }, { timeout: 4000 }));
+        await canvas.findByRole('heading', { level: 1, name: 'AI accuracy' });
+        await expect(sidebar.queryByRole('button', { name: /^(Tutors|Lessons)/ })).toBeNull();
+        await expect(canvas.getByRole('button', { name: /Kai Chen, .*account menu/ })).toBeInTheDocument();
+        await userEvent.click(await canvas.findByRole('link', { name: 'Camera on flags point at the student tile' }));
+        await canvas.findByRole('complementary', { name: 'Report' });
+        await logOut(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
     },
 };
 

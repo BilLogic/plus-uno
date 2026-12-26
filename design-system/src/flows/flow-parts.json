@@ -1,5 +1,42 @@
 {
   "Admin": {
+    "AddStudentModal": {
+      "name": "Add student modal",
+      "componentName": "AddStudentModal",
+      "flow": "Admin",
+      "description": "Add a student, by looking for them first. A name or school ID finds everyone PLUS has at any school, on the roster or off it; picking one puts them in a class with their history. A new record is offered only after a search, so the same student is not added twice.",
+      "source": "design-system/src/flows/admin/students/AddStudentModal.jsx",
+      "storyFile": "design-system/src/screens/admin/students/AddStudentModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "FooterActions",
+          "RadioGroup",
+          "SearchField",
+          "SectionMessage",
+          "Select",
+          "TextField"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "Search",
+        "Found",
+        "NewStudent",
+        "DidNotSave"
+      ]
+    },
     "ApprovalsTable": {
       "name": "Approvals table",
       "componentName": "ApprovalsTable",
@@ -94,6 +131,154 @@
         "NoSessionsYet"
       ]
     },
+    "CancelSessionModal": {
+      "name": "Cancel session modal",
+      "componentName": "CancelSessionModal",
+      "flow": "Admin",
+      "description": "Cancel a session before it starts: which one, a reason, and a note its tutors can read. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.",
+      "source": "design-system/src/flows/admin/session-view/CancelSessionModal.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/CancelSessionModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "CloseButton",
+          "SectionMessage",
+          "Select",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Form",
+        "Sending",
+        "Failed",
+        "AlreadyCanceled",
+        "Started"
+      ]
+    },
+    "CoachReviewTable": {
+      "name": "Coach review table",
+      "componentName": "CoachReviewTable",
+      "flow": "Admin",
+      "description": "Coach reviews to check before tutors read them, one row for each suggestion or for each tutor: the same items, so a choice made in one shows in the other. Accept all ready leaves out what needs a look. A suggestion is edited for everyone it fits; a tutor's review item by item. Before the drafts are ready, it says when they will be and how the last ones went.",
+      "source": "design-system/src/flows/admin/coaching/CoachReviewTable.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/CoachReviewTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "Avatar",
+          "AvatarGroup",
+          "Button",
+          "Checkbox",
+          "DynamicTable",
+          "EmptyState",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "RadioGroup",
+          "RowAction",
+          "SectionMessage",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Generative AI",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "ByTutor",
+        "SuggestionOpen",
+        "TutorOpen",
+        "DraftsNotReady",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "DebriefView": {
+      "name": "Debrief",
+      "componentName": "DebriefView",
+      "flow": "Admin",
+      "description": "Admin › Coaching, Debrief: the weekly meeting with the leads, prepared as a draft that saves itself. Last week's actions, this week's points, what the AI suggests and the new actions, then Send to the leads on Slack. After it is sent it can still change, and says so until the update is sent.",
+      "source": "design-system/src/flows/admin/coaching/DebriefView.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Debrief.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "BarChart",
+          "Button",
+          "DatePicker",
+          "EmptyState",
+          "Heading",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "Modal",
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Forms",
+          "Generative AI",
+          "Loading",
+          "Notifications",
+          "Saving"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "SendModal",
+        "Sent",
+        "Changed",
+        "NotSaved",
+        "Empty",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
     "EscalationsTable": {
       "name": "Escalations table",
       "componentName": "EscalationsTable",
@@ -164,6 +349,48 @@
         "CouldntLoad"
       ]
     },
+    "FlagDecision": {
+      "name": "Flag decision",
+      "componentName": "FlagDecision",
+      "flow": "Admin",
+      "description": "One flag and its decision: what the AI saw and how sure it is, then Unexcused, Excused or Not a violation. Area and severity start as the AI's, behind Change. Saving asks for whatever is missing, keeps the answers when it fails, and says before it saves when a High conduct flag will be escalated.",
+      "source": "design-system/src/flows/admin/coaching/FlagDecision.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/FlagDecision.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Heading",
+          "IconButton",
+          "RadioGroup",
+          "SectionMessage",
+          "Select",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "NotAViolation",
+        "Escalates",
+        "Saving",
+        "DidntSave",
+        "Decided",
+        "YourFlag"
+      ]
+    },
     "FlagsTable": {
       "name": "Flags table",
       "componentName": "FlagsTable",
@@ -212,6 +439,200 @@
         "Loading",
         "CouldntLoad",
         "CaughtUp"
+      ]
+    },
+    "FollowUpsTable": {
+      "name": "Follow-ups table",
+      "componentName": "FollowUpsTable",
+      "flow": "Admin",
+      "description": "Follow-ups: tutors whose earlier advice hasn't landed, and the next thing to try with each. A row's action assigns the lesson or sends the note, with its words and channel in a Modal, or reminds a tutor of what is under way.",
+      "source": "design-system/src/flows/admin/coaching/FollowUpsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/FollowUpsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CheckboxGroup",
+          "DatePicker",
+          "DynamicTable",
+          "EmptyState",
+          "Icon",
+          "Illustration",
+          "RadioGroup",
+          "RowAction",
+          "Select",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "AssignALesson",
+        "SendANote",
+        "None",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "HighlightsView": {
+      "name": "Highlights",
+      "componentName": "HighlightsView",
+      "flow": "Admin",
+      "description": "Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes. Only the tutor sees a clip until they agree to share it.",
+      "source": "design-system/src/flows/admin/coaching/HighlightsView.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Highlights.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "Avatar",
+          "Button",
+          "CheckboxGroup",
+          "EmptyState",
+          "Facts",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "SectionMessage",
+          "Skeleton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Open",
+        "BlurringFaces",
+        "Waiting",
+        "Shared",
+        "NoneToApprove",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "LiveStudentsTable": {
+      "name": "Live students table",
+      "componentName": "LiveStudentsTable",
+      "flow": "Admin",
+      "description": "Work with students as the supervisor follows it: one row for each tutor with how many of their students are here and how many are still to mark. A row opens that tutor's students in a Panel. Nothing here can be changed.",
+      "source": "design-system/src/flows/admin/session-view/LiveStudentsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/LiveStudentsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "Heading",
+          "HeadingContextProvider",
+          "StatusTag"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Running",
+        "NotAssigned",
+        "BeforeItStarts",
+        "Loading",
+        "CouldntLoad",
+        "TutorsStudents"
+      ]
+    },
+    "RecordingPlayer": {
+      "name": "Recording player",
+      "componentName": "RecordingPlayer",
+      "flow": "Admin",
+      "description": "A recording's player: the picture, its controls, then the timeline. The slider moves through the recording by key or pointer; the lanes under it share its scale, so a flag, a visit and a quiet stretch line up. A flag is numbered and named, never told by color alone.",
+      "source": "design-system/src/flows/admin/coaching/RecordingPlayer.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/RecordingPlayer.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "CheckboxItem",
+          "DropdownMenu",
+          "DropdownMenuSection",
+          "EmptyState",
+          "Icon",
+          "IconButton",
+          "Illustration",
+          "RadioItem",
+          "Range",
+          "Skeleton"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Loading"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Playing",
+        "AllLanes",
+        "VideoLoading",
+        "VideoCouldntLoad"
       ]
     },
     "ReflectionsTable": {
@@ -268,6 +689,160 @@
         "ReflectionPanelOpen",
         "Escalated",
         "NoneYet",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "RequestsTable": {
+      "name": "Requests table",
+      "componentName": "RequestsTable",
+      "flow": "Admin",
+      "description": "Roster requests: everything that would change a roster and waits for a supervisor, whoever sent it. A row opens the request in a floating Panel that shows what changes before anything is saved. Below the queue, Recently decided keeps each decision with its Undo for 14 days.",
+      "source": "design-system/src/flows/admin/students/RequestsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/students/RequestsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CheckboxGroup",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "FlagGroup",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "RadioGroup",
+          "RowAction",
+          "SectionMessage",
+          "Select",
+          "StaticTable",
+          "StatusTag",
+          "TextArea",
+          "VisuallyHidden"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "ToDecide",
+        "Move",
+        "Duplicate",
+        "TwoSchoolIds",
+        "SchoolUpdate",
+        "BrokenUpdate",
+        "NothingToDecide",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "RosterCheckForm": {
+      "name": "Roster check form",
+      "componentName": "RosterCheckForm",
+      "flow": "Admin",
+      "description": "What a teacher gets from the link in their email: their roster as PLUS has it, every student starting at No issue, so a right roster takes one press. It changes nothing by itself. What they mark becomes a roster request for a supervisor, and the form says who decides and where the teacher hears.",
+      "source": "design-system/src/flows/admin/students/RosterCheckForm.jsx",
+      "storyFile": "design-system/src/screens/admin/students/RosterCheckForm.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "EmptyState",
+          "Illustration",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "TextArea"
+        ],
+        "containers": [
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Forms",
+          "Loading"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "Right",
+        "WithIssues",
+        "Sent",
+        "DidNotSend",
+        "Expired",
+        "NoStudents",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "RosterTable": {
+      "name": "Roster table",
+      "componentName": "RosterTable",
+      "flow": "Admin",
+      "description": "All students: everyone across the supervisor's schools, found by search or filter. A row opens the student in a floating Panel, with any request that waits on them. With one teacher picked, the line above the table says when that teacher last checked the roster, and emails it to them to check again.",
+      "source": "design-system/src/flows/admin/students/RosterTable.jsx",
+      "storyFile": "design-system/src/screens/admin/students/RosterTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "HeadingContextProvider",
+          "Illustration",
+          "SectionMessage"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "Active",
+        "OneRoster",
+        "EmailedRoster",
+        "OffTheRoster",
+        "PanelOpen",
+        "Empty",
         "NoMatch",
         "Loading",
         "CouldntLoad"
@@ -332,6 +907,149 @@
         "NothingNeedsYou",
         "NoMatch",
         "NoSessions",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "SessionReflectionsTable": {
+      "name": "Session reflections table",
+      "componentName": "SessionReflectionsTable",
+      "flow": "Admin",
+      "description": "The reflections one session's tutors owe, for its supervisor: who has sent theirs, when, and who is late. A sent one opens in a Panel to read. One still owed has an email link, to ask for it.",
+      "source": "design-system/src/flows/admin/session-view/SessionReflectionsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/SessionReflectionsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "DynamicTable",
+          "EmptyState",
+          "LinkButton",
+          "StatusTag"
+        ],
+        "containers": [
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Due",
+        "Overdue",
+        "NotEnded",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "Transcript": {
+      "name": "Transcript",
+      "componentName": "Transcript",
+      "flow": "Admin",
+      "description": "What was said and what happened, by visit. A line's time moves the recording there; its box picks it, and a second box picks everything between. A flagged stretch opens with its flag, which opens the decision. Flagged keeps only the visits that hold one.",
+      "source": "design-system/src/flows/admin/coaching/Transcript.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Transcript.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "Avatar",
+          "Button",
+          "Checkbox",
+          "EmptyState",
+          "ScrollBar",
+          "SegmentedControl",
+          "Select",
+          "StatusTag"
+        ],
+        "containers": [
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Selection"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Flagged",
+        "LinesPicked"
+      ]
+    },
+    "TutorGroupsSection": {
+      "name": "Tutor groups section",
+      "componentName": "TutorGroupsSection",
+      "flow": "Admin",
+      "description": "Who works with whom in one session, to read: a card for each tutor with the students the lead gave them. An absent or late student says so. The lead moves students in their own view, never the supervisor here.",
+      "source": "design-system/src/flows/admin/session-view/TutorGroupsSection.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/TutorGroupsSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "EmptyState",
+          "Skeleton"
+        ],
+        "containers": [
+          "Card",
+          "Section"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Assigned",
+        "NotAssigned",
+        "BeforeItStarts",
+        "NoLead",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "TutorRosterTable": {
+      "name": "Tutor roster table",
+      "componentName": "TutorRosterTable",
+      "flow": "Admin",
+      "description": "The tutors on one session, for its supervisor: who leads, who called off, who could step in and, once it starts, who the lead has marked. Each has an email link, since contact stays outside the app.",
+      "source": "design-system/src/flows/admin/session-view/TutorRosterTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/TutorRosterTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "DynamicTable",
+          "LinkButton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Table"
+        ],
+        "patterns": [
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "BeforeItStarts",
+        "Running",
+        "PartlyMarked",
+        "Canceled",
         "Loading",
         "CouldntLoad"
       ]
@@ -684,6 +1402,224 @@
         "Try a demo"
       ],
       "states": []
+    }
+  },
+  "Research": {
+    "AgreementTable": {
+      "name": "Agreement table",
+      "componentName": "AgreementTable",
+      "flow": "Research",
+      "description": "Agreement: how often supervisors called the AI's flags a violation, for one week. Four figures sum it up, then one row for each area, the most decided first. An area's row opens why supervisors disagreed. Spot-check opens a random sample of last week's flags to rate. A small sample gets no verdict.",
+      "source": "design-system/src/flows/research/ai-accuracy/AgreementTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/AgreementTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ChangeTag",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Illustration",
+          "ProgressBar",
+          "RadioGroup",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Indicators",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "LastWeek",
+        "AnExperiment",
+        "NothingDecided",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ConfigurationsTable": {
+      "name": "Configurations table",
+      "componentName": "ConfigurationsTable",
+      "flow": "Research",
+      "description": "Configurations: the model, temperature, prompt and rule set of every run the AI pipeline recorded, Live first. Read only: each row leads to its experiment. A draft has not run, so it is not here.",
+      "source": "design-system/src/flows/research/ai-accuracy/ConfigurationsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ConfigurationsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "ChangeTag",
+          "Code",
+          "DynamicTable",
+          "EmptyState",
+          "ProgressBar",
+          "Skeleton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Card",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "Recorded",
+        "NoneYet",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ExperimentsTable": {
+      "name": "Experiments table",
+      "componentName": "ExperimentsTable",
+      "flow": "Research",
+      "description": "Experiments: each change tried on the AI, newest first, with how far along it is and how it compares with Live. A row opens the comparison in a Panel. New experiment opens the form there. A change takes a color only once a finished run beats chance.",
+      "source": "design-system/src/flows/research/ai-accuracy/ExperimentsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ExperimentsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ChangeTag",
+          "Code",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "ProgressBar",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Indicators",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "All",
+        "Running",
+        "NoneYet",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ReportsTable": {
+      "name": "Reports table",
+      "componentName": "ReportsTable",
+      "flow": "Research",
+      "description": "Reports: what supervisors say the AI gets wrong, new ones first. A row opens the report in a Panel, where a researcher turns it into a draft experiment, watches it, or closes it as not an AI issue. A report that led to an experiment names it and leads there.",
+      "source": "design-system/src/flows/research/ai-accuracy/ReportsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ReportsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "ChangeTag",
+          "DropdownMenu",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Illustration",
+          "ProgressBar",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelMoreAction",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "Open",
+        "Closed",
+        "NoneOpen",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
     }
   },
   "Toolkit": {

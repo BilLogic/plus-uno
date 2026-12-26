@@ -26,7 +26,7 @@ const renderScreenDocs = () => (
 );
 
 /**
- * Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first. The page starts in My tutors, which is not counted as a filter.
+ * Admin › Coaching: where a supervisor turns session recordings into better tutoring. Flags holds what the AI flagged, each decided in the recording's review. Highlights shares good moments, once their tutor agrees. Feedback checks coach reviews before tutors read them and follows up on advice that hasn't landed. Debrief prepares the weekly meeting with the leads.
  */
 export default {
     title: 'Screens/Admin/Coaching/Overview',
@@ -49,7 +49,7 @@ export const Coaching = {
         const canvas = within(canvasElement);
 
         await expect(canvas.getByRole('heading', { level: 1, name: 'Coaching' })).toBeInTheDocument();
-        await expect(canvas.getByText(/^Admin › Coaching, Flags:/)).toBeInTheDocument();
+        await expect(canvas.getByText(/^Admin › Coaching:/)).toBeInTheDocument();
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'States' })).toBeInTheDocument();
         const combobox = canvas.getByRole('combobox');

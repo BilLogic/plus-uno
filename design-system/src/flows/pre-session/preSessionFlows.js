@@ -772,3 +772,39 @@ export const MANAGE_THE_SESSION_SCHEDULE = {
     doneWhen: 'Done when no session in the week shows No lead or Call-off.',
     walk: { screen: 'Admin/Sessions/Overview', state: 'ScheduleWeek' },
 };
+
+export const CANCEL_A_SESSION = {
+    id: 'pre-session-cancel-a-session',
+    docsId: 'flows-pre-session-supervisor-program-administration-cancel-a-session--docs',
+    name: 'Cancel a session',
+    story: 'As a supervisor, I want to cancel a session that can’t run so that its tutors know not to come.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Select the session in the Schedule, then Open session. Before it starts it opens on its roster, with Cancel session at the top.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'BeforeItStarts',
+            parts: ['Tutor roster table'],
+        },
+        {
+            number: 2,
+            text: 'Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told on Slack. A cancellation that does not save keeps the reason and offers Try again.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'CancelTheSession',
+            parts: ['Cancel session modal'],
+        },
+        {
+            number: 3,
+            text: 'The session reads Canceled here and in the Schedule, and its call-off leaves Approvals. Undo cancellation puts both back until the session was due to start, and tells the tutors.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'Canceled',
+            parts: ['Tutor roster table'],
+        },
+    ],
+    doneWhen: 'Done when the session reads Canceled with its reason, in the session and in the Schedule.',
+    walk: { screen: 'Admin/Sessions/Detail', state: 'TestCancelAndUndo' },
+};

@@ -65,6 +65,9 @@ const HEADS = {
     },
 };
 
+// On a phone the last column is pinned, so it holds what a row is triaged by: Priority joins Due there.
+const NARROW_HEAD = { cells: HEADS.open.cells.filter(({ key }) => key !== 'priority') };
+
 const RANK = { High: 0, Medium: 1, Low: 2 };
 
 /** Two lines at most: the Panel has the whole text. */
@@ -78,29 +81,41 @@ const whoCell = (e) => ({
     secondary: `${e.reporter ? `${e.reporter} · ` : ''}${e.school}`,
 });
 
+const PriorityTag = ({ priority }) => <StatusTag appearance={priority === 'High' ? 'danger' : 'neutral'}>{priority}</StatusTag>;
+
+PriorityTag.propTypes = {
+    priority: PropTypes.string.isRequired,
+};
+
 const cellsFor = {
-    open: (e, { supervisor, now }) => [
-        whoCell(e),
-        {
-            key: e.concern,
-            overflow: 'wrap',
-            content: (
-                <span style={column('0')}>
-                    <span>{e.concern}</span>
-                    <span className="body-sm" style={twoLines}>{e.quote}</span>
-                </span>
-            ),
-        },
-        { key: e.source, content: e.source },
-        { key: RANK[e.priority], content: <StatusTag appearance={e.priority === 'High' ? 'danger' : 'neutral'}>{e.priority}</StatusTag> },
-        { key: e.owner, content: <Person name={e.owner} suffix={e.owner === supervisor ? ' (you)' : ''} /> },
-        {
-            key: dueOf(e),
-            content: isOverdue(e, now)
-                ? <span style={row}><StatusTag appearance="warning">Overdue</StatusTag><span style={subtle}>{shortDayOf(dueOf(e))}</span></span>
-                : dayWord(dueOf(e), now),
-        },
-    ],
+    open: (e, { supervisor, now, isNarrow }) => {
+        const due = isOverdue(e, now)
+            ? <span style={{ ...row, flexWrap: 'wrap', rowGap: 'var(--stack-sm)' }}><StatusTag appearance="warning">Overdue</StatusTag><span style={subtle}>{shortDayOf(dueOf(e))}</span></span>
+            : dayWord(dueOf(e), now);
+        return [
+            whoCell(e),
+            {
+                key: e.concern,
+                overflow: 'wrap',
+                content: (
+                    <span style={column('0')}>
+                        <span>{e.concern}</span>
+                        <span className="body-sm" style={twoLines}>{e.quote}</span>
+                    </span>
+                ),
+            },
+            { key: e.source, content: e.source },
+            ...(isNarrow ? [] : [{ key: RANK[e.priority], content: <PriorityTag priority={e.priority} /> }]),
+            { key: e.owner, content: <Person name={e.owner} suffix={e.owner === supervisor ? ' (you)' : ''} /> },
+            {
+                key: dueOf(e),
+                overflow: isNarrow ? 'wrap' : undefined,
+                content: isNarrow
+                    ? <span style={{ ...column(), alignItems: 'flex-start' }}><PriorityTag priority={e.priority} /><span>{due}</span></span>
+                    : due,
+            },
+        ];
+    },
     closed: (e) => [
         whoCell(e),
         { key: e.concern, content: e.concern },
@@ -225,7 +240,7 @@ const EscalationsView = ({
         panel.focusNext.current = () => (neighbor && linkFor(neighbor)) ?? titleIn(host);
     };
 
-    const head = HEADS[filters.status];
+    const head = isNarrow && filters.status === 'open' ? NARROW_HEAD : HEADS[filters.status];
     const session = selected && sessionFor?.(selected);
     const floating = (
         <>
@@ -280,6 +295,7 @@ const EscalationsView = ({
             <Table title="Escalations" isTitleHidden description={DUE_RULE} search={toolbar} isLoading={status === 'loading'}>
                 <DynamicTable
                     key={filters.status}
+                    isEndFrozen={filters.status === 'open'}
                     label={filters.status === 'open' ? 'Open escalations' : 'Closed escalations'}
                     {...(status === 'loading' ? loadingTable(head) : {
                         head,
@@ -288,7 +304,7 @@ const EscalationsView = ({
                             href: `#escalation-${e.id}`,
                             onOpen: () => panel.show(e.id),
                             linkLabel: `${e.about}, ${e.concern}`,
-                            cells: cellsFor[filters.status](e, { supervisor, now }),
+                            cells: cellsFor[filters.status](e, { supervisor, now, isNarrow }),
                         })),
                     })}
                     rowsPerPage={ROWS_PER_PAGE}
