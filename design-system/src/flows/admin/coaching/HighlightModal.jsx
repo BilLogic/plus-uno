@@ -9,24 +9,27 @@ import { dateLabel, toDate } from '../../toolkit/sessions/slotDates.js';
 import { subtle } from '../sessions/panelPieces.jsx';
 import { DAYS_TO_ANSWER, DAY_OF_REMINDER, LESSONS, SKILLS } from './highlightFixtures.js';
 import { clipFaults, formatAt, parseAt } from './reviewModel.js';
+import StudentCheck from './StudentCheck.jsx';
 
 const optionsOf = (values) => values.map((value) => ({ value, label: value }));
 
 /** What a clip still needs before it can be added, by field. */
-const faultsOf = ({ start, end, title, skill }, length) => ({
+const faultsOf = ({ start, end, title, skill, isChecked }, length) => ({
     ...clipFaults({ start, end, length }),
     ...(title.trim() ? {} : { title: 'Give it a title' }),
     ...(skill ? {} : { skill: 'Choose a skill' }),
+    ...(isChecked ? {} : { check: true }),
 });
 
 /**
  * Add to highlights: the clip's start and end, a title and the skill it shows.
- * Says before it saves that the tutor is asked first and has 7 days. A save
+ * The supervisor checks it for students' faces and names, since nothing else
+ * does. Says before it saves that the tutor is asked first and has 7 days. A save
  * that fails keeps the Modal open with everything in it.
  */
 const HighlightModal = ({ recording, defaultRange, onAdd, onClose }) => {
     const first = recording.tutor.split(' ')[0];
-    const [clip, setClip] = useState({ start: formatAt(defaultRange.from), end: formatAt(defaultRange.to), title: '', skill: null, why: '', lesson: null });
+    const [clip, setClip] = useState({ start: formatAt(defaultRange.from), end: formatAt(defaultRange.to), title: '', skill: null, why: '', lesson: null, isChecked: false });
     const [isAsked, setIsAsked] = useState(false);
     const [status, setStatus] = useState('idle');
     const formRef = useRef(null);
@@ -91,8 +94,9 @@ const HighlightModal = ({ recording, defaultRange, onAdd, onClose }) => {
                     <Select label="Skill" placeholder="Choose one" options={optionsOf(SKILLS)} value={clip.skill ?? undefined} onValueChange={(skill) => set({ skill })} isSearchable={false} clearable={false} invalid={Boolean(said.skill)} errorMessage={said.skill} />
                     <TextArea label="Why it works" labelMarker="optional" rows={2} value={clip.why} onValueChange={(why) => set({ why })} />
                     <Select label="Lesson it fits" labelMarker="optional" placeholder="No lesson" options={optionsOf(LESSONS)} value={clip.lesson ?? undefined} onValueChange={(lesson) => set({ lesson: lesson ?? null })} isSearchable={false} />
+                    <StudentCheck isChecked={clip.isChecked} onCheckedChange={(isChecked) => set({ isChecked })} isMissing={said.check} wayOut="If you see or hear one, change the start or end to leave it out." />
                     <p className="body-sm" style={{ ...subtle, margin: 0 }}>
-                        {`Faces are blurred and student names removed. ${first} gets ${DAYS_TO_ANSWER} days to say yes, with or without their name, and a Slack reminder on day ${DAY_OF_REMINDER}. With no answer, it isn’t shared.`}
+                        {`${first} gets ${DAYS_TO_ANSWER} days to say yes, with or without their name, and a Slack reminder on day ${DAY_OF_REMINDER}. With no answer, it isn’t shared.`}
                     </p>
                 </div>
             </Modal>

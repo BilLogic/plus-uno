@@ -11,7 +11,7 @@ As a supervisor, I want to share a good moment from a session so that its tutor 
 
 ## Steps
 
-1. Found one yourself while reviewing? Select Add to highlights, set its start and end, give it a title and a skill. It joins the list as yours.
+1. Found one yourself while reviewing? Select Add to highlights, set its start and end, give it a title and a skill, and check that no student’s face or name is in it. It joins the list as yours.
    - **Screen:** Admin/Coaching/Overview
    - **State:** `ReviewAddHighlight`
    - **Parts:** Recording player
@@ -21,7 +21,7 @@ As a supervisor, I want to share a good moment from a session so that its tutor 
    - **State:** `Highlights`
    - **Parts:** Highlights
 
-3. Select one and choose where it goes: the tutor’s next coach review, the Clips library or a lesson. Anywhere other tutors would see it, the tutor is asked first. Approve or Skip lands as a Flag with Undo.
+3. Select one and choose where it goes: the tutor’s next coach review, the Clips library or a lesson. Before other tutors can see it, watch it and check that no student’s face or name is in it. Then its tutor is asked. Approve or Skip lands as a Flag with Undo.
    - **Screen:** Admin/Coaching/Overview
    - **State:** `HighlightOpen`
    - **Parts:** Highlights

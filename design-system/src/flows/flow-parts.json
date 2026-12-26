@@ -496,7 +496,7 @@
       "name": "Highlights",
       "componentName": "HighlightsView",
       "flow": "Admin",
-      "description": "Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes. Only the tutor sees a clip until they agree to share it.",
+      "description": "Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes, and checks it for students' faces and names before anyone but its tutor can see it. Only the tutor sees a clip until they agree to share it.",
       "source": "design-system/src/flows/admin/coaching/HighlightsView.jsx",
       "storyFile": "design-system/src/screens/admin/coaching/Highlights.stories.jsx",
       "builtFrom": {
@@ -510,7 +510,6 @@
           "HeadingContextProvider",
           "Icon",
           "Illustration",
-          "SectionMessage",
           "Skeleton",
           "StatusTag"
         ],
@@ -541,7 +540,7 @@
       "states": [
         "Default",
         "Open",
-        "BlurringFaces",
+        "NotChecked",
         "Waiting",
         "Shared",
         "NoneToApprove",

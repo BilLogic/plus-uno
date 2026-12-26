@@ -584,6 +584,7 @@ export const ReviewAddHighlight = {
     play: async ({ canvasElement }) => {
         const dialog = await body(canvasElement).findByRole('dialog', { name: 'Add to highlights' });
         await expect(within(dialog).getByRole('textbox', { name: 'Start' })).toHaveValue('19:10');
+        await expect(within(dialog).getByRole('checkbox', { name: STUDENT_CHECK })).not.toBeChecked();
         await settled(canvasElement);
     },
 };
@@ -639,6 +640,9 @@ export const ReviewUndo = {
 };
 
 /** A card's words: who suggested the moment, and nothing a filter says. */
+/** What the supervisor confirms before a clip can go past its tutor. */
+const STUDENT_CHECK = /no student’s face or name/;
+
 const SUGGESTION = /Suggested by (AI|the research team)|Picked by/;
 
 /** Highlights to approve: moments leads, the AI and the research team suggested. */
@@ -658,6 +662,7 @@ export const HighlightOpen = {
     play: async ({ canvasElement }) => {
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Letting the student check their own answer' });
         await expect(within(panel).getByRole('checkbox', { name: 'Clips library' })).toBeChecked();
+        await expect(within(panel).getByRole('checkbox', { name: STUDENT_CHECK })).not.toBeChecked();
         await expect(within(panel).getByText(/one Slack reminder on day 5/)).toBeInTheDocument();
     },
 };
@@ -672,6 +677,12 @@ export const HighlightApprove = {
         await expect(await body(canvasElement).findByRole('button', { name: 'Approve' })).toBeEnabled();
         await newPress();
         await press(canvasElement, 'checkbox', 'Clips library');
+        await newPress();
+        await press(canvasElement, 'button', 'Approve and ask Grace');
+        await expect(await body(canvasElement).findByText('Watch the clip and check this first')).toBeInTheDocument();
+        await waitFor(() => expect(body(canvasElement).getByRole('checkbox', { name: STUDENT_CHECK }), 'focus goes to what is missing').toHaveFocus());
+        await newPress();
+        await press(canvasElement, 'checkbox', STUDENT_CHECK);
         await newPress();
         await press(canvasElement, 'button', 'Approve and ask Grace');
         await said(canvasElement, 'Grace is asked to share it');

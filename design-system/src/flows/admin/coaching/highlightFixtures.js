@@ -25,9 +25,8 @@ export const SOURCES = ['Leads', 'AI', 'Research team', 'You'];
 export const LESSONS = ['Asking Questions to Guide Thinking', 'Giving Effective Praise', 'Helping Students Manage Inequity', 'Responding to Negative Self-Talk'];
 
 /**
- * - `status`: `approve` until a supervisor decides; then `waiting` on the
- *   tutor, `shared`, or `private` once they said no or didn't answer.
- * - `isReady`: false while faces are still being blurred.
+ * `status`: `approve` until a supervisor decides; then `waiting` on the
+ * tutor, `shared`, or `private` once they said no or didn't answer.
  */
 export const HIGHLIGHTS = [
     {
@@ -44,7 +43,6 @@ export const HIGHLIGHTS = [
         quote: 'Before I tell you, plug it back in. Does it work?',
         lesson: 'Asking Questions to Guide Thinking',
         status: 'approve',
-        isReady: true,
     },
     {
         id: 'ada-strategy',
@@ -59,7 +57,6 @@ export const HIGHLIGHTS = [
         quote: 'You split it into two easier ones first. Do that again here.',
         lesson: 'Giving Effective Praise',
         status: 'approve',
-        isReady: true,
     },
     {
         id: 'isaac-reframe',
@@ -74,7 +71,6 @@ export const HIGHLIGHTS = [
         quote: 'Last week you couldn’t do these at all. What changed?',
         lesson: 'Responding to Negative Self-Talk',
         status: 'approve',
-        isReady: true,
     },
     {
         id: 'owen-first-step',
@@ -92,7 +88,6 @@ export const HIGHLIGHTS = [
         status: 'waiting',
         places: ['library', 'lesson'],
         askedOn: '2026-11-13',
-        isReady: true,
     },
     {
         id: 'elena-wait',
@@ -110,21 +105,5 @@ export const HIGHLIGHTS = [
         status: 'shared',
         places: ['library'],
         askedOn: '2026-11-05',
-        isReady: true,
     },
 ];
-
-/** One whose faces are still being blurred: it can't be approved yet. */
-export const BLURRING_HIGHLIGHT = {
-    ...HIGHLIGHTS[0],
-    id: 'nadia-goal',
-    title: 'Setting a goal the student chose',
-    tutor: 'Nadia Farah',
-    length: 49,
-    skill: 'Motivation',
-    source: 'AI',
-    by: undefined,
-    why: 'The student picks the number, and says why.',
-    quote: 'What feels like a fair number for you this week?',
-    isReady: false,
-};

@@ -1021,7 +1021,7 @@ export const SHARE_HIGHLIGHTS_WITH_A_TUTOR = {
     steps: [
         {
             number: 1,
-            text: 'Found one yourself while reviewing? Select Add to highlights, set its start and end, give it a title and a skill. It joins the list as yours.',
+            text: 'Found one yourself while reviewing? Select Add to highlights, set its start and end, give it a title and a skill, and check that no student’s face or name is in it. It joins the list as yours.',
             screen: 'Admin/Coaching/Overview',
             state: 'ReviewAddHighlight',
             parts: ['Recording player'],
@@ -1035,7 +1035,7 @@ export const SHARE_HIGHLIGHTS_WITH_A_TUTOR = {
         },
         {
             number: 3,
-            text: 'Select one and choose where it goes: the tutor’s next coach review, the Clips library or a lesson. Anywhere other tutors would see it, the tutor is asked first. Approve or Skip lands as a Flag with Undo.',
+            text: 'Select one and choose where it goes: the tutor’s next coach review, the Clips library or a lesson. Before other tutors can see it, watch it and check that no student’s face or name is in it. Then its tutor is asked. Approve or Skip lands as a Flag with Undo.',
             screen: 'Admin/Coaching/Overview',
             state: 'HighlightOpen',
             parts: ['Highlights'],
