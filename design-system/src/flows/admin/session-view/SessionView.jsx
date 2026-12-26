@@ -59,19 +59,32 @@ SessionViewHeader.propTypes = {
     onCancel: PropTypes.func,
 };
 
-/** What a canceled session says in place of what it needs, with Undo until its start. */
+/** An email to the teacher, to be written and sent outside the app. */
+const teacherMail = (session) => `mailto:${session.teacherEmail}?subject=${encodeURIComponent(`PLUS tutoring is canceled: ${whenOf(session)}`)}`;
+
+/**
+ * What a canceled session says in place of what it needs, with Undo until its
+ * start. Until then it also says who tells the school: the supervisor who
+ * canceled it, by email outside the app.
+ */
 const CanceledMessage = ({ session, now, onUndo }) => {
     const canUndo = !hasStarted(session, now);
+    const isMine = Boolean(session.canceledAt);
+    const actions = canUndo ? [
+        ...(isMine && session.teacherEmail ? [{ text: `Email ${session.teacher}`, href: teacherMail(session) }] : []),
+        { text: 'Undo cancellation', onClick: onUndo, 'data-agent-confirm': undoConfirm(session) },
+    ] : undefined;
     return (
         <SectionMessage
             title="Canceled"
             headingLevel={2}
             dismissible={false}
-            actions={canUndo ? [{ text: 'Undo cancellation', onClick: onUndo, 'data-agent-confirm': undoConfirm(session) }] : undefined}
+            actions={actions}
         >
             <div style={column()}>
                 <span>{[session.canceled, session.cancelNote].filter(Boolean).join(' · ')}</span>
-                {session.canceledAt && <span>{`You canceled it ${weekdayTime(session.canceledAt)}. Its tutors were told by email.`}</span>}
+                {isMine && <span>{`You canceled it ${weekdayTime(session.canceledAt)}. Its tutors were told by email.`}</span>}
+                {canUndo && <span>{isMine ? `The school isn’t told. Tell ${session.teacher} yourself.` : 'The supervisor who canceled it tells the school.'}</span>}
                 {canUndo && <span>{`You can undo this until it starts, ${weekdayTime(session.startsAt)}.`}</span>}
             </div>
         </SectionMessage>

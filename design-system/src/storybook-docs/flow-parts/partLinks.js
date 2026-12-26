@@ -8,6 +8,7 @@ export const PART_LINKS = {
     'Sign-up modal': 'screens-toolkit-sessions-sign-up-modal--docs',
     'Fill-in flag': 'screens-toolkit-sessions-fill-in-flag--docs',
     'Call-off modal': 'screens-toolkit-sessions-call-off-modal--docs',
+    'Leave slot modal': 'screens-toolkit-sessions-leave-slot-modal--docs',
     'Calendar sync modal': 'screens-toolkit-sessions-calendar-sync-modal--docs',
 
     // Session view
@@ -16,6 +17,7 @@ export const PART_LINKS = {
     'Checklist row': 'screens-toolkit-sessions-checklist-row--docs',
     'Goal check-in section': 'screens-toolkit-sessions-goal-check-in-section--docs',
     'Roster changes section': 'screens-toolkit-sessions-roster-changes-section--docs',
+    'Add to roster modal': 'screens-toolkit-sessions-add-to-roster-modal--docs',
 
     // Reflection
     'Session info card': 'screens-toolkit-reflections-session-info-card--docs',

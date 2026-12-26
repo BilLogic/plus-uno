@@ -6,7 +6,7 @@ import { usePrimitive } from '@ui-sdk/react/primitive';
 import { Avatar, Button, ButtonItem, Card, DropdownMenu, Heading, Icon, IconButton, Popup, StatusTag } from '@/components';
 
 import { TipTag } from '@/flows/shared/describedControls.jsx';
-import { countOf, isHere, NEEDS_TUTOR, whereabouts } from './assignments.js';
+import { countOf, isHere, NEEDS_TUTOR, roomRangeOf, whereabouts } from './assignments.js';
 import './AssignmentsSection.scss';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -61,7 +61,7 @@ const useStudentMoves = ({ groups, isEditing, onMove }) => {
 };
 
 /** One student in a group: a fainter name and a word when they aren't here, and where they came from when they were moved. */
-const StudentRow = ({ student, isEditing, isLifted, transfer, targets, onMoveTo, saysWhere }) => {
+const StudentRow = ({ student, isEditing, isLifted, transfer, targets, onMoveTo, saysWhere, room }) => {
     const tagId = useId();
     const row = useRef(null);
     const { id } = student;
@@ -89,6 +89,7 @@ const StudentRow = ({ student, isEditing, isLifted, transfer, targets, onMoveTo,
                 {where ? <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>{where}</span> : null}
                 {student.moved ? <TipTag id={tagId} tip={student.moved.tip} appearance="info">{student.moved.text}</TipTag> : null}
             </span>
+            {room ? <span className="plus-assignment-room body-sm">{`Room ${room}`}</span> : null}
             {isEditing ? (
                 <DropdownMenu
                     placement="bottom-end"
@@ -127,6 +128,7 @@ StudentRow.propTypes = {
     targets: PropTypes.arrayOf(PropTypes.object),
     onMoveTo: PropTypes.func,
     saysWhere: PropTypes.bool,
+    room: PropTypes.number,
 };
 
 /** The list a tutor with nobody opens: every other tutor's students, the fullest tutor first, each with Move. */
@@ -210,9 +212,10 @@ const NEEDS = { id: NEEDS_TUTOR, name: 'Need a tutor' };
  * Given `onMove`, a tutor with nobody offers Give students; while `isEditing`,
  * a student is moved by dragging the row to another card or from its Move
  * menu, which names every tutor and how many they have. Without it, it only
- * reads. Past six tutors the cards fold.
+ * reads. Given `rooms`, each card says the tutor's breakout rooms and each
+ * row the student's. Past six tutors the cards fold.
  */
-const AssignmentsSection = ({ groups, needing = NONE, isEditing = false, onMove }) => {
+const AssignmentsSection = ({ groups, needing = NONE, rooms = null, isEditing = false, onMove }) => {
     const root = useRef(null);
     const isReading = !onMove;
     const all = [
@@ -249,6 +252,7 @@ const AssignmentsSection = ({ groups, needing = NONE, isEditing = false, onMove 
                 const isOpen = !canFold || unfolded[id] || id === NEEDS_TUTOR;
                 const isOver = Boolean(moving && moving.from !== id && lists[id].includes(moving.key));
                 const isAbsent = tutor?.attendance === 'Absent';
+                const about = [tutor?.isLead ? 'You' : null, rooms && tutor && group.students.length ? roomRangeOf(rooms, id) : null].filter(Boolean).join(' · ');
                 const others = all.filter((g) => g.id !== id);
                 const canGive = !isReading && !isEditing && tutor && !tutor.isLead && (!group.students.length || givingTo === id) && others.some((g) => g.students.length);
                 return (
@@ -262,8 +266,10 @@ const AssignmentsSection = ({ groups, needing = NONE, isEditing = false, onMove 
                         header={(
                             <div className="plus-assignment-head">
                                 {tutor ? <Avatar initials={tutor.initials} size={32} /> : <Icon name="triangle-exclamation" color="warning" />}
-                                <Heading as="h2" size="xs">{group.name}</Heading>
-                                {tutor?.isLead ? <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>You</span> : null}
+                                <span className="plus-assignment-who">
+                                    <Heading as="h2" size="xs">{group.name}</Heading>
+                                    {about ? <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>{about}</span> : null}
+                                </span>
                                 <span className="plus-assignment-head-end">
                                     {isAbsent ? <StatusTag appearance="danger">Absent</StatusTag> : null}
                                     {tutor && group.students.length ? (
@@ -308,6 +314,7 @@ const AssignmentsSection = ({ groups, needing = NONE, isEditing = false, onMove 
                                     targets={others.filter((g) => g.tutor && g.tutor.attendance !== 'Absent')}
                                     onMoveTo={moveTo}
                                     saysWhere={isUnderway}
+                                    room={rooms?.spots[student.id]?.room}
                                 />
                             ))}
                         </GroupList>
@@ -338,6 +345,8 @@ AssignmentsSection.propTypes = {
     groups: PropTypes.arrayOf(groupShape).isRequired,
     /** The students no tutor has: added after assigning, or left by an absent tutor. */
     needing: PropTypes.arrayOf(studentShape),
+    /** The session's breakout rooms (`firstRooms`): each card says its tutor's, each row its student's. */
+    rooms: PropTypes.shape({ blocks: PropTypes.object.isRequired, spots: PropTypes.object.isRequired, total: PropTypes.number.isRequired }),
     /** Shows each row's grip and Move menu. */
     isEditing: PropTypes.bool,
     /** Moves a student: called with the student's id and the tutor's. Left out, the groups only read. */

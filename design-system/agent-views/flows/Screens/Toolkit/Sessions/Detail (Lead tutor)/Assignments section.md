@@ -2,7 +2,7 @@
 
 # Assignments section
 
-Who works with whom: one card per tutor with their students, those who are here first. Each card counts how many of its students are here; a student who isn't has a fainter name and the word for it, and a moved one a tag saying where from. Students no tutor has sit in a card of their own, first. Given `onMove`, a tutor with nobody offers Give students; while `isEditing`, a student is moved by dragging the row to another card or from its Move menu, which names every tutor and how many they have. Without it, it only reads. Past six tutors the cards fold.
+Who works with whom: one card per tutor with their students, those who are here first. Each card counts how many of its students are here; a student who isn't has a fainter name and the word for it, and a moved one a tag saying where from. Students no tutor has sit in a card of their own, first. Given `onMove`, a tutor with nobody offers Give students; while `isEditing`, a student is moved by dragging the row to another card or from its Move menu, which names every tutor and how many they have. Without it, it only reads. Given `rooms`, each card says the tutor's breakout rooms and each row the student's. Past six tutors the cards fold.
 
 - **Screen:** Sessions/Detail (Lead tutor)
 - **Story file:** `design-system/src/screens/toolkit/sessions-detail-lead/AssignmentsSection.stories.jsx`

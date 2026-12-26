@@ -63,7 +63,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         await title('Work with students');
         const dialog = await open(user, 'Iris Calloway');
         const items = await more(user, dialog);
-        expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name', 'Report a roster change']);
+        expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name', 'Report a roster change', 'Report goal data']);
     });
 
     it('Escape closes the open More menu and leaves the pop-up open', async () => {
@@ -77,7 +77,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         expect(screen.getByRole('dialog', { name: 'Iris Calloway' })).toBeInTheDocument();
     });
 
-    it('edits the preferred name in place, with the legal name under it and Save and Cancel', async () => {
+    it('edits the preferred name in place, saying the legal name doesn’t change, and Save and Cancel', async () => {
         const user = userEvent.setup();
         renderWorking();
         await title('Work with students');
@@ -86,7 +86,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         const field = within(dialog).getByRole('textbox', { name: 'Preferred name' });
         expect(field).toHaveValue('Iris');
         expect(field).toHaveFocus();
-        expect(field).toHaveAccessibleDescription('Legal name stays Iris Calloway.');
+        expect(field).toHaveAccessibleDescription('Their legal name doesn’t change.');
         expect(within(dialog).getByRole('button', { name: 'Save' })).toBeInTheDocument();
         expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
         expect(screen.getAllByRole('dialog'), 'still one Modal').toHaveLength(1);
@@ -126,11 +126,19 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         const flag = screen.getByText('Preferred name saved').closest('.plus-flag');
         expect(flag).toHaveTextContent('Iris shows as Izzy everywhere tutors see them.');
 
-        // The pop-up names her by it too, and keeps the legal name for the next edit.
+        // The pop-up names her by it too, and nothing says what her legal name is.
         const again = await open(user, 'Izzy Calloway');
         await user.click((await more(user, again))[0]);
         expect(within(again).getByRole('textbox', { name: 'Preferred name' })).toHaveValue('Izzy');
-        expect(within(again).getByRole('textbox', { name: 'Preferred name' })).toHaveAccessibleDescription('Legal name stays Iris Calloway.');
+        expect(within(again).getByRole('textbox', { name: 'Preferred name' })).toHaveAccessibleDescription('Their legal name doesn’t change.');
+        expect(again).not.toHaveTextContent('Iris');
+
+        // A second change names her by the first one.
+        const next = within(again).getByRole('textbox', { name: 'Preferred name' });
+        await user.clear(next);
+        await user.type(next, 'Zee');
+        await user.click(within(again).getByRole('button', { name: 'Save' }));
+        expect(screen.getByText('Preferred name saved').closest('.plus-flag')).toHaveTextContent('Izzy shows as Zee everywhere tutors see them.');
     });
 
     it('Report a roster change turns the open Modal into the report, and Not now turns it back', async () => {
@@ -203,7 +211,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         await user.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
         const again = await open(user, 'Lena Duarte');
         const items = await more(user, again);
-        expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name']);
+        expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name', 'Report goal data']);
     });
 
     it('Not now keeps the draft, and so does closing the pop-up', async () => {
@@ -362,7 +370,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         const rows = within(screen.getByRole('list', { name: 'Roster changes' })).getAllByRole('listitem');
         expect(rows.map((r) => r.textContent)).toEqual([
             expect.stringContaining("Lena DuarteMove to Mr. Osei's class · sent 3:52 PMPending"),
-            expect.stringContaining('Izzy CallowayPreferred name, was Iris · saved 3:44 PMSaved'),
+            expect.stringContaining('Izzy CallowayPreferred name changed · 3:44 PMSaved'),
         ]);
     });
 

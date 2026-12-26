@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot. The page and its open Modals follow the lists as they change: a slot that fills says so, and a session the school cancels can no longer be called off.
 
-**Summary:** main container `Frame`; 21 states; 5 parts.
+**Summary:** main container `Frame`; 26 states; 6 parts.
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 
 ## States
 
-OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarCalledOff, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen
+OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignUpSmallOverlap, SignUpBlockedByOverlap, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, LeaveSlotMenu, LeaveSlotForm, LeaveSlotSent, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarCalledOff, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen
 
 ## Parts
 
@@ -22,10 +22,12 @@ OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneSte
 - **Sign-up modal:** Sign up for a weekly slot: one Modal, one step. It asks with the day ("Sign up for Tuesdays?"), names the slot as its Open to you row does, and lists When, Dates, Tutors, whether it fits the tutor's week ("Your Tuesdays") and that students and Zoom show after sign-up. Not now closes it and changes nothing; the primary Button, named for the day, signs the tutor up.
 - **Fill-in flag:** What a tutor sees when taking a fill-in: it goes straight through, then the result.
 - **Call-off modal:** Can’t make it? One 8-column Modal for a session the tutor cannot make, opened from the row's More actions. It names the session (its date, or "Today", the time, the school and teacher), asks What do you need? (Ask for a swap or Call off, each with one line on what happens; the menu item the tutor picked comes chosen) and a Reason. Under 12 hours before the session, read from `now`, a warning says the supervisor records Excused or Unexcused. When the school cancels the session while it is open (`canceled`, the school's line), it says "Canceled by the school" in place of the choices, and Close is all it offers.
+- **Leave slot modal:** Leave a weekly slot, opened from the More actions of any session in it. It names the slot ("Leave Tuesdays at Lincoln Middle?"), says how many sessions the tutor would leave and what happens, and asks for a Reason. The supervisor approves it; until then the tutor stays on every session. A slot signed up for by mistake in the last 24 hours (`canUndoSignUp`) needs no approval: the primary Button reads Leave slot.
 - **Calendar sync modal:** Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google takes a copied link, Apple takes the link from the system. Opens the same from every entry point. What follows an action shows as a message at the top of the body and stays until it is dismissed or the Modal closes. One press hands the link over once: a calendar already taking it takes no second press. When both are under way, only the one chosen last says anything.
 
 ## Flows
 
+- [Sign up for a slot that overlaps another](../../../Onboarding/Sign up for a slot that overlaps another.md) — Exception; 2 steps
 - [Upload a recording after I submitted](../../../Post-session/Upload a recording after I submitted.md) — Variant; 1 step
 - [Pick up a fill-in](../../../Pre-session/Pick up a fill-in.md) — Happy path; 2 steps
 - [Sign up for a weekly slot](../../../Pre-session/Sign up for a weekly slot.md) — Happy path; 2 steps
@@ -37,10 +39,11 @@ OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneSte
 - [Find another fill-in when someone took mine first](../../../Pre-session/Find another fill-in when someone took mine first.md) — Exception; 2 steps
 - [Call off a session at short notice](../../../Pre-session/Call off a session at short notice.md) — Exception; 3 steps
 - [Take back a call-off](../../../Pre-session/Take back a call-off.md) — Variant; 2 steps
+- [Leave a weekly slot](../../../Pre-session/Leave a weekly slot.md) — Variant; 3 steps
 
 ## Screen frame
 
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `Modal`, `Page`, `Table`
-- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `Icon`, `IconButton`, `Illustration`, `Image`, `Link`, `PageHeader`, `PopupSelect`, `RadioGroup`, `RowAction`, `ScrollBar`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `Icon`, `IconButton`, `Illustration`, `Image`, `Link`, `PageHeader`, `PopupSelect`, `RadioGroup`, `RowAction`, `ScrollBar`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`

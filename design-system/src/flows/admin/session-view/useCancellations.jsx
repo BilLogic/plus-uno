@@ -127,14 +127,14 @@ export function useCancellations({ sessions, now, isModalOpen, onCancel, onUndoC
     const failure = { appearance: 'error', icon: <Icon name="triangle-exclamation" color="danger" />, defaultExpanded: true, sound: false, autohide: false };
     const success = { icon: <Icon name="circle-check" color="success" /> };
     const flagOf = {
-        canceled: (session) => ({ ...success, title: `Canceled ${nameOf(session)}`, children: 'Its tutors are told by email.' }),
+        canceled: (session) => ({ ...success, title: `Canceled ${nameOf(session)}`, children: `Its tutors are told by email. Tell ${session.teacher} yourself.` }),
         'not-canceled': (session, id) => ({
             ...failure,
             title: `${nameOf(session)} wasn’t canceled`,
             children: 'It still runs. Your reason is kept.',
             actions: [{ text: 'Try again', onClick: () => { dismiss(id); latest.current.onReopen?.(session); } }],
         }),
-        'back-on': (session) => ({ ...success, title: `${nameOf(session)} is back on`, children: 'Its tutors are told by email.' }),
+        'back-on': (session) => ({ ...success, title: `${nameOf(session)} is back on`, children: `Its tutors are told by email. If ${session.teacher} heard it was canceled, let them know.` }),
         'not-back-on': (session) => ({
             ...failure,
             title: `${nameOf(session)} is still canceled`,

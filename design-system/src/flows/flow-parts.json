@@ -135,7 +135,7 @@
       "name": "Cancel session modal",
       "componentName": "CancelSessionModal",
       "flow": "Admin",
-      "description": "Cancel a session before it starts: which one, a reason, and a note its tutors can read. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.",
+      "description": "Cancel a session before it starts: which one, a reason, and a note its tutors can read. The school hears from the supervisor who cancels, not from the app. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.",
       "source": "design-system/src/flows/admin/session-view/CancelSessionModal.jsx",
       "storyFile": "design-system/src/screens/admin/session-view/CancelSessionModal.stories.jsx",
       "builtFrom": {
@@ -496,7 +496,7 @@
       "name": "Highlights",
       "componentName": "HighlightsView",
       "flow": "Admin",
-      "description": "Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes. Only the tutor sees a clip until they agree to share it.",
+      "description": "Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes, and checks it for students' faces and names before anyone but its tutor can see it. Only the tutor sees a clip until they agree to share it.",
       "source": "design-system/src/flows/admin/coaching/HighlightsView.jsx",
       "storyFile": "design-system/src/screens/admin/coaching/Highlights.stories.jsx",
       "builtFrom": {
@@ -510,7 +510,6 @@
           "HeadingContextProvider",
           "Icon",
           "Illustration",
-          "SectionMessage",
           "Skeleton",
           "StatusTag"
         ],
@@ -541,7 +540,7 @@
       "states": [
         "Default",
         "Open",
-        "BlurringFaces",
+        "NotChecked",
         "Waiting",
         "Shared",
         "NoneToApprove",
@@ -1627,6 +1626,49 @@
     }
   },
   "Toolkit": {
+    "AddToRosterModal": {
+      "name": "Add to roster modal",
+      "componentName": "AddToRosterModal",
+      "flow": "Toolkit",
+      "description": "Add a student to today's session, by looking for them first. A name as it reads in Zoom finds who is already here, who is at this school, and who it may be by a nickname, a typo or a last name. Add puts that student on the roster. A new record is always the last choice, never the first, so the same student is not added twice; a name changed on the way is looked up again before it is saved.",
+      "source": "design-system/src/flows/toolkit/session/AddToRosterModal.jsx",
+      "storyFile": "design-system/src/screens/toolkit/session-view/AddToRosterModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Checkbox",
+          "EmptyState",
+          "FooterActions",
+          "Heading",
+          "SearchField",
+          "SectionMessage",
+          "StatusTag",
+          "TextField",
+          "VisuallyHidden"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Forms",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "NothingTyped",
+        "Found",
+        "PossibleMatch",
+        "Many",
+        "NoOne",
+        "NewStudent",
+        "NoLastName"
+      ]
+    },
     "AiNoteCleanup": {
       "name": "AI note cleanup",
       "componentName": "AiNoteCleanup",
@@ -1682,7 +1724,7 @@
       "name": "Assignments section",
       "componentName": "AssignmentsSection",
       "flow": "Toolkit",
-      "description": "Who works with whom: one card per tutor with their students, those who are here first. Each card counts how many of its students are here; a student who isn't has a fainter name and the word for it, and a moved one a tag saying where from. Students no tutor has sit in a card of their own, first. Given `onMove`, a tutor with nobody offers Give students; while `isEditing`, a student is moved by dragging the row to another card or from its Move menu, which names every tutor and how many they have. Without it, it only reads. Past six tutors the cards fold.",
+      "description": "Who works with whom: one card per tutor with their students, those who are here first. Each card counts how many of its students are here; a student who isn't has a fainter name and the word for it, and a moved one a tag saying where from. Students no tutor has sit in a card of their own, first. Given `onMove`, a tutor with nobody offers Give students; while `isEditing`, a student is moved by dragging the row to another card or from its Move menu, which names every tutor and how many they have. Without it, it only reads. Given `rooms`, each card says the tutor's breakout rooms and each row the student's. Past six tutors the cards fold.",
       "source": "design-system/src/flows/toolkit/session/AssignmentsSection.jsx",
       "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/AssignmentsSection.stories.jsx",
       "builtFrom": {
@@ -1984,6 +2026,41 @@
         "EffortCheck",
         "BannerHidden",
         "WriteYourOwn"
+      ]
+    },
+    "LeaveSlotModal": {
+      "name": "Leave slot modal",
+      "componentName": "LeaveSlotModal",
+      "flow": "Toolkit",
+      "description": "Leave a weekly slot, opened from the More actions of any session in it. It names the slot (\"Leave Tuesdays at Lincoln Middle?\"), says how many sessions the tutor would leave and what happens, and asks for a Reason. The supervisor approves it; until then the tutor stays on every session. A slot signed up for by mistake in the last 24 hours (`canUndoSignUp`) needs no approval: the primary Button reads Leave slot.",
+      "source": "design-system/src/flows/toolkit/sessions/LeaveSlotModal.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/LeaveSlotModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "CloseButton",
+          "Facts",
+          "SectionMessage",
+          "Select",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Forms",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "LeaveForm",
+        "Mistake",
+        "NextSessionSoon",
+        "OtherReason",
+        "Failed"
       ]
     },
     "NoShowModal": {
@@ -2430,6 +2507,7 @@
           "DropdownMenu",
           "DynamicTable",
           "EmptyState",
+          "Facts",
           "FooterActions",
           "HeadCell",
           "Heading",
@@ -2525,7 +2603,7 @@
       "name": "Student table",
       "componentName": "StudentTable",
       "flow": "Toolkit",
-      "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.",
+      "description": "The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. A student who is not part of goal setting shows Goal-exempt there, a menu to mark them Helped. The list keeps the session's fixed order: no sorting, selection, search or pages. Its \"Students\" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.",
       "source": "design-system/src/flows/toolkit/session/StudentTable.jsx",
       "storyFile": "design-system/src/screens/toolkit/session-view/StudentTable.stories.jsx",
       "builtFrom": {
@@ -2690,7 +2768,6 @@
           "RowLink",
           "Skeleton",
           "StatusTag",
-          "Tile",
           "Tooltip"
         ],
         "containers": [
@@ -2704,6 +2781,42 @@
       ],
       "states": [
         "Done"
+      ]
+    },
+    "ClipComments": {
+      "name": "Clip comments",
+      "componentName": "ClipComments",
+      "flow": "Training",
+      "description": "Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.",
+      "source": "design-system/src/flows/training/clips/ClipComments.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipComments.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "Comment",
+          "EmptyState",
+          "Tag",
+          "TextArea",
+          "Toggle"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips"
+      ],
+      "states": [
+        "Thread",
+        "Own",
+        "DidNotPost",
+        "None"
       ]
     },
     "ClipLibrarySection": {
@@ -2751,6 +2864,106 @@
         "NothingSaved",
         "Loading",
         "LoadError"
+      ]
+    },
+    "ClipTranscript": {
+      "name": "Clip transcript",
+      "componentName": "ClipTranscript",
+      "flow": "Training",
+      "description": "What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too. The times are one tab stop: Up, Down, Home and End move between them.",
+      "source": "design-system/src/flows/training/clips/ClipTranscript.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipTranscript.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "EmptyState",
+          "VisuallyHidden"
+        ],
+        "containers": [],
+        "patterns": [
+          "Empty",
+          "Navigation"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Playing",
+        "Picking",
+        "None"
+      ]
+    },
+    "ClipTrim": {
+      "name": "Clip trim",
+      "componentName": "ClipTrim",
+      "flow": "Training",
+      "description": "Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.",
+      "source": "design-system/src/flows/training/clips/ClipTrim.jsx",
+      "storyFile": "design-system/src/screens/training/suggest-clip/ClipTrim.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "IconButton",
+          "TextField"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Picked",
+        "Short",
+        "Previewing",
+        "ShortRecording"
+      ]
+    },
+    "ClipVideo": {
+      "name": "Clip video",
+      "componentName": "ClipVideo",
+      "flow": "Training",
+      "description": "A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.",
+      "source": "design-system/src/flows/training/clips/ClipVideo.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipVideo.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CompetencyTag",
+          "DropdownMenu",
+          "DropdownMenuSection",
+          "EmptyState",
+          "Icon",
+          "IconButton",
+          "RadioItem",
+          "Range",
+          "Tile"
+        ],
+        "containers": [
+          "Card"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Stopped",
+        "AtTheEnd",
+        "DidNotPlay"
       ]
     },
     "OnboardingModuleCard": {

@@ -86,6 +86,7 @@ differs from the rest of its component's.
 | `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
+| `slider` | `Range` for one value; a start and an end on one track is **not wrapped** |
 | `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |
 | `toggle` | `Toggle` |
 | `ToggleGroup` | `ToggleGroup` |

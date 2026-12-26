@@ -15,7 +15,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Before Students Join
 
-- [Assign students to tutors (Lead tutor)](In-session/Assign students to tutors (Lead tutor).md) — 5 steps
+- [Assign students to tutors (Lead tutor)](In-session/Assign students to tutors (Lead tutor).md) — 6 steps
 - [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
 - [Join my session on time](In-session/Join my session on time.md) — 1 step
 - [Read what works for a student](In-session/Read what works for a student.md) — 3 steps
@@ -25,22 +25,28 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Goal Setting
 
 - [Catch up goals for a student who missed last session](In-session/Catch up goals for a student who missed last session.md) — 2 steps
+- [Help a student who is not part of goal setting](In-session/Help a student who is not part of goal setting.md) — 3 steps
+- [Report goal data that looks wrong](In-session/Report goal data that looks wrong.md) — 3 steps
 - [Run a goal check-in](In-session/Run a goal check-in.md) — 3 steps
 
 ### Help Request
 
 - [Ask the lead tutor for help](In-session/Ask the lead tutor for help.md) — 3 steps
+- [Ask to rematch a student with another tutor](In-session/Ask to rematch a student with another tutor.md) — 2 steps
+- [Get help when few students join (Lead tutor)](In-session/Get help when few students join (Lead tutor).md) — 3 steps
 
 ### Roster Changes
 
-- [Add a student who joined unexpectedly](In-session/Add a student who joined unexpectedly.md) — 1 step
+- [Add a student who joined unexpectedly](In-session/Add a student who joined unexpectedly.md) — 3 steps
 - [Fix a student's preferred name](In-session/Fix a student's preferred name.md) — 3 steps
 - [Report a student in the wrong class](In-session/Report a student in the wrong class.md) — 4 steps
 
 ### Student Just Joined
 
 - [Mark attendance and engagement](In-session/Mark attendance and engagement.md) — 4 steps
+- [Run the kickoff interview with a new student](In-session/Run the kickoff interview with a new student.md) — 3 steps
 - [Try again when my students did not load](In-session/Try again when my students did not load.md) — 2 steps
+- [Warm up with a student](In-session/Warm up with a student.md) — 3 steps
 
 ### Supervisor Program Administration
 
@@ -68,12 +74,14 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Onboarding Modules
 
 - [Complete lead tutor onboarding (Lead tutor)](Onboarding/Complete lead tutor onboarding (Lead tutor).md) — 1 step
+- [Complete my profile](Onboarding/Complete my profile.md) — 5 steps
 - [Finish my onboarding modules](Onboarding/Finish my onboarding modules.md) — 11 steps
 - [Get started as a new tutor](Onboarding/Get started as a new tutor.md) — 3 steps
 
 ### Session Sign Up
 
 - [Finish onboarding to unlock sign-up](Onboarding/Finish onboarding to unlock sign-up.md) — 2 steps
+- [Sign up for a slot that overlaps another](Onboarding/Sign up for a slot that overlaps another.md) — 2 steps
 
 ### No blueprint scenario
 
@@ -93,9 +101,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Find a lesson to take](Post-session/Find a lesson to take.md) — 3 steps
 - [Go on when the AI feedback does not come](Post-session/Go on when the AI feedback does not come.md) — 2 steps
 - [Review a lesson I finished](Post-session/Review a lesson I finished.md) — 2 steps
-- [Save a clip for later](Post-session/Save a clip for later.md) — 2 steps
+- [Save a clip for later](Post-session/Save a clip for later.md) — 3 steps
+- [Suggest a clip](Post-session/Suggest a clip.md) — 4 steps
 - [Take a lesson](Post-session/Take a lesson.md) — 6 steps
 - [Try again when my answer did not save](Post-session/Try again when my answer did not save.md) — 2 steps
+- [Watch a clip](Post-session/Watch a clip.md) — 5 steps
 
 ### Personalized Coaching
 
@@ -144,6 +154,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Call off a session at short notice](Pre-session/Call off a session at short notice.md) — 3 steps
 - [Decide late call-offs](Pre-session/Decide late call-offs.md) — 3 steps
 - [Decide weekly slot changes](Pre-session/Decide weekly slot changes.md) — 2 steps
+- [Leave a weekly slot](Pre-session/Leave a weekly slot.md) — 3 steps
 - [Name a new lead before deciding a lead's call-off](Pre-session/Name a new lead before deciding a lead's call-off.md) — 2 steps
 - [Take back a call-off](Pre-session/Take back a call-off.md) — 2 steps
 - [Try again when call-offs did not load (Supervisor)](Pre-session/Try again when call-offs did not load (Supervisor).md) — 1 step
@@ -188,6 +199,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Approve roster requests](Program-administration/Approve roster requests.md) — 8 steps
 - [Check a teacher's roster](Program-administration/Check a teacher's roster.md) — 5 steps
 - [Check whether tutors are keeping up (Supervisor)](Program-administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
+- [Email tutors](Program-administration/Email tutors.md) — 3 steps
 - [Export the tutor list](Program-administration/Export the tutor list.md) — 2 steps
 - [Find a tutor and open their record](Program-administration/Find a tutor and open their record.md) — 2 steps
 - [Make a tutor a lead tutor](Program-administration/Make a tutor a lead tutor.md) — 1 step
@@ -255,6 +267,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [To do section (Supervisor)](Screens/Home/Overview/To do section (Supervisor).md)
   - [Today card](Screens/Home/Overview/Today card.md)
   - [Today card (Lead tutor)](Screens/Home/Overview/Today card (Lead tutor).md)
+- [Profile](Screens/Home/Profile.md) — Home; 0 parts
 
 ### Login
 
@@ -295,7 +308,8 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Reflections table](Screens/Toolkit/Reflections/Overview/Reflections table.md)
 - [Reflections/Report what happened](Screens/Toolkit/Reflections/Report what happened.md) — Toolkit; 1 part
   - [Report card](Screens/Toolkit/Reflections/Report what happened/Report card.md)
-- [Sessions/Detail](Screens/Toolkit/Sessions/Detail.md) — Toolkit; 5 parts
+- [Sessions/Detail](Screens/Toolkit/Sessions/Detail.md) — Toolkit; 6 parts
+  - [Add to roster modal](Screens/Toolkit/Sessions/Detail/Add to roster modal.md)
   - [Checklist row](Screens/Toolkit/Sessions/Detail/Checklist row.md)
   - [Goal check-in section](Screens/Toolkit/Sessions/Detail/Goal check-in section.md)
   - [Roster changes section](Screens/Toolkit/Sessions/Detail/Roster changes section.md)
@@ -305,10 +319,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Assignments section](Screens/Toolkit/Sessions/Detail (Lead tutor)/Assignments section.md)
   - [Request tutors panel (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Request tutors panel (Lead tutor).md)
   - [Roster section (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Roster section (Lead tutor).md)
-- [Sessions/Overview](Screens/Toolkit/Sessions/Overview.md) — Toolkit; 5 parts
+- [Sessions/Overview](Screens/Toolkit/Sessions/Overview.md) — Toolkit; 6 parts
   - [Calendar sync modal](Screens/Toolkit/Sessions/Overview/Calendar sync modal.md)
   - [Call-off modal](Screens/Toolkit/Sessions/Overview/Call-off modal.md)
   - [Fill-in flag](Screens/Toolkit/Sessions/Overview/Fill-in flag.md)
+  - [Leave slot modal](Screens/Toolkit/Sessions/Overview/Leave slot modal.md)
   - [Sessions table](Screens/Toolkit/Sessions/Overview/Sessions table.md)
   - [Sign-up modal](Screens/Toolkit/Sessions/Overview/Sign-up modal.md)
 - [Students/Overview](Screens/Toolkit/Students/Overview.md) — Toolkit; 1 part
@@ -316,8 +331,14 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Training
 
+- [Clips/Detail](Screens/Training/Clips/Detail.md) — Training; 3 parts
+  - [Clip comments](Screens/Training/Clips/Detail/Clip comments.md)
+  - [Clip transcript](Screens/Training/Clips/Detail/Clip transcript.md)
+  - [Clip video](Screens/Training/Clips/Detail/Clip video.md)
 - [Clips/Overview](Screens/Training/Clips/Overview.md) — Training; 1 part
   - [Clip library section](Screens/Training/Clips/Overview/Clip library section.md)
+- [Clips/Suggest a clip](Screens/Training/Clips/Suggest a clip.md) — Training; 3 parts
+  - [Clip trim](Screens/Training/Clips/Suggest a clip/Clip trim.md)
 - [Lessons/Detail](Screens/Training/Lessons/Detail.md) — Training; 0 parts
 - [Lessons/Overview](Screens/Training/Lessons/Overview.md) — Training; 0 parts
 - [Onboarding/Detail](Screens/Training/Onboarding/Detail.md) — Training; 0 parts

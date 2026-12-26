@@ -201,3 +201,12 @@ export const FEEDBACK_ITEMS = {
     exampleGreeted: NEW_TUTOR.doingWell[0],
     exampleWalkThrough: NEW_TUTOR.tryNext[0],
 };
+
+/** The tutor's history behind the milestone badges: what happened for each moment, and sessions so far. */
+export const TUTOR_HISTORY = {
+    firstSession: 'Your first session, Sep 9',
+    firstFillIn: 'You covered Roosevelt Middle, Oct 7',
+    tookAdvice: { what: 'you greeted Kiera by name', confirmedBy: SUPERVISOR },
+    goalReached: 'You helped Lena meet both goals',
+    sessions: 58,
+};

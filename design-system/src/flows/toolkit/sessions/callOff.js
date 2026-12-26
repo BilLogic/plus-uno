@@ -82,6 +82,17 @@ export const sessionLine = (row, now) => {
 };
 
 /**
+ * What a session of a weekly slot reads while the tutor's request to leave
+ * the slot waits: the tutor stays on it until the supervisor approves.
+ */
+export const leaveTag = (leave, supervisor) => ({
+    text: 'Leave requested',
+    short: 'Leaving',
+    appearance: 'warning',
+    tip: `Sent ${stampOf(leave.sentAt)}. You stay on every session until ${supervisor} approves it.`,
+});
+
+/**
  * What a row's status reads once a call-off is sent, with its tip: Swap
  * requested for a swap; otherwise Called off · Auto 12 or more hours out, Pending · the supervisor under 12 hours,
  * then Called off · Excused or Called off · Unexcused once the supervisor

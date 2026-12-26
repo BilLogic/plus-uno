@@ -279,7 +279,7 @@ describe('Training › ClipsPage', () => {
         it('welcomes the tutor once, and the message can be dismissed', async () => {
             render(<ClipsPage state="firstVisit" />);
             expect(screen.getByRole('heading', { name: 'Welcome to Clips' })).toBeInTheDocument();
-            expect(screen.getByText('Short video moments from real PLUS sessions, grouped by competency. Student names are muted and faces are blurred.')).toBeInTheDocument();
+            expect(screen.getByText('Short video moments from real PLUS sessions, grouped by competency.')).toBeInTheDocument();
             await userEvent.click(screen.getByRole('button', { name: 'Dismiss message' }));
             await waitFor(() => expect(screen.queryByRole('heading', { name: 'Welcome to Clips' })).toBeNull());
             expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);

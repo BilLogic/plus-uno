@@ -2,7 +2,7 @@
 
 # Cancel session modal
 
-Cancel a session before it starts: which one, a reason, and a note its tutors can read. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.
+Cancel a session before it starts: which one, a reason, and a note its tutors can read. The school hears from the supervisor who cancels, not from the app. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.
 
 - **Screen:** Sessions/Detail
 - **Story file:** `design-system/src/screens/admin/session-view/CancelSessionModal.stories.jsx`

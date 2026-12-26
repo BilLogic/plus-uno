@@ -12,7 +12,7 @@ const STEPS = `${PART} > .plus-container-card:last-child`;
 
 export const ANATOMY = [
     { label: 'Certificate card', selector: CERTIFICATE, component: 'Card, raised', description: 'One raised Card, shown in place of the next-step card', side: 'top', at: 'start', holds: true },
-    { label: 'Seal', selector: `${CERTIFICATE} .plus-tile`, component: 'Tile', description: 'The award icon at 48', side: 'start', at: 'middle' },
+    { label: 'Certificate face', selector: `${CERTIFICATE} [data-color-mode="light"]`, component: 'CertificateFace', description: 'The drawn onboarding frame, with the words over it', side: 'start', at: 'middle' },
     { label: 'Certificate text', selector: `${CERTIFICATE} h2`, component: 'Heading', description: '"Certificate of onboarding", the tutor\'s name, then modules and lessons done, time and date', side: 'top', at: 'middle' },
     { label: 'Next step', selector: `${CERTIFICATE} button`, component: 'Button, primary', description: '"Pick your first session"', side: 'end', at: 'middle' },
     { label: 'Completed steps', selector: STEPS, component: 'Card, Accordion', description: 'A sunken Card with two Accordion rows, one for the modules and one for the lessons', side: 'end', at: 'end', holds: true },

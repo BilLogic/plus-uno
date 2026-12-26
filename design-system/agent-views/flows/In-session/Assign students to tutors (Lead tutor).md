@@ -31,7 +31,12 @@ As a lead tutor, I want to set who works with whom so that every student who joi
    - **State:** `EditAssignments`
    - **Parts:** Assignments section
 
-5. Press Looks good, and Work with students opens. Then in Zoom lists what to do with the breakout rooms, starting with how many to create.
+5. Under Then in Zoom, create that many breakout rooms, then press Copy assignments and paste it in the Zoom chat: each tutor’s rooms, and who is in which.
+   - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
+   - **State:** `CopyAssignments`
+   - **Parts:** Checklist row
+
+6. Press Looks good, and Work with students opens.
    - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
    - **State:** `WorkNoStudents`
    - **Parts:** Student table

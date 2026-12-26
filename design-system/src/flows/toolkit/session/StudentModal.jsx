@@ -31,9 +31,11 @@ import {
 
 import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
 import { DescribedText } from '@/flows/shared/describedControls.jsx';
-import { goalTone } from './StudentTable.jsx';
+import { GOAL_EXEMPT, goalTone, HELPED } from './StudentTable.jsx';
 import RosterChangesSection, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChangesSection.jsx';
 import GoalCheckInSection, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckInSection.jsx';
+import FirstTimeTopics from './FirstTimeTopics.jsx';
+import GoalReportSection, { EXPECTED_ERROR } from './GoalReportSection.jsx';
 import PastNotes from './PastNotes.jsx';
 
 /** The tips section's title, and what its list is called to an agent and a screen reader. */
@@ -61,7 +63,14 @@ const KIND_ICON = {
 const MORE = 'More';
 
 /** Who sees tips and notes, as the info button's tooltip says it. */
-export const VISIBILITY = 'Tutors and supervisors see tips and notes.';
+export const VISIBILITY = 'Fellow tutors and supervisors can read tips and notes.';
+
+/**
+ * Who reads what a tutor writes, in sight above Today's note, so it is known before anything is typed.
+ * Before this goes live, tutors are told, and only notes written after the change are shared: the earlier
+ * ones were written when the help article said only their tutor could see them.
+ */
+export const NOTES_READERS = 'Fellow tutors and supervisors can read these notes.';
 
 /** A tip's confidence, read from its evidence: High at 3+ tutors and 5+ sessions, Medium at 2+ and 3+, else Low. */
 export const confidenceOf = ({ tutors, sessions }) => {
@@ -95,6 +104,7 @@ const UNSAVED_TITLES = {
     report: 'Report wasn’t sent',
     goal: 'Goal check-in didn’t save',
     preferredName: 'Preferred name didn’t save',
+    goalReport: 'Goal data report wasn’t sent',
 };
 const NONE = [];
 const DEFAULT_SAVE_NOTE = () => Promise.resolve();
@@ -160,6 +170,12 @@ const ofTarget = (key, [achieved, target]) => `${achieved} of ${amountOf(key, ta
 
 /** The chart's unit for each goal, as "x of y" reads it. */
 const CHART_UNIT = { effort: 'min', progress: 'skills' };
+
+/** What PLUS shows for the student's goals this week, as Report goal data lists it. */
+const shownGoals = (goals) => ['effort', 'progress'].map((key) => ({
+    label: key === 'effort' ? 'Effort' : 'Progress',
+    value: goals[key] == null ? 'No goal yet' : `${ofTarget(key, [goals.soFar?.[key] ?? 0, goals[key]])}, this week so far`,
+}));
 
 /**
  * One goal's weekly history as its chart reads it, in the goal's own units:
@@ -448,7 +464,8 @@ const tipItem = (tip, index, idPrefix) => {
  * - **Tips and notes** (open first): Tips, an AI summary of every tutor's
  *   notes, grouped Try, Watch and Avoid, each row opening to why it works and
  *   a confidence tag whose tooltip names the evidence; an info button says
- *   who sees tips and notes. Then Notes: See all notes, Today's note,
+ *   who sees tips and notes. For a student no tutor has written about, topics
+ *   for a first conversation take Tips' place. Then Notes: See all notes, Today's note,
  *   which saves on its own as the tutor types, and Your past notes, a
  *   collapsed section with the tutor's own earlier notes.
  * - **Goals**: the empty state, until the student's first goal check-in.
@@ -462,6 +479,11 @@ const tipItem = (tip, index, idPrefix) => {
  * kept while the pop-up is open, and past it by a host that takes
  * `onReportChange` and `onCheckinDraftChange` and hands them back. While a report waits for approval
  * (`reportPending`) the menu offers no second one.
+ *
+ * Report goal data turns it into a short form the same way: what PLUS shows
+ * for the student, and what the tutor expected. Sent, the Goals tab says when
+ * (`goalsReportedAt`) and the menu offers no second one. A goal-exempt student
+ * has no goals: the Goals tab says so, and the footer marks them helped.
  *
  * While a goal check-in is open the Blanket is opaque, since the tutor shares
  * that view with the student: the page, with every classmate's name, is
@@ -511,6 +533,12 @@ const StudentModal = ({
     initialMoreOpen = false,
     onSavePreferredName,
     onSendReport,
+    helped = false,
+    onHelped,
+    goalsReportedAt = null,
+    goalReportDraft = '',
+    onGoalReportChange,
+    onSendGoalReport,
     onClose,
 }) => {
     const [tab, setTab] = useState(initialTab);
@@ -676,6 +704,55 @@ const StudentModal = ({
         }
     };
 
+    // Report goal data switches this Modal the same way. Sent, it comes back to Goals, where the message says when.
+    const [expected, setExpectedHere] = useState(goalReportDraft);
+    const setExpected = (next) => {
+        setExpectedHere(next);
+        onGoalReportChange?.(student.id, next);
+    };
+    const [goalReportFailedHere, setGoalReportFailed] = useState(false);
+    const [isSendingGoalReportHere, setIsSendingGoalReport] = useState(false);
+    const [goalReportTried, setGoalReportTried] = useState(false);
+    const goalReportFailed = goalReportFailedHere || Boolean(failedSaves.goalReport);
+    const isSendingGoalReport = isSendingGoalReportHere || Boolean(saving.goalReport);
+    const goalReportBody = useRef(null);
+    const goalReportProblem = useBlockedSubmit(goalReportBody);
+    const startGoalReport = () => {
+        setEditingName(false);
+        focusNext.current = () => goalReportBody.current?.querySelector('textarea')?.focus();
+        setView('goal-report');
+    };
+    const leaveGoalReport = () => {
+        focusNext.current = focusMore;
+        setGoalReportFailed(false);
+        setView('main');
+    };
+    // One that goes through from elsewhere, as Try again on its Flag sends it, leaves the form.
+    useEffect(() => {
+        if (goalsReportedAt && view === 'goal-report') setView('main');
+    }, [goalsReportedAt, view]);
+    const sendGoalReport = async () => {
+        if (isSendingGoalReport) return;
+        if (!expected.trim()) {
+            setGoalReportTried(true);
+            goalReportProblem.showFirstField();
+            return;
+        }
+        setGoalReportFailed(false);
+        setIsSendingGoalReport(true);
+        try {
+            await onSendGoalReport?.(student.id, expected.trim());
+            focusNext.current = focusMore;
+            setTab('goals');
+            setView('main');
+        } catch {
+            setGoalReportFailed(true);
+            goalReportProblem.showMessage();
+        } finally {
+            setIsSendingGoalReport(false);
+        }
+    };
+
     const seeAll = () => {
         focusNext.current = () => notesView.current?.querySelector('button')?.focus();
         setView('notes');
@@ -723,16 +800,19 @@ const StudentModal = ({
 
     const authors = new Set(notes.map((n) => n.author)).size;
     const hasTips = tips.length > 0;
+    // Nobody has written about this student: the tutor is meeting them, so topics to start with take Tips' place.
+    const isFirstTime = !hasTips && notes.length === 0;
     const ordered = TIP_KINDS.flatMap((kind) => tips.filter((tip) => tip.kind === kind));
 
     const inCheckin = view === 'checkin';
     let titleText = student.name;
     if (inCheckin) titleText = shortName;
+    else if (view === 'goal-report') titleText = `Report goal data: ${student.name}`;
     else if (view === 'report') titleText = `Report a roster change: ${student.name}`;
 
     const nameEdit = editingName && view === 'main' ? (
         <PreferredNameEdit
-            legalName={student.legalName ?? student.name}
+            name={student.name}
             defaultValue={first}
             onSave={async (name) => {
                 await onSavePreferredName?.(student.id, name);
@@ -749,8 +829,9 @@ const StudentModal = ({
     const titleRow = (
         <div ref={headerRow} style={nameEdit ? HEADER_ROW_EDITING : HEADER_ROW}>
             {nameEdit ?? <Heading size="md">{titleText}</Heading>}
-            {nameEdit || inCheckin || view === 'report' ? null : (
+            {nameEdit || inCheckin || view === 'report' || view === 'goal-report' ? null : (
                 <span style={TAGS}>
+                    {student.goalExempt ? <StatusTag appearance={helped ? 'success' : 'neutral'}>{helped ? HELPED : GOAL_EXEMPT}</StatusTag> : null}
                     {student.goalStatus ? <StatusTag appearance={goalTone(student.goalStatus)}>{student.goalStatus}</StatusTag> : null}
                     {sessionsLeft != null ? <Tag text={countOf(sessionsLeft, 'session') + ' left'} /> : null}
                 </span>
@@ -766,6 +847,8 @@ const StudentModal = ({
                         <ButtonItem onClick={editName}>Edit preferred name</ButtonItem>
                         {/* One report at a time: while one waits for approval, the menu offers none. */}
                         {reportPending ? null : <ButtonItem onClick={startReport}>Report a roster change</ButtonItem>}
+                        {/* A goal-exempt student has no goal data, and one report says it. */}
+                        {goals && !student.goalExempt && !goalsReportedAt ? <ButtonItem onClick={startGoalReport}>Report goal data</ButtonItem> : null}
                     </DropdownMenu>
                 ) : null}
                 <CloseButton label={inCheckin ? 'Close check-in' : 'Close'} onClick={inCheckin ? leaveCheckin : handleClose} />
@@ -783,6 +866,16 @@ const StudentModal = ({
             <div style={HEADER_STACK}>
                 {titleRow}
                 <p id={sublineId} className="body-sm" style={SUBLINE}>{subline}</p>
+            </div>
+        );
+    }
+
+    const inGoalReport = view === 'goal-report';
+    if (inGoalReport) {
+        header = (
+            <div style={HEADER_STACK}>
+                {titleRow}
+                <p id={sublineId} className="body-sm" style={SUBLINE}>{`Posts to #plus-app-bug-reporting in Slack with a link, not ${first}’s name. Keep working on math.`}</p>
             </div>
         );
     }
@@ -812,7 +905,7 @@ const StudentModal = ({
             Your entries are kept. Check your connection, then Try again.
         </SectionMessage>
     ));
-    const failedElsewhere = ['report', 'goal', 'preferredName'].filter((kind) => failedSaves[kind] && !(kind === 'preferredName' && editingName));
+    const failedElsewhere = ['report', 'goal', 'preferredName', 'goalReport'].filter((kind) => failedSaves[kind] && !(kind === 'preferredName' && editingName));
     const noteFailed = status === 'failed' ? ['note'] : [];
 
     const tipsAndNotes = (
@@ -821,8 +914,8 @@ const StudentModal = ({
             {unsaved(failedElsewhere)}
             <Section
                 data-testid="student-popup-tips"
-                title={TIPS}
-                description={hasTips ? (
+                title={isFirstTime ? `First time with ${first}` : TIPS}
+                description={isFirstTime ? 'Take a minute or two. Pick what fits: there’s no script.' : hasTips ? (
                     <span style={AI_LINE} data-ai-summary>
                         <AiIcon name="generate" size={12} />
                         {`AI summary of ${countOf(notes.length, 'note')} from ${countOf(authors, 'tutor')} · Updated ${updated}`}
@@ -837,7 +930,7 @@ const StudentModal = ({
                         defaultValue={initialOpenTips}
                         items={ordered.map((tip, index) => tipItem(tip, index, idPrefix))}
                     />
-                ) : (
+                ) : isFirstTime ? <FirstTimeTopics firstName={first} /> : (
                     <EmptyState
                         spacing="compact"
                         header="No tips yet"
@@ -848,6 +941,7 @@ const StudentModal = ({
             <Section
                 data-testid="student-popup-notes"
                 title="Notes"
+                description={NOTES_READERS}
                 actions={notes.length ? <Button text="See all notes" appearance="subtle" spacing="compact" onClick={seeAll} /> : undefined}
             >
                 <div ref={noteField}>
@@ -881,7 +975,20 @@ const StudentModal = ({
         <div style={STACK}>
             {unnamedNotice}
             {unsaved([...noteFailed, ...failedElsewhere])}
-            <GoalsTab goals={goals} firstName={first} />
+            {goalsReportedAt ? (
+                <SectionMessage appearance="info" title={`Goal data reported at ${goalsReportedAt}`} dismissible={false}>
+                    {`${supervisor} can see the report. Leave these goals as they are until it’s fixed.`}
+                </SectionMessage>
+            ) : null}
+            {student.goalExempt ? (
+                <EmptyState
+                    spacing="compact"
+                    header={`${first} is goal-exempt`}
+                    description={onHelped
+                        ? 'They’re not part of goal setting this term. Check in on how they’re doing, then mark them helped.'
+                        : 'They’re not part of goal setting this term.'}
+                />
+            ) : <GoalsTab goals={goals} firstName={first} />}
         </div>
     );
 
@@ -892,7 +999,7 @@ const StudentModal = ({
             </div>
             {unnamedNotice}
             {unsaved([...noteFailed, ...failedElsewhere])}
-            <Section title="All notes" description={`All notes about ${first} from every tutor, newest first.`}>
+            <Section title="All notes" description={`Every tutor’s notes about ${first}, newest first. ${NOTES_READERS}`}>
                 <div style={NOTES}>
                     {notes.map((n, index) => (
                         <Comment key={`${n.when}-${index}`} author={n.author} time={n.when} content={n.text} />
@@ -939,6 +1046,26 @@ const StudentModal = ({
                 />
             </FooterActions>
         );
+    } else if (inGoalReport) {
+        footer = (
+            <FooterActions>
+                <Button key="goal-not-now" text="Not now" onClick={leaveGoalReport} disabled={isSendingGoalReport} />
+                <Button
+                    key="goal-send"
+                    text={goalReportFailed ? 'Try again' : 'Send report'}
+                    appearance="primary"
+                    onClick={sendGoalReport}
+                    isLoading={isSendingGoalReport}
+                    data-agent-confirm={'Reports wrong goal data in Slack\nPosts to #plus-app-bug-reporting with a link to the student'}
+                />
+            </FooterActions>
+        );
+    } else if (student.goalExempt) {
+        footer = onHelped ? (
+            <FooterActions>
+                <Button key="helped" text={helped ? 'Undo helped' : 'Mark helped'} appearance={helped ? 'default' : 'primary'} onClick={() => onHelped(student.id, !helped)} />
+            </FooterActions>
+        ) : undefined;
     } else if (goals) {
         const checked = student.goalStatus === 'Checked';
         footer = (
@@ -962,7 +1089,7 @@ const StudentModal = ({
             height="fill"
             header={header}
             ariaLabel={titleText}
-            aria-describedby={inReport ? sublineId : undefined}
+            aria-describedby={inReport || inGoalReport ? sublineId : undefined}
             tabs={tabs}
             activeTab={tab}
             onTabChange={setTab}
@@ -981,6 +1108,19 @@ const StudentModal = ({
             footer={footer}
         >
             {view === 'notes' ? allNotes : null}
+            {inGoalReport ? (
+                <div ref={goalReportBody} style={STACK}>
+                    {unnamedNotice}
+                    <GoalReportSection
+                        shown={shownGoals(goals)}
+                        value={expected}
+                        error={goalReportTried && !expected.trim() ? EXPECTED_ERROR : undefined}
+                        failed={goalReportFailed}
+                        sending={isSendingGoalReport}
+                        onChange={setExpected}
+                    />
+                </div>
+            ) : null}
             {inReport ? (
                 <div ref={reportBody} style={STACK}>
                     {unnamedNotice}
@@ -1031,9 +1171,13 @@ StudentModal.propTypes = {
         id: PropTypes.string.isRequired,
         name: PropTypes.string.isRequired,
         firstName: PropTypes.string,
-        /** The legal name, which the preferred-name editor says stays; the name itself when none is saved. */
+        /** The legal name, never shown; the name itself when none is saved. */
         legalName: PropTypes.string,
+        /** Set when the record holds a legal name this view was not given: the editor says it stays without naming it. */
+        hasOtherLegalName: PropTypes.bool,
         goalStatus: PropTypes.oneOf(GOAL_STATUSES),
+        /** Whether the student is not part of goal setting this term. */
+        goalExempt: PropTypes.bool,
     }).isRequired,
     /** Whether the pop-up is open. */
     show: PropTypes.bool,
@@ -1051,8 +1195,8 @@ StudentModal.propTypes = {
     note: PropTypes.string,
     /** The tab it opens on: `tips` (Tips and notes) or `goals`: a drawn state's story. */
     initialTab: PropTypes.oneOf(['tips', 'goals']),
-    /** The view it opens on: `main` (the tabs), `notes` (All notes), `checkin` (the goal check-in) or `report` (Report a roster change): a drawn state's story. */
-    initialView: PropTypes.oneOf(['main', 'notes', 'checkin', 'report']),
+    /** The view it opens on: `main` (the tabs), `notes` (All notes), `checkin` (the goal check-in), `report` (Report a roster change) or `goal-report` (Report goal data): a drawn state's story. */
+    initialView: PropTypes.oneOf(['main', 'notes', 'checkin', 'report', 'goal-report']),
     /** How Your past notes starts: `closed` (default), `open` (the latest 3 shown), or `all`: a drawn state's story. */
     initialPastNotes: PropTypes.oneOf(['closed', 'open', 'all']),
     /** How Report a roster change is filled when it opens on `report`: `{ change, detail, match, note }`, a drawn state's story. */
@@ -1068,10 +1212,10 @@ StudentModal.propTypes = {
     checkinDraft: PropTypes.shape({ at: PropTypes.number, furthest: PropTypes.number, draft: PropTypes.object, held: PropTypes.object }),
     /** Called with the student's id and the check-in chosen so far. */
     onCheckinDraftChange: PropTypes.func,
-    /** Which saves for this student the host has on their way: `{ note, report, goal, preferredName }`. */
-    saving: PropTypes.shape({ note: PropTypes.bool, report: PropTypes.bool, goal: PropTypes.bool, preferredName: PropTypes.bool }),
+    /** Which saves for this student the host has on their way: `{ note, report, goal, preferredName, goalReport }`. */
+    saving: PropTypes.shape({ note: PropTypes.bool, report: PropTypes.bool, goal: PropTypes.bool, preferredName: PropTypes.bool, goalReport: PropTypes.bool }),
     /** Which saves for this student the host knows failed, by the same names. */
-    failedSaves: PropTypes.shape({ note: PropTypes.bool, report: PropTypes.bool, goal: PropTypes.bool, preferredName: PropTypes.bool }),
+    failedSaves: PropTypes.shape({ note: PropTypes.bool, report: PropTypes.bool, goal: PropTypes.bool, preferredName: PropTypes.bool, goalReport: PropTypes.bool }),
     /** Try again on a failed save's message, called with its name from `failedSaves`. */
     onRetrySave: PropTypes.func,
     /** Another student's save failed: the pop-up says that a save failed, without saying whose. */
@@ -1124,6 +1268,18 @@ StudentModal.propTypes = {
     onSavePreferredName: PropTypes.func,
     /** Send on Report a roster change, once nothing is missing: called with the student's id and `{ change, detail, match, note }`. */
     onSendReport: PropTypes.func,
+    /** For a goal-exempt student: whether the tutor marked them helped today. */
+    helped: PropTypes.bool,
+    /** Mark helped and Undo helped: called with the student's id and the new value; without it, as for an absent student, there is no button. */
+    onHelped: PropTypes.func,
+    /** When wrong goal data was reported for this student, such as "3:46 PM"; null until then. */
+    goalsReportedAt: PropTypes.string,
+    /** What is typed in Report goal data, as `onGoalReportChange` last gave it. */
+    goalReportDraft: PropTypes.string,
+    /** Called with the student's id and the text on every change, for a host that keeps it past a close. */
+    onGoalReportChange: PropTypes.func,
+    /** Send report on Report goal data: called with the student's id and what the tutor expected; reject to show the failure. */
+    onSendGoalReport: PropTypes.func,
     /** Close, Escape or a press on the Blanket. During the goal check-in, Close and Escape leave the check-in first and a press on the Blanket does nothing. */
     onClose: PropTypes.func,
 };

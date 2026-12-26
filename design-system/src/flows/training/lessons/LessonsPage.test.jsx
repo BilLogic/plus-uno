@@ -102,7 +102,7 @@ describe('Training › LessonsPage', () => {
             expect(topHeading).toBeInTheDocument();
             expect(screen.getByText('From your November feedback')).toBeInTheDocument();
             expect(screen.getByText('40% · about 9 min left')).toBeInTheDocument();
-            expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
+            expect(screen.getByRole('progressbar', { name: 'Responding to Negative Self-Talk progress' })).toHaveAttribute('aria-valuenow', '40');
 
             // Icon chosen by hasAi (true -> wand-magic-sparkles / AI feedback)
             expect(within(topHeading).getByRole('img', { name: 'AI feedback' })).toBeInTheDocument();
@@ -614,6 +614,18 @@ describe('Training › LessonsPage', () => {
             const flag = screen.getByRole('listitem', { name: 'Lesson complete' });
             expect(flag).toBeInTheDocument();
             expect(within(flag).getByText('Lesson complete')).toBeInTheDocument();
+        });
+    });
+
+    describe('certificate progress', () => {
+        it('takes one line under All lessons and opens the badge set on demand', () => {
+            render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
+            expect(screen.getByText(/Next badge: Relationship, 1 lesson to go/)).toBeInTheDocument();
+            expect(screen.queryByRole('list', { name: 'Competency area badges' })).toBeNull();
+
+            fireEvent.click(screen.getByRole('button', { name: '1 of 5 badges' }));
+            const dialog = screen.getByRole('dialog', { name: 'Certified Tutor' });
+            expect(within(within(dialog).getByRole('list', { name: 'Competency area badges' })).getAllByRole('listitem')).toHaveLength(5);
         });
     });
 

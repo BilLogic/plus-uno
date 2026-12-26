@@ -24,7 +24,8 @@ import './StudentTable.scss';
 export const ATTENDANCE_TONE = { Present: 'success', Late: 'warning', Absent: 'danger' };
 
 /** The student's record with this attendance. An absent student has no engagement; marked again after Absent, engagement starts over. */
-export const withAttendance = ({ attendance = null, engagement = null }, value) => ({
+export const withAttendance = ({ attendance = null, engagement = null, helped }, value) => ({
+    ...(helped && value !== 'Absent' ? { helped } : null),
     attendance: value,
     engagement: value === 'Absent' || attendance === 'Absent' ? null : engagement,
 });
@@ -38,12 +39,17 @@ const TONE = {
     'Fully engaged': 'success',
     'Partially engaged': 'warning',
     'Not engaged': 'danger',
+    Helped: 'success',
 };
 
 /** Checked is done (success); every other goal status is due (warning). The student pop-up's header uses it too. */
 export const goalTone = (status) => (status === 'Checked' ? 'success' : 'warning');
 
 const NOT_SET = 'Not set';
+
+/** What the Goals column offers a student who is not part of goal setting. */
+export const GOAL_EXEMPT = 'Goal-exempt';
+export const HELPED = 'Helped';
 
 // Every column but Student sets a width, so the name takes the room left. The two tag columns fit their widest tag and its caret ("Partially engaged"; "Present", "Absent").
 const WIDTH = {
@@ -172,13 +178,23 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                         value={engagement}
                         options={ENGAGEMENT_OPTIONS}
                         disabled={!attendance}
-                        onPick={(value) => onRecord?.(student.id, { attendance, engagement: value })}
+                        onPick={(value) => onRecord?.(student.id, { ...row, attendance, engagement: value })}
                     />
                 ),
             },
             {
                 key: 'goals',
-                content: student.goalStatus
+                content: student.goalExempt ? (
+                    <FieldMenu
+                        field="Help"
+                        cell="goals"
+                        student={student}
+                        value={row.helped ? HELPED : GOAL_EXEMPT}
+                        options={[GOAL_EXEMPT, HELPED]}
+                        disabled={absent}
+                        onPick={(value) => onRecord?.(student.id, { ...row, helped: value === HELPED })}
+                    />
+                ) : student.goalStatus
                     ? <StatusTag appearance={goalTone(student.goalStatus)} data-cell="goals">{student.goalStatus}</StatusTag>
                     : null,
             },
@@ -225,6 +241,8 @@ const SKELETON_ROWS = Array.from({ length: 5 }, (_, index) => ({
 export const recordedShape = PropTypes.shape({
     attendance: PropTypes.oneOf(ATTENDANCE_OPTIONS),
     engagement: PropTypes.oneOf(ENGAGEMENT_OPTIONS),
+    /** For a goal-exempt student: whether the tutor marked them helped today. */
+    helped: PropTypes.bool,
 });
 
 /** The load error, drawn across the whole table under the head row, and announced as it appears. */
@@ -276,7 +294,8 @@ const NO_STUDENTS = {
  * The Students list in Work with students: one row per student to mark
  * attendance and engagement, with each student's goal status and the Notes
  * and goals button. Attendance comes first; engagement stays disabled until
- * it is set and is empty for an absent student. The list keeps the session's
+ * it is set and is empty for an absent student. A student who is not part of
+ * goal setting shows Goal-exempt there, a menu to mark them Helped. The list keeps the session's
  * fixed order: no sorting, selection, search or pages. Its "Students" heading
  * is hidden, since the page title says enough. The Student column stays put
  * when the table is too narrow and scrolls sideways.
@@ -326,6 +345,8 @@ const studentShape = PropTypes.shape({
     name: PropTypes.string.isRequired,
     initials: PropTypes.string.isRequired,
     goalStatus: PropTypes.oneOf(GOAL_STATUSES),
+    /** Whether the student is not part of goal setting: Goals then holds Goal-exempt or Helped, for the tutor to mark. */
+    goalExempt: PropTypes.bool,
     /** A tag beside the name, such as Added today or Move pending: `{ text, appearance, tip }`, the tip its tooltip and description. */
     tag: PropTypes.shape({
         text: PropTypes.string.isRequired,
@@ -337,7 +358,7 @@ const studentShape = PropTypes.shape({
 StudentTable.propTypes = {
     /** The session's roster, in its fixed order: `{ id, name, initials, goalStatus, tag }` each. */
     students: PropTypes.arrayOf(studentShape),
-    /** What is recorded so far, by student id: `{ attendance, engagement }`; a student left out is not set. */
+    /** What is recorded so far, by student id: `{ attendance, engagement, helped }`; a student left out is not set. */
     recorded: PropTypes.objectOf(recordedShape),
     /** `ready`, or `loading` (placeholder rows) or `error` (the message with Try again) under the column heads. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),

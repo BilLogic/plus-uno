@@ -289,7 +289,7 @@ const openRow = (row, handlers, from, narrow, phone) => {
 /** The words a Mine row is found by: what it shows, its tag (or its call-off's) included. */
 const mineSearchText = (row, callOff) => [
     row.date, formatRowTime(row), row.school, row.period, row.students,
-    row.canceled ? 'Canceled by the school' : (callOff ?? row.tag)?.text,
+    row.canceled ? 'Canceled by the school' : (callOff ?? row.leave ?? row.tag)?.text,
 ].join(' ');
 
 /**
@@ -299,7 +299,8 @@ const mineSearchText = (row, callOff) => [
  * school's name opens the session. A session still ahead, on another day,
  * offers More actions to call it off or ask for a swap; once a call-off is
  * sent its status says so, with a tip, and the menu offers only Withdraw
- * call-off, until the supervisor decides it.
+ * call-off, until the supervisor decides it. While a request to leave its
+ * weekly slot waits, a session to come reads Leave requested.
  */
 const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { now, callOff, supervisor, narrow, phone }) => {
     const isToday = row.day === today;
@@ -327,6 +328,14 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
         // The time it moved from is read in the tip, which starts with the full tag.
         status = <TipTag id={`${row.id}-tag`} tip={row.tag.tip ?? `${row.tag.text}.`} status={row.tag.text} appearance={row.tag.appearance}>{shortened('Moved', row.tag.text)}</TipTag>;
         statusKey = row.tag.text;
+    } else if (row.leave && !isToday) {
+        // Today's row keeps saying when it opens: the tutor still teaches it.
+        status = (
+            <TipTag id={`${row.id}-leave`} tip={row.leave.tip} status={narrow ? row.leave.text : undefined} appearance={row.leave.appearance}>
+                {narrow ? shortened(row.leave.short, row.leave.text) : row.leave.text}
+            </TipTag>
+        );
+        statusKey = row.leave.text;
     } else if (row.tag) {
         // A tag with something more to say takes focus for its tip; a fill-in's Fill-in tag says it all.
         status = row.tag.tip
@@ -889,7 +898,7 @@ SessionsTable.propTypes = {
     callOffs: PropTypes.objectOf(callOffShape),
     /** The supervisor's name, as a call-off's status and tip write it. */
     supervisor: PropTypes.string,
-    /** Call off this session or Ask for a swap in a row's More actions: called with the row and the choice, `calloff` or `swap`. */
+    /** Call off this session or Ask for a swap in a row's More actions: called with the row and the choice, `calloff` or `swap`, or `leave` for Leave this weekly slot. */
     onCallOff: PropTypes.func,
     /** Withdraw call-off in a row's More actions: called with the row. */
     onWithdrawCallOff: PropTypes.func,

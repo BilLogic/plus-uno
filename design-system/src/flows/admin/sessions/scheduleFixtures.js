@@ -20,7 +20,7 @@ const LAST_MONDAY = '2026-12-14';
 /** The week that holds this week's changes. */
 const THIS_MONDAY = '2026-11-16';
 
-/** The schools: how a flow names each one, in full and short, its teacher and the tutors a session needs. */
+/** The schools: how a flow names each one, in full and short, its teacher, where to email them, and the tutors a session needs. */
 const SCHOOLS = Object.fromEntries([
     ['Adams', 'Adams Middle', 'Mr. Shaw', 4],
     ['Carver', 'Carver Middle', 'Mr. Grant', 6],
@@ -37,7 +37,9 @@ const SCHOOLS = Object.fromEntries([
     ['Roosevelt', 'Roosevelt Middle', 'Ms. Park', 5],
     ['Washington', 'Washington Middle', 'Mr. Ames', 6],
     ['Westview', 'Westview K-8', 'Ms. Frost', 6],
-].map(([short, school, teacher, seats]) => [short, { schoolShort: short, school, teacher, seats }]));
+].map(([short, school, teacher, seats]) => [short, {
+    schoolShort: short, school, teacher, seats, teacherEmail: `${teacher.split(' ').at(-1)}@${short}.example`.toLowerCase(),
+}]));
 
 // One week, Monday to Friday: "HHMM School", with a star where none of Sam's tutors is on the session.
 const WEEK = [
@@ -150,6 +152,7 @@ const mondays = () => {
  * - `seats`: the tutors it needs; `roster`: the students on it.
  * - `tutors`: everyone signed up, the lead first. `isMine` is one of Sam's own,
  *   `canLead` has led before, and `hasCalledOff` won't be there.
+ * - `teacherEmail`: where its teacher is reached, outside the app.
  * - `canceled`: why it won't run, on a canceled one.
  */
 export const SESSIONS = [

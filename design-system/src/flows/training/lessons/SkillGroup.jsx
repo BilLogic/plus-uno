@@ -1,13 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Section } from '@/components';
+import { Button, Section } from '@/components';
 
 import LessonCard from './LessonCard';
 
 /**
- * One skill group in the catalog: heading with "N of M done", tagline and the
- * grid of lesson cards.
+ * One skill group in the catalog: heading with "N of M done", tagline, the way
+ * to the clips that show the skill, and the grid of lesson cards.
  *
  * @param {object} props
  * @param {object} props.group
@@ -15,6 +15,7 @@ import LessonCard from './LessonCard';
  * @param {number} [props.doneCount]
  * @param {number} [props.totalCount]
  * @param {Function} [props.onOpenLesson]
+ * @param {Function} [props.onOpenClips]
  */
 export const SkillGroup = ({
     group,
@@ -22,6 +23,7 @@ export const SkillGroup = ({
     doneCount: doneCountProp,
     totalCount: totalCountProp,
     onOpenLesson,
+    onOpenClips,
 }) => {
     if (!lessons || lessons.length === 0) return null;
 
@@ -49,6 +51,16 @@ export const SkillGroup = ({
             id={`skill-${group.id}`}
             title={titleNode}
             description={group.tagline}
+            actions={onOpenClips ? (
+                <Button
+                    appearance="link"
+                    spacing="default"
+                    iconBefore="circle-play"
+                    text="Clips in this competency"
+                    aria-label={`Clips in this competency: ${group.title}`}
+                    onClick={() => onOpenClips(group.id)}
+                />
+            ) : undefined}
         >
             <div
                 style={{
@@ -85,6 +97,8 @@ SkillGroup.propTypes = {
     doneCount: PropTypes.number,
     totalCount: PropTypes.number,
     onOpenLesson: PropTypes.func,
+    /** Opens Clips on this group's competency: called with the group's id. Without it the group has no link to its clips. */
+    onOpenClips: PropTypes.func,
 };
 
 export default SkillGroup;

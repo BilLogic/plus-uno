@@ -198,13 +198,19 @@ const Block = ({ block, dayLabel, today, now, range, handlers, supervisor }) => 
                         {menu}
                     </span>
                 ) : null}
-                {kind === 'new' ? (
+                {kind === 'new' && !row.leave ? (
                     <span className="plus-week-block__foot">
                         <span className="plus-week-block__tag"><TipTag id={`${id}-new`} tip={block.tip} appearance="success">New</TipTag></span>
                         {action?.text ? null : menu}
                     </span>
                 ) : null}
-                {kind !== 'new' && !action?.text && menu ? <span className="plus-week-block__foot">{menu}</span> : null}
+                {row.leave && menu ? (
+                    <span className="plus-week-block__foot">
+                        <span className="plus-week-block__tag"><TipTag id={`${id}-leave`} tip={row.leave.tip} status={row.leave.text} appearance={row.leave.appearance}>{row.leave.short}</TipTag></span>
+                        {action?.text ? null : menu}
+                    </span>
+                ) : null}
+                {kind !== 'new' && !row.leave && !action?.text && menu ? <span className="plus-week-block__foot">{menu}</span> : null}
                 {calledOff ? <CallOffStatus id={`${id}-call-off`} status={calledOff} /> : null}
             </div>
         </li>
@@ -402,7 +408,7 @@ SessionsWeekGrid.propTypes = {
     onUpload: PropTypes.func,
     /** A past session already reflected, opened to read: called with its row. */
     onOpenReflection: PropTypes.func,
-    /** Call off this session or Ask for a swap, from a block's More actions: called with the row and `calloff` or `swap`. Without it, no block offers them. */
+    /** Call off this session or Ask for a swap, from a block's More actions: called with the row and `calloff` or `swap`, or `leave` for Leave this weekly slot. Without it, no block offers them. */
     onCallOff: PropTypes.func,
     /** Withdraw call-off, as the menu takes it. */
     onWithdrawCallOff: PropTypes.func,

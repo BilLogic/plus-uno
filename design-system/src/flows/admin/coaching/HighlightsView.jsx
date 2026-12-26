@@ -16,9 +16,9 @@ import {
     PanelHeader,
     PanelOverlay,
     Section,
-    SectionMessage,
     Skeleton,
     StatusTag,
+    useBlockedSubmit,
 } from '@/components';
 import { isSecondHalf } from '@/lib/onePress';
 
@@ -33,6 +33,7 @@ import { LoadFailed } from '../sessions/tableStates.jsx';
 import HighlightCard, { SourceMark, standingOf, suggestedBy } from './HighlightCard.jsx';
 import { DAY_OF_REMINDER, DAYS_TO_ANSWER, PLACES, SKILLS, SOURCES } from './highlightFixtures.js';
 import { formatAt } from './reviewModel.js';
+import StudentCheck from './StudentCheck.jsx';
 import { needsYes } from './useHighlights.jsx';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -64,7 +65,14 @@ const EMPTY = {
 /** One highlight, open: its clip and words, then where it goes. */
 const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNext, onClose }) => {
     const [isAsked, setIsAsked] = useState(false);
-    useEffect(() => setIsAsked(false), [highlight.id]);
+    const [isChecked, setIsChecked] = useState(false);
+    // The check is of one clip, so it never carries over to the next.
+    useEffect(() => {
+        setIsAsked(false);
+        setIsChecked(false);
+    }, [highlight.id]);
+    const formRef = useRef(null);
+    const { showFirstField } = useBlockedSubmit(formRef);
     const first = firstNameOf(highlight.tutor);
     const standing = standingOf(highlight);
     const isOpen = highlight.status === 'approve';
@@ -72,8 +80,10 @@ const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNex
 
     const approve = (event) => {
         if (isSecondHalf(event)) return;
-        if (picks.length === 0) setIsAsked(true);
-        else onDecide(picks);
+        if (picks.length === 0 || (asks && !isChecked)) {
+            setIsAsked(true);
+            showFirstField();
+        } else onDecide(picks);
     };
 
     return (
@@ -81,7 +91,7 @@ const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNex
             <PanelContainer data-highlight-panel="">
                 <PanelHeader title={highlight.title} actions={<PanelCloseAction onClick={onClose} />} />
                 {/* With nothing to press in it, the body takes focus itself, so it scrolls by key. */}
-                <PanelBody {...(isOpen && highlight.isReady ? {} : { tabIndex: 0, role: 'group', 'aria-label': 'Highlight details' })}>
+                <PanelBody {...(isOpen ? {} : { tabIndex: 0, role: 'group', 'aria-label': 'Highlight details' })}>
                     <div style={column('var(--stack-xl)')}>
                         <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: 'var(--radius-md)' }}>
                             <ClipThumbnail length={formatAt(highlight.length)} color="gray" />
@@ -98,13 +108,8 @@ const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNex
                                 ...(!isOpen && highlight.places ? [{ label: 'Goes to', value: PLACES.filter((p) => highlight.places.includes(p.value)).map((p) => p.label).join(', ') }] : []),
                             ]}
                         />
-                        {isOpen && !highlight.isReady && (
-                            <SectionMessage appearance="info" title="Faces are still being blurred" headingLevel={3} dismissible={false}>
-                                You can approve it once that’s done, usually within the hour.
-                            </SectionMessage>
-                        )}
-                        {isOpen && highlight.isReady && (
-                            <div style={column('var(--stack-md)')}>
+                        {isOpen && (
+                            <div ref={formRef} style={column('var(--stack-lg)')}>
                                 <CheckboxGroup
                                     legend="Send it to"
                                     options={PLACES.map(({ value, label, description }) => ({ value, label, description: value === 'lesson' && highlight.lesson ? highlight.lesson : description }))}
@@ -112,6 +117,7 @@ const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNex
                                     onValueChange={onPicks}
                                     error={isAsked && picks.length === 0 ? 'Choose at least one place' : undefined}
                                 />
+                                {asks && <StudentCheck isChecked={isChecked} onCheckedChange={setIsChecked} isMissing={isAsked && !isChecked} wayOut={`If you see or hear one, send it only to ${first}’s coach review.`} />}
                                 <span className="body-sm" style={subtle}>
                                     {asks
                                         ? `${first} is asked first and gets ${DAYS_TO_ANSWER} days, with one Slack reminder on day ${DAY_OF_REMINDER}. With no answer, it isn’t shared.`
@@ -127,7 +133,7 @@ const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNex
                 <PanelFooter>
                     <div style={{ ...row, flexWrap: 'wrap', justifyContent: 'space-between', inlineSize: '100%' }}>
                         <PanelSteps noun="highlight" onPrevious={onPrevious} onNext={onNext} />
-                        {isOpen && highlight.isReady && (
+                        {isOpen && (
                             <div style={row}>
                                 <Button appearance="default" text="Skip" onClick={(event) => { if (!isSecondHalf(event)) onDecide([]); }} data-agent-confirm="Takes it off the list" />
                                 <Button
@@ -159,7 +165,8 @@ HighlightPanel.propTypes = {
 /**
  * Admin › Coaching, Highlights: good moments people, the AI and the research
  * team suggested, as cards. One opens in the Panel, where the supervisor picks
- * where it goes. Only the tutor sees a clip until they agree to share it.
+ * where it goes, and checks it for students' faces and names before anyone but
+ * its tutor can see it. Only the tutor sees a clip until they agree to share it.
  */
 const HighlightsView = ({
     held,

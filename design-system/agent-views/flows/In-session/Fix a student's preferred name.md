@@ -17,7 +17,7 @@ As a tutor, I want to edit a student's preferred name from their Student modal s
    - **State:** `RosterPopupMore`
    - **Parts:** Student modal, Roster changes section
 
-2. Choose Edit preferred name, type the name in Preferred name (their legal name stays underneath), and click Save.
+2. Choose Edit preferred name, type the name in Preferred name (their legal name doesn’t change), and click Save.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterEditName`
    - **Parts:** Student modal, Roster changes section
