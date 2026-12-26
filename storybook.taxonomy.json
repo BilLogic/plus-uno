@@ -634,10 +634,16 @@
         "Sessions",
         [
           "Overview",
+          "Detail",
           "Schedule",
           "Approvals table",
           "Escalations table",
           "Reflections table",
+          "Tutor roster table",
+          "Tutor groups section",
+          "Live students table",
+          "Session reflections table",
+          "Cancel session modal",
           "*"
         ],
         "Coaching",
@@ -728,7 +734,8 @@
         "Supervisor Program Administration",
         [
           "Settle my To do list (Supervisor)",
-          "Manage the session schedule"
+          "Manage the session schedule",
+          "Cancel a session"
         ]
       ],
       "In-session",
@@ -763,6 +770,10 @@
         "Wrap-Up",
         [
           "Wrap up the session and go to Reflect"
+        ],
+        "Supervisor Program Administration",
+        [
+          "Watch a session as it runs"
         ],
         "No blueprint scenario",
         [

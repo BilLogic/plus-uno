@@ -58,7 +58,7 @@ const TutorRosterTable = ({ session, leadName, attendance, needsLead = false, em
         ...(lead ? [`${lead.name} leads`] : []),
     ].join(' · ');
     return (
-        <Table title="Roster" description={status === 'ready' && !session.canceled ? about : undefined} isLoading={status === 'loading'}>
+        <Table data-testid="tutor-roster" title="Roster" description={status === 'ready' && !session.canceled ? about : undefined} isLoading={status === 'loading'}>
             <DynamicTable
                 label="Tutors on this session"
                 noun="tutors"

@@ -11,7 +11,7 @@ import { makeLeadConfirm } from '../sessions/useCallOffDecisions.jsx';
 import LiveStudentsTable from './LiveStudentsTable.jsx';
 import SessionReflectionsTable from './SessionReflectionsTable.jsx';
 import { hasStarted, isRoomOpen, phaseOf, reflectionRows, reflectionsDueAt, roomOpensAt, STAGES, weekdayTime } from './sessionViewModel.js';
-import TutorGroups from './TutorGroups.jsx';
+import TutorGroupsSection from './TutorGroupsSection.jsx';
 import TutorRosterTable from './TutorRosterTable.jsx';
 import { undoConfirm } from './useCancellations.jsx';
 
@@ -134,7 +134,7 @@ export const SessionViewBody = ({
             <TutorRosterTable {...shared} session={session} leadName={leadName} attendance={record?.attendance} needsLead={need?.title === 'No lead'} emailOf={emailOf} />
         ),
         assignments: () => (
-            <TutorGroups {...shared} groups={groups} lead={lead?.name} isBefore={phase === 'before'} startsAt={starts} />
+            <TutorGroupsSection {...shared} groups={groups} lead={lead?.name} isBefore={phase === 'before'} startsAt={starts} />
         ),
         work: () => (
             <LiveStudentsTable {...shared} {...panels} groups={groups} isBefore={phase === 'before'} startsAt={starts} onOpenTutor={onOpenTutor} />

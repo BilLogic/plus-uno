@@ -33,5 +33,45 @@
     "kind": "Part",
     "title": "Screens/Admin/Sessions/Reflections table",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Watch a session as it runs",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Pre-session/Cancel a session",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Admin/Sessions/Detail",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Tutor roster table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Tutor groups section",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Live students table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Session reflections table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Cancel session modal",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   }
 ]

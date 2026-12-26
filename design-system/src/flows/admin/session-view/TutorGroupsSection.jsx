@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Card, EmptyState, Section, Skeleton } from '@/components';
 
-import './TutorGroups.scss';
+import './TutorGroupsSection.scss';
 import { column, row, subtle } from '../sessions/panelPieces.jsx';
 import { LoadFailed } from '../sessions/tableStates.jsx';
 import { countOf } from './sessionViewModel.js';
@@ -29,7 +29,7 @@ const saidOf = (student, students) => {
  * students the lead gave them. An absent or late student says so. The lead
  * moves students in their own view, never the supervisor here.
  */
-const TutorGroups = ({ groups = [], lead, isBefore = false, startsAt, status = 'ready', onRetry }) => {
+const TutorGroupsSection = ({ groups = [], lead, isBefore = false, startsAt, status = 'ready', onRetry }) => {
     const total = groups.reduce((sum, group) => sum + group.students.length, 0);
     const by = lead ? `assigned by ${lead}` : 'no lead on this session';
     const body = () => {
@@ -72,13 +72,13 @@ const TutorGroups = ({ groups = [], lead, isBefore = false, startsAt, status = '
         );
     };
     return (
-        <Section title="Assignments" description={status === 'ready' && total > 0 ? `${total} students with ${groups.length} tutors · ${by}` : undefined} isLoading={status === 'loading'}>
+        <Section data-testid="tutor-groups" title="Assignments" description={status === 'ready' && total > 0 ? `${total} students with ${groups.length} tutors · ${by}` : undefined} isLoading={status === 'loading'}>
             {body()}
         </Section>
     );
 };
 
-TutorGroups.propTypes = {
+TutorGroupsSection.propTypes = {
     /** Each tutor with the students the lead gave them, in roster order. */
     groups: PropTypes.arrayOf(PropTypes.shape({
         tutor: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired }).isRequired,
@@ -100,4 +100,4 @@ TutorGroups.propTypes = {
     onRetry: PropTypes.func,
 };
 
-export default TutorGroups;
+export default TutorGroupsSection;

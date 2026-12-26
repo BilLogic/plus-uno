@@ -40,6 +40,10 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Mark attendance and engagement](In-session/Mark attendance and engagement.md) — 4 steps
 - [Try again when my students did not load](In-session/Try again when my students did not load.md) — 2 steps
 
+### Supervisor Program Administration
+
+- [Watch a session as it runs](In-session/Watch a session as it runs.md) — 5 steps
+
 ### Wrap-Up
 
 - [Wrap up the session and go to Reflect](In-session/Wrap up the session and go to Reflect.md) — 2 steps
@@ -166,6 +170,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Supervisor Program Administration
 
+- [Cancel a session](Pre-session/Cancel a session.md) — 3 steps
 - [Manage the session schedule](Pre-session/Manage the session schedule.md) — 3 steps
 - [Settle my To do list (Supervisor)](Pre-session/Settle my To do list (Supervisor).md) — 3 steps
 
@@ -197,6 +202,12 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 - [Coaching/Overview](Screens/Admin/Coaching/Overview.md) — Admin; 1 part
   - [Flags table](Screens/Admin/Coaching/Overview/Flags table.md)
+- [Sessions/Detail](Screens/Admin/Sessions/Detail.md) — Admin; 5 parts
+  - [Cancel session modal](Screens/Admin/Sessions/Detail/Cancel session modal.md)
+  - [Live students table](Screens/Admin/Sessions/Detail/Live students table.md)
+  - [Session reflections table](Screens/Admin/Sessions/Detail/Session reflections table.md)
+  - [Tutor groups section](Screens/Admin/Sessions/Detail/Tutor groups section.md)
+  - [Tutor roster table](Screens/Admin/Sessions/Detail/Tutor roster table.md)
 - [Sessions/Overview](Screens/Admin/Sessions/Overview.md) — Admin; 4 parts
   - [Approvals table](Screens/Admin/Sessions/Overview/Approvals table.md)
   - [Escalations table](Screens/Admin/Sessions/Overview/Escalations table.md)
