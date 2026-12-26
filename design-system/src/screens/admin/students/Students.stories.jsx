@@ -275,6 +275,9 @@ export const TeacherRosterCheck = {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('heading', { level: 1, name: 'Check your PLUS roster' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Roster is right' })).toBeInTheDocument();
+        // The link needs no log-in, so it names Mia only by the name they go by.
+        await expect(canvas.getByText('Mia Granger')).toBeInTheDocument();
+        await expect(canvasElement).not.toHaveTextContent(/legal name|Hermione/i);
     },
 };
 
