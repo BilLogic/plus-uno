@@ -171,6 +171,22 @@ async function captureInPage({ icons, targets, scopeClass, match }) {
     el.innerHTML = `<svg viewBox="${icon.viewBox}" width="${(size * width) / height}" height="${size}" fill="currentColor" aria-hidden="true" style="flex:none;overflow:visible;display:block"><path d="${icon.path}"></path></svg>`;
   }
 
+  // A static copy opens no popover, so one that is open becomes a plain element,
+  // stacked over the page as the browser's top layer had it.
+  for (const el of all) {
+    if (!el.matches('[popover]:popover-open')) continue;
+    el.removeAttribute('popover');
+    el.style.zIndex = '2147483647';
+  }
+
+  // The same empty values turn up in inline styles; those take what the page computes.
+  for (const el of all.filter((node) => node.isConnected)) {
+    const style = el.getAttribute('style');
+    if (!style || !/(?<![\w-])[a-z-]+: ;/.test(style)) continue;
+    const computed = getComputedStyle(el);
+    el.setAttribute('style', style.replace(/(?<![\w-])([a-z-]+): ;/g, (_, name) => `${name}: ${computed.getPropertyValue(name)};`));
+  }
+
   const captured = new Set(all);
   captured.add(document.documentElement);
   captured.add(document.body);
@@ -201,13 +217,53 @@ async function captureInPage({ icons, targets, scopeClass, match }) {
     return parts.map((p) => p.trim());
   };
 
+  // Where a `var()` shorthand is partly overridden, the browser hands back empty
+  // values (`padding-inline-start: ;`). Those rules are copied from the source.
+  const scratch = new CSSStyleSheet();
+  const asSelector = (prelude) => {
+    try { scratch.replaceSync(`${prelude}{}`); return scratch.cssRules[0]?.selectorText; } catch { return undefined; }
+  };
+  const sourceBlocks = (css) => {
+    const blocks = new Map();
+    const open = []; // one entry for each block the reader is inside
+    let text = '';
+    for (const [token] of css.matchAll(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{};]|[^{};"'/]+|\//g)) {
+      if (token.startsWith('/*')) continue;
+      if (token === '{') {
+        const prelude = text.trim();
+        const skip = open.at(-1)?.skip || /^@(-webkit-)?(keyframes|font-face)/.test(prelude);
+        const selector = skip || prelude.startsWith('@') ? undefined : asSelector(prelude);
+        const block = { skip, declarations: '' };
+        if (selector) blocks.set(selector, [...(blocks.get(selector) ?? []), block]);
+        open.push(block);
+        text = '';
+      } else if (token === '}' || token === ';') {
+        if (open.length && text.trim()) open.at(-1).declarations += `${text.trim()};`;
+        if (token === '}') open.pop();
+        text = '';
+      } else text += token;
+    }
+    return blocks;
+  };
+  const EMPTY = /(?<![\w-])[a-z-]+: ;/;
+  let authored = new Map();
+  const seen = new Map();
+  const declarations = (rule) => {
+    const nth = seen.get(rule.selectorText) ?? 0;
+    seen.set(rule.selectorText, nth + 1);
+    if (!EMPTY.test(rule.style.cssText)) return rule.style.cssText;
+    const block = authored.get(rule.selectorText)?.[nth];
+    return block ? block.declarations : rule.style.cssText;
+  };
+
   const keyframes = new Map();
   const walk = (rules) => [...rules].map((rule) => {
     if (rule instanceof CSSStyleRule) {
+      const body = declarations(rule);
       const kept = splitList(rule.selectorText).filter(used);
       if (!kept.length) return '';
       const nested = rule.cssRules?.length ? [...rule.cssRules].map((r) => r.cssText).join('\n') : '';
-      return `${kept.map(scope).join(',')}{ ${rule.style.cssText} ${nested} }`;
+      return `${kept.map(scope).join(',')}{ ${body} ${nested} }`;
     }
     if (rule instanceof CSSKeyframesRule) { keyframes.set(rule.name, rule.cssText); return ''; }
     if (rule instanceof CSSFontFaceRule) return '';
@@ -219,9 +275,15 @@ async function captureInPage({ icons, targets, scopeClass, match }) {
     return rule.cssText;
   }).filter(Boolean).join('\n');
 
-  const rules = [...document.styleSheets, ...document.adoptedStyleSheets].flatMap((sheet) => {
-    try { return [...sheet.cssRules].map((rule) => walk([rule])); } catch { return []; } // cross-origin sheet
-  }).filter(Boolean);
+  const rules = [];
+  for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) {
+    let list;
+    try { list = [...sheet.cssRules]; } catch { continue; } // cross-origin sheet
+    const source = sheet.href ? await (await fetch(sheet.href)).text() : sheet.ownerNode?.textContent ?? '';
+    authored = sourceBlocks(source);
+    seen.clear();
+    rules.push(...list.map((rule) => walk([rule])).filter(Boolean));
+  }
   const css = rules.join('\n');
   for (const [name, text] of keyframes) {
     if (new RegExp(`(^|[^a-z0-9-])${name}([^a-z0-9-]|$)`, 'i').test(css)) rules.push(text);
