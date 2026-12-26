@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AiAccuracyPage, { RESEARCH_FLAGS } from './AiAccuracyPage.jsx';
+import AiAccuracyView from './AiAccuracyView.jsx';
 import { EXPERIMENTS, REPORTS, SPOT_CHECK } from './fixtures.js';
+import useResearchSession from './useResearchSession.js';
 
 const NEW_REPORT = 'Camera on flags point at the student tile';
 const DRAFT = {
@@ -25,6 +27,13 @@ const openReport = async (user, title = NEW_REPORT) => {
     return panel('Report');
 };
 const openTab = (user, name) => user.click(screen.getByRole('tab', { name }));
+
+/** The app's side of it: the session is held above a view that comes and goes. */
+const App = ({ isHere, ...options }) => {
+    const [host, setHost] = React.useState(null);
+    const session = useResearchSession(options);
+    return <div ref={setHost}>{isHere && <AiAccuracyView session={session} host={host} />}</div>;
+};
 
 describe('Flows › Research › AI accuracy page', () => {
     // A save that fails is told in a Flag and to the page's error handling, which jsdom would fail the test for.
@@ -191,5 +200,23 @@ describe('Flows › Research › AI accuracy page', () => {
         await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Report' })).toBeNull());
         await openTab(user, 'Reports');
         expect(screen.getByRole('searchbox', { name: 'Search reports' })).toHaveValue('camera');
+    });
+
+    it('sends what waits when the area is left, and keeps the tab and a draft for the way back', async () => {
+        const user = userEvent.setup();
+        const onSettleReport = vi.fn();
+        const { rerender } = render(<App isHere onSettleReport={onSettleReport} />);
+        await user.click(button(await openReport(user), 'Not an AI issue'));
+        await openTab(user, 'Experiments');
+        await user.click(screen.getByRole('button', { name: 'New experiment' }));
+        await user.type(screen.getByRole('textbox', { name: 'Change' }), 'Prompt v16');
+        rerender(<App isHere={false} onSettleReport={onSettleReport} />);
+        expect(onSettleReport).toHaveBeenCalledTimes(1);
+        rerender(<App isHere onSettleReport={onSettleReport} />);
+        expect(screen.getByRole('tab', { name: 'Experiments' })).toHaveAttribute('aria-selected', 'true');
+        await user.click(screen.getByRole('button', { name: 'New experiment' }));
+        expect(screen.getByRole('textbox', { name: 'Change' })).toHaveValue('Prompt v16');
+        await openTab(user, 'Reports');
+        expect(screen.queryByRole('link', { name: NEW_REPORT })).toBeNull();
     });
 });

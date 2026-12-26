@@ -21,18 +21,19 @@ const STATUS_OPTIONS = [{ value: 'open', label: 'Open' }, { value: 'closed', lab
 const WIDTH = {
     report: 'calc(var(--width-500) * 3)',
     area: 'calc(var(--width-500) * 2.625)',
-    from: 'calc(var(--width-500) * 1.75)',
-    flags: 'calc(var(--width-500) * 1.75)',
-    status: 'calc(var(--width-500) * 1.75)',
+    from: 'calc(var(--width-500) * 1.625)',
+    flags: 'calc(var(--width-500) * 1.625)',
+    status: 'calc(var(--width-500) * 1.375)',
 };
 
+// Least widths alone: a fixed one would be squeezed below its words to give a long name its full line.
 const HEAD = {
     cells: [
         { key: 'report', content: 'Report', isSortable: true, minWidth: WIDTH.report },
-        { key: 'area', content: 'Area', isSortable: true, width: WIDTH.area },
-        { key: 'from', content: 'From', isSortable: true, width: WIDTH.from },
-        { key: 'flags', content: 'Flags', isSortable: true, width: WIDTH.flags },
-        { key: 'status', content: 'Status', isSortable: true, width: WIDTH.status },
+        { key: 'area', content: 'Area', isSortable: true, minWidth: WIDTH.area },
+        { key: 'from', content: 'From', isSortable: true, minWidth: WIDTH.from },
+        { key: 'flags', content: 'Flags', isSortable: true, minWidth: WIDTH.flags },
+        { key: 'status', content: 'Status', isSortable: true, minWidth: WIDTH.status },
     ],
 };
 

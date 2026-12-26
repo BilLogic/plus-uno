@@ -289,6 +289,9 @@ export function useResearch({
             rate,
         },
         flags,
+        newReports: rows.filter((report) => report.status === 'new' && !report.runId).length,
+        /** Sends every choice that still waits, for when the person leaves the area and its Flags with it. */
+        sendWaiting: () => pending.waiting.forEach(({ id, decision }) => { if (decision) pending.commit(id); }),
     };
 }
 

@@ -20,25 +20,26 @@ const ROWS_PER_PAGE = 12;
 const FIRST_SORT = { key: 'run', order: 'descending' };
 const STATUS_OPTIONS = [{ value: ALL, label: 'All' }, ...Object.entries(RUN_STATUS).map(([value, { label }]) => ({ value, label }))];
 
-// Column widths, in steps of the smallest width token: "R-12", the longest area, a bar with "18 of 30",
+// Column widths, in steps of the smallest width token: "R-12", an area on two lines, a bar with "18 of 30",
 // "73 to 89% so far" with its change, "Not shipped". Change takes the width left.
 const WIDTH = {
     run: 'calc(var(--width-500) * 0.75)',
     change: 'calc(var(--width-500) * 2.75)',
-    area: 'calc(var(--width-500) * 2.625)',
+    area: 'calc(var(--width-500) * 1.5)',
     decided: 'calc(var(--width-500) * 2)',
     agreement: 'calc(var(--width-500) * 2.25)',
     status: 'calc(var(--width-500) * 1.25)',
 };
 
+// Least widths alone: a fixed one would be squeezed below its words to give a long name its full line.
 const HEAD = {
     cells: [
         { key: 'change', content: 'Change', isSortable: true, minWidth: WIDTH.change },
-        { key: 'run', content: 'Run', isSortable: true, width: WIDTH.run },
-        { key: 'area', content: 'Area', isSortable: true, width: WIDTH.area },
-        { key: 'decided', content: 'Flags decided', isSortable: true, width: WIDTH.decided },
-        { key: 'agreement', content: 'Agreement, Live to run', width: WIDTH.agreement },
-        { key: 'status', content: 'Status', isSortable: true, width: WIDTH.status },
+        { key: 'run', content: 'Run', isSortable: true, minWidth: WIDTH.run },
+        { key: 'area', content: 'Area', isSortable: true, minWidth: WIDTH.area },
+        { key: 'decided', content: 'Flags decided', isSortable: true, minWidth: WIDTH.decided },
+        { key: 'agreement', content: 'Agreement, Live to run', minWidth: WIDTH.agreement },
+        { key: 'status', content: 'Status', isSortable: true, minWidth: WIDTH.status },
     ],
 };
 
