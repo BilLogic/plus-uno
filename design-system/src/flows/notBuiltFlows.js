@@ -17,7 +17,6 @@ export const NOT_BUILT_FLOWS = [
     { phase: 'In-session', name: 'Reassign students when a tutor is missing', role: 'Lead tutor' },
     { phase: 'In-session', name: 'Run the kickoff interview with a new student', role: 'Tutor' },
     { phase: 'In-session', name: 'Warm up with a student', role: 'Tutor' },
-    { phase: 'In-session', name: 'Watch a session as it runs', role: 'Supervisor' },
     { phase: 'Post-session', name: 'Watch a clip', role: 'Tutor' },
     { phase: 'Post-session', name: 'Suggest a clip', role: 'Tutor' },
     { phase: 'Post-session', name: 'Report my hours', role: 'Tutor' },
