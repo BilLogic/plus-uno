@@ -411,7 +411,7 @@ const RequestPanel = ({ request, students, open = [], standing = [], asked = {},
                     </div>
                 </PanelBody>
                 <PanelFooter>
-                    <div style={{ ...row, justifyContent: 'space-between', inlineSize: '100%' }}>
+                    <div style={{ ...row, flexWrap: 'wrap', justifyContent: 'space-between', inlineSize: '100%' }}>
                         <PanelSteps noun="request" onPrevious={onPrevious} onNext={onNext} />
                         <div style={row}>
                             {actionsFor().map(({ text, primary, onClick, says, id: buttonId }) => (

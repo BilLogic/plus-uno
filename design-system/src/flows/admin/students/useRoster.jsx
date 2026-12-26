@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Icon, useFlagQueue } from '@/components';
 import { reportFailure } from '@/lib/reportFailure';
 
-import { aboutOf, applyDecision, askOf, classOf, findStudent, OUTCOMES, readUpdate, restore, teachersClass, toldHow, undoOf } from './studentModel.js';
+import { monthDay } from '../../toolkit/sessions/slotDates.js';
+import { aboutOf, applyDecision, askOf, classOf, findStudent, isPending, OUTCOMES, readUpdate, restore, teachersClass, toldHow, undoOf } from './studentModel.js';
 
 const NO_DRAFT = { isDeclining: false, reason: '' };
 
@@ -12,7 +13,7 @@ export const decisionWords = ({ request, outcome, ...choice }, name) => {
     const told = toldHow(request);
     switch (outcome) {
         case 'approved': return {
-            title: { move: `Moved ${name} to ${teachersClass(request.toClassId)}`, left: `Marked ${name} as left the school`, remove: `Took ${name} off the roster` }[request.type],
+            title: { move: isPending(request.on, choice.at) ? `${name} moves to ${teachersClass(request.toClassId)} on ${monthDay(request.on)}` : `Moved ${name} to ${teachersClass(request.toClassId)}`, left: `Marked ${name} as left the school`, remove: `Took ${name} off the roster` }[request.type],
             line: told,
         };
         case 'declined': return { title: `Declined the request for ${name}`, line: `${told.replace(/ sees it /, ' sees your reason ')}` };
@@ -26,7 +27,10 @@ export const decisionWords = ({ request, outcome, ...choice }, name) => {
         case 'applied': return { title: `Applied ${choice.include.length} of ${request.changes.length} changes`, line: `${request.school}’s roster is up to date.` };
         case 'skipped': return { title: `Skipped ${request.school}’s update`, line: 'The roster stays as it is.' };
         case 'closed': return { title: `Closed the request for ${name}`, line: 'Nothing changed on the roster.' };
-        case 'added': return { title: `Added ${name} to ${teachersClass(choice.classId)}`, line: 'Their tutors see them at the next session.' };
+        case 'added': return {
+            title: `${choice.isMove ? 'Moved' : 'Added'} ${name} to ${teachersClass(choice.classId)}`,
+            line: choice.student ? 'No tutor has them yet.' : 'Their tutors see it at their next session.',
+        };
         default: return { title: OUTCOMES[outcome].label, line: told };
     }
 };
@@ -152,7 +156,7 @@ export function useRoster({ students, requests, decided, supervisor, now, onDeci
         added.current += 1;
         const student = newStudent && { id: `new-${added.current}`, tutors: [], lastSession: null, sessions: 0, notes: 0, status: 'active', classId, ...newStudent };
         const request = { id: `add-${added.current}`, type: 'add', studentId: student?.id ?? studentId, from: supervisor, role: 'supervisor', sentAt: now };
-        const decision = { ...record(request, { outcome: 'added', student, classId }), settles: asker ? [asker.id] : [] };
+        const decision = { ...record(request, { outcome: 'added', student, classId, isMove: findStudent(rows, studentId)?.status === 'active' }), settles: asker ? [asker.id] : [] };
         await reportFailure(send)(onAdd, decision);
         if (!mounted.current) return;
         setMade((prev) => [decision, ...prev]);
