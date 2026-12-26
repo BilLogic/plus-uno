@@ -487,3 +487,98 @@ export const JOIN_MY_SESSION_ON_TIME = {
     doneWhen: 'Done when the tutor opens the session, joins Zoom, or returns to the live session from the Today card.',
     walk: { screen: 'Home/Overview', state: 'Tutor' },
 };
+
+export const ASSIGN_STUDENTS_TO_TUTORS = {
+    id: 'in-session-assign-students-to-tutors',
+    docsId: 'flows-in-session-before-students-join-assign-students-to-tutors-lead-tutor--docs',
+    name: 'Assign students to tutors (Lead tutor)',
+    story: "As a lead tutor, I want to set who works with whom so that every student who joins has a tutor.",
+    role: 'Lead tutor',
+    kind: 'Happy path',
+    scenario: 'Before Students Join',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: "Join the Zoom room first and check off Set up Zoom. The host key is in View session info.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'GetReady',
+            parts: ['Checklist row'],
+        },
+        {
+            number: 2,
+            text: "In Roster, mark each tutor Present, Late or Absent as they join.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'Roster',
+            parts: ['Roster section (Lead tutor)'],
+        },
+        {
+            number: 3,
+            text: "In Assignments, read each tutor’s list: who is here, and how many each tutor has.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'Assignments',
+            parts: ['Assignments section'],
+        },
+        {
+            number: 4,
+            text: "To change a list, press Edit assignments, then drag a student to another tutor or pick one from Move. Each move saves on its own.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'EditAssignments',
+            parts: ['Assignments section'],
+        },
+        {
+            number: 5,
+            text: "Press Looks good, and Work with students opens. Then in Zoom lists what to do with the breakout rooms, starting with how many to create.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'WorkNoStudents',
+            parts: ['Student table'],
+        },
+    ],
+    doneWhen: "Done when every student has a tutor and the lead presses Looks good.",
+    changesForOthers: "Each tutor sees their own students in Work with students, and the room range step in their Get ready checks itself.",
+    walk: { screen: 'Toolkit/Sessions/Detail (Lead tutor)', state: 'WholeFlow' },
+};
+
+export const REASSIGN_STUDENTS_WHEN_A_TUTOR_IS_MISSING = {
+    id: 'in-session-reassign-students-when-a-tutor-is-missing',
+    docsId: 'flows-in-session-before-students-join-reassign-students-when-a-tutor-is-missing-lead-tutor--docs',
+    name: 'Reassign students when a tutor is missing (Lead tutor)',
+    story: "As a lead tutor, I want to share out an absent tutor’s students so that none of them waits alone in a room.",
+    role: 'Lead tutor',
+    kind: 'Exception',
+    scenario: 'Before Students Join',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: "In Roster, mark the tutor Absent. It says how many students need a tutor, and nobody moves yet.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'RosterTutorAbsent',
+            parts: ['Roster section (Lead tutor)'],
+        },
+        {
+            number: 2,
+            text: "Press Reassign. Each student goes to the tutor with the fewest students in the room, and Assignments opens with each moved student tagged. Undo puts them back.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'Reassigned',
+            parts: ['Assignments section'],
+        },
+        {
+            number: 3,
+            text: "Tell the tutors named in the message, in Zoom, that their lists changed.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'Reassigned',
+            parts: ['Assignments section'],
+        },
+        {
+            number: 4,
+            text: "If a fill-in tutor joins later, press Give students on their card and move students to them.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'GiveStudents',
+            parts: ['Assignments section'],
+        },
+    ],
+    doneWhen: "Done when no student is left under Need a tutor.",
+    changesForOthers: "The tutors who took the students see them in Work with students.",
+    walk: { screen: 'Toolkit/Sessions/Detail (Lead tutor)', state: 'TestReassignAndUndo' },
+};

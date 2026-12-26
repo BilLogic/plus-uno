@@ -15,9 +15,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Before Students Join
 
+- [Assign students to tutors (Lead tutor)](In-session/Assign students to tutors (Lead tutor).md) — 5 steps
 - [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
 - [Join my session on time](In-session/Join my session on time.md) — 1 step
 - [Read what works for a student](In-session/Read what works for a student.md) — 3 steps
+- [Reassign students when a tutor is missing (Lead tutor)](In-session/Reassign students when a tutor is missing (Lead tutor).md) — 4 steps
 - [Switch to another of today's sessions](In-session/Switch to another of today's sessions.md) — 2 steps
 
 ### Goal Setting
@@ -141,6 +143,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Act on my latest notice](Pre-session/Act on my latest notice.md) — 1 step
 - [Find another fill-in when someone took mine first](Pre-session/Find another fill-in when someone took mine first.md) — 2 steps
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
+- [Request more tutors for my session (Lead tutor)](Pre-session/Request more tutors for my session (Lead tutor).md) — 4 steps
 
 ### Session Prep & Resources
 
@@ -248,6 +251,10 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Roster changes section](Screens/Toolkit/Sessions/Detail/Roster changes section.md)
   - [Student modal](Screens/Toolkit/Sessions/Detail/Student modal.md)
   - [Student table](Screens/Toolkit/Sessions/Detail/Student table.md)
+- [Sessions/Detail (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor).md) — Toolkit; 5 parts
+  - [Assignments section](Screens/Toolkit/Sessions/Detail (Lead tutor)/Assignments section.md)
+  - [Request tutors panel (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Request tutors panel (Lead tutor).md)
+  - [Roster section (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Roster section (Lead tutor).md)
 - [Sessions/Overview](Screens/Toolkit/Sessions/Overview.md) — Toolkit; 5 parts
   - [Calendar sync modal](Screens/Toolkit/Sessions/Overview/Calendar sync modal.md)
   - [Call-off modal](Screens/Toolkit/Sessions/Overview/Call-off modal.md)

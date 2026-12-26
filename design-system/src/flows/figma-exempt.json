@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "kind": "Flow",
+    "title": "In-session/Assign students to tutors (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Reassign students when a tutor is missing (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Flow",
+    "title": "Pre-session/Request more tutors for my session (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Toolkit/Sessions/Detail (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Roster section (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Assignments section",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Request tutors panel (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  }
+]

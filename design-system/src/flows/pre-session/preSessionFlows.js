@@ -692,3 +692,47 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
     ],
     doneWhen: 'Done when the weekly change is approved or declined and leaves To decide.',
 };
+
+export const REQUEST_MORE_TUTORS_FOR_MY_SESSION = {
+    id: 'pre-session-request-more-tutors-for-my-session',
+    docsId: 'flows-pre-session-fill-in-request-request-more-tutors-for-my-session-lead-tutor--docs',
+    name: 'Request more tutors for my session (Lead tutor)',
+    story: "As a lead tutor, I want to ask for more tutors in Slack so that my session has enough of them.",
+    role: 'Lead tutor',
+    kind: 'Happy path',
+    scenario: 'Fill-in Request',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: "Press Request tutors in Roster or Assignments, then set how many, until when and why.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'RequestTutors',
+            parts: ['Request tutors panel (Lead tutor)'],
+        },
+        {
+            number: 2,
+            text: "Read the Slack message the answers wrote, and edit it if it needs more.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'RequestMessageEdited',
+            parts: ['Request tutors panel (Lead tutor)'],
+        },
+        {
+            number: 3,
+            text: "Press Send to Slack. The button now counts the spots as tutors fill them; press it to ask for more.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'RequestSent',
+            parts: ['Roster section (Lead tutor)'],
+        },
+        {
+            number: 4,
+            text: "A tutor who takes a spot shows in Roster and first in Assignments, with nobody yet.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'FillInArrived',
+            parts: ['Assignments section'],
+        },
+    ],
+    doneWhen: "Done when the request is posted and its spots are open under Fill-ins.",
+    changesForOthers: "Tutors see the request in Slack and the open spots under Fill-ins.",
+    walk: { screen: 'Toolkit/Sessions/Detail (Lead tutor)', state: 'RequestSent' },
+};

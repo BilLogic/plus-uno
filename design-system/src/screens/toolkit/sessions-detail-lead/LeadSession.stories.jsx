@@ -31,7 +31,7 @@ import { centerOf, pressKey, pressTwice, withTestViewport } from '@/storybook-do
  * load failed, no one to reassign to, a failed save, a failed request), then
  * the whole flow. A story with a play is a test.
  *
- * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/session-view/LeadSession.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/sessions-detail-lead/LeadSession.stories.jsx
  */
 const ok = () => fn(() => Promise.resolve());
 const led = (data, more = {}) => ({ ...data, onMarkTutor: ok(), onAssign: ok(), onConfirmAssignments: ok(), onRequestTutors: ok(), onRetry: fn(), ...more });

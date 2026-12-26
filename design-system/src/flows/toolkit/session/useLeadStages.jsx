@@ -7,8 +7,8 @@ import { LEAD_ZOOM_STEPS } from '../fixtures.js';
 import { OverFrame } from '../../shared/FrameOverlay.jsx';
 import AssignmentsSection from './AssignmentsSection.jsx';
 import ChecklistRow from './ChecklistRow.jsx';
-import RosterLeadSection from './RosterLeadSection.jsx';
-import RequestTutorsPanel from './RequestTutorsPanel.jsx';
+import RosterSectionLeadTutor from './RosterSectionLeadTutor.jsx';
+import RequestTutorsPanelLeadTutor from './RequestTutorsPanelLeadTutor.jsx';
 import { countOf, groupsOf, isHere, listOf, roomsFor, shareOut, shortNameOf, takersOf } from './assignments.js';
 import { closingTimes, isOpenRequest, REQUEST_CHANNEL } from './requestTutors.js';
 
@@ -24,7 +24,10 @@ const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${
 const holds = (change, said) => Boolean(change) && JSON.stringify(change.base ?? null) === JSON.stringify(said ?? null);
 const over = (change, said) => (holds(change, said) ? change.value : said);
 
-/** `SessionInfo`: what a lead needs to open the room, behind View session info. */
+/** A save that fails is kept in `store.saves`, and its Flag tells it, with Try again. */
+const toldByFlag = () => null;
+
+/** What a lead needs to open the room, behind View session info. */
 const SessionInfo = ({ session, hostKey }) => (
     <Popup trigger={<Button text="View session info" />} placement="bottom-end" title="Session info">
         <Facts
@@ -157,7 +160,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     const markTutor = (tutorId, value) => {
         const said = lead.tutors.find((t) => t.id === tutorId);
         update((was) => ({ tutorAttendance: { ...was.tutorAttendance, [tutorId]: { value, base: said.attendance ?? null } } }));
-        saveLead(`attendance-${tutorId}`, `${said.name}’s attendance didn’t save`, () => lead.onMarkTutor?.(tutorId, value)).catch(() => {});
+        saveLead(`attendance-${tutorId}`, `${said.name}’s attendance didn’t save`, () => lead.onMarkTutor?.(tutorId, value)).catch(toldByFlag);
     };
 
     /** Moves students, shows it, and sends every move not yet saved, so a failed one goes with the next. */
@@ -179,7 +182,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
                     [id, unsent.some((u) => u.studentId === id && u.tutorId === m.value) ? { ...m, sent: true } : m]
                 ))),
             }));
-        }).catch(() => {});
+        }).catch(toldByFlag);
     };
 
     // Undo is pressed after later moves: it reads what stands then, not what stood when it was drawn.
@@ -216,7 +219,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
 
     const confirm = () => {
         update(() => ({ confirmed: true }));
-        saveLead('confirmed', 'Tutors weren’t told assignments are set', () => lead.onConfirmAssignments?.()).catch(() => {});
+        saveLead('confirmed', 'Tutors weren’t told assignments are set', () => lead.onConfirmAssignments?.()).catch(toldByFlag);
         go('work-with-students');
     };
 
@@ -319,7 +322,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
                     {blocked ?? (
                         <>
                             {needs}
-                            <RosterLeadSection tutors={tutors} students={students} onMarkTutor={markTutor} />
+                            <RosterSectionLeadTutor tutors={tutors} students={students} onMarkTutor={markTutor} />
                         </>
                     )}
                 </div>
@@ -357,7 +360,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
                             {students.length ? (
                                 <AssignmentsSection groups={groups} needing={needing} isEditing={isEditing} onMove={(studentId, tutorId) => move([{ studentId, tutorId }])} />
                             ) : (
-                                <SectionMessage appearance="information" title="No students on this roster" dismissible={false}>
+                                <SectionMessage appearance="info" title="No students on this roster" dismissible={false}>
                                     Students show here to assign once they are on the class roster.
                                 </SectionMessage>
                             )}
@@ -385,7 +388,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
                     triggerRef={requestTrigger}
                 >
                     {requesting ? (
-                        <RequestTutorsPanel
+                        <RequestTutorsPanelLeadTutor
                             session={session}
                             times={times}
                             max={lead.maxTutors ?? 5}

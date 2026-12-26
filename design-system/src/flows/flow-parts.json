@@ -545,6 +545,46 @@
         "QuestionReady"
       ]
     },
+    "AssignmentsSection": {
+      "name": "Assignments section",
+      "componentName": "AssignmentsSection",
+      "flow": "Toolkit",
+      "description": "Who works with whom: one card per tutor with their students, those who are here first. Each card counts how many of its students are here; a student who isn't has a fainter name and the word for it, and a moved one a tag saying where from. Students no tutor has sit in a card of their own, first. Given `onMove`, a tutor with nobody offers Give students; while `isEditing`, a student is moved by dragging the row to another card or from its Move menu, which names every tutor and how many they have. Without it, it only reads. Past six tutors the cards fold.",
+      "source": "design-system/src/flows/toolkit/session/AssignmentsSection.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/AssignmentsSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "DropdownMenu",
+          "Heading",
+          "Icon",
+          "IconButton",
+          "StatusTag",
+          "Tooltip"
+        ],
+        "containers": [
+          "Card",
+          "Popup"
+        ],
+        "patterns": [
+          "Empty",
+          "Indicators"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Editing",
+        "NeedATutor",
+        "FillInTutor",
+        "BeforeTheStart",
+        "Folded",
+        "ReadOnly"
+      ]
+    },
     "CalendarSyncModal": {
       "name": "Calendar sync modal",
       "componentName": "CalendarSyncModal",
@@ -985,6 +1025,45 @@
         "Sent"
       ]
     },
+    "RequestTutorsPanelLeadTutor": {
+      "name": "Request tutors panel (Lead tutor)",
+      "componentName": "RequestTutorsPanelLeadTutor",
+      "flow": "Toolkit",
+      "description": "Request tutors: how many, until when, why, and the Slack message that says so, written from the answers until the lead edits it. Send to Slack posts it and opens the spots under Fill-ins; when Slack doesn't take it, nothing is requested and everything typed stays. A request already out can ask for more, never fewer.",
+      "source": "design-system/src/flows/toolkit/session/RequestTutorsPanelLeadTutor.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/RequestTutorsPanelLeadTutor.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CheckboxGroup",
+          "HeadingContextProvider",
+          "RadioGroup",
+          "SectionMessage",
+          "TextArea",
+          "TextField"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "AlreadySent",
+        "LateInTheSession",
+        "DidNotSend"
+      ]
+    },
     "RosterChangesSection": {
       "name": "Roster changes section",
       "componentName": "RosterChangesSection",
@@ -1050,6 +1129,45 @@
       "states": [
         "OpenPendingAndSaved",
         "Collapsed"
+      ]
+    },
+    "RosterSectionLeadTutor": {
+      "name": "Roster section (Lead tutor)",
+      "componentName": "RosterSectionLeadTutor",
+      "flow": "Toolkit",
+      "description": "Who is on the session, for the lead: each tutor with an attendance menu, and beside them each student as they stand, to read. Tutors mark their own students in Work with students. Marking a tutor moves nobody's students.",
+      "source": "design-system/src/flows/toolkit/session/RosterSectionLeadTutor.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions-detail-lead/RosterSectionLeadTutor.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "DynamicTable",
+          "EmptyState",
+          "IconButton",
+          "Illustration",
+          "Skeleton",
+          "StatusTag",
+          "Tooltip",
+          "VisuallyHidden"
+        ],
+        "containers": [
+          "Section",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Indicators"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "BeforeTheStart",
+        "TutorAbsent",
+        "Empty"
       ]
     },
     "SessionInfoCard": {

@@ -26,6 +26,9 @@ const REASON_OPTIONS = REQUEST_REASONS.map((reason) => (
     reason === 'Other' ? { value: reason, label: reason, description: 'Say what it is in the message below.' } : { value: reason, label: reason }
 ));
 
+/** A failed send comes back as `hasFailed`, and its message says so. */
+const toldAboveTheButton = () => null;
+
 /** The control each answer's error sends focus to. */
 const FIELD_OF = {
     closes: '[role="radio"]:not([aria-disabled="true"]), input[type="radio"]:not(:disabled)',
@@ -50,7 +53,7 @@ const freshDraft = ({ absent, times, sent }) => ({
  * requested and everything typed stays. A request already out can ask for
  * more, never fewer.
  */
-const RequestTutorsPanel = ({ session, times, max, here, absent = 0, sent = null, draft: kept, onDraftChange, hasFailed = false, onSend, onClose }) => {
+const RequestTutorsPanelLeadTutor = ({ session, times, max, here, absent = 0, sent = null, draft: kept, onDraftChange, hasFailed = false, onSend, onClose }) => {
     const [draft, setDraft] = useState(() => kept ?? freshDraft({ absent, times, sent }));
     const [missed, setMissed] = useState(false);
     const form = useRef(null);
@@ -68,19 +71,15 @@ const RequestTutorsPanel = ({ session, times, max, here, absent = 0, sent = null
         message: message.trim() ? undefined : 'Write a message, or use the standard one.',
     };
 
-    const send = async () => {
+    const send = () => {
         const first = ['closes', 'reasons', 'message'].find((name) => errors[name]);
         if (first) {
             setMissed(true);
             form.current?.querySelector(FIELD_OF[first])?.focus();
-            return;
+            return undefined;
         }
         // A failure comes back as `hasFailed`: it is kept with the session, so closing the Panel doesn't lose it.
-        try {
-            await onSend?.({ count: draft.count, closes: draft.closes, reasons: draft.reasons, message });
-        } catch {
-            // Told by the message above the button.
-        }
+        return onSend?.({ count: draft.count, closes: draft.closes, reasons: draft.reasons, message })?.catch(toldAboveTheButton);
     };
 
     return (
@@ -166,7 +165,7 @@ export const requestShape = PropTypes.shape({
     message: PropTypes.string,
 });
 
-RequestTutorsPanel.propTypes = {
+RequestTutorsPanelLeadTutor.propTypes = {
     /** The session the tutors are for: its `school` and `teacher` lead the message. */
     session: PropTypes.shape({ school: PropTypes.string.isRequired, teacher: PropTypes.string.isRequired }).isRequired,
     /** When the request can close (`closingTimes`). */
@@ -190,4 +189,4 @@ RequestTutorsPanel.propTypes = {
     onClose: PropTypes.func,
 };
 
-export default RequestTutorsPanel;
+export default RequestTutorsPanelLeadTutor;

@@ -6,7 +6,7 @@ import { Avatar, EmptyState, Section } from '@/components';
 import { isHere, whereabouts } from './assignments.js';
 import { FieldMenu } from './StudentTable.jsx';
 import { ATTENDANCE_OPTIONS } from '../fixtures.js';
-import './RosterLeadSection.scss';
+import './RosterSectionLeadTutor.scss';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Indicators'];
@@ -32,7 +32,7 @@ Row.propTypes = {
  * and beside them each student as they stand, to read. Tutors mark their own
  * students in Work with students. Marking a tutor moves nobody's students.
  */
-const RosterLeadSection = ({ tutors, students, onMarkTutor }) => (
+const RosterSectionLeadTutor = ({ tutors, students, onMarkTutor }) => (
     <div className="plus-lead-roster">
         <Section title={`Tutors (${tutors.length})`} named>
             {tutors.length ? (
@@ -81,7 +81,7 @@ const personShape = PropTypes.shape({
     attendance: PropTypes.oneOf(ATTENDANCE_OPTIONS),
 });
 
-RosterLeadSection.propTypes = {
+RosterSectionLeadTutor.propTypes = {
     /** The session's tutors, in the roster's order; the lead isn't one of them. */
     tutors: PropTypes.arrayOf(personShape).isRequired,
     /** The session's students, in the roster's order. */
@@ -90,4 +90,4 @@ RosterLeadSection.propTypes = {
     onMarkTutor: PropTypes.func,
 };
 
-export default RosterLeadSection;
+export default RosterSectionLeadTutor;

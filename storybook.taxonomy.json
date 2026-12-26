@@ -573,6 +573,7 @@
         [
           "Overview",
           "Detail",
+          "Detail (Lead tutor)",
           "Sessions table",
           "Sign-up modal",
           "Call-off modal",
@@ -583,6 +584,9 @@
           "Checklist row",
           "Goal check-in section",
           "Roster changes section",
+          "Roster section (Lead tutor)",
+          "Assignments section",
+          "Request tutors panel (Lead tutor)",
           "*"
         ],
         "Reflections",
@@ -704,7 +708,8 @@
         [
           "Act on my latest notice",
           "Pick up a fill-in",
-          "Find another fill-in when someone took mine first"
+          "Find another fill-in when someone took mine first",
+          "Request more tutors for my session (Lead tutor)"
         ],
         "Call-off Request",
         [
@@ -734,7 +739,9 @@
           "Get ready for a session",
           "Join my session on time",
           "Switch to another of today's sessions",
-          "Read what works for a student"
+          "Read what works for a student",
+          "Assign students to tutors (Lead tutor)",
+          "Reassign students when a tutor is missing (Lead tutor)"
         ],
         "Student Just Joined",
         [
