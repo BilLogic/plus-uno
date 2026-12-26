@@ -55,7 +55,6 @@ const HighlightCard = ({ highlight, isOpen = false, onOpen }) => {
             data-highlight={highlight.id}
             surface="sunken"
             role="button"
-            aria-label={[title, where, `${formatAt(length)} long`, suggestedBy(highlight), standing?.text].filter(Boolean).join(', ')}
             aria-current={isOpen ? 'true' : undefined}
             onClick={(event) => onOpen?.(highlight.id, event.currentTarget)}
             image={<ClipThumbnail length={formatAt(length)} color="gray" />}

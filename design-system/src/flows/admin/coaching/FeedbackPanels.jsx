@@ -164,7 +164,7 @@ const WrapItem = ({ item, onEdit, onDecide, onChange, onRemove }) => {
         <Card surface="sunken" data-item={item.id}>
             <div ref={formRef} style={column('var(--stack-md)')}>
                 <div style={{ ...row, justifyContent: 'space-between' }}>
-                    <Heading as="h4" size="xs">{label}</Heading>
+                    <Heading as="h3" size="xs">{label}</Heading>
                     {!isOpen && <StatusTag appearance={TAGS[item.status].appearance}>{TAGS[item.status].text}</StatusTag>}
                 </div>
                 {isEditing ? (

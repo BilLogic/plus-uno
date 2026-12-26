@@ -18,7 +18,7 @@ import { isSecondHalf } from '@/lib/onePress';
 
 import { useRowPanel } from '../../shared/useRowPanel.js';
 import { dateLabel, dateOf, monthDay } from '../../toolkit/sessions/slotDates.js';
-import { Person, row, subtle, titleIn } from '../sessions/panelPieces.jsx';
+import { PersonAvatar, row, subtle, titleIn } from '../sessions/panelPieces.jsx';
 import SessionsToolbar from '../sessions/SessionsToolbar.jsx';
 import { loadingTable, LoadFailed } from '../sessions/tableStates.jsx';
 import { IMPROVEMENT } from './feedbackFixtures.js';
@@ -176,14 +176,14 @@ const CoachReviewTable = ({
     const cells = (g) => {
         const names = [...new Set(g.items.map((item) => item.tutor))];
         const look = g.look && g.status === TO_CHECK && <StatusTag appearance="warning">Needs a look</StatusTag>;
-        const text = (words) => <span style={{ ...row, flexWrap: 'wrap' }}><span data-group-id={isBySuggestion ? g.id : undefined}>{words}</span>{look}</span>;
+        const text = (words) => <span style={{ ...row, flexWrap: 'wrap' }}><span data-group-id={isBySuggestion ? g.id : undefined}>{words}</span>{' '}{look}</span>;
         return [
             ...(isBySuggestion ? [
                 { key: g.title, content: text(g.title) },
                 { key: g.area, content: g.area },
                 { key: `${g.id}-tutors`, content: <span style={row}><AvatarGroup size={24} max={3} label={names.join(', ')}>{names.map((name) => <Avatar key={name} name={name} initials={initialsOf(name)} />)}</AvatarGroup>{plural(names.length, 'tutor')}</span> },
             ] : [
-                { key: g.tutor, content: <span data-group-id={g.id}><Person name={g.tutor} /></span> },
+                { key: g.tutor, elemBefore: <PersonAvatar name={g.tutor} />, content: <span data-group-id={g.id}>{g.tutor}</span> },
                 { key: `${g.id}-text`, content: text(firstImprovement(g)) },
                 { key: `${g.id}-items`, content: g.items.length },
             ]),
@@ -246,7 +246,6 @@ const CoachReviewTable = ({
                                 key: g.id,
                                 href: `#review-${g.id}`,
                                 onOpen: () => panel.show(g.id),
-                                linkLabel: isBySuggestion ? g.title : g.tutor,
                                 cells: cells(g),
                             })),
                         })}

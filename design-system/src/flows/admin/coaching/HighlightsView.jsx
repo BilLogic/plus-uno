@@ -293,7 +293,7 @@ const HighlightsView = ({
                     open={isPanelOpen}
                     onOpenChange={(open) => { if (!open) panel.close(); }}
                     placement="end"
-                    label="Highlight"
+                    label={selected?.title ?? 'Highlight'}
                     container={panelContainer ?? host}
                     triggerRef={panel.triggerRef}
                 >

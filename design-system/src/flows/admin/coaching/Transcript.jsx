@@ -49,7 +49,7 @@ const Line = ({ line, isNow, isPicked, onPick, onSeek }) => {
                 appearance="subtle"
                 spacing="compact"
                 text={formatAt(line.at)}
-                aria-label={`Go to ${spokenAt(line.at)}`}
+                aria-label={`Go to ${formatAt(line.at)}`}
                 onClick={() => onSeek(line.at)}
             />
             <div className="plus-transcript__words">

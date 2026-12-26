@@ -18,7 +18,7 @@ export const LIST = { ...column('var(--stack-md)'), margin: 0, padding: 0, listS
 
 /** The evidence behind a point: one bar for each week or school, its count at the end of the row. */
 export const PointChart = ({ chart: { label, rows } }) => (
-    <figure role="group" aria-label={label} style={{ ...column(), margin: 0, maxInlineSize: 'var(--container-sm)' }}>
+    <figure style={{ ...column(), margin: 0, maxInlineSize: 'var(--container-sm)' }}>
         <figcaption className="body-sm" style={subtle}>{label}</figcaption>
         <BarChart
             horizontal
