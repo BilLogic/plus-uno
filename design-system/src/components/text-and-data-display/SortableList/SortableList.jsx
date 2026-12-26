@@ -118,7 +118,7 @@ function SortableList({
   // A removed row hands focus to the next row's name, else the one before, else the list. Never to a
   // button: a second press there would remove another row.
   useFocusRecovery(listRef, {
-    items: '.plus-sortable-list__row',
+    items: '.plus-sortable-list__row:not([data-disabled])',
     onto: (row) => row.querySelector('.plus-sortable-list__label'),
   });
 
