@@ -5,7 +5,7 @@ import { Button, DynamicTable, EmptyState, Illustration, ROW_ACTION_WIDTH, RowAc
 
 import { useFocusNext } from '../../shared/useFocusNext.js';
 import { monthDay } from '../../toolkit/sessions/slotDates.js';
-import { column, Person, subtle, titleIn } from '../sessions/panelPieces.jsx';
+import { PersonAvatar, subtle, titleIn } from '../sessions/panelPieces.jsx';
 import SessionsToolbar from '../sessions/SessionsToolbar.jsx';
 import { loadingTable, LoadFailed } from '../sessions/tableStates.jsx';
 import { AssignLessonModal, RemindModal, SendNoteModal } from './FollowUpModals.jsx';
@@ -17,9 +17,6 @@ export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors
 const ALL = 'all';
 const STATUSES = [{ value: ALL, label: 'All' }, { value: 'todo', label: 'To do' }, { value: 'progress', label: 'In progress' }];
 const TYPES = [{ value: ALL, label: 'All' }, { value: 'lesson', label: 'Lesson' }, { value: 'note', label: 'Note' }];
-
-// A row of two lines keeps its room from the lines between rows.
-const TWO_LINES = { ...column(), paddingBlock: 'var(--stack-sm)' };
 
 const HEAD = {
     cells: [
@@ -137,11 +134,11 @@ const FollowUpsTable = ({
                         rows: list.map((f) => ({
                             key: f.id,
                             cells: [
-                                { key: f.tutor, content: <Person name={f.tutor} /> },
-                                { key: `${f.id}-what`, content: <span style={TWO_LINES}><span>{whatOf(f)}</span>{detailOf(f) && <span className="body-sm" style={subtle}>{detailOf(f)}</span>}</span> },
+                                { key: f.tutor, elemBefore: <PersonAvatar name={f.tutor} />, content: f.tutor },
+                                { key: `${f.id}-what`, content: whatOf(f), secondary: detailOf(f) || undefined },
                                 { key: `${f.id}-status`, content: <StatusTag appearance={f.status === 'todo' ? 'info' : 'neutral'}>{f.status === 'todo' ? 'To do' : 'In progress'}</StatusTag> },
                                 { key: `${f.id}-done`, content: `${f.done[0]} of ${f.done[1]}` },
-                                { key: `${f.id}-last`, content: <span style={TWO_LINES}><span>{f.last.what}</span><span className="body-sm" style={subtle}>{monthDay(f.last.day)}</span></span> },
+                                { key: `${f.id}-last`, content: f.last.what, secondary: monthDay(f.last.day) },
                                 { key: `${f.id}-landed`, content: <Landed followUp={f} /> },
                                 { key: `${f.id}-action`, content: <span data-follow-up={f.id}>{action(f)}</span> },
                             ],

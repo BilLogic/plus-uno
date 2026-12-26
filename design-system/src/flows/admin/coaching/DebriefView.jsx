@@ -65,7 +65,7 @@ const DebriefView = ({ held, defaultModal = null, onPresent, presentRef, status 
     }
 
     return (
-        <div ref={setHost} data-testid="debrief" style={{ ...column('var(--stack-2xl)'), maxInlineSize: 'var(--container-lg)' }}>
+        <div ref={setHost} data-testid="debrief" style={{ ...column('var(--stack-2xl)'), maxInlineSize: 'var(--content-max-width-reading)' }}>
             <div style={{ ...row, flexWrap: 'wrap', justifyContent: 'space-between' }}>
                 <div style={column()}>
                     <span style={{ ...row, flexWrap: 'wrap' }}>

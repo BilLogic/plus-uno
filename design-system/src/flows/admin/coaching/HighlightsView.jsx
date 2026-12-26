@@ -80,7 +80,8 @@ const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNex
         <HeadingContextProvider value={2}>
             <PanelContainer data-highlight-panel="">
                 <PanelHeader title={highlight.title} actions={<PanelCloseAction onClick={onClose} />} />
-                <PanelBody>
+                {/* With nothing to press in it, the body takes focus itself, so it scrolls by key. */}
+                <PanelBody {...(isOpen && highlight.isReady ? {} : { tabIndex: 0, role: 'group', 'aria-label': 'Highlight details' })}>
                     <div style={column('var(--stack-xl)')}>
                         <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: 'var(--radius-md)' }}>
                             <ClipThumbnail length={formatAt(highlight.length)} color="gray" />
@@ -293,7 +294,7 @@ const HighlightsView = ({
                     open={isPanelOpen}
                     onOpenChange={(open) => { if (!open) panel.close(); }}
                     placement="end"
-                    label="Highlight"
+                    label={selected?.title ?? 'Highlight'}
                     container={panelContainer ?? host}
                     triggerRef={panel.triggerRef}
                 >

@@ -9,9 +9,6 @@ import { column, row, subtle } from '../sessions/panelPieces.jsx';
 import { formatAt } from './reviewModel.js';
 import { answerBy } from './useHighlights.jsx';
 
-/** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
-export const PART_PATTERNS = ['Indicators', 'Generative AI'];
-
 const firstNameOf = (name) => name.split(' ')[0];
 
 /** Who suggested it, in words. */
@@ -55,7 +52,6 @@ const HighlightCard = ({ highlight, isOpen = false, onOpen }) => {
             data-highlight={highlight.id}
             surface="sunken"
             role="button"
-            aria-label={[title, where, `${formatAt(length)} long`, suggestedBy(highlight), standing?.text].filter(Boolean).join(', ')}
             aria-current={isOpen ? 'true' : undefined}
             onClick={(event) => onOpen?.(highlight.id, event.currentTarget)}
             image={<ClipThumbnail length={formatAt(length)} color="gray" />}
