@@ -129,7 +129,7 @@ const rosterChangesOf = (roster, { reports, names }) => [
     ...roster.filter((s) => names[s.id]).map((s) => ({
         id: `${s.id}-name`,
         student: s.name,
-        change: `Preferred name, was ${names[s.id].was} · saved ${names[s.id].at}`,
+        change: `Preferred name changed · ${names[s.id].at}`,
         status: 'saved',
     })),
 ];
@@ -442,11 +442,13 @@ export const SessionFlowBody = ({
     const nameFlag = (sessionId, studentId, legalFirst, name, before) => {
         const id = `name-${studentId}-${Date.now()}`;
         const dismiss = () => setFlags((all) => all.filter((f) => f.id !== id));
+        // The name on screen until now, so a second change doesn't bring a legal name back.
+        const shownBefore = before?.name ?? legalFirst;
         return {
             id,
             icon: <Icon name="circle-check" color="success" />,
             title: 'Preferred name saved',
-            children: `${legalFirst} shows as ${name} everywhere tutors see them.`,
+            children: `${shownBefore} shows as ${name} everywhere tutors see them.`,
             actions: [{
                 text: 'Undo',
                 onClick: () => {
@@ -454,13 +456,13 @@ export const SessionFlowBody = ({
                     // Everyone else gets the old name back too; a failure is told like any other save's.
                     store.saves.save(
                         saveKey(sessionId, studentId, 'preferredName'),
-                        () => tellName(studentId, before?.name ?? legalFirst),
-                        { sessionId, studentId, kind: 'preferredName', first: before?.name ?? legalFirst },
+                        () => tellName(studentId, shownBefore),
+                        { sessionId, studentId, kind: 'preferredName', first: shownBefore },
                     ).catch(() => {});
                     focusRowAction(studentId);
                     dismiss();
                 },
-                'data-agent-confirm': `Changes the name every tutor sees for ${legalFirst}\nGoes back to “${before?.name ?? legalFirst}”`,
+                'data-agent-confirm': `Changes the name every tutor sees for ${name}\nGoes back to “${shownBefore}”`,
             }],
             // Undo with a timer: the countdown shows how long Undo stays, and the name holds when it ends.
             timer: true,

@@ -337,7 +337,7 @@ export const FIX_A_STUDENT_S_PREFERRED_NAME = {
         },
         {
             number: 2,
-            text: 'Choose Edit preferred name, type the name in Preferred name (their legal name stays underneath), and click Save.',
+            text: 'Choose Edit preferred name, type the name in Preferred name (their legal name doesn’t change), and click Save.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'RosterEditName',
             parts: ['Student modal', 'Roster changes section'],
