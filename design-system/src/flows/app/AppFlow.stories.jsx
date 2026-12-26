@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { chooseReason, reasonField } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
@@ -1492,6 +1493,36 @@ export const TestSupervisorOpensSessionAndTutor = {
         await userEvent.click(within(await canvas.findByRole('complementary')).getByRole('link', { name: "Open Nina's page" }));
         await canvas.findByRole('heading', { level: 1, name: /Nina Becker/ });
         await waitFor(() => expect(canvasElement.querySelector('[data-drill-phase]')).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
+    },
+};
+
+/** Test walk: a High conduct flag escalated in Coaching opens as an escalation in Sessions, and the review is kept. */
+export const TestSupervisorEscalatesAFlag = {
+    name: 'Test: a flag escalated in Coaching is in Sessions',
+    tags: TEST,
+    args: {
+        ...HOME_ARGS,
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialArea: 'coaching',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Start reviewing' }, { timeout: 4000 }));
+        await canvas.findByRole('heading', { level: 1, name: 'Lucas Ferreira, Carver Middle' });
+        await userEvent.click(await canvas.findByRole('radio', { name: 'Unexcused' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and escalate' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Flag 2 of 3' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Previous flag' }));
+        await newPress();
+        await userEvent.click(await canvas.findByRole('button', { name: 'Open escalation' }));
+
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+        await expect(canvas.getByRole('tab', { name: 'Escalations', selected: true })).toBeInTheDocument();
+        const panel = within(await canvas.findByRole('complementary', { name: 'Escalation' }));
+        await expect(panel.getByRole('heading', { name: 'Lucas Ferreira' })).toBeInTheDocument();
+        await userEvent.click(panel.getByRole('button', { name: 'Close' }));
+        await expect(await within(canvas.getByRole('table', { name: 'Open escalations' })).findByRole('link', { name: /^Lucas Ferreira/ })).toBeInTheDocument();
     },
 };
 
