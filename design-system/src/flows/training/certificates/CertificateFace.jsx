@@ -11,7 +11,7 @@ import { CERTIFICATE_FRAMES } from './art.js';
 const CertificateFace = ({ frame, children }) => (
     <div
         data-color-mode="light"
-        style={{ position: 'relative', inlineSize: '100%', aspectRatio: '3 / 2', colorScheme: 'light' }}
+        style={{ position: 'relative', inlineSize: '100%', maxInlineSize: 'calc(var(--width-2000) * 1.375)', aspectRatio: '3 / 2', colorScheme: 'light' }}
     >
         <img
             src={CERTIFICATE_FRAMES[`frame-${frame}`]}

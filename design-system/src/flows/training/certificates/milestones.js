@@ -19,7 +19,7 @@ export const areaMilestones = (lessons) => AREAS.map(({ id, subject, name }) => 
 /** The badges for tutoring itself: sessions run, and reflections in on time in a row. */
 export const tutoringMilestones = ({ sessions = 0, bestStreak = 0 } = {}) => [
     { id: 'first-session', name: 'First session', done: Math.min(sessions, 1), of: 1, unit: 'sessions' },
-    { id: 'ten-sessions', name: '10 sessions', done: Math.min(sessions, 10), of: 10, unit: 'sessions' },
-    { id: 'twenty-five-sessions', name: '25 sessions', done: Math.min(sessions, 25), of: 25, unit: 'sessions' },
+    { id: 'many-sessions', name: '25 sessions', done: Math.min(sessions, 25), of: 25, unit: 'sessions' },
+    { id: 'hundred-sessions', name: '100 sessions', done: Math.min(sessions, 100), of: 100, unit: 'sessions' },
     { id: 'reflection-streak', name: '5 on time in a row', done: Math.min(bestStreak, 5), of: 5, unit: 'reflections' },
 ];

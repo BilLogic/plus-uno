@@ -203,4 +203,4 @@ export const FEEDBACK_ITEMS = {
 };
 
 /** Sample all-time counts behind the milestone badges. */
-export const MILESTONE_COUNTS = { sessions: 14, bestStreak: 6 };
+export const MILESTONE_COUNTS = { sessions: 58, bestStreak: 6 };

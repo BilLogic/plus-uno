@@ -30,19 +30,15 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
     <div data-testid="onboarding-certificate" style={stack}>
         <Card surface="raised">
             <HeadingContextProvider>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-xl)' }}>
-                    <div style={{ flex: '1 1 0', minInlineSize: 'min(100%, var(--width-2000))', maxInlineSize: 'calc(var(--width-2000) * 2)' }}>
-                        <CertificateFace frame="onboarding">
-                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{CERTIFICATE}</span>
-                            <Heading size="sm">{certificate.name}</Heading>
-                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                                {certificate.detail}
-                            </span>
-                        </CertificateFace>
-                    </div>
-                    <span style={{ marginInlineStart: 'auto' }}>
-                        <Button appearance="primary" text={certificate.action} onClick={onPickFirstSession} />
-                    </span>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-lg)' }}>
+                    <CertificateFace frame="onboarding">
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{CERTIFICATE}</span>
+                        <Heading size="sm">{certificate.name}</Heading>
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
+                            {certificate.detail}
+                        </span>
+                    </CertificateFace>
+                    <Button appearance="primary" text={certificate.action} onClick={onPickFirstSession} />
                 </div>
             </HeadingContextProvider>
         </Card>

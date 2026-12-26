@@ -12,7 +12,7 @@ const MilestoneShelf = ({ label, milestones }) => (
         aria-label={label}
         style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(var(--width-1000), 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(calc(var(--width-1000) * 0.75), 1fr))',
             gap: 'var(--grid-gutter)',
             margin: 0,
             padding: 0,
