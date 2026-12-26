@@ -326,6 +326,7 @@
           "FlagGroup",
           "Heading",
           "HeadingContextProvider",
+          "Icon",
           "ListRow",
           "RadioGroup",
           "RowAction",

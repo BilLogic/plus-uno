@@ -34,4 +34,4 @@ Record, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveTutor, Discar
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Section`
-- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `SlideViews`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`
+- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `SlideViews`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`

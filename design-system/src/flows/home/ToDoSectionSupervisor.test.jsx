@@ -33,8 +33,26 @@ describe('ToDoSectionSupervisor', () => {
 
         await user.click(screen.getByRole('radio', { name: /^Unexcused/ }));
         await user.click(screen.getByRole('button', { name: 'Save' }));
-        expect(onDecideMissed).toHaveBeenCalledWith(expect.objectContaining({ id: 'ben-carter-nov-5' }), 'unexcused');
         expect(row('missed-ben-carter')).toBeNull();
+        // Like a call-off, it is reported once Undo is gone.
+        expect(screen.getByText('Unexcused Ben Carter')).toBeInTheDocument();
+        expect(onDecideMissed).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole('button', { name: 'Undo' }));
+        expect(row('missed-ben-carter')).toBeInTheDocument();
+        expect(onDecideMissed).not.toHaveBeenCalled();
+    });
+
+    it('reports a missed-session decision when the list is left before Undo is used', async () => {
+        const user = userEvent.setup();
+        const onDecideMissed = vi.fn();
+        const { unmount } = render(<ToDoSectionSupervisor onDecideMissed={onDecideMissed} />);
+
+        await user.click(screen.getByRole('button', { name: /^Decide Ben Carter/ }));
+        await user.click(screen.getByRole('radio', { name: /^Excused/ }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        unmount();
+        expect(onDecideMissed).toHaveBeenCalledWith(expect.objectContaining({ id: 'ben-carter-nov-5' }), 'excused');
     });
 
     it('decides a call-off in the Panel, takes the row off with Undo, and brings it back', async () => {

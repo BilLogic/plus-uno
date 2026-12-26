@@ -10,7 +10,6 @@ import {
     EmptyState,
     Facts,
     Fieldset,
-    Flag,
     FlagGroup,
     FooterActions,
     Heading,
@@ -37,6 +36,8 @@ import {
 } from '@/components';
 import ReportPanel from '../../shared/ReportPanel.jsx';
 import MissedPanel from '../../shared/MissedPanel.jsx';
+import { useMissedDecisions } from '../../shared/useMissedDecisions.jsx';
+import { BESIDE_PANEL } from '../sessions/ApprovalsTable.jsx';
 import { MissedTag } from '../../shared/MissedFacts.jsx';
 import { useWindowNarrow } from '@/lib/pageWidth';
 
@@ -202,14 +203,9 @@ export const TutorRecordPageBody = ({
     const reportTrigger = useRef(null);
     // The missed session open in its Panel, and the decisions, kept here unless a host keeps them.
     const [openMissed, setOpenMissed] = useState(null);
-    const [ownMissed, setOwnMissed] = useState({});
-    const decisionsMade = missedDecisions ?? ownMissed;
+    const { decisions: decisionsMade, take: decideMissed, flags: missedFlags } = useMissedDecisions({ held: missedDecisions, onDecide: onDecideMissed });
     const missedSessions = tutor?.missedSessions ?? [];
     const decisionOf = (record) => record.decision ?? decisionsMade[record.id];
-    const decideMissed = (record, outcome) => {
-        setOwnMissed((all) => ({ ...all, [record.id]: outcome }));
-        onDecideMissed?.(record, outcome);
-    };
     // The term's counts, with what was decided since the record was read.
     const decidedSince = (outcome) => missedSessions.filter((record) => !record.decision && decisionsMade[record.id] === outcome).length;
     const unexcusedSince = decidedSince('unexcused');
@@ -601,6 +597,19 @@ export const TutorRecordPageBody = ({
         { label: 'Supervisor', value: tutor.supervisor },
     ];
 
+    // One stack: a saved profile and a decision's Undo never sit on each other.
+    const flags = [
+        ...missedFlags,
+        ...(profileState === 'saved' && !isFlagDismissed ? [{
+            id: 'flag-profile-saved',
+            appearance: 'normal',
+            icon: <Icon name="circle-check" color="success" />,
+            title: 'Profile saved',
+            children: flagMessage,
+            onDismiss: handleDismissFlag,
+        }] : []),
+    ];
+
     // PageHeader component for the Page container's header slot
     const pageHeader = (
         <PageHeader
@@ -650,19 +659,14 @@ export const TutorRecordPageBody = ({
     return (
         <div style={{ position: 'relative', blockSize: '100%' }}>
             {/* Success notification flag */}
-            {profileState === 'saved' && !isFlagDismissed && (
+            {flags.length > 0 && (
                 <OverFrame>
-                    <FlagGroup position="top-end" containerPosition="absolute">
-                        <Flag
-                            id="flag-profile-saved"
-                            appearance="normal"
-                            icon={<Icon name="circle-check" color="success" />}
-                            title="Profile saved"
-                            onOpenChange={(open) => !open && handleDismissFlag()}
-                        >
-                            {flagMessage}
-                        </Flag>
-                    </FlagGroup>
+                    <FlagGroup
+                        position="top-end"
+                        containerPosition="absolute"
+                        style={(openMissed || openReport) && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
+                        flags={flags}
+                    />
                 </OverFrame>
             )}
 
@@ -1094,7 +1098,7 @@ export const TutorRecordPageBody = ({
 TutorRecordPageBody.propTypes = {
     /** Missed sessions decided this visit, by record id, from a host that keeps them. */
     missedDecisions: PropTypes.object,
-    /** `(record, outcome)`: a missed session was saved as `excused` or `unexcused`. */
+    /** `(record, outcome)`: a missed session's decision is final, once its Flag's Undo is gone. */
     onDecideMissed: PropTypes.func,
     /** The tutor record to display. Optional when loading or failed. */
     tutor: PropTypes.shape({
