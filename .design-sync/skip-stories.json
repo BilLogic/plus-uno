@@ -1,0 +1,87 @@
+{
+ "Flag": [
+  "Interactive"
+ ],
+ "Tag input": [
+  "Option Menu",
+  "Not Added",
+  "Create When Nothing Matches",
+  "Typing Filters",
+  "Pick Limit",
+  "Overflow: collapse",
+  "Overflow: grow",
+  "Reordering",
+  "Collapses Without Focus",
+  "Controlled"
+ ],
+ "Split button": [
+  "Menu State"
+ ],
+ "Popup select": [
+  "Placement"
+ ],
+ "Filter menu": [
+  "Placement",
+  "Overflow"
+ ],
+ "Color picker": [
+  "Custom"
+ ],
+ "Tag group": [
+  "Menu Keeps Actions"
+ ],
+ "Sidebar": [
+  "Tabs Many",
+  "Inner Task Open Row"
+ ],
+ "Select": [
+  "Async",
+  "Async Failed"
+ ],
+ "Tree": [
+  "Loading Items",
+  "Failed To Load"
+ ],
+ "File upload": [
+  "Wrong File",
+  "Allow Folders"
+ ],
+ "Inline edit": [
+  "Failed Confirm"
+ ],
+ "Frame": [
+  "Layout: Multi-step task"
+ ],
+ "Modal": [
+  "Type: Steps",
+  "Key state: With a form",
+  "Stacking: Confirm over a Panel",
+  "Tier: Danger, type the name"
+ ],
+ "AI question block": [
+  "Ready",
+  "Empty",
+  "Gives Up"
+ ],
+ "Feedback rating": [
+  "Not Helpful",
+  "Inaccurate"
+ ],
+ "Calendar": [
+  "Pick A Day"
+ ],
+ "Date picker": [
+  "Pick Range",
+  "Range Popup"
+ ],
+ "Time picker": [
+  "Pick Time"
+ ],
+ "Sortable list": [
+  "Dragging",
+  "Keyboard Moving"
+ ],
+ "Table": [
+  "Empty: Hidden by filter"
+ ]
+}

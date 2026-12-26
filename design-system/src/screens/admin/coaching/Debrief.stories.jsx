@@ -45,6 +45,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16879:177901"
         part="DebriefView"
         statePicker
         flow="Admin"

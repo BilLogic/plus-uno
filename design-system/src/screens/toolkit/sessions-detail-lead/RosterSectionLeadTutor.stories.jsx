@@ -26,6 +26,7 @@ const DEFAULT_PROPS = { tutors: LEAD_SESSION.tutors, students: LEAD_SESSION.stud
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16881:134727"
         part="RosterSectionLeadTutor"
         flow="Toolkit"
         component={RosterSectionLeadTutor}

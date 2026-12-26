@@ -11,6 +11,7 @@ const LEAD_SESSION_FLOWS = flowsForScreen('Toolkit/Sessions/Detail (Lead tutor)'
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16881:337571"
         name="Session view (Lead tutor)"
         area="Toolkit"
         purpose={LEAD_SESSION_PURPOSE}
