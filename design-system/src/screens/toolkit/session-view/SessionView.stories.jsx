@@ -1410,7 +1410,7 @@ export const RosterPopupMore = {
     },
 };
 
-/** Roster board 3: the Preferred name field in place of Iris's name, Save and Cancel beside it, her legal name under it. */
+/** Roster board 3: the Preferred name field in place of Iris's name, Save and Cancel beside it, and under it that her legal name doesn’t change. */
 export const RosterEditName = {
     name: 'Edit preferred name',
     args: { ...POPUP_ARGS, initialPopup: { studentId: 'iris-calloway', nameEdit: true } },
@@ -1418,7 +1418,7 @@ export const RosterEditName = {
         const dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
         const field = within(dialog).getByRole('textbox', { name: 'Preferred name' });
         await expect(field).toHaveValue('Iris');
-        await expect(field).toHaveAccessibleDescription('Legal name stays Iris Calloway.');
+        await expect(field).toHaveAccessibleDescription('Their legal name doesn’t change.');
         await expect(within(dialog).getByRole('button', { name: 'Save' })).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
         await expect(page(canvasElement).queryByRole('menuitem')).toBeNull();

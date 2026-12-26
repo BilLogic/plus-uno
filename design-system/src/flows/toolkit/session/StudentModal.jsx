@@ -805,7 +805,7 @@ const StudentModal = ({
 
     const nameEdit = editingName && view === 'main' ? (
         <PreferredNameEdit
-            legalName={student.legalName ?? student.name}
+            name={student.name}
             defaultValue={first}
             onSave={async (name) => {
                 await onSavePreferredName?.(student.id, name);
@@ -1163,7 +1163,7 @@ StudentModal.propTypes = {
         id: PropTypes.string.isRequired,
         name: PropTypes.string.isRequired,
         firstName: PropTypes.string,
-        /** The legal name, which the preferred-name editor says stays; the name itself when none is saved. */
+        /** The legal name, never shown; the name itself when none is saved. */
         legalName: PropTypes.string,
         goalStatus: PropTypes.oneOf(GOAL_STATUSES),
         /** Whether the student is not part of goal setting this term. */

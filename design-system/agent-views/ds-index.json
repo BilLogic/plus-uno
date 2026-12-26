@@ -58630,7 +58630,7 @@
 					"   - **State:** `RosterPopupMore`\n",
 					"   - **Parts:** Student modal, Roster changes section\n",
 					"\n",
-					"2. Choose Edit preferred name, type the name in Preferred name (their legal name stays underneath), and click Save.\n",
+					"2. Choose Edit preferred name, type the name in Preferred name (their legal name doesn’t change), and click Save.\n",
 					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `RosterEditName`\n",
 					"   - **Parts:** Student modal, Roster changes section\n",
