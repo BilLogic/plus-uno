@@ -43,6 +43,12 @@ describe('Flows › Toolkit › Session view (Lead tutor)', () => {
         expect(screen.queryByText('4 students need a tutor')).toBeNull();
     });
 
+    it('has one page title, with each tutor’s name a heading under it', () => {
+        render(<SessionFlow lead={LEAD_SESSION} initialStage="assignments" />);
+        expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Assignments']);
+        expect(screen.getByRole('heading', { level: 2, name: 'Jordan Diaz' })).toBeInTheDocument();
+    });
+
     for (const [key, Story] of Object.entries(composed)) {
         if (!Story.play) continue;
         // A story that measures the layout (tagged `measures-layout`) runs in the browser only: jsdom lays nothing out.

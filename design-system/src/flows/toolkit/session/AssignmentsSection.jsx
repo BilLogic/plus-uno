@@ -144,7 +144,7 @@ const GiveStudents = ({ group, others, isOpen, onOpenChange, onGive }) => {
     const givers = order.map((id) => others.find((g) => g.id === id)).filter((g) => g?.students.length);
     return (
         <Popup
-            trigger={<Button text="Give students" spacing="compact" aria-label={`Give students to ${group.name}`} />}
+            trigger={<Button text="Give students" aria-label={`Give students to ${group.name}`} />}
             open={isOpen}
             onOpenChange={onOpenChange}
             placement="bottom-end"
@@ -262,7 +262,7 @@ const AssignmentsSection = ({ groups, needing = NONE, isEditing = false, onMove 
                         header={(
                             <div className="plus-assignment-head">
                                 {tutor ? <Avatar initials={tutor.initials} size={32} /> : <Icon name="triangle-exclamation" color="warning" />}
-                                <Heading size="xs" data-group-name="">{group.name}</Heading>
+                                <Heading as="h2" size="xs">{group.name}</Heading>
                                 {tutor?.isLead ? <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>You</span> : null}
                                 <span className="plus-assignment-head-end">
                                     {isAbsent ? <StatusTag appearance="danger">Absent</StatusTag> : null}
