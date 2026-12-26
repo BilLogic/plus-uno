@@ -19,7 +19,7 @@ Clip, Comments, LikedAndSaved, Ended, FirstToComment, NoTranscript, VideoError, 
 ## Parts
 
 - **Clip video:** A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.
-- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.
+- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too. The times are one tab stop: Up, Down, Home and End move between them.
 - **Clip comments:** Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.
 
 ## Flows

@@ -1,9 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 
 import { Button, EmptyState, VisuallyHidden } from '@/components';
 
 import { formatTime, lineAt } from './clipTime.js';
+import { transcriptLines } from './transcriptBehavior.js';
 import './Clip.scss';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -12,11 +14,33 @@ export const PART_PATTERNS = ['Empty', 'Navigation'];
 /** How long the last line is taken to last, since no next line ends it. */
 const LAST_LINE_SECONDS = 10;
 
+/** A line's time: a Button that shares one tab stop with the others. */
+const LineTime = ({ lines, at, onSeek }) => usePart(lines, 'line', { value: String(at) }, {
+    render: (
+        <Button
+            appearance="link"
+            spacing="compact"
+            className="plus-clip-time"
+            text={formatTime(at)}
+            aria-label={`${formatTime(at)}, go to this line`}
+            onClick={() => onSeek?.(at)}
+        />
+    ),
+});
+
+LineTime.propTypes = {
+    lines: PropTypes.object.isRequired,
+    at: PropTypes.number.isRequired,
+    onSeek: PropTypes.func,
+};
+
 /**
  * What is said, line by line. Each line's time moves the video there. The line being said is
  * marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.
+ * The times are one tab stop: Up, Down, Home and End move between them.
  */
 export const ClipTranscript = ({ transcript = [], time = 0, range, onSeek }) => {
+    const lines = usePrimitive(transcriptLines, {});
     const listRef = useRef(null);
     const now = lineAt(transcript, time);
 
@@ -51,14 +75,7 @@ export const ClipTranscript = ({ transcript = [], time = 0, range, onSeek }) => 
                     aria-current={i === now ? 'true' : undefined}
                     data-inside={isInside(line, transcript[i + 1]) || undefined}
                 >
-                    <Button
-                        appearance="link"
-                        spacing="compact"
-                        className="plus-clip-time"
-                        text={formatTime(line.at)}
-                        aria-label={`${formatTime(line.at)}, go to this line`}
-                        onClick={() => onSeek?.(line.at)}
-                    />
+                    <LineTime lines={lines} at={line.at} onSeek={onSeek} />
                     <span className="body-default">
                         <strong>{line.speaker}</strong>
                         {' '}

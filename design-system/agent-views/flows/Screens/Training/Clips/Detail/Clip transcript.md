@@ -2,7 +2,7 @@
 
 # Clip transcript
 
-What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.
+What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too. The times are one tab stop: Up, Down, Home and End move between them.
 
 - **Screen:** Clips/Detail
 - **Story file:** `design-system/src/screens/training/clip/ClipTranscript.stories.jsx`

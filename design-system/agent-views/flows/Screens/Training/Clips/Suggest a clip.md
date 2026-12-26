@@ -19,7 +19,7 @@ Pick, TimeNotRead, Describe, AnswersMissing, NotSent, Sent, NoRecordings, NoTran
 ## Parts
 
 - **Clip video:** A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.
-- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.
+- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too. The times are one tab stop: Up, Down, Home and End move between them.
 - **Clip trim:** Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.
 
 ## Flows

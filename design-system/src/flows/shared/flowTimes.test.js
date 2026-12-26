@@ -60,6 +60,11 @@ const ALLOWLIST = [
         match: (text, prop) => /(?:^|· )0:\d{2}$/.test(text) || ((!prop || prop === 'time') && /^\d{1,2}:\d{2} to \d{1,2}:\d{2}$/.test(text)),
         reason: 'Clip duration (0:42) and raw session table slot values formatted by formatRowTime',
     },
+    {
+        file: 'training/clips/ClipTrim.jsx',
+        match: (text) => text === 'Write minutes and seconds, such as 2:05.',
+        reason: 'How to write a place in a recording, in minutes and seconds',
+    },
 ];
 
 function isAllowlisted(relFile, text, propName) {

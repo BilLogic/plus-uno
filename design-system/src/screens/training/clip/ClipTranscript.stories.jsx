@@ -98,6 +98,12 @@ export const Playing = {
         await expect(canvas.getAllByRole('listitem')[1]).toHaveAttribute('aria-current', 'true');
         await userEvent.click(canvas.getByRole('button', { name: '0:30, go to this line' }));
         await expect(args.onSeek).toHaveBeenCalledWith(30);
+        // One tab stop for every line: the arrows move between them.
+        await userEvent.keyboard('{ArrowUp}');
+        await expect(canvas.getByRole('button', { name: '0:22, go to this line' })).toHaveFocus();
+        await userEvent.keyboard('{End}');
+        await expect(canvas.getByRole('button', { name: '0:38, go to this line' })).toHaveFocus();
+        await expect(canvas.getAllByRole('button').filter((time) => time.tabIndex === 0)).toHaveLength(1);
     },
 };
 
