@@ -14,13 +14,13 @@ const tintFor = (id) => {
 };
 
 /** A badge still ahead: its art in pale gray, so its shape shows and its color waits. */
-const LOCKED_ART = { filter: 'grayscale(1) contrast(0.8) brightness(1.08)', opacity: 0.65 };
+const LOCKED_ART = { filter: 'grayscale(1)', opacity: 0.75 };
 
 /** One badge: the drawing on its tinted shield. The tint comes from tokens, so it follows the theme. */
 const BadgeArt = ({ id, size, alt = '', isLocked = false }) => (
     <span style={{ position: 'relative', display: 'inline-block', width: size, height: size }}>
         <svg aria-hidden="true" viewBox="0 0 96 96" width={size} height={size} style={{ position: 'absolute', inset: 0 }}>
-            <path d={SHIELD} style={{ fill: tintFor(id), opacity: isLocked ? 0.5 : 1 }} />
+            <path d={SHIELD} style={{ fill: tintFor(id), opacity: isLocked ? 0.6 : 1 }} />
         </svg>
         <img
             src={BADGE_ART[id]}

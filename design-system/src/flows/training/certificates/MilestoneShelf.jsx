@@ -8,12 +8,12 @@ import BadgeArt from './BadgeArt.jsx';
  * gray. Its line says what happened, or what would earn it, so color is never
  * the only sign.
  */
-const MilestoneShelf = ({ label, milestones, size = 112 }) => (
+const MilestoneShelf = ({ label, milestones, size = 144 }) => (
     <ul
         aria-label={label}
         style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(calc(var(--width-1000) * 0.8), 1fr))',
+            gridTemplateColumns: `repeat(auto-fill, minmax(${size}px, 1fr))`,
             gap: 'var(--grid-gutter)',
             margin: 0,
             padding: 0,

@@ -7,11 +7,11 @@ import { AREAS } from './milestones.js';
 const AreaBadgeRow = () => (
     <ul
         aria-label="Skill areas completed"
-        style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--inline-sm)', margin: 0, padding: 0, listStyle: 'none' }}
+        style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--stack-md)', margin: 0, padding: 0, listStyle: 'none' }}
     >
         {AREAS.map(({ id, name }) => (
             <li key={id}>
-                <BadgeArt id={id} size={64} alt={name} />
+                <BadgeArt id={id} size={88} alt={name} />
             </li>
         ))}
     </ul>

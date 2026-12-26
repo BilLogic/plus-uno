@@ -22,7 +22,7 @@ const areas = (done) => AREAS.map(({ id, name }) => ({ id, name, done, of: 1, un
 const Sheet = ({ isEarned }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
         <MilestoneShelf label="Tutoring milestones" milestones={isEarned ? moments : tutoringMilestones()} />
-        <MilestoneShelf label="Competency area badges" milestones={areas(isEarned ? 1 : 0)} size={88} />
+        <MilestoneShelf label="Competency area badges" milestones={areas(isEarned ? 1 : 0)} size={120} />
     </div>
 );
 
