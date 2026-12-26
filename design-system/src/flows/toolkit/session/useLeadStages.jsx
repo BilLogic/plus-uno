@@ -353,9 +353,12 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     let tooMany = null;
     if (full.length) {
         const everyone = leadTutor ? [...tutors, leadTutor] : tutors;
+        const names = full.map((g) => shortNameOf(g.tutor, everyone));
+        const isSame = full.length > 1 && full.every((g) => g.count === full[0].count);
+        const counts = isSame ? `${listOf(names)} have ${full[0].count} each` : listOf(full.map((g, at) => `${names[at]} has ${g.count}`));
         tooMany = (
             <SectionMessage appearance="warning" title={`More than ${countOf(limit, 'student')} for ${full.length === 1 ? full[0].tutor.name : countOf(full.length, 'tutor')}`} dismissible={false}>
-                {`${listOf(full.map((g) => `${shortNameOf(g.tutor, everyone)} has ${g.count}`))}. ${session.school} plans ${limit} for each tutor. You can go on, move a student, or request tutors.`}
+                {`${counts}. ${session.school} plans ${limit} for each tutor. You can go on${canRequest ? ', move a student, or request tutors' : ' or move a student'}.`}
             </SectionMessage>
         );
     }
