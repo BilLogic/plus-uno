@@ -6,6 +6,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { REFLECTION_SESSION } from '../fixtures.js';
 import { sharedNotesOf, withSharedNotes } from './sharedNotes.js';
 import { WrapUpScreen } from './WrapUpStep.jsx';
+import { DOUBLE_PRESS_MS } from '@/lib/onePress';
 import ReflectionFlow from './ReflectionFlow.jsx';
 import { SUBMITTED_REFLECTION_ANSWERS } from './ReflectionFlow.fixtures.js';
 
@@ -79,10 +80,13 @@ describe('a sent reflection', () => {
         await user.click(screen.getByRole('button', { name: 'Save changes' }));
         expect(onSubmit, 'not sent before it is listed').not.toHaveBeenCalled();
         expect(screen.getByTestId('shared-notes-section')).toHaveTextContent('new rough note');
+        await pastDoublePress();
         await user.click(screen.getByRole('button', { name: 'Save changes' }));
         expect(onSubmit.mock.calls[0][0].students.shared[IRIS]).toBe('new rough note');
     });
 });
+
+const pastDoublePress = () => new Promise((resolve) => { setTimeout(resolve, DOUBLE_PRESS_MS + 50); });
 
 describe('a list not yet on screen', () => {
     afterEach(() => vi.unstubAllGlobals());
@@ -95,7 +99,17 @@ describe('a list not yet on screen', () => {
         await user.click(screen.getByRole('button', { name: 'Submit' }));
         expect(onSubmit).not.toHaveBeenCalled();
         expect(screen.getByRole('group', { name: 'Notes you’re sharing' })).toHaveFocus();
+        await pastDoublePress();
         await user.click(screen.getByRole('button', { name: 'Submit' }));
         expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+
+    it('is not sent by the second half of a double click', async () => {
+        vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+        const user = userEvent.setup();
+        const onSubmit = vi.fn();
+        render(<ReflectionFlow initialAnswers={SUBMITTED_REFLECTION_ANSWERS} initialScreen="wrap-up" onSubmit={onSubmit} />);
+        await user.dblClick(screen.getByRole('button', { name: 'Submit' }));
+        expect(onSubmit).not.toHaveBeenCalled();
     });
 });
