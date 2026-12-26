@@ -69460,7 +69460,6 @@
 				"Fieldset",
 				"FileUpload",
 				"FilterButton",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -69481,6 +69480,7 @@
 				"PanelOverlay",
 				"PopupSelect",
 				"ProgressBar",
+				"RadioGroup",
 				"RowAction",
 				"SearchField",
 				"Section",
@@ -69636,7 +69636,6 @@
 				"EmptyState",
 				"Facts",
 				"Fieldset",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -69655,6 +69654,7 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
+				"RadioGroup",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -69805,7 +69805,6 @@
 				"EmptyState",
 				"Facts",
 				"Fieldset",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -69824,6 +69823,7 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
+				"RadioGroup",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -70004,7 +70004,6 @@
 				"EmptyState",
 				"Facts",
 				"Fieldset",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -70023,6 +70022,7 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
+				"RadioGroup",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -70511,7 +70511,6 @@
 				"EmptyState",
 				"Facts",
 				"Fieldset",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -70530,6 +70529,7 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
+				"RadioGroup",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -70645,7 +70645,6 @@
 				"EmptyState",
 				"Facts",
 				"Fieldset",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Frame",
@@ -70664,6 +70663,7 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
+				"RadioGroup",
 				"Section",
 				"SectionMessage",
 				"Select",
@@ -71755,7 +71755,6 @@
 				"EmptyState",
 				"Facts",
 				"Fieldset",
-				"Flag",
 				"FlagGroup",
 				"FooterActions",
 				"Heading",
@@ -71765,6 +71764,7 @@
 				"Illustration",
 				"Link",
 				"PageHeader",
+				"RadioGroup",
 				"SectionMessage",
 				"Select",
 				"Sidebar",
@@ -71869,7 +71869,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Section`\n",
-					"- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `Flag`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `Link`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `SlideViews`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`\n"
+					"- **Components:** `Avatar`, `Breadcrumb`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `SlideViews`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`\n"
 				]
 			}
 		},
@@ -72688,6 +72688,7 @@
 				"SectionMessage",
 				"Select",
 				"Sidebar",
+				"StatusTag",
 				"TextArea"
 			],
 			"patterns": [
@@ -72747,7 +72748,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `FooterActions`, `Heading`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextArea`\n"
+					"- **Components:** `Button`, `FooterActions`, `Heading`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `TextArea`\n"
 				]
 			}
 		},
@@ -73019,7 +73020,8 @@
 				"NewTutor",
 				"Loading",
 				"LoadError",
-				"WholeFlow"
+				"WholeFlow",
+				"MissedSessionDecided"
 			],
 			"parts": [
 				"Reflections table",
@@ -73075,13 +73077,13 @@
 					"\n",
 					"Toolkit › Reflections: the tutor's own reflections on one page. Before the first session it says when the first one is due and links to the Help Center.\n",
 					"\n",
-					"**Summary:** main container `Frame`; 6 states; 3 parts.\n",
+					"**Summary:** main container `Frame`; 7 states; 3 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/toolkit/reflections/`\n",
 					"\n",
 					"## States\n",
 					"\n",
-					"Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow\n",
+					"Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow, MissedSessionDecided\n",
 					"\n",
 					"## Parts\n",
 					"\n",

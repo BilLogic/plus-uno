@@ -994,6 +994,18 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         avatar: { initials: 'NB', name: 'Nina Becker' },
     },
     {
+        id: 'missed-ben-carter',
+        kind: 'session-management',
+        title: 'Ben Carter missed a session',
+        fact: 'Lincoln · Thu, Nov 5',
+        due: 'New',
+        word: 'Decide',
+        label: 'Decide Ben Carter’s missed session, Thu, Nov 5',
+        action: 'decide-absence',
+        missedId: 'ben-carter-nov-5',
+        avatar: { initials: 'BC', name: 'Ben Carter' },
+    },
+    {
         id: 'report-ben-carter',
         kind: 'session-management',
         title: 'Ben Carter’s session didn’t happen',

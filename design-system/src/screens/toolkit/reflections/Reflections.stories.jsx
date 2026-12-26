@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import NoShowFlow from '@/flows/toolkit/no-show/NoShowFlow.jsx';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
@@ -369,7 +370,7 @@ export const Submitted = {
             'Tue, Nov 10', 'Mon, Nov 9', 'Thu, Nov 5', 'Tue, Nov 3',
         ]);
         for (const row of rows) {
-            await expect(row).toHaveTextContent(/Submitted|Didn’t happen/);
+            await expect(row).toHaveTextContent(/Submitted|Didn’t happen|Pending/);
             await expect(within(row).getByRole('link')).toHaveAttribute('href');
             await expect(row.querySelector('.plus-row-action'), 'a sent row asks for nothing').toBeNull();
         }
@@ -769,7 +770,9 @@ export const JourneyWrite = {
 /**
  * Explain absence on the Thu, Nov 5 row opens the No-show form for that
  * session. Save and exit returns focus to the row's name; opened again, a
- * reason chosen and sent, Back to reflections does too, the list as drawn.
+ * reason chosen and sent, Back to reflections does too. The row then reads
+ * Pending, asks for nothing, and opens what was sent as text with Edit
+ * explanation, whose Save changes keeps what was changed.
  */
 export const JourneyExplainAbsence = {
     name: 'Test: explain an absence and come back',
@@ -795,8 +798,21 @@ export const JourneyExplainAbsence = {
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectBackOnRow(canvas, 'Thu, Nov 5');
-        await expectRowAsDrawn(canvas, 'Thu, Nov 5', 'Overdue', 'Explain');
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const row = rowFor(canvas, 'Thu, Nov 5');
+        await expect(row).toHaveTextContent('Pending');
+        await expect(within(row).queryByRole('button')).toBeNull();
+        await expect(canvas.getByRole('heading', { name: '3 reflections to write' })).toBeInTheDocument();
+
+        await userEvent.click(within(row).getByRole('link', { name: 'Thu, Nov 5' }));
+        await expectFormOpen(canvas, 'Missed session');
+        await expect(canvas.getByText('Sent to Sam R. on Nov 19')).toBeInTheDocument();
+        await expect(canvas.getByText('Illness')).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Edit explanation' }));
+        await userEvent.type(canvas.getByRole('textbox', { name: /^Anything to add/ }), 'I had a fever.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
+        await expect(await canvas.findByText('I had a fever.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('dialog')).toBeNull();
     },
 };
 
@@ -1009,7 +1025,7 @@ export const KeepsAReport = {
     },
 };
 
-/** Save and exit keeps a missed session's explanation. Once it is sent, the row opens a blank one. */
+/** Save and exit keeps a missed session's explanation. Once it is sent, the row opens what was sent. */
 export const KeepsAnExplanation = {
     name: 'Test: save and exit keeps an explanation',
     tags: TEST,
@@ -1030,11 +1046,13 @@ export const KeepsAnExplanation = {
         await expect(notes()).toHaveValue('I called.');
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
         await userEvent.click(within(await canvas.findByRole('dialog')).getByRole('button', { name: 'Back to reflections' }));
-        await expectOnList(canvas);
+        await canvas.findByRole('heading', { name: '3 reflections to write' });
 
-        await openRow(canvasElement, NOV_5, title);
-        await expect(notes()).toHaveValue('');
-        await expect(canvas.queryByRole('textbox', { name: /^What happened/ })).toBeNull();
+        await userEvent.click(within(rowFor(canvas, 'Thu, Nov 5')).getByRole('link', { name: 'Thu, Nov 5' }));
+        await expectFormOpen(canvas, title);
+        await expect(canvas.getByText('No bus.')).toBeInTheDocument();
+        await expect(canvas.getByText('I called.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('textbox')).toBeNull();
     },
 };
 
@@ -1173,5 +1191,23 @@ export const TestActionsOnScreenAt768 = {
                 }
             });
         }
+    },
+};
+
+/** A missed session once the supervisor has decided: the outcome, and nothing left to change. */
+export const MissedSessionDecided = {
+    name: 'Missed session: unexcused',
+    render: () => (
+        <NoShowFlow
+            readOnly
+            decision="unexcused"
+            initialAnswers={{ reason: 'Illness', notes: 'I had a fever and messaged the lead at 2:40 PM.', sentOn: 'Nov 6' }}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Unexcused')).toBeInTheDocument();
+        await expect(canvas.getByText('Sent to Sam R. on Nov 6')).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: 'Edit explanation' })).toBeNull();
     },
 };

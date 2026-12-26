@@ -100,6 +100,8 @@ export const SupervisorHomePageBody = ({
     onUndo,
     onMakeLead,
     onOpenTutor,
+    missedDecisions,
+    onDecideMissed,
     panelContainer,
     onKindChange,
     activeKind,
@@ -487,6 +489,8 @@ export const SupervisorHomePageBody = ({
                         onUndo={onUndo}
                         onMakeLead={onMakeLead}
                         onOpenTutor={onOpenTutor}
+                        missedDecisions={missedDecisions}
+                        onDecideMissed={onDecideMissed}
                         panelContainer={panelContainer}
                         callOffsStatus={callOffsStatus}
                         defaultCallOffsStatus={defaultCallOffsStatus}
@@ -697,6 +701,8 @@ SupervisorHomePageBody.propTypes = {
     onUndo: PropTypes.func,
     onMakeLead: PropTypes.func,
     onOpenTutor: PropTypes.func,
+    missedDecisions: PropTypes.object,
+    onDecideMissed: PropTypes.func,
     panelContainer: PropTypes.object,
     onKindChange: PropTypes.func,
     activeKind: PropTypes.string,
@@ -728,6 +734,8 @@ const SupervisorHomePage = ({
     onUndo,
     onMakeLead,
     onOpenTutor,
+    missedDecisions,
+    onDecideMissed,
     onKindChange,
     activeKind,
     defaultKind = 'all',
@@ -799,6 +807,8 @@ const SupervisorHomePage = ({
                     onUndo={onUndo}
                     onMakeLead={onMakeLead}
                     onOpenTutor={onOpenTutor}
+                    missedDecisions={missedDecisions}
+                    onDecideMissed={onDecideMissed}
                     panelContainer={host}
                     onKindChange={onKindChange}
                     activeKind={activeKind}
@@ -852,6 +862,8 @@ SupervisorHomePage.propTypes = {
     onUndo: PropTypes.func,
     onMakeLead: PropTypes.func,
     onOpenTutor: PropTypes.func,
+    missedDecisions: PropTypes.object,
+    onDecideMissed: PropTypes.func,
     onAction: PropTypes.func,
     onKindChange: PropTypes.func,
     activeKind: PropTypes.string,

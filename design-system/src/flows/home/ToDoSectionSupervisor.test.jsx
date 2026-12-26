@@ -15,9 +15,44 @@ describe('ToDoSectionSupervisor', () => {
         expect(decides.map((b) => b.getAttribute('aria-label'))).toEqual([
             'Decide Amelia Blue’s call-off, Thu 2:10 PM, Garfield',
             'Decide Nina Becker’s call-off, Thu 3:30 PM, Lincoln',
+            'Decide Ben Carter’s missed session, Thu, Nov 5',
             'Decide Diego Alvarez’s weekly change, Fri 1:40 PM, Carver',
         ]);
         expect(screen.queryByRole('button', { name: /^(Excuse|Unexcused|Approve|Decline)/ })).toBeNull();
+    });
+
+    it('asks whether a missed session counts against the tutor, and takes the row off once saved', async () => {
+        const user = userEvent.setup();
+        const onDecideMissed = vi.fn();
+        render(<ToDoSectionSupervisor onDecideMissed={onDecideMissed} />);
+
+        await user.click(screen.getByRole('button', { name: /^Decide Ben Carter/ }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        expect(screen.getByText('Choose Excused or Unexcused')).toBeInTheDocument();
+        expect(onDecideMissed).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole('radio', { name: /^Unexcused/ }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        expect(row('missed-ben-carter')).toBeNull();
+        // Like a call-off, it is reported once Undo is gone.
+        expect(screen.getByText('Unexcused Ben Carter')).toBeInTheDocument();
+        expect(onDecideMissed).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole('button', { name: 'Undo' }));
+        expect(row('missed-ben-carter')).toBeInTheDocument();
+        expect(onDecideMissed).not.toHaveBeenCalled();
+    });
+
+    it('reports a missed-session decision when the list is left before Undo is used', async () => {
+        const user = userEvent.setup();
+        const onDecideMissed = vi.fn();
+        const { unmount } = render(<ToDoSectionSupervisor onDecideMissed={onDecideMissed} />);
+
+        await user.click(screen.getByRole('button', { name: /^Decide Ben Carter/ }));
+        await user.click(screen.getByRole('radio', { name: /^Excused/ }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        unmount();
+        expect(onDecideMissed).toHaveBeenCalledWith(expect.objectContaining({ id: 'ben-carter-nov-5' }), 'excused');
     });
 
     it('decides a call-off in the Panel, takes the row off with Undo, and brings it back', async () => {
