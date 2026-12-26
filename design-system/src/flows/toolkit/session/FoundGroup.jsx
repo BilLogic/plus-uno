@@ -17,7 +17,7 @@ const SUBTLE = { color: 'var(--ds-text-subtle)' };
 /** One person found: their name over what tells two apart, then Add, or that they are here already. */
 const FoundRow = ({ person, sending, onAdd, confirmOf }) => {
     const { name } = person;
-    const where = [person.grade, person.teacher, person.email].filter(Boolean).join(' · ');
+    const where = [person.grade, person.teacher, person.university, person.email].filter(Boolean).join(' · ');
     return (
         <li style={ROW} data-found={person.id}>
             <span style={WHO}>
@@ -46,7 +46,9 @@ export const foundShape = PropTypes.shape({
     otherNames: PropTypes.arrayOf(PropTypes.string),
     grade: PropTypes.string,
     teacher: PropTypes.string,
-    /** A tutor's account email, which tells two with one name apart. */
+    /** A tutor's university, as Admin records it. */
+    university: PropTypes.string,
+    /** A tutor's account email, which tells apart two with one name at one university. */
     email: PropTypes.string,
     isHere: PropTypes.bool,
 });
