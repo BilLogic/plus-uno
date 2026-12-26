@@ -6,11 +6,11 @@ import generatingTrustScene from '@/assets/images/illustrations/scenes/generatin
 import determiningWhatStudentsKnowScene from '@/assets/images/illustrations/scenes/determining-what-students-know.svg';
 import promptingStudentsToExplainScene from '@/assets/images/illustrations/scenes/prompting-students-to-explain.svg';
 import continueBannerScene from '@/assets/images/illustrations/scenes/continue-banner.svg';
-import allCaughtUpScene from '@/assets/images/illustrations/scenes/all-caught-up.svg';
-import couldntLoadScene from '@/assets/images/illustrations/scenes/couldnt-load.svg';
-import noStudentsYetScene from '@/assets/images/illustrations/scenes/no-students-yet.svg';
+import allCaughtUpScene from '@/assets/images/illustrations/scenes/all-caught-up.webp';
+import couldntLoadScene from '@/assets/images/illustrations/scenes/couldnt-load.webp';
+import noStudentsYetScene from '@/assets/images/illustrations/scenes/no-students-yet.webp';
 import couldntLoadObjectScene from '@/assets/images/illustrations/scenes/couldnt-load-object.svg';
-import noStudentsYetObjectScene from '@/assets/images/illustrations/scenes/no-students-yet-object.svg';
+import noStudentsYetObjectScene from '@/assets/images/illustrations/scenes/no-students-yet-object.webp';
 import firstSignInScene from '@/assets/images/illustrations/scenes/first-sign-in.webp';
 import moduleCompleteScene from '@/assets/images/illustrations/scenes/module-complete.webp';
 import certifiedScene from '@/assets/images/illustrations/scenes/certified.webp';
@@ -33,25 +33,20 @@ export const ILLUSTRATION_SIZES = [160, 240];
 /**
  * The scenes: drawn moments of online tutoring, traced to SVG from the approved
  * drawings. A scene is a whole picture with its own colors; only the soft blob
- * behind an empty or error scene takes a token. */
+ * behind a traced empty or error scene takes a token. */
 const SCENES = {
     'generating-trust': generatingTrustScene,
     'determining-what-students-know': determiningWhatStudentsKnowScene,
     'prompting-students-to-explain': promptingStudentsToExplainScene,
     'continue-banner': continueBannerScene,
-    'all-caught-up': allCaughtUpScene,
-    'couldnt-load': couldntLoadScene,
-    'no-students-yet': noStudentsYetScene,
     'couldnt-load-object': couldntLoadObjectScene,
-    'no-students-yet-object': noStudentsYetObjectScene,
     // Approved drawings given a second job: the same art under the name of the moment it now serves.
     'goal-met': promptingStudentsToExplainScene,
     connected: couldntLoadObjectScene,
-    'add-students': noStudentsYetObjectScene,
 };
 
 /**
- * Raster scenes: newer drawings shipped as transparent webp, not traced. They
+ * Raster scenes: drawings shipped as transparent webp, not traced. They
  * carry no blob, so nothing in them needs a token, and they show as an image.
  */
 const RASTER_SCENES = {
@@ -63,6 +58,12 @@ const RASTER_SCENES = {
     'what-a-goal-is': whatAGoalIsScene,
     'demo-supervisor': demoSupervisorScene,
     'demo-tutor': demoTutorScene,
+    'all-caught-up': allCaughtUpScene,
+    'couldnt-load': couldntLoadScene,
+    'no-students-yet': noStudentsYetScene,
+    'no-students-yet-object': noStudentsYetObjectScene,
+    // The same art under the name of the moment it serves.
+    'add-students': noStudentsYetObjectScene,
 };
 
 export const ILLUSTRATION_SCENES = [...Object.keys(SCENES), ...Object.keys(RASTER_SCENES)];
