@@ -58,9 +58,15 @@ export const gridColumns = {
     alignItems: 'center',
 };
 
-/** Under 768 three columns have no room: the name takes its own line, over its two fields. */
-const phoneColumns = { ...gridColumns, gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 3fr)', rowGap: 'var(--stack-sm)' };
-const wholeLine = { gridColumn: '1 / -1' };
+/**
+ * Under 768 three columns have no room: the name takes its own line, over its
+ * two fields. A field too narrow for its longest value wraps onto its own line.
+ */
+const phoneColumns = { display: 'flex', flexWrap: 'wrap', columnGap: 'var(--inline-lg)', rowGap: 'var(--stack-sm)', alignItems: 'center' };
+const wholeLine = { flexBasis: '100%' };
+/** The room each field needs to show "Present" and "Partially engaged" whole. */
+const attendanceRoom = { flex: '2 1 calc(var(--width-500) * 1.25)', minInlineSize: 0 };
+const engagementRoom = { flex: '3 1 calc(var(--width-500) * 2.1)', minInlineSize: 0 };
 
 /**
  * The students section on Session information: double-checks attendance and
@@ -120,31 +126,35 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
                                 <Avatar initials={student.initials} size={32} />
                                 <span className="body-default" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{student.name}</span>
                             </span>
-                            <Select
-                                id={attendanceId(student.id)}
-                                aria-label={`Attendance for ${student.name}`}
-                                options={toOptions(ATTENDANCE_OPTIONS)}
-                                value={row.attendance ?? null}
-                                placeholder="Select"
-                                isSearchable={false}
-                                clearable={false}
-                                spacing="compact"
-                                invalid={showErrors && !row.attendance}
-                                onValueChange={(value) => pickAttendance(student, value)}
-                            />
-                            <Select
-                                id={engagementId(student.id)}
-                                aria-label={`Engagement for ${student.name}`}
-                                options={toOptions(ENGAGEMENT_OPTIONS)}
-                                value={engagementOff ? null : (row.engagement ?? null)}
-                                placeholder={absent ? 'Not applicable' : 'Select'}
-                                isSearchable={false}
-                                clearable={false}
-                                spacing="compact"
-                                disabled={engagementOff}
-                                invalid={showErrors && !engagementOff && !row.engagement}
-                                onValueChange={(value) => setRow(student.id, { ...row, engagement: value || null })}
-                            />
+                            <div style={isNarrow ? attendanceRoom : undefined}>
+                                <Select
+                                    id={attendanceId(student.id)}
+                                    aria-label={`Attendance for ${student.name}`}
+                                    options={toOptions(ATTENDANCE_OPTIONS)}
+                                    value={row.attendance ?? null}
+                                    placeholder="Select"
+                                    isSearchable={false}
+                                    clearable={false}
+                                    spacing="compact"
+                                    invalid={showErrors && !row.attendance}
+                                    onValueChange={(value) => pickAttendance(student, value)}
+                                />
+                            </div>
+                            <div style={isNarrow ? engagementRoom : undefined}>
+                                <Select
+                                    id={engagementId(student.id)}
+                                    aria-label={`Engagement for ${student.name}`}
+                                    options={toOptions(ENGAGEMENT_OPTIONS)}
+                                    value={engagementOff ? null : (row.engagement ?? null)}
+                                    placeholder={absent ? 'Not applicable' : 'Select'}
+                                    isSearchable={false}
+                                    clearable={false}
+                                    spacing="compact"
+                                    disabled={engagementOff}
+                                    invalid={showErrors && !engagementOff && !row.engagement}
+                                    onValueChange={(value) => setRow(student.id, { ...row, engagement: value || null })}
+                                />
+                            </div>
                         </div>
                     );
                 })}

@@ -749,6 +749,7 @@ export const Next5DaysCard = ({
         return (
             <Card
                 data-testid="next-5-days"
+                className="plus-home-days"
                 surface="sunken"
                 aria-busy="true"
                 style={{ minInlineSize: 'var(--width-1400)', ...style }}
@@ -809,6 +810,7 @@ export const Next5DaysCard = ({
     return (
         <Card
             data-testid="next-5-days"
+            className="plus-home-days"
             surface="sunken"
             style={{ minInlineSize: 'var(--width-1400)', ...style }}
         >

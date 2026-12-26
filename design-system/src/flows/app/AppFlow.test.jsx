@@ -691,7 +691,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(onLessonDone).toHaveBeenCalledWith('using-motivational-strategies');
         });
 
-        it('opens a Done lesson read-only with Drill, Next on last section returns with focus on the Done card', async () => {
+        it('opens a Done lesson read-only with Drill, Back to lessons on the last section returns with focus on the Done card', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...journeyProps} lessons={JOURNEY_DONE_LESSONS} />);
 
@@ -716,7 +716,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(nextBtn2);
 
             await screen.findByRole('heading', { level: 2, name: 'Wrap-up' });
-            const lastNextBtn = screen.getByRole('button', { name: 'Next' });
+            const lastNextBtn = screen.getByRole('button', { name: 'Back to lessons' });
             expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
             await user.click(lastNextBtn);
 

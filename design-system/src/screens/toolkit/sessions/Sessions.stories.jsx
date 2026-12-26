@@ -1695,6 +1695,20 @@ export const TestFitsPhone = {
             canvas.getByRole('button', { name: 'Calendar sync' }),
             ...canvas.getAllByRole('button', { name: /^(Take session|Sign up|Open session)/ }),
         ]);
+        if (!window.__vitest_browser__) return;
+        // A time reads whole beside the pinned action, not under it.
+        for (const width of [375, 320]) {
+            await withTestViewport(width, 812, async () => {
+                await waitFor(() => {
+                    const times = canvas.getAllByText(/^\d{1,2}:\d{2}.*[AP]M$/);
+                    expect(times.length).toBeGreaterThan(0);
+                    for (const time of times) {
+                        const action = time.closest('tr').lastElementChild.getBoundingClientRect();
+                        expect(time.getBoundingClientRect().right, `${time.textContent} at ${width}`).toBeLessThanOrEqual(action.left);
+                    }
+                });
+            });
+        }
     },
 };
 

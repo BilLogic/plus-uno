@@ -171,7 +171,7 @@ export const Tutor = {
  * Next session, in the DOM as well as on screen; at 1100 and wider the side column sits beside the main one.
  */
 export const TestColumnsStackTablet = {
-    name: 'Test: columns stack at 768 and 1024',
+    name: 'Test: columns stack up to 1100',
     tags: ['!dev'],
     parameters: {
         redline: {
@@ -190,7 +190,7 @@ export const TestColumnsStackTablet = {
         const nextDays = () => nextDaysEl().getBoundingClientRect();
         const toDo = () => toDoEl().getBoundingClientRect();
         const follows = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-        for (const width of [768, 1024]) {
+        for (const width of [768, 1024, 1100]) {
             await withTestViewport(width, 1024, async () => {
                 await waitFor(() => expect(nextDays().top).toBeGreaterThanOrEqual(nextSession().bottom));
                 await waitFor(() => expect(nextDays().bottom).toBeLessThanOrEqual(toDo().top));
@@ -204,10 +204,13 @@ export const TestColumnsStackTablet = {
                 }
             });
         }
-        for (const width of [1100, 1280, 1440]) {
+        for (const width of [1150, 1280, 1440]) {
             await withTestViewport(width, 800, async () => {
                 await waitFor(() => expect(nextDays().left).toBeGreaterThanOrEqual(nextSession().right));
                 await waitFor(() => expect(Math.abs(nextDays().top - nextSession().top)).toBeLessThan(1));
+                // Five across: none of the days drops to a second row.
+                const tops = [...nextDaysEl().querySelectorAll('[role="group"]')].map((day) => Math.round(day.getBoundingClientRect().top));
+                await waitFor(() => expect(new Set(tops).size).toBe(1));
             });
         }
     },
@@ -1229,6 +1232,30 @@ export const SupervisorMissedSession = {
         const panel = within(await within(canvasElement.ownerDocument.body).findByRole('complementary', { name: 'Missed session' }));
         await expect(panel.getByRole('radio', { name: 'Excused' })).toHaveAccessibleDescription('Count stays at 2');
         await expect(panel.getByRole('radio', { name: 'Unexcused' })).toHaveAccessibleDescription('Count goes to 3');
+    },
+};
+
+/** The supervisor side column holds no five days, so it keeps the To do rows' facts on one line. */
+export const TestSupervisorFactsOneLine = {
+    name: 'Test: supervisor row facts stay on one line at 1280',
+    tags: ['!dev'],
+    parameters: { homeRole: 'supervisor' },
+    render: renderSupervisor,
+    args: SUPERVISOR_ARGS,
+    argTypes: SUPERVISOR_ARG_TYPES,
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        const canvas = within(canvasElement);
+        const fact = await canvas.findByText('Carver · from Nov 27');
+        const lines = () => {
+            const range = document.createRange();
+            range.selectNodeContents(fact);
+            return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
+        };
+        await withTestViewport(1280, 800, async () => {
+            await waitFor(() => expect(lines()).toBe(1));
+        });
     },
 };
 

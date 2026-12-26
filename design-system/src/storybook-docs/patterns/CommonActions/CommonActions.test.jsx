@@ -96,7 +96,7 @@ describe('CommonActions live cases and links', () => {
     });
 
     it('prints each pair\'s own source, as a consumer writes it', () => {
-        expect(Object.keys(CODE)).toHaveLength(8);
+        expect(Object.keys(CODE)).toHaveLength(10);
         expect(importedFromComponents(CODE.OnePrimary)).toEqual(expect.arrayContaining(['Button', 'Fieldset', 'TextField']));
         expect(importedFromComponents(CODE.ModalFooterTracks)).toContain('Modal');
         expect(CODE.ModalFooterTracks).toContain('<FooterActions>');

@@ -13218,8 +13218,11 @@
   .plus-section-row--filters:has(> .plus-section-row__filters) > .plus-section-row__search {
     flex: 0 0 auto;
   }
+  .plus-section-row--filters[data-step=tight] {
+    flex-wrap: wrap;
+  }
   .plus-section-row--filters[data-step=tight] > .plus-section-row__search {
-    flex: 1 1 0;
+    flex: 1 1 calc(var(--field-width-md) * 0.75);
     min-width: 0;
   }
   .plus-section-row--filters[data-step=tight] > .plus-section-row__search .plus-search-field {

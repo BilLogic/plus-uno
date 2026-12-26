@@ -106,13 +106,12 @@
     white-space: normal;
 
     .plus-btn-text {
-        display: block;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: var(--inline-sm);
         white-space: normal;
         text-align: start;
-    }
-
-    .plus-icon {
-        margin-inline-end: var(--inline-sm);
     }
 }
 

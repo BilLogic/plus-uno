@@ -47,7 +47,7 @@ const ReflectionPanel = ({ reflection, onOpenEscalation, onPrevious, onNext, onC
                             { label: 'Recording', value: reflection.recording },
                         ]}
                     />
-                    <div style={column('var(--stack-md)')}>
+                    <div style={column('var(--stack-lg)')}>
                         <Heading size="xs" as="h3">Students</Heading>
                         <ul style={{ ...column('var(--stack-md)'), margin: 0, padding: 0, listStyle: 'none' }}>
                             {reflection.students.map(({ name, progress, effort, engagement }) => (

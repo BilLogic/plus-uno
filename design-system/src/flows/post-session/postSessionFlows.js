@@ -799,7 +799,7 @@ export const REVIEW_A_LESSON_I_FINISHED = {
             parts: [],
         },
     ],
-    doneWhen: 'Done when the tutor steps through the completed sections with Back and Next and returns to Lessons with the catalog count unchanged.',
+    doneWhen: 'Done when the tutor steps through the completed sections with Back and Next, presses Back to lessons, and lands on Lessons with the catalog count unchanged.',
     walk: null,
 };
 

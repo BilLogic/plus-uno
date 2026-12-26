@@ -23,4 +23,4 @@ As a tutor, I want to review a lesson I finished so that I can revisit its secti
 
 ## Done when
 
-Done when the tutor steps through the completed sections with Back and Next and returns to Lessons with the catalog count unchanged.
+Done when the tutor steps through the completed sections with Back and Next, presses Back to lessons, and lands on Lessons with the catalog count unchanged.
