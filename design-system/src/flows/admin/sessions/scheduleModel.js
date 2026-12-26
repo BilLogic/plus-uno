@@ -34,6 +34,12 @@ export const callOffFor = (session, waiting) => waiting.find((request) => (
     request.type === 'one-time' && request.startsAt === session.startsAt && request.school === session.school
 )) ?? null;
 
+/** A session's call-off, decided or not, and the tutor made lead since. */
+export const factsFor = (session, callOffs, leadsMade) => {
+    const request = callOffFor(session, callOffs);
+    return { request, leadName: request && leadsMade[request.id] ? request.fillIn : undefined };
+};
+
 /**
  * What a session still needs from the supervisor, most pressing first, or null.
  * One that has ended or is canceled needs nothing.
