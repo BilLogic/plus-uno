@@ -1614,6 +1614,39 @@ export const TestSupervisorCanceledSessionLeavesHome = {
     },
 };
 
+/** Test walk: a student who left is off the roster of the session still to come, and back on it after Undo. */
+export const TestSupervisorRosterFollowsStudents = {
+    name: 'Test: a student who left is off the coming session, and back after Undo',
+    tags: TEST,
+    args: SUPERVISOR_HOME,
+    play: async ({ canvasElement }) => {
+        const { canvas, panel, to } = supervisorMoves(canvasElement);
+        const rosterOf = async (session, count) => {
+            await userEvent.click(await canvas.findByRole('button', { name: new RegExp(`^${session}`) }));
+            await expect(await (await panel()).findByText(`${count} on the roster`)).toBeInTheDocument();
+            await userEvent.click((await panel()).getByRole('button', { name: 'Close' }));
+            await newPress();
+        };
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await to('Sessions');
+        await rosterOf('Lincoln 3:30 PM', 20);
+
+        await to('Students');
+        await userEvent.click(canvas.getByRole('tab', { name: 'Roster requests' }));
+        await userEvent.click(await canvas.findByRole('link', { name: 'Ava Brooks, Left the school' }));
+        await userEvent.click((await panel()).getByRole('button', { name: 'Approve' }));
+        await waitFor(() => expect(canvas.queryByRole('link', { name: 'Ava Brooks, Left the school' })).toBeNull());
+
+        await to('Sessions');
+        await rosterOf('Lincoln 3:30 PM', 19);
+
+        await to('Students');
+        await userEvent.click(await canvas.findByRole('button', { name: 'Undo: Approved, Left the school, Ava Brooks' }));
+        await to('Sessions');
+        await rosterOf('Lincoln 3:30 PM', 20);
+    },
+};
+
 /** Test walk: a session swaps the Sidebar to its stages and Back returns; a call-off leads to its tutor's record. */
 export const TestSupervisorOpensSessionAndTutor = {
     name: 'Test: Sessions opens a session, and a tutor’s record',
