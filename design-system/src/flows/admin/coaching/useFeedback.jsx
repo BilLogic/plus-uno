@@ -58,7 +58,10 @@ export function useFeedback({ wraps, onSend }) {
             }
             throw error;
         }),
-        onUndo: ({ before }) => putBack(before),
+        onUndo: ({ before, isOwn }) => {
+            putBack(before);
+            if (isOwn) setAdded((all) => all.filter((item) => !(item.id in before)));
+        },
     });
 
     const items = [...wraps.items, ...added].map((item) => ({
@@ -160,8 +163,29 @@ export function useFeedback({ wraps, onSend }) {
             const own = { ...item, id: `yours-${made.current}`, tutor, source: 'You' };
             setAdded((all) => [...all, own]);
             setDecided((all) => ({ ...all, [own.id]: ACCEPTED }));
+            pending.add({
+                words: { title: 'Item added', why: `It goes to ${tutor.split(' ')[0]} with the review.` },
+                changes: { [own.id]: ACCEPTED },
+                before: { [own.id]: undefined },
+                items: [{ ...own, status: ACCEPTED }],
+                isOwn: true,
+            });
         },
-        remove: (id) => setAdded((all) => all.filter((item) => item.id !== id)),
+        /** Takes the supervisor's own item out again: skipped, for whoever was already sent it. */
+        remove: (id) => {
+            const at = added.findIndex((item) => item.id === id);
+            const own = added[at];
+            const unsent = pending.drop((decision) => decision.changes?.[id] && Object.keys(decision.changes).length === 1);
+            setAdded((all) => all.filter((item) => item.id !== id));
+            if (unsent.length > 0 || !decided[id]) return;
+            new Promise((resolve) => resolve(onSend?.([{ ...own, status: SKIPPED }]))).catch((error) => {
+                if (mounted.current) {
+                    setAdded((all) => [...all.slice(0, at), own, ...all.slice(at)]);
+                    pending.note({ title: 'The item wasn’t removed', why: `It is still in ${own.tutor.split(' ')[0]}’s review. Try Remove again.` });
+                }
+                reportError(error);
+            });
+        },
         flags,
     };
 }
