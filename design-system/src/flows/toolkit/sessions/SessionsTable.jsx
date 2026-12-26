@@ -25,7 +25,7 @@ import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { takeConfirm } from './takeConfirm.js';
 import { dayOf, toDate } from './slotDates.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
-import { fitColumns, teacherOf, useNarrowTable } from '../../shared/narrowTable.js';
+import { fitColumns, teacherOf, useNarrowTable, usePhoneTable } from '../../shared/narrowTable.js';
 import { closedEscalationTip } from '../reflection/escalations.js';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
@@ -246,15 +246,23 @@ const shortTag = (tag, row) => {
     return tag.text;
 };
 
+/** A phone's date cell: the date, its time under it, both read whole beside the pinned action. */
+const overTime = (date, time) => (
+    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'nowrap' }}>
+        {date}
+        <span className="body-sm" style={subtle}>{time}</span>
+    </span>
+);
+
 /** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school, teacher, tutors, its tag, and its action if it has one. */
-const openRow = (row, handlers, from, narrow) => {
+const openRow = (row, handlers, from, narrow, phone) => {
     const tag = tagOf(row);
     const time = formatRowTime(row);
     return {
         key: row.id,
         cells: [
             // What names the row, where the page puts focus after a take or an Undo, and F6 brings it back from a Flag.
-            { key: row.sortDate, 'data-row-id': row.id, tabIndex: -1, content: <span style={medium}>{row.date}</span> },
+            { key: row.sortDate, 'data-row-id': row.id, tabIndex: -1, content: phone ? overTime(<span style={medium}>{row.date}</span>, time) : <span style={medium}>{row.date}</span> },
             { key: row.sortTime, content: time },
             { key: row.school, content: row.school },
             { key: row.period, content: narrow ? teacherOf(row.period) : row.period },
@@ -293,7 +301,7 @@ const mineSearchText = (row, callOff) => [
  * sent its status says so, with a tip, and the menu offers only Withdraw
  * call-off, until the supervisor decides it.
  */
-const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { now, callOff, supervisor, narrow }) => {
+const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { now, callOff, supervisor, narrow, phone }) => {
     const isToday = row.day === today;
     const canceled = Boolean(row.canceled);
     const join = joinTime(row.start);
@@ -350,6 +358,16 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
         />
     );
     const time = formatRowTime(row);
+    const shownTime = canceled
+        ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{time}</span>
+        : time;
+    const dated = (
+        <span style={dateAndTag}>
+            {row.date}
+            {/* The space is for the link's name; the gap draws it. */}
+            {isToday ? <>{' '}<StatusTag appearance="info">Today</StatusTag></> : null}
+        </span>
+    );
     return {
         key: row.id,
         // The whole row opens the session; a canceled one, or one they left, has nothing to open.
@@ -358,20 +376,9 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             {
                 key: `${row.day} ${row.start}`,
                 ...NO_ELLIPSIS,
-                content: (
-                    <span style={dateAndTag}>
-                        {row.date}
-                        {/* The space is for the link's name; the gap draws it. */}
-                        {isToday ? <>{' '}<StatusTag appearance="info">Today</StatusTag></> : null}
-                    </span>
-                ),
+                content: phone ? overTime(dated, shownTime) : dated,
             },
-            {
-                key: row.start,
-                content: canceled
-                    ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{time}</span>
-                    : time,
-            },
+            { key: row.start, content: shownTime },
             { key: row.school, content: canceled ? <span style={subtle}>{row.school}</span> : row.school },
             { key: row.period, content: narrow ? teacherOf(row.period) : row.period },
             { key: statusKey, ...NO_ELLIPSIS, content: status },
@@ -437,7 +444,7 @@ const earlierStatus = (row) => {
  * Reflection owed or Upload stopped with the Button that finishes it), its
  * escalation if one was raised, and, once reflected, the reflection to read.
  */
-const earlierRow = (row, handlers, narrow) => {
+const earlierRow = (row, handlers, narrow, phone) => {
     const left = REFLECTION_LEFT[row.reflection];
     const status = earlierStatus(row);
     const time = formatRowTime(row);
@@ -459,7 +466,7 @@ const earlierRow = (row, handlers, narrow) => {
         onOpen: open,
         'data-drill-row': row.id,
         cells: [
-            { key: `${row.day} ${row.start}`, content: row.date },
+            { key: `${row.day} ${row.start}`, content: phone ? overTime(row.date, time) : row.date },
             { key: row.start, content: time },
             { key: row.school, content: row.school },
             { key: row.period, content: narrow ? teacherOf(row.period) : row.period },
@@ -610,6 +617,8 @@ const SessionsTable = ({
     const scheduleBox = useRef(null);
     const openNarrow = useNarrowTable(openBox);
     const narrow = useNarrowTable(scheduleBox);
+    const openPhone = usePhoneTable(openBox);
+    const phone = usePhoneTable(scheduleBox);
     const handlers = {
         onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff,
     };
@@ -647,13 +656,13 @@ const SessionsTable = ({
     if (earlierMatches.length > 0) {
         groups.push({
             band: showEarlierBand ? earlierBandRow(earlier, earlierMatches.length) : null,
-            rows: sortGroup(earlierMatches.map((row) => earlierRow(row, handlers, narrow)), sort),
+            rows: sortGroup(earlierMatches.map((row) => earlierRow(row, handlers, narrow, phone)), sort),
         });
     }
     weeksInOrder.forEach((week) => {
         groups.push({
             band: showWeekBands ? bandRow(week.band) : null,
-            rows: sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor, narrow })), sort),
+            rows: sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor, narrow, phone })), sort),
         });
     });
 
@@ -661,14 +670,16 @@ const SessionsTable = ({
 
     const openTable = fitColumns(
         openNarrow ? narrowHead(OPEN_HEAD) : OPEN_HEAD,
-        open.map((row) => openRow(row, handlers, 'open', openNarrow)),
-        openNarrow ? ['tutors'] : [],
+        open.map((row) => openRow(row, handlers, 'open', openNarrow, openPhone)),
+        [...(openNarrow ? ['tutors'] : []), ...(openPhone ? ['time'] : [])],
     );
     const allTable = fitColumns(
         narrow ? narrowHead(ALL_HEAD) : ALL_HEAD,
-        all.map((row) => openRow(row, handlers, 'all', narrow)),
-        narrow ? ['tutors'] : [],
+        all.map((row) => openRow(row, handlers, 'all', narrow, phone)),
+        [...(narrow ? ['tutors'] : []), ...(phone ? ['time'] : [])],
     );
+
+    const mineTable = fitColumns(narrow ? narrowHead(MINE_HEAD) : MINE_HEAD, mineRows, phone ? ['time'] : []);
 
     const isCalendar = format === 'calendar';
     const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
@@ -780,8 +791,8 @@ const SessionsTable = ({
                         isFrozen
                         isEndFrozen
                         label="Your sessions"
-                        head={narrow ? narrowHead(MINE_HEAD) : MINE_HEAD}
-                        rows={mineRows}
+                        head={mineTable.head}
+                        rows={mineTable.rows}
                         totalRows={totalSessions}
                         sortKey={sort.key}
                         sortOrder={sort.order}
