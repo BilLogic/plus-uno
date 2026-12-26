@@ -1,0 +1,302 @@
+{
+  "Logos/plus-mark.png": {
+    "blob": "2c0dac2b8a5081c35978a816ef64ed12",
+    "size": 216842,
+    "sha256": "f6fa21c73436fc44fbe7de2ec6f8bd0056fb54d92a61d4b8a42e46b576e46351"
+  },
+  "Illustrations/all-caught-up.svg": {
+    "blob": "87828cb3c762887e1620ec9adb4c9fa6",
+    "size": 223680,
+    "sha256": "e0b8e51a03a4ded9ab7863cef049f956ddd4e845f6bc5bc8c216b1f2ceafd1e3"
+  },
+  "Illustrations/certified.webp": {
+    "blob": "71fdb5a5198e215fac85b3b9cfdfdca9",
+    "size": 64530,
+    "sha256": "e937daaf231bc81926d74079996eed79ae8f18be6d5a9252cee5b67c622d08c7"
+  },
+  "Illustrations/continue-banner.svg": {
+    "blob": "6139c884195a10d54a08492b058d969c",
+    "size": 248020,
+    "sha256": "46e0944f5a3346d032bd071d5c439b4176d8d6fc41a9d049f891296118fe54db"
+  },
+  "Illustrations/couldnt-load-object.svg": {
+    "blob": "b5ba1038e636934c32f27beb38413dfa",
+    "size": 305758,
+    "sha256": "3d6085ecdf4de6a3b3660863f08d21fcf2f04b4f4aaf38740c90920ca6c67dbe"
+  },
+  "Illustrations/couldnt-load.svg": {
+    "blob": "bcf27ef71d052baedc4f35249437b571",
+    "size": 147337,
+    "sha256": "418a1b87dfa32512a59cd58739dd84aee504dc0b0b3a73918f90a76c6424d84f"
+  },
+  "Illustrations/demo-supervisor.webp": {
+    "blob": "f05deb4e7c59fb825c374c7916ebf5f3",
+    "size": 115188,
+    "sha256": "eb8ae450329df61f6df0594056e94b3e5d4b5ae275cc59425ffa7341e9ec8d95"
+  },
+  "Illustrations/demo-tutor.webp": {
+    "blob": "9588e295f283149231cbe1fbef7d5507",
+    "size": 114622,
+    "sha256": "045dd1c5625251a47411730e45622acc6318bd8d06a41c6cb18742501ad7a4a1"
+  },
+  "Illustrations/determining-what-students-know.svg": {
+    "blob": "a0e2f5cdf91265a0e257a90fbecc361d",
+    "size": 308547,
+    "sha256": "0be8272f861d03cda1fa8aec402d018ecffd27b622ec7d97f99d9dd2a1c3b191"
+  },
+  "Illustrations/first-sign-in.webp": {
+    "blob": "a6ae470a93b0f1f9ad77d911b18a8021",
+    "size": 87184,
+    "sha256": "959aa949aa61acba8b5fe3146d94c3ae1f28f72fb417d189db89a5b78f1718d0"
+  },
+  "Illustrations/generating-trust.svg": {
+    "blob": "57ee0413c7fa9a67f27b171f2857e51d",
+    "size": 455685,
+    "sha256": "588605e263edcdfd637aa4547198e2679f25a59d7077568b5aca9ac569007d72"
+  },
+  "Illustrations/module-complete.webp": {
+    "blob": "290c712102e80df01f8e4685be5b8732",
+    "size": 65934,
+    "sha256": "d1769f2e0dde29c392dc9e6edf14b6d5f2cfda5b1230b247db7bc4ff7becce0f"
+  },
+  "Illustrations/no-access.webp": {
+    "blob": "1073fd4eae0b1e55b662fae8abacc890",
+    "size": 58622,
+    "sha256": "e95959125f49c6f41847a3a2b65be83014150b7796ca934b7a9a4d6d470cf666"
+  },
+  "Illustrations/no-matches.webp": {
+    "blob": "8aeb5d1ba57c02a895036745198fc349",
+    "size": 64940,
+    "sha256": "3b356e12b3596b5b54ec02d07a9561ab7eabccf492f6553405faf5b71412efe2"
+  },
+  "Illustrations/no-students-yet-object.svg": {
+    "blob": "0efdc33a68ceb48c770cac6cf30cb4fb",
+    "size": 208881,
+    "sha256": "bf34dbff80c58b303e830bd9b4a30b85fb898284d6bd4ba801f2200bbcbc64ad"
+  },
+  "Illustrations/no-students-yet.svg": {
+    "blob": "359fb413c2fafd7fee2cde2d6e461f94",
+    "size": 164228,
+    "sha256": "d7074b82a5af30a9f98a9368c9d431becd6db7018331fe05262d9aea29425210"
+  },
+  "Illustrations/prompting-students-to-explain.svg": {
+    "blob": "de31df527f56022ac411d3ffcd9dbca8",
+    "size": 459716,
+    "sha256": "eac269ecc29d07275c81fa873f41eb9d20a0f8240a4516e228f8cdd6ba2c2ab0"
+  },
+  "Illustrations/what-a-goal-is.webp": {
+    "blob": "4921fd2d0a216718d652a0651805d82f",
+    "size": 56014,
+    "sha256": "a85db4a37001f1d938e142f1f90591e8c795050a2c618ca2304b3df7e3cc2b26"
+  },
+  "Illustrations/partner-mark-dark.svg": {
+    "blob": "537ff71fd82ecf8c754d1622d30550e5",
+    "size": 382,
+    "sha256": "db525ccaedbc49705b9932f86fa2a6e15c19d45b6a706825683d0013229c980e"
+  },
+  "Illustrations/partner-mark-light.svg": {
+    "blob": "27af88f15e7549e07d627680243b509c",
+    "size": 382,
+    "sha256": "0d8bb019b10f7123ff3bc96e21d31c8a06f210a4ff56fd13d21308793cdc0201"
+  },
+  "Illustrations/session-summary-dark.svg": {
+    "blob": "4d432974462b989398160ade559e3133",
+    "size": 1365,
+    "sha256": "249701f4e95d9b94daf7fc0ea3fd15d9a4f0968f2018167bb1a6f8c1f3512d2c"
+  },
+  "Illustrations/session-summary-light.svg": {
+    "blob": "0f99c53cbbfe807956e7b19e50cc4281",
+    "size": 1338,
+    "sha256": "f7f1816d7c2f770069b74eef02d339d507c6927b4a65a5ee400eb3b9edfd5bd1"
+  },
+  "Lessons/addressing-microaggressions.webp": {
+    "blob": "82f02cd4f5ea984ee5e5bfdbdc955e9c",
+    "size": 54826,
+    "sha256": "34eaecaa4a596fe74571c788dce243c36e8847ab5dc3d99589a10885bce46680"
+  },
+  "Lessons/adjusting-task-difficulty.webp": {
+    "blob": "26979937d873479e98a080db2068828a",
+    "size": 43494,
+    "sha256": "3551180dd5d1e39db65503baa960fe2ec9156b5b4cd39e8d254f2f0abe5e36c8"
+  },
+  "Lessons/affirming-students-correct-attempt.webp": {
+    "blob": "34bbca05997d3690b8b186989a3440db",
+    "size": 42346,
+    "sha256": "964782b0ea946fbdb166b402082dbd367f03fabd24dbc92c93d952a6aa925514"
+  },
+  "Lessons/asking-questions-to-guide-thinking.webp": {
+    "blob": "03de527f201faa9f0dc3f19d04164002",
+    "size": 42284,
+    "sha256": "8430494cb9324ababa10378f9dcf86d49c1e630860549dd68a9527d0ec5f342f"
+  },
+  "Lessons/avoiding-unconscious-assumptions.webp": {
+    "blob": "87e56fc2ef446a938d968cc61570f655",
+    "size": 47354,
+    "sha256": "e206352462b717e765768f5c0751795eb5d0e3aa603be9724af13b400b07152b"
+  },
+  "Lessons/building-cultural-competence.webp": {
+    "blob": "c8213f6fbd50eb4576345b956d1569ab",
+    "size": 106008,
+    "sha256": "87e872489d1f4fc1da0e185b668916ae4593334257da6b4a4ca3a7ed0400d237"
+  },
+  "Lessons/determining-what-students-know.webp": {
+    "blob": "ddc7931ffb6a908fe3b8384f91a5b9c6",
+    "size": 61714,
+    "sha256": "2b5246cc78224dd500c201d3bea133953b5c95b251a19128af03a40a0d593857"
+  },
+  "Lessons/engaging-caregivers-families.webp": {
+    "blob": "b57ffba8f482641b5469f32d352299a5",
+    "size": 69728,
+    "sha256": "780f8501114b91cc0333c9b09599602a080f3890d6a0f331f52ee62f16b55949"
+  },
+  "Lessons/ensuring-conceptual-understanding.webp": {
+    "blob": "044d46596688cc372a14c84b2c0452a6",
+    "size": 70128,
+    "sha256": "98ab8b9c79665fa72d1007a263c522f34f6404cd5a0c5cf38f69b9bdbd61ceb1"
+  },
+  "Lessons/establishing-norms.webp": {
+    "blob": "31ad3fe4cf395f53e7edcc417a69d7a3",
+    "size": 56146,
+    "sha256": "d4a7e640b55b69e2d4650592841efc9c019fea04ae15499bdd8e0694b73c0cc1"
+  },
+  "Lessons/exploring-implicit-bias.webp": {
+    "blob": "24449bd0e64531d64fa9e650f669a2ff",
+    "size": 53668,
+    "sha256": "6e01713b0f1b114bf1951737c3090493703474ce798cdfecfe8e5cb7d07bc871"
+  },
+  "Lessons/generating-trust.webp": {
+    "blob": "95e65ca4bb4422771e8175fd04836ee1",
+    "size": 49562,
+    "sha256": "43c9fff9652813c22622d8c95caabcf339be234948c826ea2655fb3843ca47ce"
+  },
+  "Lessons/getting-to-know-students.webp": {
+    "blob": "f6afeaceaec3f9d198505bb89c46714f",
+    "size": 52230,
+    "sha256": "bda1a32c5fb4a282c1c9fe06809fbed92da834390396e2d61ba47b21439f2059"
+  },
+  "Lessons/giving-effective-praise.webp": {
+    "blob": "f43173980ecdbf1d29db769eff09bc11",
+    "size": 39416,
+    "sha256": "18963bf578cd5fa86f5c73a3f4ae96387b5c30c5c8c0aaa6893d1b1a375b2061"
+  },
+  "Lessons/helping-students-manage-inequity.webp": {
+    "blob": "9bd62039a2a44926a8a97e5771926fd3",
+    "size": 76578,
+    "sha256": "ba2a6c95349e82e2fd87ed75528d3b813b4537913041ca2ab96597637124fabe"
+  },
+  "Lessons/managing-time-effectively.webp": {
+    "blob": "52f6d28e9e6dbcdaac09a74213406d45",
+    "size": 33566,
+    "sha256": "cb4829e33b5efb1f13c6c748c215d49cf134d903bc6efad1319a43338d343755"
+  },
+  "Lessons/narrowing-opportunity-gaps.webp": {
+    "blob": "2afa8823d96daf0b0a9fafffc1960202",
+    "size": 57108,
+    "sha256": "b8ae5339dd3592f55309cbc4e0ea49d14c84a9ecfc500f69664ff4c896ff4684"
+  },
+  "Lessons/prompting-students-to-explain.webp": {
+    "blob": "f7ddf8223ac64eae63cc7dc12a36d6a0",
+    "size": 99906,
+    "sha256": "bf0249d3a9a7b0cd789c5a2ea2b001bd29659dceede2f110fd888466436907ac"
+  },
+  "Lessons/providing-feedback-to-build-trust.webp": {
+    "blob": "29ec061209400c740b12064dea6d00e8",
+    "size": 44620,
+    "sha256": "f58012426fe3b07db2f33a2295eaa726a78e50e6399b125732c3adfea6ec402f"
+  },
+  "Lessons/reacting-to-errors.webp": {
+    "blob": "5316eac3ebc60f0128635f541f3d9053",
+    "size": 84192,
+    "sha256": "eb857034b8dfc1c2e596ac6562a3cbd4b1efb03280f2590882df29794f44fb4c"
+  },
+  "Lessons/responding-to-negative-self-talk.webp": {
+    "blob": "7b6569618b5bb94524d95cc9d2ea5809",
+    "size": 73436,
+    "sha256": "8f38eb37bf451bd78d3e695a28a3328e8fb8257ef857c543cd1f03b5c090709f"
+  },
+  "Lessons/supporting-a-growth-mindset.webp": {
+    "blob": "f18b139b0623f297e1d7d6aa2e851ea8",
+    "size": 76256,
+    "sha256": "0619bc854aa94b0c3454072fd91491481ed8aa93c4f6ade60043d34fd34ced68"
+  },
+  "Lessons/using-math-vocabulary.webp": {
+    "blob": "51ab6d5caf2829e1ff00bcf6e02fd54d",
+    "size": 45612,
+    "sha256": "f8128bc841e05699a13338e69417e3bdc3976b27201a43c7b22ae378f6834b55"
+  },
+  "Lessons/using-motivational-strategies.webp": {
+    "blob": "2b0f8ae7691faa90759b1c983c13ca7c",
+    "size": 34458,
+    "sha256": "c8fde5c696bd8534f95828ce0fe7f053f293870b2647ddb58a8ec3eff55fc478"
+  },
+  "Onboarding/day-to-day-protocols.webp": {
+    "blob": "cb9d881be9e1f4679af7cb3b613a455f",
+    "size": 127266,
+    "sha256": "bba320a0002dccb83b4f57507a0aaa1d507cbb781505f1e37d24af28cb0ed2a3"
+  },
+  "Onboarding/goal-setting-practices.webp": {
+    "blob": "e702a14304dcfbadd2179edc7f3954c9",
+    "size": 106730,
+    "sha256": "3277aa8d2eb074cdbd34681f350383a5a3866cae79c08ac9861e649267a412f6"
+  },
+  "Onboarding/handling-difficult-situations.webp": {
+    "blob": "b694c69072847a921476b73b42d16190",
+    "size": 140986,
+    "sha256": "47602a94d97ffa3f973cccaf26dc5c16f115e41a0ef8dc0ac6139c88c71307b1"
+  },
+  "Onboarding/helping-students.webp": {
+    "blob": "030310cfd50e2ae2e4bd3db389f5fbe0",
+    "size": 95122,
+    "sha256": "f51035c1b8fe3edfedecbbee96f96a20c95ae4f0d4ca1f800cae2d670a132a13"
+  },
+  "Onboarding/plus-app-overview.webp": {
+    "blob": "5772d785ec5e28b7590c068da564b933",
+    "size": 98658,
+    "sha256": "f13e4335d7c29e674928625ead644ae35b4120bdeb0cae30466acee294fce3ed"
+  },
+  "Onboarding/tutoring-session-overview.webp": {
+    "blob": "5488b90a72538c5fbea7297d58e8e097",
+    "size": 102096,
+    "sha256": "94088632b4dcc7a666b956713a2fcf379d58781d051b1df1103dd2e695260ae5"
+  },
+  "Onboarding/tutoring-session-responsibilities.webp": {
+    "blob": "4d3754d4ab44612726bb70f2f6feb1c7",
+    "size": 61206,
+    "sha256": "54203b225564f57974f44068fd9bf368e7a9aa6816322ec519e29ae10c18cc06"
+  },
+  "Onboarding/tutoring-tools.webp": {
+    "blob": "afbfbf68586b80ca01910f9044c632c5",
+    "size": 160482,
+    "sha256": "11f9d91ab1b632d63934bd9a5b85becc24343732af465e3d7f16500c50ac8120"
+  },
+  "Onboarding/welcome-to-plus.webp": {
+    "blob": "7a8387abbcdeee3edf69f8e172a584ff",
+    "size": 101026,
+    "sha256": "9b513724eb179653fa84bc4df40a8e088559c7d1e37ca3b34defc4f6a258004f"
+  },
+  "Onboarding/your-role-at-plus.webp": {
+    "blob": "f154c7a5f6427ffc294fb8a50f3c1c18",
+    "size": 109528,
+    "sha256": "0d8249e5546003a47723b95b47d27f6f1c8beaa6391ae93636e6d5e349a3225a"
+  },
+  "Icons/apple-calendar.png": {
+    "blob": "ff7c93e27e41217dc6987d32d37669b1",
+    "size": 15947,
+    "sha256": "f8910b29c4f9da915c5b5d6506e5e6270626480b8a2d0610ac2b5848fd24e61c"
+  },
+  "Icons/google-calendar.png": {
+    "blob": "d9c2578674103d3e5cb1e53783500a99",
+    "size": 4287,
+    "sha256": "17d53cd30b6ee630b3dfbfa9405e3af946bddc8f12b76c3d46cefa087d3f533b"
+  },
+  "Icons/profile-filled.svg": {
+    "blob": "35e05c7e45250858446f42e91b800968",
+    "size": 294,
+    "sha256": "3d820fc9d5c454aa1198de002226b915d45b0facdde4ded7cd966363ffc2cd49"
+  },
+  "Icons/profile-placeholder.svg": {
+    "blob": "d2ca6a6d5369954c5d60c5b1fc1cb623",
+    "size": 292,
+    "sha256": "2f3dfb42a48c835f0cc368a6174c9f904b55e98d754784f657df76282352356d"
+  }
+}
