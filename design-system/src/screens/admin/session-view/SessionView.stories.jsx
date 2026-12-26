@@ -28,6 +28,8 @@ const settled = async () => {
     // It starts a frame after the press that causes it.
     await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
     await waitFor(() => expect((document.getAnimations?.() ?? []).filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)).toHaveLength(0));
+    // Its rows fade on a spring that `getAnimations` can't see.
+    await waitFor(() => expect(document.querySelector('[data-swapping="true"]')).toBeNull());
 };
 const isTitle = (canvas, name) => waitFor(() => expect(canvas.getByRole('heading', { level: 1, name })).toHaveFocus());
 
