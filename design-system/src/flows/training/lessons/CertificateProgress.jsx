@@ -46,7 +46,7 @@ export const CertificateProgressButton = ({ lessons }) => {
             {isOpen ? (
                 <Modal
                     open
-                    width="6-col"
+                    width="8-col"
                     onOpenChange={(open) => { if (!open) setIsOpen(false); }}
                     title="Certified Tutor"
                     description={done === lessons.length ? `Earned · all ${done} lessons done` : `${done} of ${lessons.length} lessons`}
@@ -55,7 +55,7 @@ export const CertificateProgressButton = ({ lessons }) => {
                         {done === lessons.length ? null : (
                             <ProgressBar value={Math.round((done / lessons.length) * 100)} ariaLabel="Certified Tutor progress" />
                         )}
-                        <MilestoneShelf label="Competency area badges" milestones={badges} />
+                        <MilestoneShelf label="Competency area badges" milestones={badges} size={120} />
                     </div>
                 </Modal>
             ) : null}
