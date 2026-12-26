@@ -79,7 +79,7 @@ const BLOB_SCENES = new Set([
 ]);
 
 const Blob = () => (
-    <svg className="plus-illustration__blob" viewBox="0 0 800 800" aria-hidden="true" focusable="false">
+    <svg className="plus-illustration__blob" viewBox="0 47 800 706" aria-hidden="true" focusable="false">
         <path d="M398 52c86-8 143 33 205 71 70 43 137 98 139 190 2 71-31 112-24 184 8 86-37 158-128 172-68 11-119-22-193-18-83 5-152 46-226 9-71-35-79-103-98-178-17-68-48-118-27-190 24-83 99-104 162-153 57-44 112-80 190-87Z" />
     </svg>
 );
