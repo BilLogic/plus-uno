@@ -14,6 +14,8 @@ import {
 import FormFeedbackSection, { FORM_FEEDBACK_ID } from './FormFeedbackSection.jsx';
 import RosterRecapSection from './RosterRecapSection.jsx';
 import SessionInformationStep from './SessionInformationStep.jsx';
+import SharedNotesSection from './SharedNotesSection.jsx';
+import { sharedNotesOf } from './sharedNotes.js';
 import WholeSessionSection, {
     MISSING_ONE,
     SectionSummary,
@@ -55,7 +57,8 @@ export {
  * The page body is a separated Accordion, one section open at a time:
  * Whole session (open first), Roster changes you sent (only when the session
  * has `rosterChanges`), then You. Form feedback follows in its own Card when
- * the session has `formFeedbackDue`. Finishing Whole session with a rating or
+ * the session has `formFeedbackDue`. Between them, Notes you're sharing shows
+ * every student note as Submit will post it (`sharedNotes.js`). Finishing Whole session with a rating or
  * No opens You; a "Select all that apply" pick leaves it open, and so does an
  * agent's while the tutor is typing. On Submit with gaps, the first section with one opens and each gap is
  * marked in place.
@@ -85,6 +88,7 @@ const EMPTY = {
     improveOther: '',
     support: '',
     escalateSupport: false,
+    notes: {},
     formFeedback: { rating: null, experience: '', comments: '' },
 };
 
@@ -126,7 +130,7 @@ export const SectionHeader = ({ title, isDone }) => (
 
 SectionHeader.propTypes = { title: PropTypes.string.isRequired, isDone: PropTypes.bool };
 
-export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors, blocked = 0 }) => {
+export const WrapUpScreen = ({ session, answers, onAnswersChange, flowAnswers, showErrors, blocked = 0 }) => {
     const a = filled(answers);
     const supervisor = session.supervisor?.name ?? 'your supervisor';
     const rosterChanges = session.rosterChanges ?? [];
@@ -142,6 +146,11 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors, bl
     }
 
     const change = (patch) => onAnswersChange({ ...a, ...patch });
+    const sharedNotes = sharedNotesOf({ ...flowAnswers, 'wrap-up': a }, session);
+    const chooseNote = (studentId, choice) => {
+        const { [studentId]: _old, ...notes } = a.notes;
+        change({ notes: choice ? { ...notes, [studentId]: choice } : notes });
+    };
 
     const otherField = (id, value, key) => (
         <TextArea
@@ -233,6 +242,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors, bl
                     </div>
                 </Accordion.Item>
             </Accordion>
+            <SharedNotesSection notes={sharedNotes} onChoose={chooseNote} />
             {session.formFeedbackDue ? (
                 <FormFeedbackSection
                     id={FORM_FEEDBACK_ID}

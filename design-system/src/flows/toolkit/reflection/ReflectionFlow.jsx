@@ -27,6 +27,8 @@ import useSubmit from '../useSubmit.js';
 import { ReportFlowBody } from '../report/ReportFlow.jsx';
 import DidNotHappenTick, { DID_NOT_HAPPEN_ID } from '../../shared/DidNotHappenTick.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
+import { asAlreadyShared, sharedNotesOf, sharingChanged, withSharedNotes } from './sharedNotes.js';
+import { SHARED_NOTES_ID } from './SharedNotesSection.jsx';
 
 /** Where the tutor opened Reflect from: the area the Sidebar's Back returns to, and the confirmation's way back. */
 const ENTRIES = {
@@ -81,7 +83,10 @@ export const ReflectionFlowBody = ({
     const startAt = Math.min(REFLECTION_SCREENS.indexOf(initialScreen), lastStep);
     const [at, setAt] = useState(startAt);
     const [submitted, setSubmitted] = useState(initialScreen === SUBMITTED);
-    const [start] = useState(() => startAnswers(session, initialAnswers));
+    const [start] = useState(() => {
+        const given = startAnswers(session, initialAnswers);
+        return readOnly || initialScreen === SUBMITTED ? asAlreadyShared(given, session) : given;
+    });
     const [answers, setAnswers] = useState(start);
     const [tried, setTried] = useState(() => Object.fromEntries(initialTried.map((id) => [id, true])));
     const [focusTarget, setFocusTarget] = useState(null);
@@ -138,6 +143,8 @@ export const ReflectionFlowBody = ({
     const reopenedNow = useRef(reopened);
     reopenedNow.current = reopened;
     const sent = useCallback(() => {
+        // Sent, each session note reads as it was shared.
+        setAnswers((all) => withSharedNotes(all, session));
         if (!reopenedNow.current || viewAt < 0) {
             setSubmitted(true);
             return;
@@ -146,7 +153,7 @@ export const ReflectionFlowBody = ({
         setAt(viewAt);
         setInView(true);
         setFocusTarget({ kind: 'title' });
-    }, [viewAt]);
+    }, [session, viewAt]);
     const { isSending, hasFailed, submit } = useSubmit({ onSubmit, onSent: sent, submitStatus, onShownChange });
 
     const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers, submitTried });
@@ -196,7 +203,13 @@ export const ReflectionFlowBody = ({
             if (other) gaps = ownGaps(other).map((gap) => ({ ...gap, step: other.id }));
         }
         if (!gaps.length) {
-            if (isLast || editing) return submit(sentAnswers(answers, session));
+            // Saving from an earlier step would share a note Wrap-up has not shown: go there first.
+            if (editing && !isLast && sharingChanged(answers, session)) {
+                setAt(lastStep);
+                setFocusTarget({ kind: 'id', id: SHARED_NOTES_ID });
+                return undefined;
+            }
+            if (isLast || editing) return submit(sentAnswers(withSharedNotes(answers, session), session));
             else {
                 setFocusTarget(titleFor(event));
                 setAt(at + 1);
@@ -230,11 +243,12 @@ export const ReflectionFlowBody = ({
         setFocusTarget({ kind: 'submit' });
     };
 
+    const sharing = sharedNotesOf(answers, session).length ? '\nShares your student notes with fellow tutors, with your name' : '';
     let mainLabel = isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`;
-    let mainConfirm = isLast ? 'Submits the reflection to your supervisor\nYou can still edit your answers' : undefined;
+    let mainConfirm = isLast ? `Submits the reflection to your supervisor\nYou can still edit your answers${sharing}` : undefined;
     if (editing) {
         mainLabel = 'Save changes';
-        mainConfirm = 'Sends your changes to your supervisor\nYou can still edit your answers';
+        mainConfirm = `Sends your changes to your supervisor\nYou can still edit your answers${sharing}`;
     }
     if (hasFailed && (isLast || editing)) mainLabel = 'Try again';
 

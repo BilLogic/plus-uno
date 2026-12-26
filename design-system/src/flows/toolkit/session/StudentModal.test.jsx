@@ -95,7 +95,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(field()).toHaveValue('');
         expect(field()).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
         expect(field()).toHaveAttribute('rows', '3');
-        expect(screen.getByText('Fellow tutors and supervisors can read these notes and see who wrote them.'), 'who reads it, before anything is typed').toBeInTheDocument();
+        expect(screen.getByText('Rough is fine. Fellow tutors and supervisors see it, with your name, once you submit your reflection.'), 'who reads it, before anything is typed').toBeInTheDocument();
         expect(screen.getByText('Notes save as you type')).toBeInTheDocument();
     });
 

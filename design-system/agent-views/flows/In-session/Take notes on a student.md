@@ -16,7 +16,7 @@ As a tutor, I want to open a student's modal and type a note that saves automati
    - **State:** `StudentPopupOpened`
    - **Parts:** Student table, Student modal
 
-2. Focus Today's note, under the line that says fellow tutors and supervisors can read these notes and see who wrote them. The empty field shows "Notes save as you type".
+2. Focus Today's note, under the line that says rough is fine, and that fellow tutors and supervisors see it with your name once you submit your reflection. The empty field shows "Notes save as you type".
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupNoteEmpty`
    - **Parts:** Student modal
