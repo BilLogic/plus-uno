@@ -166,7 +166,10 @@ export const WholeFlow = {
 };
 
 /** The view that opens fades in; the accessibility check that follows a story reads it at rest. */
-const settled = () => waitFor(() => expect(document.getAnimations().filter((motion) => motion.playState === 'running')).toHaveLength(0), { timeout: 5000 });
+const settled = (canvasElement) => waitFor(() => {
+    expect(canvasElement.querySelector('[data-drill-phase]')).toHaveAttribute('data-drill-phase', 'settled');
+    expect(document.getAnimations().filter((motion) => motion.playState === 'running')).toHaveLength(0);
+}, { timeout: 5000 });
 
 /** Test: a clip opens with focus on its title, and Back lands on the card it came from. */
 export const TestOpenAndBack = {
@@ -181,7 +184,7 @@ export const TestOpenAndBack = {
         await waitFor(() => expect(canvas.queryByRole('heading', { level: 1, name: 'Clips' })).toBeNull());
         await userEvent.click(canvas.getByRole('link', { name: 'Clips' }));
         await waitFor(() => expect(canvas.getByRole('button', { name: /Asking before showing.*video$/ })).toHaveFocus(), { timeout: 3000 });
-        await settled();
+        await settled(canvasElement);
     },
 };
 
