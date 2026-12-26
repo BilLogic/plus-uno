@@ -15,9 +15,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Before Students Join
 
+- [Assign students to tutors (Lead tutor)](In-session/Assign students to tutors (Lead tutor).md) — 5 steps
 - [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
 - [Join my session on time](In-session/Join my session on time.md) — 1 step
 - [Read what works for a student](In-session/Read what works for a student.md) — 3 steps
+- [Reassign students when a tutor is missing (Lead tutor)](In-session/Reassign students when a tutor is missing (Lead tutor).md) — 4 steps
 - [Switch to another of today's sessions](In-session/Switch to another of today's sessions.md) — 2 steps
 
 ### Goal Setting
@@ -39,6 +41,10 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 - [Mark attendance and engagement](In-session/Mark attendance and engagement.md) — 4 steps
 - [Try again when my students did not load](In-session/Try again when my students did not load.md) — 2 steps
+
+### Supervisor Program Administration
+
+- [Watch a session as it runs](In-session/Watch a session as it runs.md) — 5 steps
 
 ### Wrap-Up
 
@@ -94,10 +100,12 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Personalized Coaching
 
 - [Claim and share my Certified Tutor certificate](Post-session/Claim and share my Certified Tutor certificate.md) — 1 step
+- [Give a tutor feedback and follow up](Post-session/Give a tutor feedback and follow up.md) — 5 steps
 - [Look back at an earlier feedback period](Post-session/Look back at an earlier feedback period.md) — 2 steps
 - [Rate an AI feedback item](Post-session/Rate an AI feedback item.md) — 1 step
 - [Read my feedback](Post-session/Read my feedback.md) — 2 steps
 - [Reply to my supervisor's feedback](Post-session/Reply to my supervisor's feedback.md) — 2 steps
+- [Share highlights with a tutor](Post-session/Share highlights with a tutor.md) — 4 steps
 
 ### Reporting an Issue
 
@@ -124,7 +132,8 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Supervisor Program Administration
 
-- [Review flagged recordings](Post-session/Review flagged recordings.md) — 2 steps
+- [Prepare a debrief](Post-session/Prepare a debrief.md) — 3 steps
+- [Review flagged recordings](Post-session/Review flagged recordings.md) — 4 steps
 
 ## Pre-session
 
@@ -144,6 +153,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Act on my latest notice](Pre-session/Act on my latest notice.md) — 1 step
 - [Find another fill-in when someone took mine first](Pre-session/Find another fill-in when someone took mine first.md) — 2 steps
 - [Pick up a fill-in](Pre-session/Pick up a fill-in.md) — 2 steps
+- [Request more tutors for my session (Lead tutor)](Pre-session/Request more tutors for my session (Lead tutor).md) — 4 steps
 
 ### Session Prep & Resources
 
@@ -166,6 +176,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Supervisor Program Administration
 
+- [Cancel a session](Pre-session/Cancel a session.md) — 3 steps
 - [Manage the session schedule](Pre-session/Manage the session schedule.md) — 3 steps
 - [Settle my To do list (Supervisor)](Pre-session/Settle my To do list (Supervisor).md) — 3 steps
 
@@ -174,7 +185,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Supervisor Program Administration
 
 - [Add a student by searching first](Program-administration/Add a student by searching first.md) — 4 steps
-- [Approve roster requests](Program-administration/Approve roster requests.md) — 7 steps
+- [Approve roster requests](Program-administration/Approve roster requests.md) — 8 steps
 - [Check a teacher's roster](Program-administration/Check a teacher's roster.md) — 5 steps
 - [Check whether tutors are keeping up (Supervisor)](Program-administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
 - [Export the tutor list](Program-administration/Export the tutor list.md) — 2 steps
@@ -193,15 +204,32 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### No blueprint scenario
 
+- [Check how an experiment is doing](Program-administration/Check how an experiment is doing.md) — 4 steps
 - [Move between areas of the app](Program-administration/Move between areas of the app.md) — 13 steps
 - [Read my updates in the Inbox](Program-administration/Read my updates in the Inbox.md) — 3 steps
+- [Read research results](Program-administration/Read research results.md) — 3 steps
+- [Spot-check decided flags](Program-administration/Spot-check decided flags.md) — 3 steps
+- [Turn a report into an experiment](Program-administration/Turn a report into an experiment.md) — 3 steps
 
 ## Screens
 
 ### Admin
 
-- [Coaching/Overview](Screens/Admin/Coaching/Overview.md) — Admin; 1 part
+- [Coaching/Overview](Screens/Admin/Coaching/Overview.md) — Admin; 8 parts
+  - [Coach review table](Screens/Admin/Coaching/Overview/Coach review table.md)
+  - [Debrief](Screens/Admin/Coaching/Overview/Debrief.md)
+  - [Flag decision](Screens/Admin/Coaching/Overview/Flag decision.md)
   - [Flags table](Screens/Admin/Coaching/Overview/Flags table.md)
+  - [Follow-ups table](Screens/Admin/Coaching/Overview/Follow-ups table.md)
+  - [Highlights](Screens/Admin/Coaching/Overview/Highlights.md)
+  - [Recording player](Screens/Admin/Coaching/Overview/Recording player.md)
+  - [Transcript](Screens/Admin/Coaching/Overview/Transcript.md)
+- [Sessions/Detail](Screens/Admin/Sessions/Detail.md) — Admin; 5 parts
+  - [Cancel session modal](Screens/Admin/Sessions/Detail/Cancel session modal.md)
+  - [Live students table](Screens/Admin/Sessions/Detail/Live students table.md)
+  - [Session reflections table](Screens/Admin/Sessions/Detail/Session reflections table.md)
+  - [Tutor groups section](Screens/Admin/Sessions/Detail/Tutor groups section.md)
+  - [Tutor roster table](Screens/Admin/Sessions/Detail/Tutor roster table.md)
 - [Sessions/Overview](Screens/Admin/Sessions/Overview.md) — Admin; 4 parts
   - [Approvals table](Screens/Admin/Sessions/Overview/Approvals table.md)
   - [Escalations table](Screens/Admin/Sessions/Overview/Escalations table.md)
@@ -236,6 +264,14 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Try a demo](Screens/Login/Try a demo.md) — Login; 0 parts
 - [Login page](Screens/Login/Login page.md) — shared part
 
+### Research
+
+- [AI accuracy/Overview](Screens/Research/AI accuracy/Overview.md) — Research; 4 parts
+  - [Agreement table](Screens/Research/AI accuracy/Overview/Agreement table.md)
+  - [Configurations table](Screens/Research/AI accuracy/Overview/Configurations table.md)
+  - [Experiments table](Screens/Research/AI accuracy/Overview/Experiments table.md)
+  - [Reports table](Screens/Research/AI accuracy/Overview/Reports table.md)
+
 ### Toolkit
 
 - [Feedback/Overview](Screens/Toolkit/Feedback/Overview.md) — Toolkit; 2 parts
@@ -265,6 +301,10 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Roster changes section](Screens/Toolkit/Sessions/Detail/Roster changes section.md)
   - [Student modal](Screens/Toolkit/Sessions/Detail/Student modal.md)
   - [Student table](Screens/Toolkit/Sessions/Detail/Student table.md)
+- [Sessions/Detail (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor).md) — Toolkit; 5 parts
+  - [Assignments section](Screens/Toolkit/Sessions/Detail (Lead tutor)/Assignments section.md)
+  - [Request tutors panel (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Request tutors panel (Lead tutor).md)
+  - [Roster section (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Roster section (Lead tutor).md)
 - [Sessions/Overview](Screens/Toolkit/Sessions/Overview.md) — Toolkit; 5 parts
   - [Calendar sync modal](Screens/Toolkit/Sessions/Overview/Calendar sync modal.md)
   - [Call-off modal](Screens/Toolkit/Sessions/Overview/Call-off modal.md)

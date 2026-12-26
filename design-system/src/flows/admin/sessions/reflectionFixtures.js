@@ -24,7 +24,8 @@ const EFFORT = { 'Needs support': 'Gave up quickly', 'On track': 'Consistent', '
 const STUDENTS = [
     'Kiera Wintervale', 'Baxter Ellington', 'Milo Thorne', 'Noor Haddad', 'Jayden Reyes', 'Mateo Ruiz', 'Nia Coleman', 'Iris Calloway',
     'Tobias Kerr', 'Lena Duarte', 'Wren Ashby', 'Jalen Thompson', 'Priya Anand', 'Caleb Stone', 'Zuri Okafor', 'Emi Tanaka',
-    'Rowan Blake', 'Leila Nasser', 'Andre Wilson', 'Sana Malik', 'Theo Marsh', 'Ximena Lopez', 'Hugo Lindt',
+    'Rowan Blake', 'Leila Nasser', 'Andre Wilson', 'Sana Malik', 'Theo Marsh', 'Ximena Lopez', 'Hugo Lindt', 'Dina Farrow',
+    'Omar Siddiqui', 'Hana Kowalski', 'Felix Brandt',
 ];
 
 const NOTES = [
@@ -63,14 +64,20 @@ const after = (iso, minutes) => {
 const raisedFrom = new Map(ESCALATIONS.filter((e) => e.reporter).map((e) => [`${e.sessionAt} ${e.reporter}`, e.id]));
 
 /** Rating, progress and engagement in turn: most sessions go well, and one group in three has someone who needs help. */
-const madeFor = (turn) => {
+const madeFor = (turn, names) => {
     const students = Array.from({ length: 3 + (turn % 2) }, (_, i) => {
         const mood = (turn * 7 + i * 5) % 11;
         const progress = mood < 2 ? 'Needs support' : mood < 8 ? 'On track' : 'Ahead of goal';
-        return [STUDENTS[(turn * 4 + i) % STUDENTS.length], progress, mood < 2 ? 'Partially engaged' : 'Fully engaged'];
+        return [names[(turn * 4 + i) % names.length], progress, mood < 2 ? 'Partially engaged' : 'Fully engaged'];
     });
     const needing = students.filter(([, progress]) => progress === 'Needs support').length;
     return { rating: 4 + (turn % 3 === 0 ? 1 : 0) - needing, note: NOTES[turn % NOTES.length], students };
+};
+
+/** The names left for a session's other tutors: a student works with one tutor in it. */
+const namesFor = (session) => {
+    const drawn = new Set(session.tutors.flatMap((tutor) => DRAWN[`${session.id} ${tutor.name}`]?.students.map(([name]) => name) ?? []));
+    return STUDENTS.filter((name) => !drawn.has(name));
 };
 
 /**
@@ -92,7 +99,7 @@ export const REFLECTIONS = SESSIONS
         const submittedAt = drawn?.submittedAt ?? after(session.endsAt, 8 + ((turn * 37) % 190));
         // One tutor in fourteen still owes theirs, and nobody has submitted one in the future.
         if (!drawn && !escalationId && (turn % 14 === 5 || submittedAt > NOW)) return null;
-        const { students, ...said } = drawn ?? madeFor(turn);
+        const { students, ...said } = drawn ?? madeFor(turn, namesFor(session));
         return {
             id: `${session.id}-${tutor.id}`,
             sessionId: session.id,

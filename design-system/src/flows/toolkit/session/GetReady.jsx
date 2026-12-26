@@ -62,13 +62,13 @@ TipRow.propTypes = {
  * belongs to the session, so the view keeps it; this draws it and reports
  * each change.
  */
-const GetReady = ({ tip = null, checked = {}, onCheck, onLearnMore, onJoinZoom, joinOpensAt = null }) => {
+const GetReady = ({ tip = null, checked = {}, onCheck, onLearnMore, onJoinZoom, joinOpensAt = null, title = 'Join and record', steps = JOIN_AND_RECORD_STEPS }) => {
     const ids = useId();
     return (
         <div style={stack('--stack-xl')}>
             {tip ? <TipRow tip={tip} onLearnMore={onLearnMore} /> : null}
             <Section
-                title="Join and record"
+                title={title}
                 named
                 actions={onJoinZoom ? <Button text="Join Zoom" spacing="default" onClick={onJoinZoom} /> : undefined}
             >
@@ -76,7 +76,7 @@ const GetReady = ({ tip = null, checked = {}, onCheck, onLearnMore, onJoinZoom, 
                     {joinOpensAt ? (
                         <p className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{`Join Zoom opens at ${joinOpensAt}`}</p>
                     ) : null}
-                    {JOIN_AND_RECORD_STEPS.map((step) => (
+                    {steps.map((step) => (
                         <ChecklistRow
                             key={step.id}
                             id={`${ids}-${step.id}`}
@@ -105,6 +105,10 @@ GetReady.propTypes = {
     onJoinZoom: PropTypes.func,
     /** "3:20 PM": says when Join Zoom opens, while that is still ahead today. */
     joinOpensAt: PropTypes.string,
+    /** The checklist's heading: Join and record, or Set up Zoom for the lead tutor. */
+    title: PropTypes.string,
+    /** The checklist's steps, in order (`JOIN_AND_RECORD_STEPS`, or `LEAD_SETUP_STEPS`). */
+    steps: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, text: PropTypes.string.isRequired, sub: PropTypes.string })),
 };
 
 export default GetReady;

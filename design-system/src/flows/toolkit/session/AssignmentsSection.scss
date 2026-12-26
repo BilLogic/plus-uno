@@ -1,0 +1,115 @@
+.plus-assignment-groups {
+    display: grid;
+    // As many cards as fit at their minimum width, and one on a phone.
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min-width-md)), 1fr));
+    align-items: start;
+    gap: var(--grid-gutter);
+}
+
+.plus-assignment-group[data-over] {
+    outline: var(--focus-ring-width) solid var(--ds-border-brand);
+}
+
+.plus-assignment-head,
+.plus-assignment-none,
+.plus-assignment-row {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    min-inline-size: 0;
+}
+
+.plus-assignment-head {
+    // As high as a tutor's avatar, so a head without one lines up beside it.
+    min-block-size: var(--control-md);
+}
+
+.plus-assignment-head-end {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--inline-sm);
+    margin-inline-start: auto;
+}
+
+.plus-assignment-none {
+    justify-content: space-between;
+    min-block-size: var(--control-sm);
+
+    > :last-child {
+        margin-inline-start: auto;
+    }
+
+    > :only-child:not(button) {
+        margin-inline-start: 0;
+    }
+}
+
+.plus-assignment-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.plus-assignment-row {
+    min-block-size: var(--control-sm);
+    border-radius: var(--radius-md);
+    background: var(--ds-surface);
+
+    &[data-editing] {
+        cursor: grab;
+        user-select: none;
+    }
+
+    // Where the student would land, held open; the copy in hand carries the name.
+    &[data-lifted] > * {
+        visibility: hidden;
+    }
+
+    &[data-drag-preview] > * {
+        visibility: visible;
+    }
+
+    &[data-drag-preview] {
+        cursor: grabbing;
+        box-shadow: var(--ds-shadow-overlay);
+    }
+}
+
+.plus-assignment-grip {
+    display: inline-flex;
+    touch-action: none;
+}
+
+// The name wraps before it is cut; the word and the tag drop under it when there is no room.
+.plus-assignment-words {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--inline-md);
+    min-inline-size: 0;
+}
+
+.plus-assignment-give {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-lg);
+    max-block-size: var(--dropdown-menu-max-height);
+    overflow-y: auto;
+    // Room for a button's focus ring inside the box that scrolls, taken back outside it.
+    padding: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+    margin: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
+}
+
+.plus-assignment-give-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+}

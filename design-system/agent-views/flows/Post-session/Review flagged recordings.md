@@ -17,11 +17,21 @@ As a supervisor, I want to inspect AI-flagged session recordings in my scope so 
    - **State:** `Mine`
    - **Parts:** Flags table
 
-2. Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. If another supervisor decides the open recording first, the Panel says so and leads back to the list. The full recording review screen is not built yet.
+2. Select a tutor to open the recording detail Panel, and step through with Previous and Next. Review recording, or Start reviewing on the list, opens the review. If another supervisor decides the open recording first, the Panel says so and leads back to the list.
    - **Screen:** Admin/Coaching/Overview
    - **State:** `RecordingOpen`
    - **Parts:** Flags table
 
+3. Watch the flagged part, read it in the transcript, then pick Unexcused, Excused or Not a violation. Change the area or severity where the AI got it wrong. Save goes on to the next flag. A decision that did not save stays on the card with every answer kept.
+   - **Screen:** Admin/Coaching/Overview
+   - **State:** `Review`
+   - **Parts:** Recording player, Flag decision, Transcript
+
+4. A High conduct flag goes to Sessions › Escalations instead of coaching, and the card says so before it saves. Undo takes back the decision and the escalation. After the last flag, go on to the next recording or back to Coaching.
+   - **Screen:** Admin/Coaching/Overview
+   - **State:** `ReviewEscalated`
+   - **Parts:** Flag decision
+
 ## Done when
 
-Done when the flagged recording is opened in the detail Panel or reported via Review recording.
+Done when every flag in the recording has a decision and the recording leaves To review.

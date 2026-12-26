@@ -1,14 +1,18 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import OnboardingModuleView from '@/flows/training/onboarding/OnboardingModuleView.jsx';
 import OnboardingFlow from '@/flows/training/onboarding/OnboardingFlow.jsx';
 import {
     HELPING_STUDENTS,
     MODULE_CONTENT,
+    MODULES_KEPT,
     PROFILE_LIVE,
     PROFILE_REGULAR,
     REFLECTION_ANSWER,
+    SESSION_RESPONSIBILITIES,
+    SESSION_RESPONSIBILITIES_ANSWERS,
 } from '@/flows/training/onboarding/moduleFixtures.js';
 
 const TEST = ['!dev'];
@@ -541,6 +545,71 @@ export const TestReadThrough = {
     },
 };
 
+const MODULE_4_READ = ['before-you-start', 'before-a-session', 'during-a-session', 'after-a-session'];
+const MODULE_4_QUIZ = SESSION_RESPONSIBILITIES.quiz.map((question, index) => `quiz-${index + 1}`);
+
+/**
+ * Module 4, During a session: a long section, in parts with their own headings.
+ * The steps go on counting after the recording note.
+ */
+export const DuringASession = {
+    name: 'Module 4: During a session',
+    args: {
+        module: SESSION_RESPONSIBILITIES,
+        currentStepId: 'during-a-session',
+        doneIds: MODULE_4_READ.slice(0, 2),
+        saved: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('heading', { level: 1, name: 'Tutoring Session Responsibilities' })).toBeInTheDocument();
+        await expect(canvas.getByText('Section 2 of 3')).toBeInTheDocument();
+        await expect(canvas.getByRole('list', { name: 'More steps' })).toHaveAttribute('start', '6');
+        await expect(canvas.getByRole('heading', { level: 3, name: 'Monitoring student engagement' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 3, name: 'Taking notes during the session' })).toBeInTheDocument();
+        // No Reflect row: the module ends with its quiz.
+        await expect(within(canvas.getByRole('list', { name: 'Module sections' })).queryByRole('button', { name: /Reflect/ })).toBeNull();
+    },
+};
+
+/** Module 4, After a session: a step with a list of its own under it. */
+export const AfterASession = {
+    name: 'Module 4: After a session',
+    args: {
+        module: SESSION_RESPONSIBILITIES,
+        currentStepId: 'after-a-session',
+        doneIds: MODULE_4_READ.slice(0, 3),
+        saved: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const debrief = (await canvas.findByText(/^Join a short debrief/)).closest('li');
+        await expect(within(debrief).getAllByRole('listitem')).toHaveLength(4);
+    },
+};
+
+/**
+ * Module 4, Quiz done: the module asks for no reflection, so its quiz summary
+ * finishes it.
+ */
+export const QuizDoneFinishes = {
+    name: 'Module 4: Quiz done',
+    args: {
+        module: SESSION_RESPONSIBILITIES,
+        currentStepId: 'quiz-done',
+        doneIds: [...MODULE_4_READ, ...MODULE_4_QUIZ],
+        saved: true,
+        initialAnswers: SESSION_RESPONSIBILITIES_ANSWERS,
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('You answered all five. Four were right on the first try.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: 'Next' })).toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
+        await expect(args.onComplete).toHaveBeenCalledTimes(1);
+    },
+};
+
 /** Test walk: a profile-dependent block shows one version for each profile. */
 export const TestProfileBlock = {
     name: 'Test: a profile block shows only the tutor’s version',
@@ -572,6 +641,7 @@ export const TestRetry = {
 
 const FLOW_ARGS = {
     moduleContent: MODULE_CONTENT,
+    initialKept: MODULES_KEPT,
     profile: PROFILE_LIVE,
     onExit: fn(),
     onModuleUnavailable: fn(),
@@ -794,5 +864,53 @@ export const TestTitleRingIsWhole = {
         const styles = getComputedStyle(title);
         const reach = (parseFloat(styles.getPropertyValue('--focus-ring-width')) || 0) + (parseFloat(styles.getPropertyValue('--focus-ring-offset')) || 0);
         await expect(title.getBoundingClientRect().top - reach).toBeGreaterThanOrEqual(box.getBoundingClientRect().top);
+    },
+};
+
+/** Key walk: Module 4 from its cover to its last answer finishes with no reflection, and the next module opens. */
+export const TestModule4ToTheEnd = {
+    name: 'Test: a module with no reflection finishes from its quiz summary',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: { ...FLOW_ARGS, initialKept: {}, initialScreen: 'module', initialModuleId: 'tutoring-session-responsibilities', initialModulesDone: 3 },
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Start module' }));
+        for (const { title } of SESSION_RESPONSIBILITIES.sections) {
+            await canvas.findByRole('heading', { level: 2, name: title });
+            await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        }
+        for (const [index, question] of SESSION_RESPONSIBILITIES.quiz.entries()) {
+            await canvas.findByText(`Quiz · question ${index + 1} of 5`);
+            const { label } = question.options.find(({ value }) => question.correct.includes(value));
+            await userEvent.click(canvas.getByText(label));
+            await canvas.findByText(question.right);
+            await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        }
+        await canvas.findByRole('heading', { level: 2, name: 'Quiz done' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
+        await canvas.findByText('Module 4 of 10 done');
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: 'Start next module' }));
+        await waitFor(() => expect(canvas.getByRole('heading', { level: 1, name: 'Helping Students' })).toHaveFocus(), { timeout: 4000 });
+    },
+};
+
+/** Key walk: Module 4, finished before today, reopens from its row with the answers the tutor gave. */
+export const TestReopenModule4 = {
+    name: 'Test: a module finished before today reopens with its answers',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: FLOW_ARGS,
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const modules = await canvas.findByRole('table', { name: 'Onboarding modules' });
+        await userEvent.click(within(modules).getByText('Tutoring Session Responsibilities'));
+        await canvas.findByRole('heading', { level: 1, name: 'Tutoring Session Responsibilities' });
+        await userEvent.click(canvas.getByRole('button', { name: /^Quiz/ }));
+        await expect(await canvas.findByRole('radio', { name: 'Lead tutor' })).toBeChecked();
+        await expect(canvas.queryByRole('button', { name: 'Finish module' })).toBeNull();
     },
 };

@@ -7,7 +7,7 @@ import { CompetencyTag, Tile, Card } from '@/components';
  * The thumbnail drawn in place of a video still: the competency's accent, a
  * play mark and the clip's length. No media loads; the still is a placeholder.
  */
-const ClipThumbnail = ({ length, color }) => (
+export const ClipThumbnail = ({ length, color }) => (
     <div
         aria-hidden="true"
         style={{

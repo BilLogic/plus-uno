@@ -573,6 +573,7 @@
         [
           "Overview",
           "Detail",
+          "Detail (Lead tutor)",
           "Sessions table",
           "Sign-up modal",
           "Call-off modal",
@@ -583,6 +584,9 @@
           "Checklist row",
           "Goal check-in section",
           "Roster changes section",
+          "Roster section (Lead tutor)",
+          "Assignments section",
+          "Request tutors panel (Lead tutor)",
           "*"
         ],
         "Reflections",
@@ -634,10 +638,16 @@
         "Sessions",
         [
           "Overview",
+          "Detail",
           "Schedule",
           "Approvals table",
           "Escalations table",
           "Reflections table",
+          "Tutor roster table",
+          "Tutor groups section",
+          "Live students table",
+          "Session reflections table",
+          "Cancel session modal",
           "*"
         ],
         "Students",
@@ -653,6 +663,26 @@
         [
           "Overview",
           "Flags table",
+          "Recording player",
+          "Transcript",
+          "Flag decision",
+          "Highlights",
+          "Coach review table",
+          "Follow-ups table",
+          "Debrief",
+          "*"
+        ],
+        "*"
+      ],
+      "Research",
+      [
+        "AI accuracy",
+        [
+          "Overview",
+          "Reports table",
+          "Agreement table",
+          "Experiments table",
+          "Configurations table",
           "*"
         ],
         "*"
@@ -716,7 +746,8 @@
         [
           "Act on my latest notice",
           "Pick up a fill-in",
-          "Find another fill-in when someone took mine first"
+          "Find another fill-in when someone took mine first",
+          "Request more tutors for my session (Lead tutor)"
         ],
         "Call-off Request",
         [
@@ -737,7 +768,8 @@
         "Supervisor Program Administration",
         [
           "Settle my To do list (Supervisor)",
-          "Manage the session schedule"
+          "Manage the session schedule",
+          "Cancel a session"
         ]
       ],
       "In-session",
@@ -747,7 +779,9 @@
           "Get ready for a session",
           "Join my session on time",
           "Switch to another of today's sessions",
-          "Read what works for a student"
+          "Read what works for a student",
+          "Assign students to tutors (Lead tutor)",
+          "Reassign students when a tutor is missing (Lead tutor)"
         ],
         "Student Just Joined",
         [
@@ -772,6 +806,10 @@
         "Wrap-Up",
         [
           "Wrap up the session and go to Reflect"
+        ],
+        "Supervisor Program Administration",
+        [
+          "Watch a session as it runs"
         ],
         "No blueprint scenario",
         [
@@ -814,7 +852,9 @@
           "Rate an AI feedback item",
           "Reply to my supervisor's feedback",
           "Look back at an earlier feedback period",
-          "Claim and share my Certified Tutor certificate"
+          "Claim and share my Certified Tutor certificate",
+          "Share highlights with a tutor",
+          "Give a tutor feedback and follow up"
         ],
         "Continued learning",
         [
@@ -828,7 +868,8 @@
         ],
         "Supervisor Program Administration",
         [
-          "Review flagged recordings"
+          "Review flagged recordings",
+          "Prepare a debrief"
         ]
       ],
       "Program Administration",
@@ -856,7 +897,11 @@
         "No blueprint scenario",
         [
           "Read my updates in the Inbox",
-          "Move between areas of the app"
+          "Move between areas of the app",
+          "Read research results",
+          "Turn a report into an experiment",
+          "Spot-check decided flags",
+          "Check how an experiment is doing"
         ]
       ]
     ],

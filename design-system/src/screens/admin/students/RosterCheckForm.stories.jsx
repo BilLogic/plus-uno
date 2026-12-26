@@ -23,6 +23,7 @@ export const RULES = [
     'Nothing changes on the roster when it is sent. Each issue becomes a request for the supervisor.',
     'A link stops working after 14 days, and the page says who to ask for a new one.',
     'If it did not send, the answers stay.',
+    'Before the link goes live it needs a privacy check: anyone it is forwarded to sees the names until it stops working.',
 ];
 
 const DEFAULT_PROPS = {

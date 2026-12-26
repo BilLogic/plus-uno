@@ -56,14 +56,13 @@ describe('Flows › Admin › Coaching', () => {
         expect(new Set(OPEN_RECORDINGS.map((r) => r.id)).size).toBe(70);
     });
 
-    it('opens on Coaching › Flags in a page header, with no tabs for areas not built', () => {
+    it('opens on Coaching › Flags in a page header, with its four tabs', () => {
         render(<CoachingPage {...PROPS} />);
         const title = screen.getByRole('heading', { level: 1, name: 'Coaching' });
         const header = title.closest('header');
         expect(header).toHaveClass('plus-page-header');
         expect(within(header).getByText('Decide the moments the AI flagged in session recordings.')).toBeInTheDocument();
-        expect(screen.queryByRole('tablist')).toBeNull();
-        expect(screen.queryByRole('tab')).toBeNull();
+        expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Flags', 'Highlights', 'Feedback', 'Debrief']);
         const nav = screen.getByRole('navigation', { name: 'Main' });
         expect(within(nav).getByText('Coaching').closest('a, button')).toHaveAttribute('aria-current', 'page');
     });
@@ -98,17 +97,16 @@ describe('Flows › Admin › Coaching', () => {
         expect(hint, 'the hint is a description only, not text read again in the flow').toHaveAttribute('hidden');
     });
 
-    it('reports Start reviewing with the oldest High recording and goes nowhere', () => {
+    it('opens the oldest High recording from Start reviewing', () => {
         const onStartReviewing = vi.fn();
         render(<CoachingPage {...PROPS} onStartReviewing={onStartReviewing} />);
         fireEvent.click(screen.getByRole('button', { name: 'Start reviewing' }));
         expect(onStartReviewing).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
-        expect(screen.getByRole('heading', { level: 1, name: 'Coaching' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Lucas Ferreira, Carver Middle' })).toBeInTheDocument();
     });
 
     it('opens a recording in a floating Panel over the list, and Close returns focus to its row', async () => {
-        const onReviewRecording = vi.fn();
-        render(<CoachingPage {...PROPS} onReviewRecording={onReviewRecording} />);
+        render(<CoachingPage {...PROPS} />);
         const trigger = within(bodyRows()[0]).getByRole('link', { name: 'Lucas Ferreira' });
         trigger.focus();
         fireEvent.click(trigger);
@@ -116,8 +114,6 @@ describe('Flows › Admin › Coaching', () => {
         expect(panel).toHaveTextContent('SessionNov 18, flagged Nov 19');
         expect(panel).toHaveTextContent('14:20');
         expect(panel).toHaveTextContent('In this recording3 flags, decided in order');
-        fireEvent.click(within(panel).getByRole('button', { name: 'Review recording' }));
-        expect(onReviewRecording).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
         fireEvent.click(within(panel).getByRole('button', { name: 'Next' }));
         const next = await screen.findByRole('complementary', { name: 'Ben Adler' });
         fireEvent.click(within(next).getByRole('button', { name: 'Close' }));

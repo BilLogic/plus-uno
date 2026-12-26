@@ -16,6 +16,8 @@
  * The supervisor account, inbox count and Sidebar come from the Tutors Flow,
  * the other Admin area built so far.
  */
+import { SUPERVISOR_SIDEBAR_GROUPS } from '../tutors/fixtures.js';
+
 export { INBOX_COUNT, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from '../tutors/fixtures.js';
 
 /** The day the stories are fixed at: a flag from this day is New. */
@@ -177,3 +179,9 @@ export const DECIDED_RECORDINGS = [...RAW_DECIDED, ...GENERATED_DECIDED].map(([i
 
 /** Caught up: every recording in Sam's scope is decided; Dana's still wait. */
 export const CAUGHT_UP_RECORDINGS = OPEN_RECORDINGS.filter((r) => r.supervisor !== ME);
+
+/** The supervisor Sidebar from Admin › Tutors, with the Coaching row counting the recordings left to review. */
+export const coachingSidebarGroups = (left) => SUPERVISOR_SIDEBAR_GROUPS.map((group) => (group.id !== 'admin' ? group : {
+    ...group,
+    items: group.items.map((item) => (item.id !== 'coaching' ? item : { ...item, count: left || undefined, countLabel: `${left} recordings to review` })),
+}));
