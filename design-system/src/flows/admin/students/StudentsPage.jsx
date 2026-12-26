@@ -50,7 +50,7 @@ const TABS = [{ value: 'students', label: 'All students' }, { value: 'requests',
 /**
  * Admin › Students, without the Frame: who is on every roster, and everything waiting to change
  * one. All students finds a student at any school. Roster requests holds what
- * tutors, teachers and each school's own system ask for, decided one at a time
+ * tutors, teachers and each school's own system ask for, decided one at a time, or simple moves together
  * in a Panel that shows the change first; what was decided can be taken back
  * for 14 days.
  *

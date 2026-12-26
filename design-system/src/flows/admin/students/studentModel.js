@@ -230,6 +230,23 @@ export const staleOf = (request, students) => {
 };
 
 /**
+ * Why a request can't be approved together with others, or '' for a simple move:
+ * one that stays in the school, still has something to change, and that nothing
+ * else waiting speaks against. `open` is every request that waits.
+ */
+export const whyAlone = (request, students, open) => {
+    if (request.type !== 'move') return `${askOf(request)}: needs its own answer`;
+    const stale = staleOf(request, students);
+    if (stale) return stale;
+    const student = findStudent(students, request.studentId);
+    if (classOf(request.toClassId)?.school !== schoolOf(student)) return 'Moves to another school';
+    const isAbout = (id) => Boolean(id) && findStudent(students, id) === student;
+    const update = open.find((r) => r.type === 'school-update' && r.changes.some((c) => isAbout(c.studentId) && !(c.kind === 'moves' && c.toClassId === request.toClassId)));
+    if (update) return `${update.school}’s update says something else`;
+    return open.some((r) => r.id !== request.id && (isAbout(r.studentId) || isAbout(r.otherId))) ? 'Another request is about them too' : '';
+};
+
+/**
  * A school update's changes against what PLUS has now. Ones PLUS already shows
  * drop out. Each other carries its `line`, and what a supervisor should know:
  * `settles`, an open request it answers; `against`, a decision or request it

@@ -4,7 +4,7 @@ import { Icon, useFlagQueue } from '@/components';
 import { reportFailure } from '@/lib/reportFailure';
 
 import { monthDay } from '../../toolkit/sessions/slotDates.js';
-import { aboutOf, applyDecision, askOf, classOf, findStudent, isPending, OUTCOMES, readUpdate, restore, teachersClass, toldHow, undoOf } from './studentModel.js';
+import { aboutOf, applyDecision, askOf, classOf, count, findStudent, isPending, OUTCOMES, readUpdate, restore, teachersClass, toldHow, undoOf } from './studentModel.js';
 
 const NO_DRAFT = { isDeclining: false, reason: '' };
 
@@ -35,13 +35,21 @@ export const decisionWords = ({ request, outcome, ...choice }, name) => {
     }
 };
 
+/** What several moves approved together did, for their one Flag. */
+export const movesWords = (decisions) => ({
+    title: `Approved ${count(decisions.length, 'move')}`,
+    line: decisions.every(({ request }) => request.role !== 'teacher') ? 'Each tutor sees it at their next session.' : 'Everyone who asked is told.',
+});
+
 /**
  * The students and their roster requests with every decision made on this page.
  *
  * A decision shows at once and is saved right away, so another supervisor sees
  * it; Undo is a second save that puts every record back. It works from the Flag
  * and, for 14 days, from Recently decided. A save that fails takes the decision
- * back and says so; an Undo that fails leaves it standing and says so.
+ * back and says so; an Undo that fails leaves it standing and says so. Moves
+ * approved together are saved one by one and share one Flag: its count and its
+ * Undo follow the ones that still stand, and each has its own Undo below.
  *
  * @param {object} options
  * @param {object[]} options.students Every student, as the server has them.
@@ -82,7 +90,7 @@ export function useRoster({ students, requests, decided, supervisor, now, onDeci
 
     // Read when a save comes back, which can be long after the render that sent it.
     const latest = useRef({});
-    latest.current = { requests, visible };
+    latest.current = { requests, visible, stands: new Set(mine.map((d) => d.id)) };
 
     const say = (flag) => {
         added.current += 1;
@@ -90,7 +98,12 @@ export function useRoster({ students, requests, decided, supervisor, now, onDeci
         push({ id, ...flag });
         return id;
     };
-    const quiet = (id) => latest.current.visible.filter((f) => f.decision?.id === id || (f.kind === 'unsaved' && f.decision?.request.id === id)).forEach((f) => dismiss(f.id));
+    // A Flag leaves once none of what it is about is left to say.
+    const quiet = (...ids) => latest.current.visible.filter((f) => {
+        if (f.kind === 'moved') return f.decisions.every((d) => ids.includes(d.id) || !latest.current.stands.has(d.id));
+        if (f.kind === 'moves-unsaved') return f.decisions.every((d) => ids.includes(d.request.id));
+        return ids.includes(f.decision?.id) || (f.kind === 'unsaved' && ids.includes(f.decision?.request.id));
+    }).forEach((f) => dismiss(f.id));
     const send = (callback, ...args) => new Promise((resolve) => resolve(callback?.(...args)));
 
     const record = (request, choice) => {
@@ -118,6 +131,28 @@ export function useRoster({ students, requests, decided, supervisor, now, onDeci
         });
         saving.current.set(decision.id, save);
         return decision;
+    };
+
+    /** Approves several moves with one press. Each is its own decision; what didn't save comes back under one Flag. */
+    const approveMoves = (asks) => {
+        const decisions = asks.map((request) => record(request, { outcome: 'approved' }));
+        if (decisions.length < 2) return decisions.map(({ request }) => decide(request, { outcome: 'approved' }));
+        quiet(...asks.map((r) => r.id));
+        setMade((prev) => [...decisions, ...prev]);
+        say({ kind: 'moved', decisions });
+        const saves = decisions.map((decision) => send(onDecide, decision.request, decision).then(() => null, (error) => {
+            reportError(error);
+            return decision;
+        }));
+        decisions.forEach((decision, i) => saving.current.set(decision.id, saves[i].then((failed) => !failed)));
+        Promise.all(saves).then((all) => {
+            const failed = all.filter(Boolean);
+            if (failed.length === 0 || !mounted.current) return;
+            setMade((prev) => prev.filter((d) => !failed.includes(d)));
+            quiet(...failed.map((d) => d.id));
+            say({ kind: 'moves-unsaved', decisions: failed });
+        });
+        return decisions;
     };
 
     const undo = (decision) => {
@@ -164,8 +199,52 @@ export function useRoster({ students, requests, decided, supervisor, now, onDeci
     };
 
     const failure = { appearance: 'error', icon: <Icon name="triangle-exclamation" color="danger" />, defaultExpanded: true, sound: false, autohide: false };
-    const flags = visible.map(({ id, kind, decision, name, roster, request, isTaken }) => {
+    const isLeft = (f) => f.kind !== 'moved' || f.decisions.some((d) => standing.includes(d));
+    const flags = visible.filter(isLeft).map(({ id, kind, decision, decisions, name, roster, request, isTaken }) => {
         const onDismiss = () => dismiss(id);
+        if (kind === 'moved') {
+            const left = decisions.filter((d) => standing.includes(d));
+            const undoable = left.filter((d) => undoOf(d, standing, now).can);
+            const { title, line } = movesWords(left);
+            return {
+                id,
+                icon: <Icon name="circle-check" color="success" />,
+                title,
+                children: line,
+                actions: undoable.length > 0 ? [{
+                    text: undoable.length === left.length ? 'Undo' : `Undo, ${undoable.length}`,
+                    // The last one undone is the first in the list, so focus lands on its row.
+                    onClick: () => {
+                        if (undoable.length === left.length) dismiss(id);
+                        [...undoable].reverse().forEach(undo);
+                    },
+                    'data-agent-confirm': `Takes back ${count(undoable.length, 'move')}\nPuts every record back as it was`,
+                }] : [],
+                onDismiss,
+            };
+        }
+        if (kind === 'moves-unsaved') {
+            const again = decisions.filter((d) => open.some((r) => r.id === d.request.id)).map((d) => d.request);
+            const taken = decisions.length - again.length;
+            return {
+                ...failure,
+                id,
+                title: `${count(decisions.length, 'move')} didn’t save`,
+                children: [
+                    again.length > 0 && `${again.map((r) => aboutOf(r, rows)).join(', ')}: back in the list.`,
+                    taken > 0 && `${taken} already decided by another supervisor.`,
+                ].filter(Boolean).join(' '),
+                actions: again.length > 0 ? [{
+                    text: 'Try again',
+                    onClick: () => {
+                        dismiss(id);
+                        approveMoves(again);
+                    },
+                    'data-agent-confirm': `Approves ${count(again.length, 'move')}`,
+                }] : [],
+                onDismiss,
+            };
+        }
         if (kind === 'done') {
             const { title, line } = decisionWords(decision, name);
             return {
@@ -234,6 +313,7 @@ export function useRoster({ students, requests, decided, supervisor, now, onDeci
         flags,
         table,
         decide,
+        approveMoves,
         undo,
         askTeacher,
         add,
