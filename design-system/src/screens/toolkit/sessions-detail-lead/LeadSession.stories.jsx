@@ -154,7 +154,7 @@ const openAddTutor = async (canvasElement, typed) => {
 };
 const addTutorGone = (canvasElement) => waitFor(() => expect(page(canvasElement).queryByRole('dialog', { name: 'Add tutor' })).toBeNull());
 
-/** Add tutor: whoever is already here has no Add, and an email tells two with one name apart. */
+/** Add tutor: whoever is already here has no Add, and each shows their university and email. */
 export const AddTutor = {
     name: 'Roster: add a tutor',
     args: { initialStage: 'roster', lead: led({ ...LEAD_SESSION, tutors: [...LEAD_SESSION.tutors, FILL_IN_TUTOR] }) },
@@ -162,7 +162,7 @@ export const AddTutor = {
         const dialog = await openAddTutor(canvasElement, 'Priya');
         await expect(within(dialog.getByRole('list', { name: 'In this session' })).queryByRole('button')).toBeNull();
         await expect(dialog.getByText('In session')).toBeInTheDocument();
-        await expect(dialog.getByRole('button', { name: 'Add Priya Raman, priya.raman@example.edu' })).toBeEnabled();
+        await expect(dialog.getByRole('button', { name: /^Add Priya Raman, .+ · priya\.raman@example\.edu$/ })).toBeEnabled();
     },
 };
 
@@ -173,7 +173,7 @@ export const TutorAdded = {
     play: async ({ args, canvasElement }) => {
         const canvas = within(canvasElement);
         const dialog = await openAddTutor(canvasElement, 'Priya N');
-        await userEvent.click(dialog.getByRole('button', { name: 'Add Priya Nair, priya.nair@example.edu' }));
+        await userEvent.click(dialog.getByRole('button', { name: /^Add Priya Nair, .+ · priya\.nair@example\.edu$/ }));
         await addTutorGone(canvasElement);
         await shown(canvas, 'Priya added');
         await expect(args.lead.onAddTutor).toHaveBeenCalledWith('priya-nair');

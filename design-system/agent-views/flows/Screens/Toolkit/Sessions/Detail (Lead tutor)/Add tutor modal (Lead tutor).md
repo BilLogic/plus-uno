@@ -2,7 +2,7 @@
 
 # Add tutor modal (Lead tutor)
 
-Add a tutor who joined but isn't on the session, by looking for them. It is Add student's search, over tutors: whoever is already in the session shows first with no Add, so nobody is added twice, and an account email tells two with one name apart. Every tutor has an account, so none is ever created here.
+Add a tutor who joined but isn't on the session, by looking for them. It is Add student's search, over tutors: whoever is already in the session shows first with no Add, so nobody is added twice. Each shows their university and account email, and where two share a name it says to ask, since Add marks one of them Present. Every tutor has an account, so none is ever created here.
 
 - **Screen:** Sessions/Detail (Lead tutor)
 - **Story file:** `design-system/src/screens/toolkit/sessions-detail-lead/AddTutorModalLeadTutor.stories.jsx`
@@ -20,4 +20,4 @@ Sessions
 
 ## States
 
-NothingTyped, Found, SameName, PossibleMatch, NoOne
+NothingTyped, Found, SameName, SameNameOneHere, PossibleMatch, NoOne

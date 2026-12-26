@@ -234,8 +234,8 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     };
 
     // They join the end of the list once it is saved. A failure is said in the Modal, and by its Flag once that closes.
-    const addOne = ({ id, name, initials, email }) => {
-        const tutor = { id, name, initials, email, attendance: 'Present', isFillIn: true };
+    const addOne = ({ id, name, initials, university, email }) => {
+        const tutor = { id, name, initials, university, email, attendance: 'Present', isFillIn: true };
         const first = name.split(' ')[0];
         return saveLead(`tutor-${id}`, `${first} wasn’t added to this session`, async () => {
             await lead.onAddTutor?.(id);
@@ -574,8 +574,8 @@ export const leadShape = PropTypes.shape({
     leadTutor: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string }).isRequired,
     /** The session's other tutors with their attendance; `isFillIn` for one who took an open spot. */
     tutors: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string, attendance: PropTypes.string, isFillIn: PropTypes.bool })).isRequired,
-    /** Every active tutor, for Add tutor: `{ id, name, initials, email }` each. Without it there is no Add tutor. */
-    everyTutor: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string, email: PropTypes.string })),
+    /** Every active tutor, for Add tutor: `{ id, name, initials, university, email }` each. Without it there is no Add tutor. */
+    everyTutor: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string, university: PropTypes.string, email: PropTypes.string })),
     /** Everyone on the class roster, with the attendance their tutor marked. */
     students: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string.isRequired, attendance: PropTypes.string })).isRequired,
     /** Each student's tutor, by student id. */
