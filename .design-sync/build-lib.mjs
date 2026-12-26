@@ -21,7 +21,7 @@ await build({
   // React stays external, including the require("react") some bundled dependencies make.
   plugins: [esmExternalRequirePlugin({ external: [/^react($|\/)/, /^react-dom($|\/)/] }), react({ include: /\.(jsx?|tsx?)$/ })],
   resolve: { alias: [
-    { find: /^storybook\/test$/, replacement: resolve(root, '.design-sync/extras/storybook-test-stub.js') },
+    { find: /^storybook\/test$/, replacement: resolve(root, '.design-sync/extras/storybook-test.js') },
     { find: /^storybook\/internal\/csf$/, replacement: resolve(root, '.design-sync/extras/storybook-csf-stub.js') },
     { find: /^.*\/(PartPage|ScreenPage|FlowPage)\.jsx$/, replacement: resolve(root, '.design-sync/extras/docs-page-stub.jsx') },
     { find: '@', replacement: resolve(ds, 'src') },
