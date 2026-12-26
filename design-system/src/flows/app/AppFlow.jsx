@@ -667,7 +667,8 @@ const AppFlow = ({
                                     || (currentDrillController.current?.key === 'session' && Boolean(formSidebar?.toggleInPage)))}
                                 sidebar={(
                                     <Sidebar
-                                        user={currentRole === 'supervisor' ? 'supervisor' : 'tutor'}
+                                        // A researcher's rows are the Sidebar's only rows, so no role adds its own.
+                                        user={currentRole === 'researcher' ? undefined : currentRole}
                                         storageKey={null}
                                         activeId={activeId}
                                         lessonsLeft={lessonsLeft}

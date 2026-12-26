@@ -1529,18 +1529,26 @@ export const TestSupervisorStudentsKept = {
     },
 };
 
+/** Whole connected app as a researcher, resting at AI accuracy. */
+export const WholeAppResearcher = {
+    name: 'Whole app as a researcher',
+    tags: TEST,
+    args: { role: 'researcher', account: undefined, inboxCount: undefined, initialSignedIn: true, initialArea: 'ai-accuracy' },
+};
+
 /** Test walk: a researcher logs in to AI accuracy, opens a report, and logs out. */
 export const TestResearcherLogsIn = {
     name: 'Test: researcher logs in and lands on AI accuracy',
     tags: TEST,
-    args: { role: 'researcher', initialSignedIn: false, initialScreen: 'login' },
+    args: { role: 'researcher', account: undefined, inboxCount: undefined, initialSignedIn: false, initialScreen: 'login' },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Continue with Google' }, { timeout: 4000 }));
         await expect(args.onDone).toHaveBeenCalledWith('AI accuracy');
         const sidebar = within(await canvas.findByRole('navigation', { name: 'Main' }, { timeout: 4000 }));
         await canvas.findByRole('heading', { level: 1, name: 'AI accuracy' });
-        await expect(sidebar.queryByRole('button', { name: /^Tutors/ })).toBeNull();
+        await expect(sidebar.queryByRole('button', { name: /^(Tutors|Lessons)/ })).toBeNull();
+        await expect(canvas.getByRole('button', { name: /Kai Chen, .*account menu/ })).toBeInTheDocument();
         await userEvent.click(await canvas.findByRole('link', { name: 'Camera on flags point at the student tile' }));
         await canvas.findByRole('complementary', { name: 'Report' });
         await logOut(canvasElement);
