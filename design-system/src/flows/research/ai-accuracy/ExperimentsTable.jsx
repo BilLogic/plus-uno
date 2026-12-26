@@ -24,8 +24,8 @@ const STATUS_OPTIONS = [{ value: ALL, label: 'All' }, ...Object.entries(RUN_STAT
 // "73 to 89% so far" with its change, "Not shipped". Change takes the width left.
 const WIDTH = {
     run: 'calc(var(--width-500) * 0.75)',
-    change: 'calc(var(--width-500) * 3)',
-    area: 'calc(var(--width-500) * 2.25)',
+    change: 'calc(var(--width-500) * 2.75)',
+    area: 'calc(var(--width-500) * 2.625)',
     decided: 'calc(var(--width-500) * 2)',
     agreement: 'calc(var(--width-500) * 2.25)',
     status: 'calc(var(--width-500) * 1.25)',
@@ -283,7 +283,7 @@ const ExperimentsTable = ({
                             cells: [
                                 { key: r.change, overflow: 'wrap', content: <span data-run-id={r.id}>{r.change}</span> },
                                 { key: numberOf(r), content: r.id },
-                                { key: r.area, content: r.area },
+                                { key: r.area, overflow: 'wrap', content: r.area },
                                 {
                                     key: r.decided,
                                     content: (

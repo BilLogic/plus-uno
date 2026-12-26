@@ -20,7 +20,7 @@ const STATUS_OPTIONS = [{ value: 'open', label: 'Open' }, { value: 'closed', lab
 // Column widths, in steps of the smallest width token: the longest area, a name with its avatar, "14 not a violation", "Testing in R-11".
 const WIDTH = {
     report: 'calc(var(--width-500) * 3)',
-    area: 'calc(var(--width-500) * 2.25)',
+    area: 'calc(var(--width-500) * 2.625)',
     from: 'calc(var(--width-500) * 1.75)',
     flags: 'calc(var(--width-500) * 1.75)',
     status: 'calc(var(--width-500) * 1.75)',
@@ -211,7 +211,7 @@ const ReportsTable = ({
                                 onOpen: () => panel.show(report.id),
                                 cells: [
                                     { key: report.title, overflow: 'wrap', content: <span data-report-id={report.id}>{report.title}</span> },
-                                    { key: report.area, content: report.area },
+                                    { key: report.area, overflow: 'wrap', content: report.area },
                                     { key: report.from, elemBefore: <PersonAvatar name={report.from} />, content: report.from },
                                     { key: report.flags, content: flagsLine(report) },
                                     { key: tag.label, content: <StatusTag appearance={tag.appearance}>{tag.label}</StatusTag> },

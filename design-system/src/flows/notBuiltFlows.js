@@ -31,6 +31,5 @@ export const NOT_BUILT_FLOWS = [
     { phase: 'Program Administration', name: 'Resolve duplicate students', role: 'Supervisor' },
     { phase: 'Program Administration', name: 'Add a student by searching first', role: 'Supervisor' },
     { phase: 'Program Administration', name: 'Send the weekly class report', role: 'Supervisor' },
-    { phase: 'Program Administration', name: 'Read research results', role: 'Supervisor' },
     { phase: 'Program Administration', name: 'Change my notification settings', role: 'Tutor' },
 ];

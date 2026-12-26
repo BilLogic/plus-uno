@@ -121,7 +121,7 @@ const ExperimentPanel = ({ run, report, onOpenReport, onEdit, onDiscard, onPrevi
                 <PanelBody>
                     <div style={column('var(--stack-xl)')}>
                         <div style={{ ...column(), alignItems: 'flex-start' }}>
-                            <span className="body-default">{run.area}</span>
+                            {!isDraft && <span className="body-default">{run.area}</span>}
                             <span className="body-sm" style={subtle}>{`${standingOf(run)} · by ${run.createdBy}, ${shortDay(run.createdAt)}`}</span>
                             {report && onOpenReport && (
                                 <Button

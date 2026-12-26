@@ -28,7 +28,7 @@ const WIDTH = {
     area: 'calc(var(--width-500) * 2.5)',
     decided: 'calc(var(--width-500) * 1)',
     agreement: 'calc(var(--width-500) * 3)',
-    reason: 'calc(var(--width-500) * 2.25)',
+    reason: 'calc(var(--width-500) * 2.5)',
     trend: 'calc(var(--width-500) * 2)',
 };
 
@@ -57,8 +57,8 @@ const figuresOf = (s) => [
     {
         label: 'Agreement',
         value: s.rate === null ? 'None' : `${s.rate}%`,
-        change: s.change === null ? undefined : <Change value={s.change} isSure={!s.isChangeSmall} />,
-        note: s.decided === 0 ? 'No flags decided' : `${s.agreed} of ${s.decided} decided ${flagsWord(s.decided)}${s.rateBefore === null ? '' : `, ${s.rateBefore}% the week before`}`,
+        change: s.change === null ? undefined : <Change value={s.change} isSure={s.isChangeClear} comparison={`from ${s.rateBefore}%`} />,
+        note: s.decided === 0 ? 'No flags decided' : `${s.agreed} of ${s.decided} decided ${flagsWord(s.decided)}`,
     },
     { label: 'Not a violation', value: s.notViolation, note: s.top ? `Most often ${s.top[0]} (${s.top[1]})` : `of ${s.decided} decided ${flagsWord(s.decided)}` },
     { label: 'Severity changed', value: s.severityChanged, note: `of ${s.agreed} ${s.agreed === 1 ? 'violation' : 'violations'}` },
@@ -176,7 +176,7 @@ const AgreementTable = ({
             {status !== 'error' && <Figures items={figuresOf(view.summary)} isLoading={isLoading} />}
             <Table
                 title="Agreement by area"
-                description={changedNote}
+                description={isLoading ? undefined : changedNote}
                 isLoading={isLoading}
                 actions={status === 'ready' && spotCheck.sample.length > 0 ? (
                     <div style={row}>
@@ -232,7 +232,7 @@ const AgreementTable = ({
                                     content: r.change === null ? <span style={subtle}>No earlier data</span> : (
                                         <span style={row}>
                                             <span>{`${r.rateBefore} to ${r.rate}%`}</span>
-                                            <Change value={r.change} isSure={!r.isChangeSmall} />
+                                            <Change value={r.change} isSure={r.isChangeClear} />
                                         </span>
                                     ),
                                 },

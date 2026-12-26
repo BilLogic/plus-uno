@@ -5,16 +5,17 @@ import { Code, DynamicTable, EmptyState, Table } from '@/components';
 
 import { loadingTable, LoadFailed } from '../../admin/sessions/tableStates.jsx';
 import { row } from '../../admin/sessions/panelPieces.jsx';
+import { monthDay } from '../../toolkit/sessions/slotDates.js';
 import { standingOf } from './accuracyModel.js';
 import { RunStatus } from './pieces.jsx';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Loading', 'Errors', 'Read-only'];
 
-// Column widths, in steps of the smallest width token: "R-11" with its status, the longest model name, "Temperature",
+// Column widths, in steps of the smallest width token: "R-11", the longest model name, "Temperature",
 // "v14-i", "Rule set". Used takes the width left.
 const WIDTH = {
-    configuration: 'calc(var(--width-500) * 2)',
+    configuration: 'calc(var(--width-500) * 1.5)',
     model: 'calc(var(--width-500) * 2)',
     value: 'calc(var(--width-500) * 1.25)',
     used: 'calc(var(--width-500) * 2.5)',
@@ -33,6 +34,19 @@ const HEAD = {
 
 /** Live first, then what runs now, then the newest. */
 const RANK = { live: 0, running: 1, finished: 2, 'not-shipped': 3 };
+
+/** When it ran. What runs now carries its status as a tag. */
+const Used = ({ run }) => {
+    if (run.status !== 'live' && run.status !== 'running') return standingOf(run);
+    return (
+        <span style={row}>
+            <RunStatus status={run.status} />
+            <span>{`since ${monthDay(run.liveSince ?? run.startedAt)}`}</span>
+        </span>
+    );
+};
+
+Used.propTypes = { run: PropTypes.object.isRequired };
 
 /**
  * Configurations: the model, temperature, prompt and rule set of every run the
@@ -54,14 +68,13 @@ const ConfigurationsTable = ({ research, onOpenRun = () => {}, status = 'ready',
                             key: run.id,
                             href: `#experiment-${run.id}`,
                             onOpen: () => onOpenRun(run.id),
-                            linkLabel: `${run.id}, open the experiment`,
                             cells: [
-                                { key: run.id, content: <span style={row}>{run.id}{(run.status === 'live' || run.status === 'running') && <RunStatus status={run.status} />}</span> },
+                                { key: run.id, content: run.id },
                                 { key: run.setup.model, content: <Code>{run.setup.model}</Code> },
                                 { key: run.setup.temperature, content: run.setup.temperature.toFixed(1) },
                                 { key: run.setup.prompt, content: run.setup.prompt },
                                 { key: run.setup.ruleSet, content: run.setup.ruleSet },
-                                { key: run.startedAt, content: standingOf(run) },
+                                { key: run.startedAt, content: <Used run={run} /> },
                             ],
                         })),
                     })}

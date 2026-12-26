@@ -8,14 +8,14 @@ import { RUN_STATUS } from './accuracyModel.js';
 
 /** The pieces the AI accuracy tabs share. */
 
-/** A change in points. It takes a color only where the counts behind it are large enough to mean something. */
+/** A change in points. It takes a color only where it is larger than chance would explain. */
 export const Change = ({ value, isSure = true, comparison }) => (
     <ChangeTag value={value} format="points" goodDirection={isSure ? 'up' : 'none'} comparison={comparison} />
 );
 
 Change.propTypes = {
     value: PropTypes.number,
-    /** False when too few flags were decided to call the change good or bad. */
+    /** False when chance could explain the change, so it is neither good nor bad. */
     isSure: PropTypes.bool,
     comparison: PropTypes.node,
 };
@@ -41,7 +41,8 @@ Figure.propTypes = {
     note: PropTypes.node,
 };
 
-const TILES = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, var(--card-min-width-sm)), 1fr))', gap: 'var(--grid-gutter)' };
+// Two to a row at the least, so on a phone the table is still near.
+const TILES = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(calc(50% - var(--grid-gutter)), var(--card-min-width-sm)), 1fr))', gap: 'var(--grid-gutter)' };
 
 /** The figures over a table, one Card each, or their shapes while they load. */
 export const Figures = ({ items, isLoading = false }) => (
@@ -61,8 +62,8 @@ Figures.propTypes = {
 
 /** A measured share as a bar, then its words. The bar keeps one width so rows compare. */
 export const Meter = ({ value, max = 100, label, words, children }) => (
-    <span style={{ ...row, inlineSize: '100%' }}>
-        <span style={{ flex: '0 1 var(--width-500)', minInlineSize: 'var(--inline-xl)' }} aria-hidden={words ? undefined : true}>
+    <span style={row}>
+        <span style={{ flex: 'none', inlineSize: 'var(--width-500)' }}>
             <ProgressBar type="measurement" value={value} max={max} ariaLabel={label} getValueLabel={() => words} />
         </span>
         {children}

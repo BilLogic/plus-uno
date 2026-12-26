@@ -57,7 +57,7 @@ export const areaRows = ({ decisions, areas, weeks, week, configuration }) => {
             change: rate === null || rateBefore === null ? null : rate - rateBefore,
             isSmall: now.decided < SMALL_SAMPLE,
             isLow: now.decided >= SMALL_SAMPLE && rate < LOW_AGREEMENT,
-            isChangeSmall: now.decided < SMALL_SAMPLE || (from?.decided ?? 0) < SMALL_SAMPLE,
+            isChangeClear: Boolean(from) && isClearGap(now, from),
         };
     });
 };
@@ -74,7 +74,7 @@ export const summaryOf = ({ decisions, severity, weeks, week, configuration }) =
         rate,
         rateBefore,
         change: rate === null || rateBefore === null ? null : rate - rateBefore,
-        isChangeSmall: now.decided < SMALL_SAMPLE || before.decided < SMALL_SAMPLE,
+        isChangeClear: isClearGap(now, before),
         notViolation: now.decided - now.agreed,
         top: topReason(now.reasons),
         severityChanged: severity.find((s) => s.configuration === configuration && s.week === week)?.changed ?? 0,
