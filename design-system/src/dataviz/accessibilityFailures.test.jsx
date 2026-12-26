@@ -370,9 +370,9 @@ describe('Chart accessibility and keyboard navigation', () => {
             WordCloud: () => ({ data: [{ name: '<Sample>', weight: 10 }] }),
             DonutChart: () => ({ segments: [{ label: '<Sample>', value: 10 }] }),
             GaugeChart: () => ({ value: 75, label: '<Sample>' }),
-            ParliamentChart: () => ({ data: [{ name: '<Sample>', y: 10 }] }),
+            ParliamentChart: () => ({ data: [{ name: '<Sample>', value: 10 }] }),
             PieChart: () => ({ data: [{ name: '<Sample>', y: 10 }] }),
-            PyramidChart: () => ({ data: [{ name: '<Sample>', y: 10 }] }),
+            PyramidChart: () => ({ data: [{ name: '<Sample>', value: 10 }] }),
             SunburstChart: () => ({ data: [{ id: '<Root>', name: '<Root>' }, { id: '<Child>', parent: '<Root>', name: '<Child>', value: 10 }] }),
             TreemapChart: () => ({ data: [{ id: '<Root>', name: '<Root>' }, { id: '<Child>', parent: '<Root>', name: '<Child>', value: 10 }] }),
             AreaChart: () => ({ categories: ['<Sample>'], data: [{ name: 'Scores', data: [10] }] }),
@@ -401,7 +401,8 @@ describe('Chart accessibility and keyboard navigation', () => {
             const describe_ = (pt) => (chart.options?.accessibility?.point?.descriptionFormatter
                 ? chart.options.accessibility.point.descriptionFormatter(pt)
                 : (pt.graphic?.element?.getAttribute('aria-label') || ''));
-            const reached = points.filter((pt) => !pt.isNull && (chart.options?.accessibility?.point?.descriptionFormatter || pt.graphic));
+            const reached = points.filter((pt) => chart.options?.accessibility?.point?.descriptionFormatter || pt.graphic);
+            expect(reached.length, `${name} has a point to read`).toBeGreaterThan(0);
             const descriptions = reached.map(describe_);
             descriptions.forEach((desc, i) => {
                 expect(desc, `${name} point ${i} description`).toBeTruthy();
