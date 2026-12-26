@@ -38,7 +38,10 @@ const candidates = Object.values(index.entries).filter(
 const isShown = (e) => shown.has(`${resolve(e.importPath)}#${e.exportName}`);
 const titlesWithShown = new Set(candidates.filter(isShown).map((e) => e.title));
 // A title no docs page quotes keeps only its plain stories, never its interaction tests.
-const keep = candidates.filter((e) => isShown(e) || (!titlesWithShown.has(e.title) && !e.tags.includes('play-fn')));
+// Stories whose name promises a state that only a click script reaches: previews run no scripts.
+const misleading = JSON.parse(readFileSync('.design-sync/skip-stories.json', 'utf8'));
+const misleads = (e) => (misleading[e.title.split('/').pop()] || []).includes(e.name);
+const keep = candidates.filter((e) => !misleads(e) && (isShown(e) || (!titlesWithShown.has(e.title) && !e.tags.includes('play-fn'))));
 
 writeFileSync(`${sb}/index.json`, JSON.stringify({ ...index, entries: Object.fromEntries(keep.map((e) => [e.id, e])) }));
 console.log(`stories ${Object.values(index.entries).filter((e) => e.type === 'story').length} -> ${keep.length}, titles ${new Set(keep.map((e) => e.title)).size}`);

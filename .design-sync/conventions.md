@@ -1,5 +1,8 @@
 # Building with PLUS
 
+**Keep this page private.** It stays private until two things are settled: the Highcharts license
+(PLUS uses it under the non-commercial license) and the internal Figma and GitHub links in the notes.
+
 PLUS is the design system of the PLUS tutoring platform. Everything is on `window.PlusDS`
 (React). No provider or wrapper is needed: load `components/bundle.js` and `components/bundle.css`.
 
@@ -38,6 +41,17 @@ PLUS is the design system of the PLUS tutoring platform. Everything is on `windo
 - Others: `FlagGroup`, `FrameToggle`, `HeadingContextProvider`, `OpenTabsProvider`, `SidebarAccount`,
   `SearchFieldAction`, `InlineEditableTextfield`, `SoundProvider`, `TypingText`
 
+## Props of the parts that have no card
+- `RowAction`: `word` (the text people see), `label` (spoken name, must contain the word), `onClick`.
+  Without `word` or `menu` it draws nothing.
+- Panel: `<PanelContainer width={…}>` holds `<PanelHeader title="…" actions={<PanelCloseAction onClick={…} />} />`,
+  `<PanelBody>` and `<PanelFooter>`. The action parts take `onClick`.
+
+## Spacing you add yourself
+- `Page` puts no space between a `Section` and a `Table` after it, and `PanelBody` none between its children:
+  wrap them in `display: 'flex', flexDirection: 'column', gap: 'var(--space-200)'`.
+- There is no stat tile component. Use `Card` with a label and a `font: var(--heading-md)` number.
+
 ## Example
 
 ```jsx
@@ -53,3 +67,83 @@ const { Frame, Page, Section, Button, TextField, Sidebar } = window.PlusDS;
   </Page>
 </Frame>
 ```
+
+## Start from a real page
+
+`window.PlusDS.screens` holds the product's screens and screen parts, one entry per state.
+`renderScreen(title, state, overrides)` returns one as a React element to render; `art` holds the brand pictures as image sources.
+
+```jsx
+const { renderScreen, art } = window.PlusDS;
+renderScreen('Home/Overview');                 // the first state
+<img src={art['<path under assets/images>']} alt="" />
+```
+
+A mounted screen is one block: its parts cannot be edited one by one on a canvas. To change a
+screen, rebuild that area from the components above, using the screen as the reference.
+
+Titles and states:
+
+<!-- screens:start -->
+- `Admin/Coaching/Flags table`: Mine, RecordingOpen, Decided, Loading, CouldntLoad, CaughtUp
+- `Admin/Coaching/Overview`: Mine, RecordingOpen
+- `Admin/Sessions/Approvals table`: ToDecide, AllTutors, DecisionPanelNoLead, DecisionPanelFilled, WeeklyChangeRequest, NoLongerNeedsADecision, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, OneWentWhileAsking, NoneLeftToDecide, Decided, Automated
+- `Admin/Sessions/Escalations table`: Open, AllTutors, Closed, EscalationPanelOpen, SharedNote, FromACoachingReview, ClosedPanel, NoOpenEscalations, NoMatch, Loading, CouldntLoad
+- `Admin/Sessions/Overview`: ScheduleWeek, ScheduleDay, ScheduleTable, SessionWithNoLead, NoSessions, Loading, CouldntLoad, CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated, Escalations, HandleAnEscalation, ClosedEscalations, NoOpenEscalations, Reflections, ReadAReflection, NoReflections
+- `Admin/Sessions/Reflections table`: ThisWeek, AllTutors, ReflectionPanelOpen, Escalated, NoneYet, NoMatch, Loading, CouldntLoad
+- `Admin/Sessions/Schedule`: Week, Day, TableView, SessionWithNoLead, CanceledSession, NothingNeedsYou, NoMatch, NoSessions, Loading, CouldntLoad
+- `Admin/Students/Add student modal`: Search, Found, NewStudent, DidNotSave
+- `Admin/Students/Overview`: AllStudents, StudentOpen, OneTeachersRoster, RosterRequests, MoveRequest, LeftTheSchool, DeclineRequest, ConfirmTheClass, MissingDetails, PreferredName, DuplicateStudents, DuplicateWithTwoSchoolIds, SchoolUpdate, SchoolUpdateThatLooksBroken, NothingToDecide, AddStudent, AddStudentFound, AddStudentNew, Loading, CouldntLoad, NoStudents, NoMatch, TeacherRosterCheck, TeacherRosterCheckSent, TeacherRosterCheckExpired, MissingStudent
+- `Admin/Students/Requests table`: ToDecide, Move, Duplicate, TwoSchoolIds, SchoolUpdate, BrokenUpdate, NothingToDecide, NoMatch, Loading, CouldntLoad
+- `Admin/Students/Roster check form`: Right, WithIssues, Sent, DidNotSend, Expired, NoStudents, Loading, CouldntLoad
+- `Admin/Students/Roster table`: Active, OneRoster, EmailedRoster, OffTheRoster, PanelOpen, Empty, NoMatch, Loading, CouldntLoad
+- `Admin/Tutors/Attendance strip`: Default, AllAttended, MissedWeeks, ExcusedWeek, NoSessionsYet
+- `Admin/Tutors/Detail`: Record, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveTutor, DiscardEdits, RemoveDidntWork, Loading, CouldntLoad
+- `Admin/Tutors/Overview`: MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, BulkSelection, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, AddOneTutor, FieldErrors, DuplicateEmail, AddDidntWork, ChooseACSV, ReadingTheFile, RowsNeedAttention, Done
+- `Home/Inbox panel`: LeadTutor, Supervisor, Tutor, AllTab, EmptyUnread
+- `Home/Notice message`: FillInOpen, FillInTaken, FillInsThisWeek, FeedbackReady, NewClip, AfterCancellation
+- `Home/Overview`: Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow, Lead, LeadError, TutorInbox, CertificateEarned, LeadInbox, TutorMenu, LeadMenu, Supervisor, SupervisorFilter, SupervisorMissedSession, SupervisorLoading, SupervisorError, SupervisorInbox, SupervisorMenu
+- `Home/Profile menu`: LeadTutor, Supervisor, Tutor
+- `Home/Students card`: Default, DuringTheSession, NoStudentHistory
+- `Home/To do section (Supervisor)`: Default, KindCoaching, CallOffsFailed, KindMenuOpen, QuietDay, Busiest
+- `Home/To do section`: Default, ToDoView, DoneView, ReflectionsOwed, Busiest, AllCaughtUp, CertificateEarned
+- `Home/Today card (Lead tutor)`: LeadJoinOpens, LeadLive, LeadDoneEarlierToday, LeadNoSessionToday, LeadBeforeTheSession
+- `Home/Today card`: BeforeTheSession, StartsSoon, StartingNow, Live, EndingSoon, Ended, TwoSessionsToday, FreeDay, TodayCanceled, SemesterOver, Loading, SessionsDidntLoad
+- `Login/Before you start`: BeforeYouStart, RequiredBoxMissing, Saving, DidNotSave
+- `Login/Login card`: Default, NoInvitation, LoggedOut, SessionEnded, LoginFailed, GooglePending, CleverPending
+- `Login/Overview`: Login, NoInvitation, LoggedOut, SessionEnded, LoginFailed, GooglePending, CleverPending
+- `Login/Try a demo`: Demo, NothingPicked
+- `Toolkit/Feedback/Feedback item`: TryNextClosed, SupervisorClosed, TryNextOpen, DoingWellOpen, SupervisorOpen, ExampleItems
+- `Toolkit/Feedback/Feedback streak`: OnAStreak, NoTipTried
+- `Toolkit/Feedback/Overview`: Current, Earlier, NewTutor, NoRecordings, Loading, LoadError
+- `Toolkit/Reflections/AI note cleanup`: NoteFromTheSession, InReview, Kept, NoNote
+- `Toolkit/Reflections/AI question block`: ReadingYourNotes, ReadingPastReflections, ReadingAPastTranscript, CheckingAPastRecording, QuestionReady
+- `Toolkit/Reflections/Form feedback section`: Empty, RatedOnly, RatedWithComments, UnansweredOnSubmit
+- `Toolkit/Reflections/No-show modal`: Form, ReasonOpen, Other, Error, Sent
+- `Toolkit/Reflections/Overview`: Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow, MissedSessionDecided
+- `Toolkit/Reflections/Recording upload section`: Empty, Uploading, Failed, Uploaded, MissingOnNext, DidNotRecord
+- `Toolkit/Reflections/Reflection charts card`: WithReflectionsOwed, CaughtUp
+- `Toolkit/Reflections/Reflection due card`: Owed, CaughtUp, OneToWrite, NextIsOverdue
+- `Toolkit/Reflections/Reflections table`: WithReflectionsOwed, CaughtUp, ToWriteEmpty
+- `Toolkit/Reflections/Report card`: Empty, RecordingNo, RecordingYes, SubmitWithGaps, Sent
+- `Toolkit/Reflections/Report what happened`: WholeFlow, ReportWhatHappened, RecordingYes, SubmitWithGaps, RecordingMissingOnSubmit, ReportSent
+- `Toolkit/Reflections/Roster recap section`: OpenPendingAndSaved, Collapsed
+- `Toolkit/Reflections/Session info card`: CarriedOver, MissingValues
+- `Toolkit/Reflections/Student questions section`: Collapsed, Open, OpenWithAnswers, OpenWithError, Done, ReadOnly, ConcernChosen, CollapsedWithError
+- `Toolkit/Reflections/Submitted modal`: Submitted, WithAnEscalation, FromReflections
+- `Toolkit/Reflections/Whole session section`: Open, UnansweredOnSubmit, Rated2, Rated3, Rated5, RatedFollowUpUnansweredOnSubmit
+- `Toolkit/Sessions/Checklist row`: Unchecked, Checked, WithSecondLine, TrackedStepWaiting, TrackedStepChecked
+- `Toolkit/Sessions/Detail`: WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpButton, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome
+- `Toolkit/Sessions/Goal check-in section`: ProgressUpdate, EffortUpdate, ProgressSet, Strategy, StrategyListOpen, StrategyMissing, StrategyChosen, ProgressCheck, EffortCheck, BannerHidden, WriteYourOwn
+- `Toolkit/Sessions/Overview`: OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarCalledOff, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen, CalendarSwap
+- `Toolkit/Sessions/Roster changes section`: WalkIn, WalkInOnAPhone, PopupMore, EditName, NameSaved, ReportMoved, ReportSame, Sent, Outcome
+- `Toolkit/Sessions/Student modal`: NoteEmpty, Typing, Saved, SaveFailed, TooLong, TipOpen, EveryConfidence, NoNotesYet, AllNotes, Goals, GoalsChecked, GoalsEmpty, NoPastNotes, PastNotes, PastNotesOpen, PastNotesFourOrMore, AllPastNotesShown
+- `Toolkit/Sessions/Student table`: ToDo, Done, BeforeAttendance, Absent, AttendanceListOpen, EngagementListOpen, NoStudents, Loading, LoadError, Peak
+- `Toolkit/Students/Overview`: StudentsList, NoMatch, Loading, LeadView
+- `Toolkit/Students/Students table`: AllStudents, NeedsSupport, EligibleForReward, Loading, NoMatch
+- `Training/Clips/Overview`: Library, SeeAll, Filtered, Saved, SavedEmpty, FirstVisit, Loading, LoadError
+- `Training/Lessons/Detail`: Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, CheckYourself, DoneLessonReopened
+- `Training/Lessons/Overview`: Lessons, ManyLessonsAssigned, FirstVisit, NothingAssigned, EveryLessonDone, Loading, CouldntLoadLessons, FilterWithNoMatch, LessonComplete
+- `Training/Onboarding/Detail`: BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Reflect, ModuleDone, DoneModuleReopened, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone
+- `Training/Onboarding/Overview`: Onboarding, NotStarted, LessonsLeft, OneStepLeft, Loading, Done, DoneModulesOpen, LeadTutor, FinishedModule
+<!-- screens:end -->

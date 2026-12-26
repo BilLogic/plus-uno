@@ -3,7 +3,8 @@
 // Google Fonts import + Font Awesome + the compiled component CSS. Run from the repo root.
 import { build, esmExternalRequirePlugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +20,12 @@ await build({
   logLevel: 'warn',
   // React stays external, including the require("react") some bundled dependencies make.
   plugins: [esmExternalRequirePlugin({ external: [/^react($|\/)/, /^react-dom($|\/)/] }), react({ include: /\.(jsx?|tsx?)$/ })],
-  resolve: { alias: { '@': resolve(ds, 'src') }, dedupe: ['react', 'react-dom', 'motion'] },
+  resolve: { alias: [
+    { find: /^storybook\/test$/, replacement: resolve(root, '.design-sync/extras/storybook-test-stub.js') },
+    { find: /^storybook\/internal\/csf$/, replacement: resolve(root, '.design-sync/extras/storybook-csf-stub.js') },
+    { find: /^.*\/(PartPage|ScreenPage|FlowPage)\.jsx$/, replacement: resolve(root, '.design-sync/extras/docs-page-stub.jsx') },
+    { find: '@', replacement: resolve(ds, 'src') },
+  ], dedupe: ['react', 'react-dom', 'motion'] },
   define: { 'process.env.NODE_ENV': '"production"' },
   oxc: { include: /\.(jsx?|tsx?)$/, lang: 'jsx' },
   css: { preprocessorOptions: { scss: { loadPaths: [resolve(ds, 'src/tokens'), resolve(ds, 'src/styles')], silenceDeprecations: ['import', 'legacy-js-api'] } } },
@@ -28,7 +34,7 @@ await build({
     emptyOutDir: false,
     minify: false,
     copyPublicDir: false,
-    lib: { entry: resolve(ds, 'src/components/index.js'), formats: ['es'], fileName: () => 'index.js' },
+    lib: { entry: resolve(root, '.design-sync/entry.js'), formats: ['es'], fileName: () => 'index.js' },
     rolldownOptions: {
       moduleTypes: { '.js': 'jsx' },
       output: { codeSplitting: false },
@@ -54,9 +60,18 @@ writeFileSync(
     componentCss.replace(/@charset "UTF-8";\n?/g, ''),
   ].join('\n'),
 );
+// Shrink the bundle (the page takes 6 MB): re-encode the art, add the React 18 shim, minify.
+const lib = resolve(out, 'index.js');
+const { names } = await exportNames(lib);
+const code = await shrinkImages(readFileSync(lib, 'utf8'));
+const shim = readFileSync(resolve(root, '.design-sync/react18-host.js'), 'utf8');
+const esbuild = createRequire(resolve(root, '.ds-sync/package.json'))('esbuild');
+writeFileSync(lib, (await esbuild.transform(`${shim}\n${code}`, { minify: true, format: 'esm', legalComments: 'none' })).code);
+writeScreenList();
+console.log(`library ${(statSync(lib).size / 1e6).toFixed(1)} MB`);
+
 // Type entry: the converter discovers components from .d.ts exports, and the DS ships none.
 // Props come from config dtsPropsFor. dist/types is the first place it looks under dist/.
-const { names } = await exportNames(resolve(out, 'index.js'));
 const types = resolve(ds, 'dist/types');
 rmSync(types, { recursive: true, force: true });
 mkdirSync(types, { recursive: true });
@@ -72,4 +87,52 @@ async function exportNames(file) {
   const block = src.slice(src.lastIndexOf('\nexport {'));
   const list = block.slice(block.indexOf('{') + 1, block.indexOf('}'));
   return { names: list.split(',').map((s) => s.trim().split(/\s+as\s+/).pop()).filter(Boolean) };
+}
+
+// Traced illustrations are megabytes of SVG paths. Redraw every large picture as a 480px WebP.
+async function shrinkImages(src) {
+  const found = [...new Set(src.match(/data:image\/(?:svg\+xml|webp|png|jpeg)[;,][^"\n]{30000,}(?=")/g) || [])];
+  if (!found.length) return src;
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  let result = src;
+  for (const literal of found) {
+    const uri = JSON.parse(`"${literal}"`);
+    const small = await page.evaluate(async (from) => {
+      const img = new Image();
+      img.src = from;
+      await img.decode();
+      const scale = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/webp', 0.8);
+    }, uri);
+    if (small.length < literal.length) result = result.split(literal).join(small);
+  }
+  await browser.close();
+  return result;
+}
+
+// The README header lists what `screens` holds, read from the story files.
+function writeScreenList() {
+  const found = {};
+  const dir = resolve(ds, 'src/screens');
+  for (const f of readdirSync(dir, { recursive: true }).filter((n) => n.endsWith('.stories.jsx')).sort()) {
+    const text = readFileSync(resolve(dir, f), 'utf8');
+    const title = text.match(/title:\s*'Screens\/([^']+)'/)?.[1];
+    if (!title) continue;
+    const states = text.split(/^export const /m).slice(1)
+      .filter((block) => !/tags:\s*(TEST\b|\[[^\]]*'test-only')|render: render\w*Docs|<(PartPage|ScreenPage)\b/.test(block.split(/^(?:const|function|\/\*\*)/m)[0]))
+      .map((block) => block.match(/^\w+/)[0])
+      .filter((n) => !/^Test|^[A-Z0-9_]+$|PageStory$/.test(n));
+    if (!states.length) continue;
+    found[title] = [...new Set([...(found[title] || []), ...states])];
+  }
+  const list = Object.entries(found).sort().map(([t, s]) => `- \`${t}\`: ${s.join(', ')}`).join('\n');
+  const file = resolve(root, '.design-sync/conventions.md');
+  const [head, , tail = ''] = readFileSync(file, 'utf8').split(/(<!-- screens:start -->[\s\S]*?<!-- screens:end -->)/);
+  writeFileSync(file, `${head}<!-- screens:start -->\n${list}\n<!-- screens:end -->${tail}`);
 }

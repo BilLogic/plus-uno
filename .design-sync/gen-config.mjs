@@ -25,7 +25,7 @@ const tsType = (p) => {
 };
 const comment = (p) => {
   const parts = [p.description, p.default != null && `Default: ${p.default}`, p.deprecated && `@deprecated ${p.deprecated}`];
-  const text = parts.filter(Boolean).join(' ').replaceAll('*/', '* /').replace(/\s+/g, ' ').trim();
+  const text = parts.filter(Boolean).join(' ').replace(/\s*\(ds guide [^)]*\)/g, '').replaceAll('*/', '* /').replace(/\s+/g, ' ').trim();
   return text ? `/** ${text} */\n` : '';
 };
 
