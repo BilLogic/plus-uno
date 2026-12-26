@@ -63,7 +63,10 @@ const KIND_ICON = {
 const MORE = 'More';
 
 /** Who sees tips and notes, as the info button's tooltip says it. */
-export const VISIBILITY = 'Tutors and supervisors see tips and notes.';
+export const VISIBILITY = 'Fellow tutors and supervisors can read tips and notes.';
+
+/** Who reads what a tutor writes, in sight above Today's note, so it is known before anything is typed. */
+export const NOTES_READERS = 'Fellow tutors and supervisors can read these notes.';
 
 /** A tip's confidence, read from its evidence: High at 3+ tutors and 5+ sessions, Medium at 2+ and 3+, else Low. */
 export const confidenceOf = ({ tutors, sessions }) => {
@@ -934,6 +937,7 @@ const StudentModal = ({
             <Section
                 data-testid="student-popup-notes"
                 title="Notes"
+                description={NOTES_READERS}
                 actions={notes.length ? <Button text="See all notes" appearance="subtle" spacing="compact" onClick={seeAll} /> : undefined}
             >
                 <div ref={noteField}>
@@ -991,7 +995,7 @@ const StudentModal = ({
             </div>
             {unnamedNotice}
             {unsaved([...noteFailed, ...failedElsewhere])}
-            <Section title="All notes" description={`All notes about ${first} from every tutor, newest first.`}>
+            <Section title="All notes" description={`Every tutor’s notes about ${first}, newest first. ${NOTES_READERS}`}>
                 <div style={NOTES}>
                     {notes.map((n, index) => (
                         <Comment key={`${n.when}-${index}`} author={n.author} time={n.when} content={n.text} />

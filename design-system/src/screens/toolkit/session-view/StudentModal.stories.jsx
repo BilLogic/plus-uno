@@ -43,10 +43,10 @@ export const ANATOMY = [
     { label: 'Tabs', selector: `${DIALOG} [role="tablist"]`, component: 'Modal tabs', description: 'Tips and notes (open first) and Goals', side: 'start', at: 'start' },
     { label: 'Tips', selector: `${TIPS} .plus-container-section-header h2`, component: 'Heading (Section header)', description: 'Names the tips; its description opens with the AI sparkle', side: 'start', at: 'start' },
     { label: 'AI summary line', selector: `${TIPS} [data-ai-summary]`, component: 'AiIcon and text', description: '"AI summary of {n} notes from {m} tutors · Updated {date}"', side: 'start', at: 'middle' },
-    { label: 'Who sees this', selector: `${TIPS} button[aria-label="Who sees this"]`, component: 'IconButton, subtle', description: 'Its tooltip says tutors and supervisors see tips and notes', side: 'end', at: 'start' },
+    { label: 'Who sees this', selector: `${TIPS} button[aria-label="Who sees this"]`, component: 'IconButton, subtle', description: 'Its tooltip says fellow tutors and supervisors can read tips and notes', side: 'end', at: 'start' },
     { label: 'Tip row', selector: `${TIPS} .plus-accordion-item`, component: 'AccordionItem', description: 'Try, Watch or Avoid with its icon, and the tip, which wraps when it must', side: 'start', at: 'middle' },
     { label: 'Confidence', selector: `${TIPS} [data-confidence]`, component: 'Tag, gray', description: 'Appears once a tip is open: High, Medium or Low confidence; its tooltip names the tutors, sessions and when it was last seen', side: 'end', at: 'middle' },
-    { label: 'Notes', selector: `${NOTES} .plus-container-section-header h2`, component: 'Heading (Section header)', description: 'Names the notes section', side: 'start', at: 'middle' },
+    { label: 'Notes', selector: `${NOTES} .plus-container-section-header h2`, component: 'Heading (Section header)', description: 'Names the notes section; its description says fellow tutors and supervisors can read these notes', side: 'start', at: 'middle' },
     { label: 'See all notes', selector: `${NOTES} .plus-container-section-header button`, component: 'Button, subtle', description: 'Turns the Modal into All notes', side: 'end', at: 'middle' },
     { label: 'Today’s note', selector: `${NOTES} textarea`, component: 'TextArea', description: 'Today’s note for this student; it saves as the tutor types', side: 'bottom', at: 'middle' },
     { label: 'Save status', selector: `${NOTES} .plus-field-caption`, component: 'TextArea caption', description: '"Saved" with a check after the note saves; "Notes save as you type" the rest of the time', side: 'bottom', at: 'end' },
@@ -57,7 +57,7 @@ export const ANATOMY = [
 export const RULES = [
     'One Modal, 8 columns wide: See all notes turns it into All notes, and Back returns; it never opens a second Modal.',
     'One press on Notes and goals only opens it: the second half of a double press doesn’t close it, and Enter held down types nothing in the note.',
-    'Tutors and supervisors see tips and notes; the info button beside Tips says so.',
+    'Fellow tutors and supervisors can read tips and notes. The line under Notes says so before a tutor types, and the info button beside Tips says it for both.',
     'Tips are an AI summary of every tutor’s notes, grouped Try, Watch and Avoid. Confidence is High at 3 or more tutors and 5 or more sessions, Medium at 2 and 3, Low below.',
     'Today’s note saves 800 ms after typing stops, and "Saved" shows for 2 seconds. A failed save keeps the text and offers Try again; a note over 500 characters does not save until shortened. Every save from the pop-up belongs to its student and session, not to the pop-up: saves of one thing go one at a time, one that lands late leaves what is open alone, and one that fails is said in the pop-up, or by a danger Flag that stays, with Try again, once it is closed. A report or goal check-in not yet sent is kept when the pop-up closes, until it is sent or the session ends.',
     'Today’s note is kept with the session for each student: it is still there after closing, a stage change or Save and exit, and arrives in Reflect as the student’s Session note.',
@@ -257,7 +257,7 @@ export const AllNotes = {
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
         await expect(dialog.getByRole('heading', { name: 'All notes' })).toBeInTheDocument();
-        await expect(dialog.getByText('All notes about Iris from every tutor, newest first.')).toBeInTheDocument();
+        await expect(dialog.getByText('Every tutor’s notes about Iris, newest first. Fellow tutors and supervisors can read these notes.')).toBeInTheDocument();
         await expect(dialog.getByRole('button', { name: 'Back' })).toBeInTheDocument();
         await expect(dialog.queryByRole('tablist')).toBeNull();
     },
