@@ -42,3 +42,32 @@ describe('a load that failed', () => {
         expect(screen.getByRole('status').textContent).toBe('');
     });
 });
+
+/** A record page: nothing titled above its failure, and its title comes with the record. */
+const Record = ({ answer }) => {
+    const [status, setStatus] = useState('error');
+    return (
+        <main>
+            {status === 'error' ? <LoadFailed header="Record didn’t load" description="Try again." onRetry={() => setStatus(answer)} /> : null}
+            {status === 'loading' ? <button type="button" onClick={() => setStatus('ready')}>Answer</button> : null}
+            {status === 'ready' ? <h1>Ada Park</h1> : null}
+        </main>
+    );
+};
+
+describe('a failed load with no title above it', () => {
+    it('leaves focus on the title that arrives with the record', async () => {
+        const user = userEvent.setup();
+        render(<Record answer="ready" />);
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Ada Park' })));
+    });
+
+    it('borrows no part of the page while the title is still loading', async () => {
+        const user = userEvent.setup();
+        render(<Record answer="loading" />);
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        expect(document.activeElement).toBe(document.body);
+        expect(document.querySelector('[data-borrowed-focus]')).toBeNull();
+    });
+});
