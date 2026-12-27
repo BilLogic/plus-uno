@@ -48,7 +48,7 @@ Every embodiment, including Slack.
 2. **Props are read from source** (`read-source-first`, `no-hallucinated-props`): open the component's source before using a prop, and use only the props it declares.
 3. **Icons are Font Awesome Free** (`FA-Free-only`): `fa-solid`, `fa-regular`, `fa-brands`.
 4. **Notion writes follow `docs/connectors/notion/`**: select options, pillars, features and OKRs exact-match the database's own; a missing value is a question for the requester.
-5. **PLUS components first; behavior and drag on ui-sdk** (`PLUS-components-first`): use the PLUS component if one exists; for behavior (open/closed state, focus, keyboard) or drag none has, build on ui-sdk directly by its `ui-sdk` skill and `docs/engineering/ui-sdk.md`, styled with `--ds-*` tokens (ADR-055), and propose a PLUS component when a second screen needs it; all other markup, Storybook docs chrome included, is PLUS components and `--ds-*` tokens. PLUS ships no Bootstrap (ADR-042).
+5. **PLUS components first; behavior and drag on ui-sdk** (`PLUS-components-first`): a screen made of PLUS components needs no ui-sdk reading; a prototype that needs behavior (open/closed state, focus, keyboard) or drag none has takes the simplest thing that works, styled with `--ds-*` tokens; a piece joining the design system is built on ui-sdk by the `ui-sdk` skill, which already contains `docs/engineering/ui-sdk.md` (a tool without skills reads that page). Propose a PLUS component when a second screen needs it (ADR-055); all other markup, Storybook docs chrome included, is PLUS components and `--ds-*` tokens. PLUS ships no Bootstrap (ADR-042).
 
 <!-- ide-only -->
 ### Code authoring — IDE only

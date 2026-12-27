@@ -18,9 +18,7 @@ Generate the prototype plan — **open by restating the confirmed brief card**
 the five stages in `design-system/guidelines/overview.md`
 (**Container → Blocks → Pieces → Polish → Motion**): the container shell and slots ·
 blocks and governing patterns · components and any local components (method §4) ·
-token roles · motion and prototype outputs. An
-interaction `docs/engineering/ui-sdk-parts.md` marks not wrapped, or omits, gets
-a note (`docs/engineering/ui-sdk.md`) the designer confirms.
+token roles · motion and prototype outputs.
 
 ## Build (Step 4)
 
@@ -84,12 +82,11 @@ the shape script and records the rest as unavailable, not as failures:
   main action twice, make a save fail, leave half-way and come back, use the
   keyboard alone. The rules: the "Saving, editing" row of
   `design-system/guidelines/overview.md`, and `ds guide accessibility` § Focus.
-- **Each interaction note**: `docs/engineering/ui-sdk.md` § Done when.
 - Open the running preview: pages render, key interactions work, console
   clean; the browser is the check of record for UI. Screenshot after motion
   settles, or read computed opacity: a mid-enter overlay looks washed out.
 
 **Exit (required):** done means **reviewers/ds-lens** has run and each
 finding is fixed or listed with its rule. The report lists both; manifest: fidelity · tools · PRD link · `ds check`
-result (`clean` or escapes) · new behaviors (note, unchecked) ·
+result (`clean` or escapes) · new behaviors (unchecked) ·
 sample rows that broke a PRD rule · other failures. Then `skills/uno-review` (stage lens).

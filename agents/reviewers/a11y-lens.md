@@ -27,5 +27,5 @@ Judges an artifact's accessibility: color contrast, focus order, accessible labe
   - where is focus, and what would a second Enter do? § Focus of that page
   - is what I heard true, and does each repeated button say what it acts on? § Screen readers
   - can I reach every explanation by touch? `design-system/src/components/messaging/Tooltip/Tooltip.mdx` § Accessibility
-- `docs/engineering/ui-sdk.md` § Done when: keys, focus and agent names of a control the build made for itself
+- `docs/engineering/ui-sdk.md` § Done when: keys, focus and agent names of a design-system control with behavior of its own
 - Scored by: `docs/evals/rubrics/uno-review.md`

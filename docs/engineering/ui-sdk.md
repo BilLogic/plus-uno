@@ -11,29 +11,35 @@ behavior, composing parts, building a missing component, making it agent-ready
 and testing it. This page holds what PLUS decides for itself, and it wins where
 the two differ. The two load together. ADR-055 is the decision behind both.
 
+## Which job is this
+
+| The job | What to do |
+|---|---|
+| A screen made of PLUS components | Use them through their props (`npm run ds -- get <Name>`). Stop here: nothing else on this page, in ui-sdk's skill or in its docs applies. |
+| A prototype that needs something PLUS lacks | The simplest thing that works: a ready-made `@ui-sdk/react` component when one fits and PLUS has none (§ Use ours instead), otherwise plain React with PLUS components and `--ds-*` tokens. Name every control and keep it on a native button or input, so the keyboard works. Skip the interaction note, the agent test and a ui-sdk primitive of your own, and name the gap in the artifact manifest. |
+| A piece joining the design system (`design-system/src`) with behavior of its own | The whole of this page and ui-sdk's skill. |
+
 ## Pick the path
 
-**Use the PLUS component if one exists. Otherwise use ui-sdk directly, styled as
-PLUS with `--ds-*` tokens.** This is the one rule for everything built here: a
-component, a pattern, a Part, a Screen, a Flow and a prototype. Everything a
-person sees is PLUS (its look, tokens, names and wording), with ui-sdk
-underneath wherever it has the behavior. Take the first that fits:
+For a piece joining the design system. Everything a person sees is PLUS (its
+look, tokens, names and wording), with ui-sdk underneath wherever it has the
+behavior. Take the first that fits:
 
 1. **PLUS has the component.** From a need, `docs/engineering/ui-sdk-parts.md`
    names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
    component, § Use ours instead names it. Use it through its props.
    `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
    like `Spinner`, are written by hand.
-2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
-   directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
-   following the skill's `references/build-interface.md`.
+2. **`@ui-sdk/react` has the component and PLUS doesn't.** Build the PLUS
+   component on it, following the skill's `references/build-interface.md`.
 3. **Neither has it.** Build a ui-sdk primitive from `@ui-sdk/core` behaviors,
    following the skill's `references/create-component.md`. Name the gap in the
-   PR or the artifact manifest.
+   PR.
 
-A piece built on path 2 or 3 stays beside its first user. When a second screen needs it,
-propose it for the design system; Bill approves the move
-(`docs/engineering/local-components.md`, rung 4).
+A piece built in a prototype stays beside its first user. When a second screen
+needs it, propose it for the design system; Bill approves the move
+(`docs/engineering/local-components.md`, rung 4), and it is then built by this
+path.
 
 When ui-sdk's version is worse than what PLUS has, keep PLUS's for that piece,
 record the reason in `docs/engineering/ui-sdk-parts.md` § What PLUS keeps, and
@@ -111,10 +117,9 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 
 ## The interaction note
 
-Write one before any code on path 2 or 3. It is the brief for the build, the
-list the tests press, and what review and handoff read. In a prototype it lives
-in `prototypes/<slug>/INTERACTIONS.md`, linked from the manifest; for a
-design-system component, in the PR.
+For a piece joining the design system: write it in the PR before any code on
+path 2 or 3. It is the brief for the build, the list the tests press, and what
+review and handoff read.
 
 - **Does:** what the person can do, one line per action, by pointer and by touch.
 - **Keys:** each key and its result, for the first version.
@@ -164,18 +169,16 @@ and `tableBehavior.js`, beside their components.
 
 ## Done when
 
+For a piece joining the design system. Where ui-sdk's skill asks for tests or
+agent readiness in a screen or a prototype, the table at the top wins.
+
 - Every key and focus move in the interaction note has a test that presses it, including
   where focus lands after a close or a removal. For a ui-sdk primitive, add
   `checkDirection` from `@ui-sdk/core/testing`, plus `checkPattern` where its
   role is one the installed version covers (`treegrid`, `grid` and `separator`
-  are not), and break each key once to see a test fail. A prototype has no test
-  setup: press each line in the running preview and record the result beside it
-  in the note.
+  are not), and break each key once to see a test fail.
 - An agent test lists every new control by a unique name, with its
-  state and actions. An action that affects someone else in a way they would
-  notice, or that can't be undone, carries `data-agent-confirm`: sending a
-  message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
-  your own draft or clearing a filter runs without it.
+  state and actions; `check:agent-layer` still asks for it.
 - You pressed through it in a real browser: twice quickly, with the key held, two
   copies on one page, inside a Popup, and with Enter finishing a Japanese word.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
