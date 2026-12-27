@@ -4,6 +4,7 @@ import { toId, storyNameFromExport } from 'storybook/internal/csf';
 
 import { Heading, Tag } from '@/components';
 import FLOW_PARTS_DATA from '@/flows/flow-parts.json';
+import FLOW_PART_PROPS from '@/flows/flow-part-props.json';
 import { DocsTable, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -463,7 +464,7 @@ export const PartPage = ({
                     <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)', marginBottom: 'var(--stack-sm)' }}>
                         Properties
                     </div>
-                    <PartProperties props={computed.props} />
+                    <PartProperties props={computed.props ?? FLOW_PART_PROPS[flow]?.[partKey]} />
                 </div>
             </section>
 
