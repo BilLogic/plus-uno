@@ -323,7 +323,7 @@ export const SuggestClipBody = ({
                                         {`${recording.label} · ${formatTime(win.start)} to ${formatTime(win.end)}`}
                                     </span>
                                     <p className="body-default" style={{ margin: 0 }}>
-                                        AI removes student names, then a supervisor reviews it before other tutors see it.
+                                        AI removes student names and blurs their faces, then a supervisor reviews the clip before other tutors see it.
                                     </p>
                                 </div>
                                 <div className="plus-clip-suggest__side">
