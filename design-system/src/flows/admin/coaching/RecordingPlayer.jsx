@@ -122,8 +122,8 @@ const RecordingPlayer = ({
     const seek = (to) => onSeek?.(Math.min(length, Math.max(0, to)));
 
     return (
-        <div data-testid="recording-player" style={column('var(--stack-md)')}>
-            {videoStatus === 'loading' && <Skeleton shape="rect" width="100%" style={{ aspectRatio: '5 / 2', blockSize: 'auto' }} />}
+        <div data-testid="recording-player" className="plus-recording-player" style={column('var(--stack-md)')}>
+            {videoStatus === 'loading' && <Skeleton shape="rect" width="100%" style={{ aspectRatio: '5 / 2', blockSize: 'auto', maxBlockSize: 'var(--_stage-max)' }} />}
             {/* Short, so the decision under the timeline stays on screen without the picture. */}
             {videoStatus === 'error' && (
                 <SectionMessage

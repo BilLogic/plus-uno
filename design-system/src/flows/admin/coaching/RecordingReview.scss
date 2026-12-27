@@ -35,7 +35,23 @@
     min-inline-size: 0;
 }
 
+/* The three decisions side by side, one under another where the card is narrow. */
+
+.plus-flag-choices .plus-radio-group-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--width-1000)), 1fr));
+    align-items: start;
+    column-gap: var(--inline-lg);
+}
+
 /* The picture: who is on the call at this second, and what is said. */
+
+// In a short window the picture gives up height, so the decision under the timeline stays on screen.
+// It takes what the window has left over the rest of the page, never less than its names and two lines of words.
+.plus-recording-player {
+    --_stage-floor: calc(var(--height-750) + var(--stack-md));
+    --_stage-max: max(var(--_stage-floor), calc(100dvh - var(--width-3000) - 3 * var(--stack-xl)));
+}
 
 .plus-recording-stage {
     position: relative;
@@ -45,7 +61,8 @@
     justify-content: center;
     gap: var(--stack-lg);
     aspect-ratio: 5 / 2;
-    min-block-size: calc(var(--width-500) * 2.25);
+    min-block-size: min(calc(var(--width-500) * 2.25), var(--_stage-max));
+    max-block-size: var(--_stage-max);
     inline-size: 100%;
     padding: var(--pad-y-md) var(--pad-x-md);
     box-sizing: border-box;
@@ -53,6 +70,12 @@
     background: var(--ds-background-accent-gray-bolder);
     color: var(--ds-text-inverse);
     print-color-adjust: exact;
+}
+
+@media (max-height: 800px) {
+    .plus-recording-stage {
+        gap: var(--stack-sm);
+    }
 }
 
 .plus-recording-stage__people {

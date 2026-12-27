@@ -509,6 +509,28 @@ export const Review = {
     },
 };
 
+/** In a short window the picture gives up height, so every decision is on screen without scrolling. */
+export const ReviewShortWindow = {
+    name: 'Test: the decision fits a short window',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: { defaultReviewId: 'm1' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
+        // jsdom lays nothing out: only the browser run can measure.
+        if (!window.__vitest_browser__) return;
+        await withTestViewport(1280, 650, async () => {
+            await settled(canvasElement);
+            // The whole group, so the line under each choice counts too.
+            const choices = canvas.getByRole('radio', { name: 'Not a violation' }).closest('.plus-radio-group-options');
+            await waitFor(() => expect(choices.getBoundingClientRect().bottom).toBeLessThanOrEqual(650));
+            const stage = canvas.getByTestId('recording-stage');
+            await expect(stage.scrollHeight, 'the names and words still fit the picture').toBeLessThanOrEqual(stage.clientHeight);
+        });
+    },
+};
+
 /** A decision that failed to save keeps the answer, and offers Try again. */
 export const ReviewSaveFailed = {
     name: 'Review: the decision didn’t save',
