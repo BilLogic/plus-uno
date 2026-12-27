@@ -31,7 +31,7 @@ export const RULES = [
     'Leads, the AI, the research team and the supervisor can suggest a moment. Each card says who did.',
     'Only the tutor sees a clip until they agree to share it. Their own coach review needs no yes.',
     'A tutor has 7 days to answer, with one Slack reminder on day 5. With no answer it is not shared.',
-    'Nothing blurs a face or removes a name. The supervisor watches the clip and checks for both before anyone but its tutor can see it.',
+    'AI removes student names and blurs their faces first, and can miss one. The supervisor watches the clip and checks for both before anyone but its tutor can see it.',
     'Approve and Skip land as a Flag with Undo, and nobody is asked until its time ends.',
 ];
 
