@@ -16,6 +16,10 @@ Target artifact: see artifact.json ("PLUS UNO"). Never sync to "PLUS Uno design 
   index.json: Storybook's iframe then cannot find the stories.
 - `overrides/story-imports.mjs` adds Vite `?raw` imports.
 
+## On a Design canvas
+- The canvas runs React 18 and wraps each mounted component in `<div class="sc-host-x" style="display:contents">`.
+  `react18-host.js` handles the first and `extras/canvas-css.mjs` the second; `node --test scripts/design-sync-canvas.test.mjs`.
+
 ## Triaged
 - [GENERAL] `.storybook/preview` decorators do not bundle (SCSS import). Fine: they only add docs chrome (browser
   frame, floating button, color-mode attributes). No provider is needed. Full-page stories draw without the browser frame.

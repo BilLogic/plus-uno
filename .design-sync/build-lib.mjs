@@ -7,6 +7,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, w
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { throughCanvasWrappers } from './extras/canvas-css.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ds = resolve(root, 'design-system');
@@ -57,7 +58,7 @@ writeFileSync(
   [
     `@import url("${googleFonts}");`,
     readFileSync(resolve(fa, 'css/all.min.css'), 'utf8').replaceAll('../webfonts/', './fonts/'),
-    componentCss.replace(/@charset "UTF-8";\n?/g, ''),
+    throughCanvasWrappers(componentCss.replace(/@charset "UTF-8";\n?/g, '')).css,
   ].join('\n'),
 );
 // Shrink the bundle (the page takes 6 MB): re-encode the art, add the React 18 shim, minify.

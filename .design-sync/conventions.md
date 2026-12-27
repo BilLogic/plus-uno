@@ -10,6 +10,15 @@ PLUS is the design system of the PLUS tutoring platform. Everything is on `windo
 - `components/<Name>/README.md`: how to use that component. Read it before using one.
 - `components/index.d.ts`: every component's props and allowed values. Use only declared props.
 - `components/bundle.css` and `tokens.css`: tokens and component classes.
+- `guidelines/`: the design rules (files `01-…` to `16-…`). Read the ones for what you are making.
+- `guidelines/pages/index.txt`: the list of full docs pages, one per component and screen. Read the page before you design with it.
+
+## On a Design canvas
+- Mount each component with `<x-import component-from-global-scope="PlusDS.Page" …>` and nest the parts inside it.
+- A prop that takes an element (`sidebar`, `actions`, `trigger`, `footer`) cannot be an attribute or a nested
+  `x-import`: a nested one lands in the page content. Build it in `renderVals` and pass it in by name:
+  `sidebar: React.createElement(window.PlusDS.Sidebar, { user: 'tutor', activeId: 'home' })`, then
+  `<x-import component-from-global-scope="PlusDS.Frame" sidebar="{{ sidebar }}">`.
 
 ## Rules
 - A full screen starts from a container: `Frame` (app shell, give it `sidebar={<Sidebar user="tutor" …/>}`),
