@@ -16,7 +16,7 @@ As a tutor, I want to suggest a moment from my own session so that other tutors 
    - **State:** `Pick`
    - **Parts:** Clip video, Clip transcript, Clip trim
 
-2. Say why this moment helps and pick the competency it shows best. Save and exit keeps it, and Clips then says Continue your suggestion.
+2. Say why this moment helps and pick the competency it shows best. The page says AI removes student names before a supervisor reviews it. Save and exit keeps it, and Clips then says Continue your suggestion.
    - **Screen:** Training/Clips/Suggest a clip
    - **State:** `Describe`
    - **Parts:** none

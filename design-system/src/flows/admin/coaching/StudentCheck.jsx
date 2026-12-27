@@ -7,8 +7,8 @@ const CHECKED = 'checked';
 
 /**
  * The supervisor's word that a clip shows no student, asked before anyone but
- * its tutor can see it. Nothing in the app blurs a face or takes out a name, so
- * this check is all that keeps one from being shared.
+ * its tutor can see it. AI removes student names first and can miss one, and
+ * nothing in the app blurs a face, so this check is what catches the rest.
  */
 const StudentCheck = ({ isChecked, onCheckedChange, isMissing = false, wayOut }) => (
     <CheckboxGroup
@@ -16,7 +16,7 @@ const StudentCheck = ({ isChecked, onCheckedChange, isMissing = false, wayOut })
         options={[{
             value: CHECKED,
             label: 'I watched it all: no student’s face or name is seen or heard',
-            description: `Nothing is blurred or removed for you. ${wayOut}`,
+            description: `AI removes names but can miss one, and faces aren’t blurred. ${wayOut}`,
         }]}
         value={isChecked ? [CHECKED] : []}
         onValueChange={(value) => onCheckedChange(value.includes(CHECKED))}

@@ -999,7 +999,7 @@ export const SUGGEST_A_CLIP = {
         },
         {
             number: 2,
-            text: 'Say why this moment helps and pick the competency it shows best. Save and exit keeps it, and Clips then says Continue your suggestion.',
+            text: 'Say why this moment helps and pick the competency it shows best. The page says AI removes student names before a supervisor reviews it. Save and exit keeps it, and Clips then says Continue your suggestion.',
             screen: 'Training/Clips/Suggest a clip',
             state: 'Describe',
             parts: [],
