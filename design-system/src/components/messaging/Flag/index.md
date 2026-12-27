@@ -211,7 +211,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. While `onClick`'s promise runs, the flag waits and another press does nothing. `data-agent-confirm` says what an action does when only a person may press it. |
 | `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |
 | `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |
-| `open` | bool | — | Whether the flag is open. Defaults to true; false closes it. |
+| `open` | bool | `true` | Whether the flag is open. Defaults to true; false closes it. |
 | `onOpenChange` | func | — | Called with `(open, details)` when the flag asks to close. `open` is `false`, and `details` is ui-sdk's: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. |
 | `delay` | number | — | How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. |
 | `autohide` | bool | — | Close itself after `delay`. Defaults to true for normal, information and success; warning and error never close themselves. |

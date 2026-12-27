@@ -179,15 +179,21 @@ const FollowUpsTable = ({
 FollowUpsTable.propTypes = {
     /** What `useFollowUps` returns, kept by the page. */
     follow: PropTypes.object.isRequired,
+    /** The moment it is, in local time. */
     now: PropTypes.string.isRequired,
     /** A quick filter the page puts first, to switch to its other list. */
     viewFilter: PropTypes.object,
+    /** The status filter at first: all, to do or in progress. */
     defaultStatus: PropTypes.oneOf(STATUSES.map(({ value }) => value)),
+    /** The type filter at first: all, lesson or note. */
     defaultType: PropTypes.oneOf(TYPES.map(({ value }) => value)),
+    /** Search text it opens with. */
     defaultSearch: PropTypes.string,
     /** The follow-up whose Modal is open at first. */
     defaultOpenId: PropTypes.string,
+    /** Whether it is ready, on its way, or failed to load. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Called when Try again is pressed after it failed to load. */
     onRetry: PropTypes.func,
 };
 

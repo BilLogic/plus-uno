@@ -12,6 +12,7 @@ import path from 'node:path';
 
 import { documents, text } from './corpus.mjs';
 import { blankComments, closeOf, importsOf, jsxElementsOf } from './jsx-scan.mjs';
+import { entriesOf, matchBrace, parseDefaults, parsePropTypes } from './prop-types.mjs';
 import {
   buildFlows,
   builtFrom,
@@ -254,6 +255,77 @@ export function partPurpose(src, compName = null) {
 }
 
 export const SCREENS_ROOT = 'design-system/src/screens';
+const COMPONENTS_MANIFEST = 'design-system/agent-views/components.json';
+
+/**
+ * The entries of `<symbol>.propTypes`, following what flows write: an object in place,
+ * another component's `propTypes`, a named object, and a spread of either. Null when
+ * one of them is not in this file.
+ */
+function propTypeEntries(source, expression, seen = new Set()) {
+  if (seen.has(expression)) return [];
+  seen.add(expression);
+  const escaped = expression.replace(/[.$]/g, '\\$&');
+  const at = source.match(new RegExp(`(?:^|\\n)[ \\t]*(?:(?:export\\s+)?const\\s+)?${escaped}\\s*=\\s*`));
+  if (!at) return null;
+  const start = at.index + at[0].length;
+  if (source[start] !== '{') {
+    const alias = source.slice(start).match(/^[A-Za-z_$][\w$]*(?:\.propTypes)?/)?.[0];
+    return alias ? propTypeEntries(source, alias, seen) : null;
+  }
+  const close = matchBrace(source, start);
+  if (close === -1) return null;
+  const out = [];
+  for (const entry of entriesOf(source.slice(start + 1, close))) {
+    const spread = entry.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').trim().match(/^\.\.\.([\w$.]+)$/)?.[1];
+    if (!spread) out.push(entry);
+    else {
+      const spreadEntries = propTypeEntries(source, spread, seen);
+      if (!spreadEntries) return null;
+      out.push(...spreadEntries);
+    }
+  }
+  return out;
+}
+
+/**
+ * A flow-local Part's props, read from its source as a component's are: the name, the
+ * type, whether it is required, the written default and the JSDoc above the propTypes
+ * entry. Null when the propTypes cannot be read.
+ */
+export function partProps(source, compName) {
+  const symbol = source.includes(`${compName}.propTypes`)
+    ? compName
+    : (source.match(/export\s+default\s+([A-Za-z_$][\w$]*)\s*;/)?.[1] ?? compName);
+  if (!source.includes(`${symbol}.propTypes`)) return [];
+  const entries = propTypeEntries(source, `${symbol}.propTypes`);
+  if (!entries) return null;
+  const parsed = parsePropTypes(`${source}\n__Part__.propTypes = {${entries.join(',')}\n};`, '__Part__');
+  if (!parsed) return null;
+  // An alias (`A.propTypes = B.propTypes`) takes B's defaults too.
+  const aliasOf = source.match(new RegExp(`${symbol}\\.propTypes\\s*=\\s*([A-Za-z_$][\\w$]*)\\.propTypes`))?.[1];
+  const defaults = { ...(aliasOf ? parseDefaults(source, aliasOf) : {}), ...parseDefaults(source, symbol) };
+  return parsed.map((p) => ({
+    name: p.name,
+    type: p.type.replace(/ \(required\)$/, ''),
+    ...(p.enumValues?.length ? { values: p.enumValues } : {}),
+    required: / \(required\)$/.test(p.type),
+    default: defaults[p.name] ?? null,
+    description: p.description,
+  }));
+}
+
+/** Every prop of a flow-local Part with no description, as `<Area>/<componentName> <prop>`. */
+export function undescribedPartProps(data) {
+  const keys = [];
+  for (const [area, parts] of Object.entries(data)) {
+    for (const [name, part] of Object.entries(parts)) {
+      if (part.isCore) continue; // held by check:component-docs
+      for (const p of part.props) if (!p.description) keys.push(`${area}/${name} ${p.name}`);
+    }
+  }
+  return keys.sort();
+}
 
 /**
  * Discovers and builds flow-local Parts data for all flows.
@@ -267,6 +339,10 @@ export function buildFlowParts(repoRoot) {
       : []),
   ];
 
+  const manifest = path.join(repoRoot, COMPONENTS_MANIFEST);
+  const coreProps = new Map(
+    (fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')).components : []).map((c) => [c.name, c.props]),
+  );
   const data = {};
   const screenTitles = new Set();
   for (const storyFile of storyFiles) {
@@ -356,6 +432,13 @@ export function buildFlowParts(repoRoot) {
     // States from story exports
     const states = partStates(repoRoot, storyFile, src);
 
+    // A core component's rows are the ones its own docs page shows.
+    const props = isCore
+      ? (coreProps.get(coreName) ?? [])
+          .map(({ name, type, values, required, default: value, description }) => ({ name, type, ...(values?.length ? { values } : {}), required, default: value, description }))
+      : partProps(compSrc, compName);
+    if (!props) throw new Error(`${compFile}: cannot read ${compName}.propTypes`);
+
     if (!data[flowKey]) {
       data[flowKey] = {};
     }
@@ -375,6 +458,7 @@ export function buildFlowParts(repoRoot) {
       },
       whereUsed,
       states,
+      props,
     };
   }
 

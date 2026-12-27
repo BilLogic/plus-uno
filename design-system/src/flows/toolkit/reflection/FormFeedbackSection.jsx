@@ -54,12 +54,15 @@ const FormFeedbackSection = ({ id, formFeedback, onAnswersChange, isMissing = fa
 FormFeedbackSection.propTypes = {
     /** The section's `id`, which its fields' ids are built from. Generated for the fields when omitted. */
     id: PropTypes.string,
+    /** The answers so far: the `rating` of the form, the `experience` and any `comments`. */
     formFeedback: PropTypes.shape({
         rating: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
         experience: PropTypes.string,
         comments: PropTypes.string,
     }).isRequired,
+    /** Called with `{ formFeedback }` holding the changed answers. */
     onAnswersChange: PropTypes.func,
+    /** Marks the rating as still needed. */
     isMissing: PropTypes.bool,
 };
 

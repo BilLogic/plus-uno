@@ -42,6 +42,8 @@ export const SNAPSHOT_FILES = [
 export const SNAPSHOT_EXCLUDED = new Set([
   // Generated for the Figma sync. The lookup never reads it, and it is the largest file under `design-system/src`.
   'design-system/src/tokens/color/figma-spec.json',
+  // A Storybook Part page's props rows. The lookup never reads them.
+  'design-system/src/flows/flow-part-props.json',
   // How to add a page, a picture or a generated view to this repo: a package reader can do none of them, and no answer serves them.
   'design-system/guidelines/documentation-ia.md',
   'design-system/src/assets/images/README.md',

@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { ArgTypes, Canvas, Controls, Source, Stories, Story, useOf } from '@storybook/addon-docs/blocks';
 import { Button, Icon } from '@/components';
 import { GeneratedProps, useAgentEntry } from './generated-props.jsx';
+import { playgroundRows } from './lib/generated-arg-types.js';
 import { exampleSlug } from './lib/section-links.js';
 import { useScrollsSideways } from './lib/use-scrolls-sideways.js';
 import { typeStyle } from './lib/type-style.js';
@@ -645,6 +646,8 @@ export function DoDontGrid({ pairs }) {
  * Single card: inline Canvas + Controls so the playground reads as one panel.
  */
 export function DocsInteractivePlayground({ description, of: ofStory }) {
+    const resolved = useOf(ofStory);
+    const rows = resolved.type === 'story' ? playgroundRows(resolved.story) : undefined;
     // The canvas region must hold the component's TALLEST state (an open menu,
     // an expanded panel) without scrolling or cropping it. Storybook's own
     // .docs-story / .sbdocs-preview stop clipping inside this panel (see
@@ -757,7 +760,7 @@ export function DocsInteractivePlayground({ description, of: ofStory }) {
                         borderBottomRightRadius: 'calc(var(--card-radius) - var(--border-width-default))',
                     }}
                 >
-                    <Controls of={ofStory} />
+                    <Controls of={ofStory} {...(rows ? { include: rows } : {})} />
                 </div>
             </div>
             <DocsAllProps of={ofStory} />

@@ -1,3 +1,4 @@
+import { generatedArgTypes, writtenActionArgs } from '../design-system/src/storybook-docs/lib/generated-arg-types.js';
 import React, { useEffect } from 'react';
 // Design system: tokens, .plus-modal, and other globals for stories that import @/ components
 import '../design-system/src/styles/main.scss';
@@ -129,6 +130,9 @@ keepEmbeddedStoryFromScrolling();
 
 /** @type { import('@storybook/react-vite').Preview } */
 const preview = {
+  argTypesEnhancers: [generatedArgTypes],
+  argsEnhancers: [writtenActionArgs],
+
   parameters: {
     docs: {
       container: TocDocsContainer,
@@ -180,8 +184,6 @@ const preview = {
         sourceState: 'hidden',
       },
     },
-
-    actions: { argTypesRegex: '^on[A-Z].*' },
 
     controls: {
       exclude: ['id', 'className', 'name', 'defaultValue', 'onChange', 'onInput', 'onFocus', 'onBlur'],

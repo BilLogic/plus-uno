@@ -89,6 +89,10 @@ const ROLES = {
   buttonDefault: ['--ds-background-neutral', 'Button.scss'],
   buttonDefaultText: ['--ds-text', 'Button.scss'],
   buttonSelectedBorder: ['--ds-border-selected', 'Button.scss'],
+  // Disabled: a change of color, never of opacity
+  disabledFill: ['--ds-background-disabled', 'Button.scss'],
+  disabledText: ['--ds-text-disabled', 'Button.scss'],
+  disabledIcon: ['--ds-icon-disabled', 'Switch.scss'],
   // Tabs
   tabsDivider: ['--ds-border', 'Tabs.scss'],
   tabSelected: ['--ds-border-selected', 'Tabs.scss'],

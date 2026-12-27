@@ -322,14 +322,14 @@ export const NotificationsHero = () => {
     );
 };
 
-/** How PLUS fades a control it cannot use yet: the whole control at reduced opacity. */
-const FADE = 0.38;
-
-/** A Switch: the brand track when on, the input edge's track when off; the knob on the input fill. */
-const Switch = ({ x, y, on }) => (
+/**
+ * A Switch: the brand track when on, the input edge's track when off; the knob on the input fill.
+ * Disabled, both positions share one fill and the knob takes the disabled ink, as the component does.
+ */
+const Switch = ({ x, y, on, disabled }) => (
     <g>
-        <Rect x={x} y={y} w={22} h={12} fill={on ? PAINT.accent : PAINT.fieldBorder} corner="full" />
-        <Rect x={x + (on ? 11 : 1)} y={y + 1} w={10} h={10} fill={PAINT.fieldSurface} corner="full" />
+        <Rect x={x} y={y} w={22} h={12} fill={disabled ? PAINT.disabledFill : on ? PAINT.accent : PAINT.fieldBorder} corner="full" />
+        <Rect x={x + (on ? 11 : 1)} y={y + 1} w={10} h={10} fill={disabled ? PAINT.disabledIcon : PAINT.fieldSurface} corner="full" />
     </g>
 );
 
@@ -343,12 +343,12 @@ const NotAllowed = ({ x, y }) => (
 );
 
 /**
- * A settings card: one row you can use, two you cannot yet, faded; the Primary
- * faded and ringed with the pointer refusing it; the reason in words beside it.
+ * A settings card: one row you can use, two you cannot yet, in the disabled colors;
+ * the Primary disabled and ringed with the pointer refusing it; the reason in words beside it.
  */
 export const DisabledHero = () => {
     const c = { x: 20, y: -2, w: 260, h: 164 };
-    const rows = [{ op: 1, on: true }, { op: FADE, on: false }, { op: FADE, on: true }];
+    const rows = [{ on: true }, { disabled: true, on: false }, { disabled: true, on: true }];
     const by = c.y + c.h - 36;
     const primary = { x: c.x + c.w - 16 - 70, w: 70, h: 20 };
     return (
@@ -359,20 +359,16 @@ export const DisabledHero = () => {
                 const yy = c.y + 38 + i * 26;
                 return (
                     <React.Fragment key={i}>
-                        <g opacity={r.op}>
-                            <SkeletonBar x={c.x + 16} y={yy + 4} w={90} />
-                            <SkeletonBar x={c.x + 16} y={yy + 12} w={60} h={3} />
-                            <Switch x={c.x + c.w - 16 - 22} y={yy + 2} on={r.on} />
-                        </g>
+                        <SkeletonBar x={c.x + 16} y={yy + 4} w={90} />
+                        <SkeletonBar x={c.x + 16} y={yy + 12} w={60} h={3} />
+                        <Switch x={c.x + c.w - 16 - 22} y={yy + 2} on={r.on} disabled={r.disabled} />
                         <Rule x1={c.x + 16} x2={c.x + c.w - 16} y1={yy + 22} y2={yy + 22} stroke={PAINT.rowDivider} />
                     </React.Fragment>
                 );
             })}
             <SkeletonBar x={c.x + 16} y={by + 8} w={110} />
-            <g opacity={FADE}>
-                <Rect x={primary.x} y={by} w={primary.w} h={primary.h} fill={PAINT.buttonPrimary} corner="button" />
-                <SkeletonBar x={primary.x + 20} y={by + 8} w={30} tone={PAINT.buttonPrimaryText} />
-            </g>
+            <Rect x={primary.x} y={by} w={primary.w} h={primary.h} fill={PAINT.disabledFill} corner="button" />
+            <SkeletonBar x={primary.x + 20} y={by + 8} w={30} tone={PAINT.disabledText} />
             <Ring x={primary.x} y={by} w={primary.w} h={primary.h} />
             <NotAllowed x={primary.x + 40} y={by + 9} />
         </HeroDrawing>

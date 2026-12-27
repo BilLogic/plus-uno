@@ -2177,7 +2177,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows a spinner in place of the label and blocks interaction.",
           "deprecated": null
@@ -3262,7 +3262,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -4545,7 +4545,7 @@
           "name": "isLabelHidden",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Hides the label visually while keeping it in the DOM to name the field.",
           "deprecated": null
@@ -4572,7 +4572,7 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draws the error border, focus ring, and alert icon on the field.",
           "deprecated": null
@@ -4590,7 +4590,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables the field and stops the popup from opening.",
           "deprecated": null
@@ -4653,7 +4653,7 @@
           "name": "presets",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "COLOR_PRESETS",
           "values": null,
           "description": "List of `{ value, label }` preset swatches shown at the top of the popup.",
           "deprecated": null
@@ -4671,7 +4671,7 @@
           "name": "defaultOpen",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Starting open state for an uncontrolled popup.",
           "deprecated": null
@@ -4689,7 +4689,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class on the outer field wrapper, beside `plus-color-picker`.",
           "deprecated": null
@@ -4828,7 +4828,7 @@
           "name": "open",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Whether the command menu is open. Controlled by the page.",
           "deprecated": null
@@ -4882,7 +4882,7 @@
           "name": "loading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows a spinner in the search field and `'Searching'` when results are on their way.",
           "deprecated": null
@@ -4891,7 +4891,7 @@
           "name": "filter",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Filters `actions` as the person types. Set to `false` when the page supplies already-filtered results.",
           "deprecated": null
@@ -4900,7 +4900,7 @@
           "name": "defaultQuery",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Initial search text when the menu opens.",
           "deprecated": null
@@ -4918,7 +4918,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Command menu'",
           "values": null,
           "description": "Accessible name for the command menu dialog.",
           "deprecated": null
@@ -4927,7 +4927,7 @@
           "name": "placeholder",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Search actions and pages'",
           "values": null,
           "description": "Placeholder text and accessible name for the search field.",
           "deprecated": null
@@ -4936,7 +4936,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "Extra class name added to the modal surface.",
           "deprecated": null
@@ -5799,7 +5799,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disable the picker",
           "deprecated": null
@@ -5817,7 +5817,7 @@
           "name": "invalid",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Draw the field invalid",
           "deprecated": null
@@ -8282,7 +8282,7 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Hides all end actions while keeping full contrast, for read-only views and static attachments.",
           "deprecated": null
@@ -8291,7 +8291,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Hides end actions, disables opening links, and dims the row.",
           "deprecated": null
@@ -8548,7 +8548,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
           "deprecated": null
@@ -9210,7 +9210,7 @@
           "name": "open",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "true",
           "values": null,
           "description": "Whether the flag is open. Defaults to true; false closes it.",
           "deprecated": null
@@ -9705,7 +9705,7 @@
           "name": "contentAs",
           "type": "elementType",
           "required": false,
-          "default": null,
+          "default": "'main'",
           "values": null,
           "description": "Element for the content box. `main` by default, the Page's landmark; pass `div` when the page supplies its own `main`.",
           "deprecated": null
@@ -10867,7 +10867,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables dragging, resizing, zooming, rotating, and resetting.",
           "deprecated": null
@@ -13311,7 +13311,7 @@
           "name": "as",
           "type": "elementType",
           "required": false,
-          "default": null,
+          "default": "'div'",
           "values": null,
           "description": "Render element / component",
           "deprecated": null
@@ -14944,7 +14944,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables the field, its buttons and the lists.",
           "deprecated": null
@@ -16420,7 +16420,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Prevents interaction, disables the toolbar and dims the editor.",
           "deprecated": null
@@ -16911,7 +16911,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Dims the field and blocks typing.",
           "deprecated": null
@@ -18038,7 +18038,7 @@
           "name": "defaultQuery",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "''",
           "values": null,
           "description": "The text the search input starts with, so the list opens already filtered. Used by a searchable field.",
           "deprecated": null
@@ -18089,7 +18089,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Dims the field and blocks opening and changing it.",
           "deprecated": null
@@ -18544,7 +18544,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Dims the setting label and forwards `disabled` to `control` while keeping `description` readable as the reason.",
           "deprecated": null
@@ -18553,7 +18553,7 @@
           "name": "readOnly",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Marks the setting read-only and forwards `readOnly` to value controls.",
           "deprecated": null
@@ -19315,7 +19315,7 @@
           "name": "numbered",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows position numbers beside each row.",
           "deprecated": null
@@ -19333,7 +19333,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables reordering and removal for the whole list.",
           "deprecated": null
@@ -20267,7 +20267,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables this suggestion. A disabled field or TagGroup disables all of its suggestions through `TagContext`.",
           "deprecated": null
@@ -21472,7 +21472,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables this tag. A field disables all of its tags through `TagContext`.",
           "deprecated": null
@@ -21816,7 +21816,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables every Tag and Suggestion in the group, as a disabled field does.",
           "deprecated": null
@@ -22023,7 +22023,7 @@
           "name": "defaultValue",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The picked tags at first, uncontrolled.",
           "deprecated": null
@@ -22044,7 +22044,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
@@ -23506,7 +23506,7 @@
           "name": "feed",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Renders as a feed of articles with Page Up and Page Down navigation when true.",
           "deprecated": null
@@ -23515,7 +23515,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Shows the loading row below the list and marks a feed as busy.",
           "deprecated": null
@@ -23524,7 +23524,7 @@
           "name": "loadingLabel",
           "type": "string",
           "required": false,
-          "default": null,
+          "default": "'Loading older events'",
           "values": null,
           "description": "Text shown beside the spinner while older events load.",
           "deprecated": null
@@ -23924,7 +23924,7 @@
           "name": "trigger",
           "type": "string or arrayOf",
           "required": false,
-          "default": "['hover'",
+          "default": "['hover', 'focus']",
           "values": null,
           "description": "An empty array or a falsy value turns the tooltip off, for a caller that wants one only when its trigger is truncated. Any other value leaves hover and focus active.",
           "deprecated": null
@@ -24198,7 +24198,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "Disables every item in the tree.",
           "deprecated": null
@@ -24378,7 +24378,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": null,
+          "default": "false",
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -24557,7 +24557,7 @@
           "name": "defaultExpanded",
           "type": "arrayOf",
           "required": false,
-          "default": null,
+          "default": "[]",
           "values": null,
           "description": "The rows open at first when the table holds its own expansion.",
           "deprecated": null

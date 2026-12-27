@@ -172,9 +172,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `today` | string or instanceOf | — | The day that counts as today, for presets and `lookBack`. The calendar marks it, and Tab lands on it in the days until a day is picked. Defaults to the computer's own date. |
 | `lookBack` | bool | — | Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
-| `disabled` | bool | — | Disable the picker |
+| `disabled` | bool | `false` | Disable the picker |
 | `readOnly` | bool | `false` | Make read-only |
-| `invalid` | bool | — | Draw the field invalid |
+| `invalid` | bool | `false` | Draw the field invalid |
 | `isValid` | bool | `false` | Draw the field valid |
 | `minDate` | string or instanceOf | — | Optional minimum allowed date |
 | `maxDate` | string or instanceOf | — | Optional maximum allowed date |

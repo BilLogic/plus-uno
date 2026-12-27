@@ -253,12 +253,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `open` | bool | — | Holds the list open or shut. Controlled: Escape, a press outside and a pick ask through `onOpenChange`, and the list stays as it is until the parent changes `open`. |
 | `defaultOpen` | bool | `false` | Whether the list starts open, when `open` is not controlling it. |
 | `onOpenChange` | func | — | `(open, details)`: the list asks to open or close. `details.reason` says why and `details.cancel()` keeps it as it is. |
-| `defaultQuery` | string | — | The text the search input starts with, so the list opens already filtered. Used by a searchable field. |
+| `defaultQuery` | string | `''` | The text the search input starts with, so the list opens already filtered. Used by a searchable field. |
 | `displayMode` | enum | `'tags'` | With `multiple`: `tags` (Tag tags) or `text` (comma-separated; typing hides it until the search ends). |
 | `lineWrap` | bool | `true` | With `multiple`: wrap the picks onto more rows (the default). `false` keeps one row that scrolls sideways. |
 | `truncate` | bool | `false` | With `multiple`: the tags collapse into a "+n" count until the field is focused. With `displayMode="text"` the row clips with a fade. |
 | `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `disabled` | bool | — | Dims the field and blocks opening and changing it. |
+| `disabled` | bool | `false` | Dims the field and blocks opening and changing it. |
 | `readOnly` | bool | `false` | Shows the value, stays focusable, and cannot be changed. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `required` | bool | `false` | Sets `aria-required` on the combobox and makes an empty field fail the form's own check: submit is blocked and the field draws itself invalid. Pair with `labelMarker="required"` only when required fields are the minority in the form. |

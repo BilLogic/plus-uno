@@ -100,9 +100,9 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `defaultValue` | arrayOf | — | Initial order of item ids when uncontrolled. |
 | `onValueChange` | func | — | Called when the order changes. |
 | `label` | string (required) | — | Accessible name for the list. |
-| `numbered` | bool | — | Shows position numbers beside each row. |
+| `numbered` | bool | `false` | Shows position numbers beside each row. |
 | `onRemove` | func | — | Shows a remove button on each row and calls back with the item id. |
-| `disabled` | bool | — | Disables reordering and removal for the whole list. |
+| `disabled` | bool | `false` | Disables reordering and removal for the whole list. |
 | `className` | string | — | Additional CSS class for the list element. |
 
 ## Behavior
