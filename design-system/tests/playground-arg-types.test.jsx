@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Button, Checkbox } from '@/components';
-import { generatedArgTypes, playgroundRows } from '../src/storybook-docs/lib/generated-arg-types.js';
+import { generatedArgTypes, playgroundRows, writtenActionArgs } from '../src/storybook-docs/lib/generated-arg-types.js';
 import generated from '../agent-views/components.json';
 
 const record = (name) => generated.components.find((c) => c.name === name);
@@ -28,5 +28,11 @@ describe('playground props table', () => {
         const argTypes = generatedArgTypes({ component: Button, argTypes: { note: {} } });
         expect(playgroundRows({ component: Button, argTypes })).toEqual(Object.keys(argTypes));
         expect(playgroundRows({ component: () => null, argTypes: {} })).toBeUndefined();
+    });
+
+    it('puts a spy on a handler the story wrote a control for, never on a generated row', () => {
+        const argTypes = generatedArgTypes({ component: Button, argTypes: { onPress: {}, onSeed: {} } });
+        expect(argTypes.onClick).toBeDefined();
+        expect(Object.keys(writtenActionArgs({ initialArgs: { onSeed: undefined }, argTypes, id: 'a--b' }))).toEqual(['onPress']);
     });
 });
