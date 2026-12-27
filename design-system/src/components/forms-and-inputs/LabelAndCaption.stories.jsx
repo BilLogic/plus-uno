@@ -20,7 +20,7 @@ export default {
     },
     argTypes: {
         text: { description: 'The label above the field.', control: 'text', table: { category: 'Content' } },
-        labelMarker: { description: 'Adds `(optional)` or `(required)` after the label, for the few fields in a form that differ from the rest.', control: 'radio', options: [undefined, 'optional', 'required'], table: { category: 'Behavior' } },
+        labelMarker: { description: 'Adds `(optional)` or `(required)` after the label, for the few fields in a form that differ from the rest.', control: 'radio', options: ['optional', 'required'], table: { category: 'Behavior' } },
         htmlFor: { table: { disable: true } },
     },
 };

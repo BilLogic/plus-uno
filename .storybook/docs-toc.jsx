@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { DocsContainer } from '@storybook/addon-docs/blocks';
 import { create } from 'storybook/theming';
 import { CacheProvider, createCache } from 'storybook/theming/emotion';
@@ -116,7 +116,13 @@ function updateEndSpace() {
   if (next !== current) root.style.setProperty('--docs-toc-end-space', `${next}px`);
 }
 
-function TocEnhancer() {
+/** The entries the rail should list now, as one string. */
+export const listedHeadings = (root = document) => [...root.querySelectorAll(HEADINGS)]
+    .filter((h) => !isSkipped(h))
+    .map((h) => h.textContent)
+    .join('\n');
+
+function TocEnhancer({ onHeadingsChange }) {
   // The page opens on the section its address names, whichever tab holds it.
   useEffect(() => {
     const id = sectionInAddress();
@@ -124,8 +130,14 @@ function TocEnhancer() {
   }, []);
 
   useEffect(() => {
+    let listed = null;
     const refresh = () => {
       stampHeadingIds();
+      // The rail reads the page once, when it is built. A tab that opens, or a tab's
+      // file that arrives late, changes the headings, and the rail is built again.
+      const next = listedHeadings();
+      if (listed !== null && next !== listed) onHeadingsChange();
+      listed = next;
       titleRailEntries();
       updateEndSpace();
     };
@@ -177,7 +189,7 @@ function TocEnhancer() {
       document.removeEventListener('click', onClick);
       document.documentElement.style.removeProperty('--docs-toc-end-space');
     };
-  }, []);
+  }, [onHeadingsChange]);
   return null;
 }
 
@@ -214,10 +226,18 @@ function useResolvedColorMode() {
  */
 export function TocDocsContainer({ children, ...props }) {
   const mode = useResolvedColorMode();
+  const [, setBuild] = useState(0);
+  // Storybook builds the rail again when this options object is a new one.
+  const rebuildRail = useCallback(() => {
+    const toc = props.context?.projectAnnotations?.parameters?.docs?.toc;
+    if (!toc) return;
+    toc.unsafeTocbotOptions = { ...toc.unsafeTocbotOptions };
+    setBuild((n) => n + 1);
+  }, [props.context]);
   return (
     <CacheProvider value={docsEmotionCache}>
       <DocsContainer {...props} theme={mode === 'dark' ? docsThemes.dark : docsThemes.light}>
-        <TocEnhancer />
+        <TocEnhancer onHeadingsChange={rebuildRail} />
         {children}
       </DocsContainer>
     </CacheProvider>

@@ -19,6 +19,7 @@ import { slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import DocsAiAgent from '@/storybook-docs/chrome/DocsAiAgent';
 import { buildDocsEntries } from '@/storybook-docs/chrome/docsSearch';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
+import { AI_CHAT_FULLSCREEN_BELOW } from './aiChatState.js';
 
 /**
  * AI chat — a floating action button at the bottom right of the Page opens
@@ -88,7 +89,11 @@ export default {
         window.sessionStorage.removeItem(AI_CHAT_STORAGE_KEY);
         window.sessionStorage.removeItem(PANEL_STORAGE_KEY);
     },
-    render: (args) => <ChatPage {...args} />,
+    // Under 768 an open chat takes the whole screen, over the docs page that shows the demo, so a
+    // demo on that page starts closed there; its button opens it.
+    render: (args, { viewMode }) => (
+        <ChatPage {...args} defaultOpen={args.defaultOpen && !(viewMode === 'docs' && window.matchMedia(`(max-width: ${AI_CHAT_FULLSCREEN_BELOW - 0.02}px)`).matches)} />
+    ),
     // Called while a story plays or renders: an explicit spy, so Storybook has no implicit action to flag.
     args: { onModeChange: fn(), onFeedback: fn() },
     argTypes: {

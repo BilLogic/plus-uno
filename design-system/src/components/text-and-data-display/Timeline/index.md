@@ -109,9 +109,9 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 |------|------|---------|-------------|
 | `items` | arrayOf (required) | — | Events to show, in the order given. |
 | `label` | string (required) | — | Accessible name for the list of events. |
-| `feed` | bool | — | Renders as a feed of articles with Page Up and Page Down navigation when true. |
-| `isLoading` | bool | — | Shows the loading row below the list and marks a feed as busy. |
-| `loadingLabel` | string | — | Text shown beside the spinner while older events load. |
+| `feed` | bool | `false` | Renders as a feed of articles with Page Up and Page Down navigation when true. |
+| `isLoading` | bool | `false` | Shows the loading row below the list and marks a feed as busy. |
+| `loadingLabel` | string | `'Loading older events'` | Text shown beside the spinner while older events load. |
 | `className` | string | — | Additional CSS class for the outer wrapper. |
 
 ## Behavior

@@ -209,7 +209,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 |------|------|---------|-------------|
 | `text` | node (required) | — | Tooltip text |
 | `placement` | enum | `'top'` | Tooltip placement |
-| `trigger` | string or arrayOf | `['hover'` | An empty array or a falsy value turns the tooltip off, for a caller that wants one only when its trigger is truncated. Any other value leaves hover and focus active. |
+| `trigger` | string or arrayOf | `['hover', 'focus']` | An empty array or a falsy value turns the tooltip off, for a caller that wants one only when its trigger is truncated. Any other value leaves hover and focus active. |
 | `children` | node (required) | — | The single element that triggers the tooltip. Anything that is not an element is wrapped in a span. |
 | `id` | string | — | Id set on the tooltip popup. |
 | `className` | string | `''` | Extra class on the tooltip popup. |

@@ -272,7 +272,9 @@ Transcript.propTypes = {
     defaultView: PropTypes.oneOf(['all', 'flagged']),
     /** The lines picked at first, by their second. */
     defaultPicked: PropTypes.arrayOf(PropTypes.number),
+    /** Called with the second of the line whose time is pressed. */
     onSeek: PropTypes.func,
+    /** Called with the flag whose mark is pressed. */
     onSelectFlag: PropTypes.func,
     /** Called with `{ from, to, area }` when the picked lines become a flag. */
     onFlagLines: PropTypes.func,

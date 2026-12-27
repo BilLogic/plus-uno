@@ -189,6 +189,7 @@ RequestTutorsPanelLeadTutor.propTypes = {
     hasFailed: PropTypes.bool,
     /** Sends it: called with `{ count, closes, reasons, message }`; reject to show the failure. */
     onSend: PropTypes.func,
+    /** Closes the Panel. */
     onClose: PropTypes.func,
 };
 

@@ -219,116 +219,30 @@ describe('PartPage template', () => {
         });
     });
 
-    it('renders properties table when component declares props', () => {
-        const MockWithProps = () => <div>Mock</div>;
-        MockWithProps.propTypes = {
-            title: () => {},
-            count: () => {},
-        };
-        MockWithProps.__docgenInfo = {
-            props: {
-                title: { type: { name: 'string' }, description: 'The title string', defaultValue: { value: "'hello'" } },
-                count: { type: { name: 'number' }, description: 'Total count' },
-            },
-        };
-
+    it('renders the properties table from the computed props', () => {
         render(
             <PartPage
                 part="TestPart"
                 flow="Login"
-                component={MockWithProps}
+                component={() => <div>Mock</div>}
                 customData={{
                     name: 'Test Part',
                     states: [],
+                    props: [
+                        { name: 'title', type: 'string', required: true, default: null, description: 'The title string' },
+                        { name: 'rows', type: 'array', required: false, default: '[]', description: 'The rows' },
+                        { name: 'onPick', type: 'func', required: false, default: null, description: '' },
+                    ],
                 }}
             />,
         );
 
-        const propsBlock = screen.getByTestId('part-properties');
-        expect(propsBlock).toBeInTheDocument();
-        expect(screen.getByText('title')).toBeInTheDocument();
-        expect(screen.getByText('The title string')).toBeInTheDocument();
-        expect(screen.getByText('count')).toBeInTheDocument();
-        expect(screen.getByText('Total count')).toBeInTheDocument();
-    });
-
-    it('shows a dash when a prop default is a function, matching props with no default', () => {
-        const MockWithFunctionDefault = () => <div>Mock</div>;
-        MockWithFunctionDefault.propTypes = {
-            onAction: () => {},
-            noDefaultProp: () => {},
-        };
-        MockWithFunctionDefault.__docgenInfo = {
-            props: {
-                onAction: { type: { name: 'func' }, description: 'Action callback' },
-                noDefaultProp: { type: { name: 'string' }, description: 'No default prop' },
-            },
-        };
-
-        render(
-            <PartPage
-                part="TestPart"
-                flow="Login"
-                component={MockWithFunctionDefault}
-                defaultProps={{
-                    onAction: () => {},
-                }}
-                customData={{
-                    name: 'Test Part',
-                    states: [],
-                }}
-            />,
-        );
-
-        const propsBlock = screen.getByTestId('part-properties');
-        expect(propsBlock).toBeInTheDocument();
-        const rows = propsBlock.querySelectorAll('tbody tr');
-        expect(rows).toHaveLength(2);
-        const actionRow = Array.from(rows).find((r) => r.textContent.includes('onAction'));
-        const noDefaultRow = Array.from(rows).find((r) => r.textContent.includes('noDefaultProp'));
-        const actionDefault = actionRow.querySelectorAll('td')[2].textContent;
-        const noDefault = noDefaultRow.querySelectorAll('td')[2].textContent;
-        expect(actionDefault).toBe('—');
-        expect(noDefault).toBe('—');
-    });
-
-    it('shows a dash when a prop default is an object or shape, matching function defaults', () => {
-        const MockWithObjectDefault = () => <div>Mock</div>;
-        MockWithObjectDefault.propTypes = {
-            session: () => {},
-            data: () => {},
-        };
-        MockWithObjectDefault.__docgenInfo = {
-            props: {
-                session: { type: { name: 'shape' }, description: 'Session shape', defaultValue: { value: '{ id: 1 }' } },
-                data: { type: { name: 'object' }, description: 'Data object', defaultValue: { value: 'DATA_OBJ' } },
-            },
-        };
-
-        render(
-            <PartPage
-                part="TestPart"
-                flow="Login"
-                component={MockWithObjectDefault}
-                defaultProps={{
-                    session: { id: 1 },
-                    data: {},
-                }}
-                customData={{
-                    name: 'Test Part',
-                    states: [],
-                }}
-            />,
-        );
-
-        const propsBlock = screen.getByTestId('part-properties');
-        expect(propsBlock).toBeInTheDocument();
-        const rows = propsBlock.querySelectorAll('tbody tr');
-        expect(rows).toHaveLength(2);
-        const sessionRow = Array.from(rows).find((r) => r.textContent.includes('session'));
-        const dataRow = Array.from(rows).find((r) => r.textContent.includes('data'));
-        expect(sessionRow.querySelectorAll('td')[2].textContent).toBe('—');
-        expect(dataRow.querySelectorAll('td')[2].textContent).toBe('—');
+        const rows = screen.getByTestId('part-properties').querySelectorAll('tbody tr');
+        expect([...rows].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
+            ['title (required)', 'string', '—', 'The title string'],
+            ['rows', 'array', '[]', 'The rows'],
+            ['onPick', 'func', '—', '—'],
+        ]);
     });
 
     it('applies fill styling across The part, Anatomy and States when partWidth="fill"', () => {

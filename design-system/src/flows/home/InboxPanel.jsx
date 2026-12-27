@@ -219,7 +219,9 @@ InboxPanel.propTypes = {
     onOpenItem: PropTypes.func,
     /** Default tab when uncontrolled. */
     defaultTab: PropTypes.oneOf(['unread', 'all']),
+    /** Extra class on the panel. */
     className: PropTypes.string,
+    /** The `data-testid` of the panel. */
     testId: PropTypes.string,
 };
 

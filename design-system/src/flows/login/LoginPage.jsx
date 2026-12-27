@@ -84,7 +84,9 @@ LoginPage.propTypes = {
     contactHref: PropTypes.string,
     /** Screen content placed inside the centered column. */
     children: PropTypes.node,
+    /** Extra class on the page. */
     className: PropTypes.string,
+    /** Extra styles on the page. */
     style: PropTypes.object,
 };
 
