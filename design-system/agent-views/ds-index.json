@@ -69326,7 +69326,7 @@
 					"   - **State:** `Pick`\n",
 					"   - **Parts:** Clip video, Clip transcript, Clip trim\n",
 					"\n",
-					"2. Say why this moment helps and pick the competency it shows best. Save and exit keeps it, and Clips then says Continue your suggestion.\n",
+					"2. Say why this moment helps and pick the competency it shows best. The page says AI removes student names and blurs their faces before a supervisor reviews the clip. Save and exit keeps it, and Clips then says Continue your suggestion.\n",
 					"   - **Screen:** Training/Clips/Suggest a clip\n",
 					"   - **State:** `Describe`\n",
 					"   - **Parts:** none\n",
