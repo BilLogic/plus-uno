@@ -22208,6 +22208,9 @@
   .plus-list-row:not(:has(.plus-row-link)) {
     cursor: inherit;
   }
+  .plus-btn.plus-btn--link.plus-row-link:has([data-row-stack]) {
+    height: auto;
+  }
   .plus-row-action {
     display: flex;
     align-items: center;

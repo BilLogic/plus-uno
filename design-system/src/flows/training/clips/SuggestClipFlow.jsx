@@ -3,8 +3,23 @@ import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 
 import {
-    Button, CompetencyTag, EmptyState, Heading, Icon, Illustration, PageHeader, ProgressTracker, RadioGroup, ScrollBar, Select, SectionMessage,
-    Sidebar, Skeleton, StepStage, TextArea, VisuallyHidden, useBlockedSubmit,
+    Button,
+    CompetencyTag,
+    EmptyState,
+    Heading,
+    Icon,
+    PageHeader,
+    ProgressTracker,
+    RadioGroup,
+    ScrollBar,
+    Select,
+    SectionMessage,
+    Sidebar,
+    Skeleton,
+    StepStage,
+    TextArea,
+    VisuallyHidden,
+    useBlockedSubmit,
 } from '@/components';
 import { useAnnounceLoaded } from '@/lib/useAnnounceLoaded';
 
@@ -22,6 +37,7 @@ import { firstWindow } from './clipTrim.js';
 import { COMPETENCIES } from './fixtures.js';
 import useClipClock from './useClipClock.js';
 import './Clip.scss';
+import { LoadFailed } from '../../shared/LoadFailed';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Empty', 'Loading', 'Common actions', 'Navigation'];
@@ -234,14 +250,11 @@ export const SuggestClipBody = ({
     if (status === 'error') {
         return (
             <FlowShell {...shell}>
-                <div role="alert">
-                    <EmptyState
-                        image={<Illustration scene="couldnt-load" size={240} />}
-                        header="Your recordings didn’t load"
-                        description="Check your connection, then try again."
-                        primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
-                    />
-                </div>
+                <LoadFailed
+                    header="Your recordings didn’t load"
+                    description="Check your connection, then try again."
+                    onRetry={onRetry}
+                />
             </FlowShell>
         );
     }
@@ -323,7 +336,7 @@ export const SuggestClipBody = ({
                                         {`${recording.label} · ${formatTime(win.start)} to ${formatTime(win.end)}`}
                                     </span>
                                     <p className="body-default" style={{ margin: 0 }}>
-                                        A supervisor reviews it before other tutors see it.
+                                        AI removes student names and blurs their faces, then a supervisor reviews the clip before other tutors see it.
                                     </p>
                                 </div>
                                 <div className="plus-clip-suggest__side">

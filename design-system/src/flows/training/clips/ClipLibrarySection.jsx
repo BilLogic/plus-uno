@@ -10,13 +10,14 @@ import {
     SearchField,
     Skeleton,
     Tabs,
-    VisuallyHidden,
     Card,
     Section,
 } from '@/components';
 
 import ClipCard from './ClipCard.jsx';
 import { CLIPS, COMPETENCIES } from './fixtures.js';
+import { LoadFailed } from '../../shared/LoadFailed';
+import { LoadStatus } from '../../shared/LoadStatus';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation'];
@@ -200,18 +201,6 @@ export const ClipLibrarySection = ({
         document.getElementById(libraryId)?.querySelector('button[aria-haspopup]')?.focus();
     }, [competencyId, libraryId]);
 
-    // The load's hidden status, always mounted, its text set after mount: "Loading clips…", then "Clips loaded".
-    const [loadStatus, setLoadStatus] = useState('');
-    const wasLoading = useRef(false);
-    useEffect(() => {
-        if (status === 'loading') {
-            wasLoading.current = true;
-            setLoadStatus('Loading clips…');
-        } else if (wasLoading.current) {
-            wasLoading.current = false;
-            setLoadStatus(status === 'ready' ? 'Clips loaded' : '');
-        }
-    }, [status]);
     // The bar's count mounts with its text, so a filter's first count is announced here; the bar says each change after it.
     const wasCounting = useRef(false);
     useEffect(() => {
@@ -226,14 +215,11 @@ export const ClipLibrarySection = ({
         if (status === 'loading') return <LoadingGroups />;
         if (status === 'error') {
             return (
-                <div role="alert">
-                    <EmptyState
-                        image={<Illustration scene="couldnt-load" size={240} />}
-                        header="Clips didn’t load"
-                        description="Check your connection and try again."
-                        primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
-                    />
-                </div>
+                <LoadFailed
+                    header="Clips didn’t load"
+                    description="Check your connection and try again."
+                    onRetry={onRetry}
+                />
             );
         }
         if (hasNoMatches) {
@@ -316,7 +302,7 @@ export const ClipLibrarySection = ({
             >
                 {body()}
             </Section>
-            <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
+            <LoadStatus status={status} loading="Loading clips…" loaded="Clips loaded" />
         </>
     );
 };

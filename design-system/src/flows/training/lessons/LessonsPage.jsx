@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -10,7 +10,6 @@ import {
     Sidebar,
     Skeleton,
     Tabs,
-    VisuallyHidden,
     Card,
     Frame,
     Page,
@@ -22,6 +21,8 @@ import { CertificateProgressButton, CertificateProgressLine } from './Certificat
 import { INBOX_COUNT, LESSONS_COUNT, SKILL_GROUPS, TUTOR } from './fixtures';
 import LessonsTopCard, { TOP_CARD } from './LessonsTopCard';
 import SkillGroup from './SkillGroup';
+import { LoadFailed } from '../../shared/LoadFailed';
+import { LoadStatus } from '../../shared/LoadStatus';
 
 export { TOP_CARD };
 
@@ -76,22 +77,6 @@ LessonsSidebar.propTypes = {
     }),
 };
 
-/** The load's hidden status, always mounted, its text set after mount: "Loading lessons…", then "Lessons loaded". */
-const useLoadStatus = (status) => {
-    const [loadStatus, setLoadStatus] = useState('');
-    const wasLoading = useRef(false);
-    useEffect(() => {
-        if (status === 'loading') {
-            wasLoading.current = true;
-            setLoadStatus('Loading lessons…');
-        } else if (wasLoading.current) {
-            wasLoading.current = false;
-            setLoadStatus(status === 'ready' ? 'Lessons loaded' : '');
-        }
-    }, [status]);
-    return loadStatus;
-};
-
 /**
  * The body of the Lessons page (everything inside the Frame):
  * Top card, Also assigned table, and All lessons with status filters and grouped cards.
@@ -111,7 +96,6 @@ export const LessonsPageBody = ({
     onRetry,
     onFilterChange,
 }) => {
-    const loadStatus = useLoadStatus(status);
     const [localFilter, setLocalFilter] = useState('all');
     const [flagVisible, setFlagVisible] = useState(true);
 
@@ -187,7 +171,7 @@ export const LessonsPageBody = ({
 
     return (
         <Page title="Lessons">
-            <VisuallyHidden role="status">{status === 'error' ? '' : loadStatus}</VisuallyHidden>
+            <LoadStatus status={status} loading="Loading lessons…" loaded="Lessons loaded" />
             {justCompleted && flagVisible ? (
                 <FlagGroup position="top-end" containerPosition="absolute">
                     <Flag
@@ -260,12 +244,10 @@ export const LessonsPageBody = ({
                             </Tabs>
                         )}
                     >
-                        <EmptyState
-                            role="alert"
-                            image={<Illustration scene="couldnt-load" size={240} />}
+                        <LoadFailed
                             header="Lessons didn't load"
                             description="Check your connection and try again."
-                            primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
+                            onRetry={onRetry}
                         />
                     </Section>
                 </div>

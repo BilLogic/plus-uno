@@ -27,6 +27,7 @@ import {
     REASONS,
     UNEXCUSED,
 } from './reviewModel.js';
+import './RecordingReview.scss';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Forms', 'Errors', 'Common actions', 'Notifications'];
@@ -244,6 +245,7 @@ const FlagDecision = ({
                 )}
                 <RadioGroup
                     legend="Decision"
+                    className="plus-flag-choices"
                     options={flag.isYours ? DECISIONS.slice(0, 2) : DECISIONS}
                     value={draft.decision}
                     disabled={isSaving}

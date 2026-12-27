@@ -4,7 +4,17 @@
 
 Elevation says what sits above what, and what you can act on. Surface color, shadow and material are the three cues that show it.
 
+**This page owns.** The five layers and the three page surfaces · the four shadows and when each is used · surface color and dark mode · material · the elevation rules. Not here: token values and stacking order (Tokens › Elevation and layers); how each container takes its surface (Containers); corners (Radius); strokes and the focus ring (Border); how a lift animates (Motion).
+
 It is never decoration: each cue answers what floats, what groups and what you can press.
+
+**Why three cues.** Surface color, shadow and material do one job: they build the sense of layers, so you can tell what sits above what and what you can act on. Each cue covers what the others cannot.
+
+- **Surface color** separates before any shadow: Sunken groups, Raised and overlay surfaces read as a different plane.
+- **Shadow** says how high: contact, then height, stronger for each layer up.
+- **Material** keeps a small floating thing tied to what is behind it, so a control over a picture or a toolbar over a table still reads as above it, not instead of it.
+
+Used together, they make one layer read the same way everywhere.
 
 **Kind:** Foundation
 

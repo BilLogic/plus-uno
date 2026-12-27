@@ -35,12 +35,16 @@ Pick by what the reader needs. Each type has a home component.
 
 ### Errors: reassure, then fix
 
+Serves: Honest
+
 Name the thing and say it didn’t: “Sessions didn’t load”, in every place that can fail. Then what’s safe, and the next step. A short line that stands in the thing’s own place, without naming it, starts with “Couldn’t”: “Couldn’t answer. Your question is still here.”
 
 Do: Answers the first worry: did I lose my work?
 Don't: Polite and short, but the tutor still wonders if the notes are gone.
 
 ### Warnings: name who it affects
+
+Serves: Helpful
 
 Say what happens to other people, then name both buttons.
 
@@ -49,6 +53,8 @@ Don't: Clear action, but it hides the people it touches.
 
 ### Success: say what’s next
 
+Serves: Warm
+
 Name what finished, then what happens with it. When several things were sent, name each one.
 
 Do: The tutor knows their work lands somewhere.
@@ -56,12 +62,16 @@ Don't: Warm, but the tutor doesn’t know who reads it.
 
 ### Empty states: say how it fills
 
+Serves: Helpful
+
 Say why it’s empty and what will fill it.
 
 Do: Sets the expectation and names who acts.
 Don't: Calm, but later when, and why?
 
 ### Field errors: write the fix
+
+Serves: Clear
 
 One line, under the field, phrased as what to do.
 
