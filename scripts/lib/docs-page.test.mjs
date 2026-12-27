@@ -376,7 +376,7 @@ test('token and reference tables become text lines; examples are dropped', () =>
   assert.match(focus, /^\| Color \| `color\/border\/focused` on light; inverse on dark \|$/m);
   assert.match(focus, /^Do: The field keeps its fill and gains the ring\.$/m);
   assert.match(focus, /^Don't: A filled field reads as selected\.$/m);
-  assert.doesNotMatch(focus, /Algebra|A ring\.|style=/);
+  assert.doesNotMatch(focus, /Algebra|style=/);
 });
 
 test('LayerDetailRow keeps its prose, lists and #### headings on a foundation page', () => {
@@ -648,4 +648,23 @@ test('a VoiceTag cell keeps its word in the text copy', () => {
   const src = '<FoundationSection title="Voice">\n\n<RefTable head={[\'Word\', \'Idea\']} rows={[[<VoiceTag word="warm" />, \'The feeling\']]} />\n\n</FoundationSection>\n';
   const page = readDocsPage(src, { kind: 'foundation' });
   assert.match(pageText(page), /\| Warm \| The feeling \|/);
+});
+
+test('a component that only shows a value gives that value, and a column of drawings goes', () => {
+  const page = readDocsPage(
+    `<FoundationSection title="Values">\n\n<RefTable head={['Word', 'Glyph', 'Job']} rows={[[<VoiceTag word="warm" />, <Glyph name="plus" />, 'Add']]} />\n\nAbout <SpringMs token="appearance.fast" />.\n\n</FoundationSection>\n\n<FoundationSection title="Try it">\n\n<ComponentExample title="A flag" description="Keep or dismiss it." />\n\n</FoundationSection>\n`,
+  );
+  const [values, tryIt] = page.sections;
+  assert.match(values.text, /\| Word \| Job \|\n\| --- \| --- \|\n\| Warm \| Add \|/);
+  assert.match(values.text, /About \d+ ms\./);
+  assert.match(tryIt.text, /\*\*A flag\.\*\* Keep or dismiss it\./);
+});
+
+test('a wording pair keeps what it says, and a callout and a caption keep their words', () => {
+  const [section] = readDocsPage(
+    `<FoundationSection title="Words">\n\n<Callout title="This page owns">\n\nBreakpoints.\n\n</Callout>\n\n<FoundationExample caption="Read left to right."><Ladder /></FoundationExample>\n\n<DoDont>\n<Do caption="A verb."><Say>Pick a time.</Say></Do>\n<Dont caption="Abstract."><Say>Choose your availability.</Say></Dont>\n</DoDont>\n\n</FoundationSection>\n`,
+  ).sections;
+  assert.match(section.text, /\*\*This page owns\.\*\* Breakpoints\./);
+  assert.match(section.text, /Read left to right\./);
+  assert.match(section.text, /Do: “Pick a time\.” \(A verb\.\)\nDon't: “Choose your availability\.” \(Abstract\.\)/);
 });

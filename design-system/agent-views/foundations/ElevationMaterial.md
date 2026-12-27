@@ -4,6 +4,8 @@
 
 Translucent surfaces for small things that float above other UI and stay connected to what is behind them: a Tag on an illustration, a floating button. Material varies the surface a layer uses, never the layer.
 
+**Tokens on this page.** `--ds-surface-material-media` · `--ds-surface-material-control` · `--ds-surface-material-overlay` · `--ds-border-material` · `--ds-background-{color}-material-bold`
+
 **Kind:** Foundation
 
 **Storybook page:** `design-system/src/styles/ElevationMaterial.mdx`

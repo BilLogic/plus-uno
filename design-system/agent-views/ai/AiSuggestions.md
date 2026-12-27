@@ -10,6 +10,10 @@ The AI offers a suggestion, and a person decides whether to take it.
 
 ## Try it
 
+- **A flag to decide.** Accept, edit or dismiss it. The source stays, and one note says what happened. Play again brings it back.
+
+- **A note to tidy.** Press Tidy up, then keep or undo each change. Play again starts over.
+
 ## Usage
 
 Use this mode when the AI offers something and a person decides whether it becomes real. Supervisors meet it in Admin › Coaching: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Anyone writing a note meets it as Tidy up.

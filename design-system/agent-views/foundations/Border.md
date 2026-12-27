@@ -20,6 +20,8 @@ border-width: var(--border-width-focused);
 
 Figma holds `Border/width-default`, `Border/width-selected` and `Border/width-focused` in `spacing / semantics`, paired with `color/border/*` in `color / semantics`.
 
+**Border rules.** Only a Default card shows a border, 1 px in `color/border/default`. A Sunken or Raised card takes its edge from Elevation. A line between groups of content is a Separator.
+
 ## Width tokens
 
 Three widths cover every border. Pick by what the line says, never by how heavy you want it to look. Values are indicative; the tokens are the contract.

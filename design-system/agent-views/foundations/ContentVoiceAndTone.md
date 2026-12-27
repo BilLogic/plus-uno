@@ -32,10 +32,12 @@ The four words never change. How hard we lean on each one does.
 
 ### Warm, pulled back
 
+Serves: Warm
+
 When money is late, warm means calm and specific. The date is the kindest part.
 
-Do: Kind, because it answers “when?”.
-Don't: Polite, but the tutor still has to ask when.
+Do: “Your October payout is delayed. It arrives by Nov 20.” (Kind, because it answers “when?”.)
+Don't: “We’re sorry, your October payout is delayed.” (Polite, but the tutor still has to ask when.)
 
 ## Tone
 
