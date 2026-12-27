@@ -35,6 +35,11 @@ $row: ':is(.plus-table-row, .plus-list-row)';
     }
 }
 
+// A name stacked over more lines (a phone's date, school and time) makes its link, and row, taller.
+.plus-btn.plus-btn--link.plus-row-link:has([data-row-stack]) {
+    height: auto;
+}
+
 // The word at the start, the menu at the end, whichever of the two a row has.
 .plus-row-action {
     display: flex;

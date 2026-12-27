@@ -16,6 +16,7 @@ import {
     Tabs,
     Illustration,
     Table,
+    useOwnWidth,
 } from '@/components';
 
 import { MISSED_TAGS } from '../../shared/missedSessions.js';
@@ -25,7 +26,7 @@ import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { takeConfirm } from './takeConfirm.js';
 import { dayOf, toDate } from './slotDates.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
-import { fitColumns, teacherOf, useNarrowTable, usePhoneTable } from '../../shared/narrowTable.js';
+import { fitColumns, NARROW_TABLE_BELOW, PHONE_TABLE_BELOW, teacherOf } from '../../shared/narrowTable.js';
 import { closedEscalationTip } from '../reflection/escalations.js';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
@@ -230,6 +231,19 @@ const narrowHead = (head) => ({
     }),
 });
 
+/**
+ * A phone's widths: the first column takes all the room the pinned action leaves, so
+ * the school reads whole beside it. The others are wide enough that the table
+ * never stretches its columns to its minimum, which would widen the action over the school.
+ */
+const phoneHead = (head, box, actionWidth) => ({
+    cells: head.cells.map((cell) => {
+        if (cell.key === 'date') return { ...cell, width: `calc(${box}px - ${actionWidth})` };
+        if (cell.key === 'action' || !cell.width) return cell;
+        return { ...cell, width: 'calc(var(--width-500) * 3)' };
+    }),
+});
+
 /** A narrow table's shorter words: the eye gets `short`, a screen reader the whole of `full`. */
 const shortened = (short, full) => (
     <>
@@ -246,11 +260,16 @@ const shortTag = (tag, row) => {
     return tag.text;
 };
 
-/** A phone's date cell: the date, its time under it, both read whole beside the pinned action. */
-const overTime = (date, time) => (
-    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'nowrap' }}>
+/**
+ * A phone's date cell: when (the date, its time under it), then the school, all read whole beside
+ * the pinned action (#4461, #4581). The three don't fit on two lines at 375. The School and Time
+ * columns are left out.
+ */
+const phoneCell = (date, school, time) => (
+    <span data-row-stack style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'nowrap', paddingBlock: 'var(--stack-md)' }}>
         {date}
         <span className="body-sm" style={subtle}>{time}</span>
+        <span>{school}</span>
     </span>
 );
 
@@ -262,7 +281,7 @@ const openRow = (row, handlers, from, narrow, phone) => {
         key: row.id,
         cells: [
             // What names the row, where the page puts focus after a take or an Undo, and F6 brings it back from a Flag.
-            { key: row.sortDate, 'data-row-id': row.id, tabIndex: -1, content: phone ? overTime(<span style={medium}>{row.date}</span>, time) : <span style={medium}>{row.date}</span> },
+            { key: row.sortDate, 'data-row-id': row.id, tabIndex: -1, content: phone ? phoneCell(<span style={medium}>{row.date}</span>, row.school, time) : <span style={medium}>{row.date}</span> },
             { key: row.sortTime, content: time },
             { key: row.school, content: row.school },
             { key: row.period, content: narrow ? teacherOf(row.period) : row.period },
@@ -385,7 +404,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             {
                 key: `${row.day} ${row.start}`,
                 ...NO_ELLIPSIS,
-                content: phone ? overTime(dated, shownTime) : dated,
+                content: phone ? phoneCell(dated, canceled ? <span style={subtle}>{row.school}</span> : row.school, shownTime) : dated,
             },
             { key: row.start, content: shownTime },
             { key: row.school, content: canceled ? <span style={subtle}>{row.school}</span> : row.school },
@@ -475,7 +494,7 @@ const earlierRow = (row, handlers, narrow, phone) => {
         onOpen: open,
         'data-drill-row': row.id,
         cells: [
-            { key: `${row.day} ${row.start}`, content: phone ? overTime(row.date, time) : row.date },
+            { key: `${row.day} ${row.start}`, content: phone ? phoneCell(row.date, row.school, time) : row.date },
             { key: row.start, content: time },
             { key: row.school, content: row.school },
             { key: row.period, content: narrow ? teacherOf(row.period) : row.period },
@@ -624,10 +643,12 @@ const SessionsTable = ({
     const rangeMenuId = useId();
     const openBox = useRef(null);
     const scheduleBox = useRef(null);
-    const openNarrow = useNarrowTable(openBox);
-    const narrow = useNarrowTable(scheduleBox);
-    const openPhone = usePhoneTable(openBox);
-    const phone = usePhoneTable(scheduleBox);
+    const openWidth = useOwnWidth(openBox);
+    const scheduleWidth = useOwnWidth(scheduleBox);
+    const openNarrow = openWidth < NARROW_TABLE_BELOW;
+    const narrow = scheduleWidth < NARROW_TABLE_BELOW;
+    const openPhone = openWidth < PHONE_TABLE_BELOW;
+    const phone = scheduleWidth < PHONE_TABLE_BELOW;
     const handlers = {
         onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff,
     };
@@ -677,18 +698,26 @@ const SessionsTable = ({
 
     const mineRows = noMatch ? [] : pageOfGroups(groups, startIndex, endIndex);
 
+    const headFor = (head, isNarrow, isPhone, box, actionWidth = ROW_ACTION_WIDTH) => {
+        const fitted = isNarrow ? narrowHead(head) : head;
+        return isPhone ? phoneHead(fitted, box, actionWidth) : fitted;
+    };
     const openTable = fitColumns(
-        openNarrow ? narrowHead(OPEN_HEAD) : OPEN_HEAD,
+        headFor(OPEN_HEAD, openNarrow, openPhone, openWidth),
         open.map((row) => openRow(row, handlers, 'open', openNarrow, openPhone)),
-        [...(openNarrow ? ['tutors'] : []), ...(openPhone ? ['time'] : [])],
+        [...(openNarrow ? ['tutors'] : []), ...(openPhone ? ['school', 'time'] : [])],
     );
     const allTable = fitColumns(
-        narrow ? narrowHead(ALL_HEAD) : ALL_HEAD,
+        headFor(ALL_HEAD, narrow, phone, scheduleWidth),
         all.map((row) => openRow(row, handlers, 'all', narrow, phone)),
-        [...(narrow ? ['tutors'] : []), ...(phone ? ['time'] : [])],
+        [...(narrow ? ['tutors'] : []), ...(phone ? ['school', 'time'] : [])],
     );
 
-    const mineTable = fitColumns(narrow ? narrowHead(MINE_HEAD) : MINE_HEAD, mineRows, phone ? ['time'] : []);
+    const mineTable = fitColumns(
+        headFor(MINE_HEAD, narrow, phone, scheduleWidth, ROW_ACTION_MENU_WIDTH),
+        mineRows,
+        phone ? ['school', 'time'] : [],
+    );
 
     const isCalendar = format === 'calendar';
     const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
