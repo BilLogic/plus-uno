@@ -30,7 +30,8 @@ still starts from what exists (the flows index, design-system components), and
 
 **Building it properly needs a PRD.** That means work meant to be handed off,
 published, specced in Figma for development, or moved into
-`design-system/src/`. A sketch does not become that by being polished: stop, get
+`design-system/src/`. The clearest sign is a pull request that puts the sketch
+in the app. A pull request that only touches `prototypes/` is still a sketch. A sketch does not become that by being polished: stop, get
 the PRD through `skills/uno-synthesize` (the sketch is good input), and enter
 again. When unsure which the designer means, ask.
 
