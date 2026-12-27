@@ -51,6 +51,7 @@ import {
     UNIVERSITY_OPTIONS,
     VIEW_OPTIONS,
 } from './fixtures';
+import { LoadFailed } from '../../shared/LoadFailed';
 
 // On a phone the shared row action is narrower than "Remind" and its focus ring
 // (#4325). The table scrolls sideways there, so the column can be wider.
@@ -897,12 +898,11 @@ export const TutorsPageBody = ({
     );
 
     const errorView = (
-        <EmptyState
-            spacing="compact"
-            image={<Illustration scene="couldnt-load" size={160} />}
+        <LoadFailed
+            isCompact
             header="Tutors didn’t load"
             description="The list timed out. Your filters are kept."
-            primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
+            onRetry={onRetry}
         />
     );
 

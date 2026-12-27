@@ -2,16 +2,12 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
-    Button,
-    EmptyState,
     FilterButton,
     Heading,
-    Illustration,
     PageHeader,
     PopupSelect,
     Sidebar,
     Skeleton,
-    VisuallyHidden,
     Frame,
     Page,
     Section,
@@ -24,6 +20,8 @@ import { REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../reflect
 import FeedbackItem, { UNANSWERED } from './FeedbackItem.jsx';
 import FeedbackStreak from './FeedbackStreak.jsx';
 import { FEEDBACK_BY_PERIOD, FEEDBACK_PAGE, FEEDBACK_PERIODS, TUTOR_HISTORY, SUPERVISOR } from './fixtures.js';
+import { LoadFailed } from '../../shared/LoadFailed';
+import { LoadStatus } from '../../shared/LoadStatus';
 
 export { FeedbackItem, FeedbackStreak };
 
@@ -100,10 +98,9 @@ PeriodSelect.propTypes = {
     onChange: PropTypes.func.isRequired,
 };
 
-/** While feedback loads: the shapes of the streak and of both lists, and a status that says so. */
+/** While feedback loads: the shapes of the streak and of both lists. */
 const Loading = () => (
     <>
-        <VisuallyHidden role="status">Loading feedback…</VisuallyHidden>
         <div aria-busy="true" aria-hidden="true" style={column('--stack-3xl')}>
             <div style={column('--stack-md')}>
                 <Skeleton shape="circle" width={28} />
@@ -123,23 +120,6 @@ const Loading = () => (
         </div>
     </>
 );
-
-/** When feedback fails to load: what happened and Try again, in the empty-state slot as the Errors pattern places a load failure. */
-const LoadError = ({ onRetry }) => (
-    <div role="alert">
-        <EmptyState
-            spacing="compact"
-            image={<Illustration scene="couldnt-load" size={160} />}
-            header="Your feedback didn’t load"
-            description="Check your connection, then try again."
-            primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
-        />
-    </div>
-);
-
-LoadError.propTypes = {
-    onRetry: PropTypes.func.isRequired,
-};
 
 /** One list, Doing well or Try next, its items closed but for the one the page has open. */
 const ItemList = ({ title, items, openId, onOpen, works, onWorkChange, itemProps, ratings = {}, isControlled = false }) => (
@@ -252,8 +232,16 @@ export const FeedbackPageBody = ({
 
     return (
         <Page header={header}>
+            <LoadStatus status={data.status ?? 'ready'} loading="Loading feedback…" loaded="Feedback loaded" />
             {data.status === 'loading' && <Loading />}
-            {data.status === 'error' && <LoadError onRetry={onRetry} />}
+            {data.status === 'error' && (
+                <LoadFailed
+                    isCompact
+                    header="Your feedback didn’t load"
+                    description="Check your connection, then try again."
+                    onRetry={onRetry}
+                />
+            )}
             {/* A period starts its items closed, so the list remounts with it; what was done in them is held above. */}
             {!data.status && (
                 <Wrap
