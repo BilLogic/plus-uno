@@ -39,7 +39,11 @@
  * A `DocsLink` keeps its text; a container's `TypeCard` (or an overview's `ThumbTile`) becomes `- **Title.** line`. Layout wrappers (`DocsTabs`, `DocsTab`, `div`, fragments) give up their
  * children; a `Banner` keeps its text, since foundation pages state rules in
  * one; inline tags become markdown (`code` and `C` to backticks, `strong` to
- * bold). Every other element is dropped. Code fences and code spans are kept
+ * bold). A component that only shows a value gives that value (`VoiceTag`,
+ * `SpringMs`, `Ms`, `Hz`). A do/don't example keeps its `<Say>` lines, a `Callout` its
+ * title and words, a `FoundationExample` its caption. A table column left empty by dropped elements goes,
+ * and a foundation section of examples alone lists their titles. Every other
+ * element is dropped. Code fences and code spans are kept
  * as written. ESM (`import`, `export`) is read for figmaMeta and aliases and
  * never reaches the text.
  *
@@ -68,6 +72,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readStorybookPage, resolveStorybookSource as resolveSpec } from './storybook-pages.mjs';
 import { trackedFiles } from './tracked-sources.mjs';
+import { measureSpring } from '../../design-system/src/tokens/spring.js';
+import { SPRINGS } from '../../design-system/src/tokens/ladder/springs.generated.js';
 
 // ── scanning ────────────────────────────────────────────────────────────────
 
@@ -404,21 +410,29 @@ function rowsIn(children) {
   return rows;
 }
 
+/** A table's lines, without the columns no body row has words for: a cell that held only a drawing. */
+function tableLines(rows) {
+  const body = rows.filter((r) => !r.head);
+  const width = Math.max(0, ...rows.map((r) => r.cells.length));
+  const kept = [...Array(width).keys()].filter((k) => !body.length || body.some((r) => r.cells[k]));
+  return rows.flatMap((r) => {
+    const cells = kept.filter((k) => k < r.cells.length).map((k) => r.cells[k]);
+    return r.head ? [tableRow(cells), tableRow(cells.map(() => '---'))] : [tableRow(cells)];
+  });
+}
+
 function htmlTable(children) {
-  const lines = [];
-  for (const tr of rowsIn(children)) {
+  const rows = rowsIn(children).map((tr) => {
     const cells = elementsIn(tr.children).filter((c) => c.name === 'th' || c.name === 'td');
-    lines.push(tableRow(cells.map((c) => inline(convert(c.children)))));
-    if (cells.length && cells.every((c) => c.name === 'th')) lines.push(tableRow(cells.map(() => '---')));
-  }
-  return block(lines.join('\n'));
+    return { head: cells.length > 0 && cells.every((c) => c.name === 'th'), cells: cells.map((c) => inline(convert(c.children))) };
+  });
+  return block(tableLines(rows).join('\n'));
 }
 
 function refTable(attrs) {
   const head = arrayItems(attrs.head).map(valueText);
-  const lines = head.length ? [tableRow(head), tableRow(head.map(() => '---'))] : [];
-  for (const row of arrayItems(attrs.rows)) lines.push(tableRow(arrayItems(row).map(valueText)));
-  return block(lines.join('\n'));
+  const rows = arrayItems(attrs.rows).map((row) => ({ cells: arrayItems(row).map(valueText) }));
+  return block(tableLines(head.length ? [{ head: true, cells: head }, ...rows] : rows).join('\n'));
 }
 
 function tokenTable(attrs) {
@@ -431,7 +445,42 @@ function tokenTable(attrs) {
   return block(lines.join('\n'));
 }
 
-const doLine = (label, caption) => `${label}: ${caption}`.trim();
+/** The `<Say>` lines anywhere in an example: the product copy it shows, which is the point of a wording pair. */
+function saidIn(markup) {
+  return elementsIn(String(markup ?? '')).flatMap((el) => (el.name === 'Say' ? [inline(convert(el.children))] : saidIn(el.children)));
+}
+
+/** A Do or Don't line: the copy the example says, if any, then its caption. */
+function doLine(label, caption, example) {
+  const raw = String(example ?? '').trim().replace(/^\{\s*\(?|\)?\s*\}$/g, '');
+  const said = saidIn(raw).filter(Boolean).map((t) => `“${t}”`).join(' ');
+  return `${label}: ${said && caption ? `${said} (${caption})` : said || caption}`.trim();
+}
+
+const msOf = (seconds) => (typeof seconds === 'number' ? `${Math.round(seconds * 1000)} ms` : '');
+
+/** What `<SpringMs>` shows: the token's time, by the maths the token generator samples. */
+function springText({ token, of = '"t90"', mode = '"productive"' }) {
+  const entry = SPRINGS[valueText(token)];
+  const config = entry?.[valueText(mode)] ?? entry?.productive;
+  if (!config) return '';
+  const { stiffness, damping, mass = 1 } = config;
+  const ratio = Math.round((damping / (2 * Math.sqrt(stiffness * mass))) * 100) / 100;
+  return msOf(measureSpring({ stiffness, ratio, mass })[valueText(of)]);
+}
+
+/** What `<Hz of>` shows: a sound key's note and pitch. */
+function pitchText({ of }) {
+  const key = scope.get('SOUND_SPEC')?.key?.[valueText(of)];
+  return key ? `${key.note} (${key.hz} Hz)` : '';
+}
+
+/** A section's body; one that holds only examples lists their titles, not a bare heading. */
+function sectionBody(el) {
+  const body = convert(el.children);
+  if (body.trim()) return body;
+  return elementsIn(el.children).filter((c) => EXAMPLES.has(c.name)).map(keyStateText).join('');
+}
 
 /** One element as markdown text, by the JSX-to-text policy above. */
 function elementText(el) {
@@ -439,9 +488,9 @@ function elementText(el) {
   const kids = () => convert(el.children);
   switch (el.name) {
     case 'FoundationSection':
-      return `\n\n## ${valueText(attrs.title)}\n\n${kids()}\n\n`;
+      return `\n\n## ${valueText(attrs.title)}\n\n${sectionBody(el)}\n\n`;
     case 'FoundationSubsection':
-      return `\n\n### ${valueText(attrs.title)}\n\n${kids()}\n\n`;
+      return `\n\n### ${valueText(attrs.title)}\n\n${sectionBody(el)}\n\n`;
     case 'FoundationHero':
       return attrs.summary ? block(valueText(attrs.summary)) : '';
     case 'DocsLanding':
@@ -454,18 +503,18 @@ function elementText(el) {
     case 'table':
       return htmlTable(el.children);
     case 'DoDontPair':
-      return block([attrs.doExample || attrs.doCaption ? doLine('Do', valueText(attrs.doCaption)) : null, attrs.dontExample || attrs.dontCaption ? doLine("Don't", valueText(attrs.dontCaption)) : null].filter(Boolean).join('\n'));
+      return block([attrs.doExample || attrs.doCaption ? doLine('Do', valueText(attrs.doCaption), attrs.doExample) : null, attrs.dontExample || attrs.dontCaption ? doLine("Don't", valueText(attrs.dontCaption), attrs.dontExample) : null].filter(Boolean).join('\n'));
     case 'DoDontStory':
       return block([doLine('Do', valueText(attrs.doCaption)), doLine("Don't", valueText(attrs.dontCaption))].join('\n'));
     case 'DoDont':
       return block(elementsIn(el.children).map(elementText).map((t) => t.trim()).filter(Boolean).join('\n'));
     case 'Do':
-      return block(doLine('Do', valueText(attrs.caption)));
+      return block(doLine('Do', valueText(attrs.caption), el.children));
     case 'VoiceTag':
       // Self-closing: the word it shows is its prop, so without this a table cell comes out empty.
       return valueText(attrs.word).replace(/^./, (c) => c.toUpperCase());
     case 'Dont':
-      return block(doLine("Don't", valueText(attrs.caption)));
+      return block(doLine("Don't", valueText(attrs.caption), el.children));
     case 'C':
     case 'code':
       return `\`${inline(kids())}\``;
@@ -475,7 +524,20 @@ function elementText(el) {
     case 'em':
       return `*${inline(kids())}*`;
     case 'DocsLink':
+    case 'Say':
       return kids();
+    case 'Callout':
+      return block(`${attrs.title ? `**${valueText(attrs.title)}.** ` : ''}${kids().trim()}`);
+    case 'FoundationExample':
+      return block([valueText(attrs.caption), kids().trim()].filter(Boolean).join('\n\n'));
+    case 'RuleHead':
+      return block(`Serves: ${inline(kids())}`);
+    case 'SpringMs':
+      return springText(attrs);
+    case 'Ms':
+      return msOf(referenceValue(String(attrs.s ?? '').replace(/^\{|\}$/g, '')));
+    case 'Hz':
+      return pitchText(attrs);
     case 'TypeCard':
     case 'ThumbTile':
       return `- **${valueText(attrs.title)}.** ${inline(kids())}`;

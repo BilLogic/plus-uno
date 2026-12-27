@@ -4,6 +4,8 @@
 
 Two 12-column grids with a 16 gutter at every width; page content caps at 1232.
 
+**This page owns.** Breakpoints · the screen and content grids · content widths · the frame · column spans · modal widths · hug and fill. Not here: heights and widths of components (Dimensions); pads and gaps inside a box (Spacing).
+
 **Kind:** Foundation
 
 **Storybook page:** `design-system/src/styles/Grid.mdx`
@@ -55,7 +57,7 @@ Sits inside the Page, after the Sidebar, a docked Panel and the Page pad. Cards,
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
-| `--grid-columns` | `Grid/columns` | `space-075` | Both grids |
+| `--grid-columns` | `Grid/columns` | `12` | Both grids |
 | `--grid-gutter` | `Grid/gutter` | `space-100` | Both grids, every width |
 | `--content-width` | `Content/width` | 720 · 736 · 1152 | Per mode |
 | `--grid-width-column` | `Grid/width-column` | 45.33 · 46.67 · 81.33 | Computed |

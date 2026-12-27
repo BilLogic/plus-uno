@@ -4,6 +4,8 @@
 
 Four words space everything: pad, stack, inline and gutter. The container you are in picks the size.
 
+**This page owns.** Pad, stack, inline and gutter · each container’s spacing tokens · grouping by space. Not here: the ladder, core sizes and size roles (Dimensions); columns and widths (Grid); corners (Radius).
+
 **Kind:** Foundation
 
 **Storybook page:** `design-system/src/styles/Spacing.mdx`

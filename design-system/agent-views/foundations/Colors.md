@@ -85,6 +85,8 @@ A surface lifts by shadow, never by a different gray. Surface levels and shadows
 
 Hover and press step along the token's own ladder. Focus is always a ring, never a fill (Border). AI color tokens live on AI UI › Color.
 
+Each ladder reads left to right: default, hovered, pressed. Focus never changes the fill.
+
 - **Rows, menu items and sidebar items** take `color/background/neutral/subtle/hovered` and `/pressed`. At rest `color/background/neutral/subtle` is transparent, so a shape that must show, such as a bar, takes an accent or neutral fill.
 - **Selected elements** take `color/background/selected` (`selected/hovered` and `/pressed` on interaction), paired with a second cue such as a check mark or border. Never use brand, link or focused tokens for selection. Keep selected and focused distinct: selected persists to show a current choice, focus shows where the keyboard is, and a selected item stays recognizable while hovered or pressed.
 - **Fields** take `color/background/input/hovered` with `color/border/input` on hover; on focus they keep their fill and add the focus ring.
