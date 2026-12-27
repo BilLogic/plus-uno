@@ -11,6 +11,7 @@ import path from 'node:path';
 
 import {
   buildFlowParts,
+  readableDefault,
   partBuiltFrom,
   partWhereUsed,
   resolveComponentFile,
@@ -215,4 +216,9 @@ test('where a Part is used leaves out the retired journeys, by name and by story
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('a Part table shows a written default only when a reader can use it, never a name from the code', () => {
+  for (const literal of ["'open'", '3', '-1', 'false', 'true', 'null', '[]', '{}', '() => {}']) assert.equal(readableDefault(literal), literal);
+  for (const name of ['SESSIONS_DEFAULT_NOW', 'SUPERVISOR.name', 'HOME_NOTICES.fillin', 'defaultCopy']) assert.equal(readableDefault(name), null);
 });
