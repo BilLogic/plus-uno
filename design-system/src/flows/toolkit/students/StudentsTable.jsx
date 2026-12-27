@@ -10,12 +10,12 @@ import {
     Skeleton,
     StatusTag,
     Tabs,
-    VisuallyHidden,
     Illustration,
     Table,
 } from '@/components';
 
 import { STUDENTS_PAGE_SIZE } from './fixtures.js';
+import { LoadStatus } from '../../shared/LoadStatus';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Navigation', 'Search', 'Loading', 'Empty', 'Overflow'];
@@ -141,18 +141,8 @@ const StudentsTable = ({
     const [search, setSearch] = useControllable(searchProp, defaultSearch, onSearchChange);
     const view = VIEWS.find((v) => v.key === viewKey) ?? VIEWS[0];
 
-    // One status, mounted in every state: loading, then loaded once it has been loading. A list that opens loaded says nothing.
-    const [hasLoaded, setHasLoaded] = useState(false);
-    const [wasLoading, setWasLoading] = useState(isLoading);
-    if (isLoading !== wasLoading) {
-        setWasLoading(isLoading);
-        if (!isLoading) setHasLoaded(true);
-    }
     const [hasRows, setHasRows] = useState(!isLoading);
     if (!isLoading && !hasRows) setHasRows(true);
-    let status = '';
-    if (isLoading) status = 'Loading students…';
-    else if (hasLoaded) status = 'Students loaded';
 
     const searchRef = useRef(null);
     const focusSearch = useRef(false);
@@ -200,7 +190,7 @@ const StudentsTable = ({
             count={isNarrowed && !isLoading && !noMatch ? `${listed.length} of ${students.length} students` : undefined}
             hasNoMatches={noMatch}
         >
-            <VisuallyHidden role="status">{status}</VisuallyHidden>
+            <LoadStatus status={isLoading ? 'loading' : 'ready'} loading="Loading students…" loaded="Students loaded" />
             <DynamicTable
                 label="Students"
                 noun="students"

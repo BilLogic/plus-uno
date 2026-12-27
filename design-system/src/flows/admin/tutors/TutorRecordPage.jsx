@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -7,7 +7,6 @@ import {
     Button,
     ButtonItem,
     DropdownMenu,
-    EmptyState,
     Facts,
     Fieldset,
     FlagGroup,
@@ -15,7 +14,6 @@ import {
     Heading,
     Icon,
     IconButton,
-    Illustration,
     Link,
     PageHeader,
     SectionMessage,
@@ -48,6 +46,7 @@ import {
     SUPERVISOR_SIDEBAR_GROUPS,
     UNIVERSITY_SELECT_OPTIONS,
 } from './fixtures.js';
+import { LoadFailed } from '../../shared/LoadFailed';
 
 const isValidEmail = (email) => {
     if (!email) return false;
@@ -542,12 +541,11 @@ export const TutorRecordPageBody = ({
                 <Page>
                     {breadcrumb}
                     <div style={{ marginBlockStart: 'var(--stack-xl)' }}>
-                        <EmptyState
-                            spacing="compact"
-                            image={<Illustration scene="couldnt-load" size={160} />}
+                        <LoadFailed
+                            isCompact
                             header="Tutor record didn’t load"
                             description="The record timed out. Nothing was changed."
-                            primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
+                            onRetry={onRetry}
                         />
                     </div>
                 </Page>
