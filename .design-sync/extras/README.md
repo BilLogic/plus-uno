@@ -15,7 +15,8 @@ and smaller pictures. Four steps are left to the session that runs the sync:
 3. **Full pages.** The guides are a short digest of the MDX source; code-built tables, component
    states and anatomy are not in them. Build Storybook (`npx storybook build --config-dir .storybook
    -o /tmp/sb`), run `node .design-sync/extras/render_docs.mjs /tmp/sb /tmp/pages`, and add the files
-   in `/tmp/pages` to the page under `project/guidelines/pages/`. `index.md` there lists them.
+   `.txt` files in `/tmp/pages` to the page under `project/guidelines/pages/` (`index.txt` there lists
+   them), and `full-pages.md` as `project/guidelines/16-full-pages.md`, which sends readers to them.
 4. **Art tiles.** The converter writes no asset tiles, so set them again. Download the page's
    `project/design-system.json` into an empty folder such as `/tmp/art`, run
    `node .design-sync/extras/art.mjs /tmp/art`, then publish that file and the `assets/*/README.md`

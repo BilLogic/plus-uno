@@ -1,4 +1,4 @@
-// Writes every Storybook docs page, as rendered, to one markdown file each.
+// Writes every Storybook docs page, as rendered, to one markdown text file each.
 // Reading the rendered page takes in code-built tables and every tab, which
 // reading the MDX source cannot.
 // Usage: node .design-sync/extras/render_docs.mjs <built storybook dir> <out dir>
@@ -77,7 +77,8 @@ async function render(page, entry) {
         added.forEach((b) => seen.add(b));
         if (added.length) blocks.push(`## Tab: ${name}`, ...added);
     }
-    const name = `${entry.id.replace(/--docs$/, '')}.md`;
+    // .txt, not .md: a Design System page makes a section of every .md file it holds.
+    const name = `${entry.id.replace(/--docs$/, '')}.txt`;
     titles.push(`- ${entry.title}: \`${name}\``);
     fs.writeFileSync(path.join(out, name),
         `<!-- ${entry.title} -->\n\n${blocks.join('\n\n')}\n`);
@@ -96,7 +97,10 @@ async function worker() {
 await Promise.all([1, 2, 3].map(worker));
 await browser.close();
 server.close();
-fs.writeFileSync(path.join(out, 'index.md'),
+// The one .md file: the guidance section that sends the design agent to the pages.
+fs.writeFileSync(path.join(out, 'full-pages.md'),
+    '# Full design system pages\n\nThe guides here are a short digest. Each component and foundation also has its whole docs page, with states, anatomy and tables, in `guidelines/pages/`. Find the file in `guidelines/pages/index.txt` and read it before building with that part.\n');
+fs.writeFileSync(path.join(out, 'index.txt'),
     `# Every design system page\n\nEach file is one Storybook docs page in full: rules, states, anatomy, tables. Read the page for what you are building.\n\n${titles.sort().join('\n')}\n`);
 console.log(`${total - failed.length}/${total} pages written`);
 failed.forEach((f) => console.log('FAILED', f));
