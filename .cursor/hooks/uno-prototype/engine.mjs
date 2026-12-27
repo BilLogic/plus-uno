@@ -547,7 +547,7 @@ export function handleSubmit(input) {
     return {
       continue: true,
       agent_message:
-        'No PRD yet — stopping the uno-prototype workflow. Create a PRD first with skills/uno-synthesize (or message @uno-bot in Slack), then run /uno-prototype again.',
+        'No PRD, so the intake is closed. A sketch can go ahead without one (skills/uno-prototype/references/method.md §0): build it from the designer\'s description and label it SKETCH. To hand it off, publish it or keep it, create a PRD first with skills/uno-synthesize (or message @uno-bot in Slack), then run /uno-prototype again.',
     };
   }
 

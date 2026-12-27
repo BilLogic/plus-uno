@@ -19,10 +19,21 @@ directly, against `uno-storybook`. Critique belongs to uno-review; sharing and
 handoff to uno-publish. The hand-craft path bypasses this skill by design —
 but nothing bypasses the stage-lens review.
 
-## 0. PRD required — entry gate, all fidelities
+## 0. PRD gate: sketch freely, build with a PRD
 
-No PRD → do not enter this skill. Applies to every route including hand-craft;
-there are no exceptions and no "idea-only" bypass.
+**A sketch needs no PRD.** A sketch is throwaway work made to think with: a flow
+map, a wireframe, a concept image, a canvas, or rough code in `prototypes/`.
+With no PRD, skip the interview and the brief card, take the designer's own
+description, and build it. Label it **SKETCH** and list what was assumed. It
+still starts from what exists (the flows index, design-system components), and
+`AGENTS.md` § Hard rules still apply to code.
+
+**Building it properly needs a PRD.** That means work meant to be handed off,
+published, specced in Figma for development, or moved into
+`design-system/src/`. The clearest sign is a pull request that puts the sketch
+in the app. A pull request that only touches `prototypes/` is still a sketch. A sketch does not become that by being polished: stop, get
+the PRD through `skills/uno-synthesize` (the sketch is good input), and enter
+again. When unsure which the designer means, ask.
 
 **Acceptable PRD forms (any one):**
 
@@ -31,10 +42,10 @@ there are no exceptions and no "idea-only" bypass.
 3. **Inline PRD body** — pasted in the same turn, with structured sections
    (user flows, acceptance criteria, scope, or equivalent)
 
-**When PRD is missing:** stop immediately. Do not ground, scaffold, write a
-prompt-spec, or touch `prototypes/`. Invite the designer to run
-`skills/uno-synthesize` first (`notion_create` flow) and return with the PRD
-link or approved inline draft. Never invent requirements to fill the gap.
+**When the work is to be built properly and the PRD is missing:** stop. Invite
+the designer to run `skills/uno-synthesize` first (`notion_create` flow) and
+return with the PRD link or approved inline draft. Never invent requirements to
+fill the gap.
 
 **The intake contract.** Before any routing or building, an interview settles —
 one question per message, no step skipped, a step the conversation already
@@ -48,7 +59,8 @@ same steps, same order, same card.
 
 ## 1. Ground the brief — unconditional, scoped
 
-No path from PRD to prototyping skips grounding, at any fidelity.
+No path from PRD to prototyping skips grounding, at any fidelity. A sketch (§0)
+does only the prior-art and already-in-code checks.
 
 - Pull user flows, constraints, and current-state context from `uno-blueprint`,
   **scoped to this project's Roadmap card** plus globally-flagged constraints.

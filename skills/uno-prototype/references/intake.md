@@ -71,16 +71,16 @@ missing-context items (method §4) visibly alongside the output.
    earlier in the same conversation (uno-synthesize output): write `Yes` to
    `prd_check` and its link or path to `prd_paste` in one turn. Either way the
    first question is Q1, after the Step 1 summary names that PRD as its source.
-   With no PRD in hand the gate holds: ask `prd_check`, and a No routes to
-   uno-synthesize.
+   With no PRD in hand ask `prd_check`; a No means sketch (method §0), and
+   anything to be built properly routes to uno-synthesize.
 4. **Stay in intake until `reflect_confirm` is filled.** Only after the brief
    card is confirmed do you load the selected deliverable reference (§ Handoff
    below) and proceed to Step 3 (Plan) → Step 4 (Generate).
 
 ## Step 1 — Understand (after `prd_paste`, before Q1)
 
-Gate: PRD required (method §0) — if `prd_check` is `No`, stop, leave the card as it is
-and route to `skills/uno-synthesize`. Once the PRD arrives at `prd_paste`, ground first
+Gate (method §0): if `prd_check` is `No`, leave the card as it is; a sketch is
+built without the steps below, and a proper build routes to `skills/uno-synthesize`. Once the PRD arrives at `prd_paste`, ground first
 (method §1): summon `writers/blueprint` for the card's flows and constraints,
 and `researchers/explorer` for prior art; record the grounding snapshot,
 including whether the screen already exists in code and which canvas surface
