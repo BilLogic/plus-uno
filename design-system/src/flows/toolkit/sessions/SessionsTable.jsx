@@ -261,14 +261,15 @@ const shortTag = (tag, row) => {
 };
 
 /**
- * A phone's date cell: the date, then the school and the time under it, all
- * read whole beside the pinned action (#4461, #4581). The School and Time columns are left out.
+ * A phone's date cell: when (the date, its time under it), then the school, all read whole beside
+ * the pinned action (#4461, #4581). The three don't fit on two lines at 375. The School and Time
+ * columns are left out.
  */
 const phoneCell = (date, school, time) => (
-    <span data-row-stack style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'nowrap' }}>
+    <span data-row-stack style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'nowrap', paddingBlock: 'var(--stack-lg)' }}>
         {date}
-        <span>{school}</span>
         <span className="body-sm" style={subtle}>{time}</span>
+        <span>{school}</span>
     </span>
 );
 
