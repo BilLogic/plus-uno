@@ -61,10 +61,15 @@ fs.mkdirSync(out, { recursive: true });
 let browser;
 try { browser = await chromium.launch(); } catch { browser = await chromium.launch({ channel: 'chrome' }); }
 
+// Code boxes are filled a moment after they appear; reading early leaves them empty.
+const codeFilled = (page) => page.waitForFunction(() => [...document.querySelectorAll('#storybook-docs pre')]
+    .every((p) => p.closest('.docs-story, .sb-story') || !p.checkVisibility() || p.innerText.trim()), null, { timeout: 8000 }).catch(() => {});
+
 async function render(page, entry) {
     await page.goto(`${base}/iframe.html?viewMode=docs&id=${entry.id}`, { waitUntil: 'load', timeout: 90000 });
     await page.waitForSelector('#storybook-docs h1, #storybook-docs p', { timeout: 60000 });
     await page.waitForTimeout(800);
+    await codeFilled(page);
     const blocks = await page.evaluate(read);
     const seen = new Set(blocks);
     const tabs = page.locator('#storybook-docs [role=tablist]:not(.docs-story [role=tablist]) [role=tab]');
@@ -73,6 +78,7 @@ async function render(page, entry) {
         const name = (await tab.innerText().catch(() => '')).trim();
         try { await tab.click({ timeout: 1500 }); } catch { continue; }
         await page.waitForTimeout(250);
+        await codeFilled(page);
         const added = (await page.evaluate(read)).filter((b) => !seen.has(b));
         added.forEach((b) => seen.add(b));
         if (added.length) blocks.push(`## Tab: ${name}`, ...added);
