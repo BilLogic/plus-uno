@@ -6,6 +6,7 @@ import { ROSTER_OUTCOMES } from '@/flows/toolkit/fixtures.js';
 import NoShowFlow from '@/flows/toolkit/no-show/NoShowFlow.jsx';
 import ReflectionFlow from '@/flows/toolkit/reflection/ReflectionFlow.jsx';
 import { SUBMITTED_REFLECTION_ANSWERS } from '@/flows/toolkit/reflection/ReflectionFlow.fixtures.js';
+import { seeSharedNotes } from '@/flows/toolkit/reflection/WrapUpStep.play.js';
 import ReportFlow from '@/flows/toolkit/report/ReportFlow.jsx';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import { JOURNEY_LESSONS, SKILL_GROUPS } from '@/flows/training/lessons/fixtures.js';
@@ -176,6 +177,8 @@ const onLeave = fn();
 /** Submit sends the form once, and its confirmation stays until it is answered. */
 const submit = (how, screen, confirmation, wayBack) => story(how, screen, async () => {
     onLeave.mockClear();
+    // A reflection's Submit holds once for notes not yet on screen; here they have been read.
+    await seeSharedNotes(page().queryByRole('group', { name: 'Notes you’re sharing' }));
     await twice(how, await button('Submit'));
     await expect(await page().findByRole('dialog', { name: confirmation }), 'the confirmation can be read').toBeVisible();
     expect(onLeave).not.toHaveBeenCalled();

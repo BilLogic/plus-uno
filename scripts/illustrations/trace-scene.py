@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Trace one approved raster illustration into a flat-color SVG.
 
+All caught up, Couldn't load and the two No students yet scenes are no longer
+traced: tracing left blotches and banding, so they ship as transparent webp.
+
 How the scene SVGs in design-system/src/assets/images/illustrations/scenes/
 were made, so a changed drawing can be traced again instead of hand-edited.
 

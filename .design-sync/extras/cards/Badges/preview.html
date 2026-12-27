@@ -1,0 +1,21 @@
+<!-- @dsCard group="certificates" height=1540 width=900 -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>body{margin:0;padding:24px;background:var(--ds-surface,#fff)}h4{margin:0 0 16px;font:var(--body-default);color:var(--ds-text-subtle)}section+section{margin-top:32px}</style></head><body>
+<div id="root"></div>
+<script>
+var h = React.createElement, ds = window.PlusDS;
+var areas = ds.areaMilestones([]);
+// One history that has earned every moment, and a new tutor who has earned none.
+var all = { sessions: 100, firstSession: 'Sep 4', firstFillIn: 'Oct 2', tookAdvice: { confirmedBy: 'Maya R.', what: 'you tried asking first' }, goalReached: 'Nov 6', firstLed: 'Nov 13' };
+var names = function (list) { return list.map(function (m) { return Object.assign({}, m, { note: undefined }); }); };
+var earned = names(ds.tutoringMilestones(all));
+var ahead = ds.tutoringMilestones({}).concat([{ id: 'led-the-room', name: 'Air Traffic', meaning: 'Led the room', done: 0, of: 1, note: 'Hidden until earned' }]);
+var area = function (done) { return areas.length ? areas.map(function (a) { return Object.assign({}, a, { done: done ? a.of : 0, note: undefined }); }) : []; };
+var AREA_NAMES = [['social-emotional', 'Social-emotional'], ['relationships', 'Relationship'], ['mastering-content', 'Mastering content'], ['advocacy', 'Advocacy'], ['technology-tools', 'Technology tools']];
+var areaRow = function (done) { return AREA_NAMES.map(function (a) { return { id: a[0], name: a[1], done: done ? 1 : 0, of: 1, note: done ? 'Earned' : 'Not yet' }; }); };
+var block = function (title, list, size) { return h('section', null, h('h4', null, title), h(ds.MilestoneShelf, { label: title, milestones: list, size: size })); };
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', null,
+  block('Moments, earned', earned, 144), block('Moments, not yet earned', ahead, 144),
+  block('Skill areas, earned', areaRow(true), 112), block('Skill areas, not yet earned', areaRow(false), 112)));
+</script>
+</body></html>

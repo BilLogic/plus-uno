@@ -16,7 +16,7 @@ import { answerSessionInformation, pickRecording, recordingField } from "@/flows
 import { followUpFor } from "@/flows/toolkit/reflection/StudentsStep.fixtures.js";
 import { answerSection, answerStudents, openSection } from "@/flows/toolkit/reflection/StudentsStep.play.js";
 import { ROSTER_CHANGES } from "@/flows/toolkit/reflection/WrapUpStep.fixtures.js";
-import { answerWrapUp } from "@/flows/toolkit/reflection/WrapUpStep.play.js";
+import { answerWrapUp, seeSharedNotes } from "@/flows/toolkit/reflection/WrapUpStep.play.js";
 
 /**
  * Toolkit › Reflection states: the tutor's post-session reflection form across
@@ -1344,6 +1344,7 @@ export const HiddenAnswersAreNotSent = {
         await pickOption(concern, 'School staff behavior');
         await userEvent.type(canvas.getByRole('textbox', { name: 'What happened?' }), 'The lead tutor joined late.');
         await pickOption(concern, 'No');
+        await seeSharedNotes(canvas.getByRole('group', { name: 'Notes you’re sharing' }));
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
         await confirmation(canvasElement);
 
@@ -1433,6 +1434,7 @@ export const TestSubmitFails = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const submit = await canvas.findByRole('button', { name: 'Submit' });
+        await seeSharedNotes(await canvas.findByRole('group', { name: 'Notes you’re sharing' }));
         await userEvent.click(submit);
         await waitFor(() => expect(submit).toHaveAttribute('aria-busy', 'true'));
         await canvas.findByText('Your reflection didn’t submit');

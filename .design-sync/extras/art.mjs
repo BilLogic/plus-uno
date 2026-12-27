@@ -13,7 +13,7 @@ const manifestFile = resolve(here, 'art.json');
 const types = { '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
 const from = ' From design-system/src/assets/images in plus-uno. In code, use `window.PlusDS.art` with the path under that folder.';
 
-// Certificate art is left out on purpose (the badges are being redrawn), and so is home/.
+// Certificate frames are left out on purpose, and so is home/.
 const groups = [
   { id: 'Logos', name: 'Logos', tile: 'l', files: [resolve(here, 'plus-mark.png')],
     readme: 'The PLUS mark, drawn from the `Logo` component. In a product, use `<Logo />` and not this picture.' },
@@ -21,6 +21,8 @@ const groups = [
     readme: `Scenes for empty, error, sign-in and completion moments, and the two kit drawings.${from}` },
   { id: 'Lessons', name: 'Lesson banners', tile: 'm', dirs: ['lessons/banners'], readme: `One banner per lesson.${from}` },
   { id: 'Onboarding', name: 'Onboarding banners', tile: 'm', dirs: ['onboarding/banners'], readme: `One banner per onboarding module.${from}` },
+  { id: 'Badges', name: 'Badges', tile: 's', dirs: ['certificates/badges'],
+    readme: `The eleven badge drawings, without their shields. Draw a badge with \`window.PlusDS.BadgeArt\`, which adds the tinted shield and the locked state; the Badges component card shows them all.${from}` },
   { id: 'Icons', name: 'Icons and avatars', tile: 's', dirs: ['icons', 'avatars'],
     readme: `Calendar provider icons and the placeholder avatars. Interface icons are Font Awesome, through \`Icon\`.${from}` },
 ];
