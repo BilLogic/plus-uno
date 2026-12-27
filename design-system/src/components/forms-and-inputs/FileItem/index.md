@@ -131,8 +131,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `onRemove` | func | — | Called when the user cancels, removes, or confirms deleting the item. |
 | `onRetry` | func | — | Called when the user presses Retry on an `error` item. |
 | `href` | string | — | Destination URL that opens a completed (`status="done"`) file. |
-| `readOnly` | bool | — | Hides all end actions while keeping full contrast, for read-only views and static attachments. |
-| `disabled` | bool | — | Hides end actions, disables opening links, and dims the row. |
+| `readOnly` | bool | `false` | Hides all end actions while keeping full contrast, for read-only views and static attachments. |
+| `disabled` | bool | `false` | Hides end actions, disables opening links, and dims the row. |
 | `id` | string | — | Element id on the row container. |
 | `className` | string | `''` | Extra class names added to the row container. |
 

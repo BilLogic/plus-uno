@@ -287,15 +287,25 @@ const WholeSessionSection = ({
 };
 
 WholeSessionSection.propTypes = {
+    /** The answers so far: the rating, what worked, what could be better, the AI question and the concern. */
     answers: PropTypes.object,
+    /** Called with all the answers after a change. */
     onAnswersChange: PropTypes.func,
+    /** Who a concern goes to. */
     supervisor: PropTypes.string,
+    /** Marks what is still missing. */
     showErrors: PropTypes.bool,
+    /** Whether the section is open. */
     open: PropTypes.bool,
+    /** Renders only the Accordion item, for a list the page already has. */
     inAccordion: PropTypes.bool,
+    /** The item’s value in its Accordion. */
     value: PropTypes.string,
+    /** Replaces the line shown beside the title. */
     summary: PropTypes.node,
+    /** Called with the open sections when this one opens or closes. */
     onToggle: PropTypes.func,
+    /** Called when the last answer is picked. */
     onFinish: PropTypes.func,
 };
 

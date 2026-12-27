@@ -283,6 +283,7 @@ RecordingPlayer.propTypes = {
     activeFlagId: PropTypes.string,
     /** Where the recording is, in seconds. */
     time: PropTypes.number.isRequired,
+    /** Whether the recording is playing. */
     isPlaying: PropTypes.bool,
     /** One of `SPEEDS`. */
     speed: PropTypes.number,
@@ -292,14 +293,19 @@ RecordingPlayer.propTypes = {
     videoStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Called with the second to go to. */
     onSeek: PropTypes.func,
+    /** Called with true from Play and false from Pause. */
     onPlayingChange: PropTypes.func,
+    /** Called with the picked speed, a number. */
     onSpeedChange: PropTypes.func,
+    /** Called with the keys of the lanes to show. */
     onLanesChange: PropTypes.func,
+    /** Called with the flag whose mark is pressed. */
     onSelectFlag: PropTypes.func,
     /** Starts a highlight from this second. */
     onAddHighlight: PropTypes.func,
     /** Starts a flag from this second. */
     onFlagMoment: PropTypes.func,
+    /** Called when Try again is pressed after the video failed. */
     onRetryVideo: PropTypes.func,
 };
 

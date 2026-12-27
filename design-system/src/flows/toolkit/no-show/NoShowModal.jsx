@@ -116,6 +116,7 @@ const NoShowModal = ({
 };
 
 NoShowModal.propTypes = {
+    /** The session the tutor was not marked present for. */
     session: PropTypes.shape({
         school: PropTypes.string,
         teacher: PropTypes.string,
@@ -123,17 +124,25 @@ NoShowModal.propTypes = {
         time: PropTypes.string,
         supervisor: PropTypes.shape({ name: PropTypes.string }),
     }),
+    /** Who the explanation goes to. The session’s supervisor when left out. */
     supervisor: PropTypes.string,
+    /** The answers so far: the `reason`, `other` for what happened, and `notes`. */
     answers: PropTypes.shape({
         reason: PropTypes.string,
         other: PropTypes.string,
         notes: PropTypes.string,
     }),
+    /** Called with all the answers after a change. */
     onAnswersChange: PropTypes.func,
+    /** The ids of the fields still missing, marked as invalid. */
     gaps: PropTypes.arrayOf(PropTypes.string),
+    /** Shows the confirmation that it was sent. */
     sent: PropTypes.bool,
+    /** Called to leave once it is sent. */
     onLeave: PropTypes.func,
+    /** False where the page already has the title, leaving only the form. */
     showHeader: PropTypes.bool,
+    /** Opens the reason list at first. */
     reasonOpen: PropTypes.bool,
 };
 

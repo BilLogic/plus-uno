@@ -298,7 +298,7 @@ export const HEROES = {
   'patterns-states-disabled': {
     Hero: DisabledHero,
     description:
-      'A settings card: two rows faded because they cannot be used yet, the Primary faded with the pointer refusing it, and the reason in words.',
+      'A settings card: two switches off limits in the disabled colors, the Primary disabled with the pointer refusing it, and the reason in words.',
   },
   'patterns-states-empty': {
     Hero: EmptyHero,

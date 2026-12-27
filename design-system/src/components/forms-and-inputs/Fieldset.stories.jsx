@@ -18,7 +18,7 @@ export default {
     argTypes: {
         children: { table: { disable: true } },
         legend: { control: 'text', table: { category: 'Content' } },
-        labelMarker: { control: 'radio', options: [undefined, 'optional', 'required'], table: { category: 'Content' } },
+        labelMarker: { control: 'radio', options: ['optional', 'required'], table: { category: 'Content' } },
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         required: { control: 'boolean', table: { category: 'Behavior' } },
         error: { control: 'text', table: { category: 'Behavior' } },

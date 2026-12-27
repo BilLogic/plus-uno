@@ -91,8 +91,7 @@ export default {
         sidebar: { table: { disable: true } },
         style: { table: { disable: true } },
         sidebarDocked: {
-            control: 'select',
-            options: [undefined, true, false],
+            control: 'boolean',
             table: { category: 'Design' },
         },
         surfaceDirect: {

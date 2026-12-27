@@ -335,7 +335,9 @@ const HighlightsView = ({
 HighlightsView.propTypes = {
     /** What `useHighlights` returns, kept by the page. */
     held: PropTypes.object.isRequired,
+    /** The status filter at first: to approve, waiting on tutor, shared or not shared. */
     defaultStatus: PropTypes.oneOf(STATUSES.map(({ value }) => value)),
+    /** Search text it opens with. */
     defaultSearch: PropTypes.string,
     /** The highlight open at first. */
     defaultSelectedId: PropTypes.string,
@@ -343,8 +345,11 @@ HighlightsView.propTypes = {
     isActive: PropTypes.bool,
     /** The positioned element the Panel floats in. Its own box when left out. */
     panelContainer: PropTypes.object,
+    /** Called with whether the Panel is open when that changes. */
     onPanelOpenChange: PropTypes.func,
+    /** Whether it is ready, on its way, or failed to load. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Called when Try again is pressed after it failed to load. */
     onRetry: PropTypes.func,
     /** Leads from an empty list to the Flags tab. */
     onGoToFlags: PropTypes.func,

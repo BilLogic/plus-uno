@@ -164,9 +164,13 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
 };
 
 SessionInfoCard.propTypes = {
+    /** The session, with the `students` to mark. */
     session: PropTypes.object.isRequired,
+    /** Each student’s `attendance` and `engagement`, by student id. */
     attendance: PropTypes.object.isRequired,
+    /** Called with the whole attendance after a pick. */
     onChange: PropTypes.func.isRequired,
+    /** Marks what is still missing. */
     showErrors: PropTypes.bool,
 };
 

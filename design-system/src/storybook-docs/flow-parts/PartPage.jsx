@@ -35,154 +35,45 @@ GapRow.propTypes = {
     message: PropTypes.string.isRequired,
 };
 
-/**
- * Whether a default value is a complex function or object that should be hidden from property tables.
- */
-function isHiddenDefault(val, typeName) {
-    if (val === undefined || val === null) return false;
-    if (typeof val === 'function' || typeof val === 'object') return true;
-    if (typeof val === 'string') {
-        const trimmed = val.trim();
-        return (
-            typeName === 'func' ||
-            typeName === 'function' ||
-            typeName === 'shape' ||
-            typeName === 'object' ||
-            trimmed.startsWith('function') ||
-            trimmed.startsWith('() =>') ||
-            trimmed.startsWith('{')
-        );
-    }
-    return false;
-}
+/** A type as a reader writes a value of it: an enum's values, else the PropTypes name. */
+const typeOf = ({ type, values }) => (values?.length
+    ? values.map((value) => (Number.isFinite(Number(value)) ? value : `'${value}'`)).join(' | ')
+    : type);
+
+/** A description's `backticked` words as code, as its JSDoc writes them. */
+const withCode = (text) => text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
 
 /**
- * Extracts declared props from component __docgenInfo, propTypes, or story meta.
+ * Props table for a Part: name, type, default and description, read from the Part's
+ * source into flow-parts.json, so a row says what the code says.
  */
-function extractProps(Component, stories, defaultProps = {}) {
-    if (!Component) return [];
-    const docgenProps = Component.__docgenInfo?.props || {};
-    const propTypesKeys = Component.propTypes ? Object.keys(Component.propTypes) : [];
-    const storyArgTypes = stories?.default?.argTypes || {};
-
-    const allPropNames = Array.from(new Set([
-        ...Object.keys(docgenProps),
-        ...propTypesKeys,
-        ...Object.keys(storyArgTypes),
-    ]));
-
-    if (allPropNames.length === 0) return [];
-
-    return allPropNames.map((name) => {
-        const docgen = docgenProps[name] || {};
-        const storyArgType = storyArgTypes[name] || {};
-
-        let typeStr = '';
-        if (storyArgType.table?.type?.summary) {
-            typeStr = storyArgType.table.type.summary;
-        } else if (docgen.type) {
-            if (docgen.type.name === 'enum' && Array.isArray(docgen.type.value)) {
-                typeStr = docgen.type.value.map((v) => (typeof v === 'object' ? v.value : String(v))).join(' | ');
-            } else if (docgen.type.name === 'func') {
-                typeStr = 'function';
-            } else {
-                typeStr = docgen.type.name || '';
-            }
-        } else if (typeof storyArgType.type === 'string') {
-            typeStr = storyArgType.type;
-        } else if (storyArgType.type?.name) {
-            typeStr = storyArgType.type.name;
-        }
-
-        const rawDefault = defaultProps[name] ?? Component?.defaultProps?.[name];
-
-        const isFunction =
-            typeof rawDefault === 'function' ||
-            typeStr === 'function' ||
-            docgen.type?.name === 'func';
-
-        const isObjectOrShape =
-            typeStr === 'object' ||
-            typeStr === 'shape' ||
-            docgen.type?.name === 'object' ||
-            docgen.type?.name === 'shape' ||
-            storyArgType.type === 'object' ||
-            storyArgType.type?.name === 'object' ||
-            (typeof rawDefault === 'object' && rawDefault !== null);
-
-        let defaultStr = '';
-        if (isFunction || isObjectOrShape || isHiddenDefault(rawDefault, typeStr)) {
-            defaultStr = '';
-        } else if (docgen.defaultValue?.value !== undefined) {
-            defaultStr = isHiddenDefault(docgen.defaultValue.value, docgen.type?.name)
-                ? ''
-                : String(docgen.defaultValue.value);
-        } else if (storyArgType.table?.defaultValue?.summary !== undefined) {
-            defaultStr = isHiddenDefault(storyArgType.table.defaultValue.summary)
-                ? ''
-                : String(storyArgType.table.defaultValue.summary);
-        } else if (Component.defaultProps?.[name] !== undefined) {
-            const val = Component.defaultProps[name];
-            defaultStr = isHiddenDefault(val)
-                ? ''
-                : typeof val === 'string'
-                ? `'${val}'`
-                : String(val);
-        } else if (defaultProps[name] !== undefined) {
-            const val = defaultProps[name];
-            defaultStr = isHiddenDefault(val)
-                ? ''
-                : typeof val === 'string'
-                ? `'${val}'`
-                : String(val);
-        }
-
-        const description = docgen.description || storyArgType.description || '';
-
-        return {
-            name,
-            type: typeStr || '—',
-            defaultValue: defaultStr || '—',
-            description: description || '—',
-        };
-    });
-}
-
-/**
- * Props table for a Part, displaying name, type, default, and description.
- * Shows GapRow when no properties are declared.
- */
-const PartProperties = ({ component: Component, stories, defaultProps }) => {
-    const propsList = extractProps(Component, stories, defaultProps);
-    if (propsList.length === 0) {
+const PartProperties = ({ props }) => {
+    if (!props?.length) {
         return <GapRow message="No properties declared" />;
     }
+    const head = { ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' };
+    const code = { ...typeStyle('code-sm'), color: 'var(--ds-text-subtle)' };
 
     return (
         <DocsTable className="sbdocs">
             <thead>
                 <tr>
-                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Name</th>
-                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Type</th>
-                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Default</th>
-                    <th style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Description</th>
+                    <th scope="col" style={head}>Name</th>
+                    <th scope="col" style={head}>Type</th>
+                    <th scope="col" style={head}>Default</th>
+                    <th scope="col" style={head}>Description</th>
                 </tr>
             </thead>
             <tbody>
-                {propsList.map((p) => (
+                {props.map((p) => (
                     <tr key={p.name}>
-                        <td style={{ ...typeStyle('code-sm'), fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>
+                        <th scope="row" style={{ ...code, color: 'var(--ds-text)', fontWeight: 'var(--type-weight-medium)', textAlign: 'start' }}>
                             {p.name}
-                        </td>
-                        <td style={{ ...typeStyle('code-sm'), color: 'var(--ds-text-subtle)' }}>
-                            {p.type}
-                        </td>
-                        <td style={{ ...typeStyle('code-sm'), color: 'var(--ds-text-subtle)' }}>
-                            {p.defaultValue}
-                        </td>
-                        <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
-                            {p.description}
-                        </td>
+                            {p.required ? <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}> (required)</span> : null}
+                        </th>
+                        <td style={code}>{typeOf(p)}</td>
+                        <td style={code}>{p.default ?? '—'}</td>
+                        <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>{p.description ? withCode(p.description) : '—'}</td>
                     </tr>
                 ))}
             </tbody>
@@ -191,9 +82,14 @@ const PartProperties = ({ component: Component, stories, defaultProps }) => {
 };
 
 PartProperties.propTypes = {
-    component: PropTypes.any,
-    stories: PropTypes.object,
-    defaultProps: PropTypes.object,
+    props: PropTypes.arrayOf(PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        type: PropTypes.string,
+        values: PropTypes.arrayOf(PropTypes.string),
+        required: PropTypes.bool,
+        default: PropTypes.string,
+        description: PropTypes.string,
+    })),
 };
 
 /** The width a full-width Part is designed at when its story names none: the Page's content area at a wide desktop viewport, in docs geometry rather than a design value. */
@@ -567,7 +463,7 @@ export const PartPage = ({
                     <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)', marginBottom: 'var(--stack-sm)' }}>
                         Properties
                     </div>
-                    <PartProperties component={Component} stories={stories} defaultProps={defaultProps} />
+                    <PartProperties props={computed.props} />
                 </div>
             </section>
 

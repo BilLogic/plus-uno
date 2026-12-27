@@ -44,6 +44,7 @@ ProfileMenu.propTypes = {
     onLogOut: PropTypes.func,
     /** Default open state when uncontrolled. */
     defaultOpen: PropTypes.bool,
+    /** Extra class on the menu’s trigger. */
     className: PropTypes.string,
 };
 

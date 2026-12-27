@@ -298,7 +298,7 @@ When the control that holds focus goes away with its own press (Try again, Reset
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | Id set on the page element. |
-| `as` | elementType | — | Render element / component |
+| `as` | elementType | `'div'` | Render element / component |
 | `title` | node | — | The page's title: its one h1, at Heading/xxlarge 32. Leave it unset on a Page that is not a whole page. |
 | `header` | node | — | One PageHeader with the page's h1, actions and tabs. Replaces title. |
 | `banner` | node | — | One page Banner below the header. Governed by Notifications (ds guide notifications). |

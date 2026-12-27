@@ -129,19 +129,19 @@ Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sideb
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `open` | bool | — | Whether the command menu is open. Controlled by the page. |
+| `open` | bool | `false` | Whether the command menu is open. Controlled by the page. |
 | `onOpenChange` | func | — | Called with `(open, details)` when the menu opens or closes from a shortcut, action press, Escape, or outside click. |
 | `actions` | arrayOf (required) | — | All actions that can be found by typing. |
 | `suggestedActions` | arrayOf | — | Actions shown before typing, in place of `actions`. |
 | `onAction` | func | — | Called with `(value, details)` when an action runs. Returning a Promise keeps the menu open with a row spinner until it settles. |
 | `shortcut` | string | — | Key combination such as `'mod+k'` that opens and closes the menu from anywhere. Without it, no global shortcut is registered. |
-| `loading` | bool | — | Shows a spinner in the search field and `'Searching'` when results are on their way. |
-| `filter` | bool | — | Filters `actions` as the person types. Set to `false` when the page supplies already-filtered results. |
-| `defaultQuery` | string | — | Initial search text when the menu opens. |
+| `loading` | bool | `false` | Shows a spinner in the search field and `'Searching'` when results are on their way. |
+| `filter` | bool | `true` | Filters `actions` as the person types. Set to `false` when the page supplies already-filtered results. |
+| `defaultQuery` | string | `''` | Initial search text when the menu opens. |
 | `onQueryChange` | func | — | Called with `(query, details)` whenever the search text changes. |
-| `label` | string | — | Accessible name for the command menu dialog. |
-| `placeholder` | string | — | Placeholder text and accessible name for the search field. |
-| `className` | string | — | Extra class name added to the modal surface. |
+| `label` | string | `'Command menu'` | Accessible name for the command menu dialog. |
+| `placeholder` | string | `'Search actions and pages'` | Placeholder text and accessible name for the search field. |
+| `className` | string | `''` | Extra class name added to the modal surface. |
 
 ## Behavior
 

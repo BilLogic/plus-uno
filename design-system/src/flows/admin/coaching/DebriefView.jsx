@@ -182,7 +182,9 @@ DebriefView.propTypes = {
     onPresent: PropTypes.func,
     /** The Present button, for focus to come back to. */
     presentRef: PropTypes.object,
+    /** Whether it is ready, on its way, or failed to load. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Called when Try again is pressed after it failed to load. */
     onRetry: PropTypes.func,
 };
 

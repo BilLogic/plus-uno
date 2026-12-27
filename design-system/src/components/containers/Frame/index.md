@@ -214,7 +214,7 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 | `panelTakesFocus` | bool | `true` | Whether a docked Panel takes focus as it opens. Turn it off when the page opens the Panel by itself while a person is on something else. A Panel that covers the Page always takes it. |
 | `panelStorageKey` | string | `PANEL_STORAGE_KEY` | The sessionStorage key the Panel's width and open state are kept under; null keeps nothing. |
 | `width` | enum | `'default'` | Content type: default caps the grid at 1232, full has no cap (chat, a board, a wide table), reading caps it at 864. |
-| `contentAs` | elementType | — | Element for the content box. `main` by default, the Page's landmark; pass `div` when the page supplies its own `main`. |
+| `contentAs` | elementType | `'main'` | Element for the content box. `main` by default, the Page's landmark; pass `div` when the page supplies its own `main`. |
 | `contentClassName` | string | `''` | Extra class names added to the content box beside the component's own. |
 | `surfaceDirect` | bool | `false` | Render children straight into the page, with no content box or grid (full-bleed views). The Page itself is then the `main`. |
 | `toggleInPage` | bool | `false` | The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page (`surfaceDirect`) whose band runs to the Frame's edges. |
