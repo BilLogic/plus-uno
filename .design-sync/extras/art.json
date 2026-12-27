@@ -105,9 +105,9 @@
     "sha256": "964782b0ea946fbdb166b402082dbd367f03fabd24dbc92c93d952a6aa925514"
   },
   "Lessons/asking-questions-to-guide-thinking.webp": {
-    "blob": "03de527f201faa9f0dc3f19d04164002",
-    "size": 42284,
-    "sha256": "8430494cb9324ababa10378f9dcf86d49c1e630860549dd68a9527d0ec5f342f"
+    "blob": "5af92fdfe28713d0d9158b7acf04b48b",
+    "size": 55434,
+    "sha256": "39c2514321fddbf58211203c7d751701c4dfa9cf94964b1021487c12fe4b3891"
   },
   "Lessons/avoiding-unconscious-assumptions.webp": {
     "blob": "87e56fc2ef446a938d968cc61570f655",
@@ -335,23 +335,23 @@
     "sha256": "c54b310bcac4c573fedb0c4fdcf48a730d96ab5c075ae684ec8f778e44d8dd16"
   },
   "Illustrations/all-caught-up.webp": {
-    "blob": "f0885fbd403d2f20dbd732e6b424ab02",
-    "size": 79192,
-    "sha256": "679e33e001369e0ecec53297aec9838b69531a3abad29b7d4285dcfbd53fc89d"
+    "blob": "35710a87f5f55541db46af8a46a4cda3",
+    "size": 77192,
+    "sha256": "0a1dcf1672613861f510152eaf19e239e5d5e65ae66c44d6d63f0ffbb8baaa70"
   },
   "Illustrations/couldnt-load.webp": {
-    "blob": "f90a8df3bc782b716182dfe334fafea5",
-    "size": 52852,
-    "sha256": "9c9727e11d1c8e84b0a37f4b02e29f692d9b0de958dae3a6ced689e0dd1f7686"
+    "blob": "7fb9513dd3853f3f1182c962f3e3b023",
+    "size": 51208,
+    "sha256": "e5facce845051e225e5d88a5a4d1f3f123f8ee1edf5b0c711fba87a25a686c02"
   },
   "Illustrations/no-students-yet-object.webp": {
-    "blob": "61782eb69d2ef75aa449a9d2178d1db7",
-    "size": 72662,
-    "sha256": "ba3b9715af1d34a03539a4bd7ea0c5304d44754d29c13e20389d2f8d2a17ecfd"
+    "blob": "4e21eaa7b7ec63cef553a43a8e6ae330",
+    "size": 71692,
+    "sha256": "1e4d092e3523e68cb4ebe29f279aff3b4a544f681885365debd67977e120e745"
   },
   "Illustrations/no-students-yet.webp": {
-    "blob": "a8dd2aa3855d310bc6c07a4919634f4f",
-    "size": 61922,
-    "sha256": "6d80226644cd577b17ed0076d2329ce1729bb596061d202d92a989a2d2d9e819"
+    "blob": "0344177e65b1c2471a0651e6077c350d",
+    "size": 61368,
+    "sha256": "418233abecd9f2709594cd63ae8323722fa39b6f70e29c11293f2119839d4623"
   }
 }
