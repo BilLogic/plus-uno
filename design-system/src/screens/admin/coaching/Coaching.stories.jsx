@@ -520,10 +520,11 @@ export const ReviewShortWindow = {
         await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
         // jsdom lays nothing out: only the browser run can measure.
         if (!window.__vitest_browser__) return;
-        await withTestViewport(1366, 768, async () => {
+        await withTestViewport(1280, 650, async () => {
             await settled(canvasElement);
-            const last = canvas.getByRole('radio', { name: 'Not a violation' }).parentElement;
-            await waitFor(() => expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(768));
+            // The whole group, so the line under each choice counts too.
+            const choices = canvas.getByRole('radio', { name: 'Not a violation' }).closest('.plus-radio-group-options');
+            await waitFor(() => expect(choices.getBoundingClientRect().bottom).toBeLessThanOrEqual(650));
             const stage = canvas.getByTestId('recording-stage');
             await expect(stage.scrollHeight, 'the names and words still fit the picture').toBeLessThanOrEqual(stage.clientHeight);
         });
