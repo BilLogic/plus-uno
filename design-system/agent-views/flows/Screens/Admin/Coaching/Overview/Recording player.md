@@ -11,7 +11,7 @@ A recording's player: the picture, its controls, then the timeline. The slider m
 ## Built from
 
 - **Containers:** none
-- **Components:** `Avatar`, `Button`, `CheckboxItem`, `DropdownMenu`, `DropdownMenuSection`, `EmptyState`, `Icon`, `IconButton`, `Illustration`, `RadioItem`, `Range`, `Skeleton`
+- **Components:** `Avatar`, `Button`, `CheckboxItem`, `DropdownMenu`, `DropdownMenuSection`, `Icon`, `IconButton`, `RadioItem`, `Range`, `SectionMessage`, `Skeleton`
 - **Patterns:** `Common actions`, `Errors`, `Loading`
 
 ## Where used

@@ -573,7 +573,9 @@ export const ReviewVideoError = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
-        await expect(canvas.getByText('The video didn’t load')).toBeInTheDocument();
+        const message = canvas.getByRole('heading', { name: 'The video didn’t load' }).closest('.plus-section-message');
+        await expect(message.getBoundingClientRect().height, 'short, so the decision stays on screen').toBeLessThan(160);
+        await expect(canvas.getByRole('button', { name: 'Try again' })).toBeEnabled();
         await expect(canvas.getByRole('radio', { name: 'Unexcused' })).toBeEnabled();
     },
 };
