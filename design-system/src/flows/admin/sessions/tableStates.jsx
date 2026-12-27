@@ -1,7 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, EmptyState, Illustration, Skeleton } from '@/components';
+import { Skeleton } from '@/components';
+import { LoadFailed as SharedLoadFailed } from '../../shared/LoadFailed';
 
 const ROWS = 6;
 // A cell hugs what it holds, so a share of its width would draw nothing.
@@ -21,12 +22,12 @@ export const loadingTable = (head) => ({
 
 /** What a tab of Sessions shows in place of its records when they failed to load. */
 export const LoadFailed = ({ what, onRetry }) => (
-    <EmptyState
-        spacing="compact"
-        image={<Illustration scene="couldnt-load" size={160} />}
+    <SharedLoadFailed
+        isCompact
         header={`${what} didn’t load`}
         description="Changes you saved are kept."
-        primaryAction={<Button appearance="primary" iconBefore="arrow-rotate-right" text="Try again" onClick={() => onRetry?.()} />}
+        retryIcon="arrow-rotate-right"
+        onRetry={onRetry}
     />
 );
 

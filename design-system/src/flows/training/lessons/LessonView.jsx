@@ -5,9 +5,7 @@ import { announce } from '@ui-sdk/core';
 
 import {
     Button,
-    EmptyState,
     Heading,
-    Illustration,
     PageHeader,
     SectionMessage,
     Sidebar,
@@ -23,6 +21,7 @@ import { useLiveRef } from '../../shared/useLiveRef.js';
 import QuestionBlock, { WRONG_PICK_LINE } from './QuestionBlock.jsx';
 import ScenarioBlock from './ScenarioBlock.jsx';
 import { useAnnounceLoaded } from '@/lib/useAnnounceLoaded';
+import { LoadFailed } from '../../shared/LoadFailed';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = [
@@ -300,17 +299,10 @@ export const LessonViewBody = ({
                     </VisuallyHidden>
                 )}
             >
-                <EmptyState
-                    image={<Illustration scene="couldnt-load" size={240} />}
+                <LoadFailed
                     header="This lesson didn't load"
                     description="Check your connection and try again."
-                    primaryAction={(
-                        <Button
-                            appearance="primary"
-                            text="Try again"
-                            onClick={onRetry}
-                        />
-                    )}
+                    onRetry={onRetry}
                 />
             </FlowShell>
         );

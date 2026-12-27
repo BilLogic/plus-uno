@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -16,7 +16,6 @@ import {
     Skeleton,
     Table,
     Tabs,
-    VisuallyHidden,
 } from '@/components';
 
 import { HELP_CENTER } from '../../shared/helpCenter.js';
@@ -24,6 +23,8 @@ import { REFLECTIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
 import ReflectionDueCard, { BANNER } from './ReflectionDueCard.jsx';
 import ReflectionChartsCard, { cardRow } from './ReflectionChartsCard.jsx';
 import ReflectionsTable, { HEAD, VIEWS } from './ReflectionsTable.jsx';
+import { LoadFailed } from '../../shared/LoadFailed';
+import { LoadStatus } from '../../shared/LoadStatus';
 
 export { BANNER, ReflectionDueCard, ReflectionDueCard as DueBanner };
 export { ReflectionChartsCard, ReflectionChartsCard as PastWeek, ReflectionChartsCard as Charts };
@@ -169,23 +170,6 @@ const Loading = () => (
     </div>
 );
 
-/** When the reflections fail to load: what happened and Try again, in the empty-state slot as the Errors pattern places a load failure. */
-const LoadError = ({ onRetry }) => (
-    <div role="alert">
-        <EmptyState
-            spacing="compact"
-            image={<Illustration scene="couldnt-load" size={160} />}
-            header="Your reflections didn’t load"
-            description="Check your connection, then try again."
-            primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
-        />
-    </div>
-);
-
-LoadError.propTypes = {
-    onRetry: PropTypes.func.isRequired,
-};
-
 /** A new tutor, before the first session: when the first reflection is due, and the Help Center article on writing one. */
 const NewTutor = () => (
     <EmptyState
@@ -195,22 +179,6 @@ const NewTutor = () => (
         primaryAction={<Link href={HELP_CENTER.reflections} isOpenInNewWindow>How reflections work</Link>}
     />
 );
-
-/** The load's hidden status, mounted in every state: "Loading reflections…", then "Reflections loaded". A page that opens loaded says nothing. */
-const LoadStatus = ({ status }) => {
-    const [text, setText] = useState('');
-    const wasLoading = useRef(false);
-    useEffect(() => {
-        if (status === 'loading') setText('Loading reflections…');
-        else setText(wasLoading.current && !status ? 'Reflections loaded' : '');
-        wasLoading.current = status === 'loading';
-    }, [status]);
-    return <VisuallyHidden role="status">{text}</VisuallyHidden>;
-};
-
-LoadStatus.propTypes = {
-    status: PropTypes.oneOf(['loading', 'error']),
-};
 
 /**
  * The body of the Reflections page (everything inside the Frame):
@@ -245,27 +213,18 @@ export const ReflectionsPageBody = ({
         target?.focus();
     }, [returnFocusTo]);
 
-    // Try again goes away with the error it sits in, so focus moves to the page title.
-    const headerRef = useRef(null);
-    const hasRetried = useRef(false);
-    useEffect(() => {
-        if (!hasRetried.current || data.status === 'error') return;
-        hasRetried.current = false;
-        const title = headerRef.current?.querySelector('h1');
-        if (!title) return;
-        title.tabIndex = -1;
-        title.focus();
-    }, [data.status]);
-    const retry = () => {
-        hasRetried.current = true;
-        onRetry?.();
-    };
-
     return (
-        <Page header={<PageHeader ref={headerRef} title="Reflections" />}>
-            <LoadStatus status={data.status} />
+        <Page header={<PageHeader title="Reflections" />}>
+            <LoadStatus status={data.status ?? 'ready'} loading="Loading reflections…" loaded="Reflections loaded" />
             {data.status === 'loading' ? <Loading /> : null}
-            {data.status === 'error' ? <LoadError onRetry={retry} /> : null}
+            {data.status === 'error' ? (
+                <LoadFailed
+                    isCompact
+                    header="Your reflections didn’t load"
+                    description="Check your connection, then try again."
+                    onRetry={onRetry}
+                />
+            ) : null}
             {data.isNew ? <NewTutor /> : null}
             {data.reflections ? (
                 <>

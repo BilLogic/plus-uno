@@ -4,10 +4,8 @@ import PropTypes from 'prop-types';
 import {
     Button,
     CheckboxGroup,
-    EmptyState,
     Heading,
     Icon,
-    Illustration,
     Image,
     PageHeader,
     RadioGroup,
@@ -26,6 +24,7 @@ import { useLiveRef } from '../../shared/useLiveRef.js';
 import ModuleBlocks from './ModuleBlocks.jsx';
 import { COVER_STEP_ID, MODULE_DONE_STEP_ID, countWord, isRight, leftAfter, ordinal, rows, stepsOf } from './moduleSteps.js';
 import { useAnnounceLoaded } from '@/lib/useAnnounceLoaded';
+import { LoadFailed } from '../../shared/LoadFailed';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Loading', 'Notifications', 'Common actions', 'Navigation', 'Disabled'];
@@ -440,11 +439,10 @@ export const OnboardingModuleViewBody = ({
                 sidebar={sidebar}
                 header={<VisuallyHidden><h1>Module</h1></VisuallyHidden>}
             >
-                <EmptyState
-                    image={<Illustration scene="couldnt-load" size={240} />}
+                <LoadFailed
                     header="This module didn't load"
                     description="Check your connection and try again."
-                    primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
+                    onRetry={onRetry}
                 />
             </FlowShell>
         );

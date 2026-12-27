@@ -27,6 +27,7 @@ import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { usePageNarrow } from '@/lib/pageWidth';
 
 import { DescribedText } from '@/flows/shared/describedControls.jsx';
+import { LoadFailed } from '../../shared/LoadFailed';
 /** The patterns this Part follows, declared for its agent view (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Common actions'];
 
@@ -329,12 +330,12 @@ const FlagsTable = ({
     );
 
     const errorView = (
-        <EmptyState
-            spacing="compact"
-            image={<Illustration scene="couldnt-load" size={160} />}
+        <LoadFailed
+            isCompact
             header="Flags didn’t load"
             description="The recordings service didn’t respond. Decisions you saved are kept."
-            primaryAction={<Button appearance="primary" iconBefore="arrow-rotate-right" text="Try again" onClick={() => onRetry?.()} />}
+            retryIcon="arrow-rotate-right"
+            onRetry={onRetry}
         />
     );
 

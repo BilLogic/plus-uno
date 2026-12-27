@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+
 import PropTypes from 'prop-types';
 
 import {
@@ -8,10 +8,8 @@ import {
     DynamicTable,
     EmptyState,
     IconButton,
-    Illustration,
     Skeleton,
     StatusTag,
-    VisuallyHidden,
     Table,
 } from '@/components';
 
@@ -19,6 +17,8 @@ import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtur
 import { TipTag } from '@/flows/shared/describedControls.jsx';
 import { borrowFocus } from '@/lib/focusable';
 import './StudentTable.scss';
+import { LoadFailed } from '../../shared/LoadFailed';
+import { LoadStatus } from '../../shared/LoadStatus';
 
 /** Each attendance value's tone; "Not set" is neutral. */
 export const ATTENDANCE_TONE = { Present: 'success', Late: 'warning', Absent: 'danger' };
@@ -245,46 +245,6 @@ export const recordedShape = PropTypes.shape({
     helped: PropTypes.bool,
 });
 
-/** The load error, drawn across the whole table under the head row, and announced as it appears. */
-const LoadError = ({ onRetry }) => {
-    const action = useRef(null);
-    useLayoutEffect(() => {
-        const node = action.current;
-        // Runs before the message is taken out. Focus on its button stays with the list.
-        return () => {
-            if (node?.contains(document.activeElement)) borrowFocus(node.closest('table')).focus({ preventScroll: true });
-        };
-    }, []);
-    return (
-        <EmptyState
-            role="alert"
-            spacing="compact"
-            image={<Illustration scene="couldnt-load" size={160} />}
-            header="Students for this session didn’t load"
-            description="Try again, or reload the page."
-            primaryAction={(
-                <span ref={action} style={{ display: 'contents' }}>
-                    <Button appearance="primary" text="Try again" onClick={() => onRetry?.()} />
-                </span>
-            )}
-        />
-    );
-};
-
-LoadError.propTypes = { onRetry: PropTypes.func };
-
-/** What the status beside the list says: loading, then loaded once it has been loading; nothing for a list that opens loaded. */
-const useLoadStatus = (isLoading) => {
-    const [hasLoaded, setHasLoaded] = useState(false);
-    const [wasLoading, setWasLoading] = useState(isLoading);
-    if (isLoading !== wasLoading) {
-        setWasLoading(isLoading);
-        if (!isLoading) setHasLoaded(true);
-    }
-    if (isLoading) return 'Loading students…';
-    return hasLoaded ? 'Students loaded' : '';
-};
-
 const NO_STUDENTS = {
     header: 'No students are assigned to you yet',
     description: 'Your lead assigns them before the session, and they appear here with attendance, goals and notes.',
@@ -310,7 +270,6 @@ const StudentTable = ({
     empty = NO_STUDENTS,
 }) => {
     const isLoading = status === 'loading';
-    const loadStatus = useLoadStatus(isLoading);
     let rows = [];
     if (isLoading) rows = SKELETON_ROWS;
     else if (status === 'ready') rows = students.map((s) => studentRow(s, recorded[s.id] ?? {}, { onRecord, onOpenStudent }));
@@ -318,7 +277,7 @@ const StudentTable = ({
     return (
         <>
             {/* The busy list's status sits beside it, not inside it, so it is read while the list is busy. */}
-            <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
+            <LoadStatus status={status} loading="Loading students…" loaded="Students loaded" />
             <Table className="plus-student-rows" data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
                 <DynamicTable
                     label="Students"
@@ -333,7 +292,16 @@ const StudentTable = ({
                             description={empty.description}
                         />
                     )}
-                    errorView={<LoadError onRetry={onRetry} />}
+                    errorView={(
+                        <LoadFailed
+                            isCompact
+                            header="Students for this session didn’t load"
+                            description="Try again, or reload the page."
+                            onRetry={onRetry}
+                            // The failure is inside the table, so focus stays with the list.
+                            focusAfter={(node) => node.closest('table')}
+                        />
+                    )}
                 />
             </Table>
         </>

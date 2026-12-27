@@ -2,8 +2,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
-    Avatar, Breadcrumb, Button, Card, CompetencyTag, EmptyState, Frame, Heading, Illustration, Page, PageHeader, Section, Skeleton,
-    Tabs, Toggle, VisuallyHidden,
+    Avatar,
+    Breadcrumb,
+    Button,
+    CompetencyTag,
+    EmptyState,
+    Frame,
+    Heading,
+    Page,
+    PageHeader,
+    Section,
+    Skeleton,
+    Tabs,
+    Toggle,
+    VisuallyHidden,
 } from '@/components';
 import { useAnnounceLoaded } from '@/lib/useAnnounceLoaded';
 
@@ -18,6 +30,7 @@ import { initialsOf, parseTime } from './clipTime.js';
 import { CLIPS, COMPETENCIES, MALIK_REED } from './fixtures.js';
 import useClipClock from './useClipClock.js';
 import './Clip.scss';
+import { LoadFailed } from '../../shared/LoadFailed';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Common actions', 'Forms', 'Empty', 'Loading', 'Errors', 'Notifications', 'Navigation'];
@@ -162,15 +175,12 @@ export const ClipPageBody = ({ clip, clips = CLIPS, status = 'ready', onBack, on
         if (shown === 'loading') return <ClipLoading />;
         if (shown === 'error') {
             return (
-                <div role="alert">
-                    <EmptyState
-                        image={<Illustration scene="couldnt-load" size={240} />}
-                        header="This clip didn’t load"
-                        description="Check your connection, then try again."
-                        primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
-                        secondaryAction={back}
-                    />
-                </div>
+                <LoadFailed
+                    header="This clip didn’t load"
+                    description="Check your connection, then try again."
+                    onRetry={onRetry}
+                    secondaryAction={back}
+                />
             );
         }
         if (shown === 'gone') {

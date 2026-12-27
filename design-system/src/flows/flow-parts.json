@@ -607,12 +607,11 @@
           "CheckboxItem",
           "DropdownMenu",
           "DropdownMenuSection",
-          "EmptyState",
           "Icon",
           "IconButton",
-          "Illustration",
           "RadioItem",
           "Range",
+          "SectionMessage",
           "Skeleton"
         ],
         "containers": [],

@@ -9,10 +9,9 @@ import {
     DropdownMenuSection,
     Icon,
     IconButton,
-    Illustration,
-    EmptyState,
     RadioItem,
     Range,
+    SectionMessage,
     Skeleton,
 } from '@/components';
 import { usePageNarrow } from '@/lib/pageWidth';
@@ -123,16 +122,19 @@ const RecordingPlayer = ({
     const seek = (to) => onSeek?.(Math.min(length, Math.max(0, to)));
 
     return (
-        <div data-testid="recording-player" style={column('var(--stack-md)')}>
-            {videoStatus === 'loading' && <Skeleton shape="rect" width="100%" style={{ aspectRatio: '5 / 2', blockSize: 'auto' }} />}
+        <div data-testid="recording-player" className="plus-recording-player" style={column('var(--stack-md)')}>
+            {videoStatus === 'loading' && <Skeleton shape="rect" width="100%" style={{ aspectRatio: '5 / 2', blockSize: 'auto', maxBlockSize: 'var(--_stage-max)' }} />}
+            {/* Short, so the decision under the timeline stays on screen without the picture. */}
             {videoStatus === 'error' && (
-                <EmptyState
-                    spacing="compact"
-                    image={<Illustration scene="couldnt-load" size={160} />}
-                    header="The video didn’t load"
-                    description="You can still read the transcript and decide."
-                    primaryAction={<Button appearance="default" iconBefore="arrow-rotate-right" text="Try again" onClick={() => onRetryVideo?.()} />}
-                />
+                <SectionMessage
+                    appearance="danger"
+                    title="The video didn’t load"
+                    headingLevel={2}
+                    dismissible={false}
+                    actions={[{ text: 'Try again', onClick: () => onRetryVideo?.() }]}
+                >
+                    You can still read the transcript and decide.
+                </SectionMessage>
             )}
             {videoStatus === 'ready' && <Stage tutor={recording.tutor} visits={visits} lines={lines} time={time} />}
             <div className="plus-recording-controls">
