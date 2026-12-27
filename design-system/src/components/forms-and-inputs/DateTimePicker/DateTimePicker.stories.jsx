@@ -40,7 +40,7 @@ export default {
         },
         labelMarker: {
             control: 'radio',
-            options: [undefined, 'optional', 'required'],
+            options: ['optional', 'required'],
             description: 'Minority marker after the label',
             table: { category: 'Content' },
         },

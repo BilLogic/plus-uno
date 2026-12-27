@@ -359,7 +359,7 @@ Interactive.args = {
 };
 Interactive.argTypes = {
     size: { control: 'select', options: AVATAR_SIZES },
-    status: { control: 'select', options: [undefined, ...AVATAR_STATUSES] },
+    status: { control: 'select', options: AVATAR_STATUSES },
 };
 
 /* ------------------------------------------------------- one per state */

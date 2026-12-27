@@ -331,17 +331,25 @@ CoachReviewTable.propTypes = {
     now: PropTypes.string.isRequired,
     /** A quick filter the page puts first, to switch to its other lists. */
     viewFilter: PropTypes.object,
+    /** One row for each suggestion or for each tutor, at first. */
     defaultGroup: PropTypes.oneOf([SUGGESTION, TUTOR]),
+    /** The status filter at first: to check, accepted or skipped. */
     defaultStatus: PropTypes.oneOf([TO_CHECK, ACCEPTED, SKIPPED]),
+    /** Search text it opens with. */
     defaultSearch: PropTypes.string,
     /** The suggestion, by id, or the tutor, by name, open at first. */
     defaultSelectedId: PropTypes.string,
     /** Opens a tutor's Panel with Add an item started. */
     defaultIsAdding: PropTypes.bool,
+    /** False while another list shows, which closes the Panel. */
     isActive: PropTypes.bool,
+    /** The positioned element the Panel floats in. Its own box when left out. */
     panelContainer: PropTypes.object,
+    /** Called with whether the Panel is open when that changes. */
     onPanelOpenChange: PropTypes.func,
+    /** Whether it is ready, on its way, or failed to load. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Called when Try again is pressed after it failed to load. */
     onRetry: PropTypes.func,
 };
 

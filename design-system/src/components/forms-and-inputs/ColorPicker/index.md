@@ -130,23 +130,23 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 |------|------|---------|-------------|
 | `label` | node | — | Visible label above the field. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `isLabelHidden` | bool | — | Hides the label visually while keeping it in the DOM to name the field. |
+| `isLabelHidden` | bool | `false` | Hides the label visually while keeping it in the DOM to name the field. |
 | `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help shown under the field when no error message is active. |
-| `invalid` | bool | — | Draws the error border, focus ring, and alert icon on the field. |
+| `invalid` | bool | `false` | Draws the error border, focus ring, and alert icon on the field. |
 | `errorMessage` | node | — | Error message shown under the field when `invalid` is true. |
-| `disabled` | bool | — | Disables the field and stops the popup from opening. |
+| `disabled` | bool | `false` | Disables the field and stops the popup from opening. |
 | `id` | string | — | Id of the field button, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key used when submitting the selected hex color. |
 | `value` | string | — | Controlled hex color value. `null` shows black and submits nothing. |
 | `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked. |
 | `onValueChange` | func | — | Called with `(value, details)` on every step of a drag, key press, or preset pick. |
 | `onValueCommit` | func | — | Called with `(value, details)` once a drag, key press, or typed color finishes. |
-| `presets` | arrayOf | — | List of `{ value, label }` preset swatches shown at the top of the popup. |
+| `presets` | arrayOf | `COLOR_PRESETS` | List of `{ value, label }` preset swatches shown at the top of the popup. |
 | `open` | bool | — | Controlled open state of the color popup. |
-| `defaultOpen` | bool | — | Starting open state for an uncontrolled popup. |
+| `defaultOpen` | bool | `false` | Starting open state for an uncontrolled popup. |
 | `onOpenChange` | func | — | Called with `(open, details)` when the popup opens or closes. |
-| `className` | string | — | Extra class on the outer field wrapper, beside `plus-color-picker`. |
+| `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-color-picker`. |
 | `style` | object | — | Inline style on the outer field wrapper. |
 | `testId` | string | — | Maps to `data-testid` on the field button. |
 | `aria-label` | string | — | Accessible name for the field when no visible label is provided. |

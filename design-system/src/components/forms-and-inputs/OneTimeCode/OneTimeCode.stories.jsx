@@ -21,7 +21,7 @@ export default {
         label: { control: 'text' },
         labelMarker: {
             control: 'select',
-            options: [undefined, 'required', 'optional'],
+            options: ['required', 'optional'],
         },
         isLabelHidden: { control: 'boolean' },
         caption: { control: 'text' },

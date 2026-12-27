@@ -118,7 +118,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `loadChildren` | func | — | Returns a row's children, or a promise of them, the first time it opens. If it throws or rejects, the row says the load failed and asks again on Try again. |
 | `shouldExpandOnClick` | bool | `false` | A press anywhere on a parent row toggles it; never a press on a control in the row. |
 | `expanded` | arrayOf | — | The open rows' ids, owned by the page. |
-| `defaultExpanded` | arrayOf | — | The rows open at first when the table holds its own expansion. |
+| `defaultExpanded` | arrayOf | `[]` | The rows open at first when the table holds its own expansion. |
 | `onExpandedChange` | func | — | Called with every open row's id when a row opens or closes. |
 | `emptyMessage` | node | `'Nothing in here yet'` | The message under an open parent with nothing in it. |
 | `size` | enum | `40` | Row height: 32, 40 or 48. |

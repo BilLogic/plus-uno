@@ -101,6 +101,7 @@ const RosterRecapSection = ({
 };
 
 RosterRecapSection.propTypes = {
+    /** The move requests and name changes sent in the session: `id`, `student`, `change` and `status`. */
     rosterChanges: PropTypes.arrayOf(
         PropTypes.shape({
             id: PropTypes.string.isRequired,
@@ -109,11 +110,17 @@ RosterRecapSection.propTypes = {
             status: PropTypes.oneOf(['pending', 'saved']).isRequired,
         }),
     ),
+    /** Who a waiting move request is with. */
     supervisor: PropTypes.string,
+    /** Whether the section is open, when it stands alone. */
     open: PropTypes.bool,
+    /** Renders only the Accordion item, for a list the page already has. */
     inAccordion: PropTypes.bool,
+    /** Called with the open sections when this one opens or closes. */
     onToggle: PropTypes.func,
+    /** The item’s value in its Accordion. */
     value: PropTypes.string,
+    /** Replaces the line shown beside the title. */
     summary: PropTypes.node,
 };
 

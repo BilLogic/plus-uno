@@ -322,6 +322,7 @@ FlagDecision.propTypes = {
     flag: PropTypes.object.isRequired,
     /** Which flag of the recording it is, from 1. */
     position: PropTypes.number.isRequired,
+    /** How many flags the recording has. */
     count: PropTypes.number.isRequired,
     /** The answer so far: `decision`, `area`, `severity`, `reason`, `note`. */
     draft: PropTypes.object.isRequired,
@@ -329,20 +330,27 @@ FlagDecision.propTypes = {
     decision: PropTypes.object,
     /** `saving` while it is on its way, `failed` when it did not save. */
     status: PropTypes.oneOf(['saving', 'failed', null]),
+    /** The name of the supervisor deciding, to tell their decisions from a colleague’s. */
     supervisor: PropTypes.string.isRequired,
+    /** The moment it is, in local time. */
     now: PropTypes.string.isRequired,
     /** Whether another flag of the recording still needs a decision. */
     hasNext: PropTypes.bool,
     /** Given the title, so the page can move focus to it. */
     titleRef: PropTypes.object,
+    /** Called with the changed part of the answer: `decision`, `area`, `severity`, `reason` or `note`. */
     onDraft: PropTypes.func,
+    /** Called when the decision is saved with nothing missing. */
     onSave: PropTypes.func,
     /** Takes away a flag the supervisor added. */
     onDiscard: PropTypes.func,
     /** Opens a saved decision again. */
     onChangeDecision: PropTypes.func,
+    /** Called from Next flag, to move to one that still needs a decision. */
     onNextFlag: PropTypes.func,
+    /** Goes to the flag before. */
     onPrevious: PropTypes.func,
+    /** Goes to the flag after. */
     onNext: PropTypes.func,
     /** Plays the flagged part. */
     onPlay: PropTypes.func,

@@ -266,9 +266,9 @@ The tags take Tag's own tokens.
 | `placeholder` | string | `'Select or create a tag'` | Shown in the entry while there are no tags. |
 | `options` | arrayOf | — | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. With none, a person can still type new tags. The caller owns the list and adds what `onCreate` reports to it. |
 | `value` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` with it. |
-| `defaultValue` | arrayOf | — | The picked tags at first, uncontrolled. |
+| `defaultValue` | arrayOf | `[]` | The picked tags at first, uncontrolled. |
 | `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |
-| `disabled` | bool | — | Disables every tag and the entry. |
+| `disabled` | bool | `false` | Disables every tag and the entry. |
 | `readOnly` | bool | `false` | Shows the tags with no × and no entry, on the read-only fill. |
 | `invalid` | bool | `false` | Draws the error state and shows `errorMessage` under the field. |
 | `errorMessage` | node | — | Shown under the field, and announced, while `invalid` is set. |

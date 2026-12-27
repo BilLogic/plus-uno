@@ -361,6 +361,7 @@ const StudentQuestionsSection = ({
 };
 
 StudentQuestionsSection.propTypes = {
+    /** The student: `id`, names, weekly `goals` and the `note` recorded in the session. */
     student: PropTypes.shape({
         id: PropTypes.string.isRequired,
         firstName: PropTypes.string,
@@ -370,38 +371,69 @@ StudentQuestionsSection.propTypes = {
         goals: PropTypes.object,
         note: PropTypes.shape({ text: PropTypes.string, time: PropTypes.string }),
     }).isRequired,
+    /** Whether the section is open, when it stands alone. */
     open: PropTypes.bool,
+    /** Marks the student as answered, and summarizes the answers when closed. */
     isComplete: PropTypes.bool,
+    /** The `attendance` and `engagement` recorded for the session. */
     recorded: PropTypes.shape({ attendance: PropTypes.string, engagement: PropTypes.string }),
+    /** The session note about the student. */
     note: PropTypes.string,
+    /** Whether the note is still as taken in the session, which shows its time. */
     noteAsRecorded: PropTypes.bool,
+    /** Where Tidy up is with the note: its `status` and `step`. */
     tidyState: PropTypes.shape({ status: PropTypes.string, step: PropTypes.number }),
+    /** The changes Tidy up suggests, as `segments` to review. */
     tidyFix: PropTypes.shape({ segments: PropTypes.array }),
+    /** The goal progress answer: a `choice`, and the `other` text. */
     progress: PropTypes.oneOfType([PropTypes.string, PropTypes.shape({ choice: PropTypes.string, other: PropTypes.string })]),
+    /** The effort answer: a `choice`, and the `other` text. */
     effort: PropTypes.oneOfType([PropTypes.string, PropTypes.shape({ choice: PropTypes.string, other: PropTypes.string })]),
+    /** The AI’s follow-up question and its `sources`. Picked from the progress answer when left out. */
     followUp: PropTypes.shape({ sources: PropTypes.array, question: PropTypes.string }),
+    /** Shows the follow-up question as ready rather than being written. */
     asked: PropTypes.bool,
+    /** How many of the follow-up’s sources have been read. */
     read: PropTypes.number,
+    /** Keeps the follow-up in its writing state without giving up. */
     held: PropTypes.bool,
+    /** The tutor’s answer to the follow-up. */
     followUpAnswer: PropTypes.string,
+    /** What the supervisor should know: the picked `choices` and a `description`. */
     concern: PropTypes.shape({ choices: PropTypes.array, description: PropTypes.string }),
+    /** Who a concern goes to. */
     supervisor: PropTypes.string,
+    /** Marks what is still missing. */
     showErrors: PropTypes.bool,
+    /** Shows a submitted reflection as a list of answers. */
     readOnly: PropTypes.bool,
     /** The supervisor's closing note, with their name: shown on a submitted reflection under the concern it answers. */
     closingNote: PropTypes.string,
+    /** Renders only the Accordion item, for a list the page already has. */
     inAccordion: PropTypes.bool,
+    /** Replaces the line shown beside the student’s name. */
     summary: PropTypes.node,
+    /** Called with the note as it is typed. */
     onNoteChange: PropTypes.func,
+    /** Starts Tidy up on the note. */
     onTidy: PropTypes.func,
+    /** Called when the suggested changes are accepted or set aside. */
     onResolveTidy: PropTypes.func,
+    /** Called with the picked goal progress. */
     onProgressChoose: PropTypes.func,
+    /** Called with the text for Other on goal progress. */
     onProgressOther: PropTypes.func,
+    /** Called with the picked effort. */
     onEffortChoose: PropTypes.func,
+    /** Called with the text for Other on effort. */
     onEffortOther: PropTypes.func,
+    /** Called with the answer to the follow-up. */
     onFollowUpAnswer: PropTypes.func,
+    /** Called with the picked concerns. */
     onConcernChoose: PropTypes.func,
+    /** Called with what happened. */
     onConcernDescribe: PropTypes.func,
+    /** Called with the open sections when this one opens or closes. */
     onToggle: PropTypes.func,
 };
 

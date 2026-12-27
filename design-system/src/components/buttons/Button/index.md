@@ -166,7 +166,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `disabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |
 | `focusableWhenDisabled` | bool | — | Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. |
 | `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |
-| `isLoading` | bool | — | Shows a spinner in place of the label and blocks interaction. |
+| `isLoading` | bool | `false` | Shows a spinner in place of the label and blocks interaction. |
 | `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |
 | `as` | elementType | — | Renders the button as this element or component instead, such as a router link. Without it the button is an anchor when `href`, `target` or `rel` is set, otherwise a `button`. |
 | `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |

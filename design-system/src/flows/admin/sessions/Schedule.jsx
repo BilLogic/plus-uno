@@ -387,6 +387,7 @@ Schedule.propTypes = {
     decisions: PropTypes.shape({ decided: PropTypes.object, leadsMade: PropTypes.object, makeLead: PropTypes.func }),
     /** The moment it is, in local time. */
     now: PropTypes.string.isRequired,
+    /** The view it opens in: week, day or table. */
     defaultView: PropTypes.oneOf(['week', 'day', 'table']),
     /** The day it opens on, as `YYYY-MM-DD`; today when left out. */
     defaultDay: PropTypes.string,
