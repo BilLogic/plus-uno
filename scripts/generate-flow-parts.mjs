@@ -17,18 +17,25 @@ import { isEntry, main } from './lib/findings.mjs';
 import { buildFlowParts, undescribedPartProps } from './lib/flow-parts.mjs';
 
 export const FLOW_PARTS_FILE = 'design-system/src/flows/flow-parts.json';
+// The props rows have their own file: only a Part page reads them, so the CLI package leaves it out.
+export const FLOW_PART_PROPS_FILE = 'design-system/src/flows/flow-part-props.json';
 const DRIFT = 'Run `npm run regenerate`.';
 
-/** Renders the flow-parts JSON representation. */
-export function renderPartsJson(data) {
-  return JSON.stringify(data, null, 2) + '\n';
+/** The two files, as `[file, content]`: each part without its props, and the props alone. */
+export function renderPartsFiles(data) {
+  const pick = (fn) => Object.fromEntries(Object.entries(data).map(([area, parts]) => [
+    area,
+    Object.fromEntries(Object.entries(parts).map(([name, part]) => [name, fn(part)])),
+  ]));
+  return [
+    [FLOW_PARTS_FILE, pick(({ props, ...part }) => part)],
+    [FLOW_PART_PROPS_FILE, pick((part) => part.props)],
+  ].map(([file, value]) => [file, JSON.stringify(value, null, 2) + '\n']);
 }
 
 /** The drift check. Reports and never writes. */
 export function run({ repoRoot = REPO_ROOT } = {}) {
-  const abs = path.join(repoRoot, FLOW_PARTS_FILE);
   const data = buildFlowParts(repoRoot);
-  const expected = renderPartsJson(data);
   // A Part page's props table is read from the source, so a prop with no JSDoc is an empty cell.
   const undescribed = undescribedPartProps(data).map((key) => {
     const [part, prop] = key.split(' ');
@@ -36,16 +43,13 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
     return { file: data[area][name].source, message: `${name} prop \`${prop}\` has no description. Add a JSDoc comment above its propTypes entry.` };
   });
 
-  if (!fs.existsSync(abs)) {
-    return [...undescribed, { file: FLOW_PARTS_FILE, message: `Missing generated flow-parts file. ${DRIFT}` }];
-  }
+  const stale = renderPartsFiles(data).flatMap(([file, expected]) => {
+    const abs = path.join(repoRoot, file);
+    if (!fs.existsSync(abs)) return [{ file, message: `Missing generated flow-parts file. ${DRIFT}` }];
+    return fs.readFileSync(abs, 'utf8') === expected ? [] : [{ file, message: `Stale generated flow-parts file. ${DRIFT}` }];
+  });
 
-  const current = fs.readFileSync(abs, 'utf8');
-  if (current !== expected) {
-    return [...undescribed, { file: FLOW_PARTS_FILE, message: `Stale generated flow-parts file. ${DRIFT}` }];
-  }
-
-  return undescribed;
+  return [...undescribed, ...stale];
 }
 
 /** The green line for checks. */
@@ -57,13 +61,14 @@ export function summary({ repoRoot = REPO_ROOT } = {}) {
   return `${FLOW_PARTS_FILE} up to date (${plural(partsCount, 'part')} across ${plural(areas.length, 'area')}).`;
 }
 
-/** Writes the flow-parts JSON file. */
+/** Writes the flow-parts JSON files. */
 export function write(repoRoot = REPO_ROOT) {
-  const abs = path.join(repoRoot, FLOW_PARTS_FILE);
   const data = buildFlowParts(repoRoot);
-  const content = renderPartsJson(data);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, content, 'utf8');
+  for (const [file, content] of renderPartsFiles(data)) {
+    const abs = path.join(repoRoot, file);
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, content, 'utf8');
+  }
   return { file: FLOW_PARTS_FILE, data };
 }
 
