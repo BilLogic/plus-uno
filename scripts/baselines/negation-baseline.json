@@ -89,7 +89,7 @@
           "count": 1
         },
         "skills/uno-prototype/SKILL.md": {
-          "count": 10
+          "count": 9
         },
         "skills/uno-prototype/examples/flow-map-spec.md": {
           "count": 2
@@ -107,7 +107,7 @@
           "count": 2
         },
         "skills/uno-prototype/references/method.md": {
-          "count": 11
+          "count": 9
         },
         "skills/uno-publish/SKILL.md": {
           "count": 9
@@ -145,7 +145,7 @@
       "direction": "grow-only",
       "entries": {
         "docs": {
-          "count": 56
+          "count": 57
         }
       }
     },

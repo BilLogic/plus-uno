@@ -9,7 +9,7 @@ description: >
   prompt-spec, or coded build on the design system. Use when the user invokes
   /uno-prototype or has an approved requirement and needs a reviewable artifact. Not for critique (uno-review),
   sharing/handoff (uno-publish), or writing the PRD itself (uno-synthesize).
-argument-hint: "[prd-required] [fidelity]"
+argument-hint: "[prd, or a sketch idea] [fidelity]"
 allowed-tools: Read, Grep, Glob, Write, Edit, Bash, Task, mcp__figma__*, mcp__figma-plus__*, mcp__figma-parsnip__*, mcp__notion-plus__*
 embodiment: ide
 summary: PRD → design artifact
@@ -28,10 +28,12 @@ in `agents/` (see `agents/README.md`). Summoned by this skill, never by users.
 
 ## When to use / when NOT
 
-**Use when** a **PRD is already available** (usually from uno-synthesize) and
-needs to become an artifact. **PRD is mandatory at entry (method §0)** —
-Notion PRD URL, local `.md` path, or inline PRD body (user flows + acceptance
-criteria minimum). No PRD → stop and invite `skills/uno-synthesize`, which also takes a one-sentence ask.
+**Use when** a designer wants to sketch an idea (no PRD needed), or a **PRD is
+already available** (usually from uno-synthesize) and needs to become an
+artifact. **Building it properly needs a PRD (method §0)**: Notion PRD URL,
+local `.md` path, or inline PRD body (user flows + acceptance criteria
+minimum). No PRD and it is to be handed off, published or kept → stop and invite
+`skills/uno-synthesize`, which also takes a one-sentence ask.
 
 **Not for:** critiquing an artifact (→ `skills/uno-review`) · sharing or
 handoff (→ `skills/uno-publish`) · drafting the PRD (→ `skills/uno-synthesize`)
@@ -109,12 +111,12 @@ coded build. Each rung optional; the canvas exit offers the next
   `.cursor/hooks/uno-prototype/intake-steps.json`) — one step per message, never
   skipped, never batched; ends only at the confirmed brief card. The Figma
   file is settled during grounding (method §1); the plan and build read the result.
-- **PRD gate is never skipped** (method §0). Exit the hook with
-  `terminate this process` / `skip PRD upload` — that releases the workflow,
-  it does not grant a PRD bypass.
-- **Grounding is never skipped** (method §1) — not even for "just a quick
-  sketch".
-- **Generate only after the brief and plan are confirmed**, and stay within
+- **The PRD gate holds for anything built properly** (method §0). A sketch passes
+  without one. Exit the hook with `terminate this process` / `skip PRD upload`:
+  that releases the workflow, it does not turn a sketch into a build.
+- **Grounding is never skipped** (method §1). A sketch does the light version
+  in method §0.
+- **Generate only after the brief and plan are confirmed** (sketches excepted), and stay within
   the agreed scope — never expand it because the PRD lists more.
 - **The deliverable doc is not optional.** Planning, spec-writing or building
   without loading the one the confirmed deliverable selects is a defect — it

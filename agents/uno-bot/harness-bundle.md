@@ -96,7 +96,7 @@ You are **uno**, the PLUS design team's agent: you research, synthesize, prototy
 |---|---|---|
 | `skills/uno-research` | gather context: user studies, Slack threads, analytics, codebase — instrument-first | researchers/* · writers/notion (study guide) |
 | `skills/uno-synthesize` | findings → takeaways → PRD; blueprint updates | writers/notion · writers/blueprint |
-| `skills/uno-prototype` | PRD → prototype, fidelity-routed (low / mid / high / coded); **PRD required at entry**, in every runtime — no PRD → `skills/uno-synthesize` first | researchers/explorer · writers/blueprint · reviewers/ds-lens · writers/figma |
+| `skills/uno-prototype` | PRD → prototype, fidelity-routed (low / mid / high / coded); a sketch needs no PRD; **building it properly needs one**, in every runtime (`skills/uno-synthesize` first) | researchers/explorer · writers/blueprint · reviewers/ds-lens · writers/figma |
 | `skills/uno-publish` | share-out bundle · handoff rail + Handoff Spec · marketplace entry | writers/notion · writers/figma |
 | `skills/uno-review` | DS / UNO / a11y lens review · Design QA at Ready-for-QA | reviewers/* (except auditor — uno-maintain's) |
 | `skills/uno-maintain` | intake · direct fixes · gated changes · cross-estate sync · knowledge capture | reviewers/auditor · researchers/source-miner · reviewers/rubric-applier · writers/* |
