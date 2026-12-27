@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+
 import PropTypes from 'prop-types';
 
 import {
@@ -9,7 +9,6 @@ import {
     ProgressBar,
     Sidebar,
     Skeleton,
-    VisuallyHidden,
     Frame,
     Page,
     Section,
@@ -21,6 +20,7 @@ import { INBOX_COUNT, MODULES_DONE, ONBOARDING_PAGE, modulesPageOf } from './fix
 import OnboardingModuleCard from './OnboardingModuleCard.jsx';
 import CertificateCard from './CertificateCard.jsx';
 import OnboardingStepsTable from './OnboardingStepsTable.jsx';
+import { LoadStatus } from '../../shared/LoadStatus';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Indicators', 'Loading', 'Disabled', 'Navigation'];
@@ -259,18 +259,6 @@ export const OnboardingPageBody = ({
     onStartLeadModule,
 }) => {
     const { state, data } = pageOf(givenState, modulesDone, lessonsDone);
-    // A load announces both ends: the region keeps "Onboarding loaded" once the page is in.
-    const wasLoading = useRef(false);
-    const [loaded, setLoaded] = useState(false);
-    useEffect(() => {
-        if (state === 'loading') {
-            wasLoading.current = true;
-            setLoaded(false);
-        } else if (wasLoading.current) {
-            wasLoading.current = false;
-            setLoaded(state !== 'error');
-        }
-    }, [state]);
 
     let content;
     if (state === 'loading') {
@@ -320,7 +308,11 @@ export const OnboardingPageBody = ({
     return (
         <Page title="Onboarding">
             {content}
-            <VisuallyHidden role="status">{state === 'loading' ? 'Loading onboarding…' : (loaded ? 'Onboarding loaded' : '')}</VisuallyHidden>
+            <LoadStatus
+                status={state === 'loading' || state === 'error' ? state : 'ready'}
+                loading="Loading onboarding…"
+                loaded="Onboarding loaded"
+            />
         </Page>
     );
 };
