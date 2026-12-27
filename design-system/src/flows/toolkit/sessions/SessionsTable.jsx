@@ -266,7 +266,7 @@ const shortTag = (tag, row) => {
  * columns are left out.
  */
 const phoneCell = (date, school, time) => (
-    <span data-row-stack style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'nowrap', paddingBlock: 'var(--stack-lg)' }}>
+    <span data-row-stack style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'nowrap', paddingBlock: 'var(--stack-md)' }}>
         {date}
         <span className="body-sm" style={subtle}>{time}</span>
         <span>{school}</span>
