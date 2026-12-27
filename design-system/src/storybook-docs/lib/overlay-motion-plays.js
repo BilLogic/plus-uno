@@ -57,10 +57,13 @@ export const selectMotionPlay = (reduced = false) => async ({ canvasElement }) =
 
 const DEFAULT_SETTLE_TIMEOUT_MS = 2000;
 
+/** A Flag's timer bar drains for as long as the Flag stays, so waiting for it only runs out the clock. */
+const FLAG_COUNTDOWN = 'plus-flag-countdown';
+
 const runningFiniteAnimations = (element) => {
     if (!element?.getAnimations) return [];
     return element.getAnimations({ subtree: true }).filter((animation) => {
-        if (animation.playState !== 'running') return false;
+        if (animation.playState !== 'running' || animation.animationName === FLAG_COUNTDOWN) return false;
         return animation.effect?.getComputedTiming?.().iterations !== Infinity;
     });
 };
