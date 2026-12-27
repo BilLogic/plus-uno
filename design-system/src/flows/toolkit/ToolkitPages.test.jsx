@@ -68,7 +68,7 @@ describe('Flows › Toolkit › Parts', () => {
         const propsTable = screen.getByTestId('part-properties');
         const rows = propsTable.querySelectorAll('tbody tr');
         const onWriteRow = Array.from(rows).find((r) => r.textContent.includes('onWriteReflection'));
-        expect(onWriteRow.querySelectorAll('td')[2].textContent).toBe('—');
+        expect(onWriteRow.querySelectorAll('td')[2].textContent).toContain('Handler called when the "Write reflection"');
     });
 
     it('renders Due banner on-time meter with 0 of 0 without dividing by zero or NaN', () => {
@@ -136,7 +136,7 @@ describe('Flows › Toolkit › Parts', () => {
         const propsTable = screen.getByTestId('part-properties');
         const rows = propsTable.querySelectorAll('tbody tr');
         const sessionRow = Array.from(rows).find((r) => r.textContent.includes('session'));
-        expect(sessionRow.querySelectorAll('td')[2].textContent).toBe('—');
+        expect(sessionRow.querySelectorAll('td')[2].textContent).toContain('The session the tutor was not marked');
     });
 
     it('renders Report what happened Part page and all anatomy selectors resolve', () => {
