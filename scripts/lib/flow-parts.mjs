@@ -289,6 +289,16 @@ function propTypeEntries(source, expression, seen = new Set()) {
 }
 
 /**
+ * A written default a reader can use: a literal such as `'open'`, `3`, `false` or `[]`. A name
+ * from the code, such as `SESSIONS_DEFAULT_NOW` or `SUPERVISOR.name`, tells a designer nothing.
+ */
+export function readableDefault(written) {
+  if (written == null) return null;
+  const isName = /^[A-Za-z_$][\w$]*(\??\.[\w$]+)*$/.test(written) && !['true', 'false', 'null', 'undefined'].includes(written);
+  return isName ? null : written;
+}
+
+/**
  * A flow-local Part's props, read from its source as a component's are: the name, the
  * type, whether it is required, the written default and the JSDoc above the propTypes
  * entry. Null when the propTypes cannot be read.
@@ -310,7 +320,7 @@ export function partProps(source, compName) {
     type: p.type.replace(/ \(required\)$/, ''),
     ...(p.enumValues?.length ? { values: p.enumValues } : {}),
     required: / \(required\)$/.test(p.type),
-    default: defaults[p.name] ?? null,
+    default: readableDefault(defaults[p.name]),
     description: p.description,
   }));
 }
@@ -435,7 +445,7 @@ export function buildFlowParts(repoRoot) {
     // A core component's rows are the ones its own docs page shows.
     const props = isCore
       ? (coreProps.get(coreName) ?? [])
-          .map(({ name, type, values, required, default: value, description }) => ({ name, type, ...(values?.length ? { values } : {}), required, default: value, description }))
+          .map(({ name, type, values, required, default: value, description }) => ({ name, type, ...(values?.length ? { values } : {}), required, default: readableDefault(value), description }))
       : partProps(compSrc, compName);
     if (!props) throw new Error(`${compFile}: cannot read ${compName}.propTypes`);
 
