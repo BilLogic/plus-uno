@@ -43,10 +43,12 @@
 }
 
 .plus-selection-grid__check {
+  margin-inline-start: auto;
   visibility: hidden;
   color: var(--ds-icon-selected);
 
-  [aria-selected='true'] > & {
+  [aria-selected='true'] > &,
+  [data-touched] > & {
     visibility: visible;
   }
 }

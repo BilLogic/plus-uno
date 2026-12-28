@@ -67,12 +67,12 @@ const SelectionGrid = ({
                         aria-disabled={disabled || item.disabled ? 'true' : undefined}
                         className="plus-selection-grid__item"
                     >
-                        <span className="plus-selection-grid__check" aria-hidden="true">
-                            <Icon name="check" size={12} />
-                        </span>
                         <span className="plus-selection-grid__text">
                             <span>{item.label}</span>
                             {item.description && <span className="plus-selection-grid__description">{item.description}</span>}
+                        </span>
+                        <span className="plus-selection-grid__check" aria-hidden="true">
+                            <Icon name="check" size={12} />
                         </span>
                     </Item>
                 ))}
