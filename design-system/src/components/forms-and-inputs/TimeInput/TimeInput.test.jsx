@@ -41,4 +41,15 @@ describe('TimeInput', () => {
         await agent.act({ steps: [{ ref: 'Starts', action: 'setValue', args: ['10:45'] }] });
         expect(parts()).toEqual(['10', '45', 'AM']);
     });
+
+    it('reads a one-digit hour, and AM or PM, in its value and bounds', async () => {
+        render(<TimeInput label="Starts" locale="en-US" min="9:00 AM" max="17:30" defaultValue="6:00 PM" />);
+        expect(parts()).toEqual(['06', '00', 'PM']);
+        expect(await screen.findByText(/Enter a time from 9:00 AM to 5:30 PM/)).toBeInTheDocument();
+    });
+
+    it('names its bounds on the clock the field shows', async () => {
+        render(<TimeInput label="Starts" locale="en-US" hourCycle={24} max="17:00" defaultValue="18:00" />);
+        expect(await screen.findByText(/at or before 17:00/)).toBeInTheDocument();
+    });
 });

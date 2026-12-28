@@ -1,26 +1,31 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { TimeInput as SdkTimeInput, TimeInputSegment } from '@ui-sdk/react/time-input';
-import SegmentedField from '../_internal/SegmentedField';
+import SegmentedField, { fieldLocale } from '../_internal/SegmentedField';
 import { parseTime } from '../TimePicker/TimePicker';
 
 /** "02:30 PM", as TimePicker reports a time, read as the 24-hour "14:30" this field holds. */
 const to24 = (value) => {
     if (value === undefined || value === null) return value;
-    if (!/[ap]\.?m?\.?$/i.test(value.trim())) return value === '' ? null : value;
-    const time = parseTime(value);
+    const text = value.trim();
+    if (!text) return null;
+    if (!/[ap]\.?m?\.?$/i.test(text)) return text.replace(/^(\d):/, '0$1:');
+    const time = parseTime(text);
     if (!time) return null;
     const [, hours, minutes, period] = time.match(/(\d{2}):(\d{2}) (AM|PM)/);
     return `${String((Number(hours) % 12) + (period === 'PM' ? 12 : 0)).padStart(2, '0')}:${minutes}`;
 };
 
-/** A 24-hour time as the locale writes it: what a message names a bound with. */
-const written = (time, locale) => new Date(`2000-01-01T${time}`).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+/** A 24-hour time as the field writes it: what a message names a bound with. */
+const written = (time, locale, hourCycle) => new Date(`2000-01-01T${time}`).toLocaleTimeString(
+    fieldLocale(locale),
+    { hour: 'numeric', minute: '2-digit', hourCycle: hourCycle && (hourCycle === 12 ? 'h12' : 'h23') },
+);
 
-const rangeMessage = (min, max, locale) => {
-    if (min && max) return `Enter a time from ${written(min, locale)} to ${written(max, locale)}`;
-    if (min) return `Enter a time at or after ${written(min, locale)}`;
-    if (max) return `Enter a time at or before ${written(max, locale)}`;
+const rangeMessage = (min, max, locale, hourCycle) => {
+    if (min && max) return `Enter a time from ${written(min, locale, hourCycle)} to ${written(max, locale, hourCycle)}`;
+    if (min) return `Enter a time at or after ${written(min, locale, hourCycle)}`;
+    if (max) return `Enter a time at or before ${written(max, locale, hourCycle)}`;
     return undefined;
 };
 
@@ -41,15 +46,20 @@ const TimeInput = ({
     hourCycle,
     locale,
     ...props
-}) => (
-    <SegmentedField
-        {...props}
-        root={SdkTimeInput}
-        segment={TimeInputSegment}
-        rootProps={{ value: to24(value), defaultValue: to24(defaultValue), name, min, max, granularity, hourCycle, locale }}
-        outOfRange={rangeMessage(min, max, locale)}
-    />
-);
+}) => {
+    // The bounds are read as the value is, so "9:00" and "9:00 AM" hold the field too.
+    const from = to24(min) ?? undefined;
+    const to = to24(max) ?? undefined;
+    return (
+        <SegmentedField
+            {...props}
+            root={SdkTimeInput}
+            segment={TimeInputSegment}
+            rootProps={{ value: to24(value), defaultValue: to24(defaultValue), name, min: from, max: to, granularity, hourCycle, locale }}
+            outOfRange={() => rangeMessage(from, to, locale, hourCycle)}
+        />
+    );
+};
 
 TimeInput.propTypes = {
     /** Id of the group of parts. A generated id is used when omitted. */

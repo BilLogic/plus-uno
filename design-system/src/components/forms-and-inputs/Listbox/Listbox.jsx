@@ -16,7 +16,7 @@ import './Listbox.scss';
  * agent actions) drawing the rows Select draws, in a PLUS field with a label and a message.
  * A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`.
  *
- * Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.
+ * Props it does not name go to the list: `activation`, `deselectable`, `loop`, `data-*`.
  */
 const Listbox = ({
     id,
@@ -45,11 +45,12 @@ const Listbox = ({
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
     'aria-describedby': describedBy,
+    onHighlight,
     ...props
 }) => {
     const fieldId = useFieldId(id);
     const labelId = label ? `${fieldId}-label` : undefined;
-    const [disabled] = useDisabled(disabledProp);
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const listRef = useRef(null);
     const { missing, handlers } = useMissing({ required });
     const { tone, message } = fieldMessage({
@@ -58,7 +59,7 @@ const Listbox = ({
     const { messageId, describedBy: description } = fieldDescription({ fieldId, message, describedBy });
 
     return (
-        <FieldFrame disabled={disabledProp} invalid={tone === 'invalid'} className={['plus-list-box-field', className].filter(Boolean).join(' ')} style={style}>
+        <FieldFrame ref={groupRef} disabled={disabledProp} invalid={tone === 'invalid'} className={['plus-list-box-field', className].filter(Boolean).join(' ')} style={style}>
             <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} hidden={isLabelHidden}>
                 {label}
             </FieldLabel>
@@ -68,9 +69,19 @@ const Listbox = ({
                 onInvalid={handlers.onInvalid}
             >
                 {/* A list with no options is no listbox: only the words for it are drawn. */}
-                {options.length === 0 ? <ListboxMessage kind="empty">{emptyMessage}</ListboxMessage> : (
+                {options.length === 0 ? (
+                    <>
+                        <ListboxMessage kind="empty">{emptyMessage}</ListboxMessage>
+                        {/* With no list there is nothing to hold the form back, so this does. */}
+                        {required && (
+                            <input className="plus-list-box__required" required disabled={disabled} value="" onChange={() => {}} tabIndex={-1} aria-hidden="true" />
+                        )}
+                    </>
+                ) : (
                     <SdkListbox
                         {...props}
+                        // The rows stack, so the arrows that move are always Up and Down.
+                        orientation="vertical"
                         id={fieldId}
                         className="plus-list-box__list"
                         multiple={multiple}
@@ -86,7 +97,10 @@ const Listbox = ({
                         aria-labelledby={ariaLabelledBy ?? labelId}
                         aria-describedby={description}
                         aria-invalid={tone === 'invalid' || undefined}
-                        onHighlight={(_item, details) => listRef.current?.reveal(details.index)}
+                        onHighlight={(item, details) => {
+                            listRef.current?.reveal(details.index);
+                            onHighlight?.(item, details);
+                        }}
                         onValueChange={(next, details) => {
                             handlers.onValueChange(details);
                             onValueChange?.(next, details);
@@ -138,6 +152,8 @@ Listbox.propTypes = {
     defaultValue: PropTypes.oneOfType([picked, PropTypes.arrayOf(picked)]),
     /** `(value, details)`; `details.cancel()` keeps the old choice. */
     onValueChange: PropTypes.func,
+    /** `(item, details)` as the arrows or the pointer reach a row, for a preview beside the list. */
+    onHighlight: PropTypes.func,
     /** How a single pick is marked: a check at the row's end, a radio before it, or the fill alone. A `multiple` list shows checkboxes. */
     marker: PropTypes.oneOf(['check', 'radio', 'none']),
     /** `default` draws 32 rows; `compact` draws 24 rows. */

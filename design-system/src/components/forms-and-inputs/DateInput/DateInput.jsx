@@ -1,17 +1,24 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { DateInput as SdkDateInput, DateInputSegment } from '@ui-sdk/react/date-input';
-import SegmentedField from '../_internal/SegmentedField';
+import SegmentedField, { fieldLocale } from '../_internal/SegmentedField';
 
-/** An ISO day, or day and time, as the locale writes it: what a message names a bound with. */
-const written = (iso, locale) => new Date(iso.length > 10 ? iso : `${iso}T00:00`)
-    .toLocaleString(locale, iso.length > 10 ? { dateStyle: 'short', timeStyle: 'short' } : { dateStyle: 'short' });
+/** An ISO day, or day and time, as the field writes it: what a message names a bound with. */
+const written = (iso, locale, hourCycle) => new Date(iso.length > 10 ? iso : `${iso}T00:00`).toLocaleString(
+    fieldLocale(locale),
+    iso.length > 10 ? { dateStyle: 'short', timeStyle: 'short', hourCycle: hourCycle && (hourCycle === 12 ? 'h12' : 'h23') } : { dateStyle: 'short' },
+);
 
-const rangeMessage = (min, max, locale) => {
-    if (min && max) return `Enter a date from ${written(min, locale)} to ${written(max, locale)}`;
-    if (min) return `Enter a date on or after ${written(min, locale)}`;
-    if (max) return `Enter a date on or before ${written(max, locale)}`;
-    return "This date isn't available";
+/** ISO text sorts in time order; a day and a day with a time are compared as far as both go. */
+const before = (a, b) => a.slice(0, b.length) < b.slice(0, a.length);
+
+/** Why ui-sdk refuses `value`: past a bound, or else a day that can't be chosen. */
+const refusal = (value, { min, max, locale, hourCycle }) => {
+    const past = (min && before(value, min)) || (max && before(max, value));
+    if (!past) return "This date isn't available";
+    const bound = (iso) => written(iso, locale, hourCycle);
+    if (min && max) return `Enter a date from ${bound(min)} to ${bound(max)}`;
+    return min ? `Enter a date on or after ${bound(min)}` : `Enter a date on or before ${bound(max)}`;
 };
 
 /**
@@ -44,7 +51,7 @@ const DateInput = ({
             defaultValue: defaultValue === '' ? null : defaultValue,
             name, min, max, unavailable, granularity, hourCycle, locale,
         }}
-        outOfRange={rangeMessage(min, max, locale)}
+        outOfRange={(refused) => refusal(refused, { min, max, locale, hourCycle })}
     />
 );
 
