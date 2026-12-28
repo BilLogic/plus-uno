@@ -14,6 +14,7 @@ import {
     PanelHeader,
     PanelOverlay,
     PanelUpAction,
+    sectionTitleIn,
 } from '@/components';
 
 import GonePanel from '../../shared/GonePanel.jsx';
@@ -173,11 +174,7 @@ const FlagsQueue = ({
         onOpenRecording?.(recording);
     };
 
-    const listTitle = () => {
-        const title = rootRef.current?.querySelector('.plus-container-section-title') ?? null;
-        if (title && !title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
-        return title;
-    };
+    const listTitle = () => sectionTitleIn(rootRef.current);
 
     // Focus goes back to the row that opened the Panel, or, once that row is on another page, the row open now.
     // A recording that went has no row: the one in its place takes focus, or the list's title, whichever row opened it.

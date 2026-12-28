@@ -43,6 +43,7 @@ const RadioGroup = ({
     trailingText,
     appearance = 'plain',
     shouldFitContainer = false,
+    minOptionWidth,
     labelMarker,
     required = false,
     disabled = false,
@@ -134,6 +135,7 @@ const RadioGroup = ({
         appearance === 'soft' ? 'plus-radio-group-soft' : '',
         appearance === 'tile' ? 'plus-radio-group-tile' : '',
         appearance === 'tile' && shouldFitContainer ? 'plus-radio-group-fit' : '',
+        minOptionWidth ? 'plus-radio-group-columns' : '',
         className,
     ].filter(Boolean).join(' ');
 
@@ -156,7 +158,7 @@ const RadioGroup = ({
             required={required}
             error={error}
             className={classes}
-            style={style}
+            style={minOptionWidth ? { '--_option-min': minOptionWidth, ...style } : style}
             {...props}
         >
             <SdkRadioGroup
@@ -235,6 +237,8 @@ RadioGroup.propTypes = {
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
     /** For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. */
     shouldFitContainer: PropTypes.bool,
+    /** Lays the answers in equal columns at least this wide (a CSS length, such as `var(--width-1000)`), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides. */
+    minOptionWidth: PropTypes.string,
     /** Marks the form's minority case in plain text after the legend: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. */

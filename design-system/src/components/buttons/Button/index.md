@@ -177,6 +177,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `iconAfter` | string or node | — | A Font Awesome Free glyph name, or a node, after the label. |
 | `id` | string | — | The `id` attribute of the rendered element. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
+| `ref` | func or shape or any | — | The rendered element, for moving focus to this button: pass a ref instead of looking for it by class. |
 
 ## Variants
 

@@ -40,7 +40,7 @@ export { default as Page } from '@/components/containers/Page';
 export { default as PageHeader } from '@/components/containers/Page/PageHeader';
 export { default as Panel, PANEL_PLACEMENTS, PanelActionGroup, PanelBackAction, PanelBody, PanelCloseAction, PanelContainer, PanelDisclaimer, PanelDownAction, PanelFooter, PanelHeader, PanelHostContext, PanelMoreAction, PanelNewTabAction, PanelOverlay, PanelProvider, PanelSubheader, PanelUpAction, PanelViewSwitcher, usePanelManager } from '@/components/containers/Panel';
 export { default as Popup, acceptsExpandedState, POPUP_WIDTH_PX, POPUP_WIDTHS } from '@/components/containers/Popup';
-export { default as Section, SECTION_DETAIL_FLOOR, SECTION_HEADER_TYPES, SECTION_LAYOUTS, SECTION_SPACINGS, SECTION_VISIBLE_FILTERS } from '@/components/containers/Section';
+export { default as Section, SECTION_DETAIL_FLOOR, SECTION_HEADER_TYPES, SECTION_LAYOUTS, SECTION_SPACINGS, SECTION_VISIBLE_FILTERS, sectionTitleIn } from '@/components/containers/Section';
 
 export { default as Calendar } from '@/components/forms-and-inputs/Calendar';
 export { default as Cascader, CASCADER_SPACINGS } from '@/components/forms-and-inputs/Cascader';

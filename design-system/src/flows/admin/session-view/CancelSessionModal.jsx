@@ -50,7 +50,7 @@ const CancelSessionModal = ({ session, show = false, hasStarted = false, sending
     const [errors, setErrors] = useState({});
     const body = useRef(null);
     const { showFirstField } = useBlockedSubmit(body);
-    const closing = useRef(null);
+    const closeRef = useRef(null);
     const sessionId = session?.id;
 
     // Each opening starts empty, except one reopened to try again.
@@ -68,9 +68,7 @@ const CancelSessionModal = ({ session, show = false, hasStarted = false, sending
     const isBlocked = Boolean(blocked);
     useEffect(() => {
         if (!show || !isBlocked) return;
-        // The footer's Close, the Modal's last button: what focus was on has gone.
-        const buttons = closing.current?.closest('[role="dialog"], [role="alertdialog"]')?.querySelectorAll('button') ?? [];
-        buttons[buttons.length - 1]?.focus();
+        closeRef.current?.focus();
     }, [show, isBlocked]);
 
     if (!session) return null;
@@ -103,7 +101,7 @@ const CancelSessionModal = ({ session, show = false, hasStarted = false, sending
             showCloseButton={false}
             headerActions={<CloseButton label="Close" onClick={() => onClose?.()} />}
             secondaryButton={blocked ? undefined : { text: 'Keep session', onClick: () => onClose?.(), disabled: sending }}
-            primaryButton={blocked ? { text: 'Close', onClick: () => onClose?.() } : {
+            primaryButton={blocked ? { text: 'Close', onClick: () => onClose?.(), ref: closeRef } : {
                 text: failed ? 'Try again' : 'Cancel session',
                 appearance: 'danger',
                 isLoading: sending,
@@ -112,7 +110,7 @@ const CancelSessionModal = ({ session, show = false, hasStarted = false, sending
             }}
         >
             {blocked ? (
-                <div ref={closing}>
+                <div>
                     <SectionMessage appearance="warning" title={blocked.title} dismissible={false}>{blocked.text}</SectionMessage>
                 </div>
             ) : (

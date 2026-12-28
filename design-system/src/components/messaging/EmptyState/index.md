@@ -158,6 +158,7 @@ Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationIt
 | `secondaryAction` | node | — | An optional second action: a default Button. |
 | `spacing` | enum | `'default'` | `default` for a view or panel; `compact` for a table body or a card. |
 | `className` | string | `''` | — |
+| `ref` | func or shape or any | — | The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too). |
 
 ## Variants
 

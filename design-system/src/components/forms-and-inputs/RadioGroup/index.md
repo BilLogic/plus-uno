@@ -181,6 +181,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `trailingText` | node | — | Scale end after the options, e.g. "Very". Describes the group. The words wrap when the row is narrow. |
 | `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
 | `shouldFitContainer` | bool | `false` | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |
+| `minOptionWidth` | string | — | Lays the answers in equal columns at least this wide (a CSS length, such as `var(--width-1000)`), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
 | `required` | bool | `false` | Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `disabled` | bool | `false` | Overrides every Radio's own `disabled`. |

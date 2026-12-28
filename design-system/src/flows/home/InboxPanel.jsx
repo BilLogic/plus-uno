@@ -53,6 +53,7 @@ const InboxPanel = ({
 }) => {
     const [activeTab, setActiveTab] = useState(defaultTab);
     const panelRef = useRef(null);
+    const emptyRef = useRef(null);
     const focusTargetIdRef = useRef(null);
 
     const unreadItems = items.filter((item) => item.unread);
@@ -81,8 +82,7 @@ const InboxPanel = ({
         const targetId = focusTargetIdRef.current;
         focusTargetIdRef.current = null;
         if (targetId === 'empty') {
-            const emptyEl = panelRef.current?.querySelector('.plus-empty-state');
-            emptyEl?.focus();
+            emptyRef.current?.focus();
         } else {
             const itemLink = panelRef.current?.querySelector(`[data-notification-id="${targetId}"] a`);
             itemLink?.focus();
@@ -111,6 +111,7 @@ const InboxPanel = ({
         if (groups.length === 0) {
             return (
                 <EmptyState
+                    ref={emptyRef}
                     tabIndex={-1}
                     spacing="compact"
                     header="You are all caught up."

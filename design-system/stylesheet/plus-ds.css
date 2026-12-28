@@ -15452,6 +15452,23 @@
   .plus-radio-group-fit .plus-radio-group-item > .plus-choice-tile {
     width: 100%;
   }
+  .plus-radio-group-columns .plus-radio-group-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_option-min)), 1fr));
+    align-items: start;
+    column-gap: var(--inline-lg);
+  }
+  .plus-radio-group-columns.plus-radio-group-card .plus-radio-group-options {
+    align-items: stretch;
+    column-gap: var(--inline-md);
+  }
+  .plus-radio-group-columns.plus-radio-group-card .plus-radio-group-item {
+    min-width: 0;
+  }
+  .plus-radio-group-columns.plus-radio-group-card .plus-radio-group-item > [class*=-wrapper] {
+    width: 100%;
+    height: 100%;
+  }
   .plus-radio-group-reveal {
     padding-left: calc(var(--radio-control-size) + var(--stack-md));
   }

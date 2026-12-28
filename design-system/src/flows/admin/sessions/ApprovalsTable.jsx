@@ -33,6 +33,7 @@ import {
     PanelUpAction,
     RadioGroup,
     Table,
+    sectionTitleIn,
 } from '@/components';
 
 import './ApprovalsTable.scss';
@@ -300,7 +301,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', inlineSize: '100%' }}>
                         <RadioGroup
                             key={request.id}
-                            className="plus-approvals-answer"
+                            minOptionWidth={request.type === 'weekly' ? undefined : 'var(--width-500)'}
                             legend={d.question}
                             appearance="card"
                             orientation={request.type === 'weekly' ? 'stacked' : 'inline'}
@@ -414,10 +415,11 @@ const unexcusedTitle = (count) => `Mark ${count} call-off${count === 1 ? '' : 's
 export const UnexcusedModal = ({ requests, gone = [], onConfirm, onCancel }) => {
     const isOver = requests.length === 0;
     const bodyRef = useRef(null);
+    const backRef = useRef(null);
     // The decision may have had focus when it went: the way back takes it.
     useEffect(() => {
         const dialog = bodyRef.current?.closest('[role="alertdialog"]');
-        if (isOver && !dialog?.contains(document.activeElement)) dialog?.querySelector('.plus-dialog-button-secondary')?.focus();
+        if (isOver && !dialog?.contains(document.activeElement)) backRef.current?.focus();
     }, [isOver]);
     const words = gone.length > 0 ? goneWords(gone) : null;
     return (
@@ -434,7 +436,7 @@ export const UnexcusedModal = ({ requests, gone = [], onConfirm, onCancel }) => 
                 onClick: onConfirm,
                 'data-agent-confirm': 'Marks each call-off listed Unexcused\nTells the tutors',
             }}
-            secondaryButton={{ text: isOver ? BACK_TO_LIST : 'Not now', onClick: onCancel }}
+            secondaryButton={{ text: isOver ? BACK_TO_LIST : 'Not now', onClick: onCancel, ref: backRef }}
         >
             <div ref={bodyRef} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' }}>
                 {words && (
@@ -574,14 +576,9 @@ const ApprovalsView = ({
 
     // The link a request's row opens by, its tutor's name.
     const decideButton = (id) => host?.querySelector(`[data-decide-id="${id}"]`)?.closest('a') ?? null;
-    const sectionTitle = () => {
-        const title = host?.querySelector('.plus-container-section-title') ?? null;
-        if (title && !title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
-        return title;
-    };
+    const sectionTitle = () => sectionTitleIn(host);
     const panelElement = () => (host?.ownerDocument ?? document).querySelector('[data-approvals-panel]')?.closest('[role="complementary"]') ?? null;
-    const bulkUnexcusedButton = () => [...(host?.querySelectorAll('.plus-table-bulk-actions button') ?? [])]
-        .find((b) => b.textContent.startsWith('Unexcused')) ?? null;
+    const bulkUnexcusedRef = useRef(null);
 
     // Read from the queue as it is now, so a call-off someone else decided meanwhile is no longer among them.
     const asked = (confirming ?? []).map((r) => callOffs.find((c) => c.id === r.id) ?? r);
@@ -663,7 +660,7 @@ const ApprovalsView = ({
     };
 
     const askUnexcused = (event) => {
-        openerRef.current = event?.currentTarget ?? bulkUnexcusedButton();
+        openerRef.current = event?.currentTarget ?? bulkUnexcusedRef.current;
         askedAtRef.current = shown.findIndex((r) => r.id === selectedCallOffs[0].id);
         setConfirming(selectedCallOffs);
     };
@@ -671,7 +668,7 @@ const ApprovalsView = ({
     const cancelUnexcused = () => {
         setConfirming(null);
         // With nothing left selected the bulk bar is gone: focus lands where the first of them was.
-        focusNext.current = () => (openerRef.current?.isConnected ? openerRef.current : bulkUnexcusedButton() ?? placeAt(askedAtRef.current));
+        focusNext.current = () => (openerRef.current?.isConnected ? openerRef.current : bulkUnexcusedRef.current ?? placeAt(askedAtRef.current));
     };
 
     const confirmUnexcused = () => {
@@ -964,7 +961,7 @@ const ApprovalsView = ({
 
     const bulkActions = selectedCallOffs.length > 0 ? [
         { label: `Excused, ${selectedCallOffs.length}`, onClick: excuseSelected, 'data-agent-confirm': `Excuses ${selectedCallOffs.length} ${selectedCallOffs.length === 1 ? 'call-off' : 'call-offs'}\nLeaves unexcused counts as they are` },
-        { label: `Unexcused, ${selectedCallOffs.length}`, onClick: askUnexcused },
+        { label: `Unexcused, ${selectedCallOffs.length}`, onClick: askUnexcused, ref: bulkUnexcusedRef },
     ] : [];
 
     const table = {

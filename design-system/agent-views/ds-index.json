@@ -4265,6 +4265,15 @@
 					"values": null,
 					"description": "Maps to `data-testid`, for test queries.",
 					"deprecated": null
+				},
+				{
+					"name": "ref",
+					"type": "func or shape or any",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "The rendered element, for moving focus to this button: pass a ref instead of looking for it by class.",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -4452,6 +4461,7 @@
 					"| `iconAfter` | string or node | — | A Font Awesome Free glyph name, or a node, after the label. |\n",
 					"| `id` | string | — | The `id` attribute of the rendered element. |\n",
 					"| `testId` | string | — | Maps to `data-testid`, for test queries. |\n",
+					"| `ref` | func or shape or any | — | The rendered element, for moving focus to this button: pass a ref instead of looking for it by class. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -14433,6 +14443,15 @@
 					"values": null,
 					"description": null,
 					"deprecated": null
+				},
+				{
+					"name": "ref",
+					"type": "func or shape or any",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too).",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -14601,6 +14620,7 @@
 					"| `secondaryAction` | node | — | An optional second action: a default Button. |\n",
 					"| `spacing` | enum | `'default'` | `default` for a view or panel; `compact` for a table body or a card. |\n",
 					"| `className` | string | `''` | — |\n",
+					"| `ref` | func or shape or any | — | The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too). |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -23787,7 +23807,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
+					"description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it).",
 					"deprecated": null
 				},
 				{
@@ -24239,7 +24259,7 @@
 					"| `showBottomButtons` | bool | `true` | Show the footer: `footer`, or the secondary and primary buttons. |\n",
 					"| `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |\n",
 					"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. |\n",
-					"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. |\n",
+					"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it). |\n",
 					"| `dividers` | bool | `false` | A rule under the header and over the footer. |\n",
 					"| `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |\n",
 					"| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. |\n",
@@ -31858,6 +31878,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "minOptionWidth",
+					"type": "string",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Lays the answers in equal columns at least this wide (a CSS length, such as `var(--width-1000)`), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides.",
+					"deprecated": null
+				},
+				{
 					"name": "labelMarker",
 					"type": "enum",
 					"required": false,
@@ -32122,6 +32151,7 @@
 					"| `trailingText` | node | — | Scale end after the options, e.g. \"Very\". Describes the group. The words wrap when the row is narrow. |\n",
 					"| `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |\n",
 					"| `shouldFitContainer` | bool | `false` | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |\n",
+					"| `minOptionWidth` | string | — | Lays the answers in equal columns at least this wide (a CSS length, such as `var(--width-1000)`), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides. |\n",
 					"| `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |\n",
 					"| `required` | bool | `false` | Sets `aria-required` on the radiogroup. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form. |\n",
 					"| `disabled` | bool | `false` | Overrides every Radio's own `disabled`. |\n",
@@ -85033,6 +85063,7 @@
 			"recordingHref",
 			"resolveTagKind",
 			"scrollToSpot",
+			"sectionTitleIn",
 			"setSoundEnabled",
 			"soundStartFor",
 			"springT90",
@@ -103350,7 +103381,7 @@
 				"| `showBottomButtons` | bool | `true` | Show the footer: `footer`, or the secondary and primary buttons. |\n",
 				"| `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |\n",
 				"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. |\n",
-				"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. |\n",
+				"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it). |\n",
 				"| `dividers` | bool | `false` | A rule under the header and over the footer. |\n",
 				"| `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |\n",
 				"| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. |\n",
