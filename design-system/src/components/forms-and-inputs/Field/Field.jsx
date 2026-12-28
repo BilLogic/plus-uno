@@ -37,7 +37,7 @@ const Field = ({
     else if (warningMessage) [tone, message] = ['warning', warningMessage];
     else if (successMessage) [tone, message] = ['success', successMessage];
     const { field, control } = toneProps(tone);
-    const own = typeof children === 'function' ? undefined : children.props['aria-describedby'];
+    const own = typeof children === 'function' ? undefined : children?.props['aria-describedby'];
     const { messageId, describedBy } = fieldDescription({ fieldId, message, describedBy: own });
     const wiring = {
         id: fieldId,
@@ -55,7 +55,7 @@ const Field = ({
             <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} hidden={isLabelHidden}>
                 {label}
             </FieldLabel>
-            {typeof children === 'function' ? children(wiring) : React.cloneElement(children, said)}
+            {typeof children === 'function' ? children(wiring) : children && React.cloneElement(children, said)}
             <FieldCaption messageId={messageId} message={message} tone={tone} />
         </FieldFrame>
     );
