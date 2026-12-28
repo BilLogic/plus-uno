@@ -36,7 +36,6 @@ import {
     sectionTitleIn,
 } from '@/components';
 
-import './ApprovalsTable.scss';
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
 import { decisionFlag, firstNameOf, goneWords, makeLeadConfirm, startOf, timeOf, useSharedCallOffDecisions, weekdaysOf } from './useCallOffDecisions.jsx';
 import { BESIDE_PANEL, Disclosure } from './panelPieces.jsx';
