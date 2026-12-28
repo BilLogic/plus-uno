@@ -268,7 +268,6 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Resize two areas against each other | `Frame` resizes its docked `Panel`; otherwise **not wrapped** (ui-sdk `resizable`) |
 | Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
 | Drag on a canvas, connect, draw or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
-| Move or resize blocks on a calendar or timeline, or a box anywhere | **not wrapped** (`@ui-sdk/core`: `createSpans`, `createMove`, `createResize`) |
 
 ## What imports can't say
 
