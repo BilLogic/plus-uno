@@ -595,8 +595,10 @@ test('a suite that would run twice on a pull request fails', () => {
 
 test('the harness job leaves out what another workflow runs, and a run by hand does not', () => {
   const checks = [{ name: 'a' }, suite];
-  assert.deepEqual(compositionFor({ checks }), { rows: checks, elsewhere: [] });
-  assert.deepEqual(compositionFor({ ci: true, checks }), { rows: [checks[0]], elsewhere: [suite] });
+  assert.deepEqual(compositionFor({ checks }), { rows: checks, elsewhere: [], leftOut: [] });
+  assert.deepEqual(compositionFor({ ci: true, checks }), { rows: [checks[0]], elsewhere: [suite], leftOut: [] });
+  const scripts = { name: 'test:scripts' };
+  assert.deepEqual(compositionFor({ quick: true, checks: [checks[0], scripts] }), { rows: [checks[0]], elsewhere: [], leftOut: [scripts] });
 });
 
 test('the harness job passes the flag, so no uno-bot suite runs twice', () => {

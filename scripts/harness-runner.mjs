@@ -30,7 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { ALL, CHECKS, declaredNames } from './checks.registry.mjs';
+import { ALL, CHECKS, QUICK_LEAVES_OUT, declaredNames } from './checks.registry.mjs';
 import { exitCodeFor, isError, renderFindings } from './lib/findings.mjs';
 import { failuresOnly } from './lib/tap.mjs';
 
@@ -175,9 +175,10 @@ export const ORPHAN_REMEDY =
  * @param {{ci?: boolean, checks?: object[]}} [options]
  * @returns {{rows: object[], elsewhere: object[]}}
  */
-export function compositionFor({ ci = false, checks = CHECKS } = {}) {
+export function compositionFor({ ci = false, quick = false, checks = CHECKS } = {}) {
   const elsewhere = ci ? checks.filter((row) => row.workflow) : [];
-  return { rows: checks.filter((row) => !elsewhere.includes(row)), elsewhere };
+  const leftOut = quick ? checks.filter((row) => QUICK_LEAVES_OUT.includes(row.name)) : [];
+  return { rows: checks.filter((row) => !elsewhere.includes(row) && !leftOut.includes(row)), elsewhere, leftOut };
 }
 
 /** The npm arguments a `kind: 'spawn'` row is spawned with. */

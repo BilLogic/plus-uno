@@ -101,7 +101,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CHECKS, CI_FLAG, EXCLUDED, triggersOf } from './checks.registry.mjs';
+import { CHECKS, CI_FLAG, EXCLUDED, QUICK_FLAG, triggersOf } from './checks.registry.mjs';
 import { ORPHAN_REMEDY, compositionFor, exitDrained, orphansInRepo, runAll } from './harness-runner.mjs';
 import { REFRESH, recordsBehind } from './lib/generated-files.mjs';
 
@@ -136,10 +136,14 @@ if (found.length) {
   process.exit(1);
 }
 
-const { rows, elsewhere } = compositionFor({ ci: process.argv.includes(CI_FLAG) });
+const { rows, elsewhere, leftOut } = compositionFor({
+  ci: process.argv.includes(CI_FLAG),
+  quick: process.argv.includes(QUICK_FLAG),
+});
 
 console.log(`check:harness — ${rows.length} sub-checks, one exit code\n`);
 for (const row of elsewhere) console.log(`  – ${row.name.padEnd(28)} runs in ${row.workflow}`);
+for (const row of leftOut) console.log(`  – ${row.name.padEnd(28)} left out by ${QUICK_FLAG}, CI runs it`);
 
 const { failures, warned, seconds, total } = await runAll({
   repoRoot: REPO_ROOT,
