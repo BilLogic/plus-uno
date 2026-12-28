@@ -192,9 +192,11 @@ and `tableBehavior.js`, beside their components.
 ## Using a running page
 
 Storybook (a story's `iframe.html`) and scaffolded prototypes have
-`window.agent`; the live product leaves it off. Run `snapshot()` and `act()`
-from the browser tool's script call to operate a page. To judge it, look at it:
-the bridge is blind to text, layout and color.
+`window.agent`; the live product leaves it off. Read `window.agentTools` once,
+then send the whole task as one `act()`, naming each control by its label: a
+failed step lists what is there. A popover's content appears after a `press` on
+its button. To judge a page, look at it: the bridge is blind to text, layout and
+color.
 
 ## Updating ui-sdk
 

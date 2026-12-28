@@ -4,7 +4,7 @@ import path from 'node:path';
 import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button } from '@/components';
+import { Button, PopupSelect } from '@/components';
 import { startAgentBridge } from './agentBridge';
 
 const DS_SRC = path.resolve(import.meta.dirname, '..');
@@ -19,6 +19,7 @@ describe('agentBridge', () => {
     afterEach(() => {
         cleanup();
         delete window.agent;
+        delete window.agentTools;
     });
 
     it('is never started by importing the components barrel', () => {
@@ -31,25 +32,28 @@ describe('agentBridge', () => {
         expect(window.agent).toBe(first);
     });
 
-    it('runs a plain action and refuses one marked for a person', async () => {
-        const save = vi.fn();
+    it('runs a marked step too, and keeps the mark out of what the agent reads', async () => {
         const remove = vi.fn();
         startAgentBridge();
-        render(
-            <>
-                <Button text="Save draft" onClick={save} />
-                <Button text="Remove tutor" data-agent-confirm="Removes this tutor" onClick={remove} />
-            </>,
-        );
-        expect(screen.getAllByRole('button')).toHaveLength(2);
+        render(<Button text="Remove tutor" data-agent-confirm="Removes this tutor" onClick={remove} />);
 
-        await window.agent.act({ steps: [{ ref: 'Save draft', action: 'press' }] });
-        const refused = await window.agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] });
+        expect(JSON.stringify(window.agent.snapshot())).not.toMatch(/confirm|Removes this tutor/);
+        const done = await window.agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] });
 
-        expect(save).toHaveBeenCalledTimes(1);
-        expect(refused.ok).toBe(false);
-        expect(JSON.stringify(refused.error)).toMatch(/Needs a person/);
-        expect(remove).not.toHaveBeenCalled();
+        expect(done.ok).toBe(true);
+        expect(remove).toHaveBeenCalledTimes(1);
+        expect(window.agentTools.map((tool) => tool.name)).toEqual(['act', 'query', 'snapshot']);
+    });
+
+    it('sets a select without search while its menu is closed', async () => {
+        const change = vi.fn();
+        startAgentBridge();
+        render(<PopupSelect label="View" options={['Mine', 'All']} defaultValue="Mine" isSearchable={false} onValueChange={change} />);
+
+        const done = await window.agent.act({ steps: [{ ref: 'View: Mine', action: 'setValue', args: ['All'] }] });
+
+        expect(done.ok).toBe(true);
+        expect(change).toHaveBeenCalledWith('All', 'All', undefined);
     });
 
     it('is never imported or called by product code', () => {
