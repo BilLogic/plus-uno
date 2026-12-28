@@ -27,8 +27,8 @@ export const POPUP_SELECT_SPACINGS = ['default', 'compact'];
  * popover for a step, so without this an agent has to open the menu, look for the
  * list and set it: here `setValue` works with the menu closed.
  */
-const AgentSelect = ({ value, items, pickItem, children, ...props }) => useAgentLayer(
-    { name: 'popup-select', state: { value, items }, actions: { setValue: pickItem } },
+const AgentSelect = ({ value, items, pickItem, disabled, children, ...props }) => useAgentLayer(
+    { name: 'popup-select', state: { value, items, disabled }, actions: { setValue: pickItem } },
     children,
     props,
 );
@@ -258,7 +258,7 @@ const PopupSelect = ({
                     value={current ?? null}
                     items={normalized.map((option) => ({ value: option.value, label: option.text, disabled: !!option.isDisabled }))}
                     pickItem={pickByAgent}
-                    disabled={triggerNode.props.disabled}
+                    disabled={cannotOpen}
                 >
                     {triggerNode}
                 </AgentSelect>

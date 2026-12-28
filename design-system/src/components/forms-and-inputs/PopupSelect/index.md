@@ -164,7 +164,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/scroll-area`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
-Agent layer `popup-select`: state `value`, `items`; actions `setValue`.
+Agent layer `popup-select`: state `value`, `items`, `disabled`; actions `setValue`.
 States: `open`, `defaultOpen`.
 Events: `onValueChange`, `onOpenChange`.
 

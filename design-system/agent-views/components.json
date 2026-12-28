@@ -14272,7 +14272,8 @@
             "name": "popup-select",
             "state": [
               "value",
-              "items"
+              "items",
+              "disabled"
             ],
             "actions": [
               "setValue"

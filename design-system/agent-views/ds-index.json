@@ -28694,7 +28694,7 @@
 					"## Behavior\n",
 					"\n",
 					"ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/scroll-area`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.\n",
-					"Agent layer `popup-select`: state `value`, `items`; actions `setValue`.\n",
+					"Agent layer `popup-select`: state `value`, `items`, `disabled`; actions `setValue`.\n",
 					"States: `open`, `defaultOpen`.\n",
 					"Events: `onValueChange`, `onOpenChange`.\n",
 					"\n",

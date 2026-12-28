@@ -56,6 +56,17 @@ describe('agentBridge', () => {
         expect(change).toHaveBeenCalledWith('All', 'All', undefined);
     });
 
+    it('leaves a disabled select alone', async () => {
+        const change = vi.fn();
+        startAgentBridge();
+        render(<PopupSelect label="View" options={['Mine', 'All']} isSearchable={false} onValueChange={change} trigger={<Button text="View" disabled />} />);
+
+        const refused = await window.agent.act({ steps: [{ ref: 'View', action: 'setValue', args: ['All'] }] });
+
+        expect(refused.ok).toBe(false);
+        expect(change).not.toHaveBeenCalled();
+    });
+
     it('is never imported or called by product code', () => {
         const offenders = ['components', 'flows']
             .flatMap((dir) => listSourceFiles(path.join(DS_SRC, dir)))
