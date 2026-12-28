@@ -737,6 +737,14 @@ export const CHECKS = [
     guards: 'components, stories and docs reading a primitive (a numbered scale step or a palette color) instead of a tier token; held at zero, with no baseline.',
   },
   {
+    name: 'check:no-class-queries',
+    script: 'node scripts/check-no-class-queries.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-no-class-queries.mjs',
+    guards: 'screens reaching a PLUS component by a .plus- class query instead of a ref or prop; the known ones are listed in scripts/exceptions.json and only shrink.',
+  },
+  {
     name: 'check:no-templates-import',
     script: 'node scripts/check-no-templates-import.mjs',
     pkg: 'root',

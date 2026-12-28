@@ -143,6 +143,7 @@
     "check:sound-spec": "node scripts/generate-sound-spec.mjs --check",
     "check:ds-usage": "node scripts/check-ds-usage.mjs",
     "check:no-primitive-reads": "node scripts/check-no-primitive-reads.mjs",
+    "check:no-class-queries": "node scripts/check-no-class-queries.mjs",
     "check:no-templates-import": "node scripts/check-no-templates-import.mjs",
     "check:ui-sdk-modules": "node scripts/check-ui-sdk-modules.mjs",
     "check:cli-snapshot": "node scripts/check-cli-snapshot.mjs",

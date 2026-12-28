@@ -141,6 +141,7 @@ Same group: `Separator` · `SplitView` · `VisuallyHidden`
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| `ref` | func or object | — | The box that scrolls, for a caller that moves it. |
 | `children` | node | — | — |
 | `maxHeight` | string or number | `'var(--scroll-bar-max-height)'` | Maximum height before vertical scrolling begins (e.g., "240px") |
 | `horizontal` | bool | `false` | Scroll horizontally instead of vertically |
