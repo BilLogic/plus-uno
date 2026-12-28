@@ -10,7 +10,7 @@ Also asked as: schedule, calendar blocks, gantt, booking, video timeline.
 
 **Source:** `design-system/src/components/text-and-data-display/TimeTracks/TimeTracks.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/TimeTracks/TimeTracks.stories.jsx` — InUse, Editing, Lanes, Appearances, Vertical, Disabled, Interactive, Pointer, RightToLeft
+**Stories:** `design-system/src/components/text-and-data-display/TimeTracks/TimeTracks.stories.jsx` — InUse, Editing, Lanes, Appearances, Vertical, Disabled, Interactive, Tooltips, Pointer, RightToLeft
 
 **Storybook page:** `design-system/src/components/text-and-data-display/TimeTracks/TimeTracks.mdx`
 
@@ -106,7 +106,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 |------|------|---------|-------------|
 | `tracks` | arrayOf (required) | — | The rows blocks sit on, in order, such as days, rooms or layers. |
 | `label` | string (required) | — | What the whole set is, such as "Sessions on Monday". |
-| `value` | arrayOf | — | The blocks: `{ id, track, start, end, label, appearance, outlined, disabled }`. `start` and `end` are numbers in your own units. |
+| `value` | arrayOf | — | The blocks: `{ id, track, start, end, label, appearance, outlined, disabled, tooltip }`. `start` and `end` are numbers in your own units. |
 | `defaultValue` | array | — | The blocks to start with, when the component holds them. |
 | `onValueChange` | func | — | Called with the next blocks and `{ reason, id, action }`; `details.cancel()` refuses them. |
 | `selected` | string | — | The id of the selected block. |
@@ -140,7 +140,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/primitive`. Composes: `IconButton`.
+ui-sdk: `core`, `react/primitive`. Composes: `IconButton`, `Tooltip`.
 States: `disabled`, `readOnly`.
 Events: `onValueChange`, `onSelectionChange`.
 

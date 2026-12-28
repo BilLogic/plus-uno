@@ -5,6 +5,7 @@ import { stackSpans } from '@ui-sdk/core';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 
 import IconButton from '@/components/buttons/IconButton';
+import Tooltip from '@/components/messaging/Tooltip';
 import { useDisabled } from '@/lib/disabled';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import { describeBlock, freeStart, timeTracks } from './timeTracksBehavior';
@@ -12,11 +13,11 @@ import './TimeTracks.scss';
 
 export const TIME_BLOCK_APPEARANCES = ['default', 'primary', 'success', 'warning', 'danger', 'information'];
 
-/** One block: a button when a press selects it, else a group that takes focus only when its keys do something. */
-const Block = ({ handle, block, trackLabel, format, isLocked, isSelectable, isSelected }) => {
+/** One block: a button when a press selects it, else a group that takes focus when it has keys or a tooltip to show. */
+const Block = ({ handle, block, trackLabel, format, isLocked, isSelectable, isSelected, isDragged }) => {
     const { api } = handle;
     const Tag = isSelectable ? 'button' : 'div';
-    return usePart(handle, 'block', { value: block.id }, {
+    const element = usePart(handle, 'block', { value: block.id }, {
         className: clsx('plus-time-tracks__block', 'body-sm'),
         'data-appearance': block.appearance ?? 'default',
         'data-outlined': block.outlined ? '' : undefined,
@@ -25,7 +26,7 @@ const Block = ({ handle, block, trackLabel, format, isLocked, isSelectable, isSe
         // A button is named by the words it shows, and its track after them; a group needs its name given.
         ...(isSelectable
             ? { type: 'button', 'aria-pressed': isSelected, onClick: (event) => api.select(block.id, event.nativeEvent) }
-            : { role: 'group', tabIndex: isLocked ? undefined : 0, 'aria-label': describeBlock(block, trackLabel, format) }),
+            : { role: 'group', tabIndex: isLocked && !block.tooltip ? undefined : 0, 'aria-label': describeBlock(block, trackLabel, format) }),
         render: <Tag />,
         children: (
             <>
@@ -42,10 +43,12 @@ const Block = ({ handle, block, trackLabel, format, isLocked, isSelectable, isSe
             </>
         ),
     });
+    // Shut while the block is dragged, so it doesn't sit where the block was.
+    return block.tooltip ? <Tooltip text={block.tooltip} open={isDragged ? false : undefined}>{element}</Tooltip> : element;
 };
 
 /** One track: its blocks, each in its lane, and the hour lines behind them. */
-const Track = ({ handle, track, blocks, ticks, share, now, format, isOff, isSelectable, selected }) => {
+const Track = ({ handle, track, blocks, ticks, share, now, format, isOff, isSelectable, selected, draggedId }) => {
     const laneCount = Math.max(1, ...[...stackSpans(blocks).values()].map((lane) => lane.lanes));
     return usePart(handle, 'track', { value: track.id }, {
         className: 'plus-time-tracks__track',
@@ -67,6 +70,7 @@ const Track = ({ handle, track, blocks, ticks, share, now, format, isOff, isSele
                         isLocked={isOff || Boolean(block.disabled)}
                         isSelectable={isSelectable}
                         isSelected={selected === block.id}
+                        isDragged={draggedId === block.id}
                     />
                 ))}
                 {now != null && <span className="plus-time-tracks__now" style={{ '--_at': share(now) }} aria-hidden="true" />}
@@ -204,6 +208,7 @@ function TimeTracks({
                                 now={now}
                                 isSelectable={isSelectable}
                                 selected={state.selected}
+                                draggedId={state.draft?.id}
                             />
                         </div>
                     ))}
@@ -222,7 +227,7 @@ TimeTracks.propTypes = {
     })).isRequired,
     /** What the whole set is, such as "Sessions on Monday". */
     label: PropTypes.string.isRequired,
-    /** The blocks: `{ id, track, start, end, label, appearance, outlined, disabled }`. `start` and `end` are numbers in your own units. */
+    /** The blocks: `{ id, track, start, end, label, appearance, outlined, disabled, tooltip }`. `start` and `end` are numbers in your own units. */
     value: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
         track: PropTypes.string.isRequired,
@@ -232,6 +237,8 @@ TimeTracks.propTypes = {
         appearance: PropTypes.oneOf(TIME_BLOCK_APPEARANCES),
         outlined: PropTypes.bool,
         disabled: PropTypes.bool,
+        /** More about the block, shown on hover and focus. */
+        tooltip: PropTypes.string,
     })),
     /** The blocks to start with, when the component holds them. */
     defaultValue: PropTypes.array,

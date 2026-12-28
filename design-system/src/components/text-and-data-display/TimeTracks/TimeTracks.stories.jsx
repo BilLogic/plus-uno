@@ -159,6 +159,24 @@ Interactive.args = {
     newSize: 60,
 };
 
+export const Tooltips = () => (
+    <TimeTracks
+        {...day}
+        label="Sessions with teachers"
+        tracks={rooms}
+        readOnly
+        value={sessions.map((block) => ({ ...block, tooltip: `${block.label} with Ms. Rivera` }))}
+    />
+);
+Tooltips.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    const math = canvas.getByRole('group', { name: /Grade 7 math/ });
+    await expect(document.activeElement).toBe(math);
+    await waitFor(() => expect(math).toHaveAccessibleDescription('Grade 7 math with Ms. Rivera'));
+    await userEvent.keyboard('{Escape}');
+};
+
 /* ----------------------------------------------------------------- pointer */
 
 export const Pointer = () => (

@@ -23520,7 +23520,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The blocks: `{ id, track, start, end, label, appearance, outlined, disabled }`. `start` and `end` are numbers in your own units.",
+          "description": "The blocks: `{ id, track, start, end, label, appearance, outlined, disabled, tooltip }`. `start` and `end` are numbers in your own units.",
           "deprecated": null
         },
         {
@@ -23736,6 +23736,7 @@
         "Vertical",
         "Disabled",
         "Interactive",
+        "Tooltips",
         "Pointer",
         "RightToLeft"
       ],
@@ -23779,7 +23780,8 @@
           "react/primitive"
         ],
         "uses": [
-          "IconButton"
+          "IconButton",
+          "Tooltip"
         ],
         "agent": [],
         "states": [

@@ -144,4 +144,12 @@ describe('TimeTracks', () => {
         await act(() => agent.act({ steps: [{ ref: entry.ref, action: 'update', args: ['math', { start: 14, end: 15 }] }] }));
         expect(math()).toHaveAccessibleName('Math, 14:00 to 15:00, Room A');
     });
+
+    it('says more about a block in a tooltip on focus', async () => {
+        const user = userEvent.setup();
+        render(<TimeTracks {...props} readOnly value={[{ ...blocks[0], tooltip: 'With Ms. Rivera' }]} />);
+        await user.tab();
+        expect(math()).toHaveFocus();
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('With Ms. Rivera');
+    });
 });
