@@ -125,9 +125,9 @@ style,
             .map((v) => ({ value: v, label: labelFor(v) }));
     }, [times, current]);
 
-    const commit = (next) => {
-        keep(next);
-        onValueChange?.(next);
+    const commit = (next, details) => {
+        onValueChange?.(next, details);
+        if (!details.canceled) keep(next);
     };
 
     // `options` adds the picked time, so a time between two rows is listed once it is taken.
@@ -155,7 +155,7 @@ style,
             readOnly={readOnly}
             invalid={invalid}
             isValid={isValid}
-            onValueChange={(next) => commit(next || null)}
+            onValueChange={(next, details) => commit(next || null, details)}
             onFocus={onFocus}
             onBlur={onBlur}
         />

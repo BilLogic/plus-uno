@@ -130,7 +130,7 @@ describe('SearchField, form reset', () => {
         await user.type(field(), 'a');
         expect(field()).toHaveValue('ada');
         await user.click(screen.getByRole('button', { name: 'Reset' }));
-        await waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith('ad'));
+        await waitFor(() => expect(onValueChange).toHaveBeenLastCalledWith('ad', expect.anything()));
         expect(field()).toHaveValue('ad');
         expect(new FormData(screen.getByTestId('form')).get('q')).toBe('ad');
     });

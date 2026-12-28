@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-sdk/react/combobox';
 import { Listbox } from '@ui-sdk/react/listbox';
 import Popup from '@/components/containers/Popup/Popup';
+import { useAgentLayer } from '@/lib/agentLayer';
 import { useTriggerDisabled } from '@/lib/disabled';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
 import { useMotionReduced } from '@/lib/motionPreference';
@@ -22,6 +23,17 @@ export const POPUP_SELECT_PLACEMENTS = ['bottom-start', 'bottom-end'];
 export const POPUP_SELECT_SPACINGS = ['default', 'compact'];
 
 /**
+ * The trigger of a list without search, as one select to an agent. ui-sdk opens no
+ * popover for a step, so without this an agent has to open the menu, look for the
+ * list and set it: here `setValue` works with the menu closed.
+ */
+const AgentSelect = ({ value, items, pickItem, disabled, children, ...props }) => useAgentLayer(
+    { name: 'popup-select', state: { value, items, disabled }, actions: { setValue: pickItem } },
+    children,
+    props,
+);
+
+/**
  * Popup select: one list in a Popup, applied the moment a row is picked.
  *
  * - **One list, applied on pick.** Picking a row sets the value, the menu
@@ -36,8 +48,8 @@ export const POPUP_SELECT_SPACINGS = ['default', 'compact'];
  * - **Marker** is a radio before the label: one choice among several. `marker="check"` puts a check at the row's end.
  * - **Search** sits above the list and filters it. Short lists turn it off
  *   with `isSearchable={false}`.
- * - **Agents.** An agent can read the value, open the menu and set the value;
- *   ui-sdk provides these on the trigger and the list.
+ * - **Agents.** An agent sets the value with the menu closed. ui-sdk provides
+ *   this on the search's Combobox, and without search the trigger carries it.
  *
  * The list is Select's own: the same rows and messages, drawn by `OptionList`.
  * With search it is a ui-sdk Combobox whose input sits in the popup; without it
@@ -132,8 +144,9 @@ const PopupSelect = ({
         if (next === null || next === undefined) return;
         const option = normalized.find((candidate) => candidate.value === next);
         if (!option) return;
-        if (value === undefined) setInternalValue(next);
-        onValueChange?.(next, option.source, details);
+        details.option = option.source;
+        onValueChange?.(next, details);
+        if (!details.canceled && value === undefined) setInternalValue(next);
     };
 
     /** Gives the trigger focus after a close, unless the person has already moved to another control. */
@@ -153,6 +166,16 @@ const PopupSelect = ({
         // Without search, the Popup gives focus back itself.
         if (closes && isSearchable) returnFocus();
     });
+
+    /** A pick from an agent's step: what the rows refuse a person, this refuses too. */
+    const pickByAgent = (next) => {
+        const option = normalized.find((candidate) => candidate.value === next || candidate.text === next);
+        if (!option || option.isDisabled) throw new Error(`Not an option to pick: ${String(next)}`);
+        if (option.source?.agentConfirm) throw new Error(`Needs a person: ${option.source.agentConfirm}`);
+        const details = { reason: 'agent', event: null, canceled: false, cancel: () => { details.canceled = true; } };
+        pick(option.value, details);
+        if (details.canceled) throw new Error(`The pick was refused: ${String(next)}`);
+    };
 
     /** A pick asks to close with its own details: the value's have already been used. */
     const closeAfterPick = (event) => {
@@ -233,7 +256,16 @@ const PopupSelect = ({
     const { id: listboxId, 'aria-label': listboxLabel, options: shown, ...listProps } = rowProps;
     return (
         <Popup
-            trigger={triggerNode}
+            trigger={(
+                <AgentSelect
+                    value={current ?? null}
+                    items={normalized.map((option) => ({ value: option.value, label: option.text, disabled: !!option.isDisabled }))}
+                    pickItem={pickByAgent}
+                    disabled={cannotOpen}
+                >
+                    {triggerNode}
+                </AgentSelect>
+            )}
             label={label}
             placement={placement}
             open={layer.open}
@@ -257,7 +289,7 @@ const PopupSelect = ({
                 onHighlight={(_item, details) => optionListRef.current?.reveal(details.index)}
                 onValueChange={(next, details) => {
                     pick(next, details);
-                    closeAfterPick(details.event);
+                    if (!details.canceled) closeAfterPick(details.event);
                 }}
             >
                 <OptionList
@@ -294,7 +326,7 @@ PopupSelect.propTypes = {
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The value it starts with, when `value` is left out. */
     defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** `(value, option, details)`, called the moment a row is picked. */
+    /** `(value, details)`, called the moment a row is picked. `details.option` is the picked option, and `details.cancel()` refuses the pick. */
     onValueChange: PropTypes.func,
     /** What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". */
     label: PropTypes.string,

@@ -107,7 +107,7 @@ describe('DatePicker, typing', () => {
         render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), '10/21/2026{Enter}');
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledWith('2026-10-21');
+        expect(onChange).toHaveBeenCalledWith('2026-10-21', expect.anything());
         expect(field()).toHaveValue('10/21/2026');
         expect(field()).not.toHaveAttribute('aria-invalid');
     });
@@ -126,7 +126,7 @@ describe('DatePicker, typing', () => {
         const onChange = vi.fn();
         render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), '3/4/2026{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith('2026-03-04');
+        expect(onChange).toHaveBeenLastCalledWith('2026-03-04', expect.anything());
         expect(field()).toHaveValue('03/04/2026');
     });
 
@@ -137,7 +137,7 @@ describe('DatePicker, typing', () => {
         await user.type(field(), '10/21/2026');
         expect(onChange).not.toHaveBeenCalled();
         await user.tab();
-        expect(onChange).toHaveBeenCalledWith('2026-10-21');
+        expect(onChange).toHaveBeenCalledWith('2026-10-21', expect.anything());
     });
 
     it.each([
@@ -164,7 +164,7 @@ describe('DatePicker, typing', () => {
         const onChange = vi.fn();
         render(<Dated text="Session date" onValueChange={onChange} />);
         await user.type(field(), `${text}{Enter}`);
-        expect(onChange).toHaveBeenCalledWith('2026-10-21');
+        expect(onChange).toHaveBeenCalledWith('2026-10-21', expect.anything());
         expect(field()).toHaveValue('10/21/2026');
     });
 
@@ -173,7 +173,7 @@ describe('DatePicker, typing', () => {
         const onChange = vi.fn();
         render(<Dated text="Report period" range onValueChange={onChange} />);
         await user.type(field('Report period'), `${text}{Enter}`);
-        expect(onChange).toHaveBeenCalledWith(['2026-10-05', '2026-10-06']);
+        expect(onChange).toHaveBeenCalledWith(['2026-10-05', '2026-10-06'], expect.anything());
     });
 
     it.each([['composing', { isComposing: true }], ['the last key in Safari', { keyCode: 229 }]])('leaves a word being composed alone: %s', async (_, init) => {
@@ -212,10 +212,10 @@ describe('DatePicker, typing', () => {
         expect(onChange).not.toHaveBeenCalled();
         await user.clear(field());
         await user.type(field(), '10/12/2026{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith('2026-10-12');
+        expect(onChange).toHaveBeenLastCalledWith('2026-10-12', expect.anything());
         await user.clear(field());
         await user.type(field(), '10/25/2026{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith('2026-10-25');
+        expect(onChange).toHaveBeenLastCalledWith('2026-10-25', expect.anything());
     });
 
     it('reports an empty value when the text is erased after a pick', async () => {
@@ -224,7 +224,7 @@ describe('DatePicker, typing', () => {
         render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.clear(field());
         await user.keyboard('{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).toHaveBeenLastCalledWith('', expect.anything());
     });
 
     it('reads a typed range of two dates joined by a dash', async () => {
@@ -232,7 +232,7 @@ describe('DatePicker, typing', () => {
         const onChange = vi.fn();
         render(<Dated text="Report period" range onValueChange={onChange} />);
         await user.type(field('Report period'), '10/05/2026 – 10/06/2026{Enter}');
-        expect(onChange).toHaveBeenLastCalledWith(['2026-10-05', '2026-10-06']);
+        expect(onChange).toHaveBeenLastCalledWith(['2026-10-05', '2026-10-06'], expect.anything());
         expect(field('Report period')).toHaveValue('10/05/2026 – 10/06/2026');
     });
 
@@ -273,7 +273,7 @@ describe('DatePicker, the calendar', () => {
         await user.keyboard('{ArrowDown}');
         await user.click(await screen.findByRole('gridcell', { name: /October 14, 2026/ }));
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledWith('2026-10-14');
+        expect(onChange).toHaveBeenCalledWith('2026-10-14', expect.anything());
         expect(field()).toHaveValue('10/14/2026');
         expect(field()).toHaveAttribute('aria-expanded', 'false');
         expect(field()).toHaveFocus();
@@ -285,7 +285,7 @@ describe('DatePicker, the calendar', () => {
         render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.click(field());
         await user.click(await screen.findByRole('gridcell', { name: /October 21, 2026/ }));
-        expect(onChange).toHaveBeenLastCalledWith('2026-10-21');
+        expect(onChange).toHaveBeenLastCalledWith('2026-10-21', expect.anything());
         expect(field()).toHaveValue('10/21/2026');
         expect(field()).toHaveAttribute('aria-expanded', 'false');
         expect(field()).toHaveFocus();
@@ -303,7 +303,7 @@ describe('DatePicker, the calendar', () => {
         await user.keyboard('{PageDown}');
         expect(day('November 29, 2026')).toHaveFocus();
         await user.keyboard('{Enter}');
-        expect(onChange).toHaveBeenCalledWith('2026-11-29');
+        expect(onChange).toHaveBeenCalledWith('2026-11-29', expect.anything());
     });
 
     it('closes on Escape and reports nothing', async () => {
@@ -353,7 +353,7 @@ describe('DatePicker, the calendar', () => {
         await user.click(field());
         await user.click(await screen.findByRole('button', { name: 'Next month' }));
         await user.click(await screen.findByRole('gridcell', { name: /November 3, 2026/ }));
-        expect(onChange).toHaveBeenLastCalledWith('2026-11-03');
+        expect(onChange).toHaveBeenLastCalledWith('2026-11-03', expect.anything());
     });
 });
 
@@ -367,7 +367,7 @@ describe('DatePicker, range', () => {
         expect(onChange).not.toHaveBeenCalled();
         expect(calendar()).not.toBeNull();
         await user.click(day('October 23, 2026'));
-        expect(onChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-23']);
+        expect(onChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-23'], expect.anything());
         await waitFor(() => expect(calendar()).toBeNull());
         expect(field('Report period')).toHaveValue('10/19/2026 – 10/23/2026');
     });
@@ -379,7 +379,7 @@ describe('DatePicker, range', () => {
         await user.click(field('Report period'));
         await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
         await user.click(day('October 12, 2026'));
-        expect(onChange).toHaveBeenLastCalledWith(['2026-10-12', '2026-10-19']);
+        expect(onChange).toHaveBeenLastCalledWith(['2026-10-12', '2026-10-19'], expect.anything());
         await waitFor(() => expect(calendar()).toBeNull());
     });
 
@@ -390,7 +390,7 @@ describe('DatePicker, range', () => {
         await user.click(field('Report period'));
         await user.click(await screen.findByRole('gridcell', { name: /October 19, 2026/ }));
         await user.click(day('October 19, 2026'));
-        expect(onChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-19']);
+        expect(onChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-19'], expect.anything());
         await waitFor(() => expect(calendar()).toBeNull());
     });
 
@@ -490,7 +490,7 @@ describe('DatePicker, a first day picked alone', () => {
         expect(field('Report period').value).toMatch(/^10\/05\/2026/);
         await user.click(screen.getByRole('button', { name: 'Clear dates' }));
         expect(onChange).toHaveBeenCalledTimes(1);
-        expect(onChange).toHaveBeenCalledWith([null, null]);
+        expect(onChange).toHaveBeenCalledWith([null, null], expect.anything());
         expect(field('Report period')).toHaveValue('');
     });
 });
@@ -517,7 +517,7 @@ describe.each(['America/Los_Angeles', 'UTC', 'Asia/Tokyo', 'Pacific/Kiritimati',
 
         const bounded = render(<Dated text="Session date" minDate={iso} maxDate={iso} onValueChange={onChange} />);
         await user.type(field(), `${shown}{Enter}`);
-        expect(onChange).toHaveBeenLastCalledWith(iso);
+        expect(onChange).toHaveBeenLastCalledWith(iso, expect.anything());
         bounded.unmount();
 
         onChange.mockClear();
@@ -525,7 +525,7 @@ describe.each(['America/Los_Angeles', 'UTC', 'Asia/Tokyo', 'Pacific/Kiritimati',
         await user.click(field());
         const name = new Date(+y, m - 1, +d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
         await user.click(await screen.findByRole('gridcell', { name: new RegExp(name) }));
-        expect(onChange).toHaveBeenLastCalledWith(iso);
+        expect(onChange).toHaveBeenLastCalledWith(iso, expect.anything());
         expect(field()).toHaveValue(shown);
     });
 });
@@ -554,12 +554,12 @@ describe('DatePicker, for an agent', () => {
         const onChange = vi.fn();
         render(<Dated text="Session date" maxDate="2026-12-31" onValueChange={onChange} />);
         expect((await run(agent, 'Session date', 'setValue', '2026-11-02')).ok).toBe(true);
-        expect(onChange).toHaveBeenLastCalledWith('2026-11-02');
+        expect(onChange).toHaveBeenLastCalledWith('2026-11-02', expect.anything());
         expect(field()).toHaveValue('11/02/2026');
         expect((await run(agent, 'Session date', 'setValue', '2027-01-01')).ok).toBe(false);
         expect(field()).toHaveValue('11/02/2026');
         expect((await run(agent, 'Session date', 'clear')).ok).toBe(true);
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).toHaveBeenLastCalledWith('', expect.anything());
         expect((await run(agent, 'Session date', 'setOpen', true)).ok).toBe(true);
         expect(calendar()).not.toBeNull();
         expect((await run(agent, 'Session date', 'setValue', '2026-11-03')).ok).toBe(true);
@@ -571,7 +571,7 @@ describe('DatePicker, for an agent', () => {
         const onChange = vi.fn();
         const { unmount } = render(<Dated text="Report period" range onValueChange={onChange} />);
         expect((await run(agent, 'Report period', 'setValue', ['2026-10-05', '2026-10-06'])).ok).toBe(true);
-        expect(onChange).toHaveBeenLastCalledWith(['2026-10-05', '2026-10-06']);
+        expect(onChange).toHaveBeenLastCalledWith(['2026-10-05', '2026-10-06'], expect.anything());
         unmount();
         render(<DatePicker label="Created" today="2026-10-21" onValueChange={onChange} />);
         const { ref } = entries(agent, 'date-picker')[0];
@@ -634,7 +634,7 @@ describe('DatePicker, for an agent', () => {
         await user.type(field(), 'x');
         await user.click(screen.getByRole('button', { name: 'Outside' }));
         expect((await run(agent, 'Session date', 'clear')).ok).toBe(true);
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).toHaveBeenLastCalledWith('', expect.anything());
         expect(field()).toHaveValue('');
     });
 
@@ -838,7 +838,7 @@ describe('DatePicker, clearing', () => {
         const onChange = vi.fn();
         render(<Dated text="Session date" defaultValue="2026-10-21" onValueChange={onChange} />);
         await user.click(screen.getByRole('button', { name: 'Clear date' }));
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).toHaveBeenLastCalledWith('', expect.anything());
         expect(field()).toHaveValue('');
         expect(field()).toHaveFocus();
     });
@@ -848,7 +848,7 @@ describe('DatePicker, clearing', () => {
         const onChange = vi.fn();
         render(<Dated text="Report period" range defaultValue={['2026-10-05', '2026-10-06']} onValueChange={onChange} />);
         await user.click(screen.getByRole('button', { name: 'Clear dates' }));
-        expect(onChange).toHaveBeenLastCalledWith([null, null]);
+        expect(onChange).toHaveBeenLastCalledWith([null, null], expect.anything());
     });
 
     it('clears typed text that was never a date without reporting a change', async () => {
@@ -869,7 +869,7 @@ describe('DatePicker, clearing', () => {
         await user.click(field());
         const dialog = await screen.findByRole('dialog');
         await user.click(within(dialog).getByRole('button', { name: 'Clear' }));
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).toHaveBeenLastCalledWith('', expect.anything());
         await waitFor(() => expect(calendar()).toBeNull());
         expect(field()).toHaveFocus();
     });
@@ -1030,7 +1030,7 @@ describe('DatePicker, prop names', () => {
         const onValueChange = vi.fn();
         render(<Dated text="Session date" onValueChange={onValueChange} />);
         await user.type(field(), '10/21/2026{Enter}');
-        expect(onValueChange).toHaveBeenCalledWith('2026-10-21');
+        expect(onValueChange).toHaveBeenCalledWith('2026-10-21', expect.anything());
     });
 
     it('hands a trigger function open, and Enter picks a preset', async () => {

@@ -2,7 +2,7 @@
 
 # PopupSelect
 
-Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads "Status: Upcoming" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ open, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker="check"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. - **Agents.** An agent can read the value, open the menu and set the value; ui-sdk provides these on the trigger and the list. The list is Select's own: the same rows and messages, drawn by `OptionList`. With search it is a ui-sdk Combobox whose input sits in the popup; without it a ui-sdk Listbox inside a Popup.
+Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads "Status: Upcoming" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ open, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker="check"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. - **Agents.** An agent sets the value with the menu closed. ui-sdk provides this on the search's Combobox, and without search the trigger carries it. The list is Select's own: the same rows and messages, drawn by `OptionList`. With search it is a ui-sdk Combobox whose input sits in the popup; without it a ui-sdk Listbox inside a Popup.
 
 **Import:** `import { PopupSelect } from '@/components';`
 
@@ -136,7 +136,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `options` | arrayOf | `[]` | Strings, or objects with `value`, `label`, `description`, `disabled` and `group`, as Select takes. |
 | `value` | string or number | — | The picked option's `value`. Leave it out to let the menu keep its own. |
 | `defaultValue` | string or number | — | The value it starts with, when `value` is left out. |
-| `onValueChange` | func | — | `(value, option, details)`, called the moment a row is picked. |
+| `onValueChange` | func | — | `(value, details)`, called the moment a row is picked. `details.option` is the picked option, and `details.cancel()` refuses the pick. |
 | `label` | string | — | What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". |
 | `trigger` | node or func | — | A trigger of your own, or `({ open, option }) => node`. Without it the labeled trigger is drawn. |
 | `placement` | enum | `'bottom-start'` | `bottom-start` (default) for a trigger at the start of a bar, `bottom-end` for one at its end. |
@@ -164,6 +164,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/scroll-area`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
+Agent layer `popup-select`: state `value`, `items`, `disabled`; actions `setValue`.
 States: `open`, `defaultOpen`.
 Events: `onValueChange`, `onOpenChange`.
 

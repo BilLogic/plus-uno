@@ -150,25 +150,24 @@ onBlur,
      * Tells the caller the value: the date and time as shown, and the moment
      * in UTC, which is what to store.
      */
-    const report = (iso, text) => {
-        if (!onValueChange) return;
+    const report = (iso, text, details) => {
+        if (!onValueChange) return true;
         const time = parseTimeText(text);
         const change = {
             date: formatDisplay(iso) || null,
             time: text || null,
             utc: (iso && time) ? wallTimeToUtc({ date: iso, hours: time.hours, minutes: time.minutes, timeZone: zone }) : null,
         };
-        onValueChange?.(change);
+        onValueChange(change, details);
+        return !details.canceled;
     };
 
-    const handleDateChange = (iso) => {
-        keepDate(iso);
-        report(iso, timeText);
+    const handleDateChange = (iso, details) => {
+        if (report(iso, timeText, details)) keepDate(iso);
     };
 
-    const handleTimeChange = (text) => {
-        keepTime(text || '');
-        report(dateIso, text);
+    const handleTimeChange = (text, details) => {
+        if (report(dateIso, text, details)) keepTime(text || '');
     };
 
     const utc = useMemo(() => {

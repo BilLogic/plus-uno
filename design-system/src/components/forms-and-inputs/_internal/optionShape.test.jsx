@@ -156,7 +156,7 @@ describe('optionShape', () => {
 
         const listbox = await screen.findByRole('listbox', { name: 'Priority' });
         await user.click(within(listbox).getByRole('option', { name: 'High' }));
-        expect(onChange).toHaveBeenCalledWith(1, { value: 1, label: 'High' }, expect.anything());
+        expect(onChange).toHaveBeenCalledWith(1, expect.objectContaining({ option: { value: 1, label: 'High' } }));
         expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: expect.any(String) }));
     });
 
