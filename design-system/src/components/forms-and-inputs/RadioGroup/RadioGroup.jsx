@@ -237,7 +237,7 @@ RadioGroup.propTypes = {
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
     /** For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. */
     shouldFitContainer: PropTypes.bool,
-    /** Lays the answers in equal columns at least this wide (a CSS length, such as `var(--width-1000)`), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides. */
+    /** Lays the answers in equal columns at least this wide (a CSS length or a width token), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides. */
     minOptionWidth: PropTypes.string,
     /** Marks the form's minority case in plain text after the legend: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),

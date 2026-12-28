@@ -15794,7 +15794,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Lays the answers in equal columns at least this wide (a CSS length, such as `var(--width-1000)`), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides.",
+          "description": "Lays the answers in equal columns at least this wide (a CSS length or a width token), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides.",
           "deprecated": null
         },
         {
