@@ -4,6 +4,8 @@
 
 TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobox, OptionList, and useSortable.
 
+Also asked as: token input.
+
 **Import:** `import { TagInput } from '@/components';`
 
 **Governed by:** Overflow (`ds guide overflow`)

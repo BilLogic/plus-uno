@@ -4,6 +4,8 @@
 
 ScrollBar — a wrapper that applies the Design System's tokenized custom scrollbar styling (thin width, border-colored thumb, transparent track) to its scrollable content.
 
+Also asked as: scroll area.
+
 **Import:** `import { ScrollBar } from '@/components';`
 
 **Source:** `design-system/src/components/utilities/ScrollBar/ScrollBar.jsx`

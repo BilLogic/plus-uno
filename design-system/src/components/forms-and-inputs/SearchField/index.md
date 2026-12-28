@@ -4,6 +4,8 @@
 
 Search field: find a record by typing. Built on `lib/field` and ui-sdk's `Input` (or `Autocomplete` for `mode="focused"` and `suggestions`), with a search icon before the text and a clear button after it. Its label is hidden: the placeholder names the scope ("Search students").
 
+Also asked as: autocomplete.
+
 **Import:** `import { SearchField } from '@/components';`
 
 **Used in:** Section (`ds guide section`)
