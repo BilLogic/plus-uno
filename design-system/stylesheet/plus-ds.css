@@ -17496,11 +17496,15 @@
     opacity: 1;
   }
   input.plus-segmented-field__segment:focus {
-    background-color: var(--ds-background-selected);
-    color: var(--ds-text-selected);
+    background-color: var(--ds-background-selected-bold);
+    color: var(--ds-text-inverse);
   }
   input.plus-segmented-field__segment:focus::placeholder {
-    color: var(--ds-text-selected);
+    color: var(--ds-text-inverse);
+  }
+  input.plus-segmented-field__segment:focus::selection {
+    background-color: transparent;
+    color: var(--ds-text-inverse);
   }
   input.plus-segmented-field__segment:disabled {
     color: var(--ds-text-disabled);
@@ -17509,6 +17513,9 @@
   @media (forced-colors: active) {
     input.plus-segmented-field__segment:focus {
       background-color: Highlight;
+      color: HighlightText;
+    }
+    input.plus-segmented-field__segment:focus::selection {
       color: HighlightText;
     }
   }
