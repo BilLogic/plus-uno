@@ -24,8 +24,9 @@
  * is rather than quietly spawned.
  */
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -193,6 +194,28 @@ const SPAWN_MAX_BUFFER = 64 * 1024 * 1024;
 const defaultSpawn = (args, repoRoot) =>
   spawnSync('npm', args, { cwd: repoRoot, encoding: 'utf8', env: process.env, maxBuffer: SPAWN_MAX_BUFFER });
 
+/**
+ * Start a row beside the rest. Its output goes to a file and not a pipe: the
+ * other rows block this process (`spawnSync`, synchronous checks), and a child
+ * whose pipe nobody drains stops until somebody does.
+ */
+const defaultStart = (args, repoRoot) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-'));
+  const file = path.join(folder, 'output');
+  const out = fs.openSync(file, 'w');
+  const child = spawn('npm', args, { cwd: repoRoot, env: process.env, stdio: ['ignore', out, out] });
+  return new Promise((done) => {
+    const finish = (status, error) => {
+      fs.closeSync(out);
+      const stdout = fs.readFileSync(file, 'utf8');
+      fs.rmSync(folder, { recursive: true, force: true });
+      done({ status, error, stdout, stderr: '' });
+    };
+    child.once('error', (error) => finish(null, error));
+    child.once('close', (status) => finish(status));
+  });
+};
+
 const defaultLoad = (modulePath, repoRoot) =>
   import(pathToFileURL(path.join(repoRoot, modulePath)).href);
 
@@ -274,9 +297,9 @@ export async function runCheck(row, { repoRoot, spawn = defaultSpawn, load = def
 }
 
 /** `npm run <name>`, read by its exit code. The shape a spawn row comes back as. */
-function runSpawn(row, { repoRoot, spawn, since }) {
+async function runSpawn(row, { repoRoot, spawn, since }) {
   const args = npmArgs(row);
-  const result = spawn(args, repoRoot);
+  const result = await spawn(args, repoRoot);
   const ok = result.status === 0;
   const stdout = result.stdout ?? '';
   return {
@@ -312,15 +335,25 @@ export async function exitDrained(code) {
  * @param {Function} [deps.load]
  * @returns {Promise<{failures: object[], seconds: number, total: number}>}
  */
-export async function runAll({ repoRoot, rows = CHECKS, onResult = () => {}, spawn, load }) {
+export async function runAll({ repoRoot, rows = CHECKS, onResult = () => {}, spawn, load, start = defaultStart }) {
   const started = Date.now();
   const failures = [];
   const warned = [];
-  for (const row of rows) {
-    const result = await runCheck(row, { repoRoot, spawn, load });
+  const take = (row, result) => {
     onResult(row, result);
     if (!result.ok) failures.push({ ...row, ...result });
     else if (result.warned) warned.push({ ...row, ...result });
+  };
+  // The long suites start first and run beside everything else; each is
+  // reported when the others are done. An injected `spawn` keeps them in line.
+  const beside = spawn ? [] : rows.filter((row) => row.background);
+  const running = beside.map((row) => {
+    const since = Date.now();
+    return runCheck(row, { repoRoot, spawn: start, load }).then((result) => [row, { ...result, seconds: (Date.now() - since) / 1000 }]);
+  });
+  for (const row of rows) {
+    if (!beside.includes(row)) take(row, await runCheck(row, { repoRoot, spawn, load }));
   }
+  for (const [row, result] of await Promise.all(running)) take(row, result);
   return { failures, warned, seconds: (Date.now() - started) / 1000, total: rows.length };
 }
