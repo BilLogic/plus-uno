@@ -101,7 +101,7 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 - `TextField`: use when collecting a single line of text.
 - `Comment`: use when displaying a formatted note in a discussion thread.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`
 
 ## Parts
 

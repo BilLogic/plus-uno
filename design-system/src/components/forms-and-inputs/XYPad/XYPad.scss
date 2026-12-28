@@ -1,0 +1,54 @@
+@use '../../../styles/state' as *;
+
+.plus-xy-pad {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--inline-md);
+  font: var(--body-sm);
+  letter-spacing: var(--body-sm-tracking);
+  color: var(--ds-text-subtle);
+}
+
+.plus-xy-pad__surface {
+  position: relative;
+  width: calc(var(--control-lg) * 5);
+  height: calc(var(--control-lg) * 5);
+  border: var(--border-width-default) solid var(--ds-border);
+  border-radius: var(--radius-control-md);
+  background-color: var(--ds-surface);
+  // Center lines, so a place on the square can be judged.
+  background-image:
+    linear-gradient(var(--ds-border), var(--ds-border)),
+    linear-gradient(var(--ds-border), var(--ds-border));
+  background-size: 100% var(--border-width-default), var(--border-width-default) 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+
+  &[data-disabled] {
+    cursor: not-allowed;
+  }
+}
+
+.plus-xy-pad__thumb {
+  position: absolute;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  margin: calc(var(--control-sm) / -2) 0 0 calc(var(--control-sm) / -2);
+  border-radius: var(--radius-full);
+  border: var(--border-width-selected) solid var(--ds-surface);
+  background-color: var(--ds-background-selected-bold);
+
+  @include plus-state(());
+
+  [data-disabled] > & {
+    background-color: var(--ds-border);
+  }
+}
+
+.plus-xy-pad__values {
+  display: flex;
+  gap: var(--pad-x-md);
+}

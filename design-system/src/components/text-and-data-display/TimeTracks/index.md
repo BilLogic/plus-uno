@@ -70,7 +70,7 @@ The label and times name a block to a screen reader, and a color alone says noth
 
 - [Timeline](?path=/docs/components-text-and-data-display-timeline--docs): dated events in order.
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

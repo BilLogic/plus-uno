@@ -95,7 +95,7 @@ A month renders four, five or six rows, and the cells before the first day and a
 
 - `DateTimePicker`: use when a date and a time are answered together.
 
-Same group: `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu`
+Same group: `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`
 
 ## Parts
 

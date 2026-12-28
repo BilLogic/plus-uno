@@ -43,7 +43,7 @@ SplitView reads these motion tokens and no literal duration or curve.
 
 - [Frame](?path=/docs/components-containers-frame--docs): its docked Panel resizes against the page.
 
-Same group: `ScrollBar` · `Separator` · `VisuallyHidden`
+Same group: `Preferences` · `ScrollBar` · `Separator` · `VisuallyHidden`
 
 ## Props
 

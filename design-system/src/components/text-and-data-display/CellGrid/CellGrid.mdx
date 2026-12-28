@@ -1,0 +1,155 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as CellGridStories from './CellGrid.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={CellGridStories} tags={['dev']} />
+
+<Title />
+Cells to type or paste many values into.
+
+<DocsTabs of={CellGridStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/CellGrid"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={CellGridStories.InUse} title="Tutors by room" description="Select a range with Shift or a drag, then copy, clear or paste over it." />
+
+<ComponentExample of={CellGridStories.Typing} title="Type in a cell" description="Start typing, press Enter or double click. Enter saves and moves down." />
+
+<ComponentExample of={CellGridStories.ReadOnly} title="Read only" description="Cells can be selected and copied, not changed." />
+
+<ComponentExample of={CellGridStories.Disabled} title="Disabled" description="Nothing can be selected or changed." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={CellGridStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `CellGrid` yet. It fits bulk entry, such as pasting a roster from a spreadsheet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For rows people sort, select or act on, use `DynamicTable`.
+- For one choice per row from fixed columns, use `ChoiceGrid`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Column headers.** Name what each column holds.
+2. **Row headers.** Name each row, when `rowLabels` is given.
+3. **Cell.** One value of text.
+4. **Range.** The selected rectangle of cells.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys, Home, End, Page Up, Page Down</td><td>Move between cells.</td></tr>
+<tr><td>Shift with a move</td><td>Grow the range.</td></tr>
+<tr><td>Control or Command with A</td><td>Select every cell.</td></tr>
+<tr><td>Enter, F2 or typing</td><td>Edit the cell.</td></tr>
+<tr><td>Enter or Tab while editing</td><td>Save and move on.</td></tr>
+<tr><td>Escape while editing</td><td>Keep the old value.</td></tr>
+<tr><td>Delete or Backspace</td><td>Clear the selected cells.</td></tr>
+<tr><td>Control or Command with C, X, V</td><td>Copy, cut and paste.</td></tr>
+<tr><td>Control or Command with Z</td><td>Undo the last change.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Cell</td><td><code>--control-md</code>, <code>--pad-x-md</code>, <code>--pad-y-sm</code>, <code>--border-width-default</code>, <code>--ds-border</code>, <code>--body-default</code>, <code>--ds-text</code></td></tr>
+<tr><td>Selected cell</td><td><code>--ds-background-selected</code></td></tr>
+<tr><td>Focus and editing</td><td><code>--focus-ring-width</code>, <code>--border-width-selected</code>, <code>--ds-border-focused</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Keep the values as text.
+
+Check and convert them when the person saves, so a paste never loses what it brought.
+
+### Name the rows.
+
+A screen reader hears the column and row of the cell being edited.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **One tab stop.** Tab reaches the grid once, and the arrows move inside it.
+- **Range announcements.** A screen reader hears the size of a range made from the keyboard.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): a choice per row.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

@@ -1,0 +1,137 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as WheelPickerStories from './WheelPicker.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={WheelPickerStories} tags={['dev']} />
+
+<Title />
+Picks one choice by scrolling it to the middle.
+
+<DocsTabs of={WheelPickerStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/WheelPicker"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={WheelPickerStories.InUse} title="Session length" description="Scroll, press a row, or use the arrows." />
+
+<ComponentExample of={WheelPickerStories.Disabled} title="Disabled" description="The choice cannot change." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={WheelPickerStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `WheelPicker` yet. It fits a short ordered set picked on a phone, such as a session length.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For most choices from a list, use `Select`.
+- For a few choices side by side, use `SegmentedControl`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **List.** Five rows show, fading at the ends.
+2. **Band.** The middle row, which is the choice.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Up and down arrows</td><td>Choose the previous or next option.</td></tr>
+<tr><td>Home and End</td><td>Choose the first or last.</td></tr>
+<tr><td>Typing</td><td>Jumps to a matching option.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Row</td><td><code>--control-lg</code>, <code>--body-default</code>, <code>--ds-text</code>, <code>--ds-text-subtle</code></td></tr>
+<tr><td>Band</td><td><code>--ds-background-selected</code>, <code>--radius-control-md</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Keep the order meaningful.
+
+People scroll past neighbors, so sort by time or size.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A listbox.** A screen reader hears the name, the option and whether it is chosen.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Select](?path=/docs/components-forms-and-inputs-select-select--docs): a choice from a longer list.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

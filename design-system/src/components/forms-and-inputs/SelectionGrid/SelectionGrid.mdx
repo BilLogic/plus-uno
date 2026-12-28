@@ -1,0 +1,148 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as SelectionGridStories from './SelectionGrid.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={SelectionGridStories} tags={['dev']} />
+
+<Title />
+Tiles to pick several of, one at a time or with a box drawn round them.
+
+<DocsTabs of={SelectionGridStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/SelectionGrid"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={SelectionGridStories.InUse} title="Students to invite" description="Press tiles, Shift with a press for a range, or drag from empty space. The highlighted rectangle that follows the pointer is the drag area: every tile it touches is selected." />
+
+<ComponentExample of={SelectionGridStories.Selected} title="Selected" description="A selected tile has a fill, a border and a check." />
+
+<ComponentExample of={SelectionGridStories.Disabled} title="Disabled" description="Nothing can be picked." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={SelectionGridStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items that are shown as tiles.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a short list of options in a form, use `Checkbox`.
+- For one choice among tiles, use `Radio`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Tile.** One item, with a name and an optional second line.
+2. **Check.** Shows on a selected tile.
+3. **Drag area.** The highlighted rectangle that follows the pointer while you drag from empty space. Every tile it touches is selected, and it goes away when you let go.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys, Home, End</td><td>Move between tiles.</td></tr>
+<tr><td>Space or Enter</td><td>Pick or unpick the tile.</td></tr>
+<tr><td>Shift with an arrow</td><td>Grow the range.</td></tr>
+<tr><td>Control or Command with A</td><td>Pick every tile, or none.</td></tr>
+<tr><td>Escape while dragging</td><td>Cancel the drag without selecting.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Tile</td><td><code>--pad-x-md</code>, <code>--pad-y-md</code>, <code>--inline-md</code>, <code>--radius-control-md</code>, <code>--border-width-default</code>, <code>--ds-border</code>, <code>--body-default</code>, <code>--ds-text</code></td></tr>
+<tr><td>Selected</td><td><code>--ds-background-selected</code>, <code>--ds-border-selected</code>, <code>--ds-icon-selected</code></td></tr>
+<tr><td>Second line</td><td><code>--body-sm</code>, <code>--ds-text-subtle</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Never make dragging the only way.
+
+Presses and the keyboard do the same job; dragging is a shortcut.
+
+### Keep tiles short.
+
+A name and one short line scan best.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A listbox.** A screen reader hears each tile as an option, selected or not.
+- **Drag announcement.** After a drag, a screen reader hears how many tiles are selected.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Checkbox](?path=/docs/components-forms-and-inputs-checkbox-checkbox--docs): a short list of options.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

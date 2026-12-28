@@ -1,0 +1,65 @@
+@use '../../../styles/state' as *;
+
+// Five rows show; the middle one is the choice.
+.plus-wheel-picker {
+  position: relative;
+  display: inline-block;
+  min-width: calc(var(--control-lg) * 3);
+  font: var(--body-default);
+  letter-spacing: var(--body-default-tracking);
+  color: var(--ds-text);
+
+  // The band the choice sits in.
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--control-lg) * 2);
+    height: var(--control-lg);
+    border-radius: var(--radius-control-md);
+    background-color: var(--ds-background-selected);
+  }
+}
+
+.plus-wheel-picker__list {
+  position: relative;
+  height: calc(var(--control-lg) * 5);
+  overflow-y: auto;
+  scrollbar-width: none;
+  scroll-snap-type: y mandatory;
+  // Room for the first and last option to reach the middle.
+  padding-block: calc(var(--control-lg) * 2);
+  box-sizing: border-box;
+  border-radius: var(--radius-control-md);
+  mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+
+  // Disabled, it takes no focus, so it takes no scrolling either.
+  &[data-disabled] {
+    overflow: hidden;
+  }
+
+  @include plus-state(());
+}
+
+.plus-wheel-picker__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-lg);
+  scroll-snap-align: center;
+  cursor: pointer;
+  color: var(--ds-text-subtle);
+  border-radius: var(--radius-control-md);
+
+  @include plus-state((), $ring-offset: calc(-1 * var(--focus-ring-width)));
+
+  &[aria-selected='true'] {
+    color: var(--ds-text);
+    font-weight: var(--type-weight-semibold);
+  }
+
+  [data-disabled] & {
+    cursor: not-allowed;
+    color: var(--ds-text-disabled);
+  }
+}

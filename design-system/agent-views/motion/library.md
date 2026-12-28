@@ -108,12 +108,14 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Calendar | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Calendar | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Calendar | component | change | Step to the next or previous | `--ds-motion-spatial-default` |  |
+| Canvas | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Carousel | component | change | Step to the next or previous | `--ds-motion-spatial-default` |  |
 | Carousel | component | enter | Update a value or state | `--ds-motion-appearance-default` |  |
 | Carousel | component | exit | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Cascader | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Cascader | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Cascader | component | change | Expand and collapse | `--ds-motion-spatial-fast` |  |
+| CellGrid | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | ChangeTag | component | change | Update a value or state | `--ds-motion-appearance-default` |  |
 | Checkbox | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Checkbox | component | goal | Update a value or state | `--ds-motion-appearance-fast` | `sound.goal` on land: only the session goal check-in done together, shared with the student; other checkboxes stay silent |
@@ -174,6 +176,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Popup | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | PopupSelect | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | PopupSelect | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| Preferences | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | ProgressBar | component | change | Load content | `--ds-motion-linear` |  |
 | ProgressBar | component | success | Update a value or state | `--ds-motion-appearance-fast` | `sound.done.step` on land: a module or lesson is done |
 | ProgressIndicator | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
@@ -193,11 +196,13 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | SegmentedControl | component | change | Switch views | `--ds-motion-spatial-fast` |  |
 | Select | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Select | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| SelectionGrid | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | SettingRow | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Sidebar | component | enter | Dock and undock a panel | `--ds-motion-spatial-default` |  |
 | Sidebar | component | exit | Dock and undock a panel | `--ds-motion-spatial-fast` |  |
 | Sidebar | component | swap | Swap content in place | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Skeleton | component | change | Load content | `--ds-motion-linear` |  |
+| SortableTree | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Spinner | component | change | Load content | `--ds-motion-loop` |  |
 | SplitButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | SplitButton | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
@@ -207,6 +212,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Spotlight | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Suggestion | component | enter | Swap content in place | `--ds-motion-appearance-fast` |  |
 | Suggestion | component | exit | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| SwipeList | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Switch | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Tabs | component | change | Switch views | `--ds-motion-spatial-fast` |  |
 | Tabs | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
@@ -215,6 +221,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | TagInput | component | change | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TextArea | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TextField | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| ThemeControl | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | TimeInput | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TimePicker | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TimePicker | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
@@ -232,3 +239,5 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | TreeTable | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TriggerMenu | component | enter | Open and close an overlay | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Waterfall | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| WheelPicker | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| XYPad | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |

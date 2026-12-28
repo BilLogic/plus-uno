@@ -1,0 +1,119 @@
+@use '../../../styles/first-line' as *;
+@use '../../../styles/state' as *;
+
+.plus-sortable-tree__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.plus-sortable-tree__row {
+  position: relative;
+  @include first-line-row;
+  min-height: var(--control-lg);
+  padding-block: calc((var(--control-lg) - var(--control-sm)) / 2);
+  padding-inline: var(--pad-x-md);
+  padding-inline-start: calc(var(--pad-x-md) + var(--plus-sortable-tree-level) * var(--table-indent));
+  gap: var(--inline-md);
+  border-radius: var(--radius-control-md);
+  font: var(--body-default);
+  letter-spacing: var(--body-default-tracking);
+  color: var(--ds-text);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+
+  @include plus-state(
+    (
+      hovered: (
+        background-color: var(--ds-background-neutral-subtle-hovered)
+      )
+    ),
+    $ring-offset: calc(-1 * var(--focus-ring-width))
+  );
+
+  // A held item and its children are one raised block: corners, edge and shadow only at its ends.
+  &[data-moving] {
+    background-color: var(--ds-surface-overlay);
+    cursor: grabbing;
+    // Keeps each row's shadow off the rows it is joined to.
+    clip-path: inset(0 -24px);
+
+    // Each row casts its stretch of the shadow from a box that runs on past the
+    // joins, so the sides stay even from one row to the next.
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    &::before {
+      inset-block: -32px;
+      box-shadow: var(--ds-shadow-overlay);
+    }
+
+    &::after {
+      border-inline: var(--border-width-default) solid var(--ds-border);
+    }
+  }
+
+  &[data-moving]:not([data-moving] + [data-moving]) {
+    clip-path: inset(-24px -24px 0);
+
+    &::before {
+      inset-block-start: 0;
+    }
+
+    &::after {
+      border-block-start: var(--border-width-default) solid var(--ds-border);
+    }
+  }
+
+  &[data-moving]:has(+ [data-moving]) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  [data-moving] + &[data-moving] {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  &[data-moving]:not(:has(+ [data-moving])) {
+    clip-path: inset(0 -24px -24px);
+
+    &::before {
+      inset-block-end: 0;
+    }
+
+    &::after {
+      border-block-end: var(--border-width-default) solid var(--ds-border);
+    }
+  }
+
+  // An item with no children is the whole block.
+  &[data-moving]:not([data-moving] + [data-moving]):not(:has(+ [data-moving])) {
+    clip-path: none;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+    color: var(--ds-text-disabled);
+
+    .plus-sortable-tree__handle {
+      visibility: hidden;
+    }
+  }
+}
+
+.plus-sortable-tree__handle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-sm);
+  color: var(--ds-icon-subtle);
+}

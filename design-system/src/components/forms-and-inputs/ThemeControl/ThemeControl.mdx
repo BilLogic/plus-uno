@@ -1,0 +1,140 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as ThemeControlStories from './ThemeControl.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={ThemeControlStories} tags={['dev']} />
+
+<Title />
+Lets a person choose light, dark or their device color mode.
+
+<DocsTabs of={ThemeControlStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/ThemeControl"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={ThemeControlStories.InUse} title="Color mode" description="Picking a mode changes the whole page and is remembered." />
+
+<ComponentExample of={ThemeControlStories.IconOnly} title="Icons only" description="Each name shows in a tooltip." />
+
+<ComponentExample of={ThemeControlStories.Compact} title="Compact" description="For a toolbar or a menu row." />
+
+<ComponentExample of={ThemeControlStories.Disabled} title="Disabled" description="The mode cannot be changed here." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={ThemeControlStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account menu. The choice is stored in the browser, and `colorMode` from the same module reads or sets it in code.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For other choices among a few options, use `SegmentedControl`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Segments.** Light, Dark and System.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move between the modes and pick one.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Control</td><td><code>--control-md</code>, <code>--control-sm</code>, <code>--ds-background-selected</code>, <code>--ds-text</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Render it once on a page.
+
+Two stay in step, but one is enough.
+
+### Start the page in the saved mode.
+
+Import `colorMode` where the app starts, so a returning person does not see the other mode first.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A radio group.** A screen reader hears the group name and which mode is checked.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Segmented control](?path=/docs/components-forms-and-inputs-segmented-control--docs): a choice among a few options.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

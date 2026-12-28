@@ -56,7 +56,7 @@ The line has no margin. Put it in a stack or row and let that container's `gap` 
 
 - `Card`: use when each group stands on its own surface.
 
-Same group: `ScrollBar` · `SplitView` · `VisuallyHidden`
+Same group: `Preferences` · `ScrollBar` · `SplitView` · `VisuallyHidden`
 
 ## Parts
 

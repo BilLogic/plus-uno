@@ -1,14 +1,31 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 
 import { REPO_ROOT } from './corpus.mjs';
-import { createLookup, render } from './ds-lookup.mjs';
+import { DS_INDEX, createLookup, parseDsIndex, render, serializeDsIndex } from './ds-lookup.mjs';
 import { gapFor, gapsFrom, pageFacts, readUiSdkFacts } from './ui-sdk-behavior.mjs';
 
 const facts = readUiSdkFacts(REPO_ROOT);
 const installed = JSON.parse(fs.readFileSync(`${REPO_ROOT}/node_modules/@ui-sdk/react/package.json`, 'utf8')).version;
 const lookup = createLookup(REPO_ROOT, { buildIndex: true });
+
+// PLUS has a component for every ui-sdk part now, so the gap answers are read
+// from a copy of the index that says one part is still missing, as it would
+// be after ui-sdk ships a new one.
+const gapRoot = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ds-gap-'));
+const gapIndex = parseDsIndex(fs.readFileSync(path.join(REPO_ROOT, DS_INDEX), 'utf8'));
+gapIndex.uiSdk.gaps.push({ names: ['preferences'], need: 'Keep a display preference', partly: false });
+// Asked for by name, a part has to be one no PLUS component shares a name with.
+gapIndex.uiSdk.gaps.push({ names: ['meter'], need: 'Show a level within a range', partly: false });
+for (const file of [DS_INDEX, 'docs/engineering/ui-sdk.md']) fs.mkdirSync(path.join(gapRoot, path.dirname(file)), { recursive: true });
+fs.writeFileSync(path.join(gapRoot, DS_INDEX), serializeDsIndex(gapIndex));
+fs.copyFileSync(path.join(REPO_ROOT, 'docs/engineering/ui-sdk.md'), path.join(gapRoot, 'docs/engineering/ui-sdk.md'));
+const withGap = createLookup(gapRoot);
+test.after(() => fs.rmSync(gapRoot, { recursive: true, force: true }));
+
 const behavior = (name) => render('get', lookup.get([name], 'behavior'));
 
 test('a page gives its keys from the Keyboard table, its states by part and its events by part', () => {
@@ -75,7 +92,7 @@ const parts = fs.readFileSync(`${REPO_ROOT}/docs/engineering/ui-sdk-parts.md`, '
 
 test('every row marked not wrapped is a gap, with the ui-sdk names it gives', () => {
   const names = gapsFrom(parts).flatMap((g) => g.names);
-  for (const name of ['preferences', 'createLasso']) assert.ok(names.includes(name), name);
+  for (const name of ['createLasso']) assert.ok(names.includes(name), name);
   for (const name of ['toolbar', 'resizable', 'MenuContextTrigger', 'drawer', 'file-input', 'pagination', 'ToggleGroup', 'listbox', 'slider', 'date-input', 'time-input']) assert.ok(!names.includes(name), name);
 });
 
@@ -84,12 +101,12 @@ test('a search PLUS has no component for names the ui-sdk part', () => {
     'keep a display preference': 'preferences', 'draw a lasso on a canvas': 'createLasso',
   };
   for (const [query, name] of Object.entries(asks)) {
-    const row = lookup.find(query).results.find((r) => r.kind === 'ui-sdk');
+    const row = withGap.find(query).results.find((r) => r.kind === 'ui-sdk');
     assert.ok(row?.names.includes(name), `${query} → ${row?.names}`);
-    const line = render('find', lookup.find(query)).split('\n').find((l) => l.startsWith('ui-sdk'));
+    const line = render('find', withGap.find(query)).split('\n').find((l) => l.startsWith('ui-sdk'));
     assert.ok(line.length <= 160, `${line.length}: ${line}`);
   }
-  assert.match(render('find', lookup.find('keep a display preference')), /ui-sdk {4}preferences  not in PLUS: Keep a display preference.* → ds_guide\("ui-sdk"\)/);
+  assert.match(render('find', withGap.find('keep a display preference')), /ui-sdk {4}preferences  not in PLUS: Keep a display preference.* → ds_guide\("ui-sdk"\)/);
 });
 
 test('a search PLUS answers names no ui-sdk part', () => {
@@ -104,8 +121,8 @@ test('a search for several toggles at once finds the Toggle group', () => {
 });
 
 test('ds_get on a ui-sdk part PLUS does not wrap returns its facts', () => {
-  const text = render('get', lookup.get(['preferences']));
-  assert.match(text, /^# preferences \(ui-sdk [\w.-]+\)\n\nPLUS has no component for this/);
-  assert.match(text, /### ui-sdk `preferences`/);
+  const text = render('get', withGap.get(['meter']));
+  assert.match(text, /^# meter \(ui-sdk [\w.-]+\)\n\nPLUS has no component for this/);
+  assert.match(text, /### ui-sdk `meter`/);
   assert.match(render('get', lookup.get(['definitely-nothing'])), /unknown/);
 });

@@ -62,7 +62,7 @@ Don't: A trailing period inside the span, which the reader may type.
 
 - `CodeBlock`: use when displaying several lines of code with line numbers or line highlights.
 
-Same group: `Accordion` · `Carousel` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

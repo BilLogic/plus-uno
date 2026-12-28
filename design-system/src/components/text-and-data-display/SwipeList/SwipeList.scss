@@ -1,0 +1,68 @@
+@use '../../../styles/state' as *;
+
+.plus-swipe-list__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.plus-swipe-list__row {
+  position: relative;
+  overflow: hidden;
+  border-block-end: var(--border-width-default) solid var(--ds-border);
+  // Up and down stay the page's scroll.
+  touch-action: pan-y;
+
+  @include plus-state((), $ring-offset: calc(-1 * var(--focus-ring-width)));
+}
+
+.plus-swipe-list__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding-block: var(--pad-y-md);
+  // The words stay where they are as the row slides off one edge, so an open
+  // row still says which one it is.
+  padding-left: calc(var(--pad-x-md) + max(0px, -1 * var(--swipe-x)));
+  padding-right: calc(var(--pad-x-md) + max(0px, var(--swipe-x)));
+  background-color: var(--ds-surface);
+  font: var(--body-default);
+  letter-spacing: var(--body-default-tracking);
+  color: var(--ds-text);
+  // The row's offset, which the swipe sets inline.
+  --swipe-x: 0px;
+  transform: translateX(var(--swipe-x));
+  user-select: none;
+
+  // Follows the finger at once; settles with a short slide when let go.
+  &:not([data-swiping]) {
+    transition-property: transform, padding;
+    transition-duration: var(--ds-motion-spatial-fast-duration);
+    transition-timing-function: var(--ds-motion-spatial-fast);
+  }
+}
+
+.plus-swipe-list__description {
+  font: var(--body-sm);
+  letter-spacing: var(--body-sm-tracking);
+  color: var(--ds-text-subtle);
+}
+
+.plus-swipe-list__actions {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--inline-md);
+  padding-inline: var(--pad-x-md);
+  background-color: var(--ds-background-neutral-subtle-hovered);
+
+  &--start {
+    inset-inline-start: 0;
+  }
+
+  &--end {
+    inset-inline-end: 0;
+  }
+}

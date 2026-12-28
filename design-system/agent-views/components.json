@@ -2641,6 +2641,141 @@
       }
     },
     {
+      "name": "Canvas",
+      "kind": "component",
+      "import": "import { Canvas } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Canvas/Canvas.jsx",
+      "summary": "Canvas: labeled nodes people arrange and join, on a surface that pans and zooms.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the surface.",
+          "deprecated": null
+        },
+        {
+          "name": "nodes",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled nodes.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultNodes",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First nodes when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onNodesChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(nodes, details)` when a node moves.",
+          "deprecated": null
+        },
+        {
+          "name": "edges",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled lines, each from one node to another.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultEdges",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "First lines when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onEdgesChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(edges, details)` when a line is drawn or removed.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The canvas can be panned and zoomed, not changed.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "ReadOnly",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--ds-background-selected",
+        "--ds-border",
+        "--ds-border-bold",
+        "--ds-border-selected",
+        "--ds-shadow-overlay",
+        "--ds-surface",
+        "--ds-surface-overlay",
+        "--ds-text",
+        "--focus-ring-width",
+        "--inline-md",
+        "--pad-x-md",
+        "--radius-control-md",
+        "--radius-full"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "IconButton",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [
+          "readOnly"
+        ],
+        "events": [
+          "onNodesChange",
+          "onEdgesChange"
+        ]
+      }
+    },
+    {
       "name": "Card",
       "kind": "container",
       "import": "import { Card } from '@/components';",
@@ -3377,6 +3512,137 @@
           "disabled",
           "required",
           "invalid"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
+      "name": "CellGrid",
+      "kind": "component",
+      "import": "import { CellGrid } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/CellGrid/CellGrid.jsx",
+      "summary": "CellGrid: a small spreadsheet for typing or pasting many values at once.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the grid.",
+          "deprecated": null
+        },
+        {
+          "name": "columns",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The columns, left to right.",
+          "deprecated": null
+        },
+        {
+          "name": "rowLabels",
+          "type": "arrayOf",
+          "required": false,
+          "default": "EMPTY",
+          "values": null,
+          "description": "One name per row, shown as the row header.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled cells: one array per row, with one string per column.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First cells when uncontrolled. Defaults to an empty row per row label.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when cells are typed, pasted or cleared.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Cells can be selected and copied, not changed.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Nothing can be selected or changed.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Typing",
+        "ReadOnly",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-md",
+        "--ds-background-selected",
+        "--ds-border",
+        "--ds-border-focused",
+        "--ds-surface",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--pad-x-md",
+        "--pad-y-sm",
+        "--type-weight-semibold"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive",
+          "react/scroll-area"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "readOnly",
+          "disabled"
         ],
         "events": [
           "onValueChange"
@@ -15045,6 +15311,57 @@
       }
     },
     {
+      "name": "Preferences",
+      "kind": "component",
+      "import": "import { Preferences } from '@/components';",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/Preferences/Preferences.jsx",
+      "summary": "Preferences: shows saved choices on the part of the page inside it, as data attributes. It draws nothing of its own.",
+      "props": [
+        {
+          "name": "preferences",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The choices to show, each from `createSavedPreference`. Keep the array stable.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The part of the page that follows the choices.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/preferences"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
+    },
+    {
       "name": "ProgressBar",
       "kind": "component",
       "import": "import { ProgressBar } from '@/components';",
@@ -19272,6 +19589,121 @@
       }
     },
     {
+      "name": "SelectionGrid",
+      "kind": "component",
+      "import": "import { SelectionGrid } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/SelectionGrid/SelectionGrid.jsx",
+      "summary": "SelectionGrid: tiles to pick several of, one at a time or with a box drawn round them.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The tiles, in reading order.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the list.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled selected values.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "First selected values when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when the selection changes.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Nothing can be picked.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the list.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Selected",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--control-lg",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-background-selected",
+        "--ds-border",
+        "--ds-border-selected",
+        "--ds-icon-selected",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--inline-md",
+        "--pad-x-md",
+        "--pad-y-md",
+        "--radius-control-md"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
       "name": "Separator",
       "kind": "component",
       "import": "import { Separator } from '@/components';",
@@ -20264,6 +20696,113 @@
         "events": [
           "onValueChange",
           "onRemove"
+        ]
+      }
+    },
+    {
+      "name": "SortableTree",
+      "kind": "component",
+      "import": "import { SortableTree } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/SortableTree/SortableTree.jsx",
+      "summary": "SortableTree: nested items people put in order and re-nest.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled nested items, in order.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultItems",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First items when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onItemsChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(items, details)` after a move, with the items nested in their new order.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the tree.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Nothing can be moved.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Moving",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--control-lg",
+        "--control-sm",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-border",
+        "--ds-icon-subtle",
+        "--ds-shadow-overlay",
+        "--ds-surface-overlay",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--focus-ring-width",
+        "--inline-md",
+        "--pad-x-md",
+        "--plus-sortable-tree-level",
+        "--radius-control-md",
+        "--table-indent"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "Icon",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onItemsChange"
         ]
       }
     },
@@ -21352,6 +21891,120 @@
         "events": [
           "onAccept",
           "onClick"
+        ]
+      }
+    },
+    {
+      "name": "SwipeList",
+      "kind": "component",
+      "import": "import { SwipeList } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/SwipeList/SwipeList.jsx",
+      "summary": "SwipeList: rows with actions behind them, shown by swiping a row or with the arrow keys.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the list.",
+          "deprecated": null
+        },
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The rows.",
+          "deprecated": null
+        },
+        {
+          "name": "startActions",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Actions at the start of each row.",
+          "deprecated": null
+        },
+        {
+          "name": "endActions",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Actions at the end of each row.",
+          "deprecated": null
+        },
+        {
+          "name": "onAction",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(rowId, actionId)` when an action is pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "No row opens and no action runs.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Open",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-border",
+        "--ds-motion-spatial-fast",
+        "--ds-motion-spatial-fast-duration",
+        "--ds-surface",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--inline-md",
+        "--pad-x-md",
+        "--pad-y-md",
+        "--swipe-x"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "Button"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onAction"
         ]
       }
     },
@@ -24074,6 +24727,96 @@
       }
     },
     {
+      "name": "ThemeControl",
+      "kind": "component",
+      "import": "import { ThemeControl } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/ThemeControl/ThemeControl.jsx",
+      "summary": "ThemeControl: lets a person choose light, dark or their device's color mode.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "'Color mode'",
+          "values": null,
+          "description": "The group's accessible name.",
+          "deprecated": null
+        },
+        {
+          "name": "isIconOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Shows the icons alone, with each name in a tooltip.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when a person picks `light`, `dark` or `auto`.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` draws a 32 control. `compact` draws 24.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents changing the color mode here.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class on the group.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "IconOnly",
+        "Compact",
+        "Disabled",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "core"
+        ],
+        "uses": [
+          "Preferences",
+          "SegmentedControl"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
       "name": "Tile",
       "kind": "component",
       "import": "import { Tile } from '@/components';",
@@ -26697,6 +27440,238 @@
         "events": [
           "onValueChange",
           "onExpandedChange"
+        ]
+      }
+    },
+    {
+      "name": "WheelPicker",
+      "kind": "component",
+      "import": "import { WheelPicker } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/WheelPicker/WheelPicker.jsx",
+      "summary": "WheelPicker: one choice from an ordered list, picked by scrolling it to the middle.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the list.",
+          "deprecated": null
+        },
+        {
+          "name": "options",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The choices, in order.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled chosen value.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First chosen value when uncontrolled. Defaults to the first option.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when another option is chosen.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Nothing can be chosen.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--control-lg",
+        "--ds-background-selected",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--radius-control-md",
+        "--type-weight-semibold"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/listbox"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
+      "name": "XYPad",
+      "kind": "component",
+      "import": "import { XYPad } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/XYPad/XYPad.jsx",
+      "summary": "XYPad: picks two numbers at once by placing one point on a square.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the thumb.",
+          "deprecated": null
+        },
+        {
+          "name": "x",
+          "type": "axisShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The axis from left to right.",
+          "deprecated": null
+        },
+        {
+          "name": "y",
+          "type": "axisShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The axis from bottom to top.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "pointShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled `{ x, y }`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "pointShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First value when uncontrolled. Defaults to the middle.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` as the thumb moves.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueCommit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when a drag or key press ends.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The thumb can't be moved.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Placed",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--ds-background-selected-bold",
+        "--ds-border",
+        "--ds-surface",
+        "--ds-text-subtle",
+        "--inline-md",
+        "--pad-x-md",
+        "--radius-control-md",
+        "--radius-full"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onValueCommit"
         ]
       }
     }

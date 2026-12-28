@@ -2640,7 +2640,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
 | `label` | `AiNoteCleanup`, `Switch` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DateInput`, `DateTimePicker`, `Field`, `Fieldset`, `FileUpload`, `InlineEdit`, `Listbox`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `RichTextEditor`, `SearchField`, `Select`, `SettingRow`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect` |
-| `listbox` | `Cascader`, `Listbox`, `PopupSelect`, `TagInput` | `Select` |
+| `listbox` | `Cascader`, `Listbox`, `PopupSelect`, `TagInput`, `WheelPicker` | `Select` |
 | `menu` | `ContextMenu`, `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
 | `menubar` | `Menubar` | |
 | `meter` | `ProgressBar` | |
@@ -2650,11 +2650,12 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
+| `preferences` | `Preferences` | |
 | `progress` | `ProgressBar`, `ProgressRing` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
 | `resizable` | `SplitView` | |
-| `scroll-area` | `AiChat` | `Cascader`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DateInput`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect`, `TreeTable` |
+| `scroll-area` | `AiChat` | `Cascader`, `CellGrid`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DateInput`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect`, `TreeTable` |
 | `segmented-control` | `SegmentedControl` | |
 | `select` | `Select` | `Listbox`, `PopupSelect`, `TagInput` |
 | `separator` | `Separator` | |
@@ -2788,12 +2789,9 @@ prints these steps:
 
 # What a person needs to do → the PLUS component
 
-PLUS's version of the component table in the `ui-sdk` skill's
-`references/build-interface.md`. Use the PLUS component wherever one is named;
-read its page with `npm run ds -- get <Name>`. A **not wrapped** row is a
-gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. To start from a
-ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
-§ Use ours instead.
+The `ui-sdk` component table, in PLUS. Read a page with
+`npm run ds -- get <Name>`. A **not wrapped** row is a gap: build it by
+`docs/engineering/ui-sdk.md` § Pick the path. For a ui-sdk name: § Use ours instead.
 
 | The person needs to | PLUS component |
 |---|---|
@@ -2840,16 +2838,23 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | See progress or an amount | `ProgressBar`; `ProgressRing` in an icon-sized slot |
 | Browse things that nest | `Tree`, `TreeTable` |
 | Sort, select or act on rows | `DynamicTable` |
-| Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
-| Put a list in order | `SortableList` |
-| Follow events, timings or time ranges | `Timeline`, `Waterfall`, `TimeTracks` |
+| Pick two numbers | `XYPad` |
+| Pick on a wheel | `WheelPicker` |
+| Pick dark mode | `ThemeControl` |
+| Scroll a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
+| Order a list or tree | `SortableList`, `SortableTree` |
+| Paste many values | `CellGrid` |
+| Swipe row actions | `SwipeList` |
+| Box-select tiles | `SelectionGrid` |
+| Follow events or times | `Timeline`, `Waterfall`, `TimeTracks` |
 | Page through items sideways | `Carousel` |
 | Tell people apart | `Avatar`, `AvatarGroup` |
 | Separate content | `Separator` |
 | Scroll inside a region | The container that owns the region, or `ScrollBar` |
 | Resize two areas against each other | `SplitView`; `Frame` resizes its docked `Panel` |
-| Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
-| Drag on a canvas, connect or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
+| Keep a display preference | `Preferences` |
+| Link canvas nodes | `Canvas` |
+| Drag on a canvas or draw to select | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
 
 
 

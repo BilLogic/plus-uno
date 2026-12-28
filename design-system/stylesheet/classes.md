@@ -37,9 +37,11 @@ and markup come from the component's source and docs
 | `Button` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` `.disabled` | `-spinner` `-text` `-visual` |
 | `ButtonGroup` | `.plus-button-group` |  |  |
 | `Calendar` | no class of its own: built from other components | | |
+| `Canvas` | `.plus-canvas` |  | `__edge` `__edge--draft` `__edges` `__label` `__node` `__port` `__surface` `__tools` `__world` |
 | `Card` | `.plus-container-card` | `--clickable` `--dragging` `--image-end` `--image-half` `--image-start` `--ratio-1-1` `--ratio-16-9` `--ratio-4-3` `--surface-default` `--surface-raised` `--surface-sunken` | `-actions` `-body` `-content` `-description` `-footer` `-gap-lg` `-gap-md` `-gap-sm` `-header` `-header--default` `-heading` `-image` `-inner` `-title` |
 | `Carousel` | `.plus-carousel` | `--no-peek` `--reduced` | `-caption` `-caption-description` `-caption-inner` `-caption-inner--out` `-caption-inner--pre` `-card` `-content` `-controls` `-image` `-item` `-play` `-ring` `-ring-progress` `-ring-track` `-slide` `-slide--active` `-slide--away` `-stage` `-track` `-viewport` |
 | `Cascader` | `.plus-cascader-menu` |  |  |
+| `CellGrid` | `.plus-cell-grid` |  | `__corner` `__input` `__table` |
 | `ChangeTag` | `.plus-change-tag` | `--danger` `--neutral` `--success` | `__comparison` `__entering` `__no-data` `__tag` `__value` `__visual` |
 | `Checkbox` | `.plus-form-checkbox` |  | `-indicator` `-invalid` `-label` `-row` `-wrapper` |
 | `CheckboxGroup` | `.plus-checkbox-group-item` |  |  |
@@ -97,6 +99,7 @@ and markup come from the component's source and docs
 | `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-drawer` `-drawer--snap` `-drawer-blanket` `-drawer-handle` `-drawer-panel` `-drawer-view` `-footer` `-header` `-header-actions` `-header-back` `-header-icon` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
 | `PopupSelect` | `.plus-popup-select` |  | `__list` |
+| `Preferences` | no class of its own: built from other components | | |
 | `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--segmented` `--success` | `-fill` `-segment` `-segment--filled` |
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |
@@ -115,11 +118,13 @@ and markup come from the component's source and docs
 | `SectionMessage` | `.plus-section-message` | `.danger` `.info` `.primary` `.secondary` `.success` `.warning` | `-action` `-actions` `-actions-divider` `-content` `-dismiss` `-leading` `-leading-icon` `-strut` `-strut--text` `-strut--title` `-text` `-title` |
 | `SegmentedControl` | `.plus-segmented-control` | `--fit-container` `--spacing-compact` | `__icon` `__indicator` `__item` `__item--icon-only` `__text` |
 | `Select` | `.plus-select-all` | `.is-highlighted` |  |
+| `SelectionGrid` | `.plus-selection-grid` |  | `__box` `__check` `__description` `__item` `__text` |
 | `Separator` | `.plus-separator` | `--word` |  |
 | `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__label` `__label-row` `__status` |
 | `Sidebar` | `.plus-sidebar-tab` | `--disabled` `--focus` `--hover` `--selected` `--with-description` | `-item` `__actions` `__after` `__description` `__icon` `__label` `__text` |
 | `Skeleton` | `.plus-skeleton` | `--circle` `--count` `--shimmer` `--status` `--status-spacious` `--tag` `--tag-narrow` `--tag-person` `--tag-widest` `--text` | `-group--lines` `-group--tags` |
 | `SortableList` | `.plus-sortable-list` |  | `__handle` `__label` `__number` `__remove` `__row` |
+| `SortableTree` | `.plus-sortable-tree` |  | `__handle` `__list` `__row` |
 | `Spinner` | `.plus-spinner` | `--invert` |  |
 | `SplitButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
 | `SplitView` | `.plus-split-view` | `--bordered` | `-handle` `-pane` |
@@ -127,6 +132,7 @@ and markup come from the component's source and docs
 | `StaticTable` | no class of its own: built from other components | | |
 | `StatusTag` | `.plus-status` | `--danger` `--discovery` `--info` `--loading` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--menu` `--neutral` `--spacious` `--success` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
 | `Suggestion` | `.plus-suggestion` |  | `__icon` `__label` |
+| `SwipeList` | `.plus-swipe-list` |  | `__actions` `__actions--end` `__actions--start` `__content` `__description` `__list` `__row` |
 | `Switch` | `.plus-switch` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tabs` | `.plus-tabs` | `--appearance-default` `--appearance-pill` `--collapse` `--justified` `--menu` `--scroll` | `-ghosts` `-indicator` `-list` `-list--center` `-list--justified` `-list--right` `-menu-check` `-panel` |
 | `Tag` | `.plus-tag` | `--avatar` `--blue` `--brown` `--circle` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--purple` `--selectable` `--selected` `--split` `--square` `--teal` `--yellow` | `__avatar` `__avatar--saving` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
@@ -134,6 +140,7 @@ and markup come from the component's source and docs
 | `TagInput` | `.plus-tag-input` |  | `__anchor` `__content` `__content--collapsed` `__content--expanded` `__content--has-tags` `__entry` `__grip` `__grip-mark` `__hint` `__menu` `__more` `__rename` `__tags` |
 | `TextArea` | `.plus-text-area` |  | `__control` |
 | `TextField` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-saving` `-stepper` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
+| `ThemeControl` | no class of its own: built from other components | | |
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
 | `TimeInput` | no class of its own: built from other components | | |
 | `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |
@@ -149,3 +156,5 @@ and markup come from the component's source and docs
 | `TriggerMenu` | `.plus-trigger-menu` |  | `__description` `__icon` `__list` `__option` `__text` |
 | `VisuallyHidden` | no class of its own: built from other components | | |
 | `Waterfall` | `.plus-waterfall` |  | `__axis` `__bar` `__cell` `__failed` `__grid` `__header` `__label` `__loading` `__name` `__row` `__spinner` `__tick` `__time` `__track` |
+| `WheelPicker` | `.plus-wheel-picker` |  | `__item` `__list` |
+| `XYPad` | `.plus-xy-pad` |  | `__surface` `__thumb` `__values` |

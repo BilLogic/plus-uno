@@ -96,7 +96,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (120)
+## UI components (129)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -112,8 +112,10 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [Button](../../src/components/buttons/Button/index.md)
 - [ButtonGroup](../../src/components/buttons/ButtonGroup/index.md)
 - [Calendar](../../src/components/forms-and-inputs/Calendar/index.md)
+- [Canvas](../../src/components/text-and-data-display/Canvas/index.md)
 - [Carousel](../../src/components/text-and-data-display/Carousel/index.md)
 - [Cascader](../../src/components/forms-and-inputs/Cascader/index.md)
+- [CellGrid](../../src/components/text-and-data-display/CellGrid/index.md)
 - [ChangeTag](../../src/components/tags/ChangeTag/index.md)
 - [Checkbox](../../src/components/forms-and-inputs/Checkbox/index.md)
 - [CheckboxGroup](../../src/components/forms-and-inputs/CheckboxGroup/index.md)
@@ -167,6 +169,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [PageHeader](../../src/components/containers/Page/PageHeader/index.md)
 - [Pagination](../../src/components/navigation/Pagination/index.md)
 - [PopupSelect](../../src/components/forms-and-inputs/PopupSelect/index.md)
+- [Preferences](../../src/components/utilities/Preferences/index.md)
 - [ProgressBar](../../src/components/progress-and-loading/ProgressBar/index.md)
 - [ProgressIndicator](../../src/components/progress-and-loading/ProgressIndicator/index.md)
 - [ProgressRing](../../src/components/progress-and-loading/ProgressRing/index.md)
@@ -184,11 +187,13 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [SectionMessage](../../src/components/messaging/SectionMessage/index.md)
 - [SegmentedControl](../../src/components/forms-and-inputs/SegmentedControl/index.md)
 - [Select](../../src/components/forms-and-inputs/Select/index.md)
+- [SelectionGrid](../../src/components/forms-and-inputs/SelectionGrid/index.md)
 - [Separator](../../src/components/utilities/Separator/index.md)
 - [SettingRow](../../src/components/forms-and-inputs/SettingRow/index.md)
 - [Sidebar](../../src/components/navigation/Sidebar/index.md)
 - [Skeleton](../../src/components/progress-and-loading/Skeleton/index.md)
 - [SortableList](../../src/components/text-and-data-display/SortableList/index.md)
+- [SortableTree](../../src/components/text-and-data-display/SortableTree/index.md)
 - [Spinner](../../src/components/progress-and-loading/Spinner/index.md)
 - [SplitButton](../../src/components/buttons/SplitButton/index.md)
 - [SplitView](../../src/components/utilities/SplitView/index.md)
@@ -196,6 +201,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [StaticTable](../../src/components/text-and-data-display/StaticTable/index.md)
 - [StatusTag](../../src/components/tags/StatusTag/index.md)
 - [Suggestion](../../src/components/ai/Suggestion/index.md)
+- [SwipeList](../../src/components/text-and-data-display/SwipeList/index.md)
 - [Switch](../../src/components/forms-and-inputs/Switch/index.md)
 - [Tabs](../../src/components/navigation/Tabs/index.md)
 - [Tag](../../src/components/tags/Tag/index.md)
@@ -203,6 +209,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [TagInput](../../src/components/forms-and-inputs/TagInput/index.md)
 - [TextArea](../../src/components/forms-and-inputs/TextArea/index.md)
 - [TextField](../../src/components/forms-and-inputs/TextField/index.md)
+- [ThemeControl](../../src/components/forms-and-inputs/ThemeControl/index.md)
 - [Tile](../../src/components/images-and-icons/Tile/index.md)
 - [TimeInput](../../src/components/forms-and-inputs/TimeInput/index.md)
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
@@ -218,6 +225,8 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [TriggerMenu](../../src/components/forms-and-inputs/TriggerMenu/index.md)
 - [VisuallyHidden](../../src/components/utilities/VisuallyHidden/index.md)
 - [Waterfall](../../src/components/text-and-data-display/Waterfall/index.md)
+- [WheelPicker](../../src/components/forms-and-inputs/WheelPicker/index.md)
+- [XYPad](../../src/components/forms-and-inputs/XYPad/index.md)
 
 ## Before you finish
 

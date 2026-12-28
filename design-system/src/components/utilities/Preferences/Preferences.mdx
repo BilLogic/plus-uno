@@ -1,0 +1,136 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as PreferencesStories from './Preferences.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={PreferencesStories} tags={['dev']} />
+
+<Title />
+Keeps a saved choice, such as list or grid view, and lets styles follow it.
+
+<DocsTabs of={PreferencesStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/utilities/Preferences"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={PreferencesStories.InUse} title="A saved view" description="Pick a view, reload, and it is still picked." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={PreferencesStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For light or dark, use `ThemeControl`.
+- For a choice kept on the server, save it with the rest of the account.
+- For a choice that lasts only while the screen is open, keep it in component state.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Wrapper.** Carries each choice as a data attribute.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>None of its own</td><td>The controls inside it keep their keys.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>None</td><td><code>--ds-text</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Give each choice its own name.
+
+The name makes the storage key and the data attribute.
+
+### Keep the list of choices stable.
+
+Declare the array outside the component.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **No announcement of its own.** The control that changes a choice says what changed.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Theme control](?path=/docs/components-forms-and-inputs-theme-control--docs): the color mode.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

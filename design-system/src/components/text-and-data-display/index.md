@@ -6,16 +6,22 @@ Main job: a part here exists to present text, records or data for reading.
 
 For an assistant's reply with its sources, see AI message under AI UI.
 
-15 components. Each row links to the generated facts; the three columns after it are the
+19 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
 
 - **[Accordion](Accordion/index.md)** — Use `Accordion` when a page carries several long, independent sections and only one of them matters at a time — a settings page or an FAQ. Required fields go inside only when each section is one person or item. Each item is collapsed until asked for, so the page keeps its shape and the headers stay a readable index of what is there. Closing a section keeps what someone typed or picked in it, so the words are there when it opens again. A video or a timer in a closed section keeps running, so pause it from `onValueChange`. A header stays where it was pressed while a section above it folds, as far as the page can scroll.
   - For switching between alternative views of the same content, use `Tabs`.
+- **[Canvas](Canvas/index.md)** — No PLUS screen uses `Canvas` yet. It fits a small map of steps people arrange, such as a student journey.
+  - For steps in a fixed order, use `ProgressTracker`.
+  - For nested items people browse, use `Tree`.
 - **[Carousel](Carousel/index.md)** — Use `Carousel` for a few equal panels a person is invited to look through: what is new, a short tour, a handful of featured items. Every slide but one is hidden at any moment, so nothing a person must read or act on belongs in it.
   - For switching between alternative views of the same content, use `Tabs`.
   - For a short guided tour of a new feature, use `Spotlight`.
+- **[CellGrid](CellGrid/index.md)** — No PLUS screen uses `CellGrid` yet. It fits bulk entry, such as pasting a roster from a spreadsheet.
+  - For rows people sort, select or act on, use `DynamicTable`.
+  - For one choice per row from fixed columns, use `ChoiceGrid`.
 - **[Code](Code/index.md)** — Use `Code` for a name, command, value or snippet that sits inside a sentence: a function, a file path, a flag, a token.
   - For several lines of code or a snippet with line numbers, use `CodeBlock`.
 - **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence, a config file.
@@ -29,7 +35,13 @@ authored half, counted rather than assumed.
 - **[SortableList](SortableList/index.md)** — No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.
   - For options people reorder where they pick them, use `TagInput`.
   - For rows people sort by a column, use `DynamicTable`.
+- **[SortableTree](SortableTree/index.md)** — No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such as the sections of a handbook or the lessons in a course.
+  - For a flat list people put in order, use `SortableList`.
+  - For nested items people pick or check, use `Tree`.
 - **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
+- **[SwipeList](SwipeList/index.md)** — No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
+  - For actions that should always show, use `Table` or `DynamicTable`.
+  - For a few actions on one item, use `DropdownMenu`.
 - **[Table](Table/index.md)** — A table sits in a Section and spans it: how the two fit together is on the Section page, under Section with a table. This page covers the table itself.
   - For a few objects people scan one by one, use `Card`.
   - For the labels and values of one record, use `Facts`.
@@ -56,14 +68,18 @@ authored half, counted rather than assumed.
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
 | [Accordion](Accordion/index.md) | 11 | ✅ | ✅ | ✅ |
+| [Canvas](Canvas/index.md) | 9 | ✅ | ✕ | ✅ |
 | [Carousel](Carousel/index.md) | 13 | ✅ | ✅ | ✅ |
+| [CellGrid](CellGrid/index.md) | 9 | ✅ | ✕ | ✅ |
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |
 | [DynamicTable](DynamicTable/index.md) | 41 | ✅ | ✅ | ✅ |
 | [Facts](Facts/index.md) | 2 | ✅ | ✕ | ✅ |
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |
+| [SortableTree](SortableTree/index.md) | 6 | ✅ | ✕ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
+| [SwipeList](SwipeList/index.md) | 7 | ✅ | ✕ | ✅ |
 | [Table](Table/index.md) | 22 | ✅ | ✅ | ✅ |
 | [TimeTracks](TimeTracks/index.md) | 25 | ✅ | ✕ | ✅ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
@@ -71,7 +87,7 @@ authored half, counted rather than assumed.
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 15/15 (100%) · Correct/incorrect 10/15 (67%) · Accessibility 15/15 (100%)
+**Authored coverage:** When to use 19/19 (100%) · Correct/incorrect 10/19 (53%) · Accessibility 19/19 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

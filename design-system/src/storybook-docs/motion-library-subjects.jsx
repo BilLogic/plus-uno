@@ -11,8 +11,10 @@ import {
     Button,
     ButtonItem,
     Calendar,
+    Canvas,
     Carousel,
     Cascader,
+    CellGrid,
     ChangeTag,
     Checkbox,
     CheckboxGroup,
@@ -35,9 +37,9 @@ import {
     Heading,
     HeadingContextProvider,
     IconButton,
+    ImageCropper,
     InlineEdit,
     InlineEditableTextfield,
-    ImageCropper,
     InlineMessage,
     Link,
     LinkButton,
@@ -64,21 +66,24 @@ import {
     SectionMessage,
     SegmentedControl,
     Select,
+    SelectionGrid,
     SettingRow,
     Skeleton,
+    SortableTree,
     Spinner,
     SplitButton,
     SplitView,
     SplitViewHandle,
     SplitViewPane,
     Suggestion,
+    SwipeList,
+    Switch,
     Tabs,
     TagInput,
     TextArea,
     TextField,
     TimeInput,
     TimePicker,
-    Switch,
     TimeTracks,
     Toggle,
     ToggleGroup,
@@ -86,11 +91,13 @@ import {
     ToolbarButton,
     ToolbarSeparator,
     Tooltip,
-    TreeSelect,
     Tree,
+    TreeSelect,
     TreeTable,
     TriggerMenu,
     Waterfall,
+    WheelPicker,
+    XYPad,
 } from '@/components';
 import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
 import { OverlayContainer } from '@/lib/overlay';
@@ -141,6 +148,7 @@ const CARD_FILTER_CATEGORIES = [
  * and therefore fall back to their transition's kit drawing.
  */
 export const COMPONENT_SUBJECT_FALLBACKS = Object.freeze({
+    Preferences: 'Draws nothing of its own: it puts saved choices on the part of the page inside it.',
     AiChat: 'Chat surface requires the Frame shell, its Panel area and the shared AiChat provider to open as a Popup.',
     Sidebar: 'Full-app navigation rail requires the Frame shell layout and shared open-tabs store.',
     Spotlight: 'Coachmark popover requires a page target and steals focus onto its dismiss control when opened.',
@@ -261,6 +269,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         />
     ),
 
+    Canvas: () => (
+        <Canvas label="Student journey" nodes={[{ id: 'join', label: 'Signs up', x: 8, y: 8 }]} onNodesChange={NOOP} />
+    ),
     Carousel: ({ step }) => (
         <div style={{ width: '100%' }}>
             <Carousel
@@ -290,6 +301,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    CellGrid: () => (
+        <CellGrid label="Tutors by room" columns={[{ key: 'mon', label: 'Monday' }]} rowLabels={['Room A']} value={[['Ana']]} onValueChange={NOOP} />
+    ),
     ChangeTag: ({ step }) => (
         <ChangeTag value={step === 'landing' ? 12 : 8} goodDirection="up" comparison="vs last week" />
     ),
@@ -829,6 +843,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    SelectionGrid: ({ step }) => (
+        <SelectionGrid label="Students" items={[{ value: 'ana', label: 'Ana' }, { value: 'ben', label: 'Ben' }]} value={step === 'landing' ? ['ana'] : []} onValueChange={NOOP} />
+    ),
     SettingRow: ({ step }) => (
         <div style={{ width: '100%' }}>
             <SettingRow
@@ -851,6 +868,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    SortableTree: () => (
+        <SortableTree label="Handbook" items={[{ value: 'a', label: 'Welcome' }, { value: 'b', label: 'Time off' }]} onItemsChange={NOOP} />
+    ),
     Spinner: () => <Spinner size={24} label="Loading session" />,
 
     SplitButton: ({ step }) => (
@@ -903,6 +923,13 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    // The real control applies its choice to the page, so the preview draws its segments alone.
+    SwipeList: () => (
+        <SwipeList label="Inbox" items={[{ id: 'a', label: 'Ana asked for help' }]} endActions={[{ id: 'archive', label: 'Archive' }]} onAction={NOOP} />
+    ),
+    ThemeControl: () => (
+        <SegmentedControl label="Color mode" value="light" onValueChange={NOOP} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'auto', label: 'System' }]} />
+    ),
     TimeInput: () => (
         <TimeInput label="Start time" locale="en-US" defaultValue="14:30" />
     ),
@@ -1113,6 +1140,12 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 onValueChange={NOOP}
             />
         </div>
+    ),
+    WheelPicker: () => (
+        <WheelPicker label="Session length" options={[{ value: '30', label: '30 minutes' }, { value: '45', label: '45 minutes' }]} value="30" onValueChange={NOOP} />
+    ),
+    XYPad: () => (
+        <XYPad label="Feedback tone" x={{ label: 'Warmth' }} y={{ label: 'Detail' }} value={{ x: 60, y: 40 }} onValueChange={NOOP} />
     ),
 });
 

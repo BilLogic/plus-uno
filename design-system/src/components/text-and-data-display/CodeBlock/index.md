@@ -62,7 +62,7 @@ Don't: A line number beside a single command.
 
 - `Code`: use when formatting a short identifier or command inline within prose.
 
-Same group: `Accordion` · `Carousel` · `Code` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 
