@@ -81,6 +81,8 @@ EmptyState.propTypes = {
     /** `default` for a view or panel; `compact` for a table body or a card. */
     spacing: PropTypes.oneOf(EMPTY_STATE_SPACINGS),
     className: PropTypes.string,
+    /** The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too). */
+    ref: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
 };
 
 export default EmptyState;

@@ -15,9 +15,9 @@ export const DEFAULT_TIMES = Array.from({ length: 48 }, (_, i) => {
 /**
  * Reads a time in any of the shapes people type or callers pass: "02:30 PM",
  * "2:30pm", "2:30 p", "02 : 30 PM", "14:30", "1430", "930", "9". A time with AM or PM takes
- * an hour 1–12; one without is read as 24-hour, 0–23. Returns the canonical
- * 12-hour value this control reports, "02:30 PM", or null for anything that
- * is not a real time.
+ * an hour 1–12; one without is read as 24-hour, 0–23. Returns the value this
+ * control reports, 24-hour "14:30", or null for anything that is not a real
+ * time.
  *
  * @param {string|undefined|null} text
  * @returns {string|null}
@@ -45,22 +45,18 @@ export const parseTime = (text) => {
         return null;
     }
 
-    const shown = hours % 12 === 0 ? 12 : hours % 12;
-    return `${String(shown).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`;
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 };
 
-/** "02:30 PM" → "2:30 PM", the way a time reads in a list and a field. */
-const labelFor = (value) => value.replace(/^0(\d)/, '$1');
+/** "14:30" → "2:30 PM", the way a time reads in a list and a field. */
+const labelFor = (value) => {
+    const [hours, minutes] = value.split(':').map(Number);
+    return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`;
+};
 
 /** Said under the field when a typed text cannot be taken. */
 const NOT_A_TIME = 'Enter a time, like 2:30 PM';
 const NOT_LISTED = 'Choose a time from the list';
-
-/** Minutes since midnight, to keep the list in the order of the day. */
-const minutesOf = (value) => {
-    const [, h, m, period] = value.match(/(\d{2}):(\d{2}) (AM|PM)/);
-    return ((parseInt(h, 10) % 12) + (period === 'PM' ? 12 : 0)) * 60 + parseInt(m, 10);
-};
 
 /**
  * TimePicker — a time field: type a time, or pick one from the list of the
@@ -81,8 +77,8 @@ const minutesOf = (value) => {
  *   wins over the text. With `timeIsEditable` off, only a listed time is taken.
  * - **Text that can't be saved** stays in the field, marked invalid, with a
  *   message under it that is announced. Typing again or picking a time clears it.
- * - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour
- *   `value` ("14:30") is accepted and read the same way.
+ * - **Value:** a 24-hour string, "14:30", or null once cleared, whatever the
+ *   field shows. A 12-hour `value` ("02:30 PM") is accepted and read the same way.
  *
  * Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`,
  * `data-*`) go to the combobox, which is the control a screen reader lands
@@ -121,7 +117,7 @@ style,
         const values = new Set(times.map(parseTime).filter(Boolean));
         if (current) values.add(current);
         return [...values]
-            .sort((a, b) => minutesOf(a) - minutesOf(b))
+            .sort()
             .map((v) => ({ value: v, label: labelFor(v) }));
     }, [times, current]);
 
@@ -165,11 +161,11 @@ style,
 TimePicker.propTypes = {
     /** The `id` of the combobox input. */
     id: PropTypes.string,
-    /** Submitted with a form, as the 12-hour value. */
+    /** Submitted with a form, as the 24-hour value. */
     name: PropTypes.string,
     /** Defaults to `__ : __`. */
     placeholder: PropTypes.string,
-    /** The time the page holds, a 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). The field shows it until the page passes another. */
+    /** The time the page holds, 24-hour ("14:30"); "02:30 PM" is read too. The field shows it until the page passes another. */
     value: PropTypes.string,
     /** The time the field starts with when the page does not hold it. */
     defaultValue: PropTypes.string,
@@ -187,7 +183,7 @@ TimePicker.propTypes = {
     invalid: PropTypes.bool,
     /** Draws the field valid. */
     isValid: PropTypes.bool,
-    /** `(value)` — a 12-hour string, "02:30 PM", or null once cleared. */
+    /** `(value)` — a 24-hour string, "14:30", or null once cleared. */
     onValueChange: PropTypes.func,
     /** Focus entering the field from outside it. */
     onFocus: PropTypes.func,

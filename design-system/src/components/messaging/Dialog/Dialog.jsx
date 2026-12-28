@@ -202,6 +202,7 @@ const Dialog = React.forwardRef(({
         <FooterActions>
             {secondaryButton && (
                 <Button
+                    ref={secondaryButton.ref}
                     text={secondaryButton.text || 'Discard'}
                     appearance={secondaryButton.appearance || 'default'}
                     spacing={secondaryButton.spacing}
@@ -214,6 +215,7 @@ const Dialog = React.forwardRef(({
             )}
             {primaryButton && (
                 <Button
+                    ref={primaryButton.ref}
                     text={primaryButton.text || 'Confirm'}
                     appearance={primaryButton.appearance || 'primary'}
                     spacing={primaryButton.spacing}

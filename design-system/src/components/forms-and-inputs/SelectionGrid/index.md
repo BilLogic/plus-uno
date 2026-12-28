@@ -35,9 +35,9 @@ SelectionGrid reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Never make the box the only way. {#never-make-the-box-the-only-way}
+### Never make dragging the only way. {#never-make-dragging-the-only-way}
 
-Presses and the keyboard do the same job; the box is a shortcut.
+Presses and the keyboard do the same job; dragging is a shortcut.
 
 ### Keep tiles short. {#keep-tiles-short}
 
@@ -46,7 +46,7 @@ A name and one short line scan best.
 ## Accessibility
 
 - **A listbox.** A screen reader hears each tile as an option, selected or not.
-- **Box announcement.** After a box, a screen reader hears how many tiles are selected.
+- **Drag announcement.** After a drag, a screen reader hears how many tiles are selected.
 
 ## Related
 
@@ -58,7 +58,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Tile.** One item, with a name and an optional second line.
 2. **Check.** Shows on a selected tile.
-3. **Box.** Drawn by dragging from empty space. Every tile it touches is selected.
+3. **Drag area.** The highlighted rectangle that follows the pointer while you drag from empty space. Every tile it touches is selected, and it goes away when you let go.
 
 ### Keyboard
 
@@ -68,7 +68,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Space or Enter | Pick or unpick the tile. |
 | Shift with an arrow | Grow the range. |
 | Control or Command with A | Pick every tile, or none. |
-| Escape while dragging | Drop the box without selecting. |
+| Escape while dragging | Cancel the drag without selecting. |
 
 ### Tokens
 

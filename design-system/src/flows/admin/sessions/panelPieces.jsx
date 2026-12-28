@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Avatar, Button, PanelActionGroup, PanelDownAction, PanelUpAction } from '@/components';
+import { Avatar, Button, PanelActionGroup, PanelDownAction, PanelUpAction, sectionTitleIn } from '@/components';
 
 /** The pieces the Sessions tabs' Panels and tables share. */
 
@@ -79,8 +79,4 @@ PanelSteps.propTypes = {
 };
 
 /** A Section's title, given focus when nothing on the page can take it back. */
-export const titleIn = (host) => {
-    const title = host?.querySelector('.plus-container-section-title') ?? null;
-    if (title && !title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
-    return title;
-};
+export const titleIn = sectionTitleIn;

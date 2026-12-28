@@ -181,7 +181,7 @@ export const TimeZones = () => (
             label="Session start"
             timeZone="America/New_York"
             dateValue="2026-10-21"
-            timeValue="04:00 PM"
+            timeValue="16:00"
         />
         <DateTimePicker
             id="datetime-tz-other"
@@ -190,7 +190,7 @@ export const TimeZones = () => (
             otherTimeZone="America/New_York"
             otherPerson="the student"
             dateValue="2026-10-21"
-            timeValue="01:00 PM"
+            timeValue="13:00"
         />
     </div>
 );
@@ -267,7 +267,7 @@ export const Default = {
 export const WithValue = {
     render: () => (
         <div style={wrap}>
-            <DateTimePicker id="dt-state-value" label="Session start" dateValue="2026-10-21" timeValue="04:00 PM" />
+            <DateTimePicker id="dt-state-value" label="Session start" dateValue="2026-10-21" timeValue="16:00" />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -304,7 +304,7 @@ export const Invalid = {
 export const Valid = {
     render: () => (
         <div style={wrap}>
-            <DateTimePicker id="dt-state-valid" label="Session start" isValid successMessage="Start saved." dateValue="2026-10-21" timeValue="04:00 PM" showSectionLabels={false} />
+            <DateTimePicker id="dt-state-valid" label="Session start" isValid successMessage="Start saved." dateValue="2026-10-21" timeValue="16:00" showSectionLabels={false} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -316,7 +316,7 @@ export const Valid = {
 export const ReadOnly = {
     render: () => (
         <div style={wrap}>
-            <DateTimePicker id="dt-state-readonly" label="Session start" readOnly dateValue="2026-10-21" timeValue="04:00 PM" showSectionLabels={false} />
+            <DateTimePicker id="dt-state-readonly" label="Session start" readOnly dateValue="2026-10-21" timeValue="16:00" showSectionLabels={false} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -370,7 +370,7 @@ export const KeyboardFocus = {
 export const Overflow = {
     render: () => (
         <div style={{ width: '120px' /* demo frame */ }}>
-            <DateTimePicker id="datetime-overflow" label="Session start" showSectionLabels={false} dateValue="2026-11-19" timeValue="04:45 PM" />
+            <DateTimePicker id="datetime-overflow" label="Session start" showSectionLabels={false} dateValue="2026-11-19" timeValue="16:45" />
         </div>
     ),
     play: async ({ canvasElement }) => {

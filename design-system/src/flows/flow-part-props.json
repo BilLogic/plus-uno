@@ -6003,6 +6003,13 @@
     ],
     "ClipTranscript": [
       {
+        "name": "boxRef",
+        "type": "shape",
+        "required": false,
+        "default": null,
+        "description": "The box that scrolls the transcript on its own, where there is one: the line being said is kept in view in it."
+      },
+      {
         "name": "transcript",
         "type": "arrayOf",
         "required": false,
@@ -6032,6 +6039,13 @@
       }
     ],
     "ClipTrim": [
+      {
+        "name": "ref",
+        "type": "func or object",
+        "required": false,
+        "default": null,
+        "description": "The whole trimmer, for asking whether a typed time could not be read."
+      },
       {
         "name": "total",
         "type": "number",

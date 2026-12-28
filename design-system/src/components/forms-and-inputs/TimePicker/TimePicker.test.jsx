@@ -9,19 +9,19 @@ vi.mock('@fortawesome/fontawesome-free', () => ({}));
 
 describe('parseTime', () => {
     it.each([
-        ['02:30 PM', '02:30 PM'],
-        ['2:30pm', '02:30 PM'],
-        ['2:30 p', '02:30 PM'],
-        ['02 : 30 PM', '02:30 PM'],
-        ['02 : 30', '02:30 AM'],
-        ['14:30', '02:30 PM'],
-        ['1430', '02:30 PM'],
-        ['930', '09:30 AM'],
-        ['0930', '09:30 AM'],
-        ['9', '09:00 AM'],
-        ['00:15', '12:15 AM'],
-        ['12:45', '12:45 PM'],
-        ['12am', '12:00 AM'],
+        ['02:30 PM', '14:30'],
+        ['2:30pm', '14:30'],
+        ['2:30 p', '14:30'],
+        ['02 : 30 PM', '14:30'],
+        ['02 : 30', '02:30'],
+        ['14:30', '14:30'],
+        ['1430', '14:30'],
+        ['930', '09:30'],
+        ['0930', '09:30'],
+        ['9', '09:00'],
+        ['00:15', '00:15'],
+        ['12:45', '12:45'],
+        ['12am', '00:00'],
     ])('reads %s as %s', (text, expected) => {
         expect(parseTime(text)).toBe(expected);
     });
@@ -57,13 +57,13 @@ describe('TimePicker', () => {
         expect(options[19]).toHaveTextContent('9:30 AM');
     });
 
-    it('reports a picked time as a 12-hour value', () => {
+    it('reports a picked time as a 24-hour value', () => {
         const onValueChange = vi.fn();
         render(<TimePicker aria-label="Time" onValueChange={onValueChange} />);
         fireEvent.click(screen.getByRole('combobox', { name: 'Time' }));
         fireEvent.click(screen.getByRole('option', { name: '2:30 PM' }));
         expect(onValueChange).toHaveBeenCalledTimes(1);
-        expect(onValueChange).toHaveBeenLastCalledWith('02:30 PM', expect.anything());
+        expect(onValueChange).toHaveBeenLastCalledWith('14:30', expect.anything());
     });
 
     it('draws the field invalid', () => {
@@ -94,7 +94,7 @@ describe('TimePicker keyboard and typing', () => {
         await user.keyboard('{ArrowDown}');
         expect(highlighted(field)).toHaveTextContent('9:30 PM');
         await user.keyboard('{Enter}');
-        expect(onValueChange).toHaveBeenLastCalledWith('09:30 PM', expect.anything());
+        expect(onValueChange).toHaveBeenLastCalledWith('21:30', expect.anything());
         expect(field).toHaveValue('9:30 PM');
         expect(field).toHaveAttribute('aria-expanded', 'false');
         expect(field).toHaveFocus();
@@ -109,10 +109,10 @@ describe('TimePicker keyboard and typing', () => {
     });
 
     it.each([
-        ['1405', '02:05 PM', '2:05 PM'],
-        ['905a', '09:05 AM', '9:05 AM'],
-        ['21:05', '09:05 PM', '9:05 PM'],
-        ['1430', '02:30 PM', '2:30 PM'],
+        ['1405', '14:05', '2:05 PM'],
+        ['905a', '09:05', '9:05 AM'],
+        ['21:05', '21:05', '9:05 PM'],
+        ['1430', '14:30', '2:30 PM'],
     ])('Enter reads %s and reports it once', async (text, value, shown) => {
         const { user, onValueChange, field } = setup();
         await user.click(field);
@@ -141,7 +141,7 @@ describe('TimePicker keyboard and typing', () => {
         expect(onValueChange).not.toHaveBeenCalled();
         expect(field).toHaveAttribute('aria-invalid', 'true');
         await user.keyboard('2pm{Enter}');
-        expect(onValueChange).toHaveBeenLastCalledWith('02:00 PM', expect.anything());
+        expect(onValueChange).toHaveBeenLastCalledWith('14:00', expect.anything());
         expect(field).not.toHaveAttribute('aria-invalid', 'true');
     });
 
@@ -153,7 +153,7 @@ describe('TimePicker keyboard and typing', () => {
         expect(field).toHaveAccessibleDescription('Choose a time from the list');
         // A listed time is taken however it is typed.
         await user.keyboard('1430{Tab}');
-        expect(onValueChange.mock.calls).toEqual([['02:30 PM', expect.anything()]]);
+        expect(onValueChange.mock.calls).toEqual([['14:30', expect.anything()]]);
         expect(field).toHaveValue('2:30 PM');
         expect(field).not.toHaveAttribute('aria-invalid');
     });
@@ -164,7 +164,7 @@ describe('TimePicker keyboard and typing', () => {
         await user.keyboard('2:30');
         await user.hover(screen.getByRole('option', { name: '12:30 PM' }));
         await user.click(document.body);
-        expect(onValueChange.mock.calls).toEqual([['02:30 AM', expect.anything()]]);
+        expect(onValueChange.mock.calls).toEqual([['02:30', expect.anything()]]);
     });
 
     it('typing the time the field already has reports nothing', async () => {
@@ -272,8 +272,8 @@ describe('TimePicker keyboard and typing', () => {
         };
 
         it.each([
-            ['', '2:30', '02:30 AM', '2:30 AM'],
-            ['2:30 ', 'pm', '02:30 PM', '2:30 PM'],
+            ['', '2:30', '02:30', '2:30 AM'],
+            ['2:30 ', 'pm', '14:30', '2:30 PM'],
         ])('after %j, composing %s and Enter saves %s', async (typed, composed, saved, row) => {
             const { user, onValueChange, field } = setup();
             await user.click(field);
@@ -374,8 +374,8 @@ describe('TimePicker for an agent', () => {
     it('is one entry under its name, and an agent sets a listed time', async () => {
         const { entries, act, onValueChange, field } = setup();
         expect(entries).toHaveLength(1);
-        await act('setValue', '05:00 PM');
-        expect(onValueChange.mock.calls).toEqual([['05:00 PM', expect.anything()]]);
+        await act('setValue', '17:00');
+        expect(onValueChange.mock.calls).toEqual([['17:00', expect.anything()]]);
         expect(field).toHaveValue('5:00 PM');
     });
 

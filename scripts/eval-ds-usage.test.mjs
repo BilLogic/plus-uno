@@ -1,3 +1,4 @@
+import { skipRehearsals } from './lib/rehearsals.mjs';
 import { PACE } from './lib/eval-behavior.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -1093,7 +1094,7 @@ test('render: a build that never loads a page records no page errors (null), not
 });
 
 // The render findings run in a real page; a machine without Chromium (CI) skips them and says why.
-const noBrowser = process.env.SKIP_BROWSER_TESTS ? 'SKIP_BROWSER_TESTS is set (test:scripts:quick)' : await browserMissing();
+const noBrowser = skipRehearsals() || await browserMissing();
 const probe = async (body) => {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();

@@ -9,11 +9,11 @@ import './ToDoRows.scss';
  * person, and `label` the full sentence a screen reader and an agent get. Only
  * what is due within the hour, or overdue, takes a color (`dueTone`).
  */
-const ToDoRow = ({ mark, title, href, onOpen, fact, due, dueTone, word, label, onWord, confirm, isQuiet = false, ...props }) => (
+const ToDoRow = ({ mark, title, href, onOpen, fact, due, dueTone, word, label, onWord, confirm, isQuiet = false, linkRef, ...props }) => (
     <ListRow as="li" role="listitem" className="plus-todo-row" {...props}>
         <span className="plus-todo-row__mark">{mark}</span>
         <span className="plus-todo-row__title" style={isQuiet ? { color: 'var(--ds-text-subtle)', fontWeight: 'var(--type-weight-regular)' } : undefined}>
-            {href ? <RowLink href={href} onOpen={onOpen}>{title}</RowLink> : title}
+            {href ? <RowLink ref={linkRef} href={href} onOpen={onOpen}>{title}</RowLink> : title}
         </span>
         <span className="plus-todo-row__fact">{fact}</span>
         <span className="plus-todo-row__due">
@@ -26,6 +26,8 @@ const ToDoRow = ({ mark, title, href, onOpen, fact, due, dueTone, word, label, o
 );
 
 ToDoRow.propTypes = {
+    /** The row's link, for moving focus back to it. */
+    linkRef: PropTypes.func,
     mark: PropTypes.node,
     title: PropTypes.string.isRequired,
     href: PropTypes.string,

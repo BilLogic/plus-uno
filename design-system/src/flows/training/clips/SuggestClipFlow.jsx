@@ -57,7 +57,8 @@ const STAGES = [
 const EMPTY = { recordingId: null, windows: {}, why: '', competency: null };
 
 /** The step that picks a start and an end in one recording. Its video starts over with another recording. */
-const PickMoment = ({ recording, win, onChange }) => {
+const PickMoment = ({ recording, win, onChange, trimRef }) => {
+    const transcriptBox = useRef(null);
     const clock = useClipClock({ length: recording.length, defaultTime: win.start });
     const [isPreviewing, setPreviewing] = useState(false);
 
@@ -75,17 +76,18 @@ const PickMoment = ({ recording, win, onChange }) => {
         clock.play({ from: win.start, until: win.end });
     };
 
-    const transcript = <ClipTranscript transcript={recording.transcript} time={clock.time} range={win} onSeek={seek} />;
+    const transcript = <ClipTranscript transcript={recording.transcript} time={clock.time} range={win} onSeek={seek} boxRef={transcriptBox} />;
 
     return (
         <>
             <div className="plus-clip-suggest">
                 <ClipVideo name={recording.label} length={recording.length} clock={{ ...clock, seek }} color="blue" />
                 {recording.transcript.length > 0 ? (
-                    <ScrollBar className="plus-clip-suggest__transcript" maxHeight="none" aria-label="Transcript of the recording">{transcript}</ScrollBar>
+                    <ScrollBar ref={transcriptBox} className="plus-clip-suggest__transcript" maxHeight="none" aria-label="Transcript of the recording">{transcript}</ScrollBar>
                 ) : transcript}
             </div>
             <ClipTrim
+                ref={trimRef}
                 total={recording.length}
                 value={win}
                 time={clock.time}
@@ -114,6 +116,8 @@ PickMoment.propTypes = {
     recording: recordingShape.isRequired,
     win: windowShape.isRequired,
     onChange: PropTypes.func.isRequired,
+    /** The trimmer, for the step to ask whether a typed time could not be read. */
+    trimRef: PropTypes.shape({ current: PropTypes.object }),
 };
 
 const Still = ({ length }) => (
@@ -141,6 +145,7 @@ export const SuggestClipBody = ({
     hasOwnFrame = false,
 }) => {
     const root = useRef(null);
+    const trim = useRef(null);
     const [screen, setScreen] = useState(initialScreen);
     const [draft, setDraft] = useState(() => ({ ...EMPTY, ...initialDraft }));
     const [tried, setTried] = useState(initialTried);
@@ -171,7 +176,7 @@ export const SuggestClipBody = ({
 
     const goTo = useCallback((next) => {
         // A time that could not be read is on this step, so it is put right here first.
-        if (root.current?.querySelector('.plus-clip-trim [aria-invalid="true"]')) {
+        if (trim.current?.querySelector('[aria-invalid="true"]')) {
             showFirstField();
             return;
         }
@@ -317,6 +322,7 @@ export const SuggestClipBody = ({
                                 key={recording.id}
                                 recording={recording}
                                 win={win}
+                                trimRef={trim}
                                 onChange={(next) => set({ recordingId: recording.id, windows: { ...draft.windows, [recording.id]: next } })}
                             />
                         </>

@@ -45,6 +45,8 @@ const ScrollBar = ({
 };
 
 ScrollBar.propTypes = {
+    /** The box that scrolls, for a caller that moves it. */
+    ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     children: PropTypes.node,
     /** The height at which vertical scrolling starts, as a CSS length such as `240px` or a number of pixels. Ignored when `horizontal` is set. */
     maxHeight: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

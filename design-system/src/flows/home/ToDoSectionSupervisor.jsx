@@ -114,7 +114,10 @@ const ToDoSectionSupervisor = ({
     const loaded = callOffsStatus === 'failed'
         ? items.filter((item) => !item.callOffId && !item.dependsOnCallOffs)
         : items;
-    const linkFor = (callOffId) => listRef.current?.querySelector(`[data-call-off="${callOffId}"] .plus-row-link`) ?? null;
+    // Each row's link, by the row's id, so focus can go back to it.
+    const links = useRef(new Map());
+    const linkOfRow = (id) => links.current.get(id) ?? null;
+    const linkFor = (callOffId) => linkOfRow(items.find((item) => item.callOffId === callOffId)?.id);
     const ofKind = (list) => (activeKind === 'all' ? list : list.filter((i) => i.kind === activeKind));
     const decisions = useHomeCallOffs({
         callOffs,
@@ -135,7 +138,7 @@ const ToDoSectionSupervisor = ({
         if (!id) return;
         putBack.current = null;
         const item = items.find((i) => i.missedId === id);
-        listRef.current?.querySelector(`[data-testid="supervisor-todo-row-${item?.id}"] .plus-row-link`)?.focus();
+        linkOfRow(item?.id)?.focus();
     });
     // A decided call-off leaves the list, and comes back with Undo.
     const visibleItems = loaded.filter((item) => !readReports.includes(item.reportId) && !missed.decisions[item.missedId] && (!item.callOffId
@@ -155,7 +158,7 @@ const ToDoSectionSupervisor = ({
     const activeKindLabel = activeKindOption ? activeKindOption.label : 'All';
 
     const openReport = (item) => {
-        reportTrigger.current = listRef.current?.querySelector(`[data-testid="supervisor-todo-row-${item.id}"] .plus-row-link`) ?? null;
+        reportTrigger.current = linkOfRow(item.id);
         setReportId(item.reportId);
         onAction?.(item.action, item);
     };
@@ -166,7 +169,7 @@ const ToDoSectionSupervisor = ({
         setReportId(null);
     };
     const openMissed = (item) => {
-        reportTrigger.current = listRef.current?.querySelector(`[data-testid="supervisor-todo-row-${item.id}"] .plus-row-link`) ?? null;
+        reportTrigger.current = linkOfRow(item.id);
         setMissedId(item.missedId);
         onAction?.(item.action, item);
     };
@@ -216,6 +219,10 @@ const ToDoSectionSupervisor = ({
         return (
             <ToDoRow
                 key={item.id}
+                linkRef={(node) => {
+                    if (node) links.current.set(item.id, node);
+                    else links.current.delete(item.id);
+                }}
                 data-testid={`supervisor-todo-row-${item.id}`}
                 data-call-off={item.callOffId}
                 mark={item.avatar

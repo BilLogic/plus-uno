@@ -48,7 +48,7 @@ authored half, counted rather than assumed.
 |-----------|------:|:---:|:---:|:---:|
 | [Banner](Banner/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Dialog](Dialog/index.md) | 24 | ✅ | ✅ | ✅ |
-| [EmptyState](EmptyState/index.md) | 8 | ✅ | ✅ | ✅ |
+| [EmptyState](EmptyState/index.md) | 9 | ✅ | ✅ | ✅ |
 | [Flag](Flag/index.md) | 21 | ✅ | ✅ | ✅ |
 | [InlineMessage](InlineMessage/index.md) | 11 | ✅ | ✅ | ✅ |
 | [NotificationItem](NotificationItem/index.md) | 13 | ✅ | ✅ | ✅ |

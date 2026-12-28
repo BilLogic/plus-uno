@@ -13,6 +13,7 @@ import {
     Suggestion, Tabs, Tag, TagInput, TextField, Timeline, Tree, TreeSelect, TreeTable, Waterfall,
 } from '@/components';
 import PopupSelect from '@/components/forms-and-inputs/PopupSelect/PopupSelect';
+import TriggerMenu from '@/components/forms-and-inputs/TriggerMenu/TriggerMenu';
 import PanelSplitter from '@/components/containers/Frame/PanelSplitter.jsx';
 import { useAgentLayer } from './agentLayer';
 import { useDisabled } from './disabled';
@@ -49,6 +50,7 @@ const LAYERS = {
     'components/forms-and-inputs/SearchField/SearchField.jsx': ['search-panel', (changed) => <SearchField placeholder="Find" mode="focused" recent={['math']} onValueChange={changed} onSearch={changed} />, { opens: 'combobox' }],
     'components/forms-and-inputs/TagInput/TagInput.jsx': ['tag-input', (changed) => <TagInput label="Topics" options={['Algebra', 'Geometry']} defaultValue={['Algebra']} onValueChange={changed} />],
     'components/forms-and-inputs/TreeSelect/TreeSelect.jsx': ['tree-select', (changed) => <TreeSelect label="Topic" options={TREE} onValueChange={changed} />],
+    'components/forms-and-inputs/TriggerMenu/TriggerMenu.jsx': ['mention-list', (changed) => <TriggerMenu lists={[{ char: '@', label: 'People', items: [{ value: 'ada', label: 'Ada' }] }]} onSelect={changed}><textarea aria-label="Note" defaultValue="Hi" onChange={changed} /></TriggerMenu>],
     'components/messaging/Flag/Flag.jsx': ['flag', () => <Flag title="Saved" autohide={false} />, { portal: true }],
     'components/messaging/NotificationItem/NotificationItem.jsx': ['notification-item', (changed) => <NotificationItem title="New reply" unread href="#reply" onMarkRead={changed} />],
     'components/messaging/SectionMessage/SectionMessage.jsx': ['section-message', (changed) => <SectionMessage title="Off" dismissible onDismiss={changed}>Body</SectionMessage>],
