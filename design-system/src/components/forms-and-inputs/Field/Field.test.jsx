@@ -43,4 +43,11 @@ describe('Field', () => {
         expect(screen.getByRole('listbox', { name: 'Students' })).toHaveAccessibleDescription('Sorted by name Pick one');
         expect(screen.getByRole('listbox', { name: 'Rooms' })).toBeInTheDocument();
     });
+
+    it('keeps what the child set for itself when the field sets nothing', () => {
+        render(<Field label="Rooms"><button type="button" disabled aria-required="true">Pick</button></Field>);
+        const control = screen.getByRole('button');
+        expect(control).toBeDisabled();
+        expect(control).toHaveAttribute('aria-required', 'true');
+    });
 });

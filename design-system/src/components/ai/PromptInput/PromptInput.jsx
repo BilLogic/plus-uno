@@ -291,11 +291,8 @@ const PromptInput = ({
         onKeyDown?.(event);
         // A key the open list used is already prevented: ui-sdk listens for it first.
         if (event.defaultPrevented) return;
-        // A text brought back that starts with "/" or "@" must not stop the next press.
-        if (recall.keydown(event.nativeEvent)) {
-            event.preventDefault();
-            return;
-        }
+        // It prevents the key's default itself when it brings a message back.
+        if (recall.keydown(event.nativeEvent)) return;
         const composing = isComposing(event);
         const atStart = event.target.selectionStart === 0 && event.target.selectionEnd === 0;
         if (event.key === 'Backspace' && skill && atStart && !composing) {

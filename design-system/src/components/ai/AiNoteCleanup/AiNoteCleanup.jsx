@@ -159,6 +159,8 @@ const AiNoteCleanup = ({
     };
     // Only while the review is open: once the last change is decided, the note has gone to the page.
     const handleReviewKeys = (event) => {
+        // A page may stay on the review after that: nothing is left to take back.
+        if (left === 0) return;
         const redo = matchesShortcut(event.nativeEvent, 'mod+shift+z');
         if (!redo && !matchesShortcut(event.nativeEvent, 'mod+z')) return;
         const next = redo ? history.redo() : history.undo();

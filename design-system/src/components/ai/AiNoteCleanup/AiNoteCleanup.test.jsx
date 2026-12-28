@@ -118,6 +118,16 @@ describe('AiNoteCleanup', () => {
         expect(document.querySelector('[data-change="b"]')).toBeNull();
     });
 
+    it('takes nothing back once the note has gone out, even if the page stays on the review', () => {
+        const onResolve = vi.fn();
+        render(<AiNoteCleanup defaultValue="x" status="review" segments={SEGMENTS} onResolve={onResolve} />);
+        press('Keep all');
+        const review = screen.getByRole('group', { name: 'Session note, suggested changes' });
+        const mod = /Mac|iP(hone|ad)/.test(navigator.platform) ? { metaKey: true } : { ctrlKey: true };
+        fireEvent.keyDown(review, { key: 'z', code: 'KeyZ', ...mod });
+        expect(document.querySelector('[data-change]')).toBeNull();
+    });
+
     it('holds focus in the review when the page stays on it', () => {
         render(<AiNoteCleanup status="review" segments={SEGMENTS} />);
         press('Keep all');

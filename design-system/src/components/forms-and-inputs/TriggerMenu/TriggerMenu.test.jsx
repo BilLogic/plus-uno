@@ -59,4 +59,22 @@ describe('TriggerMenu', () => {
         expect(result).toEqual(expect.objectContaining({ ok: true }));
         await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('@Omar Haddad '));
     });
+    it('stays closed after Escape when the page makes its lists again on every draw', async () => {
+        const Page = () => {
+            const [open, setOpen] = React.useState(false);
+            return (
+                <TriggerMenu lists={[{ ...lists[0] }]} onOpenChange={setOpen}>
+                    <TextArea label="Note" data-list={String(open)} />
+                </TriggerMenu>
+            );
+        };
+        render(<Page />);
+        screen.getByRole('textbox').focus();
+        await typeText('@');
+        await screen.findByRole('listbox');
+        await press('Escape');
+        await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+        await act(() => new Promise((done) => setTimeout(done, 50)));
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
 });

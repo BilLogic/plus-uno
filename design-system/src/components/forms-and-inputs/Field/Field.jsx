@@ -48,12 +48,14 @@ const Field = ({
         disabled: disabled || undefined,
         'aria-disabled': disabled || undefined,
     };
+    // What the field has nothing to say about stays as the child set it.
+    const said = Object.fromEntries(Object.entries(wiring).filter(([, value]) => value !== undefined));
     return (
         <FieldFrame disabled={disabled} invalid={field.invalid} className={className}>
             <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} hidden={isLabelHidden}>
                 {label}
             </FieldLabel>
-            {typeof children === 'function' ? children(wiring) : React.cloneElement(children, wiring)}
+            {typeof children === 'function' ? children(wiring) : React.cloneElement(children, said)}
             <FieldCaption messageId={messageId} message={message} tone={tone} />
         </FieldFrame>
     );
