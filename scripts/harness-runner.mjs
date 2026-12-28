@@ -195,21 +195,22 @@ const defaultSpawn = (args, repoRoot) =>
   spawnSync('npm', args, { cwd: repoRoot, encoding: 'utf8', env: process.env, maxBuffer: SPAWN_MAX_BUFFER });
 
 /**
- * Start a row beside the rest. Its output goes to a file and not a pipe: the
+ * Start a row beside the rest. Its output goes to files and not pipes: the
  * other rows block this process (`spawnSync`, synchronous checks), and a child
  * whose pipe nobody drains stops until somebody does.
  */
 const defaultStart = (args, repoRoot) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-'));
-  const file = path.join(folder, 'output');
-  const out = fs.openSync(file, 'w');
-  const child = spawn('npm', args, { cwd: repoRoot, env: process.env, stdio: ['ignore', out, out] });
+  const files = ['stdout', 'stderr'].map((name) => path.join(folder, name));
+  const [out, err] = files.map((file) => fs.openSync(file, 'w'));
+  const child = spawn('npm', args, { cwd: repoRoot, env: process.env, stdio: ['ignore', out, err] });
   return new Promise((done) => {
     const finish = (status, error) => {
       fs.closeSync(out);
-      const stdout = fs.readFileSync(file, 'utf8');
+      fs.closeSync(err);
+      const [stdout, stderr] = files.map((file) => fs.readFileSync(file, 'utf8'));
       fs.rmSync(folder, { recursive: true, force: true });
-      done({ status, error, stdout, stderr: '' });
+      done({ status, error, stdout, stderr });
     };
     child.once('error', (error) => finish(null, error));
     child.once('close', (status) => finish(status));
