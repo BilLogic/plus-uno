@@ -6,7 +6,7 @@ Main job: a part here exists to present text, records or data for reading.
 
 For an assistant's reply with its sources, see AI message under AI UI.
 
-16 components. Each row links to the generated facts; the three columns after it are the
+17 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -41,6 +41,10 @@ authored half, counted rather than assumed.
   - For the labels and values of one record, use `Facts`.
   - For rows people put in order by dragging, use `SortableList`.
   - For nested items with no columns of data, use `Tree`.
+- **[TimeTracks](TimeTracks/index.md)** — No PLUS screen uses `TimeTracks` yet. It fits ranges of time on a few named rows: sessions by room, shifts by tutor, or clips on a recording. Times are numbers in any unit, and `format` turns them into words.
+  - For dated events in order, use `Timeline`.
+  - For how long steps took, use `Waterfall`.
+  - For one number picked by dragging, use `Range`.
 - **[Timeline](Timeline/index.md)** — No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
   - For steps a person has to finish in sequence, use `ProgressTracker`.
   - For many records people sort or filter or compare, use `DynamicTable`.
@@ -69,12 +73,13 @@ authored half, counted rather than assumed.
 | [SortableTree](SortableTree/index.md) | 6 | ✅ | ✕ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
 | [Table](Table/index.md) | 22 | ✅ | ✅ | ✅ |
+| [TimeTracks](TimeTracks/index.md) | 25 | ✅ | ✕ | ✅ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
 | [Tree](Tree/index.md) | 17 | ✅ | ✕ | ✅ |
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 16/16 (100%) · Correct/incorrect 10/16 (63%) · Accessibility 16/16 (100%)
+**Authored coverage:** When to use 17/17 (100%) · Correct/incorrect 10/17 (59%) · Accessibility 17/17 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

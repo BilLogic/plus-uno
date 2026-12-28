@@ -1,0 +1,82 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as ToolbarStories from './Toolbar.stories.jsx';
+import { ComponentExample, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={ToolbarStories} tags={['dev']} />
+
+<Title />
+A group of related controls with one tab stop.
+
+<DocsTabs of={ToolbarStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/Toolbar" />
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Types
+
+<ComponentExample of={ToolbarStories.Overview} title="Icon tools" description="Tab enters once; the arrow keys move between the buttons." />
+
+<ComponentExample of={ToolbarStories.Vertical} title="Vertical" description="Up and Down move between the buttons." />
+
+<ComponentExample of={ToolbarStories.WithText} title="Text buttons" description="Actions on a selection." />
+
+<ComponentExample of={ToolbarStories.Disabled} title="Disabled" description="The buttons stay reachable, so the toolbar keeps its tab stop." />
+
+<ComponentExample of={ToolbarStories.RightToLeft} title="Right to left" description="Left and Right swap." />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself; wrap any other button, or a menu's trigger, in `ToolbarButton`. Use `appearance="plain"` when another component already draws the box, as the Rich text editor does.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a choice of one option, use `SegmentedControl` or `ToggleGroup`.
+- For the actions at the end of a form or a card, use `FooterActions` or `ButtonGroup`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **One tab stop.** Tab enters on the item used last; Tab again leaves.
+- **Arrow keys** move between items and wrap. Home and End jump to the ends.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): holds a Toolbar of formatting controls.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

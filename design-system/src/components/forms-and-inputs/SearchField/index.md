@@ -4,6 +4,8 @@
 
 Search field: find a record by typing. Built on `lib/field` and ui-sdk's `Input` (or `Autocomplete` for `mode="focused"` and `suggestions`), with a search icon before the text and a clear button after it. Its label is hidden: the placeholder names the scope ("Search students").
 
+Also asked as: autocomplete.
+
 **Import:** `import { SearchField } from '@/components';`
 
 **Used in:** Section (`ds guide section`)
@@ -84,7 +86,7 @@ The clear action keeps its place at the end, and focusing the field reaches the 
 - `FilterButton`: use when narrowing a list by a category in a filter bar.
 - `TextField`: use when collecting single-line text in a form.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu`
 
 ## Parts
 

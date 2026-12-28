@@ -101,6 +101,8 @@ export const MOTION_REGISTRY = [
       'start-exit': { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place, the same as the enter.' },
       'narrow-enter': { transition: 'Open and close an overlay', spatial: 'spatial.slow', note: 'At narrow widths it slides over with no Blanket.' },
       'narrow-exit': { transition: 'Open and close an overlay', spatial: 'spatial.default', note: 'The same way back.' },
+      'drawer-enter': { transition: 'Open and close an overlay', spatial: 'spatial.default', note: 'PanelDrawer slides in from its edge on the spatial.default spring as the Blanket dims. From the keyboard and in in-app Reduced mode it arrives at once; the system reduced-motion setting fades it.' },
+      'drawer-exit': { transition: 'Open and close an overlay', spatial: 'spatial.default', note: 'The same way back.' },
     },
   },
   {
@@ -395,6 +397,27 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'DateInput',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Border color changes on focus and error; the message makes room, then fades in.' },
+    },
+  },
+  {
+    name: 'TimeInput',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'As DateInput.' },
+    },
+  },
+  {
+    name: 'Listbox',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Row fills change color; the message under the list makes room, then fades in.' },
+    },
+  },
+  {
     name: 'ColorPicker',
     tier: 'component',
     events: {
@@ -406,6 +429,20 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Border and fill change color on hover, error and checking. An error message makes room, then fades in; it fades, then the room closes, once the code is fixed. The digits and the caret do not move.' },
+    },
+  },
+  {
+    name: 'TriggerMenu',
+    tier: 'component',
+    events: {
+      enter: { transition: 'Open and close an overlay', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'The list opens and closes as PromptInput\'s does.' },
+    },
+  },
+  {
+    name: 'Field',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'The caption moves as every PLUS field caption does: an error makes room, then fades in.' },
     },
   },
   {
@@ -481,6 +518,20 @@ export const MOTION_REGISTRY = [
     events: {
       enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place on appearance.fast, with no clip or travel. From the keyboard it opens with no animation.' },
       exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place on appearance.fast, the same as the enter.' },
+    },
+  },
+  {
+    name: 'SplitView',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Panes follow the pointer and the keys with no motion of their own.' },
+    },
+  },
+  {
+    name: 'Toolbar',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Its buttons change color on hover and press; focus moves between them with no motion.' },
     },
   },
   {
@@ -708,6 +759,13 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       expand: { transition: 'Expand and collapse', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Rows open and close under their group by spring height. Bars move to new times at once. Reduced motion holds the final size and fades.' },
+    },
+  },
+  {
+    name: 'TimeTracks',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The selected border and the lifted shadow fade. A block follows the pointer and the keys at once, with no easing.' },
     },
   },
   {

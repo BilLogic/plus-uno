@@ -32,7 +32,7 @@ export const figmaMeta = {
 <Meta of={RangeStories} tags={['dev']} />
 
 <Title />
-A range lets a person choose a value within a minimum and a maximum by moving a handle along a track.
+A range lets a person choose a value, or a start and an end, between a minimum and a maximum by moving handles along a track.
 
 <DocsTabs of={RangeStories}>
 
@@ -52,6 +52,10 @@ A range lets a person choose a value within a minimum and a maximum by moving a 
 <ComponentExample of={RangeStories.Labels} title="Label" description="The label sits above the slider. A hidden label still names it." />
 
 <ComponentExample of={RangeStories.Positions} title="Position" description="The handle at the start, the middle and the end of the span." />
+
+<ComponentExample of={RangeStories.TwoHandles} title="Two handles" description="Pass two numbers. The label names the pair and thumbLabels name each handle." />
+
+<ComponentExample of={RangeStories.Strip} title="Strip" description="A tall track with bar handles, for picking part of a recording or a timeline." />
 
 </div>
 
@@ -123,7 +127,7 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 
 1. **Label.** 12/16 text directly above the slider, aligned left. It names the slider.
 2. **Track.** A 4 line showing the span. It fills with the selected bold fill from the start to the handle.
-3. **Handle.** A 20 circle that the person moves along the track to change the value.
+3. **Handle.** A 20 circle that the person moves along the track to change the value. Two handles when the value is two numbers; a full-height bar with `appearance="strip"`.
 
 ### States
 
@@ -175,7 +179,7 @@ Keep it short and aligned left. Show it unless the layout already names the slid
 
 ### Read the numeric value from the first argument of `onValueChange`.
 
-`onValueChange(value, details)` passes the new number first; `details.event` is the event that moved it.
+`onValueChange(value, details)` passes the new number, or the pair, first; `details.event` is the event that moved it and `details.thumb` the handle.
 
 ### In a left-to-right layout the lowest value is on the left.
 

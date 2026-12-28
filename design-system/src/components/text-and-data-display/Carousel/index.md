@@ -98,7 +98,7 @@ Autoplay moves on whether or not a person finished. Turn it off with `autoplay={
 - `ProgressIndicator`: use when displaying step indicators below the stage.
 - [Card](?path=/docs/components-containers-card--docs): use when laying out a few items side by side in a grid so nothing is hidden and nothing moves.
 
-Same group: `Accordion` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

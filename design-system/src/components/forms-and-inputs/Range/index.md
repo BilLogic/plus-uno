@@ -2,9 +2,9 @@
 
 # Range
 
-Range — slider over a numeric span. A range input carries its value, never its meaning: "49" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.
+Range — slider over a numeric span. A range input carries its value, never its meaning: "49" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. A `value` of two numbers draws two handles that stop at each other; the label then names the pair and `thumbLabels` name the handles. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.
 
-Also asked as: slider, range slider.
+Also asked as: slider, range slider, two-handle slider, trim handles.
 
 **Import:** `import { Range } from '@/components';`
 
@@ -12,7 +12,7 @@ Also asked as: slider, range slider.
 
 **Source:** `design-system/src/components/forms-and-inputs/Range/Range.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/Range/Range.stories.jsx` — Overview, Labels, Positions, Disabled, Interactive, ReportsNumber, Aria, Keyboard, Rest, Hovered, Pressed, Focused, DisabledState
+**Stories:** `design-system/src/components/forms-and-inputs/Range/Range.stories.jsx` — Overview, Labels, Positions, Disabled, Interactive, ReportsNumber, Aria, Keyboard, Rest, Hovered, Pressed, Focused, DisabledState, TwoHandles, TwoHandlesKeys, Strip
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/Range/Range.mdx`
 
@@ -47,7 +47,7 @@ Don't: The label is hidden, so nothing on screen names the slider.
 
 ### Read the numeric value from the first argument of `onValueChange`. {#read-the-numeric-value-from-the-first-argument-of-onvaluechange}
 
-`onValueChange(value, details)` passes the new number first; `details.event` is the event that moved it.
+`onValueChange(value, details)` passes the new number, or the pair, first; `details.event` is the event that moved it and `details.thumb` the handle.
 
 ### In a left-to-right layout the lowest value is on the left. {#in-a-left-to-right-layout-the-lowest-value-is-on-the-left}
 
@@ -69,13 +69,13 @@ If the slider needs explaining, put one line of helper text under it rather than
 - `Rating`: use when collecting a score out of five.
 - `RadioGroup`: use when choosing among a few discrete options.
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu`
 
 ## Parts
 
 1. **Label.** 12/16 text directly above the slider, aligned left. It names the slider.
 2. **Track.** A 4 line showing the span. It fills with the selected bold fill from the start to the handle.
-3. **Handle.** A 20 circle that the person moves along the track to change the value.
+3. **Handle.** A 20 circle that the person moves along the track to change the value. Two handles when the value is two numbers; a full-height bar with `appearance="strip"`.
 
 ### States
 
@@ -117,19 +117,26 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `showLabel` | bool | `true` | Render the label visually hidden rather than visible. It still names the slider. |
 | `min` | number | `0` | The smallest value. Defaults to 0. |
 | `max` | number | `100` | The largest value. Defaults to 100. |
-| `value` | number | — | The current value, for a controlled slider. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled. |
-| `defaultValue` | number | — | — |
+| `value` | number or arrayOf | — | The current value, for a controlled slider: a number, or `[start, end]` for two handles. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled. |
+| `defaultValue` | number or arrayOf | — | The starting value of an uncontrolled slider. Two numbers, `[start, end]`, draw two handles. |
 | `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
 | `disabled` | bool | `false` | Prevents interaction and dims the slider. |
-| `onValueChange` | func | — | Called with `(value, details)` as the value moves. |
+| `onValueChange` | func | — | Called with `(value, details)` as the value moves. With two handles `value` is the pair and `details.thumb` says which moved. |
 | `format` | func | — | Writes the value for a screen reader, given the number: `(seconds) => '0:22 of 2:26'`. The number itself when left out. |
 | `thumbAlignment` | enum | — | `edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`. |
+| `largeStep` | number | — | How far Page Up, Page Down and Shift with an arrow move. Ten steps when left out. |
+| `minStepsBetweenThumbs` | number | — | With two handles, how many steps apart they stay. |
+| `thumbLabels` | arrayOf | `['Minimum', 'Maximum']` | With two handles, the accessible names of the start and end handle. |
+| `appearance` | enum | `'standard'` | `strip` draws a tall track with a bar for each handle, for picking a part of a recording or a timeline. |
+| `children` | node | — | Marks drawn over the track, such as where a video is now. Place them by percentage with `insetInlineStart`, and keep them out of the pointer's way. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
 
 ## Variants
 
 **`thumbAlignment`** — `center` · `edge`
+
+**`appearance`** — `standard` · `strip`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
@@ -141,7 +148,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-icon-disabled` · `--ds-shadow-raised` · `--radius-full` · `--range-dot-size-default` · `--range-track-height-4` · `--stack-sm`
+`--border-width-selected` · `--control-md` · `--control-xl` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-border-disabled` · `--ds-border-focused` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-shadow-raised` · `--focus-ring-width` · `--inline-md` · `--radius-full` · `--radius-md` · `--radius-sm` · `--range-dot-size-default` · `--range-track-height-4` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/Range/Range.scss`. Override these through the token layer, never with a literal.
 

@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ComponentExample } from '@/storybook-docs/ds-docs-layout.jsx';
 import { LiveAnatomy, TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import Section from './Section';
+import Tabs from '../../navigation/Tabs/Tabs';
 import * as SectionModule from './Section';
 import * as Cases from './SectionCases.jsx';
 import { PageWidthContext } from '@/lib/pageWidth';
@@ -504,5 +505,47 @@ describe('Section retired header props', () => {
     it('holds the three-row slots while loading', () => {
         const { container } = render(<Section title="S" views={<div />} isLoading>Body</Section>);
         expect(container.querySelector('.plus-container-section-loading__shell .plus-section-row--views')).not.toBeNull();
+    });
+});
+
+describe('Section: Tabs in the views row switch a panel', () => {
+    const views = (props) => (
+        <Tabs appearance="pill" aria-label="Views" {...props}>
+            <Tabs.Tab value="all">All</Tabs.Tab>
+            <Tabs.Tab value="done">Done</Tabs.Tab>
+        </Tabs>
+    );
+
+    it('links every tab to the content, which the chosen tab names', () => {
+        render(<Section title="Lessons" views={views()}>rows</Section>);
+        const panel = screen.getByRole('tabpanel', { name: 'All' });
+        expect(panel).toHaveTextContent('rows');
+        screen.getAllByRole('tab').forEach((tab) => expect(tab).toHaveAttribute('aria-controls', panel.id));
+        fireEvent.click(screen.getByRole('tab', { name: 'Done' }));
+        expect(screen.getByRole('tabpanel', { name: 'Done' })).toBe(panel);
+    });
+
+    it('names the panel by a tab whose value has a space', () => {
+        render(
+            <Section title="Students" views={<Tabs aria-label="Views"><Tabs.Tab value="All students">All students</Tabs.Tab></Tabs>}>rows</Section>,
+        );
+        expect(screen.getByRole('tabpanel', { name: 'All students' })).toBeInTheDocument();
+    });
+
+    it('adds no panel while loading, where the header is a hidden shell', () => {
+        const { container } = render(<Section isLoading title="Lessons" views={views()}>rows</Section>);
+        expect(container.querySelector('[role="tabpanel"]')).toBeNull();
+    });
+
+    it('adds no panel on a narrow page, where the views are a menu button', () => {
+        render(onNarrowPage(<Section title="Lessons" views={views()}>rows</Section>));
+        expect(screen.queryByRole('tabpanel')).toBeNull();
+    });
+
+    it('leaves Tabs that bring their own panels alone', () => {
+        render(
+            <Section title="Lessons" views={<Tabs aria-label="Views"><Tabs.Tab value="all">All</Tabs.Tab><Tabs.Panel value="all">own</Tabs.Panel></Tabs>}>rows</Section>,
+        );
+        expect(screen.getByRole('tabpanel')).toHaveTextContent('own');
     });
 });

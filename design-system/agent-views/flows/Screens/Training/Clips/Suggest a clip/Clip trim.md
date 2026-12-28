@@ -11,7 +11,7 @@ Picks where a clip starts and ends in a long recording. The strip shows four min
 ## Built from
 
 - **Containers:** none
-- **Components:** `Button`, `IconButton`, `TextField`
+- **Components:** `Button`, `IconButton`, `Range`, `TextField`
 - **Patterns:** `Common actions`, `Errors`, `Forms`
 
 ## Where used

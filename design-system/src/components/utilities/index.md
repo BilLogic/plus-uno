@@ -4,7 +4,7 @@
 
 Main job: a part here exists to help other parts look or read right, with no content job of their own.
 
-3 components. Each row links to the generated facts; the three columns after it are the
+4 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -16,6 +16,9 @@ authored half, counted rather than assumed.
   - For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
   - For lines between the rows of a list or table, use `Accordion`, `SettingRow` or `Table`, which draw their own.
   - For groups of rows in a menu, use `DropdownMenu`, whose sections can draw a line of their own.
+- **[SplitView](SplitView/index.md)** — Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as "Resize transcript". Sizes are percentages, or strings such as `"240px"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser.
+  - A Panel docked beside the page is already resizable: use the `Frame`'s Panel area.
+  - When nobody needs to change the sizes, use a plain layout.
 - **[VisuallyHidden](VisuallyHidden/index.md)** — Use `VisuallyHidden` when the words a screen reader needs are not words a sighted person needs: the name of an icon-only button, the title of a table column that holds only checkboxes, the count in a status message, a table caption the layout already explains.
   - For an icon-only button that already takes a required `label` prop, use `IconButton`.
   - For a short visible label on hover and focus over a control, use `Tooltip`.
@@ -24,9 +27,10 @@ authored half, counted rather than assumed.
 |-----------|------:|:---:|:---:|:---:|
 | [ScrollBar](ScrollBar/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Separator](Separator/index.md) | 4 | ✅ | ✅ | ✅ |
+| [SplitView](SplitView/index.md) | 10 | ✅ | ✕ | ✅ |
 | [VisuallyHidden](VisuallyHidden/index.md) | 3 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 3/3 (100%) · Correct/incorrect 3/3 (100%) · Accessibility 3/3 (100%)
+**Authored coverage:** When to use 4/4 (100%) · Correct/incorrect 3/4 (75%) · Accessibility 4/4 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

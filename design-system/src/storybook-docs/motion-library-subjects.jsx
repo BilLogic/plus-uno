@@ -13,6 +13,7 @@ import {
     Calendar,
     Carousel,
     Cascader,
+    CellGrid,
     ChangeTag,
     Checkbox,
     CheckboxGroup,
@@ -20,10 +21,12 @@ import {
     CloseButton,
     COLOR_PRESETS,
     ColorPicker,
+    DateInput,
     DatePicker,
     DateTimePicker,
     DropdownMenu,
     DynamicTable,
+    Field,
     FileItem,
     FileUpload,
     FilterButton,
@@ -33,13 +36,14 @@ import {
     Heading,
     HeadingContextProvider,
     IconButton,
+    ImageCropper,
     InlineEdit,
     InlineEditableTextfield,
-    ImageCropper,
     InlineMessage,
     Link,
     LinkButton,
     LinkIconButton,
+    Listbox,
     NavigationMenu,
     NotificationItem,
     OneTimeCode,
@@ -61,23 +65,34 @@ import {
     SectionMessage,
     SegmentedControl,
     Select,
+    SelectionGrid,
     SettingRow,
     Skeleton,
+    SortableTree,
     Spinner,
     SplitButton,
+    SplitView,
+    SplitViewHandle,
+    SplitViewPane,
     Suggestion,
+    Switch,
     Tabs,
     TagInput,
     TextArea,
     TextField,
+    TimeInput,
     TimePicker,
-    Switch,
+    TimeTracks,
     Toggle,
     ToggleGroup,
+    Toolbar,
+    ToolbarButton,
+    ToolbarSeparator,
     Tooltip,
-    TreeSelect,
     Tree,
+    TreeSelect,
     TreeTable,
+    TriggerMenu,
     Waterfall,
 } from '@/components';
 import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
@@ -278,6 +293,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    CellGrid: () => (
+        <CellGrid label="Tutors by room" columns={[{ key: 'mon', label: 'Monday' }]} rowLabels={['Room A']} value={[['Ana']]} onValueChange={NOOP} />
+    ),
     ChangeTag: ({ step }) => (
         <ChangeTag value={step === 'landing' ? 12 : 8} goodDirection="up" comparison="vs last week" />
     ),
@@ -333,6 +351,10 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         <CloseButton label="Dismiss item" onClick={NOOP} />
     ),
 
+    DateInput: () => (
+        <DateInput label="Start date" locale="en-US" defaultValue="2026-11-02" />
+    ),
+
     DatePicker: ({ step }) => (
         <div style={{ width: '100%' }}>
             <DatePicker
@@ -366,6 +388,14 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <ButtonItem onClick={NOOP}>Reschedule</ButtonItem>
             <ButtonItem onClick={NOOP}>Share notes</ButtonItem>
         </DropdownMenu>
+    ),
+
+    Field: ({ step }) => (
+        <div style={{ width: '100%' }}>
+            <Field label="Session date" errorMessage="Pick a date" invalid={step === 'landing'}>
+                <input type="date" className="plus-field__input" />
+            </Field>
+        </div>
     ),
 
     FileItem: ({ event, progress }) => (
@@ -527,6 +557,10 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             icon="arrow-up-right-from-square"
             label="Open in new tab"
         />
+    ),
+
+    Listbox: () => (
+        <Listbox label="Subject" options={['Algebra', 'Biology', 'Chemistry']} defaultValue="Biology" />
     ),
 
     NavigationMenu: ({ event, step }) => (
@@ -801,6 +835,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    SelectionGrid: ({ step }) => (
+        <SelectionGrid label="Students" items={[{ id: 'ana', label: 'Ana' }, { id: 'ben', label: 'Ben' }]} value={step === 'landing' ? ['ana'] : []} onValueChange={NOOP} />
+    ),
     SettingRow: ({ step }) => (
         <div style={{ width: '100%' }}>
             <SettingRow
@@ -823,6 +860,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    SortableTree: () => (
+        <SortableTree label="Handbook" items={[{ id: 'a', label: 'Welcome' }, { id: 'b', label: 'Time off' }]} onItemsChange={NOOP} />
+    ),
     Spinner: () => <Spinner size={24} label="Loading session" />,
 
     SplitButton: ({ step }) => (
@@ -839,6 +879,16 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 onClick={NOOP}
             />
         </SplitButton>
+    ),
+
+    SplitView: () => (
+        <div style={{ width: '100%', height: 'var(--field-width-xs)' }}>
+            <SplitView>
+                <SplitViewPane defaultSize={60} minSize={30}>Session notes</SplitViewPane>
+                <SplitViewHandle label="Resize transcript" />
+                <SplitViewPane minSize={20}>Transcript</SplitViewPane>
+            </SplitView>
+        </div>
     ),
 
     Suggestion: ({ step }) => (
@@ -865,6 +915,33 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    TimeInput: () => (
+        <TimeInput label="Start time" locale="en-US" defaultValue="14:30" />
+    ),
+
+    TimeTracks: ({ step }) => (
+        <TimeTracks
+            label="Today's sessions"
+            min={480}
+            max={1020}
+            step={15}
+            format={(minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`}
+            tracks={[{ id: 'a', label: 'Room A' }]}
+            value={[{ id: 'math', track: 'a', start: 540, end: 630, label: 'Grade 7 math' }]}
+            selected={step === 'landing' ? 'math' : null}
+            onSelectionChange={NOOP}
+            readOnly
+        />
+    ),
+
+    Toolbar: () => (
+        <Toolbar label="Whiteboard tools">
+            <ToolbarButton><IconButton icon="pen" label="Pen" appearance="subtle" /></ToolbarButton>
+            <ToolbarSeparator />
+            <ToolbarButton><IconButton icon="eraser" label="Eraser" appearance="subtle" /></ToolbarButton>
+        </Toolbar>
+    ),
+
     Tree: ({ step }) => (
         <div style={{ width: '100%' }}>
             <Tree
@@ -878,6 +955,14 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 ]}
                 expanded={step === 'landing' ? ['relationships'] : []}
             />
+        </div>
+    ),
+
+    TriggerMenu: () => (
+        <div style={{ width: '100%' }}>
+            <TriggerMenu lists={[{ char: '@', label: 'Students', items: [{ value: 'omar', label: 'Omar Haddad' }] }]}>
+                <TextArea label="Session note" placeholder="Type @ for a student" rows={3} />
+            </TriggerMenu>
         </div>
     ),
 
