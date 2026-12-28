@@ -1314,6 +1314,10 @@ export const COMPOSITE = 'check:harness';
 /** What the harness job passes `COMPOSITE`: leave out the rows with a `workflow`. */
 export const CI_FLAG = '--ci';
 
+/** The local run before a pull request: every row but the script tests, which CI runs on each push. */
+export const QUICK_FLAG = '--quick';
+export const QUICK_LEAVES_OUT = ['test:scripts'];
+
 /**
  * The workflows that honor the `pull_request` trigger.
  *

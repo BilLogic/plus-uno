@@ -183,9 +183,12 @@ the eval (`scripts/lib/rehearsals.mjs` names what counts). The Storybook gate
 runs them on every batch with `npm run test:rehearsals`, which also works
 locally. `npm run test:scripts:quick` leaves them out whatever changed.
 
-`npm run check:harness` is the command to run before opening a PR
-(`.github/workflows/check-harness.yml`). It composes the deterministic guards
-into a single exit code and a report that
+Before opening a PR, run `npm run check:harness -- --quick`. It leaves out
+`test:scripts`, the slowest sub-check, which CI runs on every push. Drop the flag
+when the change is under `scripts/`.
+
+`check:harness` (`.github/workflows/check-harness.yml`) composes the
+deterministic guards into a single exit code and a report that
 names each sub-check that failed, with that sub-check's own diagnostic under it —
 it does not stop at the first, so one run tells you everything wrong with the
 branch. On a pull request the harness job passes `--ci`, which leaves out the
