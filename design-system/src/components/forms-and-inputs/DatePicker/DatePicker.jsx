@@ -5,7 +5,7 @@ import { DatePicker as SdkDatePicker, createDatePickerController } from '@ui-sdk
 import { Radio as SdkRadio, RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import Popup from '@/components/containers/Popup/Popup';
 import { FieldBox } from '@/lib/field';
-import { renderTrigger } from '@/lib/overlay';
+import { renderTrigger, changeDetails } from '@/lib/overlay';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import Calendar, { CALENDAR_OPTIONS, PickerCalendar } from '../_internal/Calendar';
 import { useDisabled } from '@/lib/disabled';
@@ -243,13 +243,15 @@ style,
         setOpen(true);
     };
 
-    /** Records a pick and tells the caller. */
-    const commit = (next) => {
-        if (!interactive) return;
-        keep(next);
+    /** Tells the caller of a pick and records it. False when nothing was recorded, the caller's refusal included. */
+    const commit = (next, details) => {
+        if (!interactive) return false;
         setTyped(null);
         const out = Array.isArray(next) ? [...next] : next ?? '';
-        onValueChange?.(out);
+        onValueChange?.(out, details);
+        if (details.canceled) return false;
+        keep(next);
+        return true;
     };
 
     /** Reads the typed text: picks a valid date, marks anything else invalid. */
@@ -258,7 +260,7 @@ style,
         /** Hands a typed value to the page. */
         const take = (next) => {
             const wanted = display(next);
-            commit(next);
+            commit(next, changeDetails('input-change'));
             listenFor({ isKept: (now) => now === wanted, late: savedLate(wanted), refused: (now) => notSaved(wanted, now) });
         };
         if (!text.trim()) {
@@ -281,7 +283,7 @@ style,
         if (!interactive) return;
         // ui-sdk reports a value it holds; a lone first or last day is held only here.
         if (picker.clear()) return;
-        if (hasPicked) commit(effectiveRange ? EMPTY : null); else setTyped(null);
+        if (hasPicked) commit(effectiveRange ? EMPTY : null, changeDetails('clear-press')); else setTyped(null);
     };
 
     // What ui-sdk holds: a range only once it has both ends.
@@ -317,9 +319,9 @@ style,
             }
             changed.current = details.source !== 'agent';
             const taken = effectiveRange ? next ?? EMPTY : next;
-            commit(taken);
-            if (rows.length) followValue(taken);
+            if (!commit(taken, details)) return;
             // A pick closes the calendar, an agent's too. The presets popup stays, on the dates it set.
+            if (rows.length) followValue(taken);
             else if (details.source === 'agent') setOpen(false);
         },
         onMonthChange: (month, { source }) => {
@@ -332,7 +334,7 @@ style,
                 return;
             }
             // Pressing the day already picked is a pick too, which ui-sdk leaves unsaid.
-            if (reason === 'item-press' && !changed.current) commit(picked);
+            if (reason === 'item-press' && !changed.current) commit(picked, changeDetails('item-press'));
             setOpen(false);
         },
         min: min ?? undefined,
@@ -444,8 +446,7 @@ style,
                             appearance="subtle"
                             spacing="compact"
                             onClick={() => {
-                                followValue(EMPTY, cleared);
-                                commit(EMPTY);
+                                if (commit(EMPTY, changeDetails('clear-press'))) followValue(EMPTY, cleared);
                             }}
                         >
                             Clear
@@ -455,8 +456,7 @@ style,
                             spacing="compact"
                             disabled={!canApply}
                             onClick={() => {
-                                commit(draft.days);
-                                setOpen(false);
+                                if (commit(draft.days, changeDetails('apply-press'))) setOpen(false);
                             }}
                         >
                             Apply

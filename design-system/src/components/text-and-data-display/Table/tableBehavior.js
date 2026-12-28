@@ -1,4 +1,4 @@
-import { definePrimitive, createChange, createSelection, createRovingFocus, createResize, live } from '@ui-sdk/core';
+import { definePrimitive, createChange, createSelection, createRovingFocus, createResize, live, isRTL } from '@ui-sdk/core';
 
 /** The limits for a column's width, in px. */
 export const MIN_COLUMN_WIDTH = 64;
@@ -11,6 +11,9 @@ const clamp = (px) => Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, Math
 
 /** Every column but the last takes part in resizing; the last takes the room that is left. */
 const sizedColumns = (columns = []) => columns.slice(0, -1);
+
+/** The side of a column its resize handle sits on: the inline end, which is the left edge right to left. */
+const endEdge = (el) => (isRTL(el) ? 'w' : 'e');
 
 const widthsOf = (boxes) => Object.fromEntries(
     Object.entries(boxes).map(([key, box]) => [key, Math.round(box.width)])
@@ -169,11 +172,11 @@ export const dynamicTable = definePrimitive({
             resizeDown(event, key, el) {
                 if (context.store.get().disabled) return;
                 measure();
-                resize.pointerdown(event, key, 'e', el);
+                resize.pointerdown(event, key, endEdge(el), el);
             },
-            resizeKey(event, key) {
+            resizeKey(event, key, el) {
                 if (context.store.get().disabled) return;
-                resize.keydown(event, key, 'e');
+                resize.keydown(event, key, endEdge(el));
             },
 
             setSelected(keys) {
@@ -216,6 +219,7 @@ export const dynamicTable = definePrimitive({
             on: { keydown: (event, { el, api }) => api.rowKeydown(event, el) },
         }),
         resize: slot({
+            props: { id: 'string' },
             attrs: (state, part) => ({
                 ...part.api.resize.handleAttrs('e'),
                 'aria-valuenow': part.api.widthOf(state, part.key),
@@ -232,7 +236,7 @@ export const dynamicTable = definePrimitive({
                 // The widths may have changed since the table was drawn.
                 focus: (event, { api }) => api.measure(),
                 pointerdown: (event, { el, api, key }) => api.resizeDown(event, key, el),
-                keydown: (event, { api, key }) => api.resizeKey(event, key),
+                keydown: (event, { el, api, key }) => api.resizeKey(event, key, el),
             },
         }),
     }),

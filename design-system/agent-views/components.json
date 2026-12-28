@@ -14098,7 +14098,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(value, option, details)`, called the moment a row is picked.",
+          "description": "`(value, details)`, called the moment a row is picked. `details.option` is the picked option, and `details.cancel()` refuses the pick.",
           "deprecated": null
         },
         {

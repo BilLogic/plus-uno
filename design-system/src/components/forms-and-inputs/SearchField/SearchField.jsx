@@ -22,7 +22,7 @@ import useFieldId from '../useFieldId';
 import SearchBox from './SearchBox';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { useDisabled, useOpenUnlessDisabled } from '@/lib/disabled';
-import { POPUP_OFFSET } from '@/lib/overlay';
+import { POPUP_OFFSET, changeDetails } from '@/lib/overlay';
 import './SearchField.scss';
 
 export const SEARCH_FIELD_SPACINGS = ['default', 'compact'];
@@ -143,9 +143,9 @@ const SearchField = ({
         focusNext.current = null;
     });
 
-    const setValue = (next) => {
-        if (!controlled) setOwnValue(next);
-        if (onValueChange) onValueChange(next);
+    const setValue = (next, details) => {
+        onValueChange?.(next, details);
+        if (!controlled && !details.canceled) setOwnValue(next);
     };
 
     const collapse = () => {
@@ -157,9 +157,9 @@ const SearchField = ({
         setMotion('grow');
         setExpanded(true);
     };
-    const clear = () => {
+    const clear = (event, reason = 'clear-press') => {
         setExpanded(true);
-        setValue('');
+        setValue('', changeDetails(reason, event));
         focusNext.current = 'field';
     };
     const close = () => {
@@ -240,7 +240,7 @@ const SearchField = ({
 
     const chooseFocusedRow = (row) => {
         if (row.kind === 'recent') {
-            setValue(row.text);
+            setValue(row.text, changeDetails('item-press'));
             setPanelOpen(true);
             inputRef.current?.focus();
             return;
@@ -252,9 +252,10 @@ const SearchField = ({
     };
 
     const chooseSuggestion = (text) => {
-        setValue(text);
+        const details = changeDetails('item-press');
+        setValue(text, details);
         setSuggestionsOpen(false);
-        if (mode === 'basic') onSearch?.(text);
+        if (mode === 'basic' && !details.canceled) onSearch?.(text);
     };
 
     const handleKeyDown = (event) => {
@@ -273,7 +274,7 @@ const SearchField = ({
         event.preventDefault();
         if (hasText) {
             event.stopPropagation();
-            clear();
+            clear(event.nativeEvent, 'escape-key');
         } else {
             event.stopPropagation();
             close();
@@ -473,8 +474,8 @@ const SearchField = ({
                     return;
                 }
                 setComposing(Boolean(details.composing));
-                setValue(next);
-                if (details.reason === 'reset') return;
+                setValue(next, details);
+                if (details.reason === 'reset' || details.canceled) return;
                 if (focusedMode) setPanelOpen(true);
                 else setSuggestionsOpen(next.trim() !== '');
             }}
@@ -526,7 +527,7 @@ const SearchField = ({
             {...controlProps}
             value={value}
             defaultValue={startingText}
-            onValueChange={(next) => setValue(next)}
+            onValueChange={setValue}
         />,
     );
 

@@ -185,7 +185,7 @@ const TypedField = ({ onValueChange, ...props }) => {
     const [value, setValue] = useState('');
     return (
         <div style={wrap}>
-            <TimePicker aria-label="Reminder time" value={value} onValueChange={(next) => { onValueChange(next); setValue(next); }} {...props} />
+            <TimePicker aria-label="Reminder time" value={value} onValueChange={(next, details) => { onValueChange(next, details); setValue(next); }} {...props} />
             <Button>Next</Button>
         </div>
     );
@@ -199,7 +199,7 @@ const savesTyped = (leave, times = TYPED_TIMES) => async ({ args, canvasElement 
         args.onValueChange.mockClear();
         await userEvent.type(field, text);
         await leave(canvasElement);
-        await expect(args.onValueChange.mock.calls, `${text} is saved once`).toEqual([[saved]]);
+        await expect(args.onValueChange.mock.calls, `${text} is saved once`).toEqual([[saved, expect.anything()]]);
         await expect(field, `${text} is shown`).toHaveValue(shown);
         await expect(field).not.toHaveAttribute('aria-invalid');
         await listGone();
@@ -250,24 +250,24 @@ export const ChosenRowWinsOverTheText = {
         await userEvent.keyboard('{ArrowDown}');
         await waitFor(() => expect(highlighted()).toHaveTextContent(/^12:30 PM$/));
         await userEvent.keyboard('{Enter}');
-        await expect(args.onValueChange.mock.calls).toEqual([['12:30 PM']]);
+        await expect(args.onValueChange.mock.calls).toEqual([['12:30 PM', expect.anything()]]);
         await listGone();
 
         await type('2:30');
         await userEvent.keyboard('{ArrowUp}');
         await userEvent.tab();
-        await expect(args.onValueChange.mock.calls).toEqual([['12:30 AM']]);
+        await expect(args.onValueChange.mock.calls).toEqual([['12:30 AM', expect.anything()]]);
         await listGone();
 
         await type('2:30');
         await userEvent.click(await within(document.body).findByRole('option', { name: '2:30 PM' }));
         await userEvent.tab();
-        await expect(args.onValueChange.mock.calls).toEqual([['02:30 PM']]);
+        await expect(args.onValueChange.mock.calls).toEqual([['02:30 PM', expect.anything()]]);
         await listGone();
 
         await type('2:35');
         await userEvent.click(await within(document.body).findByRole('option', { name: /2:35/ }));
-        await expect(args.onValueChange.mock.calls).toEqual([['02:35 AM']]);
+        await expect(args.onValueChange.mock.calls).toEqual([['02:35 AM', expect.anything()]]);
     },
 };
 
@@ -309,7 +309,7 @@ export const TextThatIsNotATime = {
         await refused('2:3');
         await userEvent.keyboard('4pm{Enter}');
         await cleared();
-        await expect(args.onValueChange.mock.calls).toEqual([['04:00 PM']]);
+        await expect(args.onValueChange.mock.calls).toEqual([['04:00 PM', expect.anything()]]);
 
         // Picking a time clears it too, from the whole list, as a press on any row does.
         args.onValueChange.mockClear();
@@ -323,7 +323,7 @@ export const TextThatIsNotATime = {
         await userEvent.click(await within(document.body).findByRole('option', { name: '12:00 PM' }));
         await cleared();
         await expect(field).toHaveValue('12:00 PM');
-        await expect(args.onValueChange.mock.calls).toEqual([['12:00 PM']]);
+        await expect(args.onValueChange.mock.calls).toEqual([['12:00 PM', expect.anything()]]);
     },
 };
 

@@ -25,7 +25,7 @@ describe('PopupSelect, with search', () => {
         await user.type(search, 'cafe');
         expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual(['Café']);
         await user.keyboard('{Enter}');
-        expect(onValueChange).toHaveBeenCalledWith('cafe', STATUS[2], expect.anything());
+        expect(onValueChange).toHaveBeenCalledWith('cafe', expect.objectContaining({ option: STATUS[2] }));
         await waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(0));
         await waitFor(() => expect(screen.getByRole('button', { name: 'Status: Café' })).toHaveFocus());
     });
@@ -137,7 +137,7 @@ describe('PopupSelect, for an agent', () => {
         await agent.act({ steps: [{ ref: entries[0].ref, action: 'setOpen', args: [true] }] });
         await screen.findByRole('combobox', { name: 'Search agent status' });
         await agent.act({ steps: [{ ref: entries[0].ref, action: 'setValue', args: ['past'] }] });
-        await waitFor(() => expect(onValueChange).toHaveBeenCalledWith('past', STATUS[1], expect.anything()));
+        await waitFor(() => expect(onValueChange).toHaveBeenCalledWith('past', expect.objectContaining({ option: STATUS[1] })));
     });
 });
 

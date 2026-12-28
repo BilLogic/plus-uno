@@ -96,7 +96,7 @@ describe('SearchField, active', () => {
         const onValueChange = vi.fn();
         render(<SearchField placeholder="Search students" defaultValue="ada" onValueChange={onValueChange} />);
         await user.click(clear());
-        expect(onValueChange).toHaveBeenLastCalledWith('');
+        expect(onValueChange).toHaveBeenLastCalledWith('', expect.anything());
     });
 
     it('clears on Escape and keeps focus; a second Escape on a field that is not collapsible does nothing more', async () => {
@@ -508,7 +508,7 @@ describe('SearchField, suggestions', () => {
         expect(await screen.findByRole('option', { name: 'Fraction division' })).toBeInTheDocument();
         await user.click(screen.getByRole('option', { name: 'Fraction division' }));
         expect(box).toHaveValue('Fraction division');
-        expect(onValueChange).toHaveBeenLastCalledWith('Fraction division');
+        expect(onValueChange).toHaveBeenLastCalledWith('Fraction division', expect.anything());
         await user.clear(box);
         await user.type(box, 'zzz');
         await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());

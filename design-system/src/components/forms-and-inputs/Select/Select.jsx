@@ -5,7 +5,7 @@ import { Combobox, ComboboxClear, ComboboxInput, createComboboxController } from
 import { Select as SdkSelect, SelectClear, SelectTrigger } from '@ui-sdk/react/select';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useDisabled } from '@/lib/disabled';
-import { useLayer } from '@/lib/overlay';
+import { useLayer, changeDetails } from '@/lib/overlay';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
 import { stopHeldRemoval } from '../_internal/stopHeldRemoval';
@@ -128,10 +128,12 @@ const Select = ({
     const live = !disabled && !readOnly;
 
     /* ---------- value, staged for `commitOnClose` ---------- */
-    // ui-sdk's details for the change being made now, so `onValueChange` can say why.
-    const reasonRef = useRef(null);
+    // The details of the change being made now: ui-sdk's own, or ones for a change it did not report.
+    const detailsRef = useRef(null);
     const emit = (next) => {
-        onValueChange?.(next, { reason: reasonRef.current?.reason ?? 'close', event: reasonRef.current?.event });
+        const details = detailsRef.current ?? changeDetails('close');
+        onValueChange?.(next, details);
+        return !details.canceled;
     };
     const picked = useStagedValue({ multi, value, defaultValue, onChange: emit, staged: multi && commitOnClose });
     const { empty, committed, committedList, current, commit } = picked;
@@ -273,8 +275,8 @@ const Select = ({
 
     /** Runs `fn` with `reason` for `onValueChange`. */
     const because = (reason, fn, event) => {
-        reasonRef.current = { reason, event };
-        try { fn(); } finally { reasonRef.current = null; }
+        detailsRef.current = changeDetails(reason, event);
+        try { fn(); } finally { detailsRef.current = null; }
     };
 
     // Every change ui-sdk makes comes through here: a pick, Backspace, Select all, a clear, an agent.
@@ -283,7 +285,7 @@ const Select = ({
             details.cancel();
             return;
         }
-        reasonRef.current = details;
+        detailsRef.current = details;
         if (details.reason === 'reset') {
             endTyping();
             picked.dropStaging();
@@ -292,7 +294,7 @@ const Select = ({
         try {
             choose(multi ? (next ?? []) : (next ?? ''));
         } finally {
-            reasonRef.current = null;
+            detailsRef.current = null;
         }
     };
 

@@ -448,7 +448,7 @@ export const RangePicksASpan = (args) => {
                 aria-label="Report period"
                 range
                 value={value}
-                onValueChange={(next) => { setValue(next); args.onValueChange(next); }}
+                onValueChange={(next, details) => { setValue(next); args.onValueChange(next, details); }}
             />
         </div>
     );
@@ -464,7 +464,7 @@ RangePicksASpan.play = async ({ args, canvasElement }) => {
     await userEvent.click(await page.findByRole('gridcell', { name: /October 19, 2026/ }));
     await expect(args.onValueChange).not.toHaveBeenCalled();
     await userEvent.click(page.getByRole('gridcell', { name: /October 23, 2026/ }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-23']);
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(['2026-10-19', '2026-10-23'], expect.anything());
 
     await waitFor(() => expect(input).toHaveValue('10/19/2026 – 10/23/2026'));
     await userEvent.click(input);
@@ -506,7 +506,7 @@ TypedEntry.play = async ({ args, canvasElement }) => {
 
     await userEvent.click(input);
     await userEvent.type(input, '10/21/2026{Enter}');
-    await expect(args.onValueChange).toHaveBeenLastCalledWith('2026-10-21');
+    await expect(args.onValueChange).toHaveBeenLastCalledWith('2026-10-21', expect.anything());
     await expect(input).toHaveValue('10/21/2026');
     await expect(input).not.toHaveAttribute('aria-invalid', 'true');
 
@@ -590,7 +590,7 @@ export const ClearControl = (args) => {
             <DatePicker
                 aria-label="Session date"
                 value={value}
-                onValueChange={(next) => { setValue(next); args.onValueChange(next); }}
+                onValueChange={(next, details) => { setValue(next); args.onValueChange(next, details); }}
             />
             <DatePicker
                 aria-label="Report period"
@@ -642,7 +642,7 @@ ClearControl.play = async ({ args, canvasElement }) => {
     args.onValueChange.mockClear();
     await userEvent.click(fieldClear);
     await expect(input).toHaveValue('');
-    await expect(args.onValueChange).toHaveBeenLastCalledWith('');
+    await expect(args.onValueChange).toHaveBeenLastCalledWith('', expect.anything());
     await expect(input).toHaveFocus();
     await expect(canvas.queryByRole('button', { name: 'Clear session date' })).toBeNull();
 
@@ -659,7 +659,7 @@ ClearControl.play = async ({ args, canvasElement }) => {
     args.onValueChange.mockClear();
     await userEvent.click(footerClear);
     await expect(input).toHaveValue('');
-    await expect(args.onValueChange).toHaveBeenLastCalledWith('');
+    await expect(args.onValueChange).toHaveBeenLastCalledWith('', expect.anything());
     await expect(input).toHaveFocus();
 
     // Range DatePicker: clicking the field ✕ empties the span to [null, null] and keeps focus in the field.
@@ -734,9 +734,9 @@ export const RangePopup = {
                     label="Created"
                     today={today}
                     value={range}
-                    onValueChange={(next) => {
+                    onValueChange={(next, details) => {
                         setRange(next);
-                        onValueChange?.(next);
+                        onValueChange?.(next, details);
                     }}
                 />
             </div>
@@ -809,7 +809,7 @@ export const RangePopup = {
 
         await userEvent.click(applyBtn);
         await waitFor(() => expect(canvasElement.ownerDocument.querySelector('.plus-date-range-popup')).toBeNull());
-        await expect(args.onValueChange).toHaveBeenLastCalledWith(['2026-10-08', '2026-10-13']);
+        await expect(args.onValueChange).toHaveBeenLastCalledWith(['2026-10-08', '2026-10-13'], expect.anything());
         await expect(canvas.getByRole('button', { name: 'Created: 10/08/2026 – 10/13/2026' })).toBeVisible();
 
         // Selecting a preset and clicking Apply updates the filter trigger label.
@@ -818,7 +818,7 @@ export const RangePopup = {
         await settleAnimations(reopened);
         await userEvent.click(within(reopened).getByRole('radio', { name: 'Last 7 days' }));
         await userEvent.click(within(reopened).getByRole('button', { name: 'Apply' }));
-        await expect(args.onValueChange).toHaveBeenLastCalledWith(['2026-10-15', '2026-10-21']);
+        await expect(args.onValueChange).toHaveBeenLastCalledWith(['2026-10-15', '2026-10-21'], expect.anything());
         await expect(canvas.getByRole('button', { name: 'Created: Last 7 days' })).toBeVisible();
     },
 };
@@ -839,9 +839,9 @@ export const RangePopupPresetKeyboard = {
                     label="Created"
                     today={today}
                     value={range}
-                    onValueChange={(next) => {
+                    onValueChange={(next, details) => {
                         setRange(next);
-                        onValueChange?.(next);
+                        onValueChange?.(next, details);
                     }}
                 />
             </div>
@@ -886,7 +886,7 @@ export const RangePopupPresetKeyboard = {
         await expect(todayItem).toHaveAttribute('aria-checked', 'true');
 
         await userEvent.click(within(popup).getByRole('button', { name: 'Apply' }));
-        await expect(args.onValueChange).toHaveBeenLastCalledWith(['2026-10-21', '2026-10-21']);
+        await expect(args.onValueChange).toHaveBeenLastCalledWith(['2026-10-21', '2026-10-21'], expect.anything());
     },
 };
 
@@ -906,9 +906,9 @@ export const RangePopupClearCommits = {
                     label="Created"
                     today={today}
                     value={range}
-                    onValueChange={(next) => {
+                    onValueChange={(next, details) => {
                         setRange(next);
-                        onValueChange?.(next);
+                        onValueChange?.(next, details);
                     }}
                 />
             </div>
@@ -924,7 +924,7 @@ export const RangePopupClearCommits = {
         await settleAnimations(popup);
 
         await userEvent.click(within(popup).getByRole('button', { name: 'Clear' }));
-        await expect(args.onValueChange).toHaveBeenLastCalledWith([null, null]);
+        await expect(args.onValueChange).toHaveBeenLastCalledWith([null, null], expect.anything());
         await expect(canvas.getByRole('button', { name: 'Created: All time' })).toBeVisible();
 
         const applyBtn = within(popup).getByRole('button', { name: 'Apply' });
@@ -964,9 +964,9 @@ export const RangePopupPresetBounds = {
                     today={today}
                     minDate="2026-10-20"
                     value={range}
-                    onValueChange={(next) => {
+                    onValueChange={(next, details) => {
                         setRange(next);
-                        onValueChange?.(next);
+                        onValueChange?.(next, details);
                     }}
                 />
                 <DatePicker

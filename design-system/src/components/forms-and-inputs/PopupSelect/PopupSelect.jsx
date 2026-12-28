@@ -132,8 +132,9 @@ const PopupSelect = ({
         if (next === null || next === undefined) return;
         const option = normalized.find((candidate) => candidate.value === next);
         if (!option) return;
-        if (value === undefined) setInternalValue(next);
-        onValueChange?.(next, option.source, details);
+        details.option = option.source;
+        onValueChange?.(next, details);
+        if (!details.canceled && value === undefined) setInternalValue(next);
     };
 
     /** Gives the trigger focus after a close, unless the person has already moved to another control. */
@@ -257,7 +258,7 @@ const PopupSelect = ({
                 onHighlight={(_item, details) => optionListRef.current?.reveal(details.index)}
                 onValueChange={(next, details) => {
                     pick(next, details);
-                    closeAfterPick(details.event);
+                    if (!details.canceled) closeAfterPick(details.event);
                 }}
             >
                 <OptionList
@@ -294,7 +295,7 @@ PopupSelect.propTypes = {
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The value it starts with, when `value` is left out. */
     defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    /** `(value, option, details)`, called the moment a row is picked. */
+    /** `(value, details)`, called the moment a row is picked. `details.option` is the picked option, and `details.cancel()` refuses the pick. */
     onValueChange: PropTypes.func,
     /** What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". */
     label: PropTypes.string,
