@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { createUndoStack, matchesShortcut } from '@ui-sdk/core';
 import { Label } from '@ui-sdk/react/label';
 import { useAgentLayer } from '@/lib/agentLayer';
 import Button from '../../buttons/Button';
@@ -36,7 +37,8 @@ const resolve = (segments, decisions) => segments
  *   steps are named in turn, "Reading your note" then "Fixing wording only".
  * - **review**: each change is tinted in place. Hover one, or press Enter on
  *   it, to see what it was, then Keep or Undo it; the field counts what is left
- *   and offers "Undo all" and "Keep all".
+ *   and offers "Undo all" and "Keep all". Mod and Z takes back the last Keep or
+ *   Undo while changes are left, and Mod, Shift and Z makes it again.
  *
  * `segments` is the tidied note in order: plain strings, and changes as
  * `{ id, from, to }`. When the last change is decided, `onResolve` gets the
@@ -76,11 +78,14 @@ const AiNoteCleanup = ({
     // A new review starts with nothing decided: other changes, or the same ones once `status` has left the review.
     // By their words, since a page may write the list where it uses it, a new array each time it draws.
     const changesKey = JSON.stringify(segments);
+    // The choices made so far in this review, for Mod and Z.
+    const [history] = useState(() => createUndoStack({}));
     const review = useRef(0);
     useEffect(() => {
         review.current += 1;
         setDecisions({});
-    }, [status, changesKey]);
+        history.reset({});
+    }, [status, changesKey, history]);
     // A new tidy has not finished yet.
     useEffect(() => { if (status !== 'idle') setFinished(false); }, [status]);
 
@@ -128,6 +133,7 @@ const AiNoteCleanup = ({
         const next = { ...decisions };
         ids.forEach((id) => { next[id] = decision; });
         setDecisions(next);
+        history.record(next);
         if (hasFocus()) {
             // The next undecided change after this one, else the first left, else the note.
             const from = changes.findIndex((change) => change.id === ids[0]);
@@ -146,9 +152,22 @@ const AiNoteCleanup = ({
                     if (review.current !== current) return;
                     setFinished(false);
                     setDecisions({});
+                    history.reset({});
                 });
             }
         }
+    };
+    // Only while the review is open: once the last change is decided, the note has gone to the page.
+    const handleReviewKeys = (event) => {
+        const redo = matchesShortcut(event.nativeEvent, 'mod+shift+z');
+        if (!redo && !matchesShortcut(event.nativeEvent, 'mod+z')) return;
+        const next = redo ? history.redo() : history.undo();
+        if (!next) return;
+        event.preventDefault();
+        setDecisions(next);
+        const changed = changes.find((change) => Boolean(next[change.id]) !== Boolean(decisions[change.id]));
+        const open = changes.find((change) => !next[change.id]);
+        target.current = changed && !next[changed.id] ? changed.id : open?.id ?? 'note';
     };
     const undecided = () => changes.filter((change) => !decisions[change.id]).map((change) => change.id);
 
@@ -185,7 +204,7 @@ const AiNoteCleanup = ({
             {view === 'review' ? (
                 <>
                     {legend()}
-                    <div ref={reviewRef} className="plus-ai-note__review" role="group" aria-label={`${label}, suggested changes`} tabIndex={-1}>
+                    <div ref={reviewRef} className="plus-ai-note__review" role="group" aria-label={`${label}, suggested changes`} tabIndex={-1} onKeyDown={handleReviewKeys}>
                         <p className="plus-ai-note__text">
                             {segments.map((segment, index) => {
                                 if (typeof segment === 'string') return <React.Fragment key={`text-${index}`}>{segment}</React.Fragment>;
