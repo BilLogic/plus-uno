@@ -121,6 +121,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | ColorPicker | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | CommandMenu | component | enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` |  |
 | CommandMenu | component | exit | Open and close an overlay | `--ds-motion-spatial-exit` · `--ds-motion-appearance-fast` |  |
+| DateInput | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | DatePicker | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | DatePicker | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | DatePicker | component | change | Step to the next or previous | `--ds-motion-spatial-default` |  |
@@ -158,6 +159,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Link | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | LinkButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | LinkIconButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| Listbox | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | NavigationMenu | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | NavigationMenu | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | NavigationMenu | component | change | Swap content in place | `--ds-motion-appearance-fast` |  |
@@ -209,6 +211,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | TagInput | component | change | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TextArea | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TextField | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| TimeInput | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TimePicker | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TimePicker | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TimePicker | component | change | Step to the next or previous | `--ds-motion-spatial-default` |  |

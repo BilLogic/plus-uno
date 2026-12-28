@@ -1,0 +1,123 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as DateInputStories from './DateInput.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={DateInputStories} tags={['dev']} />
+
+<Title />
+A date typed one part at a time, in the order the locale writes it.
+
+<DocsTabs of={DateInputStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/DateInput"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={DateInputStories.Overview} title="Filled" description="The value is month, day and year, each its own part." />
+
+<ComponentExample of={DateInputStories.States} title="States" description="Empty, help, outside the allowed dates, read only, disabled and compact." />
+
+<ComponentExample of={DateInputStories.RightToLeft} title="Right to left" description="The field mirrors; the parts keep the order the locale writes." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={DateInputStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `DateInput` when a person already knows the exact date and typing is fastest. Value and `onValueChange(value, details)` use an ISO date, `2026-11-02`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- `DatePicker`: use when choosing is easier than typing.
+- `DateTimePicker`: use when a date and a time are chosen together.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label.** Names the group.
+2. **Box.** The field box every text field shares.
+3. **Parts.** One input for each unit, with the separators between them.
+4. **Message.** Help, or why the value is not accepted.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The field box, as Text field draws it.</td></tr>
+<tr><td>Focused</td><td>The box rings; the part with the cursor takes the selected fill.</td></tr>
+<tr><td>Invalid</td><td>Danger border and icon, with the reason under the box.</td></tr>
+<tr><td>Read only, disabled</td><td>As every field: neutral fill, or disabled colors and out of the tab order.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Label every field.** A press on the label focuses the first part.
+- **Keyboard.** Digits fill a part and move on; `Up Arrow` and `Down Arrow` step it; `Left Arrow` and `Right Arrow` move between parts; `Backspace` empties it.
+- **Agents** set the whole value at once, under the label.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `DatePicker`: use to choose a day from a month.
+- `TimeInput`: use for a time.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

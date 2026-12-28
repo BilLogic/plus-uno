@@ -96,7 +96,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (112)
+## UI components (115)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -126,6 +126,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [Comment](../../src/components/forms-and-inputs/Comment/index.md)
 - [CompetencyTag](../../src/components/tags/CompetencyTag/index.md)
 - [CountTag](../../src/components/tags/CountTag/index.md)
+- [DateInput](../../src/components/forms-and-inputs/DateInput/index.md)
 - [DatePicker](../../src/components/forms-and-inputs/DatePicker/index.md)
 - [DateTag](../../src/components/tags/DateTag/index.md)
 - [DateTimePicker](../../src/components/forms-and-inputs/DateTimePicker/index.md)
@@ -156,6 +157,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [Link](../../src/components/navigation/Link/index.md)
 - [LinkButton](../../src/components/buttons/LinkButton/index.md)
 - [LinkIconButton](../../src/components/buttons/LinkIconButton/index.md)
+- [Listbox](../../src/components/forms-and-inputs/Listbox/index.md)
 - Logo — exported here, implemented outside `src/components/`; read the source
 - [NavigationMenu](../../src/components/navigation/NavigationMenu/index.md)
 - [NotificationItem](../../src/components/messaging/NotificationItem/index.md)
@@ -200,6 +202,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [TextArea](../../src/components/forms-and-inputs/TextArea/index.md)
 - [TextField](../../src/components/forms-and-inputs/TextField/index.md)
 - [Tile](../../src/components/images-and-icons/Tile/index.md)
+- [TimeInput](../../src/components/forms-and-inputs/TimeInput/index.md)
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
 - [Timeline](../../src/components/text-and-data-display/Timeline/index.md)
 - [Toggle](../../src/components/buttons/Toggle/index.md)

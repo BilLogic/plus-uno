@@ -388,6 +388,27 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'DateInput',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Border color changes on focus and error; the message makes room, then fades in.' },
+    },
+  },
+  {
+    name: 'TimeInput',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'As DateInput.' },
+    },
+  },
+  {
+    name: 'Listbox',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Row fills change color; the message under the list makes room, then fades in.' },
+    },
+  },
+  {
     name: 'ColorPicker',
     tier: 'component',
     events: {

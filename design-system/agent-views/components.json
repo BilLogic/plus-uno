@@ -5665,6 +5665,107 @@
       }
     },
     {
+      "name": "DateInput",
+      "kind": "component",
+      "import": "import { DateInput } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/DateInput/DateInput.jsx",
+      "summary": "DateInput — a date typed one part at a time (month, day, year, in the order the locale writes them), for a date a person knows by heart, such as a birthday. There is no calendar; to choose a day by looking at a month, use `DatePicker`. ui-sdk's DateInput in a PLUS field. The value is an ISO date, `2026-11-02`, or with a time `granularity` a local date and time, `2026-11-02T14:30`.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "An ISO date, `2026-11-02`, or `null` for empty. Leave it out to let the field keep its own.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The date an uncontrolled field starts with.",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The earliest date allowed, ISO.",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The latest date allowed, ISO.",
+          "deprecated": null
+        },
+        {
+          "name": "unavailable",
+          "type": "any",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Days that can't be chosen, as `Calendar` matchers: dates, ranges, weekdays or a function.",
+          "deprecated": null
+        },
+        {
+          "name": "granularity",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "day",
+            "hour",
+            "minute",
+            "second"
+          ],
+          "description": "The smallest part shown. A time part makes the value a date and time.",
+          "deprecated": null
+        },
+        {
+          "name": "hourCycle",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "12",
+            "24"
+          ],
+          "description": "A 12 or 24 hour clock. The locale's when left out.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "States",
+        "RightToLeft",
+        "OrderRightToLeft",
+        "Typing",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "react/date-input",
+          "react/field",
+          "react/label",
+          "react/scroll-area"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
+    },
+    {
       "name": "DatePicker",
       "kind": "component",
       "import": "import { DatePicker } from '@/components';",
@@ -12035,6 +12136,285 @@
       }
     },
     {
+      "name": "Listbox",
+      "kind": "component",
+      "import": "import { Listbox } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/Listbox/Listbox.jsx",
+      "summary": "Listbox — one choice, or several, from a list that stays open. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the list. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Submits the choice with a form, one entry per pick.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the list. It names the list.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "A form does not submit with nothing picked.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Hides the label visually. It still names the list.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help under the list. A message takes its place.",
+          "deprecated": null
+        },
+        {
+          "name": "options",
+          "type": "array",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Strings, or objects with `value`, `label`, `description`, `disabled`, `group`, `elemBefore` and `elemAfter`, as Select takes.",
+          "deprecated": null
+        },
+        {
+          "name": "multiple",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Several options can be picked; the value is then a list.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The picked option's `value`, a list with `multiple`, or `null` for none.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The choice an uncontrolled list starts with.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(value, details)`; `details.cancel()` keeps the old choice.",
+          "deprecated": null
+        },
+        {
+          "name": "marker",
+          "type": "enum",
+          "required": false,
+          "default": "'check'",
+          "values": [
+            "check",
+            "radio",
+            "none"
+          ],
+          "description": "How a single pick is marked: a check at the row's end, a radio before it, or the fill alone. A `multiple` list shows checkboxes.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": "'default'",
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` draws 32 rows; `compact` draws 24 rows.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Dims the list and takes it out of the tab order and the form.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The list can be browsed but the choice stays.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Draws the error border; `errorMessage` says why.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Why the choice is not accepted.",
+          "deprecated": null
+        },
+        {
+          "name": "warningMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the warning border and says this.",
+          "deprecated": null
+        },
+        {
+          "name": "successMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Says the choice is confirmed.",
+          "deprecated": null
+        },
+        {
+          "name": "emptyMessage",
+          "type": "node",
+          "required": false,
+          "default": "'No options'",
+          "values": null,
+          "description": "Shown when `options` is empty.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class on the field wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the field wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "Picking",
+        "Multiple",
+        "Groups",
+        "States",
+        "RightToLeft",
+        "Interactive"
+      ],
+      "tokens": [
+        "--border-width-default",
+        "--dropdown-menu-max-height",
+        "--ds-background-disabled",
+        "--ds-background-input",
+        "--ds-background-neutral",
+        "--ds-border-danger",
+        "--ds-border-disabled",
+        "--ds-border-input",
+        "--ds-border-warning",
+        "--ds-text",
+        "--popup-radius"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/combobox",
+          "react/field",
+          "react/label",
+          "react/listbox",
+          "react/select"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
       "name": "Logo",
       "kind": "component",
       "import": "import { Logo } from '@/components';",
@@ -15925,7 +16305,7 @@
       "import": "import { Range } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Range/Range.jsx",
-      "summary": "Range — slider over a numeric span. A range input carries its value, never its meaning: \"49\" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.",
+      "summary": "Range — slider over a numeric span. A range input carries its value, never its meaning: \"49\" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. A `value` of two numbers draws two handles that stop at each other; the label then names the pair and `thumbLabels` name the handles. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.",
       "props": [
         {
           "name": "id",
@@ -15983,20 +16363,20 @@
         },
         {
           "name": "value",
-          "type": "number",
+          "type": "number or arrayOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": "The current value, for a controlled slider. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled.",
+          "description": "The current value, for a controlled slider: a number, or `[start, end]` for two handles. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled.",
           "deprecated": null
         },
         {
           "name": "defaultValue",
-          "type": "number",
+          "type": "number or arrayOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The starting value of an uncontrolled slider. Two numbers, `[start, end]`, draw two handles.",
           "deprecated": null
         },
         {
@@ -16023,7 +16403,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with `(value, details)` as the value moves.",
+          "description": "Called with `(value, details)` as the value moves. With two handles `value` is the pair and `details.thumb` says which moved.",
           "deprecated": null
         },
         {
@@ -16045,6 +16425,54 @@
             "edge"
           ],
           "description": "`edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`.",
+          "deprecated": null
+        },
+        {
+          "name": "largeStep",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "How far Page Up, Page Down and Shift with an arrow move. Ten steps when left out.",
+          "deprecated": null
+        },
+        {
+          "name": "minStepsBetweenThumbs",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "With two handles, how many steps apart they stay.",
+          "deprecated": null
+        },
+        {
+          "name": "thumbLabels",
+          "type": "arrayOf",
+          "required": false,
+          "default": "['Minimum', 'Maximum']",
+          "values": null,
+          "description": "With two handles, the accessible names of the start and end handle.",
+          "deprecated": null
+        },
+        {
+          "name": "appearance",
+          "type": "enum",
+          "required": false,
+          "default": "'standard'",
+          "values": [
+            "standard",
+            "strip"
+          ],
+          "description": "`strip` draws a tall track with a bar for each handle, for picking a part of a recording or a timeline.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks drawn over the track, such as where a video is now. Place them by percentage with `insetInlineStart`, and keep them out of the pointer's way.",
           "deprecated": null
         },
         {
@@ -16079,17 +16507,30 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "DisabledState"
+        "DisabledState",
+        "TwoHandles",
+        "TwoHandlesKeys",
+        "Strip"
       ],
       "tokens": [
+        "--border-width-selected",
         "--control-md",
+        "--control-xl",
         "--ds-background-disabled",
         "--ds-background-neutral",
+        "--ds-background-selected",
         "--ds-background-selected-bold",
         "--ds-background-selected-bold-hovered",
+        "--ds-border-disabled",
+        "--ds-border-focused",
+        "--ds-border-selected",
         "--ds-icon-disabled",
         "--ds-shadow-raised",
+        "--focus-ring-width",
+        "--inline-md",
         "--radius-full",
+        "--radius-md",
+        "--radius-sm",
         "--range-dot-size-default",
         "--range-track-height-4",
         "--stack-sm"
@@ -23281,12 +23722,103 @@
       }
     },
     {
+      "name": "TimeInput",
+      "kind": "component",
+      "import": "import { TimeInput } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/TimeInput/TimeInput.jsx",
+      "summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows. It also reads TimePicker's \"02:30 PM\", and TimePicker reads this one's.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A 24-hour time, `14:30`, or `null` for empty. `02:30 PM` is read too.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The time an uncontrolled field starts with.",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The earliest time allowed, `09:00`.",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The latest time allowed, `17:30`.",
+          "deprecated": null
+        },
+        {
+          "name": "granularity",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "hour",
+            "minute",
+            "second"
+          ],
+          "description": "The smallest part shown.",
+          "deprecated": null
+        },
+        {
+          "name": "hourCycle",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "12",
+            "24"
+          ],
+          "description": "A 12 or 24 hour clock. The locale's when left out.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "States",
+        "RightToLeft",
+        "OrderRightToLeft",
+        "Typing",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/label",
+          "react/scroll-area",
+          "react/time-input"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": []
+      }
+    },
+    {
       "name": "TimePicker",
       "kind": "component",
       "import": "import { TimePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
-      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
       "props": [
         {
           "name": "id",

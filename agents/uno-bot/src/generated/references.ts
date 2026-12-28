@@ -1368,17 +1368,18 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`checkbox\` | \`Checkbox\`, \`CheckboxGroup\` | |
 | \`collapsible\` | \`AiQuestionBlock\`, \`AiSources\`, \`EvidenceBlock\`, \`NavigationMenu\`, \`Section\`, \`Sidebar\` | \`AiMessage\` |
 | \`color-picker\` | \`ColorPicker\` | |
-| \`combobox\` | \`PopupSelect\`, \`Select\`, \`TagInput\` | |
+| \`combobox\` | \`PopupSelect\`, \`Select\`, \`TagInput\` | \`Listbox\` |
 | \`command\` | \`CommandMenu\` | |
+| \`date-input\` | \`DateInput\` | |
 | \`date-picker\` | \`DatePicker\` | |
 | \`dialog\` | \`AiChat\`, \`Frame\`, \`Modal\`, \`Panel\` | |
-| \`field\` | \`Fieldset\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateTimePicker\`, \`FileUpload\`, \`InlineEdit\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\` |
+| \`field\` | \`Fieldset\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DateTimePicker\`, \`FileUpload\`, \`InlineEdit\`, \`Listbox\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\` |
 | \`file-input\` | \`FileUpload\`, \`PromptInput\` | |
 | \`hover-card\` | \`Popup\` | |
 | \`image-cropper\` | \`ImageCropper\` | |
 | \`input\` | \`SearchField\`, \`TextField\` | |
-| \`label\` | \`AiNoteCleanup\`, \`Switch\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateTimePicker\`, \`Fieldset\`, \`FileUpload\`, \`InlineEdit\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\` |
-| \`listbox\` | \`Cascader\`, \`PopupSelect\`, \`TagInput\` | \`Select\` |
+| \`label\` | \`AiNoteCleanup\`, \`Switch\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DateTimePicker\`, \`Fieldset\`, \`FileUpload\`, \`InlineEdit\`, \`Listbox\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\` |
+| \`listbox\` | \`Cascader\`, \`Listbox\`, \`PopupSelect\`, \`TagInput\` | \`Select\` |
 | \`menu\` | \`DropdownMenu\` | \`AvatarGroup\`, \`DynamicTable\`, \`RichTextEditor\`, \`TableBulkActions\`, \`Tabs\`, \`TagGroup\` |
 | \`menubar\` | \`Menubar\` | |
 | \`meter\` | \`ProgressBar\` | |
@@ -1391,15 +1392,16 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`progress\` | \`ProgressBar\`, \`ProgressRing\` | |
 | \`radio\` | \`ChoiceGrid\`, \`DatePicker\`, \`Radio\`, \`RadioGroup\` | |
 | \`rating\` | \`Rating\` | |
-| \`scroll-area\` | \`AiChat\` | \`Cascader\`, \`ChoiceGrid\`, \`ColorPicker\`, \`CommandMenu\`, \`DatePicker\`, \`Dialog\`, \`DynamicTable\`, \`Frame\`, \`HeadCell\`, \`PopupSelect\`, \`PromptInput\`, \`ScrollBar\`, \`SearchField\`, \`Select\`, \`StaticTable\`, \`Table\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\`, \`TreeTable\` |
+| \`scroll-area\` | \`AiChat\` | \`Cascader\`, \`ChoiceGrid\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DatePicker\`, \`Dialog\`, \`DynamicTable\`, \`Frame\`, \`HeadCell\`, \`PopupSelect\`, \`PromptInput\`, \`ScrollBar\`, \`SearchField\`, \`Select\`, \`StaticTable\`, \`Table\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\`, \`TreeTable\` |
 | \`segmented-control\` | \`SegmentedControl\` | |
-| \`select\` | \`Select\` | \`PopupSelect\`, \`TagInput\` |
+| \`select\` | \`Select\` | \`Listbox\`, \`PopupSelect\`, \`TagInput\` |
 | \`separator\` | \`Separator\` | |
 | \`slider\` | \`Range\` | |
 | \`stepper\` | \`ProgressTracker\` | |
 | \`switch\` | \`Switch\` | |
 | \`tabs\` | \`Tabs\` | |
 | \`textarea\` | \`TextArea\` | |
+| \`time-input\` | \`TimeInput\` | |
 | \`timeline\` | \`Timeline\` | |
 | \`toast\` | \`Flag\` | |
 | \`toggle\` | \`Button\`, \`Toggle\`, \`ToggleGroup\` | |
@@ -1546,9 +1548,10 @@ ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md
 | Label a control and show its errors | Built into every PLUS field; \`Fieldset\` for a group |
 | Enter several values as tags | \`TagInput\` |
 | Enter a one-time code | \`OneTimeCode\` |
-| Enter a date or a time | \`DatePicker\`, \`TimePicker\`, \`DateTimePicker\` |
+| Enter a date or a time | \`DatePicker\`, \`TimePicker\`, \`DateTimePicker\`; typed only, \`DateInput\`, \`TimeInput\` |
 | Pick days from a month | \`Calendar\` |
-| Pick a number by dragging | \`Range\` |
+| Pick a number, or a span, by dragging | \`Range\` |
+| Choose from a list that stays open | \`Listbox\` |
 | Give a score | \`Rating\` |
 | Pick a color | \`ColorPicker\` |
 | Add files | \`FileUpload\` |

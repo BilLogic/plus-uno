@@ -47,6 +47,10 @@ export default {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
+        appearance: { control: 'inline-radio', options: ['standard', 'strip'], table: { category: 'Content' } },
+        largeStep: { control: 'number', table: { category: 'Behavior' } },
+        minStepsBetweenThumbs: { control: 'number', table: { category: 'Behavior' } },
+        thumbLabels: { control: 'object', table: { category: 'Content' } },
         id: { control: false, table: { disable: true, category: 'Development' } },
         name: { control: false, table: { disable: true, category: 'Development' } },
         defaultValue: { control: false, table: { disable: true, category: 'Development' } },
@@ -282,3 +286,30 @@ export const DisabledState = {
         await expect(getComputedStyle(thumb).backgroundColor).toBe(tokenColor(canvasElement, '--ds-icon-disabled'));
     },
 };
+
+/** Two numbers draw two handles. They stop at each other, and Tab reaches each. */
+export const TwoHandles = () => (
+    <div style={{ maxWidth: 'var(--panel-max-width)' }}>
+        <Range label="Session minutes" thumbLabels={['Warm-up ends', 'Wrap-up starts']} defaultValue={[10, 50]} max={60} minStepsBetweenThumbs={5} />
+    </div>
+);
+
+export const TwoHandlesKeys = () => <TwoHandles />;
+TwoHandlesKeys.parameters = { docs: { disable: true } };
+TwoHandlesKeys.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const start = canvas.getByRole('slider', { name: 'Warm-up ends' });
+    start.focus();
+    await userEvent.keyboard('{End}');
+    await waitFor(() => expect(start.value).toBe('45'));
+    await expect(canvas.getByRole('slider', { name: 'Wrap-up starts' }).value).toBe('50');
+};
+
+/** `appearance="strip"` draws a tall track with a bar for each handle; `children` draw marks over it. */
+export const Strip = () => (
+    <div style={{ maxWidth: 'var(--panel-max-width)' }}>
+        <Range appearance="strip" label="Clip" thumbLabels={['Clip start', 'Clip end']} min={360} max={600} defaultValue={[420, 570]} largeStep={10}>
+            <span aria-hidden="true" style={{ position: 'absolute', insetBlock: 0, insetInlineStart: '54%', inlineSize: 'var(--border-width-selected)', backgroundColor: 'var(--ds-text)', pointerEvents: 'none' }} />
+        </Range>
+    </div>
+);

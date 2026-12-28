@@ -32,9 +32,10 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
 | Enter several values as tags | `TagInput` |
 | Enter a one-time code | `OneTimeCode` |
-| Enter a date or a time | `DatePicker`, `TimePicker`, `DateTimePicker` |
+| Enter a date or a time | `DatePicker`, `TimePicker`, `DateTimePicker`; typed only, `DateInput`, `TimeInput` |
 | Pick days from a month | `Calendar` |
-| Pick a number by dragging | `Range` |
+| Pick a number, or a span, by dragging | `Range` |
+| Choose from a list that stays open | `Listbox` |
 | Give a score | `Rating` |
 | Pick a color | `ColorPicker` |
 | Add files | `FileUpload` |
@@ -78,16 +79,13 @@ differs from the rest of its component's.
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `button` | `Button` |
-| `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel`, on ui-sdk's `dialog`: a drawer leaves the `Frame` for the window's edge, takes the window's full height and slides in, and all it adds is a swipe to close on touch |
-| `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
+| `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, **not wrapped** |
 | `file-input` | `FileUpload` |
-| `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
+| `listbox` | `Listbox` for a list that stays open; `Select` or `PopupSelect` for one that opens |
 | `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
 | `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
-| `slider` | `Range` for one value; a start and an end on one track is **not wrapped** |
-| `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |
 | `toggle` | `Toggle` |
 | `ToggleGroup` | `ToggleGroup` |
 | `token-input` | `TagInput` |

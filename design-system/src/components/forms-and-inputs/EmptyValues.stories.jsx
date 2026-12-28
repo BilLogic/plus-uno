@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import {
-    AiNoteCleanup, Button, Calendar, Cascader, Checkbox, CheckboxGroup, ChoiceGrid, ColorPicker, DatePicker, DateTimePicker, FeedbackRating, FileUpload, FilterMenu, InlineEditableTextfield,
+    AiNoteCleanup, Button, Calendar, Cascader, Checkbox, CheckboxGroup, ChoiceGrid, ColorPicker, DateInput, DatePicker, DateTimePicker, FeedbackRating, FileUpload, FilterMenu, InlineEditableTextfield, Listbox,
     OneTimeCode, PopupSelect, PromptInput, RadioGroup, Range, Rating, RichTextEditor, SearchField, SegmentedControl, Select, Switch, TagInput,
-    TextArea, TextField, TimePicker, Toggle, ToggleGroup, TreeSelect,
+    TextArea, TextField, TimeInput, TimePicker, Toggle, ToggleGroup, TreeSelect,
 } from '@/components';
 
 /**
@@ -65,6 +65,9 @@ const FIELDS = {
     month: ['2026-10-05', (value) => <Calendar aria-label="Month" defaultMonth="2026-10" value={value} />],
     start: ['2026-10-05', (value) => <DateTimePicker label="Starts" name="start" timeZone="America/New_York" dateValue={value} timeValue={value && '02:30 PM'} />],
     rated: ['helpful', (value) => <FeedbackRating label="Was this helpful?" value={value} />],
+    typedDay: ['2026-10-05', (value) => <DateInput label="Typed day" name="typedDay" locale="en-US" value={value} />],
+    typedTime: ['14:30', (value) => <TimeInput label="Typed time" name="typedTime" locale="en-US" value={value} />],
+    listed: ['algebra', (value) => <Listbox label="Listed" name="listed" options={SUBJECTS} value={value} />],
     amount: [40, (value) => <Range label="Amount" name="amount" value={value} />],
     stars: [3, (value) => <Rating label="Stars" name="stars" value={value} />],
     view: ['table', (value) => <SegmentedControl label="View" options={[{ value: 'table', label: 'Table' }, { value: 'cards', label: 'Cards' }]} value={value} />],
