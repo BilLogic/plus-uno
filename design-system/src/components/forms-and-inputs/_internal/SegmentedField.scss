@@ -53,6 +53,13 @@ input.plus-segmented-field__segment {
         }
     }
 
+    // ui-sdk selects the part's text as it takes focus. The fill above already marks the part, so the
+    // browser's highlight is not drawn over it.
+    &:focus::selection {
+        background-color: transparent;
+        color: var(--ds-text-selected);
+    }
+
     &:disabled {
         color: var(--ds-text-disabled);
         cursor: not-allowed;
@@ -61,6 +68,10 @@ input.plus-segmented-field__segment {
     @media (forced-colors: active) {
         &:focus {
             background-color: Highlight;
+            color: HighlightText;
+        }
+
+        &:focus::selection {
             color: HighlightText;
         }
     }

@@ -17324,6 +17324,10 @@
   input.plus-segmented-field__segment:focus::placeholder {
     color: var(--ds-text-selected);
   }
+  input.plus-segmented-field__segment:focus::selection {
+    background-color: transparent;
+    color: var(--ds-text-selected);
+  }
   input.plus-segmented-field__segment:disabled {
     color: var(--ds-text-disabled);
     cursor: not-allowed;
@@ -17331,6 +17335,9 @@
   @media (forced-colors: active) {
     input.plus-segmented-field__segment:focus {
       background-color: Highlight;
+      color: HighlightText;
+    }
+    input.plus-segmented-field__segment:focus::selection {
       color: HighlightText;
     }
   }
