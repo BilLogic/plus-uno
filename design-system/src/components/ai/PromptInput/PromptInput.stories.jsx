@@ -374,7 +374,7 @@ Skills.play = async ({ canvasElement }) => {
     await expect(canvas.getByRole('textbox', { name: 'Message to AI chat' })).toHaveAttribute('aria-controls');
     await waitFor(() => expect(body.getAllByRole('option')).toHaveLength(1));
     // The list clears the field's focus ring by --stack-lg.
-    const skillsList = body.getByRole('listbox', { name: 'Skills' }).closest('.plus-prompt-skills');
+    const skillsList = body.getByRole('listbox', { name: 'Skills' }).closest('.plus-trigger-menu');
     const skillsBox = canvasElement.querySelector('.plus-field');
     await waitFor(() => expect(Math.round(skillsBox.getBoundingClientRect().top - skillsList.getBoundingClientRect().bottom), 'skills list offset matches --stack-lg').toBe(Math.round(tokenLength(canvasElement, '--stack-lg'))));
     // Not `keys`: while it runs, ui-sdk's test kit takes what is announced.
@@ -442,7 +442,7 @@ Mentions.play = async ({ canvasElement }) => {
     await waitFor(() => expect(body.getAllByRole('option')).toHaveLength(1));
     await expect(body.getByRole('listbox', { name: 'Mentions' })).toBeVisible();
     // The "@" list shares TriggerList, so it clears the field by --stack-lg too.
-    const mentionsList = body.getByRole('listbox', { name: 'Mentions' }).closest('.plus-prompt-skills');
+    const mentionsList = body.getByRole('listbox', { name: 'Mentions' }).closest('.plus-trigger-menu');
     const mentionsBox = canvasElement.querySelector('.plus-field');
     await waitFor(() => expect(Math.round(mentionsBox.getBoundingClientRect().top - mentionsList.getBoundingClientRect().bottom), 'mentions list offset matches --stack-lg').toBe(Math.round(tokenLength(canvasElement, '--stack-lg'))));
     await keys('Enter');
@@ -593,8 +593,8 @@ NewListsEveryRender.play = async ({ canvasElement }) => {
     let opened = 0;
     p.field.focus();
     await type('/zz');
-    await waitFor(() => expect(document.querySelector('.plus-prompt-skills')).toBeNull());
-    const watch = new MutationObserver(() => { if (document.querySelector('.plus-prompt-skills')) opened += 1; });
+    await waitFor(() => expect(document.querySelector('.plus-trigger-menu')).toBeNull());
+    const watch = new MutationObserver(() => { if (document.querySelector('.plus-trigger-menu')) opened += 1; });
     watch.observe(document.body, { childList: true, subtree: true });
     await type('z');
     await keys('Enter');

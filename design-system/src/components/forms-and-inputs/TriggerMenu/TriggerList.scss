@@ -1,9 +1,9 @@
 @use '../../../styles/popup-fit' as *;
 
-// The composer's lists, for skills and mentions: an overlay surface exactly as
-// wide as the composer, as tall as its rows up to the height a select list
+// The lists a typed character opens: an overlay surface exactly as
+// wide as what it is anchored to, as tall as its rows up to the height a select list
 // takes or the room it has, then the list scrolls.
-.plus-prompt-skills {
+.plus-trigger-menu {
     // Undo the browser's popover style; ui-sdk places it with inline top and left.
     position: fixed;
     inset: auto;
@@ -23,17 +23,17 @@
     color: var(--ds-text);
 }
 
-.plus-prompt-skills__list {
+.plus-trigger-menu__list {
     position: relative;
     max-height: calc(var(--control-md) * 8);
     overflow-y: auto;
 }
 
-.plus-prompt-skills__list:not(:empty) {
+.plus-trigger-menu__list:not(:empty) {
     padding-block: var(--pad-y-sm);
 }
 
-.plus-prompt-skills__option {
+.plus-trigger-menu__option {
     display: flex;
     align-items: center;
     gap: var(--inline-md);
@@ -48,20 +48,20 @@
 }
 
 // Icons differ in width; one column keeps the names aligned.
-.plus-prompt-skills__icon {
+.plus-trigger-menu__icon {
     display: inline-flex;
     flex: none;
     justify-content: center;
     width: 1.25em;
 }
 
-.plus-prompt-skills__text {
+.plus-trigger-menu__text {
     display: flex;
     flex-direction: column;
     min-width: 0;
 }
 
-.plus-prompt-skills__description {
+.plus-trigger-menu__description {
     font: var(--body-sm);
     color: var(--ds-text-subtle);
 }

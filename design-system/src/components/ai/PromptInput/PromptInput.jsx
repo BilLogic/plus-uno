@@ -15,7 +15,7 @@ import { changeDetails } from '@/lib/overlay';
 import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import GenerativeBorder from '../GenerativeBorder';
-import TriggerList from './TriggerList';
+import TriggerList from '../../forms-and-inputs/TriggerMenu/TriggerList';
 import FileItem from '../../forms-and-inputs/FileItem';
 import Tag from '../../tags/Tag';
 import SkillIcon from './SkillIcon';
@@ -161,6 +161,11 @@ const PromptInput = ({
     // The lists are ui-sdk's trigger menu; open and trigger are mirrored here for the Skills button.
     const listStays = useOpenUnlessDisabled({ disabled, open: listOpen, onClose: () => setListOpen(false), control: () => controlRef.current });
     const hasLists = (skills.length > 0 || mentions.length > 0) && !disabled;
+    // A picked skill is shown above the text, so its "/" leaves nothing behind.
+    const lists = useMemo(() => [
+        { char: '/', label: 'Skills', items: skills, insert: () => '', defaultIcon: 'generate' },
+        { char: '@', label: 'Mentions', items: mentions },
+    ], [skills, mentions]);
     const menuOpen = hasLists && listStays;
     const skillsOpen = menuOpen && trigger === '/';
 
@@ -373,13 +378,12 @@ const PromptInput = ({
                     editor={editor}
                     controller={controller}
                     anchor={rootRef}
-                    skills={skills}
-                    mentions={mentions}
+                    lists={lists}
                     open={menuOpen}
                     trigger={trigger}
                     isShut={isShut}
                     onOpenChange={handleListOpenChange}
-                    onSkill={chooseSkill}
+                    onSelect={(item, details) => { if (details.trigger === '/') chooseSkill(item); }}
                 />
             )}
             <GenerativeBorder isActive={isLoading} radius="radius-control-lg">
