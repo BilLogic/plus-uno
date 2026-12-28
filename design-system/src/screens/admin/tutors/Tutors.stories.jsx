@@ -122,12 +122,12 @@ export const FilterWithNoMatch = {
     args: {
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSearch: 'Lakeview',
+        defaultSearch: 'Nobody',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 3, name: 'No match in My tutors' });
-        await expect(canvas.getByText('“Lakeview” is not one of your 28 tutors.')).toBeInTheDocument();
+        await expect(canvas.getByText('No name or next session’s school among your 28 tutors has “Nobody”.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
         await expect(canvas.getByText('0 of 28 tutors')).toBeInTheDocument();
     },
@@ -275,8 +275,8 @@ export const TestSearchAndReset = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const searchInput = await canvas.findByPlaceholderText('Search tutor name');
-        await userEvent.type(searchInput, 'Lakeview');
+        const searchInput = await canvas.findByPlaceholderText('Search name or school');
+        await userEvent.type(searchInput, 'Nobody');
 
         await waitFor(() => {
             expect(canvas.getByRole('heading', { level: 3, name: 'No match in My tutors' })).toBeInTheDocument();
@@ -305,7 +305,7 @@ export const TestSearchKeepsWidth = {
         const canvas = within(canvasElement);
         for (const width of [1024, 1440]) {
             await withTestViewport(width, 900, async () => {
-                const field = (await canvas.findByPlaceholderText('Search tutor name')).closest('.plus-search-field');
+                const field = (await canvas.findByPlaceholderText('Search name or school')).closest('.plus-search-field');
                 await waitFor(() => expect(field.getBoundingClientRect().width, `at ${width}`).toBeCloseTo(240, 0));
                 await expect(canvas.getByRole('button', { name: 'Reset filters' }), `Reset at ${width}`).toBeVisible();
             });
