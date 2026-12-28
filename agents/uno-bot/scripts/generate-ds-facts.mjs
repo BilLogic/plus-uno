@@ -127,9 +127,10 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
  * 338k: the two Panel hang tokens, over after merging main.
  * 339k: the RowAction tip and the DynamicTable lost-sort fallback, over after merging main.
  * 340k: 44 prop defaults the component data had missed (`disabled` is `false`), 210 bytes over.
+ * 345k: Field and TriggerMenu joined the design system.
  * Raise it in a PR that says what the bytes bought.
  */
-export const DS_FACTS_BYTE_BUDGET = 340_000;
+export const DS_FACTS_BYTE_BUDGET = 345_000;
 
 /**
  * Null when `payload` fits the budget, else what to say: the overrun in UTF-8 bytes.

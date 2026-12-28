@@ -8034,6 +8034,164 @@
       }
     },
     {
+      "name": "Field",
+      "kind": "component",
+      "import": "import { Field } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/Field/Field.jsx",
+      "summary": "`Field` -- the label, caption and error every PLUS field draws, around a control PLUS has no field for, such as a list that stays open or a picker of your own. `TextField`, `Select` and the rest already draw theirs. The one child gets `id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`, `aria-required` and `disabled`. A function child is called with the same, to put them on the right element.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The control's id. One is made when you leave it out.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Names the control.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case after the label.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Keeps the label for a screen reader and takes it out of sight.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help under the control. A message takes its place.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Draws the error and sets `aria-invalid`; `errorMessage` says why, and is announced.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shown in place of `caption` when `invalid` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "warningMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A warning under the control. The value is accepted.",
+          "deprecated": null
+        },
+        {
+          "name": "successMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A confirmation under the control.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Tells a screen reader the control has to be filled in.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Greys the label and tells the control.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names for the outer element.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "element or func",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The control, or a function called with the props to put on it.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Tones",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/label"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "invalid",
+          "required",
+          "disabled"
+        ],
+        "events": []
+      }
+    },
+    {
       "name": "Fieldset",
       "kind": "component",
       "import": "import { Fieldset } from '@/components';",

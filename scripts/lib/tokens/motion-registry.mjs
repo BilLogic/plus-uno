@@ -402,6 +402,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'Field',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'The caption moves as every PLUS field caption does: an error makes room, then fades in.' },
+    },
+  },
+  {
     name: 'TextArea',
     tier: 'component',
     events: {

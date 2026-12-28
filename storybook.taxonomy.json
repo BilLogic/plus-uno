@@ -46,6 +46,7 @@
       "Date time picker",
       "Date picker",
       "Time picker",
+      "Field",
       "Fieldset",
       "Label and caption",
       "File upload",
@@ -329,6 +330,7 @@
           "Date picker",
           "Time picker"
         ],
+        "Field",
         "Fieldset",
         "Label and caption",
         "File upload",
