@@ -697,6 +697,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'TimeTracks',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The selected border and the lifted shadow fade. A block follows the pointer and the keys at once, with no easing.' },
+    },
+  },
+  {
     name: 'TreeTable',
     tier: 'component',
     events: {

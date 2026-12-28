@@ -57,6 +57,7 @@
     "Fieldset": ["form layout", "form section"],
     "Separator": ["divider", "rule"],
     "Waterfall": ["run steps", "trace", "step timing"],
-    "Timeline": ["activity log", "event history", "audit trail", "changelog"]
+    "Timeline": ["activity log", "event history", "audit trail", "changelog"],
+    "Time tracks": ["schedule", "calendar blocks", "gantt", "booking", "video timeline"]
   }
 }

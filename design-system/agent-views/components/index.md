@@ -96,7 +96,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (112)
+## UI components (113)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -201,6 +201,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [TextField](../../src/components/forms-and-inputs/TextField/index.md)
 - [Tile](../../src/components/images-and-icons/Tile/index.md)
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
+- [TimeTracks](../../src/components/text-and-data-display/TimeTracks/index.md)
 - [Timeline](../../src/components/text-and-data-display/Timeline/index.md)
 - [Toggle](../../src/components/buttons/Toggle/index.md)
 - [ToggleGroup](../../src/components/buttons/ToggleGroup/index.md)

@@ -134,6 +134,7 @@
       "Tree table",
       "Tree",
       "Timeline",
+      "Time tracks",
       "Waterfall"
     ],
     "Utilities": [
@@ -437,6 +438,7 @@
         "Table",
         "Tree",
         "Timeline",
+        "Time tracks",
         "Waterfall"
       ],
       "Utilities",
