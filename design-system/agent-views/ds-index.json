@@ -112461,7 +112461,7 @@
 					"createLasso",
 					"createArea"
 				],
-				"need": "Drag or select an area",
+				"need": "Drag on a canvas or draw to select",
 				"partly": false
 			},
 			{

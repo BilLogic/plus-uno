@@ -2789,11 +2789,9 @@ prints these steps:
 
 # What a person needs to do → the PLUS component
 
-PLUS's version of the component table in the `ui-sdk` skill's
-`references/build-interface.md`. Use the PLUS component wherever one is named;
-read its page with `npm run ds -- get <Name>`. A **not wrapped** row is a
-gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. To start from a
-ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
+The `ui-sdk` skill's component table, in PLUS components. Read a page with
+`npm run ds -- get <Name>`. A **not wrapped** row is a gap: build it by
+`docs/engineering/ui-sdk.md` § Pick the path. For a ui-sdk name, see its
 § Use ours instead.
 
 | The person needs to | PLUS component |
@@ -2843,7 +2841,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Sort, select or act on rows | `DynamicTable` |
 | Pick two numbers | `XYPad` |
 | Pick dark mode | `ThemeControl` |
-| Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
+| Scroll a very long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
 | Put a list or tree in order | `SortableList`, `SortableTree` |
 | Paste a block of values | `CellGrid` |
 | Box-select tiles | `SelectionGrid` |
@@ -2855,7 +2853,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Resize two areas against each other | `SplitView`; `Frame` resizes its docked `Panel` |
 | Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
 | Link canvas nodes | `Canvas` |
-| Drag or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
+| Drag on a canvas or draw to select | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
 
 
 
