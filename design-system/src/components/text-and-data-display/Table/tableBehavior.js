@@ -152,6 +152,13 @@ export const dynamicTable = definePrimitive({
                 else selection.toggle(key, { reason: 'item-press', event });
             },
             toggleAll,
+            /** Adds these keys to the selection, those of rows on other pages too. */
+            addRows: (keys, { event } = {}) => change('selected', [...new Set([...context.store.get().selected, ...keys])], { reason: 'item-press', event }),
+            /** Takes these keys out of the selection and keeps the rest. */
+            removeRows: (keys, { event } = {}) => {
+                const gone = new Set(keys);
+                return change('selected', context.store.get().selected.filter((key) => !gone.has(key)), { reason: 'item-press', event });
+            },
             /** Clears every key, those of rows on other pages too. */
             clearAll: ({ event } = {}) => change('selected', [], { reason: 'item-press', event }),
 

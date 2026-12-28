@@ -15,7 +15,7 @@ const VISIBLE_ACTIONS = 3;
  * `bulkActions`; there is no Clear, since the checkboxes clear the selection.
  * The table announces the count, so this text is not read twice.
  */
-const TableBulkActions = ({ count, actions = [], disabled = false, className = '', ...props }) => {
+const TableBulkActions = ({ count, allRowsAction, actions = [], disabled = false, className = '', ...props }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     // An open menu closes once its actions have to wait.
     if (disabled && isMenuOpen) setIsMenuOpen(false);
@@ -24,6 +24,17 @@ const TableBulkActions = ({ count, actions = [], disabled = false, className = '
     return (
         <div className={['plus-table-bulk-actions', className].filter(Boolean).join(' ')} {...props}>
             <span className="plus-table-bulk-actions__count">{`${count} selected`}</span>
+            {allRowsAction && (
+                // One button, so focus stays on it when its words change.
+                <Button
+                    text={allRowsAction.label}
+                    appearance="link"
+                    spacing="compact"
+                    disabled={disabled}
+                    focusableWhenDisabled
+                    onClick={allRowsAction.onClick}
+                />
+            )}
             {shown.map((action) => (
                 <Button
                     key={action.label}
@@ -63,6 +74,8 @@ const TableBulkActions = ({ count, actions = [], disabled = false, className = '
 TableBulkActions.propTypes = {
     /** How many rows are selected; read as "N selected". */
     count: PropTypes.number.isRequired,
+    /** A `{ label, onClick }` that picks or clears the rows on every page; it sits after the count. */
+    allRowsAction: PropTypes.shape({ label: PropTypes.string.isRequired, onClick: PropTypes.func.isRequired }),
     /** One `{ label, onClick }` per action, with `data-agent-confirm` when only a person may run it. The first three show; the rest go in the overflow menu. */
     actions: PropTypes.arrayOf(PropTypes.shape({
         label: PropTypes.string.isRequired,

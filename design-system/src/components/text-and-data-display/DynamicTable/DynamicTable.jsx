@@ -158,6 +158,12 @@ const deriveState = (state, isLoading, rowCount) => {
  *   list, and it drops the key of a record that is gone. With `totalRows`,
  *   `rows` is one page, so every key counts, and clearing Select all clears the
  *   other pages too.
+ * - **Select every row.** With `canSelectAllRows` on a table that pages its own
+ *   `rows`, checking the whole page adds "Select all N" to the bulk bar, which
+ *   picks the rows on every page of the list as a search or filter leaves it.
+ *   While they are all selected the button reads "Clear selection", and it and
+ *   "Select all rows" clear them all. A server-paged table has no such button,
+ *   since it holds one page of keys.
  * - **Bulk bar.** While rows are selected, the head row becomes the bulk bar:
  *   select-all stays in its cell, and one cell across the columns says
  *   "N selected" and holds `bulkActions` at the start. The labels cross-fade
@@ -209,6 +215,7 @@ const DynamicTable = ({
     wrap = false,
     size = 40,
     isSelectable = false,
+    canSelectAllRows = false,
     selectedRowKeys: selectedProp,
     defaultSelectedRowKeys = [],
     onSelectionChange,
@@ -276,13 +283,16 @@ const DynamicTable = ({
     const visibleKeys = showsMessage ? [] : visible.map((row, index) => rowKey(row, start + index));
     const selectedOnPage = visibleKeys.filter(isSelected).length;
     const allOnPage = visibleKeys.length > 0 && selectedOnPage === visibleKeys.length;
+    // Every row of a table that pages itself, so a choice can reach past the page shown.
+    const listKeys = canSelectAllRows && isSelectable && !serverPaged && pages > 1 && !showsMessage ? sorted.map(rowKey) : [];
+    const allInList = listKeys.length > 0 && listKeys.every(isSelected);
 
     const widthsControlled = widthsProp !== undefined;
     const [ownWidths, setOwnWidths] = useState(defaultColumnWidths);
     const columnWidths = widthsControlled ? widthsProp : ownWidths;
 
     // The behavior works in string keys; the page gets its own keys back.
-    const keyMap = new Map([...visibleKeys, ...askedSelection].map((key) => [String(key), key]));
+    const keyMap = new Map([...visibleKeys, ...listKeys, ...askedSelection].map((key) => [String(key), key]));
     const originalKey = (key) => keyMap.get(key) ?? key;
     const columns = head.cells.map((cell, index) => ({
         key: columnKey(cell, index),
@@ -344,6 +354,12 @@ const DynamicTable = ({
         bodyState,
     });
     const { api } = handle;
+    // Rows a search or filter hides keep their choice either way.
+    const selectList = (event) => api.addRows(listKeys.map(String), { event });
+    const clearList = (event) => api.removeRows(listKeys.map(String), { event });
+    let allRowsAction = null;
+    if (allInList) allRowsAction = { label: 'Clear selection', onClick: (event) => clearList(event.nativeEvent) };
+    else if (listKeys.length > 0 && allOnPage) allRowsAction = { label: `Select all ${total}`, onClick: (event) => selectList(event.nativeEvent) };
 
     // The page hears which choices count when the rows, not a press, change that.
     useEffect(() => {
@@ -570,7 +586,8 @@ const DynamicTable = ({
                                     onBlur={() => setHoldsFocus(false)}
                                     onCheckedChange={(next, details) => {
                                         if (clearsOtherPages) setHoldsFocus(true);
-                                        (clearsOtherPages || (serverPaged && allOnPage) ? api.clearAll : api.toggleAll)({ event: details?.event });
+                                        if (allInList) clearList(details?.event);
+                                        else (clearsOtherPages || (serverPaged && allOnPage) ? api.clearAll : api.toggleAll)({ event: details?.event });
                                     }}
                                 />
                             </th>
@@ -584,7 +601,7 @@ const DynamicTable = ({
                                     head.cells.some((cell) => cell.isSortable) && 'plus-dynamic-table-bulk--sortable'
                                 )}
                             >
-                                <TableBulkActions count={selected.length} actions={bulkActions} disabled={awaitsAllRows} />
+                                <TableBulkActions count={selected.length} allRowsAction={allRowsAction} actions={bulkActions} disabled={awaitsAllRows} />
                             </th>
                         ) : headCells}
                     </tr>
@@ -775,6 +792,8 @@ DynamicTable.propTypes = {
     wrap: PropTypes.bool,
     /** Row height: 32, 40 or 48. */
     size: PropTypes.oneOf([32, 40, 48]),
+    /** Lets the bulk bar pick the rows on every page, not only the page shown. For a table that pages its own `rows`. */
+    canSelectAllRows: PropTypes.bool,
     /** A checkbox column with select-all in the head. */
     isSelectable: PropTypes.bool,
     /** The selected rows' keys, owned by the page. A key whose row is not in `rows` is kept and not counted; drop it when the record is gone. */

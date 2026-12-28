@@ -73,7 +73,7 @@ authored half, counted rather than assumed.
 | [CellGrid](CellGrid/index.md) | 9 | ✅ | ✕ | ✅ |
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |
-| [DynamicTable](DynamicTable/index.md) | 41 | ✅ | ✅ | ✅ |
+| [DynamicTable](DynamicTable/index.md) | 42 | ✅ | ✅ | ✅ |
 | [Facts](Facts/index.md) | 2 | ✅ | ✕ | ✅ |
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |

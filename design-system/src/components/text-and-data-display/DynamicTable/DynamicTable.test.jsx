@@ -1078,3 +1078,58 @@ describe('DynamicTable focus after a bulk removal', () => {
         await waitFor(() => expect(document.activeElement.textContent).toBe('Ava Thompson'));
     });
 });
+
+describe('DynamicTable, select every row', () => {
+    const Owned = ({ shown = rows, ...props }) => {
+        const [picked, setPicked] = useState([]);
+        return <DynamicTable head={head} rows={shown} rowsPerPage={2} isSelectable selectedRowKeys={picked} onSelectionChange={setPicked} bulkActions={[{ label: 'Export' }]} {...props} />;
+    };
+    const button = (name) => screen.queryByRole('button', { name });
+    const selectAll = () => screen.getByRole('checkbox', { name: 'Select all rows' });
+
+    it('offers the other pages once the page is picked, and only when asked for', async () => {
+        const user = userEvent.setup();
+        const { unmount } = render(<Owned />);
+        await user.click(selectAll());
+        expect(button('Select all 5')).not.toBeInTheDocument();
+        unmount();
+
+        render(<Owned canSelectAllRows />);
+        await user.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
+        expect(button('Select all 5')).not.toBeInTheDocument();
+        await user.click(selectAll());
+        await user.click(button('Select all 5'));
+        expect(screen.getByText('5 selected')).toBeInTheDocument();
+        // The same button, so the keyboard does not lose its place.
+        expect(button('Clear selection')).toHaveFocus();
+    });
+
+    it('clears every page from the button and from Select all rows', async () => {
+        const user = userEvent.setup();
+        render(<Owned canSelectAllRows />);
+        await user.click(selectAll());
+        button('Select all 5').focus();
+        await user.keyboard('{Enter}');
+        await user.keyboard(' ');
+        expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+        await waitFor(() => expect(selectAll()).toHaveFocus());
+
+        await user.click(selectAll());
+        await user.click(button('Select all 5'));
+        await user.click(selectAll());
+        expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+    });
+
+    it('keeps a choice the list has hidden, whatever Select all does', async () => {
+        const user = userEvent.setup();
+        const onSelectionChange = vi.fn();
+        render(<DynamicTable head={head} rows={rows.slice(0, 3)} rowsPerPage={2} isSelectable canSelectAllRows selectedRowKeys={['Marcus Lee', 'Ava Thompson', 'Lena Park']} onSelectionChange={onSelectionChange} />);
+        await user.click(button('Select all 3'));
+        expect(onSelectionChange.mock.lastCall[0]).toEqual(['Marcus Lee', 'Ava Thompson', 'Lena Park', 'Priya Nair']);
+    });
+
+    it('has no such button for a server-paged table', () => {
+        render(<DynamicTable head={head} rows={rows.slice(0, 2)} totalRows={5} rowsPerPage={2} isSelectable canSelectAllRows selectedRowKeys={['Marcus Lee', 'Ava Thompson']} />);
+        expect(button('Select all 5')).not.toBeInTheDocument();
+    });
+});
