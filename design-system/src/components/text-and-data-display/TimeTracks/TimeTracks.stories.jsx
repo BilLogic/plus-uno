@@ -162,7 +162,7 @@ Interactive.args = {
 /* ----------------------------------------------------------------- pointer */
 
 export const Pointer = () => (
-    <div style={{ inlineSize: 'calc(var(--width-500) * 3)' }}>
+    <div style={{ inlineSize: 'var(--field-width-md)' }}>
         <TimeTracks
             {...day}
             label="Drag"

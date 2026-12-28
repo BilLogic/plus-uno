@@ -23760,18 +23760,18 @@
         "--ds-text",
         "--ds-text-inverse",
         "--ds-text-subtle",
+        "--field-width-xs",
         "--focus-ring-width",
-        "--height-300",
         "--inline-lg",
         "--inline-md",
         "--inline-sm",
         "--inline-xl",
         "--pad-x-sm",
+        "--radius-control-md",
         "--radius-full",
-        "--radius-md",
+        "--row-height-lg",
         "--stack-sm",
-        "--type-weight-medium",
-        "--width-500"
+        "--type-weight-medium"
       ],
       "behavior": {
         "parts": [

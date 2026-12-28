@@ -58,6 +58,6 @@
     "Separator": ["divider", "rule"],
     "Waterfall": ["run steps", "trace", "step timing"],
     "Timeline": ["activity log", "event history", "audit trail", "changelog"],
-    "Time tracks": ["schedule", "calendar blocks", "gantt", "booking", "video timeline"]
+    "TimeTracks": ["schedule", "calendar blocks", "gantt", "booking", "video timeline"]
   }
 }

@@ -1,7 +1,7 @@
 @use '../../../styles/state' as *;
 
 .plus-time-tracks {
-    --_name: var(--width-500);
+    --_name: var(--field-width-xs);
     --_lane: var(--control-lg);
     display: flex;
     flex-direction: column;
@@ -29,7 +29,7 @@
 .plus-time-tracks__track {
     position: relative;
     block-size: calc(var(--_lane) * var(--_lanes, 1));
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control-md);
     background-color: var(--ds-surface-sunken);
     print-color-adjust: exact;
     user-select: none;
@@ -97,7 +97,7 @@
     padding: 0 var(--pad-x-sm);
     overflow: hidden;
     border: var(--border-width-default) solid var(--ds-surface);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control-md);
     background-color: var(--_fill);
     color: var(--_ink);
     text-align: start;
@@ -215,7 +215,7 @@
     .plus-time-tracks__row {
         flex: 1;
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto var(--_length, calc(var(--height-300) * 6));
+        grid-template-rows: auto var(--_length, calc(var(--row-height-lg) * 6));
         min-inline-size: 0;
     }
 

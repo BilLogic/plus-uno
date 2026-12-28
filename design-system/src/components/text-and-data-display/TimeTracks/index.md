@@ -4,6 +4,8 @@
 
 `TimeTracks` -- blocks with a start and an end on named tracks, such as a day's sessions or the marked moments of a recording. People can draw, move, resize and remove blocks unless it is `readOnly`.
 
+Also asked as: schedule, calendar blocks, gantt, booking, video timeline.
+
 **Import:** `import { TimeTracks } from '@/components';`
 
 **Source:** `design-system/src/components/text-and-data-display/TimeTracks/TimeTracks.jsx`
@@ -59,8 +61,8 @@ The label and times name a block to a screen reader, and a color alone says noth
 ## Accessibility
 
 - **Moving.** Arrow keys along the track move a block by one `step`; arrow keys across it move the block to the next track. Right to left mirrors the direction.
-- **Resizing.** `Shift` with an arrow moves the end. `Alt` and `Shift` with an arrow move the start.
-- **Removing and canceling.** `Delete` or `Backspace` removes a block when `removable` is on, and focus moves to a neighbor. `Escape` cancels a drag.
+- **Resizing.** Shift with an arrow moves the end. Alt and Shift with an arrow move the start.
+- **Removing and canceling.** Delete or Backspace removes a block when `removable` is on, and focus moves to a neighbor. Escape cancels a drag.
 - **Adding without a pointer.** Each track has an Add button that places a block in the first free time and moves focus to it.
 - **Announcements.** A screen reader hears where a block landed after each change.
 
@@ -144,7 +146,7 @@ Events: `onValueChange`, `onSelectionChange`.
 
 ## Tokens touched
 
-`--border-width-default` · `--border-width-selected` · `--control-lg` · `--control-sm` · `--ds-background-` · `--ds-background-brand-bold` · `--ds-background-neutral` · `--ds-border` · `--ds-border-` · `--ds-border-bold` · `--ds-border-brand` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-inverse` · `--ds-text-subtle` · `--focus-ring-width` · `--height-300` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--inline-xl` · `--pad-x-sm` · `--radius-full` · `--radius-md` · `--stack-sm` · `--type-weight-medium` · `--width-500`
+`--border-width-default` · `--border-width-selected` · `--control-lg` · `--control-sm` · `--ds-background-` · `--ds-background-brand-bold` · `--ds-background-neutral` · `--ds-border` · `--ds-border-` · `--ds-border-bold` · `--ds-border-brand` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-inverse` · `--ds-text-subtle` · `--field-width-xs` · `--focus-ring-width` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--inline-xl` · `--pad-x-sm` · `--radius-control-md` · `--radius-full` · `--row-height-lg` · `--stack-sm` · `--type-weight-medium`
 
 From `design-system/src/components/text-and-data-display/TimeTracks/TimeTracks.scss`. Override these through the token layer, never with a literal.
 
