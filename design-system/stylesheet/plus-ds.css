@@ -22425,6 +22425,7 @@
   }
   .plus-time-tracks__track {
     position: relative;
+    isolation: isolate;
     block-size: calc(var(--_lane) * var(--_lanes, 1));
     border-radius: var(--radius-control-md);
     background-color: var(--ds-surface-sunken);
@@ -22518,6 +22519,7 @@
     background-color: var(--ds-surface);
     border-color: var(--_stroke);
     border-style: dashed;
+    z-index: 1;
   }
   .plus-time-tracks__block[data-selected] {
     border: var(--border-width-selected) solid var(--ds-border-selected);
@@ -22525,7 +22527,7 @@
   .plus-time-tracks__block:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: 0;
-    z-index: 1;
+    z-index: 2;
   }
   .plus-time-tracks__block:not([data-locked]) {
     cursor: grab;

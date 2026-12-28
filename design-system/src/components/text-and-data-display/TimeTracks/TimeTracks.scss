@@ -28,6 +28,7 @@
 
 .plus-time-tracks__track {
     position: relative;
+    isolation: isolate;
     block-size: calc(var(--_lane) * var(--_lanes, 1));
     border-radius: var(--radius-control-md);
     background-color: var(--ds-surface-sunken);
@@ -130,6 +131,8 @@
         background-color: var(--ds-surface);
         border-color: var(--_stroke);
         border-style: dashed;
+        // Above the now line, which would otherwise cut through its words.
+        z-index: 1;
     }
 
     &[data-selected] {
@@ -138,7 +141,7 @@
 
     &:focus-visible {
         @include plus-ring($ring-offset: 0, $ring-width: var(--focus-ring-width));
-        z-index: 1;
+        z-index: 2;
     }
 
     &:not([data-locked]) {

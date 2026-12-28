@@ -78,7 +78,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 2. **Track.** The span of time from `min` to `max`.
 3. **Block.** One range, with its label and times.
 4. **Edges.** The two ends of a block, dragged to resize it.
-5. **Now line** (optional). Marks `now`.
+5. **Now line** (optional). Marks `now`, over filled blocks and behind outlined ones.
 6. **Ticks** (optional). Times labeled along the tracks.
 7. **Add button** (optional). Shown when `createBlock` is given.
 
