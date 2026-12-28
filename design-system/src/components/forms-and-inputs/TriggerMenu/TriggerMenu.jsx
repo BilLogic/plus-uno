@@ -15,10 +15,10 @@ import './TriggerList.scss';
 const TriggerMenu = ({ lists, onSelect, onOpenChange, className = '', children }) => {
     // The text field as state, so the menu's editor is made once it exists.
     const [field, setField] = useState(null);
-    const fieldRef = useRef(null);
+    const rootRef = useRef(null);
     const setRoot = useCallback((node) => {
-        fieldRef.current = node?.querySelector('textarea, input') ?? null;
-        setField(fieldRef.current);
+        rootRef.current = node;
+        setField(node?.querySelector('textarea, input') ?? null);
     }, []);
     const editor = useMemo(() => field && textFieldAdapter(field), [field]);
     const [controller] = useState(() => createTriggerMenuController());
@@ -38,7 +38,8 @@ const TriggerMenu = ({ lists, onSelect, onOpenChange, className = '', children }
                 <TriggerList
                     editor={editor}
                     controller={controller}
-                    anchor={fieldRef}
+                    // The whole field, so the list leaves the label readable.
+                    anchor={rootRef}
                     lists={lists}
                     open={open}
                     trigger={trigger}
