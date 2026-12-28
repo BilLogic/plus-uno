@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { plan } from './test-related.mjs';
+import { leftToCi, plan } from './test-related.mjs';
 
 const SRC = 'design-system/src/';
 const READER = `${SRC}styles/cascade-layers.test.js`;
@@ -29,4 +29,21 @@ test('a deleted source file or a changed setup runs everything', () => {
 
 test('a change no test can see runs nothing', () => {
   assert.deepEqual(run(M('scripts/check-harness.mjs')), { files: [] });
+});
+
+const SCREEN_TEST = `${SRC}flows/home/Home.test.jsx`;
+const SCREEN_READER = `${SRC}flows/shared/flowTimes.test.js`;
+const skips = (...changed) => leftToCi(changed, [...TESTS, SCREEN_TEST, SCREEN_READER], [READER, SCREEN_READER]);
+
+test('an edit to shared parts leaves the screen tests to CI, keeping one that reads source', () => {
+  assert.deepEqual(skips(M(`${SRC}components/buttons/Button/Button.jsx`), M(`${SRC}lib/onePress.js`)), [SCREEN_TEST]);
+  assert.deepEqual(skips(M(`${SRC}components/buttons/Button/Button.jsx`), M(`${SRC}components/index.js`)), [SCREEN_TEST]);
+});
+
+test('an edit to a screen, or anywhere else in the source, runs the screen tests', () => {
+  const button = M(`${SRC}components/buttons/Button/Button.jsx`);
+  for (const file of [`${SRC}flows/home/HomePage.jsx`, `${SRC}screens/home/x.jsx`, `${SRC}storybook-docs/lib/focused.js`]) {
+    assert.deepEqual(skips(button, M(file)), [], file);
+  }
+  assert.deepEqual(skips(M('scripts/check-harness.mjs')), []);
 });
