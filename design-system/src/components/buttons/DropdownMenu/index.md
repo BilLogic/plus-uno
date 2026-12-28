@@ -4,7 +4,7 @@
 
 DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). A trigger that is disabled or saving, or in a disabled group, does not open it, and closes it when it is open. The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.
 
-Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions, context menu, menu button, dropdown button.
+Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions, right click menu, menu button, dropdown button.
 
 **Import:** `import { DropdownMenu } from '@/components';`
 

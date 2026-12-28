@@ -1533,7 +1533,7 @@ ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md
 |---|---|
 | Run an action | \`Button\`, \`IconButton\` |
 | Choose an action from a button | \`DropdownMenu\`, \`SplitButton\` |
-| Choose an action by right-clicking | \`ContextMenu\` |
+| Choose an action by right-clicking | ContextMenu, on the \`DropdownMenu\` page |
 | Use an application menu bar | Menubar, on the \`DropdownMenu\` page |
 | Use grouped tools with one tab stop | \`Toolbar\`; \`RichTextEditor\` for text |
 | Turn a setting on or off | \`Switch\` |
@@ -1560,7 +1560,7 @@ ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md
 | Write to the AI, with \`/\` and \`@\` lists | \`PromptInput\` |
 | Confirm before going on | \`Modal\` with \`type="confirm"\` |
 | Finish a short task before going on | \`Modal\` |
-| Work beside the page | \`Panel\`; \`PanelDrawer\` as a sheet |
+| Work beside the page | \`Panel\`; PanelDrawer, on its page, as a sheet |
 | See or edit something beside its trigger | \`Popup\` |
 | Read a short hint | \`Tooltip\` |
 | Notice a passing message | \`Flag\` |

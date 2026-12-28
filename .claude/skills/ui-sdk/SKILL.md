@@ -221,7 +221,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 |---|---|
 | Run an action | `Button`, `IconButton` |
 | Choose an action from a button | `DropdownMenu`, `SplitButton` |
-| Choose an action by right-clicking | `ContextMenu` |
+| Choose an action by right-clicking | ContextMenu, on the `DropdownMenu` page |
 | Use an application menu bar | Menubar, on the `DropdownMenu` page |
 | Use grouped tools with one tab stop | `Toolbar`; `RichTextEditor` for text |
 | Turn a setting on or off | `Switch` |
@@ -248,7 +248,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Write to the AI, with `/` and `@` lists | `PromptInput` |
 | Confirm before going on | `Modal` with `type="confirm"` |
 | Finish a short task before going on | `Modal` |
-| Work beside the page | `Panel`; `PanelDrawer` as a sheet |
+| Work beside the page | `Panel`; PanelDrawer, on its page, as a sheet |
 | See or edit something beside its trigger | `Popup` |
 | Read a short hint | `Tooltip` |
 | Notice a passing message | `Flag` |
@@ -283,11 +283,11 @@ differs from the rest of its component's.
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `button` | `Button` |
 | `date-input` | `DatePicker`, `DateTimePicker` |
-| `drawer` | `PanelDrawer` |
+| `drawer` | PanelDrawer, on the `Panel` page |
 | `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
-| `MenuContextTrigger` | `ContextMenu` |
+| `MenuContextTrigger` | ContextMenu, on the `DropdownMenu` page |
 | `preferences` | **not wrapped** |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `slider` | `Range` for one value; a start and an end on one track is **not wrapped** |
