@@ -72,7 +72,7 @@ test('the twins the checker knows are the real tables: one, several, some needs 
   const { twins } = contextOf(REPO_ROOT);
   assert.deepEqual(twins.get('button'), { names: ['Button'], partly: false });
   assert.ok(twins.get('dialog').names.length > 1);
-  assert.equal(twins.get('listbox').partly, true);
+  assert.equal(twins.get('trigger-menu').partly, true);
   assert.equal(twins.has('toolbar'), false);
 });
 

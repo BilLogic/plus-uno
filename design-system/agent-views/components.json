@@ -5673,6 +5673,183 @@
       "summary": "DateInput — a date typed one part at a time (month, day, year, in the order the locale writes them), for a date a person knows by heart, such as a birthday. There is no calendar; to choose a day by looking at a month, use `DatePicker`. ui-sdk's DateInput in a PLUS field. The value is an ISO date, `2026-11-02`, or with a time `granularity` a local date and time, `2026-11-02T14:30`.",
       "props": [
         {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the group of parts. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Submits the value with a form.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the field. It names the group, and a press on it focuses the first part.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A form does not submit while the field is empty or half typed.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides the label visually. It still names the field.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help under the field. A message takes its place.",
+          "deprecated": null
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The language whose order, separators and clock it shows. The page's when left out.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` is 40; `compact` is 32.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Dims the field and takes it out of the tab order and the form.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the value without letting it change.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the error border; `errorMessage` says why. A value outside `min` and `max` does this by itself.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Why the value is not accepted, under the box.",
+          "deprecated": null
+        },
+        {
+          "name": "warningMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A caution under the box; the value still stands.",
+          "deprecated": null
+        },
+        {
+          "name": "successMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Confirmation under the box.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class on the field's wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the field's wrapper.",
+          "deprecated": null
+        },
+        {
           "name": "value",
           "type": "string",
           "required": false,
@@ -5761,8 +5938,15 @@
         ],
         "uses": [],
         "agent": [],
-        "states": [],
-        "events": []
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onValueChange"
+        ]
       }
     },
     {
@@ -12141,7 +12325,7 @@
       "import": "import { Listbox } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Listbox/Listbox.jsx",
-      "summary": "Listbox — one choice, or several, from a list that stays open. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.",
+      "summary": "Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.",
       "props": [
         {
           "name": "id",
@@ -23730,6 +23914,183 @@
       "summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows. It also reads TimePicker's \"02:30 PM\", and TimePicker reads this one's.",
       "props": [
         {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the group of parts. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Submits the value with a form.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the field. It names the group, and a press on it focuses the first part.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A form does not submit while the field is empty or half typed.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides the label visually. It still names the field.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help under the field. A message takes its place.",
+          "deprecated": null
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The language whose order, separators and clock it shows. The page's when left out.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` is 40; `compact` is 32.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Dims the field and takes it out of the tab order and the form.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the value without letting it change.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the error border; `errorMessage` says why. A value outside `min` and `max` does this by itself.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Why the value is not accepted, under the box.",
+          "deprecated": null
+        },
+        {
+          "name": "warningMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A caution under the box; the value still stands.",
+          "deprecated": null
+        },
+        {
+          "name": "successMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Confirmation under the box.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class on the field's wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the field's wrapper.",
+          "deprecated": null
+        },
+        {
           "name": "value",
           "type": "string",
           "required": false,
@@ -23808,8 +24169,15 @@
         ],
         "uses": [],
         "agent": [],
-        "states": [],
-        "events": []
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onValueChange"
+        ]
       }
     },
     {

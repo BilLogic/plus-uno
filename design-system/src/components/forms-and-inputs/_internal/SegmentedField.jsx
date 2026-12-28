@@ -113,8 +113,7 @@ const SegmentedField = ({
     );
 };
 
-/** The props DateInput and TimeInput take alike. */
-export const segmentedFieldPropTypes = {
+SegmentedField.propTypes = {
     /** Id of the group of parts. A generated id is used when omitted. */
     id: PropTypes.string,
     /** Submits the value with a form. */
@@ -141,18 +140,18 @@ export const segmentedFieldPropTypes = {
     readOnly: PropTypes.bool,
     /** Draws the error border; `errorMessage` says why. A value outside `min` and `max` does this by itself. */
     invalid: PropTypes.bool,
+    /** Why the value is not accepted, under the box. */
     errorMessage: PropTypes.node,
+    /** A caution under the box; the value still stands. */
     warningMessage: PropTypes.node,
+    /** Confirmation under the box. */
     successMessage: PropTypes.node,
     /** `(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one. */
     onValueChange: PropTypes.func,
     /** Extra class on the field's wrapper. */
     className: PropTypes.string,
+    /** Inline style on the field's wrapper. */
     style: PropTypes.object,
-};
-
-SegmentedField.propTypes = {
-    ...segmentedFieldPropTypes,
     root: PropTypes.elementType.isRequired,
     segment: PropTypes.elementType.isRequired,
     rootProps: PropTypes.object.isRequired,

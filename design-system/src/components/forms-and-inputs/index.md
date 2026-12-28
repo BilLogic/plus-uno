@@ -155,7 +155,7 @@ authored half, counted rather than assumed.
 | [ChoiceGrid](ChoiceGrid/index.md) | 12 | ✅ | ✅ | ✅ |
 | [ColorPicker](ColorPicker/index.md) | 23 | ✅ | ✕ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
-| [DateInput](DateInput/index.md) | 7 | ✅ | ✕ | ✅ |
+| [DateInput](DateInput/index.md) | 26 | ✅ | ✕ | ✅ |
 | [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
 | [DateTimePicker](DateTimePicker/index.md) | 33 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
@@ -180,7 +180,7 @@ authored half, counted rather than assumed.
 | [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
-| [TimeInput](TimeInput/index.md) | 6 | ✅ | ✕ | ✅ |
+| [TimeInput](TimeInput/index.md) | 25 | ✅ | ✕ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 

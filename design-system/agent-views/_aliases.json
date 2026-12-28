@@ -40,7 +40,7 @@
     "Range": ["slider", "range slider", "two-handle slider", "trim handles"],
     "DateInput": ["typed date", "segmented date", "birthday field"],
     "TimeInput": ["typed time", "segmented time"],
-    "Listbox": ["list box", "always-open list", "selection list"],
+    "Listbox": ["always-open list", "selection list"],
     "AiChat": ["chat", "assistant", "chatbot", "conversation"],
     "PromptInput": ["ask the assistant", "prompt box", "chat input"],
     "PageHeader": ["heading with buttons", "header actions", "page heading"],

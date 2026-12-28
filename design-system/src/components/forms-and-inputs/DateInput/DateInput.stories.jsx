@@ -3,7 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import DateInput from './DateInput';
 
 export default {
-    title: 'Components/Forms and inputs/DateInput',
+    title: 'Components/Forms and inputs/Date input',
     component: DateInput,
     tags: ['!dev', '!autodocs'],
     parameters: { docs: { description: { component: 'A date typed one part at a time, in the order the locale writes it.' } } },

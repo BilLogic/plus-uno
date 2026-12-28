@@ -10,7 +10,7 @@ import useFieldId from '../useFieldId';
 import './Listbox.scss';
 
 /**
- * Listbox — one choice, or several, from a list that stays open.
+ * Listbox — a list that stays open on the page, for picking in place.
  *
  * ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and
  * agent actions) drawing the rows Select draws, in a PLUS field with a label and a message.

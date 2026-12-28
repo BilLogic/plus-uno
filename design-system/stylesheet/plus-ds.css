@@ -17149,7 +17149,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control-sm);
     outline-style: none;
     background: transparent;
     text-align: center;

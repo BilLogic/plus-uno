@@ -6,7 +6,7 @@ export default {
     title: 'Components/Forms and inputs/Listbox',
     component: Listbox,
     tags: ['!dev', '!autodocs'],
-    parameters: { docs: { description: { component: 'One choice, or several, from a list that stays open.' } } },
+    parameters: { docs: { description: { component: 'A list that stays open on the page, for picking in place.' } } },
     argTypes: {
         label: { control: 'text', table: { category: 'Content' } },
         caption: { control: 'text', table: { category: 'Content' } },

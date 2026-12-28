@@ -2,9 +2,9 @@
 
 # Listbox
 
-Listbox — one choice, or several, from a list that stays open. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.
+Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.
 
-Also asked as: list box, always-open list, selection list.
+Also asked as: always-open list, selection list.
 
 **Import:** `import { Listbox } from '@/components';`
 
@@ -39,7 +39,7 @@ Listbox reads these motion tokens and no literal duration or curve.
 ## Accessibility
 
 - **One tab stop.** `Tab` enters on the picked row; arrows, `Home`, `End` and typing move.
-- **Several choices:** `Space` toggles, `Shift` with an arrow picks a run, `Ctrl` or `Cmd` with `A` picks all.
+- **Several choices:** the space bar toggles, `Shift` with an arrow picks a run, `Ctrl` or `Cmd` with `A` picks all.
 - **Agents** read and set the choice under the label.
 
 ## Related

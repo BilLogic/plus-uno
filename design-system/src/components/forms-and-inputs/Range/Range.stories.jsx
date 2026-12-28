@@ -19,7 +19,6 @@ export default {
     },
     argTypes: {
         children: {
-            storyOnly: true,
             table: { disable: true },
         },
         onClick: {

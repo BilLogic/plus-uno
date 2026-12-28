@@ -36,7 +36,7 @@ DateInput reads these motion tokens and no literal duration or curve.
 ## Accessibility
 
 - **Label every field.** A press on the label focuses the first part.
-- **Keyboard.** Digits fill a part and move on; `Up Arrow` and `Down Arrow` step it; `Left Arrow` and `Right Arrow` move between parts; `Backspace` empties it.
+- **Keyboard.** Digits fill a part and move on; `Up Arrow` and `Down Arrow` step it; `Left Arrow` and `Right Arrow` move between parts; the Backspace key empties it.
 - **Agents** set the whole value at once, under the label.
 
 ## Related
@@ -66,6 +66,25 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| `id` | string | — | Id of the group of parts. A generated id is used when omitted. |
+| `name` | string | — | Submits the value with a form. |
+| `label` | node | — | Visible label above the field. It names the group, and a press on it focuses the first part. |
+| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label. |
+| `required` | bool | — | A form does not submit while the field is empty or half typed. |
+| `isLabelHidden` | bool | — | Hides the label visually. It still names the field. |
+| `info` | node | — | Text for an info tooltip beside the label. |
+| `caption` | node | — | Standing help under the field. A message takes its place. |
+| `locale` | string | — | The language whose order, separators and clock it shows. The page's when left out. |
+| `spacing` | enum | — | `default` is 40; `compact` is 32. |
+| `disabled` | bool | — | Dims the field and takes it out of the tab order and the form. |
+| `readOnly` | bool | — | Shows the value without letting it change. |
+| `invalid` | bool | — | Draws the error border; `errorMessage` says why. A value outside `min` and `max` does this by itself. |
+| `errorMessage` | node | — | Why the value is not accepted, under the box. |
+| `warningMessage` | node | — | A caution under the box; the value still stands. |
+| `successMessage` | node | — | Confirmation under the box. |
+| `onValueChange` | func | — | `(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one. |
+| `className` | string | — | Extra class on the field's wrapper. |
+| `style` | object | — | Inline style on the field's wrapper. |
 | `value` | string | — | An ISO date, `2026-11-02`, or `null` for empty. Leave it out to let the field keep its own. |
 | `defaultValue` | string | — | The date an uncontrolled field starts with. |
 | `min` | string | — | The earliest date allowed, ISO. |
@@ -76,6 +95,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Variants
 
+**`labelMarker`** — `required` · `optional`
+
+**`spacing`** — `default` · `compact`
+
 **`granularity`** — `day` · `hour` · `minute` · `second`
 
 **`hourCycle`** — `12` · `24`
@@ -85,6 +108,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `react/date-input`, `react/field`, `react/label`, `react/scroll-area`.
+States: `required`, `disabled`, `readOnly`, `invalid`.
+Events: `onValueChange`.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 

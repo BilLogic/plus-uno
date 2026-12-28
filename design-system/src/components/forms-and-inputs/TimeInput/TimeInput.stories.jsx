@@ -3,7 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import TimeInput from './TimeInput';
 
 export default {
-    title: 'Components/Forms and inputs/TimeInput',
+    title: 'Components/Forms and inputs/Time input',
     component: TimeInput,
     tags: ['!dev', '!autodocs'],
     parameters: { docs: { description: { component: 'A time typed one part at a time, on the clock the locale uses.' } } },
