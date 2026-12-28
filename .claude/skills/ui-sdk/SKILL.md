@@ -26,7 +26,7 @@ the two differ. The two load together. ADR-055 is the decision behind both.
 
 | The job | What to do |
 |---|---|
-| A screen made of PLUS components | Use them through their props (`npm run ds -- get <Name>`). Stop here: nothing else on this page, in ui-sdk's skill or in its docs applies. |
+| A screen made of PLUS components | Use them through their props (`npm run ds -- get <Name>`). Stop here: nothing else on this page, in ui-sdk's skill or in its docs applies. To operate the built screen, see § Using a running page. |
 | A prototype that needs something PLUS lacks | The simplest thing that works: a ready-made `@ui-sdk/react` component when one fits and PLUS has none (§ Use ours instead), otherwise plain React with PLUS components and `--ds-*` tokens. Name every control and keep it on a native button or input, so the keyboard works. Skip the interaction note, the agent test and a ui-sdk primitive of your own, and name the gap in the artifact manifest. |
 | A piece joining the design system (`design-system/src`) with behavior of its own | The whole of this page and ui-sdk's skill. |
 
@@ -204,8 +204,9 @@ agent readiness in a screen or a prototype, the table at the top wins.
 ## Using a running page
 
 Storybook (a story's `iframe.html`) and scaffolded prototypes have
-`window.agent`; the live product leaves it off. Read `window.agentTools` once,
-then send the whole task as one `act()`, naming each control by its label: a
+`window.agent`; the live product leaves it off. Use it to operate a page over
+several steps: read `window.agentTools` once, then send the whole task as one
+`act()`, naming each control by its label: a
 failed step lists what is there. A popover's content appears after a `press` on
 its button. To judge a page, look at it: the bridge is blind to text, layout and
 color.

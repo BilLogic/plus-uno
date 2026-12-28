@@ -53,7 +53,17 @@ describe('agentBridge', () => {
         const done = await window.agent.act({ steps: [{ ref: 'View: Mine', action: 'setValue', args: ['All'] }] });
 
         expect(done.ok).toBe(true);
-        expect(change).toHaveBeenCalledWith('All', 'All', undefined);
+        expect(change).toHaveBeenCalledWith('All', expect.objectContaining({ reason: 'agent', option: 'All' }));
+    });
+
+    it('reports a pick the caller cancels as a failed step', async () => {
+        startAgentBridge();
+        render(<PopupSelect label="View" options={['Mine', 'All']} defaultValue="Mine" isSearchable={false} onValueChange={(_value, details) => details.cancel()} />);
+
+        const refused = await window.agent.act({ steps: [{ ref: 'View: Mine', action: 'setValue', args: ['All'] }] });
+
+        expect(refused.ok).toBe(false);
+        expect(screen.getByRole('button', { name: 'View: Mine' })).toBeTruthy();
     });
 
     it('leaves a disabled select alone', async () => {

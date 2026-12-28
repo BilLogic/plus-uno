@@ -172,7 +172,9 @@ const PopupSelect = ({
         const option = normalized.find((candidate) => candidate.value === next || candidate.text === next);
         if (!option || option.isDisabled) throw new Error(`Not an option to pick: ${String(next)}`);
         if (option.source?.agentConfirm) throw new Error(`Needs a person: ${option.source.agentConfirm}`);
-        pick(option.value);
+        const details = { reason: 'agent', event: null, canceled: false, cancel: () => { details.canceled = true; } };
+        pick(option.value, details);
+        if (details.canceled) throw new Error(`The pick was refused: ${String(next)}`);
     };
 
     /** A pick asks to close with its own details: the value's have already been used. */
