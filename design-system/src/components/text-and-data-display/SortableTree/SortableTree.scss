@@ -35,23 +35,37 @@
   // A held item and its children are one raised block: corners, edge and shadow only at its ends.
   &[data-moving] {
     background-color: var(--ds-surface-overlay);
-    box-shadow: var(--ds-shadow-overlay);
     cursor: grabbing;
     // Keeps each row's shadow off the rows it is joined to.
     clip-path: inset(0 -24px);
 
+    // Each row casts its stretch of the shadow from a box that runs on past the
+    // joins, so the sides stay even from one row to the next.
+    &::before,
     &::after {
       content: '';
       position: absolute;
       inset: 0;
-      border-inline: var(--border-width-default) solid var(--ds-border);
       border-radius: inherit;
       pointer-events: none;
+    }
+
+    &::before {
+      inset-block: -32px;
+      box-shadow: var(--ds-shadow-overlay);
+    }
+
+    &::after {
+      border-inline: var(--border-width-default) solid var(--ds-border);
     }
   }
 
   &[data-moving]:not([data-moving] + [data-moving]) {
     clip-path: inset(-24px -24px 0);
+
+    &::before {
+      inset-block-start: 0;
+    }
 
     &::after {
       border-block-start: var(--border-width-default) solid var(--ds-border);
@@ -70,6 +84,10 @@
 
   &[data-moving]:not(:has(+ [data-moving])) {
     clip-path: inset(0 -24px -24px);
+
+    &::before {
+      inset-block-end: 0;
+    }
 
     &::after {
       border-block-end: var(--border-width-default) solid var(--ds-border);
