@@ -164,7 +164,7 @@ authored half, counted rather than assumed.
 | [FilterMenu](FilterMenu/index.md) | 16 | ✅ | ✕ | ✅ |
 | [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |
-| [Listbox](Listbox/index.md) | 24 | ✅ | ✕ | ✅ |
+| [Listbox](Listbox/index.md) | 25 | ✅ | ✕ | ✅ |
 | [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |

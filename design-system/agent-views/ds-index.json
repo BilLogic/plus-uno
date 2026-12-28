@@ -23810,7 +23810,7 @@
 			"import": "import { Listbox } from '@/components';",
 			"source": "design-system/src/components/forms-and-inputs/Listbox/Listbox.jsx",
 			"aliasOf": null,
-			"summary": "Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.",
+			"summary": "Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `loop`, `data-*`.",
 			"aliases": [
 				"always-open list",
 				"selection list"
@@ -23937,6 +23937,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "onHighlight",
+					"type": "func",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "`(item, details)` as the arrows or the pointer reach a row, for a preview beside the list.",
+					"deprecated": null
+				},
+				{
 					"name": "marker",
 					"type": "enum",
 					"required": false,
@@ -24053,7 +24062,7 @@
 					"\n",
 					"# Listbox\n",
 					"\n",
-					"Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.\n",
+					"Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `loop`, `data-*`.\n",
 					"\n",
 					"Also asked as: always-open list, selection list.\n",
 					"\n",
@@ -24133,6 +24142,7 @@
 					"| `value` | arrayOf | — | The picked option's `value`, a list with `multiple`, or `null` for none. |\n",
 					"| `defaultValue` | arrayOf | — | The choice an uncontrolled list starts with. |\n",
 					"| `onValueChange` | func | — | `(value, details)`; `details.cancel()` keeps the old choice. |\n",
+					"| `onHighlight` | func | — | `(item, details)` as the arrows or the pointer reach a row, for a preview beside the list. |\n",
 					"| `marker` | enum | `'check'` | How a single pick is marked: a check at the row's end, a radio before it, or the fill alone. A `multiple` list shows checkboxes. |\n",
 					"| `spacing` | enum | `'default'` | `default` draws 32 rows; `compact` draws 24 rows. |\n",
 					"| `disabled` | bool | `false` | Dims the list and takes it out of the tab order and the form. |\n",
@@ -24159,7 +24169,7 @@
 					"\n",
 					"ui-sdk: `core`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/select`.\n",
 					"States: `required`, `disabled`, `readOnly`, `invalid`.\n",
-					"Events: `onValueChange`.\n",
+					"Events: `onValueChange`, `onHighlight`.\n",
 					"\n",
 					"## Tokens touched\n",
 					"\n",

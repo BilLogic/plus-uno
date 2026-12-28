@@ -14872,6 +14872,7 @@
    * scrolls.
    */
   .plus-list-box {
+    position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -14898,6 +14899,13 @@
   }
   .plus-list-box--readonly {
     background-color: var(--ds-background-neutral);
+  }
+  .plus-list-box__required {
+    position: absolute;
+    inline-size: var(--border-width-default);
+    block-size: var(--border-width-default);
+    opacity: 0;
+    pointer-events: none;
   }
   .plus-one-time-code__row {
     display: flex;

@@ -81,4 +81,15 @@ describe('DateInput', () => {
         await agent.act({ steps: [{ ref: 'Birthday', action: 'setValue', args: ['2027-01-15'] }] });
         expect(parts()).toEqual(['01', '15', '2027']);
     });
+
+    it('says a blocked day inside the span is not available, not that it is outside it', async () => {
+        render(<DateInput label="Day" locale="en-US" min="2026-11-01" max="2026-11-30" unavailable={{ weekday: [0, 6] }} defaultValue="2026-11-07" />);
+        expect(await screen.findByText("This date isn't available")).toBeInTheDocument();
+        expect(screen.queryByText(/Enter a date from/)).toBeNull();
+    });
+
+    it('keeps a dir the page passes', () => {
+        render(<DateInput label="Day" dir="ltr" data-testid="day" defaultValue="2026-11-02" />);
+        expect(screen.getByRole('group', { name: 'Day' })).toHaveAttribute('dir', 'ltr');
+    });
 });

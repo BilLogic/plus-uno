@@ -67,4 +67,23 @@ describe('Listbox', () => {
         await agent.act({ steps: [{ ref: 'Subject', action: 'setValue', args: ['Drama'] }] });
         expect(picked()).toEqual(['Drama']);
     });
+
+    it('tells the page which row is highlighted', async () => {
+        const user = userEvent.setup();
+        const onHighlight = vi.fn();
+        render(<Listbox label="Subject" options={subjects} onHighlight={onHighlight} />);
+        await user.tab();
+        await user.keyboard('{ArrowDown}');
+        expect(onHighlight).toHaveBeenLastCalledWith('Biology', expect.anything());
+    });
+
+    it('holds a required form back while it has no options', () => {
+        render(<form><Listbox label="Subject" name="subject" required options={[]} /></form>);
+        expect(document.querySelector('form').checkValidity()).toBe(false);
+    });
+
+    it('is drawn disabled inside a disabled fieldset', () => {
+        render(<fieldset disabled><Listbox label="Subject" options={subjects} /></fieldset>);
+        expect(document.querySelector('.plus-list-box')).toHaveClass('plus-list-box--disabled');
+    });
 });

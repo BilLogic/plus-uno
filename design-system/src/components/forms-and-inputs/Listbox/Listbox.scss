@@ -4,6 +4,7 @@
  * scrolls.
  */
 .plus-list-box {
+    position: relative;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -35,4 +36,13 @@
 
 .plus-list-box--readonly {
     background-color: var(--ds-background-neutral);
+}
+
+// Out of sight and out of reach: it is only there for the form to find empty.
+.plus-list-box__required {
+    position: absolute;
+    inline-size: var(--border-width-default);
+    block-size: var(--border-width-default);
+    opacity: 0;
+    pointer-events: none;
 }

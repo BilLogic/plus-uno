@@ -5,15 +5,18 @@ import useFieldId from '../useFieldId';
 import fieldMessage from './fieldMessage';
 import './SegmentedField.scss';
 
+/** The language a bound in a message is written in: the field's own, which is the page's when none is named. */
+export const fieldLocale = (locale) => locale || document.documentElement.lang || undefined;
+
 /** Languages written right to left. */
 const RIGHT_TO_LEFT = /^(ar|dv|fa|he|ps|sd|ug|ur|yi)\b/;
 
-/** Tells the field what ui-sdk says of the value, so the message under the box can follow. */
-const Report = ({ invalid, onChange }) => {
-    useLayoutEffect(() => { onChange(invalid); }, [invalid, onChange]);
+/** The value ui-sdk refuses, or `null`, told to the field so the message under the box can follow. */
+const Report = ({ refused, onChange }) => {
+    useLayoutEffect(() => { onChange(refused); }, [refused, onChange]);
     return null;
 };
-Report.propTypes = { invalid: PropTypes.bool, onChange: PropTypes.func.isRequired };
+Report.propTypes = { refused: PropTypes.string, onChange: PropTypes.func.isRequired };
 
 /**
  * The part DateInput and TimeInput share: a PLUS field (label, box, message) around ui-sdk's
@@ -45,15 +48,16 @@ const SegmentedField = ({
     'aria-describedby': describedBy,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
+    dir,
     ...props
 }) => {
     const fieldId = useFieldId(id);
     const labelId = label ? `${fieldId}-label` : undefined;
-    const [refused, setRefused] = useState(false);
+    const [refused, setRefused] = useState(null);
     const { missing, handlers } = useMissing({ required });
     const { tone, message } = fieldMessage({
-        invalid: invalid || missing || refused,
-        errorMessage: errorMessage || (refused ? outOfRange : undefined),
+        invalid: invalid || missing || refused !== null,
+        errorMessage: errorMessage || (refused !== null ? outOfRange?.(refused) : undefined),
         warningMessage,
         successMessage,
         caption,
@@ -81,7 +85,7 @@ const SegmentedField = ({
                     className="plus-segmented-field__segments"
                     // A named locale sets the order the parts read in, whichever way the page runs:
                     // an American date stays month, day, year on a right-to-left page.
-                    dir={rootProps.locale ? (RIGHT_TO_LEFT.test(rootProps.locale) ? 'rtl' : 'ltr') : undefined}
+                    dir={dir ?? (rootProps.locale ? (RIGHT_TO_LEFT.test(rootProps.locale) ? 'rtl' : 'ltr') : undefined)}
                     disabled={disabled}
                     readOnly={readOnly}
                     required={required}
@@ -103,7 +107,7 @@ const SegmentedField = ({
                                     aria-invalid={part.editable && tone === 'invalid' ? true : undefined}
                                 />
                             ))}
-                            <Report invalid={state.invalid} onChange={setRefused} />
+                            <Report refused={state.invalid ? state.value : null} onChange={setRefused} />
                         </>
                     )}
                 </Root>
@@ -155,8 +159,8 @@ SegmentedField.propTypes = {
     root: PropTypes.elementType.isRequired,
     segment: PropTypes.elementType.isRequired,
     rootProps: PropTypes.object.isRequired,
-    /** What to say when ui-sdk finds the value outside what is allowed. */
-    outOfRange: PropTypes.node,
+    /** `(value)`: what to say when ui-sdk refuses that value. */
+    outOfRange: PropTypes.func,
 };
 
 export default SegmentedField;

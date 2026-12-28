@@ -2,7 +2,7 @@
 
 # Listbox
 
-Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.
+Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `loop`, `data-*`.
 
 Also asked as: always-open list, selection list.
 
@@ -82,6 +82,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `value` | arrayOf | — | The picked option's `value`, a list with `multiple`, or `null` for none. |
 | `defaultValue` | arrayOf | — | The choice an uncontrolled list starts with. |
 | `onValueChange` | func | — | `(value, details)`; `details.cancel()` keeps the old choice. |
+| `onHighlight` | func | — | `(item, details)` as the arrows or the pointer reach a row, for a preview beside the list. |
 | `marker` | enum | `'check'` | How a single pick is marked: a check at the row's end, a radio before it, or the fill alone. A `multiple` list shows checkboxes. |
 | `spacing` | enum | `'default'` | `default` draws 32 rows; `compact` draws 24 rows. |
 | `disabled` | bool | `false` | Dims the list and takes it out of the tab order and the form. |
@@ -108,7 +109,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ui-sdk: `core`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/select`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
-Events: `onValueChange`.
+Events: `onValueChange`, `onHighlight`.
 
 ## Tokens touched
 

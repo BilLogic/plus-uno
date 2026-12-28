@@ -12325,7 +12325,7 @@
       "import": "import { Listbox } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Listbox/Listbox.jsx",
-      "summary": "Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `orientation`, `loop`, `data-*`.",
+      "summary": "Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `loop`, `data-*`.",
       "props": [
         {
           "name": "id",
@@ -12445,6 +12445,15 @@
           "default": null,
           "values": null,
           "description": "`(value, details)`; `details.cancel()` keeps the old choice.",
+          "deprecated": null
+        },
+        {
+          "name": "onHighlight",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(item, details)` as the arrows or the pointer reach a row, for a preview beside the list.",
           "deprecated": null
         },
         {
@@ -12594,7 +12603,8 @@
           "invalid"
         ],
         "events": [
-          "onValueChange"
+          "onValueChange",
+          "onHighlight"
         ]
       }
     },
