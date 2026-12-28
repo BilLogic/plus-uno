@@ -15,7 +15,7 @@ the two differ. The two load together. ADR-055 is the decision behind both.
 
 | The job | What to do |
 |---|---|
-| A screen made of PLUS components | Use them through their props (`npm run ds -- get <Name>`). Stop here: nothing else on this page, in ui-sdk's skill or in its docs applies. To operate the built screen, see § Using a running page. |
+| A screen made of PLUS components | Use them through their props (`npm run ds -- get <Name>`). Stop here: nothing else on this page or in ui-sdk applies, except § Using a running page. |
 | A prototype that needs something PLUS lacks | The simplest thing that works: a ready-made `@ui-sdk/react` component when one fits and PLUS has none (§ Use ours instead), otherwise plain React with PLUS components and `--ds-*` tokens. Name every control and keep it on a native button or input, so the keyboard works. Skip the interaction note, the agent test and a ui-sdk primitive of your own, and name the gap in the artifact manifest. |
 | A piece joining the design system (`design-system/src`) with behavior of its own | The whole of this page and ui-sdk's skill. |
 
@@ -36,10 +36,9 @@ behavior. Take the first that fits:
    following the skill's `references/create-component.md`. Name the gap in the
    PR.
 
-A piece built in a prototype stays beside its first user. When a second screen
-needs it, propose it for the design system; Bill approves the move
-(`docs/engineering/local-components.md`, rung 4), and it is then built by this
-path.
+A prototype's piece stays beside its first user. When a second screen needs it,
+propose it; once Bill approves (`docs/engineering/local-components.md`, rung 4),
+build it by this path.
 
 When ui-sdk's version is worse than what PLUS has, keep PLUS's for that piece,
 record the reason in `docs/engineering/ui-sdk-parts.md` § What PLUS keeps, and
@@ -133,8 +132,7 @@ version that satisfies the note, try it, then refine one change at a time.
 
 ## Where to read
 
-The docs in `node_modules` match the installed version, so read them there. Search
-the two large files by heading.
+These docs match the installed version. Search the large two by heading.
 
 | Need | File |
 |---|---|
@@ -169,8 +167,7 @@ and `tableBehavior.js`, beside their components.
 
 ## Done when
 
-For a piece joining the design system. Where ui-sdk's skill asks for tests or
-agent readiness in a screen or a prototype, the table at the top wins.
+For a piece joining the design system only.
 
 - Every key and focus move in the interaction note has a test that presses it, including
   where focus lands after a close or a removal. For a ui-sdk primitive, add
@@ -194,13 +191,11 @@ agent readiness in a screen or a prototype, the table at the top wins.
 
 ## Using a running page
 
-Storybook (a story's `iframe.html`) and scaffolded prototypes have
-`window.agent`; the live product leaves it off. Use it to operate a page over
-several steps: read `window.agentTools` once, then send the whole task as one
-`act()`, naming each control by its label: a
-failed step lists what is there. A popover's content appears after a `press` on
-its button. To judge a page, look at it: the bridge is blind to text, layout and
-color.
+Storybook (`iframe.html`) and scaffolded prototypes have `window.agent`; the
+live product leaves it off. For a task of several steps, read
+`window.agentTools` once, then send it as one `act()`, naming controls by label.
+A popover's content appears after a `press` on its button. The bridge is blind to
+text, layout and color, so judge a page by looking.
 
 ## Updating ui-sdk
 
