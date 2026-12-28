@@ -24847,7 +24847,7 @@
       "import": "import { TriggerMenu } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TriggerMenu/TriggerMenu.jsx",
-      "summary": "`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.",
+      "summary": "`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. An agent reads the names on each character and calls `mention(char, name)`. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.",
       "props": [
         {
           "name": "lists",
@@ -24905,7 +24905,17 @@
           "react/trigger-menu"
         ],
         "uses": [],
-        "agent": [],
+        "agent": [
+          {
+            "name": "mention-list",
+            "state": [
+              "names"
+            ],
+            "actions": [
+              "mention"
+            ]
+          }
+        ],
         "states": [],
         "events": [
           "onSelect",
