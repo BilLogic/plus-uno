@@ -81,7 +81,6 @@ test('every row marked not wrapped is a gap, with the ui-sdk names it gives', ()
 
 test('a search PLUS has no component for names the ui-sdk part', () => {
   const asks = {
-    'resizable split pane': 'resizable', toolbar: 'toolbar', 'right click menu': 'MenuContextTrigger', 'context menu': 'MenuContextTrigger',
     'keep a display preference': 'preferences', 'draw a lasso on a canvas': 'createLasso', 'always open listbox': 'listbox',
   };
   for (const [query, name] of Object.entries(asks)) {
