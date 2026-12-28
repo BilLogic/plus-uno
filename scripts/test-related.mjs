@@ -3,12 +3,14 @@
  * `npm run test:related` — the design-system unit tests a change can reach, so
  * nobody runs the whole suite to find out. CI runs all of it on every push.
  *
- * Vitest follows imports from the changed files. A test that reads source files
- * from disk (layer order, who calls what) has no import to follow, so every such
- * test runs too. A deleted file or a change to the suite's own setup runs
- * everything.
+ * For a file that was edited, Vitest follows the imports to every test that can
+ * reach it. A new file has no user yet, so the tests in its folder are enough:
+ * following it would go through the barrel to nearly every test there is. A test
+ * that reads source files from disk (layer order, who calls what) has no import
+ * to follow, so every such test runs too. A deleted file or a change to the
+ * suite's own setup runs everything.
  *
- * For a part that others import through `@/components` this is most of the
+ * An edit to a part that others import through `@/components` is most of the
  * suite: there, push and read CI's `design-system` check.
  *
  *   npm run test:related                     against origin/main
@@ -29,23 +31,37 @@ const PACKAGE = 'design-system';
 /** The suite's own setup: no import graph shows what these reach. */
 const EVERYTHING = /^(design-system\/(package\.json|vite\.config\.js|vitest\.setup\.js)|package-lock\.json)$/;
 
+/** The generated barrel: every component test imports it, so following it runs everything. */
+const BARREL = `${PACKAGE}/src/components/index.js`;
+
 const TEST = /\.test\.[jt]sx?$/;
 const READS_SOURCE = /\b(readFileSync|readdirSync)\b|import\.meta\.glob/;
 
 /**
  * @param {{status: string, file: string}[]} changed repo-relative, as `git diff --name-status` letters
+ * @param {string[]} tests every test file in the package
  * @param {string[]} readers the tests that read source from disk
  * @returns {{all: string} | {files: string[]}} why everything runs, or the files to hand `vitest related`
  */
-export function plan(changed, readers) {
+export function plan(changed, tests, readers) {
   for (const { status, file } of changed) {
     if (EVERYTHING.test(file)) return { all: `${file} changed` };
     if (status === 'D' && file.startsWith(`${PACKAGE}/src/`)) return { all: `${file} was deleted` };
   }
+  const files = [];
+  for (const { status, file } of changed) {
+    if (status === 'D') continue;
+    if (status === 'A') {
+      const folder = `${path.posix.dirname(file)}/`;
+      // A new file straight under `src/` has no folder of its own to run.
+      if (folder !== `${PACKAGE}/src/`) files.push(...tests.filter((test) => test.startsWith(folder)));
+    } else if (file !== BARREL) {
+      files.push(file);
+    }
+  }
   // Prose outside the package matters only where a test imports it, which `related` follows.
-  const files = changed.filter(({ status }) => status !== 'D').map(({ file }) => file);
-  if (!files.some((file) => file.startsWith(`${PACKAGE}/`) || /\.(md|json)$/.test(file))) return { files: [] };
-  return { files: [...new Set([...files, ...readers])] };
+  const seen = changed.some(({ file }) => file.startsWith(`${PACKAGE}/`) || /\.(md|json)$/.test(file));
+  return { files: seen ? [...new Set([...files, ...readers])] : [] };
 }
 
 const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
@@ -61,15 +77,16 @@ function changedSince(base) {
   ];
 }
 
-const sourceReaders = () =>
-  git('ls-files', '--cached', '--others', '--exclude-standard', `${PACKAGE}/src`).filter((file) => {
-    const full = path.join(REPO_ROOT, file);
-    return TEST.test(file) && fs.existsSync(full) && READS_SOURCE.test(fs.readFileSync(full, 'utf8'));
-  });
+const testFiles = () =>
+  git('ls-files', '--cached', '--others', '--exclude-standard', `${PACKAGE}/src`)
+    .filter((file) => TEST.test(file) && fs.existsSync(path.join(REPO_ROOT, file)));
+
+const readsSource = (file) => READS_SOURCE.test(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
 
 function main(argv) {
   const at = argv.indexOf('--base');
-  const decided = plan(changedSince(at >= 0 ? argv[at + 1] : 'origin/main'), sourceReaders());
+  const tests = testFiles();
+  const decided = plan(changedSince(at >= 0 ? argv[at + 1] : 'origin/main'), tests, tests.filter(readsSource));
   if (decided.files?.length === 0) {
     console.log('test:related: nothing changed that a design-system test reads.');
     return 0;
