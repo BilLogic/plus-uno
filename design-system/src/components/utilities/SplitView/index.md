@@ -76,7 +76,7 @@ Events: `onValueChange`, `onValueCommit`.
 
 ## Tokens touched
 
-`--border-width-default` · `--ds-border` · `--ds-border-focused` · `--ds-surface` · `--radius-control-lg`
+`--border-width-default` · `--control-lg` · `--ds-border` · `--ds-border-focused` · `--ds-border-input` · `--ds-surface` · `--radius-control-lg` · `--radius-control-md`
 
 From `design-system/src/components/utilities/SplitView/SplitView.scss`. Override these through the token layer, never with a literal.
 

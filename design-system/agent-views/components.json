@@ -19685,10 +19685,13 @@
       ],
       "tokens": [
         "--border-width-default",
+        "--control-lg",
         "--ds-border",
         "--ds-border-focused",
+        "--ds-border-input",
         "--ds-surface",
-        "--radius-control-lg"
+        "--radius-control-lg",
+        "--radius-control-md"
       ],
       "behavior": {
         "parts": [

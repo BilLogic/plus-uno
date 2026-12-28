@@ -23032,6 +23032,29 @@
     width: auto;
     height: var(--border-width-default);
   }
+  .plus-split-view-handle::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(-1 * var(--border-width-default));
+    height: var(--control-lg);
+    margin-block: auto;
+    border-radius: var(--radius-control-md);
+    background-color: var(--ds-border-input);
+  }
+  .plus-split-view-handle[data-orientation=vertical]::before {
+    inset-block: calc(-1 * var(--border-width-default));
+    inset-inline: 0;
+    width: var(--control-lg);
+    height: auto;
+    margin: 0 auto;
+  }
+  .plus-split-view-handle[data-disabled]::before {
+    display: none;
+  }
+  .plus-split-view-handle[data-hovering]:not([data-disabled])::before, .plus-split-view-handle[data-dragging]::before, .plus-split-view-handle:focus-visible::before {
+    background-color: var(--ds-border-focused);
+  }
   .plus-split-view-handle::after {
     content: "";
     position: absolute;
