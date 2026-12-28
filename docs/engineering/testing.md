@@ -75,5 +75,8 @@ whose branch is not named `ci/…` needs the label too.
 A red batch: read the failing story, find the pull request that touched it, and take
 that one out of the batch. Its author fixes it on its own branch.
 
-Before pushing, run the tests for what you changed: `npm run test:changed-stories`,
-and `npx vitest run <file>` in `design-system/`.
+Before pushing, run the tests for what you changed: `npm run test:changed-stories`
+and `npm run test:related`. The second runs a new file's own folder, follows imports
+from an edited one, and always runs the tests that read source files. An edit to a
+part others import is then most of the suite, about ten minutes: push instead and
+read the `design-system` check. Leave the whole suite to CI.
