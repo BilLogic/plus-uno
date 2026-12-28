@@ -24831,6 +24831,78 @@
       }
     },
     {
+      "name": "TriggerMenu",
+      "kind": "component",
+      "import": "import { TriggerMenu } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/TriggerMenu/TriggerMenu.jsx",
+      "summary": "`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.",
+      "props": [
+        {
+          "name": "lists",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "One list for each character: `{ char, label, items, insert?, defaultIcon? }`.",
+          "deprecated": null
+        },
+        {
+          "name": "onSelect",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the picked item and ui-sdk's details, `trigger` among them.",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with whether a list is open.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names for the outer element.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "element",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The `TextArea` or `TextField` to type in.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/trigger-menu"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onSelect",
+          "onOpenChange"
+        ]
+      }
+    },
+    {
       "name": "VisuallyHidden",
       "kind": "component",
       "import": "import { VisuallyHidden } from '@/components';",

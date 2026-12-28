@@ -4,7 +4,7 @@
 
 Main job: a part here exists to let a person enter, choose or change a value.
 
-33 components. Each row links to the generated facts; the three columns after it are the
+34 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -137,6 +137,9 @@ authored half, counted rather than assumed.
 - **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
   - For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
   - For a flat list of options with no hierarchy, use `Select`.
+- **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
+  - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
+  - To choose one value for a form field, use `Select` or `PopupSelect`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -173,8 +176,9 @@ authored half, counted rather than assumed.
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
+| [TriggerMenu](TriggerMenu/index.md) | 5 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 32/33 (97%) · Correct/incorrect 27/33 (82%) · Accessibility 32/33 (97%)
+**Authored coverage:** When to use 33/34 (97%) · Correct/incorrect 27/34 (79%) · Accessibility 33/34 (97%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

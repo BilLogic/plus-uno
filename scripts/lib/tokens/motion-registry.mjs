@@ -402,6 +402,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'TriggerMenu',
+    tier: 'component',
+    events: {
+      enter: { transition: 'Open and close an overlay', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'The list opens and closes as PromptInput\'s does.' },
+    },
+  },
+  {
     name: 'Field',
     tier: 'component',
     events: {

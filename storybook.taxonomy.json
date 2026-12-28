@@ -48,6 +48,7 @@
       "Time picker",
       "Field",
       "Fieldset",
+      "Trigger menu",
       "Label and caption",
       "File upload",
       "File item",
@@ -332,6 +333,7 @@
         ],
         "Field",
         "Fieldset",
+        "Trigger menu",
         "Label and caption",
         "File upload",
         [

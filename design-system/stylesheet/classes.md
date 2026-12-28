@@ -140,5 +140,6 @@ and markup come from the component's source and docs
 | `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |
+| `TriggerMenu` | `.plus-trigger-menu` |  | `__description` `__icon` `__list` `__option` `__text` |
 | `VisuallyHidden` | no class of its own: built from other components | | |
 | `Waterfall` | `.plus-waterfall` |  | `__axis` `__bar` `__cell` `__failed` `__grid` `__header` `__label` `__loading` `__name` `__row` `__spinner` `__tick` `__time` `__track` |

@@ -120,7 +120,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `toolbar` | `RichTextEditor` | |
 | `tooltip` | `Tooltip` | `Checkbox`, `Radio` |
 | `tree` | `Tree`, `TreeSelect` | |
-| `trigger-menu` | `PromptInput` | |
+| `trigger-menu` | `PromptInput`, `TriggerMenu` | |
 | `waterfall` | `Waterfall` | |
 
 ## The interaction note
@@ -292,7 +292,7 @@ differs from the rest of its component's.
 | `toggle` | `Toggle` |
 | `ToggleGroup` | `ToggleGroup` |
 | `token-input` | `TagInput` |
-| `trigger-menu` | `PromptInput` for writing to the AI; in any other text, **not wrapped** |
+| `trigger-menu` | `PromptInput` for writing to the AI, `TriggerMenu` in other text |
 
 `scripts/ui-sdk-parts.test.mjs` fails when a name here is not a PLUS component,
 or when the installed ui-sdk ships a component neither table places.

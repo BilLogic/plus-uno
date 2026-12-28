@@ -2666,7 +2666,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `toolbar` | `RichTextEditor` | |
 | `tooltip` | `Tooltip` | `Checkbox`, `Radio` |
 | `tree` | `Tree`, `TreeSelect` | |
-| `trigger-menu` | `PromptInput` | |
+| `trigger-menu` | `PromptInput`, `TriggerMenu` | |
 | `waterfall` | `Waterfall` | |
 <!-- plus-twins:end -->
 

@@ -1,10 +1,15 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 
+import { createAgent } from '@ui-sdk/react/agent';
+import { keys, type } from '@/lib/trustedInput';
 import TextArea from '../TextArea';
 import TriggerMenu from './TriggerMenu';
+
+// ui-sdk opens a list only on a person's own events, which lib/trustedInput makes.
+const typeText = (text) => act(() => type(text));
+const press = (...names) => act(() => keys(...names));
 
 afterEach(cleanup);
 
@@ -18,26 +23,40 @@ const note = (props) => (
 
 describe('TriggerMenu', () => {
     it('opens a list on its character and writes the pick, keeping focus in the field', async () => {
-        const user = userEvent.setup();
         const onSelect = vi.fn();
         render(note({ onSelect }));
         const field = screen.getByRole('textbox', { name: 'Note' });
-        await user.type(field, '@om');
+        field.focus();
+        await typeText('@om');
         expect(await screen.findByRole('listbox', { name: 'Students' })).toBeInTheDocument();
-        await user.keyboard('{Enter}');
+        await press('Enter');
         await waitFor(() => expect(field).toHaveValue('@Omar Haddad '));
         expect(field).toHaveFocus();
         expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ value: 'omar' }), expect.objectContaining({ trigger: '@' }));
     });
 
     it('closes on Escape and leaves the text', async () => {
-        const user = userEvent.setup();
         render(note());
         const field = screen.getByRole('textbox');
-        await user.type(field, '@ma');
+        field.focus();
+        await typeText('@ma');
         await screen.findByRole('listbox');
-        await user.keyboard('{Escape}');
+        await press('Escape');
         await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
         expect(field).toHaveValue('@ma');
+    });
+
+    it('lets an agent read the list and pick from it', async () => {
+        render(note());
+        screen.getByRole('textbox').focus();
+        await typeText('@');
+        await screen.findByRole('listbox');
+        const agent = createAgent();
+        const entries = agent.snapshot();
+        expect(entries.filter((entry) => !entry.label)).toEqual([]);
+        const menu = entries.find((entry) => entry.component === 'trigger-menu');
+        const result = await act(() => agent.act({ steps: [{ ref: menu.ref, action: 'choose', args: ['omar'] }] }));
+        expect(result).toEqual(expect.objectContaining({ ok: true }));
+        await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('@Omar Haddad '));
     });
 });

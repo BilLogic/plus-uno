@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 
+import { keys, type } from '@/lib/trustedInput';
 import TextArea from '../TextArea';
 import TriggerMenu from './TriggerMenu';
 
@@ -22,7 +23,7 @@ const lists = [
  * keyboard and check what was written, with focus kept in the field.
  */
 export default {
-    title: 'Components/Forms and inputs/TriggerMenu',
+    title: 'Components/Forms and inputs/Trigger menu',
     component: TriggerMenu,
     tags: ['!dev', '!autodocs'],
     parameters: {
@@ -45,9 +46,10 @@ InUse.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     const field = canvas.getByRole('textbox', { name: 'Session note' });
-    await userEvent.type(field, 'Met @om');
+    field.focus();
+    await type('Met @om');
     await waitFor(() => expect(body.getByRole('option', { name: /Omar Haddad/ })).toBeVisible());
-    await userEvent.keyboard('{Enter}');
+    await keys('Enter');
     await waitFor(() => expect(field).toHaveValue('Met @Omar Haddad '));
     await expect(document.activeElement).toBe(field);
 };
