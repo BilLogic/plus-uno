@@ -96,7 +96,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (112)
+## UI components (115)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -114,6 +114,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [Calendar](../../src/components/forms-and-inputs/Calendar/index.md)
 - [Carousel](../../src/components/text-and-data-display/Carousel/index.md)
 - [Cascader](../../src/components/forms-and-inputs/Cascader/index.md)
+- [CellGrid](../../src/components/text-and-data-display/CellGrid/index.md)
 - [ChangeTag](../../src/components/tags/ChangeTag/index.md)
 - [Checkbox](../../src/components/forms-and-inputs/Checkbox/index.md)
 - [CheckboxGroup](../../src/components/forms-and-inputs/CheckboxGroup/index.md)
@@ -181,11 +182,13 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [SectionMessage](../../src/components/messaging/SectionMessage/index.md)
 - [SegmentedControl](../../src/components/forms-and-inputs/SegmentedControl/index.md)
 - [Select](../../src/components/forms-and-inputs/Select/index.md)
+- [SelectionGrid](../../src/components/forms-and-inputs/SelectionGrid/index.md)
 - [Separator](../../src/components/utilities/Separator/index.md)
 - [SettingRow](../../src/components/forms-and-inputs/SettingRow/index.md)
 - [Sidebar](../../src/components/navigation/Sidebar/index.md)
 - [Skeleton](../../src/components/progress-and-loading/Skeleton/index.md)
 - [SortableList](../../src/components/text-and-data-display/SortableList/index.md)
+- [SortableTree](../../src/components/text-and-data-display/SortableTree/index.md)
 - [Spinner](../../src/components/progress-and-loading/Spinner/index.md)
 - [SplitButton](../../src/components/buttons/SplitButton/index.md)
 - [Spotlight](../../src/components/messaging/Spotlight/index.md)

@@ -3374,6 +3374,137 @@
       }
     },
     {
+      "name": "CellGrid",
+      "kind": "component",
+      "import": "import { CellGrid } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/CellGrid/CellGrid.jsx",
+      "summary": "CellGrid: a small spreadsheet for typing or pasting many values at once.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the grid.",
+          "deprecated": null
+        },
+        {
+          "name": "columns",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The columns, left to right.",
+          "deprecated": null
+        },
+        {
+          "name": "rowLabels",
+          "type": "arrayOf",
+          "required": false,
+          "default": "EMPTY",
+          "values": null,
+          "description": "One name per row, shown as the row header.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled cells: one array per row, with one string per column.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First cells when uncontrolled. Defaults to an empty row per row label.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when cells are typed, pasted or cleared.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Cells can be selected and copied, not changed.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Nothing can be selected or changed.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Typing",
+        "ReadOnly",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-md",
+        "--ds-background-selected",
+        "--ds-border",
+        "--ds-border-focused",
+        "--ds-surface",
+        "--ds-text",
+        "--ds-text-subtle",
+        "--focus-ring-width",
+        "--pad-x-md",
+        "--pad-y-sm",
+        "--type-weight-semibold"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive",
+          "react/scroll-area"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "readOnly",
+          "disabled"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
       "name": "ChangeTag",
       "kind": "component",
       "import": "import { ChangeTag } from '@/components';",
@@ -18427,6 +18558,121 @@
       }
     },
     {
+      "name": "SelectionGrid",
+      "kind": "component",
+      "import": "import { SelectionGrid } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/SelectionGrid/SelectionGrid.jsx",
+      "summary": "SelectionGrid: tiles to pick several of, one at a time or with a box drawn round them.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The tiles, in reading order.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the list.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled selected values.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "First selected values when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when the selection changes.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Nothing can be picked.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the list.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Selected",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--control-lg",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-background-selected",
+        "--ds-border",
+        "--ds-border-selected",
+        "--ds-icon-selected",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--ds-text-subtle",
+        "--inline-md",
+        "--pad-x-md",
+        "--pad-y-md",
+        "--radius-control-md"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "Icon"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
       "name": "Separator",
       "kind": "component",
       "import": "import { Separator } from '@/components';",
@@ -19419,6 +19665,113 @@
         "events": [
           "onValueChange",
           "onRemove"
+        ]
+      }
+    },
+    {
+      "name": "SortableTree",
+      "kind": "component",
+      "import": "import { SortableTree } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/SortableTree/SortableTree.jsx",
+      "summary": "SortableTree: nested items people put in order and re-nest.",
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled nested items, in order.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultItems",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First items when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onItemsChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(items, details)` after a move, with the items nested in their new order.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the tree.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Nothing can be moved.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Moving",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--control-lg",
+        "--control-sm",
+        "--ds-background-neutral-subtle-hovered",
+        "--ds-border",
+        "--ds-icon-subtle",
+        "--ds-shadow-overlay",
+        "--ds-surface-overlay",
+        "--ds-text",
+        "--ds-text-disabled",
+        "--focus-ring-width",
+        "--inline-md",
+        "--pad-x-md",
+        "--plus-sortable-tree-level",
+        "--radius-control-md",
+        "--table-indent"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "Icon",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onItemsChange"
         ]
       }
     },

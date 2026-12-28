@@ -1,0 +1,53 @@
+@use '../../../styles/state' as *;
+
+.plus-cell-grid__table {
+  border-collapse: collapse;
+  font: var(--body-default);
+  letter-spacing: var(--body-default-tracking);
+  color: var(--ds-text);
+
+  th,
+  td {
+    border: var(--border-width-default) solid var(--ds-border);
+    padding: var(--pad-y-sm) var(--pad-x-md);
+    min-width: 8ch;
+    height: var(--control-md);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  th {
+    font-weight: var(--type-weight-semibold);
+    color: var(--ds-text-subtle);
+  }
+
+  .plus-cell-grid__corner {
+    border: 0;
+  }
+
+  td[tabindex] {
+    cursor: cell;
+    // A drag paints a range, never a text selection.
+    user-select: none;
+    touch-action: none;
+    position: relative;
+
+    @include plus-state((), $ring-offset: calc(-1 * var(--focus-ring-width)));
+  }
+
+  td[data-selected] {
+    background-color: var(--ds-background-selected);
+  }
+}
+
+.plus-cell-grid__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: var(--border-width-selected) solid var(--ds-border-focused);
+  padding: 0 var(--pad-x-md);
+  font: inherit;
+  color: var(--ds-text);
+  background-color: var(--ds-surface);
+  user-select: text;
+}

@@ -16223,6 +16223,68 @@
   .plus-select-truncate .plus-field__content {
     overflow: hidden;
   }
+  .plus-selection-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--control-lg) * 5), 1fr));
+    gap: var(--inline-md);
+    padding: var(--pad-x-md);
+    user-select: none;
+  }
+  .plus-selection-grid__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--inline-md);
+    padding: var(--pad-y-md) var(--pad-x-md);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-control-md);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text);
+    cursor: pointer;
+  }
+  .plus-selection-grid__item:hover, .plus-selection-grid__item[data-hovered] {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-selection-grid__item:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-selection-grid__item:focus-visible, .plus-selection-grid__item[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-selection-grid__item[aria-selected=true], .plus-selection-grid__item[data-touched] {
+    background-color: var(--ds-background-selected);
+    border-color: var(--ds-border-selected);
+  }
+  .plus-selection-grid__item[aria-disabled=true] {
+    cursor: default;
+    color: var(--ds-text-disabled);
+  }
+  .plus-selection-grid__check {
+    visibility: hidden;
+    color: var(--ds-icon-selected);
+  }
+  [aria-selected=true] > .plus-selection-grid__check {
+    visibility: visible;
+  }
+  .plus-selection-grid__text {
+    display: flex;
+    flex-direction: column;
+  }
+  .plus-selection-grid__description {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+  }
+  .plus-selection-grid__box {
+    position: absolute;
+    border: var(--border-width-default) solid var(--ds-border-selected);
+    background-color: var(--ds-background-selected);
+    opacity: 0.5;
+    pointer-events: none;
+  }
   /**
    * The five-slot item-row anatomy (`__start`, `__body`, `__label`,
    * `__description`, `__end`), defined once for `NotificationItem`, `FileItem`,
@@ -21660,6 +21722,56 @@
     visibility: hidden;
     pointer-events: none;
   }
+  .plus-cell-grid__table {
+    border-collapse: collapse;
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text);
+  }
+  .plus-cell-grid__table th,
+  .plus-cell-grid__table td {
+    border: var(--border-width-default) solid var(--ds-border);
+    padding: var(--pad-y-sm) var(--pad-x-md);
+    min-width: 8ch;
+    height: var(--control-md);
+    text-align: start;
+    white-space: nowrap;
+  }
+  .plus-cell-grid__table th {
+    font-weight: var(--type-weight-semibold);
+    color: var(--ds-text-subtle);
+  }
+  .plus-cell-grid__table .plus-cell-grid__corner {
+    border: 0;
+  }
+  .plus-cell-grid__table td[tabindex] {
+    cursor: cell;
+    user-select: none;
+    touch-action: none;
+    position: relative;
+  }
+  .plus-cell-grid__table td[tabindex]:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-cell-grid__table td[tabindex]:focus-visible, .plus-cell-grid__table td[tabindex][data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-cell-grid__table td[data-selected] {
+    background-color: var(--ds-background-selected);
+  }
+  .plus-cell-grid__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: var(--border-width-selected) solid var(--ds-border-focused);
+    padding: 0 var(--pad-x-md);
+    font: inherit;
+    color: var(--ds-text);
+    background-color: var(--ds-surface);
+    user-select: text;
+  }
   /*
    * Code: the inline snippet. The typeface and size come from the --code-default text style
    * (0.875em of the surrounding text); fill and ink from the code color roles.
@@ -21952,6 +22064,61 @@
     .plus-sortable-list__row[data-drop]::before {
       background-color: Highlight;
     }
+  }
+  .plus-sortable-tree__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .plus-sortable-tree__row {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    min-height: var(--control-lg);
+    padding-block: calc((var(--control-lg) - var(--control-sm)) / 2);
+    padding-inline: var(--pad-x-md);
+    padding-inline-start: calc(var(--pad-x-md) + var(--plus-sortable-tree-level) * var(--table-indent));
+    gap: var(--inline-md);
+    border-radius: var(--radius-control-md);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+  .plus-sortable-tree__row:hover, .plus-sortable-tree__row[data-hovered] {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+  }
+  .plus-sortable-tree__row:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-sortable-tree__row:focus-visible, .plus-sortable-tree__row[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-sortable-tree__row[data-moving] {
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+    outline: var(--border-width-default) solid var(--ds-border);
+    outline-offset: calc(-1 * var(--border-width-default));
+    cursor: grabbing;
+  }
+  .plus-sortable-tree__row[aria-disabled=true] {
+    cursor: default;
+    color: var(--ds-text-disabled);
+  }
+  .plus-sortable-tree__row[aria-disabled=true] .plus-sortable-tree__handle {
+    visibility: hidden;
+  }
+  .plus-sortable-tree__handle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    height: var(--control-sm);
+    color: var(--ds-icon-subtle);
   }
   /**
    * The stylesheet the Dynamic and Tree tables share: the `_Table` parts on the table shell.

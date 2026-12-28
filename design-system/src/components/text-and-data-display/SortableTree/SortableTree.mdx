@@ -1,0 +1,150 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as SortableTreeStories from './SortableTree.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={SortableTreeStories} tags={['dev']} />
+
+<Title />
+Nested items people put in order and re-nest.
+
+<DocsTabs of={SortableTreeStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/SortableTree"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={SortableTreeStories.InUse} title="Handbook sections" description="Drag a row up or down to move it, and sideways to change its level. Its children come along." />
+
+<ComponentExample of={SortableTreeStories.Moving} title="A picked-up item" description="The item and its children lift together until dropped." />
+
+<ComponentExample of={SortableTreeStories.Disabled} title="Disabled" description="Nothing can be moved." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={SortableTreeStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such as the sections of a handbook or the lessons in a course.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a flat list people put in order, use `SortableList`.
+- For nested items people pick or check, use `Tree`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Row.** One item, indented by its level.
+2. **Handle.** Shows that the row can be dragged. The whole row drags.
+3. **Label.** Name of the item.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Up and Down Arrow</td><td>Move between rows.</td></tr>
+<tr><td>Space or Enter</td><td>Pick up the item, or drop it.</td></tr>
+<tr><td>Up and Down Arrow on a held item</td><td>Move it between rows.</td></tr>
+<tr><td>Left and Right Arrow on a held item</td><td>Move it out a level or in one.</td></tr>
+<tr><td>Escape or Tab</td><td>Put it back.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Row</td><td><code>--control-lg</code>, <code>--pad-x-md</code>, <code>--table-indent</code>, <code>--radius-control-md</code>, <code>--body-default</code>, <code>--ds-text</code></td></tr>
+<tr><td>Hover</td><td><code>--ds-background-neutral-subtle-hovered</code></td></tr>
+<tr><td>Held item</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--ds-border</code></td></tr>
+<tr><td>Handle</td><td><code>--control-sm</code>, <code>--ds-icon-subtle</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Save the whole order.
+
+`onItemsChange` reports every item, nested as it now is.
+
+### Lock what must stay.
+
+Mark an item `disabled` when it cannot be picked up. Others still move past it.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Announcements.** A screen reader hears the level, parent and position of a held item at each step.
+- **Instructions.** The tree is described by a line that says which keys move an item.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): a flat order.
+- [Tree](?path=/docs/components-text-and-data-display-tree--docs): browse and pick nested items.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

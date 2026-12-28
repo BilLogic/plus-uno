@@ -95,7 +95,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `progress` | `ProgressBar`, `ProgressRing` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
-| `scroll-area` | `AiChat` | `Cascader`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TreeSelect`, `TreeTable` |
+| `scroll-area` | `AiChat` | `Cascader`, `CellGrid`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TreeSelect`, `TreeTable` |
 | `segmented-control` | `SegmentedControl` | |
 | `select` | `Select` | `PopupSelect`, `TagInput` |
 | `separator` | `Separator` | |

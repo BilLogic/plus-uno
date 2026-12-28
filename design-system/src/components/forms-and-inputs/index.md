@@ -4,7 +4,7 @@
 
 Main job: a part here exists to let a person enter, choose or change a value.
 
-32 components. Each row links to the generated facts; the three columns after it are the
+33 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -107,6 +107,9 @@ authored half, counted rather than assumed.
   - For free-form tags a person can create and manage in place, use `TagInput`.
   - For switching a view or setting one filter from a button, use `PopupSelect`.
   - For a menu of actions, use `DropdownMenu`.
+- **[SelectionGrid](SelectionGrid/index.md)** — No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items that are shown as tiles.
+  - For a short list of options in a form, use `Checkbox`.
+  - For one choice among tiles, use `Radio`.
 - **[SettingRow](SettingRow/index.md)** — Use `SettingRow` on settings and preference pages where each row adjusts one independent setting or external connection that takes effect immediately. Stack related rows directly under a section heading: adjacent `SettingRow` elements divide with a `1px` border at `--setting-row-pad-y` (`12px`) vertical padding, with no card per row.
   - For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see Forms).
   - For an option inside a submitted form, use `Checkbox` rather than `Switch` or `SettingRow`.
@@ -163,6 +166,7 @@ authored half, counted rather than assumed.
 | [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |
 | [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
 | [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
+| [SelectionGrid](SelectionGrid/index.md) | 7 | ✅ | ✕ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Switch](Switch/index.md) | 19 | ✅ | ✅ | ✅ |
 | [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
@@ -171,7 +175,7 @@ authored half, counted rather than assumed.
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)
+**Authored coverage:** When to use 32/33 (97%) · Correct/incorrect 27/33 (82%) · Accessibility 32/33 (97%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

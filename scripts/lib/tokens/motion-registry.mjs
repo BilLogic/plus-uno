@@ -367,6 +367,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'CellGrid',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The selected fill and the focus ring do not ease as the range grows.' },
+    },
+  },
+  {
     name: 'ChoiceGrid',
     tier: 'component',
     events: {
@@ -437,6 +444,13 @@ export const MOTION_REGISTRY = [
       enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Narrow pill views: the selected pill opens the menu of every view, which fades in place with no clip or travel, as DropdownMenu does. From the keyboard it opens with no animation.' },
       exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Picking a view, Escape or an outside click closes the menu on the same fade; the pill takes the new view\'s name at once.' },
       scroll: { transition: 'Scroll to a spot on the page', spatial: 'spatial.fast', note: 'Narrow page tabs: when the selection moves, the strip scrolls the selected tab wholly into view, clear of the end fade, on the indicator\'s clock. On first draw it is placed at once; under reduced motion it jumps.' },
+    },
+  },
+  {
+    name: 'SelectionGrid',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The hover and selected fills change on hover and press. The box follows the pointer at once.' },
     },
   },
   {
@@ -694,6 +708,13 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       expand: { transition: 'Expand and collapse', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Rows open and close under their group by spring height. Bars move to new times at once. Reduced motion holds the final size and fades.' },
+    },
+  },
+  {
+    name: 'SortableTree',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The hover fill and the lifted shadow fade. Rows move at once as the held item passes them.' },
     },
   },
   {

@@ -67,6 +67,7 @@ export { default as RichTextEditor } from '@/components/forms-and-inputs/RichTex
 export { default as SearchField, SEARCH_DEBOUNCE_MS, SEARCH_FIELD_MODES, SEARCH_FIELD_SPACINGS, SearchFieldAction } from '@/components/forms-and-inputs/SearchField';
 export { default as SegmentedControl, SEGMENTED_CONTROL_SPACINGS } from '@/components/forms-and-inputs/SegmentedControl';
 export { default as Select, SEARCH_FIRST_ABOVE, SELECT_SPACINGS } from '@/components/forms-and-inputs/Select';
+export { default as SelectionGrid } from '@/components/forms-and-inputs/SelectionGrid';
 export { default as SettingRow } from '@/components/forms-and-inputs/SettingRow';
 export { default as Switch } from '@/components/forms-and-inputs/Switch';
 export { default as TagInput } from '@/components/forms-and-inputs/TagInput';
@@ -120,12 +121,14 @@ export { default as TagGroup, TAG_GROUP_ALIGNMENTS, TAG_GROUP_OVERFLOWS } from '
 
 export { default as Accordion } from '@/components/text-and-data-display/Accordion';
 export { default as Carousel } from '@/components/text-and-data-display/Carousel';
+export { default as CellGrid } from '@/components/text-and-data-display/CellGrid';
 export { default as Code } from '@/components/text-and-data-display/Code';
 export { default as CodeBlock, parseHighlight } from '@/components/text-and-data-display/CodeBlock';
 export { default as DynamicTable } from '@/components/text-and-data-display/DynamicTable';
 export { default as Facts } from '@/components/text-and-data-display/Facts';
 export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvider, useHeadingLevel } from '@/components/text-and-data-display/Heading';
 export { default as SortableList } from '@/components/text-and-data-display/SortableList';
+export { default as SortableTree } from '@/components/text-and-data-display/SortableTree';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
 export { default as Table, HeadCell, ListRow, ROW_ACTION_MENU_WIDTH, ROW_ACTION_WIDTH, RowAction, RowLink, TABLE_KINDS, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
 export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';

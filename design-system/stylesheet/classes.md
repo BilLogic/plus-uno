@@ -40,6 +40,7 @@ and markup come from the component's source and docs
 | `Card` | `.plus-container-card` | `--clickable` `--dragging` `--image-end` `--image-half` `--image-start` `--ratio-1-1` `--ratio-16-9` `--ratio-4-3` `--surface-default` `--surface-raised` `--surface-sunken` | `-actions` `-body` `-content` `-description` `-footer` `-gap-lg` `-gap-md` `-gap-sm` `-header` `-header--default` `-heading` `-image` `-inner` `-title` |
 | `Carousel` | `.plus-carousel` | `--no-peek` `--reduced` | `-caption` `-caption-description` `-caption-inner` `-caption-inner--out` `-caption-inner--pre` `-card` `-content` `-controls` `-image` `-item` `-play` `-ring` `-ring-progress` `-ring-track` `-slide` `-slide--active` `-slide--away` `-stage` `-track` `-viewport` |
 | `Cascader` | `.plus-cascader-menu` |  |  |
+| `CellGrid` | `.plus-cell-grid` |  | `__corner` `__input` `__table` |
 | `ChangeTag` | `.plus-change-tag` | `--danger` `--neutral` `--success` | `__comparison` `__entering` `__no-data` `__tag` `__value` `__visual` |
 | `Checkbox` | `.plus-form-checkbox` |  | `-indicator` `-invalid` `-label` `-row` `-wrapper` |
 | `CheckboxGroup` | `.plus-checkbox-group-item` |  |  |
@@ -112,11 +113,13 @@ and markup come from the component's source and docs
 | `SectionMessage` | `.plus-section-message` | `.danger` `.info` `.primary` `.secondary` `.success` `.warning` | `-action` `-actions` `-actions-divider` `-content` `-dismiss` `-leading` `-leading-icon` `-strut` `-strut--text` `-strut--title` `-text` `-title` |
 | `SegmentedControl` | `.plus-segmented-control` | `--fit-container` `--spacing-compact` | `__icon` `__indicator` `__item` `__item--icon-only` `__text` |
 | `Select` | `.plus-select-all` | `.is-highlighted` |  |
+| `SelectionGrid` | `.plus-selection-grid` |  | `__box` `__check` `__description` `__item` `__text` |
 | `Separator` | `.plus-separator` | `--word` |  |
 | `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__label` `__label-row` `__status` |
 | `Sidebar` | `.plus-sidebar-tab` | `--disabled` `--focus` `--hover` `--selected` `--with-description` | `-item` `__actions` `__after` `__description` `__icon` `__label` `__text` |
 | `Skeleton` | `.plus-skeleton` | `--circle` `--count` `--shimmer` `--status` `--status-spacious` `--tag` `--tag-narrow` `--tag-person` `--tag-widest` `--text` | `-group--lines` `-group--tags` |
 | `SortableList` | `.plus-sortable-list` |  | `__handle` `__label` `__number` `__remove` `__row` |
+| `SortableTree` | `.plus-sortable-tree` |  | `__handle` `__list` `__row` |
 | `Spinner` | `.plus-spinner` | `--invert` |  |
 | `SplitButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
 | `Spotlight` | `.plus-spotlight` |  | `-action` `-action--primary` `-action--secondary` `-actions` `-body` `-dismiss` `-footer` `-header` `-headline` `-media` `-step-count` |

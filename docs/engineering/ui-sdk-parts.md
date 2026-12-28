@@ -6,12 +6,10 @@ summary: The PLUS component to use for each thing a person needs to do, the need
 
 # What a person needs to do → the PLUS component
 
-PLUS's version of the component table in the `ui-sdk` skill's
-`references/build-interface.md`. Use the PLUS component wherever one is named;
-read its page with `npm run ds -- get <Name>`. A row marked **not wrapped** is a
-gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. To start from a
-ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
-§ Use ours instead.
+PLUS's version of the `ui-sdk` skill's component table. Use the PLUS component wherever one is named;
+read its page with `npm run ds -- get <Name>`. A **not wrapped** row is a
+gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. From a ui-sdk
+name, use `docs/engineering/ui-sdk.md` § Use ours instead.
 
 | The person needs to | PLUS component |
 |---|---|
@@ -56,8 +54,10 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | See progress or an amount | `ProgressBar`; `ProgressRing` in an icon-sized slot |
 | Browse things that nest | `Tree`, `TreeTable` |
 | Sort, select or act on rows | `DynamicTable` |
-| Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
-| Put a list in order | `SortableList` |
+| Scroll a very long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
+| Put a list or tree in order | `SortableList`, `SortableTree` |
+| Paste a block of values | `CellGrid` |
+| Box-select tiles | `SelectionGrid` |
 | Follow events or timings | `Timeline`, `Waterfall` |
 | Page through items sideways | `Carousel` |
 | Tell people apart | `Avatar`, `AvatarGroup` |

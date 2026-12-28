@@ -45,7 +45,7 @@ A `Facts` list is plain text and takes no focus. For a value the reader edits or
 
 - `Table`: use when the facts describe many things, one per row.
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 
