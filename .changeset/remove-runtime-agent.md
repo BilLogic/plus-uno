@@ -2,4 +2,4 @@
 "plus-ds": patch
 ---
 
-Remove runtime-agent bridge, change review, and askPerson. In PLUS, agents build with the design system rather than operating a running page.
+Remove change review and askPerson. The ui-sdk agent bridge stays on `window.agent` in Storybook and prototypes only; they run on sample data, so a step marked `data-agent-confirm` runs there. `PopupSelect` without search can be set with its menu closed.

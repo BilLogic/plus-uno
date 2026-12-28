@@ -12,6 +12,7 @@ import {
     Pagination, Popup, ProgressIndicator, ProgressTracker, PromptInput, RichTextEditor, SearchField, SectionMessage, Sidebar, SortableList,
     Suggestion, Tabs, Tag, TagInput, TextField, Timeline, Tree, TreeSelect, TreeTable, Waterfall,
 } from '@/components';
+import PopupSelect from '@/components/forms-and-inputs/PopupSelect/PopupSelect';
 import PanelSplitter from '@/components/containers/Frame/PanelSplitter.jsx';
 import { useAgentLayer } from './agentLayer';
 import { useDisabled } from './disabled';
@@ -43,6 +44,7 @@ const LAYERS = {
     'components/forms-and-inputs/FileItem/FileItem.jsx': ['file-item', (changed) => <FileItem name="plan.pdf" status="error" onRemove={changed} onRetry={changed} />],
     'components/forms-and-inputs/FileUpload/FileUpload.jsx': ['file-upload', (changed) => <FileUpload label="Files" onValueChange={changed} />],
     'components/forms-and-inputs/OneTimeCode/OneTimeCode.jsx': ['one-time-code', (changed) => <OneTimeCode label="Code" onValueChange={changed} />],
+    'components/forms-and-inputs/PopupSelect/PopupSelect.jsx': ['popup-select', (changed) => <PopupSelect label="Status" options={['a', 'b']} isSearchable={false} onValueChange={changed} />],
     'components/forms-and-inputs/RichTextEditor/RichTextEditor.jsx': ['rich-text-editor', (changed) => <RichTextEditor label="Notes" defaultValue="<p>Hi</p>" onValueChange={changed} />],
     'components/forms-and-inputs/SearchField/SearchField.jsx': ['search-panel', (changed) => <SearchField placeholder="Find" mode="focused" recent={['math']} onValueChange={changed} onSearch={changed} />, { opens: 'combobox' }],
     'components/forms-and-inputs/TagInput/TagInput.jsx': ['tag-input', (changed) => <TagInput label="Topics" options={['Algebra', 'Geometry']} defaultValue={['Algebra']} onValueChange={changed} />],
