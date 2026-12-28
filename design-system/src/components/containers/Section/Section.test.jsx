@@ -525,6 +525,18 @@ describe('Section: Tabs in the views row switch a panel', () => {
         expect(screen.getByRole('tabpanel', { name: 'Done' })).toBe(panel);
     });
 
+    it('names the panel by a tab whose value has a space', () => {
+        render(
+            <Section title="Students" views={<Tabs aria-label="Views"><Tabs.Tab value="All students">All students</Tabs.Tab></Tabs>}>rows</Section>,
+        );
+        expect(screen.getByRole('tabpanel', { name: 'All students' })).toBeInTheDocument();
+    });
+
+    it('adds no panel while loading, where the header is a hidden shell', () => {
+        const { container } = render(<Section isLoading title="Lessons" views={views()}>rows</Section>);
+        expect(container.querySelector('[role="tabpanel"]')).toBeNull();
+    });
+
     it('adds no panel on a narrow page, where the views are a menu button', () => {
         render(onNarrowPage(<Section title="Lessons" views={views()}>rows</Section>));
         expect(screen.queryByRole('tabpanel')).toBeNull();

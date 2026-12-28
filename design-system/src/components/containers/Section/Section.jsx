@@ -483,7 +483,8 @@ const Section = ({
             )}
             {hasRows && (
                 <SectionHeaderRows
-                    views={views && <TabsPanelLinkContext.Provider value={panelLink}>{views}</TabsPanelLinkContext.Provider>}
+                    // While loading, the header is a hidden shell, so there are no tabs to link.
+                    views={views && !loading ? <TabsPanelLinkContext.Provider value={panelLink}>{views}</TabsPanelLinkContext.Provider> : views}
                     format={format}
                     search={search}
                     filters={filters}
