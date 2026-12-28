@@ -994,6 +994,7 @@ export const TutorsPageBody = ({
                                         rows={table.rows}
                                         label="Tutor list"
                                         isSelectable={status === 'ready'}
+                                        canSelectAllRows
                                         selectedRowKeys={keptRowKeys}
                                         onSelectionChange={handleSelectionChange}
                                         bulkActions={bulkActions}
