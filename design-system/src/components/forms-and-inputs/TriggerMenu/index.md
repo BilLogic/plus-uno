@@ -40,7 +40,7 @@ TriggerMenu reads these motion tokens and no literal duration or curve.
 
 ## Related
 
-- [PromptInput](?path=/docs/components-ai-promptinput--docs): the AI composer, with the same lists built in.
+- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): the AI composer, with the same lists built in.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
 

@@ -49645,7 +49645,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [PromptInput](?path=/docs/components-ai-promptinput--docs): the AI composer, with the same lists built in.\n",
+					"- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): the AI composer, with the same lists built in.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`\n",
 					"\n",
@@ -49679,7 +49679,7 @@
 			"rankedText": {
 				"usage": "Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.",
 				"best": "",
-				"related": "- [PromptInput](?path=/docs/components-ai-promptinput--docs): the AI composer, with the same lists built in."
+				"related": "- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): the AI composer, with the same lists built in."
 			}
 		},
 		{
