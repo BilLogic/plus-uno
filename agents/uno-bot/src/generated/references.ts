@@ -1390,7 +1390,7 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`pagination\` | \`Pagination\` | |
 | \`password-input\` | \`TextField\` | |
 | \`popover\` | \`Popup\`, \`Spotlight\` | \`Cascader\`, \`DatePicker\`, \`TagInput\`, \`TreeSelect\` |
-| \`preferences\` | \`Preferences\`, \`ThemeControl\` | |
+| \`preferences\` | \`Preferences\` | |
 | \`progress\` | \`ProgressBar\`, \`ProgressRing\` | |
 | \`radio\` | \`ChoiceGrid\`, \`DatePicker\`, \`Radio\`, \`RadioGroup\` | |
 | \`rating\` | \`Rating\` | |

@@ -48709,7 +48709,7 @@
 					"\n",
 					"## Behavior\n",
 					"\n",
-					"ui-sdk: `core`, `react/preferences`. Composes: `SegmentedControl`.\n",
+					"ui-sdk: `core`. Composes: `Preferences`, `SegmentedControl`.\n",
 					"States: `disabled`.\n",
 					"Events: `onValueChange`.\n",
 					"\n",

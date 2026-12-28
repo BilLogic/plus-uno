@@ -52,7 +52,7 @@ test('--fix rewrites a ui-sdk import to its PLUS twin in the file, and what it c
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-usage-fix-'));
   try {
     fs.copyFileSync(path.join(ROOT, FIXTURES, 'escaping/src/Mute.jsx'), path.join(dir, 'Mute.jsx'));
-    fs.writeFileSync(path.join(dir, 'Bar.jsx'), "import { Preferences } from '@ui-sdk/react/preferences';\nexport const Bar = () => <Preferences />;\n");
+    fs.writeFileSync(path.join(dir, 'Bar.jsx'), "import { Dialog } from '@ui-sdk/react/dialog';\nexport const Bar = () => <Dialog />;\n");
     fs.writeFileSync(path.join(dir, 'Save.jsx'), "import { Button } from '@ui-sdk/react/button';\nexport const Save = ({ busy }) => <Button pending={busy}>Save</Button>;\n");
     const files = ['Bar.jsx', 'Mute.jsx', 'Save.jsx'];
     assert.deepEqual(fixFiles(dir, files, ROOT), [
@@ -62,7 +62,7 @@ test('--fix rewrites a ui-sdk import to its PLUS twin in the file, and what it c
     const text = fs.readFileSync(path.join(dir, 'Mute.jsx'), 'utf8');
     assert.match(text, /^import \{ Toggle \} from '@\/components';$/m);
     assert.match(text, /<Toggle pressed=\{!isSoundOn\} onPressedChange=\{onMute\}>Mute<\/Toggle>/);
-    assert.deepEqual(escapes(dir, files, ROOT).map((f) => f.message), ['`Button` has no prop `pending`']);
+    assert.deepEqual(escapes(dir, files, ROOT).map((f) => f.message), ['the ui-sdk component `dialog` has several PLUS twins', '`Button` has no prop `pending`']);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -74,7 +74,8 @@ test('the twins the checker knows are the real tables: one, several, and none', 
   assert.ok(twins.get('dialog').names.length > 1);
   // Every twin covers its whole job since the last UI SDK components joined; none is partly.
   assert.equal(twins.get('listbox').partly, false);
-  assert.equal(twins.has('preferences'), false);
+  assert.deepEqual(twins.get('preferences'), { names: ['Preferences'], partly: false });
+  assert.equal(twins.has('not-a-ui-sdk-part'), false);
 });
 
 test('--json prints the same findings as data', () => {

@@ -85,7 +85,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/preferences`. Composes: `SegmentedControl`.
+ui-sdk: `core`. Composes: `Preferences`, `SegmentedControl`.
 States: `disabled`.
 Events: `onValueChange`.
 

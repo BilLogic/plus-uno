@@ -24763,10 +24763,10 @@
       ],
       "behavior": {
         "parts": [
-          "core",
-          "react/preferences"
+          "core"
         ],
         "uses": [
+          "Preferences",
           "SegmentedControl"
         ],
         "agent": [],

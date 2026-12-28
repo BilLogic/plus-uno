@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Preferences, usePreference } from '@ui-sdk/react/preferences';
+import Preferences, { usePreference } from '../../utilities/Preferences/Preferences';
 import SegmentedControl from '../SegmentedControl';
 import { colorMode } from './colorMode';
 
