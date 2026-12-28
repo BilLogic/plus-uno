@@ -1604,10 +1604,14 @@ ElevatedDisabled.play = async ({ canvasElement }) => {
         await expect(s.borderTopColor, `${what} has no border`).toBe(CLEAR);
         await expect(s.boxShadow, `${what} keeps the overlay shadow`).toBe(shadow);
         await expect(s.color, `${what} text is disabled`).toBe(secondary);
+        // Forcing a state copies every stylesheet, so read all there is under one:
+        // a read for each property takes this story past the time a story may load.
         for (const pseudo of [':hover', ':active']) {
-            await expect(whileForced(tag, pseudo, 'backgroundColor'), `${what} ${pseudo} fill`).toBe(ground);
-            await expect(whileForced(tag, pseudo, 'backgroundImage'), `${what} ${pseudo} has no layer`).toBe('none');
-            await expect(whileForced(tag, pseudo, 'boxShadow'), `${what} ${pseudo} shadow`).toBe(shadow);
+            const forced = withForcedPseudo(tag, pseudo, () => {
+                const now = getComputedStyle(tag);
+                return [now.backgroundColor, now.backgroundImage, now.boxShadow];
+            });
+            await expect(forced, `${what} ${pseudo}: the fill, no layer, the shadow`).toEqual([ground, 'none', shadow]);
         }
     };
 
