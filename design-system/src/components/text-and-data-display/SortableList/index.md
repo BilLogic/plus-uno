@@ -43,7 +43,7 @@ Write concise labels that scan quickly while dragging or counting positions.
 - `TagInput`: use when people reorder options in the field where they pick them.
 - `DynamicTable`: use when people sort rows by a column.
 
-Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableTree` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

@@ -4,8 +4,6 @@
 
 Canvas: labeled nodes people arrange and join, on a surface that pans and zooms.
 
-Also asked as: node editor, flow diagram, pan and zoom, connect nodes.
-
 **Import:** `import { Canvas } from '@/components';`
 
 **Source:** `design-system/src/components/text-and-data-display/Canvas/Canvas.jsx`
@@ -52,7 +50,7 @@ A node is one line.
 
 - [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): steps in order.
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

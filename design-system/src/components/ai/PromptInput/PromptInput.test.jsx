@@ -511,3 +511,34 @@ describe('PromptInput announcements', () => {
         expect(document.querySelector('[data-ui-sdk-announcer][aria-live="polite"]').closest('[inert], [aria-hidden="true"]')).toBeNull();
     });
 });
+
+describe('PromptInput earlier messages', () => {
+    const history = ['Summarize today', 'Draft a note to Maya'];
+
+    it('brings them back with ArrowUp and returns the draft with ArrowDown', async () => {
+        render(<PromptInput label="Message" history={history} />);
+        field().focus();
+        await typeText('half');
+        field().setSelectionRange(0, 0);
+        await press('ArrowUp');
+        expect(field()).toHaveValue('Draft a note to Maya');
+        field().setSelectionRange(0, 0);
+        await press('ArrowUp');
+        expect(field()).toHaveValue('Summarize today');
+        await press('ArrowDown', 'ArrowDown');
+        expect(field()).toHaveValue('half');
+    });
+
+    it('leaves the arrows to the caret below the first line, and to an open list', async () => {
+        render(<PromptInput label="Message" history={history} mentions={MENTIONS} defaultValue={'one\ntwo'} />);
+        field().focus();
+        field().setSelectionRange(7, 7);
+        await press('ArrowUp');
+        expect(field()).toHaveValue('one\ntwo');
+        fireEvent.change(field(), { target: { value: '' } });
+        await typeText('@');
+        await list('Mentions');
+        await press('ArrowUp');
+        expect(field()).toHaveValue('@');
+    });
+});

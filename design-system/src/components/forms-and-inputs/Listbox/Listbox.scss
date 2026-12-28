@@ -1,0 +1,48 @@
+/*
+ * Listbox — Select's rows in a list that stays open. The box is a field's: one border on
+ * `background.input`, no shadow. It grows with its rows to Popup/max-height-menu 320 and then
+ * scrolls.
+ */
+.plus-list-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: var(--dropdown-menu-max-height);
+    border: var(--border-width-default) solid var(--ds-border-input);
+    border-radius: var(--popup-radius);
+    background-color: var(--ds-background-input);
+    color: var(--ds-text);
+}
+
+.plus-list-box__list {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.plus-list-box--invalid {
+    border-color: var(--ds-border-danger);
+}
+
+.plus-list-box--warning {
+    border-color: var(--ds-border-warning);
+}
+
+.plus-list-box--disabled {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+}
+
+.plus-list-box--readonly {
+    background-color: var(--ds-background-neutral);
+}
+
+// Out of sight and out of reach: it is only there for the form to find empty.
+.plus-list-box__required {
+    position: absolute;
+    inline-size: var(--border-width-default);
+    block-size: var(--border-width-default);
+    opacity: 0;
+    pointer-events: none;
+}

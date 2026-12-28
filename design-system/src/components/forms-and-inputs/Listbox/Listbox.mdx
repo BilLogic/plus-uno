@@ -1,0 +1,128 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as ListboxStories from './Listbox.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={ListboxStories} tags={['dev']} />
+
+<Title />
+A list that stays open on the page, for picking in place.
+
+<DocsTabs of={ListboxStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Listbox"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={ListboxStories.Overview} title="One choice" description="The selection follows the arrow keys." />
+
+<ComponentExample of={ListboxStories.Multiple} title="Several choices" description="Checkboxes; Space toggles and Shift picks a run." />
+
+<ComponentExample of={ListboxStories.Groups} title="Groups" description="Headings over related rows, with descriptions and a disabled row." />
+
+<ComponentExample of={ListboxStories.States} title="States" description="Invalid, read only, disabled and empty." />
+
+<ComponentExample of={ListboxStories.RightToLeft} title="Right to left" description="Rows mirror." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={ListboxStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Listbox` when a short or medium list of options should stay in view while a person chooses, such as beside a preview. It grows to 320 and then scrolls.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- `Select`: the same choice from a list that opens in a field.
+- `PopupSelect`: from a list that opens from a button.
+- `RadioGroup` or `CheckboxGroup`: a few options that need no scrolling.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label.** Names the list.
+2. **Box.** A field border around the rows.
+3. **Row.** The option row Select draws.
+4. **Message.** Help, or why the choice is not accepted.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Hovered or focused row</td><td>Neutral hovered fill; focus adds a ring.</td></tr>
+<tr><td>Picked row</td><td>Selected fill with a check, radio or checkbox.</td></tr>
+<tr><td>Invalid</td><td>Danger border and the reason under the list.</td></tr>
+<tr><td>Disabled</td><td>Disabled colors and out of the tab order.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **One tab stop.** `Tab` enters on the picked row; arrows, `Home`, `End` and typing move.
+- **Several choices:** the space bar toggles, `Shift` with an arrow picks a run, `Ctrl` or `Cmd` with `A` picks all.
+- **Agents** read and set the choice under the label.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- `Select`: use when the list should open from a field.
+- `PopupSelect`: use when it should open from a button.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

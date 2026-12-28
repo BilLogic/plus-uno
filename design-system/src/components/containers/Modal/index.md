@@ -6,7 +6,7 @@ ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press 
 
 A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline.
 
-Also asked as: confirm, confirmation dialog, destructive confirm, popup window.
+Also asked as: confirm, confirmation dialog, destructive confirm, popup window, alert dialog.
 
 **Import:** `import { Modal } from '@/components';`
 

@@ -4,6 +4,8 @@
 
 TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobox, OptionList, and useSortable.
 
+Also asked as: token input.
+
 **Import:** `import { TagInput } from '@/components';`
 
 **Governed by:** Overflow (`ds guide overflow`)
@@ -172,7 +174,7 @@ No blank line is drawn under the last row, and past its maximum height the field
 - `TagGroup`: use when displaying a read-only set of tags outside a form field.
 - `Select`: use when choosing multiple values from a fixed list (`multiple`).
 
-Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TextArea` · `TextField` · `ThemeControl` · `TimePicker` · `TreeSelect` · `XYPad`
+Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `XYPad`
 
 ## Parts
 

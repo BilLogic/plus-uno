@@ -16,7 +16,7 @@
     @include row-spacing.row;
     @include row-spacing.size('default');
     background-color: transparent;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     user-select: none;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);

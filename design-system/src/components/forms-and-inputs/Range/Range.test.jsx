@@ -134,3 +134,59 @@ describe('Range', () => {
         expect(slider('Off').value).toBe('20');
     });
 });
+
+describe('Range with two handles', () => {
+    const pair = () => ['Start', 'End'].map((name) => slider(name));
+    const Two = (props) => (
+        <Range label="Session" defaultValue={[20, 60]} thumbLabels={['Start', 'End']} {...props} />
+    );
+
+    it('names the pair by the label and each handle by thumbLabels', () => {
+        render(<Two />);
+        expect(screen.getByRole('group', { name: 'Session' })).toBeInTheDocument();
+        expect(pair().map((handle) => handle.value)).toEqual(['20', '60']);
+    });
+
+    it('moves each handle by key, stops at the other, and reports the pair', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        render(<Two onValueChange={onValueChange} minStepsBetweenThumbs={5} largeStep={25} />);
+        await user.tab();
+        await user.keyboard('{ArrowRight}');
+        expect(onValueChange).toHaveBeenLastCalledWith([21, 60], expect.objectContaining({ thumb: 0 }));
+        await user.keyboard('{End}');
+        expect(pair()[0].value).toBe('55');
+        await user.tab();
+        await user.keyboard('{PageUp}');
+        expect(pair()[1].value).toBe('85');
+    });
+
+    it('goes the other way right to left', async () => {
+        const user = userEvent.setup();
+        render(<div dir="rtl"><Two /></div>);
+        await user.tab();
+        await user.keyboard('{ArrowLeft}');
+        expect(pair()[0].value).toBe('21');
+    });
+
+    it('goes out as start/end and resets', async () => {
+        const user = userEvent.setup();
+        render(<form><Two name="zoom" /><button type="reset">Reset</button></form>);
+        expect(sent()).toBe('20/60');
+        await user.tab();
+        await user.keyboard('{ArrowRight}');
+        expect(sent()).toBe('21/60');
+        await user.click(screen.getByRole('button', { name: 'Reset' }));
+        expect(sent()).toBe('20/60');
+    });
+
+    it('lets an agent set the pair', async () => {
+        const agent = createAgent();
+        const onValueChange = vi.fn();
+        render(<Two onValueChange={onValueChange} />);
+        const labels = agent.snapshot().map((item) => item.label);
+        expect(labels).toContain('Session');
+        await agent.act({ steps: [{ ref: 'Session', action: 'setValue', args: [[30, 40]] }] });
+        expect(pair().map((handle) => handle.value)).toEqual(['30', '40']);
+    });
+});

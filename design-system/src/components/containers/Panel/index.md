@@ -20,11 +20,11 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 **Source:** `design-system/src/components/containers/Panel/Panel.jsx`
 
-**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, TwoLineTitle, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView, OverlayTextOnlyFocus, OverlayControlFocus, TestEvenSides
+**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, TwoLineTitle, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView, OverlayTextOnlyFocus, OverlayControlFocus, TestEvenSides, AsADrawer, DrawerReopenedByThePage
 
 **Storybook page:** `design-system/src/components/containers/Panel/Panel.mdx`
 
-**Motion:** floating-enter `spatial.default` · floating-exit `spatial.fast` · start-enter `appearance.fast` · start-exit `appearance.fast` · narrow-enter `spatial.slow` · narrow-exit `spatial.default`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
+**Motion:** floating-enter `spatial.default` · floating-exit `spatial.fast` · start-enter `appearance.fast` · start-exit `appearance.fast` · narrow-enter `spatial.slow` · narrow-exit `spatial.default` · drawer-enter `spatial.default` · drawer-exit `spatial.default`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
 ## Usage
 
@@ -58,6 +58,8 @@ Panel reads these motion tokens and no literal duration or curve.
 | start-exit | Open and close an overlay | `--ds-motion-appearance-fast` | Fades in place, the same as the enter. |
 | narrow-enter | Open and close an overlay | `--ds-motion-spatial-slow` | At narrow widths it slides over with no Blanket. |
 | narrow-exit | Open and close an overlay | `--ds-motion-spatial-default` | The same way back. |
+| drawer-enter | Open and close an overlay | `--ds-motion-spatial-default` | PanelDrawer slides in from its edge on the spatial.default spring as the Blanket dims. From the keyboard and in in-app Reduced mode it arrives at once; the system reduced-motion setting fades it. |
+| drawer-exit | Open and close an overlay | `--ds-motion-spatial-default` | The same way back. |
 
 ## Alternatives
 
