@@ -66,6 +66,9 @@ import {
     Skeleton,
     Spinner,
     SplitButton,
+    SplitView,
+    SplitViewHandle,
+    SplitViewPane,
     Suggestion,
     Tabs,
     TagInput,
@@ -76,6 +79,9 @@ import {
     TimeTracks,
     Toggle,
     ToggleGroup,
+    Toolbar,
+    ToolbarButton,
+    ToolbarSeparator,
     Tooltip,
     TreeSelect,
     Tree,
@@ -852,6 +858,16 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </SplitButton>
     ),
 
+    SplitView: () => (
+        <div style={{ width: '100%', height: 'var(--field-width-xs)' }}>
+            <SplitView>
+                <SplitViewPane defaultSize={60} minSize={30}>Session notes</SplitViewPane>
+                <SplitViewHandle label="Resize transcript" />
+                <SplitViewPane minSize={20}>Transcript</SplitViewPane>
+            </SplitView>
+        </div>
+    ),
+
     Suggestion: ({ step }) => (
         <Suggestion
             label={step === 'landing' ? 'Common denominators' : 'Number line model'}
@@ -889,6 +905,14 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             onSelectionChange={NOOP}
             readOnly
         />
+    ),
+
+    Toolbar: () => (
+        <Toolbar label="Whiteboard tools">
+            <ToolbarButton><IconButton icon="pen" label="Pen" appearance="subtle" /></ToolbarButton>
+            <ToolbarSeparator />
+            <ToolbarButton><IconButton icon="eraser" label="Eraser" appearance="subtle" /></ToolbarButton>
+        </Toolbar>
     ),
 
     Tree: ({ step }) => (

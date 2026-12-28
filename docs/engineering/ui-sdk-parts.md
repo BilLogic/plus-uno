@@ -17,8 +17,9 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 |---|---|
 | Run an action | `Button`, `IconButton` |
 | Choose an action from a button | `DropdownMenu`, `SplitButton` |
+| Choose an action by right-clicking | ContextMenu, on the `DropdownMenu` page |
 | Use an application menu bar | Menubar, on the `DropdownMenu` page |
-| Use grouped tools with one tab stop | `RichTextEditor` for text; otherwise **not wrapped** (ui-sdk `toolbar`) |
+| Use grouped tools with one tab stop | `Toolbar`; `RichTextEditor` for text |
 | Turn a setting on or off | `Switch` |
 | Keep a button pressed, alone or in a row | `Toggle`, `ToggleGroup` |
 | Choose one or more options, all visible | `Checkbox`, `CheckboxGroup` |
@@ -43,7 +44,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Write to the AI, with `/` and `@` lists | `PromptInput` |
 | Confirm before going on | `Modal` with `type="confirm"` |
 | Finish a short task before going on | `Modal` |
-| Work beside the page | `Panel` |
+| Work beside the page | `Panel`; PanelDrawer, on its page, as a sheet |
 | See or edit something beside its trigger | `Popup` |
 | Read a short hint | `Tooltip` |
 | Notice a passing message | `Flag` |
@@ -63,7 +64,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Tell people apart | `Avatar`, `AvatarGroup` |
 | Separate content | `Separator` |
 | Scroll inside a region | The container that owns the region, or `ScrollBar` |
-| Resize two areas against each other | `Frame` resizes its docked `Panel`; otherwise **not wrapped** (ui-sdk `resizable`) |
+| Resize two areas against each other | `SplitView`; `Frame` resizes its docked `Panel` |
 | Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
 | Drag on a canvas, connect or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
 
@@ -79,12 +80,12 @@ differs from the rest of its component's.
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `button` | `Button` |
 | `date-input` | `DatePicker`, `DateTimePicker` |
-| `drawer` | `Panel`, on ui-sdk's `dialog`: a drawer leaves the `Frame` for the window's edge, takes the window's full height and slides in, and all it adds is a swipe to close on touch |
+| `drawer` | PanelDrawer, on the `Panel` page |
 | `field`, `label` | PLUS fields draw their own; `Field` around any other control, `Fieldset` for a group |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
-| `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
-| `preferences`, `resizable`, `toolbar` | **not wrapped**, as the rows above say |
+| `MenuContextTrigger` | ContextMenu, on the `DropdownMenu` page |
+| `preferences` | **not wrapped** |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
 | `slider` | `Range` for one value; a start and an end on one track is **not wrapped** |
 | `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |

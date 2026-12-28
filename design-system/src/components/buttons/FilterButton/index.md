@@ -104,7 +104,7 @@ The name and the count keep their places, and the Tooltip is on only while the v
 
 - `FilterMenu`: use when several filter categories stage and apply together.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup` · `Toolbar`
 
 ## Parts
 

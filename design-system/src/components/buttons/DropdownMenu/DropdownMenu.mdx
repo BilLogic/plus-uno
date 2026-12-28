@@ -191,6 +191,12 @@ Dropdown menu exports six row parts: `DropdownMenuSection` (called a section bel
 
 <ComponentExample of={DropdownMenuStories.Menubar} title="Menubar" description={<>Three menus in one bar.</>} />
 
+### Context menu
+
+`ContextMenu` opens the same rows on an area: by right-click, long press, or Shift+F10 and the menu key while the area has focus. Pass the area as `trigger` and name the menu with `label`. Give every action in it a visible way in too, since a right-click is easy to miss. `disabled` leaves the browser's own menu there.
+
+<ComponentExample of={DropdownMenuStories.RightClick} title="Context menu" description="Right-click the box." />
+
 ### States
 
 <DocsTable>

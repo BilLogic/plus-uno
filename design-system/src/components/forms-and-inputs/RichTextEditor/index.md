@@ -176,7 +176,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/label`, `react/menu`, `react/primitive`, `react/toolbar`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`.
+ui-sdk: `core`, `react/field`, `react/label`, `react/menu`, `react/primitive`. Composes: `Button`, `DropdownMenu`, `Icon`, `IconButton`, `Toolbar`.
 Agent layer `rich-text-editor`: state `value`, `block`, `formats`, `disabled`, `readOnly`; actions `setText`, `format`.
 States: `readOnly`, `disabled`.
 Events: `onValueChange`, `onFocus`, `onBlur`.

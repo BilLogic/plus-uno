@@ -129,7 +129,8 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
  * 340k: 44 prop defaults the component data had missed (`disabled` is `false`), 210 bytes over.
  * 342k: TimeTracks joined the design system, about 1.5k.
  * 345k: Field and TriggerMenu joined the design system.
- * 350k: room for the rest of the UI SDK components landing in one batch, about 1.5k each.
+ * 350k: UI SDK's missing components join the design system (split view, toolbar, context menu, drawer),
+ * about 1.4k over at first, with room for the rest of that batch.
  * Raise it in a PR that says what the bytes bought.
  */
 export const DS_FACTS_BYTE_BUDGET = 350_000;

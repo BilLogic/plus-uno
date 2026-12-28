@@ -8,6 +8,7 @@ import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import DropdownMenu from './DropdownMenu';
+import ContextMenuArea from './ContextMenu';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import {
     OrderDo,
@@ -676,4 +677,24 @@ export const CheckboxRowsAreSeparate = {
         await pressKey('Escape');
         await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
     },
+};
+
+export const RightClick = () => (
+    <ContextMenuArea
+        label="Session actions"
+        trigger={<div style={{ padding: 'var(--pad-x-md)', border: 'var(--border-width-default) solid var(--ds-border)', borderRadius: 'var(--radius-control-lg)', maxWidth: 320 }}>Algebra, Tuesday 4 PM. Right-click for actions.</div>}
+    >
+        {basicMenu}
+    </ContextMenuArea>
+);
+
+RightClick.play = async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const area = within(canvasElement).getByRole('group', { name: 'Session actions' });
+    await userEvent.pointer({ keys: '[MouseRight]', target: area });
+    await waitFor(() => expect(page.getByRole('menu', { name: 'Session actions' })).toBeVisible());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
+    await waitFor(() => expect(area).toHaveFocus());
+    area.blur();
 };

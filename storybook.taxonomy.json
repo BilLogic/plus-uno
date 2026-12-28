@@ -33,6 +33,7 @@
       "Button group",
       "Toggle",
       "Toggle group",
+      "Toolbar",
       "Close button",
       "Footer actions",
       "Dropdown menu"
@@ -142,6 +143,7 @@
     "Utilities": [
       "Scrollbar",
       "Separator",
+      "Split view",
       "Visually hidden"
     ]
   },
@@ -312,6 +314,7 @@
         "Button group",
         "Toggle",
         "Toggle group",
+        "Toolbar",
         "Close button",
         "Footer actions",
         "Dropdown menu"
@@ -449,6 +452,7 @@
       [
         "Scrollbar",
         "Separator",
+        "Split view",
         "Visually hidden"
       ]
     ],
