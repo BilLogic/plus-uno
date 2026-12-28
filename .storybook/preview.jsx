@@ -16,6 +16,10 @@ import { pageFor } from '../design-system/src/storybook-docs/chrome/pageFor';
 import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-docs/chrome/fullPageStory';
 import { applyColorModes, COLOR_SCHEME_QUERY, followHostColorModes, ownGlobalsHandler } from '../design-system/src/storybook-docs/lib/color-modes.js';
 import { newPress } from '../design-system/src/storybook-docs/lib/new-press.js';
+import { startAgentBridge } from '../design-system/src/lib/agentBridge.js';
+
+// Storybook and prototypes only (ADR-055): `window.agent` reads and sets the story's controls.
+startAgentBridge();
 
 /**
  * Storybook preview configuration for PLUS Design System

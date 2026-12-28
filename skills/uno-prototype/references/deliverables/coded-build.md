@@ -88,6 +88,8 @@ the shape script and records the rest as unavailable, not as failures:
 - Open the running preview: pages render, key interactions work, console
   clean; the browser is the check of record for UI. Screenshot after motion
   settles, or read computed opacity: a mid-enter overlay looks washed out.
+  To operate it, `window.agent` saves calls (`docs/engineering/ui-sdk.md`
+  § Using a running page); it is blind to looks, so keep looking.
 
 **Exit (required):** done means **reviewers/ds-lens** has run and each
 finding is fixed or listed with its rule. The report lists both; manifest: fidelity · tools · PRD link · `ds check`

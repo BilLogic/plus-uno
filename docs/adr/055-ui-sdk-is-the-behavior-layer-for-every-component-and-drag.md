@@ -29,4 +29,6 @@ verified: 2026-12-22
 
 **Amendment: runtime-agent layer removed.** The runtime-agent layer, including the agent bridge on running pages and change review, is removed. In PLUS, an agent is one that builds with the design system rather than operating a running page at runtime. ui-sdk's behavior, interaction, and drag decisions remain unchanged.
 
+**Amendment (2026-12-28): the agent bridge is back in Storybook and prototypes.** Bill asked for PLUS to get ui-sdk's gain for AI using the design. ui-sdk's one published benchmark credits that gain to the bridge, not to the components: with browser tools alone its screens cost what Base UI's did. `window.agent` is on in Storybook and scaffolded prototypes, to operate a page; judging a page still means looking at it. The live product does not start it, and letting AI act for tutors or supervisors there stays a separate decision. The approval question (`askPerson`) and change review stay removed, so a marked action is refused.
+
 — Bill, Dec 2026, approving ui-sdk after the Calendar gate.

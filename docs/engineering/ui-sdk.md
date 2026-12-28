@@ -189,6 +189,13 @@ and `tableBehavior.js`, beside their components.
   reason.
 - The report says what you could not check.
 
+## Using a running page
+
+Storybook (a story's `iframe.html`) and scaffolded prototypes have
+`window.agent`; the live product leaves it off. Run `snapshot()` and `act()`
+from the browser tool's script call to operate a page. To judge it, look at it:
+the bridge is blind to text, layout and color.
+
 ## Updating ui-sdk
 
 Reviewed against ui-sdk `0.1.0-beta.26`.
