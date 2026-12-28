@@ -41,7 +41,7 @@ authored half, counted rather than assumed.
 - **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
 - **[SwipeList](SwipeList/index.md)** — No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
   - For actions that should always show, use `Table` or `DynamicTable`.
-  - For a few actions on one item, use `Dropdown`.
+  - For a few actions on one item, use `DropdownMenu`.
 - **[Table](Table/index.md)** — A table sits in a Section and spans it: how the two fit together is on the Section page, under Section with a table. This page covers the table itself.
   - For a few objects people scan one by one, use `Card`.
   - For the labels and values of one record, use `Facts`.

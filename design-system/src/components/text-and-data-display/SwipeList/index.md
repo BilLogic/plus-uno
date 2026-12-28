@@ -31,7 +31,7 @@ SwipeList reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For actions that should always show, use `Table` or `DynamicTable`.
-- For a few actions on one item, use `Dropdown`.
+- For a few actions on one item, use `DropdownMenu`.
 
 ## Best practices
 

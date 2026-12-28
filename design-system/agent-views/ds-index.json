@@ -43429,7 +43429,7 @@
 					"## Alternatives\n",
 					"\n",
 					"- For actions that should always show, use `Table` or `DynamicTable`.\n",
-					"- For a few actions on one item, use `Dropdown`.\n",
+					"- For a few actions on one item, use `DropdownMenu`.\n",
 					"\n",
 					"## Best practices\n",
 					"\n",
@@ -53987,7 +53987,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Select](?path=/docs/components-forms-and-inputs-select--docs): a choice from a longer list.\n",
+					"- [Select](?path=/docs/components-forms-and-inputs-select-select--docs): a choice from a longer list.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `XYPad`\n",
 					"\n",
@@ -54050,7 +54050,7 @@
 						"People scroll past neighbors, so sort by time or size."
 					]
 				},
-				"related": "- [Select](?path=/docs/components-forms-and-inputs-select--docs): a choice from a longer list."
+				"related": "- [Select](?path=/docs/components-forms-and-inputs-select-select--docs): a choice from a longer list."
 			}
 		},
 		{
@@ -113031,13 +113031,6 @@
 				],
 				"need": "Drag on a canvas or draw to select",
 				"partly": false
-			},
-			{
-				"names": [
-					"preferences"
-				],
-				"need": "",
-				"partly": true
 			}
 		]
 	}

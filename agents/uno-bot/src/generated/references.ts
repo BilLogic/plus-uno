@@ -1525,10 +1525,9 @@ prints these steps:
 "docs/engineering/ui-sdk-parts": `\
 # What a person needs to do → the PLUS component
 
-The \`ui-sdk\` skill's component table, in PLUS components. Read a page with
+The \`ui-sdk\` component table, in PLUS. Read a page with
 \`npm run ds -- get <Name>\`. A **not wrapped** row is a gap: build it by
-\`docs/engineering/ui-sdk.md\` § Pick the path. For a ui-sdk name, see its
-§ Use ours instead.
+\`docs/engineering/ui-sdk.md\` § Pick the path. For a ui-sdk name: § Use ours instead.
 
 | The person needs to | PLUS component |
 |---|---|
@@ -1576,14 +1575,14 @@ The \`ui-sdk\` skill's component table, in PLUS components. Read a page with
 | Browse things that nest | \`Tree\`, \`TreeTable\` |
 | Sort, select or act on rows | \`DynamicTable\` |
 | Pick two numbers | \`XYPad\` |
-| Pick by scrolling a wheel | \`WheelPicker\` |
+| Pick on a wheel | \`WheelPicker\` |
 | Pick dark mode | \`ThemeControl\` |
-| Scroll a very long list | \`Select\`, \`PopupSelect\`, \`TagInput\` do it past 100 options |
-| Put a list or tree in order | \`SortableList\`, \`SortableTree\` |
-| Paste a block of values | \`CellGrid\` |
-| Swipe a row for actions | \`SwipeList\` |
+| Scroll a long list | \`Select\`, \`PopupSelect\`, \`TagInput\` do it past 100 options |
+| Order a list or tree | \`SortableList\`, \`SortableTree\` |
+| Paste many values | \`CellGrid\` |
+| Swipe row actions | \`SwipeList\` |
 | Box-select tiles | \`SelectionGrid\` |
-| Follow events, timings or time ranges | \`Timeline\`, \`Waterfall\`, \`TimeTracks\` |
+| Follow events or times | \`Timeline\`, \`Waterfall\`, \`TimeTracks\` |
 | Page through items sideways | \`Carousel\` |
 | Tell people apart | \`Avatar\`, \`AvatarGroup\` |
 | Separate content | \`Separator\` |
