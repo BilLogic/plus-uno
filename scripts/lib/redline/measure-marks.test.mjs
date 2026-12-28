@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { ICONS, iconFontReady, noIconFont, serveIconFont } from './icon-font.mjs';
 import { judge } from './judge.mjs';
 import { measure } from './measure.mjs';
 import { MEASURE_PARTS } from './parts.mjs';
@@ -22,20 +23,16 @@ const chromium = await (async () => {
     return null;
   }
 })();
-// The stylesheet Storybook loads (.storybook/preview-head.html). The icon font comes from
-// another site: without it there is no glyph to draw.
-const ICONS = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css';
-const skip = chromium
-  ? await fetch(ICONS).then((r) => (r.ok ? false : 'the icon font did not load'), () => 'the icon font did not load')
-  : 'no browser runs here';
+const skip = chromium ? await noIconFont() : 'no browser runs here';
 
 async function judged(body, rule) {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const css = 'body{padding:40px}button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;position:relative}i{font-size:16px;line-height:1}';
+    await serveIconFont(page);
     await page.setContent(`<!doctype html><link rel="stylesheet" href="${ICONS}" crossorigin="anonymous"><style>${css}</style>${body}`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.load('900 16px "Font Awesome 7 Free"').catch(() => []));
+    await iconFontReady(page);
     const elements = await page.evaluate(measure, MEASURE_PARTS);
     return judge({ width: 1440, height: 900, elements }, { rules: [rule] });
   } finally {
