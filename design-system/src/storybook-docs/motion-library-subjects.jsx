@@ -836,7 +836,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     SelectionGrid: ({ step }) => (
-        <SelectionGrid label="Students" items={[{ id: 'ana', label: 'Ana' }, { id: 'ben', label: 'Ben' }]} value={step === 'landing' ? ['ana'] : []} onValueChange={NOOP} />
+        <SelectionGrid label="Students" items={[{ value: 'ana', label: 'Ana' }, { value: 'ben', label: 'Ben' }]} value={step === 'landing' ? ['ana'] : []} onValueChange={NOOP} />
     ),
     SettingRow: ({ step }) => (
         <div style={{ width: '100%' }}>
@@ -861,7 +861,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     SortableTree: () => (
-        <SortableTree label="Handbook" items={[{ id: 'a', label: 'Welcome' }, { id: 'b', label: 'Time off' }]} onItemsChange={NOOP} />
+        <SortableTree label="Handbook" items={[{ value: 'a', label: 'Welcome' }, { value: 'b', label: 'Time off' }]} onItemsChange={NOOP} />
     ),
     Spinner: () => <Spinner size={24} label="Loading session" />,
 
