@@ -72,8 +72,10 @@ export { default as Switch } from '@/components/forms-and-inputs/Switch';
 export { default as TagInput } from '@/components/forms-and-inputs/TagInput';
 export { default as TextArea } from '@/components/forms-and-inputs/TextArea';
 export { default as TextField } from '@/components/forms-and-inputs/TextField';
+export { default as ThemeControl, colorMode } from '@/components/forms-and-inputs/ThemeControl';
 export { default as TimePicker, DEFAULT_TIMES, parseTime } from '@/components/forms-and-inputs/TimePicker';
 export { default as TreeSelect, TREE_SELECT_SPACINGS } from '@/components/forms-and-inputs/TreeSelect';
+export { default as XYPad } from '@/components/forms-and-inputs/XYPad';
 
 export { default as Avatar, AVATAR_COLORS, AVATAR_SHAPES, AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from '@/components/images-and-icons/Avatar';
 export { default as AvatarGroup } from '@/components/images-and-icons/AvatarGroup';
@@ -119,6 +121,7 @@ export { default as Tag, AVATAR_TAG_TYPES, resolveTagKind, TAG_COLOR_OF_CURRICUL
 export { default as TagGroup, TAG_GROUP_ALIGNMENTS, TAG_GROUP_OVERFLOWS } from '@/components/tags/TagGroup';
 
 export { default as Accordion } from '@/components/text-and-data-display/Accordion';
+export { default as Canvas } from '@/components/text-and-data-display/Canvas';
 export { default as Carousel } from '@/components/text-and-data-display/Carousel';
 export { default as Code } from '@/components/text-and-data-display/Code';
 export { default as CodeBlock, parseHighlight } from '@/components/text-and-data-display/CodeBlock';

@@ -6,13 +6,16 @@ Main job: a part here exists to present text, records or data for reading.
 
 For an assistant's reply with its sources, see AI message under AI UI.
 
-14 components. Each row links to the generated facts; the three columns after it are the
+15 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
 
 - **[Accordion](Accordion/index.md)** — Use `Accordion` when a page carries several long, independent sections and only one of them matters at a time — a settings page or an FAQ. Required fields go inside only when each section is one person or item. Each item is collapsed until asked for, so the page keeps its shape and the headers stay a readable index of what is there. Closing a section keeps what someone typed or picked in it, so the words are there when it opens again. A video or a timer in a closed section keeps running, so pause it from `onValueChange`. A header stays where it was pressed while a section above it folds, as far as the page can scroll.
   - For switching between alternative views of the same content, use `Tabs`.
+- **[Canvas](Canvas/index.md)** — No PLUS screen uses `Canvas` yet. It fits a small map of steps people arrange, such as a student journey.
+  - For steps in a fixed order, use `ProgressTracker`.
+  - For nested items people browse, use `Tree`.
 - **[Carousel](Carousel/index.md)** — Use `Carousel` for a few equal panels a person is invited to look through: what is new, a short tour, a handful of featured items. Every slide but one is hidden at any moment, so nothing a person must read or act on belongs in it.
   - For switching between alternative views of the same content, use `Tabs`.
   - For a short guided tour of a new feature, use `Spotlight`.
@@ -52,6 +55,7 @@ authored half, counted rather than assumed.
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
 | [Accordion](Accordion/index.md) | 11 | ✅ | ✅ | ✅ |
+| [Canvas](Canvas/index.md) | 9 | ✅ | ✕ | ✅ |
 | [Carousel](Carousel/index.md) | 13 | ✅ | ✅ | ✅ |
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |
@@ -66,7 +70,7 @@ authored half, counted rather than assumed.
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 14/14 (100%) · Correct/incorrect 10/14 (71%) · Accessibility 14/14 (100%)
+**Authored coverage:** When to use 15/15 (100%) · Correct/incorrect 10/15 (67%) · Accessibility 15/15 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

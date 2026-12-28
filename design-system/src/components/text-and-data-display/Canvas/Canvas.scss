@@ -1,0 +1,104 @@
+@use '../../../styles/state' as *;
+
+.plus-canvas {
+  position: relative;
+  height: calc(var(--control-lg) * 8);
+  border: var(--border-width-default) solid var(--ds-border);
+  border-radius: var(--radius-control-md);
+  background-color: var(--ds-surface);
+}
+
+.plus-canvas__surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+
+  @include plus-state((), $ring-offset: calc(-1 * var(--focus-ring-width)));
+}
+
+.plus-canvas__world {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.plus-canvas__edges {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.plus-canvas__edge {
+  fill: none;
+  stroke: var(--ds-border-bold);
+  stroke-width: var(--border-width-selected);
+
+  &--draft {
+    stroke: var(--ds-border-selected);
+    stroke-dasharray: 6 4;
+  }
+}
+
+// Width and height match NODE in canvasBehavior.js.
+.plus-canvas__node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 160px;
+  height: 48px;
+  padding-inline: var(--pad-x-md);
+  border: var(--border-width-default) solid var(--ds-border);
+  border-radius: var(--radius-control-md);
+  background-color: var(--ds-surface-overlay);
+  font: var(--body-default);
+  letter-spacing: var(--body-default-tracking);
+  color: var(--ds-text);
+  cursor: move;
+
+  @include plus-state(());
+
+  &[data-dragging] {
+    box-shadow: var(--ds-shadow-overlay);
+  }
+
+  &[data-connect='source'],
+  &[data-connect='target'] {
+    border-color: var(--ds-border-selected);
+  }
+
+  &[data-connect='target'] {
+    background-color: var(--ds-background-selected);
+  }
+}
+
+.plus-canvas__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plus-canvas__port {
+  position: absolute;
+  inset-inline-end: calc(var(--control-sm) / -4);
+  width: calc(var(--control-sm) / 2);
+  height: calc(var(--control-sm) / 2);
+  border-radius: var(--radius-full);
+  border: var(--border-width-selected) solid var(--ds-surface);
+  background-color: var(--ds-border-bold);
+  cursor: crosshair;
+}
+
+.plus-canvas__tools {
+  position: absolute;
+  inset-block-end: var(--inline-md);
+  inset-inline-end: var(--inline-md);
+  display: flex;
+  gap: var(--inline-md);
+}

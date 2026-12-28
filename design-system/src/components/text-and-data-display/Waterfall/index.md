@@ -84,7 +84,7 @@ Use `onValueChange` to show full metadata, logs, or error details for the chosen
 - [Bar chart](?path=/docs/data-visualizations-comparison-bar-chart--docs): use when comparing totals, such as minutes per student.
 - [Line chart](?path=/docs/data-visualizations-temporal-line-chart--docs): use when showing a value over days or weeks.
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable`
+Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable`
 
 ## Parts
 

@@ -96,7 +96,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (112)
+## UI components (115)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -112,6 +112,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [Button](../../src/components/buttons/Button/index.md)
 - [ButtonGroup](../../src/components/buttons/ButtonGroup/index.md)
 - [Calendar](../../src/components/forms-and-inputs/Calendar/index.md)
+- [Canvas](../../src/components/text-and-data-display/Canvas/index.md)
 - [Carousel](../../src/components/text-and-data-display/Carousel/index.md)
 - [Cascader](../../src/components/forms-and-inputs/Cascader/index.md)
 - [ChangeTag](../../src/components/tags/ChangeTag/index.md)
@@ -199,6 +200,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [TagInput](../../src/components/forms-and-inputs/TagInput/index.md)
 - [TextArea](../../src/components/forms-and-inputs/TextArea/index.md)
 - [TextField](../../src/components/forms-and-inputs/TextField/index.md)
+- [ThemeControl](../../src/components/forms-and-inputs/ThemeControl/index.md)
 - [Tile](../../src/components/images-and-icons/Tile/index.md)
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
 - [Timeline](../../src/components/text-and-data-display/Timeline/index.md)
@@ -210,6 +212,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [TreeTable](../../src/components/text-and-data-display/TreeTable/index.md)
 - [VisuallyHidden](../../src/components/utilities/VisuallyHidden/index.md)
 - [Waterfall](../../src/components/text-and-data-display/Waterfall/index.md)
+- [XYPad](../../src/components/forms-and-inputs/XYPad/index.md)
 
 ## Before you finish
 

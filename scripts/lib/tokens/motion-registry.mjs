@@ -27,6 +27,27 @@
  * @type {{name: string, tier: 'component' | 'pattern' | 'container', events: Record<string, MotionEvent>}[]}
  */
 export const MOTION_REGISTRY = [
+  {
+    name: 'XYPad',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The thumb follows the pointer and the keys at once.' },
+    },
+  },
+  {
+    name: 'ThemeControl',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The selected segment moves as in SegmentedControl; the page changes mode at once.' },
+    },
+  },
+  {
+    name: 'Canvas',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The lifted shadow and the target fill fade. Nodes, lines and the view follow the pointer at once.' },
+    },
+  },
   // Containers: the page-level moves. A container page and a component can share a name
   // (Panel, Popup); the page names its tier in `<MotionSection tier="container">`.
   {

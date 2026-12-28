@@ -37,6 +37,7 @@ and markup come from the component's source and docs
 | `Button` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` `.disabled` | `-spinner` `-text` `-visual` |
 | `ButtonGroup` | `.plus-button-group` |  |  |
 | `Calendar` | no class of its own: built from other components | | |
+| `Canvas` | `.plus-canvas` |  | `__edge` `__edge--draft` `__edges` `__label` `__node` `__port` `__surface` `__tools` `__world` |
 | `Card` | `.plus-container-card` | `--clickable` `--dragging` `--image-end` `--image-half` `--image-start` `--ratio-1-1` `--ratio-16-9` `--ratio-4-3` `--surface-default` `--surface-raised` `--surface-sunken` | `-actions` `-body` `-content` `-description` `-footer` `-gap-lg` `-gap-md` `-gap-sm` `-header` `-header--default` `-heading` `-image` `-inner` `-title` |
 | `Carousel` | `.plus-carousel` | `--no-peek` `--reduced` | `-caption` `-caption-description` `-caption-inner` `-caption-inner--out` `-caption-inner--pre` `-card` `-content` `-controls` `-image` `-item` `-play` `-ring` `-ring-progress` `-ring-track` `-slide` `-slide--active` `-slide--away` `-stage` `-track` `-viewport` |
 | `Cascader` | `.plus-cascader-menu` |  |  |
@@ -130,6 +131,7 @@ and markup come from the component's source and docs
 | `TagInput` | `.plus-tag-input` |  | `__anchor` `__content` `__content--collapsed` `__content--expanded` `__content--has-tags` `__entry` `__grip` `__grip-mark` `__hint` `__menu` `__more` `__rename` `__tags` |
 | `TextArea` | `.plus-text-area` |  | `__control` |
 | `TextField` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-saving` `-stepper` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
+| `ThemeControl` | no class of its own: built from other components | | |
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
 | `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |
 | `TimePicker` | `.plus-time-picker` |  |  |
@@ -141,3 +143,4 @@ and markup come from the component's source and docs
 | `TreeTable` | `.plus-tree-table-toggle` | `--collapsed` `--expanded` |  |
 | `VisuallyHidden` | no class of its own: built from other components | | |
 | `Waterfall` | `.plus-waterfall` |  | `__axis` `__bar` `__cell` `__failed` `__grid` `__header` `__label` `__loading` `__name` `__row` `__spinner` `__tick` `__time` `__track` |
+| `XYPad` | `.plus-xy-pad` |  | `__surface` `__thumb` `__values` |

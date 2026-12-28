@@ -63,7 +63,7 @@ Pass events newest first (`Timeline` renders items in the order given and never 
 
 - [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs): use when events are plotted on a time axis.
 
-Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

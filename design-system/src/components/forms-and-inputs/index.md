@@ -4,7 +4,7 @@
 
 Main job: a part here exists to let a person enter, choose or change a value.
 
-32 components. Each row links to the generated facts; the three columns after it are the
+34 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -129,12 +129,17 @@ authored half, counted rather than assumed.
   - For finding a record in a list by typing, use `SearchField`.
   - For picking a value from a list of options, use `Select`.
   - For dates or times, use `DatePicker`, `TimePicker` or `DateTimePicker`.
+- **[ThemeControl](ThemeControl/index.md)** — No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account menu. The choice is stored in the browser, and `colorMode` from the same module reads or sets it in code.
+  - For other choices among a few options, use `SegmentedControl`.
 - **[TimePicker](TimePicker/index.md)** — Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
   - For a date or date range with no time, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
 - **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
   - For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
   - For a flat list of options with no hierarchy, use `Select`.
+- **[XYPad](XYPad/index.md)** — No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge together, such as warmth and detail of AI feedback.
+  - For one number, use `Range`.
+  - For exact numbers, use `TextField`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -168,10 +173,12 @@ authored half, counted rather than assumed.
 | [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
+| [ThemeControl](ThemeControl/index.md) | 6 | ✅ | ✕ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
+| [XYPad](XYPad/index.md) | 9 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)
+**Authored coverage:** When to use 33/34 (97%) · Correct/incorrect 27/34 (79%) · Accessibility 33/34 (97%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

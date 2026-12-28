@@ -102,6 +102,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
+| `preferences` | `ThemeControl` | |
 | `progress` | `ProgressBar`, `ProgressRing` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
@@ -208,12 +209,10 @@ text, layout and color, so judge a page by looking.
 
 # What a person needs to do → the PLUS component
 
-PLUS's version of the component table in the `ui-sdk` skill's
-`references/build-interface.md`. Use the PLUS component wherever one is named;
+PLUS's version of the `ui-sdk` skill's component table. Use the PLUS component wherever one is named;
 read its page with `npm run ds -- get <Name>`. A row marked **not wrapped** is a
-gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. To start from a
-ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
-§ Use ours instead.
+gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. From a ui-sdk
+name, use `docs/engineering/ui-sdk.md` § Use ours instead.
 
 | The person needs to | PLUS component |
 |---|---|
@@ -239,6 +238,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Pick a number by dragging | `Range` |
 | Give a score | `Rating` |
 | Pick a color | `ColorPicker` |
+| Pick two numbers | `XYPad` |
 | Add files | `FileUpload` |
 | Crop a picture | `ImageCropper` |
 | Search for a command and run it | `CommandMenu` |
@@ -258,7 +258,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | See progress or an amount | `ProgressBar`; `ProgressRing` in an icon-sized slot |
 | Browse things that nest | `Tree`, `TreeTable` |
 | Sort, select or act on rows | `DynamicTable` |
-| Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
+| Scroll a very long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
 | Put a list in order | `SortableList` |
 | Follow events or timings | `Timeline`, `Waterfall` |
 | Page through items sideways | `Carousel` |
@@ -266,8 +266,10 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Separate content | `Separator` |
 | Scroll inside a region | The container that owns the region, or `ScrollBar` |
 | Resize two areas against each other | `Frame` resizes its docked `Panel`; otherwise **not wrapped** (ui-sdk `resizable`) |
+| Pick dark mode | `ThemeControl` |
 | Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
-| Drag on a canvas, connect, draw or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
+| Link canvas nodes | `Canvas` |
+| Drag, draw or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
 
 ## What imports can't say
 

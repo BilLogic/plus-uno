@@ -2631,6 +2631,141 @@
       }
     },
     {
+      "name": "Canvas",
+      "kind": "component",
+      "import": "import { Canvas } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/Canvas/Canvas.jsx",
+      "summary": "Canvas: labeled nodes people arrange and join, on a surface that pans and zooms.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the surface.",
+          "deprecated": null
+        },
+        {
+          "name": "nodes",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled nodes.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultNodes",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First nodes when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onNodesChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(nodes, details)` when a node moves.",
+          "deprecated": null
+        },
+        {
+          "name": "edges",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled lines, each from one node to another.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultEdges",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "First lines when uncontrolled.",
+          "deprecated": null
+        },
+        {
+          "name": "onEdgesChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(edges, details)` when a line is drawn or removed.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The canvas can be panned and zoomed, not changed.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "ReadOnly",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-default",
+        "--body-default-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--ds-background-selected",
+        "--ds-border",
+        "--ds-border-bold",
+        "--ds-border-selected",
+        "--ds-shadow-overlay",
+        "--ds-surface",
+        "--ds-surface-overlay",
+        "--ds-text",
+        "--focus-ring-width",
+        "--inline-md",
+        "--pad-x-md",
+        "--radius-control-md",
+        "--radius-full"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "IconButton",
+          "VisuallyHidden"
+        ],
+        "agent": [],
+        "states": [
+          "readOnly"
+        ],
+        "events": [
+          "onNodesChange",
+          "onEdgesChange"
+        ]
+      }
+    },
+    {
       "name": "Card",
       "kind": "container",
       "import": "import { Card } from '@/components';",
@@ -23093,6 +23228,96 @@
       }
     },
     {
+      "name": "ThemeControl",
+      "kind": "component",
+      "import": "import { ThemeControl } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/ThemeControl/ThemeControl.jsx",
+      "summary": "ThemeControl: lets a person choose light, dark or their device's color mode.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "'Color mode'",
+          "values": null,
+          "description": "The group's accessible name.",
+          "deprecated": null
+        },
+        {
+          "name": "isIconOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Shows the icons alone, with each name in a tooltip.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when a person picks `light`, `dark` or `auto`.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` draws a 32 control. `compact` draws 24.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Prevents changing the color mode here.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class on the group.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "IconOnly",
+        "Compact",
+        "Disabled",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/preferences"
+        ],
+        "uses": [
+          "SegmentedControl"
+        ],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
       "name": "Tile",
       "kind": "component",
       "import": "import { Tile } from '@/components';",
@@ -24948,6 +25173,134 @@
         "events": [
           "onValueChange",
           "onExpandedChange"
+        ]
+      }
+    },
+    {
+      "name": "XYPad",
+      "kind": "component",
+      "import": "import { XYPad } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/XYPad/XYPad.jsx",
+      "summary": "XYPad: picks two numbers at once by placing one point on a square.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Accessible name of the thumb.",
+          "deprecated": null
+        },
+        {
+          "name": "x",
+          "type": "axisShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The axis from left to right.",
+          "deprecated": null
+        },
+        {
+          "name": "y",
+          "type": "axisShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The axis from bottom to top.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "pointShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled `{ x, y }`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "pointShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "First value when uncontrolled. Defaults to the middle.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` as the thumb moves.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueCommit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` when a drag or key press ends.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The thumb can't be moved.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Additional class name on the wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Placed",
+        "Disabled",
+        "Interactive"
+      ],
+      "tokens": [
+        "--body-sm",
+        "--body-sm-tracking",
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--ds-background-selected-bold",
+        "--ds-border",
+        "--ds-surface",
+        "--ds-text-subtle",
+        "--inline-md",
+        "--pad-x-md",
+        "--radius-control-md",
+        "--radius-full"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onValueCommit"
         ]
       }
     }

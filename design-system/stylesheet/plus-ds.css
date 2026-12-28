@@ -16645,6 +16645,56 @@
   .plus-tree-select-arrow.plus-tree-select-arrow-open {
     transform: rotate(180deg);
   }
+  .plus-xy-pad {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--inline-md);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text-subtle);
+  }
+  .plus-xy-pad__surface {
+    position: relative;
+    width: calc(var(--control-lg) * 5);
+    height: calc(var(--control-lg) * 5);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-control-md);
+    background-color: var(--ds-surface);
+    background-image: linear-gradient(var(--ds-border), var(--ds-border)), linear-gradient(var(--ds-border), var(--ds-border));
+    background-size: 100% var(--border-width-default), var(--border-width-default) 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+  .plus-xy-pad__surface[data-disabled] {
+    cursor: not-allowed;
+  }
+  .plus-xy-pad__thumb {
+    position: absolute;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    margin: calc(var(--control-sm) / -2) 0 0 calc(var(--control-sm) / -2);
+    border-radius: var(--radius-full);
+    border: var(--border-width-selected) solid var(--ds-surface);
+    background-color: var(--ds-background-selected-bold);
+  }
+  .plus-xy-pad__thumb:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-xy-pad__thumb:focus-visible, .plus-xy-pad__thumb[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  [data-disabled] > .plus-xy-pad__thumb {
+    background-color: var(--ds-border);
+  }
+  .plus-xy-pad__values {
+    display: flex;
+    gap: var(--pad-x-md);
+  }
   /*
    * Calendar — the month grid (Figma _Calendar and _Calendar Day).
    *
@@ -21659,6 +21709,106 @@
     max-width: 100%;
     visibility: hidden;
     pointer-events: none;
+  }
+  .plus-canvas {
+    position: relative;
+    height: calc(var(--control-lg) * 8);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-control-md);
+    background-color: var(--ds-surface);
+  }
+  .plus-canvas__surface {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .plus-canvas__surface:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-canvas__surface:focus-visible, .plus-canvas__surface[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-canvas__world {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .plus-canvas__edges {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .plus-canvas__edge {
+    fill: none;
+    stroke: var(--ds-border-bold);
+    stroke-width: var(--border-width-selected);
+  }
+  .plus-canvas__edge--draft {
+    stroke: var(--ds-border-selected);
+    stroke-dasharray: 6 4;
+  }
+  .plus-canvas__node {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 160px;
+    height: 48px;
+    padding-inline: var(--pad-x-md);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-control-md);
+    background-color: var(--ds-surface-overlay);
+    font: var(--body-default);
+    letter-spacing: var(--body-default-tracking);
+    color: var(--ds-text);
+    cursor: move;
+  }
+  .plus-canvas__node:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-canvas__node:focus-visible, .plus-canvas__node[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-canvas__node[data-dragging] {
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-canvas__node[data-connect=source], .plus-canvas__node[data-connect=target] {
+    border-color: var(--ds-border-selected);
+  }
+  .plus-canvas__node[data-connect=target] {
+    background-color: var(--ds-background-selected);
+  }
+  .plus-canvas__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .plus-canvas__port {
+    position: absolute;
+    inset-inline-end: calc(var(--control-sm) / -4);
+    width: calc(var(--control-sm) / 2);
+    height: calc(var(--control-sm) / 2);
+    border-radius: var(--radius-full);
+    border: var(--border-width-selected) solid var(--ds-surface);
+    background-color: var(--ds-border-bold);
+    cursor: crosshair;
+  }
+  .plus-canvas__tools {
+    position: absolute;
+    inset-block-end: var(--inline-md);
+    inset-inline-end: var(--inline-md);
+    display: flex;
+    gap: var(--inline-md);
   }
   /*
    * Code: the inline snippet. The typeface and size come from the --code-default text style
