@@ -1518,7 +1518,7 @@ prints these steps:
 3. Run \`node --test scripts/ui-sdk-parts.test.mjs\`, and place each new ui-sdk
    component it names in \`docs/engineering/ui-sdk-parts.md\`.
 4. Change "Reviewed against" in \`docs/engineering/ui-sdk.md\` to \`<new>\`, then run
-   \`npm run check:harness\` and \`cd design-system && npx vitest run\`.
+   \`npm run check:harness\` and push: CI runs the whole unit suite.
 \
 `,
 "docs/engineering/ui-sdk-parts": `\
