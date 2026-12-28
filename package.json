@@ -56,6 +56,7 @@
     "test:storybook-watchdog": "node --test scripts/lib/__fixtures__/stall-watchdog/run.test.mjs",
     "compare:pictures": "node scripts/compare-pictures.mjs",
     "test:changed-stories": "node scripts/changed-stories.mjs",
+    "test:related": "node scripts/test-related.mjs",
     "test:redline-measure": "REDLINE_REQUIRE_BROWSER=1 node --test scripts/lib/redline/measure.test.mjs",
     "test:rehearsals": "REHEARSALS=always node --test scripts/eval-ds-usage.test.mjs scripts/lib/eval-behavior.test.mjs",
     "test:scripts": "node --test .cursor/hooks/ds-usage/*.test.mjs scripts/*.test.mjs scripts/lib/*.test.mjs scripts/lib/color/*.test.mjs scripts/lib/redline/*.test.mjs scripts/lib/tokens/*.test.mjs netlify/functions/docs-agent/*.test.mjs netlify/functions/ds-mcp/*.test.mjs",
