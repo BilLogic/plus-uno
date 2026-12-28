@@ -44,12 +44,14 @@ input.plus-segmented-field__segment {
         opacity: 1;
     }
 
+    // The box rings the field; this fill alone says which part has the cursor, so it is the bold one,
+    // as a picked day in the calendar is.
     &:focus {
-        background-color: var(--ds-background-selected);
-        color: var(--ds-text-selected);
+        background-color: var(--ds-background-selected-bold);
+        color: var(--ds-text-inverse);
 
         &::placeholder {
-            color: var(--ds-text-selected);
+            color: var(--ds-text-inverse);
         }
     }
 
@@ -57,7 +59,7 @@ input.plus-segmented-field__segment {
     // browser's highlight is not drawn over it.
     &:focus::selection {
         background-color: transparent;
-        color: var(--ds-text-selected);
+        color: var(--ds-text-inverse);
     }
 
     &:disabled {
