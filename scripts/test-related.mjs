@@ -10,12 +10,16 @@
  * to follow, so every such test runs too. A deleted file or a change to the
  * suite's own setup runs everything.
  *
- * An edit to a part that others import through `@/components` is most of the
- * suite: there, push and read CI's `design-system` check.
+ * An edit to a part that others import through `@/components` reaches most of the
+ * suite, and most of that time is the screen tests under `src/flows`. When every
+ * edit is inside `src/components` or `src/lib`, they are left to CI's
+ * `design-system` check, which runs everything on every push. An edit to a screen,
+ * or anywhere else in `src`, still runs them.
  *
  *   npm run test:related                     against origin/main
  *   npm run test:related -- --base <commit>  against another base
  *   npm run test:related -- --list           print the plan, run nothing
+ *   npm run test:related -- --flows          run the screen tests too
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -39,6 +43,25 @@ const GENERATED = /^design-system\/(src\/components\/index\.js$|agent-views\/|st
 
 const TEST = /\.test\.[jt]sx?$/;
 const READS_SOURCE = /\b(readFileSync|readdirSync)\b|import\.meta\.glob/;
+
+/** The shared parts, and the screen tests that mostly redraw them. */
+const SHARED = /^design-system\/src\/(components|lib)\//;
+const FLOWS = `${PACKAGE}/src/flows/`;
+
+/**
+ * The screen tests to leave to CI: none unless every edit under `src/` is to a
+ * shared part. One that reads source has no import to follow, so it stays.
+ *
+ * @param {{status: string, file: string}[]} changed
+ * @param {string[]} tests
+ * @param {string[]} readers
+ * @returns {string[]}
+ */
+export function leftToCi(changed, tests, readers) {
+  const source = changed.filter(({ file }) => file.startsWith(`${PACKAGE}/src/`) && !GENERATED.test(file));
+  if (!source.length || !source.every(({ file }) => SHARED.test(file))) return [];
+  return tests.filter((test) => test.startsWith(FLOWS) && !readers.includes(test));
+}
 
 /**
  * @param {{status: string, file: string}[]} changed repo-relative, as `git diff --name-status` letters
@@ -89,13 +112,22 @@ const readsSource = (file) => READS_SOURCE.test(fs.readFileSync(path.join(REPO_R
 function main(argv) {
   const at = argv.indexOf('--base');
   const tests = testFiles();
-  const decided = plan(changedSince(at >= 0 ? argv[at + 1] : 'origin/main'), tests, tests.filter(readsSource));
+  const changed = changedSince(at >= 0 ? argv[at + 1] : 'origin/main');
+  const readers = tests.filter(readsSource);
+  const decided = plan(changed, tests, readers);
   if (decided.files?.length === 0) {
     console.log('test:related: nothing changed that a design-system test reads.');
     return 0;
   }
+  const skipped = decided.all || argv.includes('--flows') ? [] : leftToCi(changed, tests, readers);
   const args = decided.all ? ['run'] : ['related', '--run', ...decided.files.map((file) => path.join(REPO_ROOT, file))];
+  // `--exclude` replaces Vitest's own list, so `node_modules` is named again.
+  if (skipped.length) {
+    args.push('--exclude', '**/node_modules/**');
+    for (const file of skipped) args.push('--exclude', path.posix.relative(PACKAGE, file));
+  }
   console.log(decided.all ? `test:related: the whole suite, because ${decided.all}.` : `test:related: ${decided.files.length} changed and source-reading files.`);
+  if (skipped.length) console.log(`test:related: ${skipped.length} screen test files are left to CI, which runs them on push (--flows to run them here).`);
   if (argv.includes('--list')) {
     for (const file of decided.files ?? []) console.log(`  ${file}`);
     return 0;

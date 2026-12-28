@@ -77,6 +77,9 @@ that one out of the batch. Its author fixes it on its own branch.
 
 Before pushing, run the tests for what you changed: `npm run test:changed-stories`
 and `npm run test:related`. The second runs a new file's own folder, follows imports
-from an edited one, and always runs the tests that read source files. An edit to a
-part others import is then most of the suite, about ten minutes: push instead and
-read the `design-system` check. Leave the whole suite to CI.
+from an edited one, and always runs the tests that read source files. When every
+edit is to a shared part (`src/components` or `src/lib`), it leaves the screen tests
+under `src/flows` to CI, which takes a Button edit from about ten minutes to about
+three. So a passing run says the parts still work, and the `design-system` check says
+the screens do: read it before calling the change done. `-- --flows` runs them here.
+Leave the whole suite to CI.
