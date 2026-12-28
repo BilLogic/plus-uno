@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { isComposing } from '@ui-sdk/core';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
@@ -17,6 +17,7 @@ import Popup from '../Popup/Popup';
 import './Section.scss';
 import { useFocusHandover } from '@/lib/useFocusHandover';
 import { FOCUSABLE } from '@/lib/focusable';
+import { TabsPanelLinkContext } from '@/lib/tabsPanelLink';
 
 /**
  * Section container for PLUS design system: a span of the page grid that
@@ -454,6 +455,10 @@ const Section = ({
     const titleHidden = custom || isTitleHidden;
 
     const titleId = useId();
+    // Tabs in the views row switch the content below, so it is their panel.
+    const panelId = useId();
+    const [panelName, setPanelName] = useState(null);
+    const panelLink = useMemo(() => ({ panelId, report: setPanelName }), [panelId]);
     const labelled = named && Boolean(title);
     const titleEl = (withId) => title && (
         <Title id={withId && labelled ? titleId : undefined} className={`plus-container-section-title plus-container-section-title--${rank}`}>{title}</Title>
@@ -478,7 +483,7 @@ const Section = ({
             )}
             {hasRows && (
                 <SectionHeaderRows
-                    views={views}
+                    views={views && <TabsPanelLinkContext.Provider value={panelLink}>{views}</TabsPanelLinkContext.Provider>}
                     format={format}
                     search={search}
                     filters={filters}
@@ -617,7 +622,17 @@ const Section = ({
             {hasHeader && renderHeader()}
             {/* A section with no title is a wrapper: what it holds keeps the parent's level. */}
             <HeadingLevelContext.Provider value={title ? level : parentLevel}>
-                <div className={`plus-container-section-content plus-container-section-content--${layout}`}>{withDetail ?? body}</div>
+                <div
+                    className={`plus-container-section-content plus-container-section-content--${layout}`}
+                    {...(panelName && {
+                        role: 'tabpanel',
+                        id: panelId,
+                        'aria-labelledby': panelName.labelledBy,
+                        'aria-label': panelName.label,
+                    })}
+                >
+                    {withDetail ?? body}
+                </div>
             </HeadingLevelContext.Provider>
             {footer && <div className="plus-container-section-footer">{footer}</div>}
         </section>
@@ -646,7 +661,7 @@ Section.propTypes = {
     header: PropTypes.node,
     /** Header type: `default` (title and description) or `custom` (your own `header`). Read from the slots when left off. */
     type: PropTypes.oneOf(SECTION_HEADER_TYPES),
-    /** Row 2, at the start: the views, Tabs in the pill appearance, two or more of them; with one view leave the slot empty. Under page tabs there is no views row: a switch such as Status is a quick filter after Search. It scrolls sideways when it does not fit.
+    /** Row 2, at the start: the views, Tabs in the pill appearance, two or more of them; with one view leave the slot empty. Under page tabs there is no views row: a switch such as Status is a quick filter after Search. It scrolls sideways when it does not fit. Tabs here make the content below their tab panel.
      * @ds-context Used in: Section.views (ds guide section)
      * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
      */

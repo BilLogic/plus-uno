@@ -9,7 +9,7 @@
  * strip scrolls sideways, and a pill strip shows only its selected pill, which
  * opens a menu of every view.
  */
-import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import {
     Tabs as SdkTabs,
@@ -20,6 +20,7 @@ import {
 import { animate } from 'motion/react';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import { markOverflowEnd } from '@/lib/endFade';
+import { TabsPanelLinkContext } from '@/lib/tabsPanelLink';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
@@ -672,6 +673,25 @@ const Tabs = ({
      */
     const { 'aria-label': stripLabel, 'aria-labelledby': stripLabelledBy, ...rootProps } = props;
     const selectedLabel = labelText(selectedTab?.props.children) || String(selectedTab ? tabKeyOf(selectedTab.props) : '');
+    // Drawn apart from its content (a Section's views row), the strip is linked to
+    // that content as its panel. The narrow pill menu has no tabs to link.
+    const panelLink = useContext(TabsPanelLinkContext);
+    const isLinked = Boolean(panelLink) && !isMenu && tabs.length > 0 && !rest.some((child) => React.isValidElement(child) && child.type === Panel);
+    const linkId = useId();
+    const linkedTabId = (tab) => tab.props.id ?? `${linkId}-tab-${tabKeyOf(tab.props)}`;
+    const linkedTabs = isLinked
+        ? tabs.map((tab) => React.cloneElement(tab, { id: linkedTabId(tab), 'aria-controls': panelLink.panelId }))
+        : tabs;
+    // A selected tab folded into More has no tab to name the panel, so its words do.
+    const isFolded = collapses && hiddenTabs.some((tab) => tab.props === selectedTab?.props);
+    const namedBy = isLinked && selectedTab && !isFolded ? linkedTabId(selectedTab) : undefined;
+    const namedText = isLinked && isFolded ? selectedLabel : undefined;
+    const report = panelLink?.report;
+    useLayoutEffect(() => {
+        if (!namedBy && !namedText) return undefined;
+        report(namedBy ? { labelledBy: namedBy } : { label: namedText });
+        return () => report(null);
+    }, [report, namedBy, namedText]);
     const panels = isMenu
         ? rest.map((child) => (React.isValidElement(child) && child.type === Panel
             ? React.cloneElement(child, { 'aria-labelledby': triggerId })
@@ -724,7 +744,7 @@ const Tabs = ({
                     className={listClasses}
                     onKeyDownCapture={collapses ? handleListKeyDown : undefined}
                 >
-                    {collapses ? tabs.slice(0, visibleCount) : tabs}
+                    {collapses ? linkedTabs.slice(0, visibleCount) : linkedTabs}
                     {collapses && hiddenTabs.length > 0 && (
                         <DropdownMenu
                             open={moreOpen}
