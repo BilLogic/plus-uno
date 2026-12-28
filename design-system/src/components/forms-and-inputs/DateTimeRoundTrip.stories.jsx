@@ -116,5 +116,5 @@ PickIsReportedWithoutADate.play = async ({ args, canvasElement }) => {
     await waitFor(() => expect(args.onChange).toHaveBeenCalled());
     const last = args.onChange.mock.calls.at(-1)[0];
     await expect(last.date).toBe(null);
-    await expect(last.time).toBe('09:30 PM');
+    await expect(last.time).toBe('21:30');
 };

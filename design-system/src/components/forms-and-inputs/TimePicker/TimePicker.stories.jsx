@@ -85,7 +85,7 @@ export const InteractionStates = () => (
         </div>
         <div>
             <DemoLabel>WITH VALUE</DemoLabel>
-            <TimePicker aria-label="Time" value="02:30 PM" />
+            <TimePicker aria-label="Time" value="14:30" />
         </div>
         <div>
             <DemoLabel>DISABLED</DemoLabel>
@@ -93,7 +93,7 @@ export const InteractionStates = () => (
         </div>
         <div>
             <DemoLabel>READ ONLY</DemoLabel>
-            <TimePicker aria-label="Time" readOnly value="02:30 PM" />
+            <TimePicker aria-label="Time" readOnly value="14:30" />
         </div>
         <div>
             <DemoLabel>INVALID</DemoLabel>
@@ -126,7 +126,7 @@ export const PickTime = () => {
                     }}
                 >
                     <p style={{ margin: 0, ...typeStyle('body-default') }}>
-                        <strong>Time:</strong> {value}
+                        <strong>Time:</strong> {new Date(`2000-01-01T${value}`).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                     </p>
                 </div>
             )}
@@ -164,14 +164,14 @@ const input = (canvasElement) => within(canvasElement).getByRole('combobox');
 
 /** Listed times, a time between two rows, 24-hour and 12-hour text, and text with no AM or PM. */
 const TYPED_TIMES = [
-    ['2:30', '02:30 AM', '2:30 AM'],
-    ['2:30 AM', '02:30 AM', '2:30 AM'],
-    ['2:30 PM', '02:30 PM', '2:30 PM'],
-    ['12:30', '12:30 PM', '12:30 PM'],
-    ['14:30', '02:30 PM', '2:30 PM'],
-    ['2:35', '02:35 AM', '2:35 AM'],
-    ['14:35', '02:35 PM', '2:35 PM'],
-    ['2:35p', '02:35 PM', '2:35 PM'],
+    ['2:30', '02:30', '2:30 AM'],
+    ['2:30 AM', '02:30', '2:30 AM'],
+    ['2:30 PM', '14:30', '2:30 PM'],
+    ['12:30', '12:30', '12:30 PM'],
+    ['14:30', '14:30', '2:30 PM'],
+    ['2:35', '02:35', '2:35 AM'],
+    ['14:35', '14:35', '2:35 PM'],
+    ['2:35p', '14:35', '2:35 PM'],
 ];
 
 /** One of each kind, for the other ways to leave: a row, a row on the 24-hour clock and no row. */
@@ -250,24 +250,24 @@ export const ChosenRowWinsOverTheText = {
         await userEvent.keyboard('{ArrowDown}');
         await waitFor(() => expect(highlighted()).toHaveTextContent(/^12:30 PM$/));
         await userEvent.keyboard('{Enter}');
-        await expect(args.onValueChange.mock.calls).toEqual([['12:30 PM', expect.anything()]]);
+        await expect(args.onValueChange.mock.calls).toEqual([['12:30', expect.anything()]]);
         await listGone();
 
         await type('2:30');
         await userEvent.keyboard('{ArrowUp}');
         await userEvent.tab();
-        await expect(args.onValueChange.mock.calls).toEqual([['12:30 AM', expect.anything()]]);
+        await expect(args.onValueChange.mock.calls).toEqual([['00:30', expect.anything()]]);
         await listGone();
 
         await type('2:30');
         await userEvent.click(await within(document.body).findByRole('option', { name: '2:30 PM' }));
         await userEvent.tab();
-        await expect(args.onValueChange.mock.calls).toEqual([['02:30 PM', expect.anything()]]);
+        await expect(args.onValueChange.mock.calls).toEqual([['14:30', expect.anything()]]);
         await listGone();
 
         await type('2:35');
         await userEvent.click(await within(document.body).findByRole('option', { name: /2:35/ }));
-        await expect(args.onValueChange.mock.calls).toEqual([['02:35 AM', expect.anything()]]);
+        await expect(args.onValueChange.mock.calls).toEqual([['02:35', expect.anything()]]);
     },
 };
 
@@ -309,7 +309,7 @@ export const TextThatIsNotATime = {
         await refused('2:3');
         await userEvent.keyboard('4pm{Enter}');
         await cleared();
-        await expect(args.onValueChange.mock.calls).toEqual([['04:00 PM', expect.anything()]]);
+        await expect(args.onValueChange.mock.calls).toEqual([['16:00', expect.anything()]]);
 
         // Picking a time clears it too, from the whole list, as a press on any row does.
         args.onValueChange.mockClear();
@@ -323,7 +323,7 @@ export const TextThatIsNotATime = {
         await userEvent.click(await within(document.body).findByRole('option', { name: '12:00 PM' }));
         await cleared();
         await expect(field).toHaveValue('12:00 PM');
-        await expect(args.onValueChange.mock.calls).toEqual([['12:00 PM', expect.anything()]]);
+        await expect(args.onValueChange.mock.calls).toEqual([['12:00', expect.anything()]]);
     },
 };
 
@@ -354,7 +354,7 @@ export const Default = {
 };
 
 export const WithValue = {
-    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" value="02:30 PM" /></div>,
+    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" value="14:30" /></div>,
     play: async ({ canvasElement }) => {
         await expect(input(canvasElement)).toHaveValue('2:30 PM');
         // Opening the list brings the picked time into view, without scrolling the page.
@@ -386,7 +386,7 @@ export const Invalid = {
 };
 
 export const ReadOnly = {
-    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" readOnly value="02:30 PM" /></div>,
+    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" readOnly value="14:30" /></div>,
     play: async ({ canvasElement }) => {
         await expectFieldReadOnly(canvasElement, fieldBox(canvasElement), 'time picker');
     },

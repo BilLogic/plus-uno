@@ -192,7 +192,7 @@ TypedTimeIsSavedOrExplained.play = async ({ args, canvasElement }) => {
     await userEvent.click(time);
     await userEvent.type(time, '2:30 PM');
     await userEvent.tab();
-    await expect(args.onChange.mock.calls).toEqual([[{ date: '10/21/2026', time: '02:30 PM', utc: '2026-10-21T18:30:00.000Z' }, expect.anything()]]);
+    await expect(args.onChange.mock.calls).toEqual([[{ date: '10/21/2026', time: '14:30', utc: '2026-10-21T18:30:00.000Z' }, expect.anything()]]);
     await expect(time).toHaveValue('2:30 PM');
 
     await userEvent.click(time);

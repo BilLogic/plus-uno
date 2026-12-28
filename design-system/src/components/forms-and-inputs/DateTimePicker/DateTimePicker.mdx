@@ -218,18 +218,18 @@ A time without AM or PM can mean two times a day apart. Every time in the time f
 Tutors and students can sit in different zones. Name the zone next to the time so a session is not missed. `showTimeZone` is on by default.
 
 <DoDontPair
-    doExample={<DateTimePicker label="Session start" dateValue="2026-10-21" timeValue="03:30 PM" timeZone="America/New_York" />}
+    doExample={<DateTimePicker label="Session start" dateValue="2026-10-21" timeValue="15:30" timeZone="America/New_York" />}
     doCaption="The zone is named under the time."
-    dontExample={<DateTimePicker label="Session start" dateValue="2026-10-21" timeValue="03:30 PM" timeZone="America/New_York" showTimeZone={false} />}
+    dontExample={<DateTimePicker label="Session start" dateValue="2026-10-21" timeValue="15:30" timeZone="America/New_York" showTimeZone={false} />}
     dontCaption="The zone is not named."
 />
 
 ### Label the moment by its role.
 
 <DoDontPair
-    doExample={<DateTimePicker label="Session start" dateValue="2026-10-21" timeValue="03:30 PM" showTimeZone={false} />}
+    doExample={<DateTimePicker label="Session start" dateValue="2026-10-21" timeValue="15:30" showTimeZone={false} />}
     doCaption="The label says which moment this is."
-    dontExample={<DateTimePicker label="Date and time" dateValue="2026-10-21" timeValue="03:30 PM" showTimeZone={false} />}
+    dontExample={<DateTimePicker label="Date and time" dateValue="2026-10-21" timeValue="15:30" showTimeZone={false} />}
     dontCaption="The label names the two halves, not the moment."
 />
 
