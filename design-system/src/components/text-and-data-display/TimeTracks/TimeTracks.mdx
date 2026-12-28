@@ -1,0 +1,190 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as TimeTracksStories from './TimeTracks.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={TimeTracksStories} tags={['dev']} />
+
+<Title />
+Blocks with a start and an end on named tracks.
+
+<DocsTabs of={TimeTracksStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/TimeTracks"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={TimeTracksStories.InUse} title="Today's sessions" description="Read-only sessions in two rooms. Pressing one selects it, and a line marks the time now." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Editing
+
+<ComponentExample of={TimeTracksStories.Editing} title="Plan a day" description="Drag a block to move it, drag an edge to resize it, drag empty track to draw one." />
+
+<ComponentExample of={TimeTracksStories.Tooltips} title="Tooltips" description="A block's tooltip says more on hover and focus." />
+
+<ComponentExample of={TimeTracksStories.Vertical} title="Vertical" description="Time runs down the page and tracks sit side by side." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Appearances
+
+<ComponentExample of={TimeTracksStories.Appearances} title="Fills and outlines" description="Six fills, each also with a dashed border for something not settled yet." />
+
+<ComponentExample of={TimeTracksStories.Lanes} title="Overlapping blocks, compact" description="Blocks that overlap stack in lanes. Compact draws thin bars for an overview." />
+
+<ComponentExample of={TimeTracksStories.Disabled} title="Disabled" description="Nothing can be moved, resized, added or removed." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={TimeTracksStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `TimeTracks` yet. It fits ranges of time on a few named rows: sessions by room, shifts by tutor, or clips on a recording. Times are numbers in any unit, and `format` turns them into words.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For dated events in order, use `Timeline`.
+- For how long steps took, use `Waterfall`.
+- For one number picked by dragging, use `Range`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Track name.** Says what the row or column holds.
+2. **Track.** The span of time from `min` to `max`.
+3. **Block.** One range, with its label and times.
+4. **Edges.** The two ends of a block, dragged to resize it.
+5. **Now line** (optional). Marks `now`, over filled blocks and behind outlined ones.
+6. **Ticks** (optional). Times labeled along the tracks.
+7. **Add button** (optional). Shown when `createBlock` is given.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Selected</td><td>A border in the selected color; a pressed button to a screen reader. Only when <code>selected</code> or <code>onSelectionChange</code> is set.</td></tr>
+<tr><td>Focused</td><td>Focus ring around the block.</td></tr>
+<tr><td>Dragging</td><td>The block lifts with a shadow.</td></tr>
+<tr><td>Read only</td><td>Blocks can be read and selected, not changed.</td></tr>
+<tr><td>Disabled</td><td>Dimmed; nothing can be changed or selected.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Block fills</td><td><code>--ds-background-neutral</code>, <code>--ds-background-brand-bold</code>, and the success, warning, danger and information subtler backgrounds with their borders</td></tr>
+<tr><td>Block while dragged</td><td><code>--ds-shadow-overlay</code></td></tr>
+<tr><td>Focus ring</td><td><code>--focus-ring-width</code>, <code>--ds-border-focused</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Give each block words.
+
+The label and times name a block to a screen reader, and a color alone says nothing.
+
+### Say what a new block is.
+
+`createBlock` returns the label and look of a block someone draws or adds; without it, nobody can add one.
+
+```jsx
+<TimeTracks
+    label="Plan the day"
+    tracks={rooms}
+    min={480}
+    max={1020}
+    step={15}
+    format={clock}
+    value={sessions}
+    onValueChange={setSessions}
+    createBlock={() => ({ label: 'New session' })}
+/>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Moving.** Arrow keys along the track move a block by one `step`; arrow keys across it move the block to the next track. Right to left mirrors the direction.
+- **Resizing.** Shift with an arrow moves the end. Alt and Shift with an arrow move the start.
+- **Removing and canceling.** Delete or Backspace removes a block when `removable` is on, and focus moves to a neighbor. Escape cancels a drag.
+- **Adding without a pointer.** Each track has an Add button that places a block in the first free time and moves focus to it.
+- **Announcements.** A screen reader hears where a block landed after each change.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Timeline](?path=/docs/components-text-and-data-display-timeline--docs): dated events in order.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

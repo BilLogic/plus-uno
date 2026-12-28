@@ -210,7 +210,7 @@ text, layout and color, so judge a page by looking.
 
 PLUS's version of the component table in the `ui-sdk` skill's
 `references/build-interface.md`. Use the PLUS component wherever one is named;
-read its page with `npm run ds -- get <Name>`. A row marked **not wrapped** is a
+read its page with `npm run ds -- get <Name>`. A **not wrapped** row is a
 gap: build it by `docs/engineering/ui-sdk.md` § Pick the path. To start from a
 ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 § Use ours instead.
@@ -260,14 +260,14 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Sort, select or act on rows | `DynamicTable` |
 | Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |
 | Put a list in order | `SortableList` |
-| Follow events or timings | `Timeline`, `Waterfall` |
+| Follow events, timings or time ranges | `Timeline`, `Waterfall`, `TimeTracks` |
 | Page through items sideways | `Carousel` |
 | Tell people apart | `Avatar`, `AvatarGroup` |
 | Separate content | `Separator` |
 | Scroll inside a region | The container that owns the region, or `ScrollBar` |
 | Resize two areas against each other | `Frame` resizes its docked `Panel`; otherwise **not wrapped** (ui-sdk `resizable`) |
 | Keep a display preference | **not wrapped** (ui-sdk `preferences`) |
-| Drag on a canvas, connect, draw or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
+| Drag on a canvas, connect or select an area | **not wrapped** (`@ui-sdk/core`: `bindDrag`, `createConnect`, `createLasso`, `createArea`) |
 
 ## What imports can't say
 

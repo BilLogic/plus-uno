@@ -23489,6 +23489,312 @@
       }
     },
     {
+      "name": "TimeTracks",
+      "kind": "component",
+      "import": "import { TimeTracks } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/TimeTracks/TimeTracks.jsx",
+      "summary": "`TimeTracks` -- blocks with a start and an end on named tracks, such as a day's sessions or the marked moments of a recording. People can draw, move, resize and remove blocks unless it is `readOnly`.",
+      "props": [
+        {
+          "name": "tracks",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The rows blocks sit on, in order, such as days, rooms or layers.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "What the whole set is, such as \"Sessions on Monday\".",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The blocks: `{ id, track, start, end, label, appearance, outlined, disabled, tooltip }`. `start` and `end` are numbers in your own units.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The blocks to start with, when the component holds them.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next blocks and `{ reason, id, action }`; `details.cancel()` refuses them.",
+          "deprecated": null
+        },
+        {
+          "name": "selected",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The id of the selected block.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultSelected",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The block selected at first, when the component holds the selection.",
+          "deprecated": null
+        },
+        {
+          "name": "onSelectionChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a pressed block's id. Passing it, or `selected`, makes blocks buttons.",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Where every track starts.",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Where every track ends.",
+          "deprecated": null
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "values": null,
+          "description": "What starts and ends snap to, and what an arrow key moves by.",
+          "deprecated": null
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The shortest a block can be.",
+          "deprecated": null
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The longest a block can be.",
+          "deprecated": null
+        },
+        {
+          "name": "newSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "How long a block is when a click or the Add button makes it.",
+          "deprecated": null
+        },
+        {
+          "name": "overlap",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether blocks on one track may overlap, side by side in lanes.",
+          "deprecated": null
+        },
+        {
+          "name": "removable",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether Delete removes the focused block.",
+          "deprecated": null
+        },
+        {
+          "name": "createBlock",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Given `{ track, start, end }`, returns the new block (at least its `label`), or `null`. Without it, nothing can be added.",
+          "deprecated": null
+        },
+        {
+          "name": "format",
+          "type": "func",
+          "required": false,
+          "default": "String",
+          "values": null,
+          "description": "A start or end as people read it, such as a clock time.",
+          "deprecated": null
+        },
+        {
+          "name": "ticks",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Where the axis is marked and labeled.",
+          "deprecated": null
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks this point on every track, such as the time now.",
+          "deprecated": null
+        },
+        {
+          "name": "orientation",
+          "type": "enum",
+          "required": false,
+          "default": "'horizontal'",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "Which way time runs: across the page, or down it.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": "'default'",
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`compact` draws thin bars whose text is read and not shown.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Dims the whole set; nothing can be changed or selected.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Blocks can be read and selected, not changed.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names for the outer element.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Editing",
+        "Lanes",
+        "Appearances",
+        "Vertical",
+        "Disabled",
+        "Interactive",
+        "Tooltips",
+        "Pointer",
+        "RightToLeft"
+      ],
+      "tokens": [
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--ds-background-",
+        "--ds-background-brand-bold",
+        "--ds-background-neutral",
+        "--ds-border",
+        "--ds-border-",
+        "--ds-border-bold",
+        "--ds-border-brand",
+        "--ds-border-selected",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-shadow-overlay",
+        "--ds-surface",
+        "--ds-surface-sunken",
+        "--ds-text",
+        "--ds-text-inverse",
+        "--ds-text-subtle",
+        "--field-width-xs",
+        "--focus-ring-width",
+        "--inline-lg",
+        "--inline-md",
+        "--inline-sm",
+        "--inline-xl",
+        "--pad-x-sm",
+        "--radius-control-md",
+        "--radius-full",
+        "--row-height-lg",
+        "--stack-sm",
+        "--type-weight-medium"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "IconButton",
+          "Tooltip"
+        ],
+        "agent": [],
+        "states": [
+          "disabled",
+          "readOnly"
+        ],
+        "events": [
+          "onValueChange",
+          "onSelectionChange"
+        ]
+      }
+    },
+    {
       "name": "Timeline",
       "kind": "component",
       "import": "import { Timeline } from '@/components';",

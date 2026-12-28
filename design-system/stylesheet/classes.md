@@ -133,6 +133,7 @@ and markup come from the component's source and docs
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
 | `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |
 | `TimePicker` | `.plus-time-picker` |  |  |
+| `TimeTracks` | `.plus-time-tracks` |  | `__block` `__edge` `__label` `__line` `__name` `__now` `__range` `__row` `__text` `__tick` `__ticks` `__track` |
 | `Toggle` | no class of its own: built from other components | | |
 | `ToggleGroup` | `.plus-toggle-group` |  |  |
 | `Tooltip` | `.plus-tooltip` |  | `-toggletip` |
