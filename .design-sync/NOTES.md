@@ -45,3 +45,7 @@ Target artifact: see artifact.json ("PLUS UNO"). Never sync to "PLUS Uno design 
 - Remote Google Fonts and jsDelivr imports remain in bundle.css; the artifact page may not load them.
 - NetworkGraph preview draws about two thirds of Storybook's size; cause not found.
 - Dark-mode tokens (`[data-color-mode=dark]`) are not listed on the tokens pages; only the light theme is.
+
+## Third-party notices
+
+Every build writes `THIRD-PARTY-NOTICES.js` from the packages actually bundled, and `finish.mjs` puts it at the top of `components/bundle.js`. Build before running `finish.mjs`.
