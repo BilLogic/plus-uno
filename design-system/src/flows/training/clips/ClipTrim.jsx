@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { isComposing } from '@ui-sdk/core';
-import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '@ui-sdk/react/slider';
 
-import { Button, IconButton, TextField } from '@/components';
+import { Button, IconButton, Range, TextField } from '@/components';
 
 import { formatTime, parseTime } from './clipTime.js';
 import { isInAim, MIN_SECONDS, moveWindow, placeAt, showWindow, startAt } from './clipTrim.js';
@@ -68,7 +67,7 @@ TimeField.propTypes = {
  * Start and End can be typed, and Start here puts the clip where the video is. The length says
  * whether it is inside the aim, and never blocks.
  *
- * Keys, from ui-sdk's Slider: Tab reaches each handle; the arrows move it a second, Page Up and
+ * Keys, from Range: Tab reaches each handle; the arrows move it a second, Page Up and
  * Page Down (or Shift with an arrow) ten; Home and End go as far as the strip and the other handle allow.
  */
 export const ClipTrim = ({ total, value, time = 0, onChange, onPreview, isPreviewing = false }) => {
@@ -82,31 +81,26 @@ export const ClipTrim = ({ total, value, time = 0, onChange, onPreview, isPrevie
 
     return (
         <div className="plus-clip-trim" role="group" aria-label="Your clip">
-            <Slider
+            <Range
+                appearance="strip"
+                aria-label="Clip"
+                thumbLabels={['Clip start', 'Clip end']}
                 value={[start, end]}
                 min={viewStart}
                 max={viewEnd}
-                step={1}
                 largeStep={10}
                 minStepsBetweenThumbs={MIN_SECONDS}
                 format={formatTime}
                 onValueChange={([from, until]) => onChange({ ...value, start: from, end: until })}
             >
-                <SliderControl className="plus-clip-trim__control">
-                    <SliderTrack className="plus-clip-trim__track">
-                        <SliderIndicator className="plus-clip-trim__picked" />
-                        <SliderThumb index={0} aria-label="Clip start" className="plus-clip-trim__handle" data-handle="start" />
-                        <SliderThumb index={1} aria-label="Clip end" className="plus-clip-trim__handle" />
-                        {isTimeInView ? (
-                            <span
-                                aria-hidden="true"
-                                className="plus-clip-trim__playhead"
-                                style={{ insetInlineStart: `${((time - viewStart) / viewLength) * 100}%` }}
-                            />
-                        ) : null}
-                    </SliderTrack>
-                </SliderControl>
-            </Slider>
+                {isTimeInView ? (
+                    <span
+                        aria-hidden="true"
+                        className="plus-clip-trim__playhead"
+                        style={{ insetInlineStart: `${((time - viewStart) / viewLength) * 100}%` }}
+                    />
+                ) : null}
+            </Range>
             <div className="plus-clip-trim__ticks body-sm plus-clip-time" aria-hidden="true">
                 {ticks.map((tick) => <span key={tick}>{formatTime(tick)}</span>)}
             </div>

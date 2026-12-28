@@ -1,0 +1,55 @@
+@use '../../../styles/state' as *;
+
+// `:where` keeps these at no specificity, so a component that holds a toolbar lays it out its own way.
+:where(.plus-toolbar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--stack-sm);
+    box-sizing: border-box;
+}
+
+:where(.plus-toolbar[aria-orientation='vertical']) {
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+}
+
+.plus-toolbar--bordered {
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--pad-x-xs);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-control-lg);
+    background-color: var(--ds-surface);
+}
+
+:where(.plus-toolbar) .plus-btn:focus-visible {
+    @include plus-ring-hug;
+}
+
+:where(.plus-toolbar-group) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--stack-sm);
+}
+
+:where(.plus-toolbar[aria-orientation='vertical'] .plus-toolbar-group) {
+    flex-direction: column;
+}
+
+.plus-toolbar-separator {
+    align-self: stretch;
+    flex: none;
+    width: var(--border-width-default);
+    margin-inline: var(--stack-sm);
+    background-color: var(--ds-border);
+
+    &[aria-orientation='horizontal'] {
+        width: auto;
+        height: var(--border-width-default);
+        margin-inline: 0;
+        margin-block: var(--stack-sm);
+    }
+}

@@ -1,0 +1,72 @@
+// The parts of a date or a time inside FieldBox. The box rings while any part has the cursor, so the
+// part with the cursor is marked by its fill.
+.plus-segmented-field__segments {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+}
+
+// Parts that read the other way from the page still start where the page does.
+[dir='rtl'] .plus-segmented-field__segments[dir='ltr'] {
+    justify-content: flex-end;
+}
+
+.plus-segmented-field__segment {
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+input.plus-segmented-field__segment {
+    inline-size: 2.5ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control-sm);
+    outline-style: none;
+    background: transparent;
+    text-align: center;
+    caret-color: transparent;
+
+    &[data-type='year'] {
+        inline-size: 4.5ch;
+    }
+
+    &[data-type='dayPeriod'] {
+        inline-size: 3ch;
+        margin-inline-start: var(--pad-x-xs);
+    }
+
+    &::placeholder {
+        color: var(--ds-text-subtlest);
+        opacity: 1;
+    }
+
+    &:focus {
+        background-color: var(--ds-background-selected);
+        color: var(--ds-text-selected);
+
+        &::placeholder {
+            color: var(--ds-text-selected);
+        }
+    }
+
+    &:disabled {
+        color: var(--ds-text-disabled);
+        cursor: not-allowed;
+    }
+
+    @media (forced-colors: active) {
+        &:focus {
+            background-color: Highlight;
+            color: HighlightText;
+        }
+    }
+}
+
+span.plus-segmented-field__segment {
+    color: var(--ds-text-subtle);
+    white-space: pre;
+}

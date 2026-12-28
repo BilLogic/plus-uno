@@ -16,7 +16,7 @@ const pace = { settle: 200, appear: 1500, quiet: 500, reply: REPLY_MS + 300, lon
 
 // The checks press keys in a real page; a machine without Chromium (CI) skips them and says why.
 const { chromium } = await import('playwright').catch(() => ({}));
-const skip = !chromium ? 'needs playwright (npm ci)' : !fs.existsSync(chromium.executablePath()) ? 'needs a browser: npx playwright install chromium' : false;
+const skip = process.env.SKIP_BROWSER_TESTS ? 'SKIP_BROWSER_TESTS is set (test:scripts:quick)' : !chromium ? 'needs playwright (npm ci)' : !fs.existsSync(chromium.executablePath()) ? 'needs a browser: npx playwright install chromium' : false;
 
 let browser;
 let server;

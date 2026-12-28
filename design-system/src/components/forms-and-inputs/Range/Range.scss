@@ -107,3 +107,48 @@
         height: var(--control-md) !important;
     }
 }
+
+// The strip: a tall track with a bar at each end of the picked part.
+.plus-form-range--strip {
+    .plus-form-range-control {
+        height: var(--control-xl);
+    }
+
+    .plus-form-range-track {
+        height: 100%;
+        border-radius: var(--radius-md);
+    }
+
+    .plus-form-range-indicator {
+        box-sizing: border-box;
+        height: 100%;
+        border-block: var(--border-width-selected) solid var(--ds-border-selected);
+        border-radius: 0;
+        background-color: var(--ds-background-selected);
+
+        [data-disabled] & {
+            border-color: var(--ds-border-disabled);
+            background-color: var(--ds-background-disabled);
+        }
+    }
+
+    .plus-form-range-thumb {
+        width: var(--inline-md);
+        height: 100%;
+        border-radius: var(--radius-sm);
+        // A bar on the strip, not a dot floating over a line.
+        box-shadow: none;
+        cursor: ew-resize;
+
+        // A gap keeps the ring off the handle, so it sits on the strip and the picked part.
+        &:has(input[type="range"]:focus-visible) {
+            // @grounds: --ds-background-neutral --ds-background-selected
+            outline: var(--focus-ring-width) solid var(--ds-border-focused);
+            outline-offset: var(--focus-ring-width);
+        }
+
+        &[data-disabled] {
+            cursor: not-allowed;
+        }
+    }
+}

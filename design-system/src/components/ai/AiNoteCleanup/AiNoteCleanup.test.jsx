@@ -103,6 +103,31 @@ describe('AiNoteCleanup', () => {
         expect(field()).toHaveFocus();
     });
 
+    it('takes back the last choice with Mod and Z, and makes it again with Shift', () => {
+        render(<Page />);
+        press(/Tidy up/);
+        arrive();
+        fireEvent.click(button('quiet'));
+        press('Undo');
+        expect(document.querySelector('[data-change="b"]')).toBeNull();
+        const review = screen.getByRole('group', { name: 'Session note, suggested changes' });
+        const mod = /Mac|iP(hone|ad)/.test(navigator.platform) ? { metaKey: true } : { ctrlKey: true };
+        fireEvent.keyDown(review, { key: 'z', code: 'KeyZ', ...mod });
+        expect(document.querySelector('[data-change="b"]')).toHaveFocus();
+        fireEvent.keyDown(review, { key: 'z', code: 'KeyZ', shiftKey: true, ...mod });
+        expect(document.querySelector('[data-change="b"]')).toBeNull();
+    });
+
+    it('takes nothing back once the note has gone out, even if the page stays on the review', () => {
+        const onResolve = vi.fn();
+        render(<AiNoteCleanup defaultValue="x" status="review" segments={SEGMENTS} onResolve={onResolve} />);
+        press('Keep all');
+        const review = screen.getByRole('group', { name: 'Session note, suggested changes' });
+        const mod = /Mac|iP(hone|ad)/.test(navigator.platform) ? { metaKey: true } : { ctrlKey: true };
+        fireEvent.keyDown(review, { key: 'z', code: 'KeyZ', ...mod });
+        expect(document.querySelector('[data-change]')).toBeNull();
+    });
+
     it('holds focus in the review when the page stays on it', () => {
         render(<AiNoteCleanup status="review" segments={SEGMENTS} />);
         press('Keep all');

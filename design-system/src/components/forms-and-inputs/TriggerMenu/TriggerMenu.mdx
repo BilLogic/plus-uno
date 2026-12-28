@@ -1,0 +1,101 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as TriggerMenuStories from './TriggerMenu.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={TriggerMenuStories} tags={['dev']} />
+
+<Title />
+A list that opens as a person types a character in a text field.
+
+<DocsTabs of={TriggerMenuStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/TriggerMenu"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={TriggerMenuStories.InUse} title="Students and tags" description="Type @ or # in the note. Arrow keys move through the list, Enter picks and Escape closes." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={TriggerMenuStories.Interactive}
+    description="Type @ or # in the field."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
+- To choose one value for a form field, use `Select` or `PopupSelect`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Field.** The wrapped text area or text field, which keeps focus.
+2. **List.** One for each character, placed by the field.
+3. **Option.** A label, with an icon and a description if given.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Focus.** Stays in the field while the list is open, so typing goes on.
+- **Names.** Give each list a label, such as Students, which names it for a screen reader.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): the AI composer, with the same lists built in.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

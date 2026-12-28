@@ -66,7 +66,7 @@ authored half, counted rather than assumed.
 | [EvidenceBlock](EvidenceBlock/index.md) | 11 | ✅ | ✅ | ✅ |
 | [FeedbackRating](FeedbackRating/index.md) | 8 | ✅ | ✅ | ✅ |
 | [GenerativeBorder](GenerativeBorder/index.md) | 5 | ✅ | ✅ | ✅ |
-| [PromptInput](PromptInput/index.md) | 24 | ✅ | ✅ | ✅ |
+| [PromptInput](PromptInput/index.md) | 25 | ✅ | ✅ | ✅ |
 | [PromptStarters](PromptStarters/index.md) | 4 | ✅ | ✅ | ✅ |
 | [ProvenanceIndicator](ProvenanceIndicator/index.md) | 4 | ✅ | ✅ | ✅ |
 | [Suggestion](Suggestion/index.md) | 9 | ✅ | ✅ | ✅ |

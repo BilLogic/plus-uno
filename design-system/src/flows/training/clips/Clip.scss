@@ -278,51 +278,6 @@
     inline-size: min(var(--field-width-sm), (100% - var(--inline-md)) / 2);
 }
 
-.plus-clip-trim__control {
-    display: flex;
-    align-items: center;
-    block-size: var(--control-xl);
-    cursor: pointer;
-    touch-action: none;
-}
-
-.plus-clip-trim__track {
-    position: relative;
-    inline-size: 100%;
-    block-size: 100%;
-    border-radius: var(--radius-md);
-    background-color: var(--ds-background-neutral);
-    print-color-adjust: exact;
-}
-
-.plus-clip-trim__picked {
-    block-size: 100%;
-    border-block: var(--border-width-selected) solid var(--ds-border-selected);
-    background-color: var(--ds-background-selected);
-    box-sizing: border-box;
-}
-
-.plus-clip-trim__handle {
-    inline-size: var(--inline-md);
-    block-size: 100%;
-    border-radius: var(--radius-sm);
-    background-color: var(--ds-background-selected-bold);
-    cursor: ew-resize;
-
-    &:hover,
-    &[data-dragging] {
-        background-color: var(--ds-background-selected-bold-hovered);
-    }
-
-    // The focused element is the native input inside the handle, so the ring reads it through `:has()`.
-    // A gap keeps the ring off the handle, so it sits on the strip and the picked clip.
-    &:has(input:focus-visible) {
-        // @grounds: --ds-background-neutral --ds-background-selected
-        outline: var(--focus-ring-width) solid var(--ds-border-focused);
-        outline-offset: var(--focus-ring-width);
-    }
-}
-
 .plus-clip-trim__playhead {
     position: absolute;
     inset-block: 0;

@@ -1,0 +1,91 @@
+@use '../../../styles/state' as *;
+
+.plus-panel-drawer-blanket {
+    background-color: var(--ds-blanket);
+}
+
+// ui-sdk places it against its edge and moves it with `translate`; PLUS gives it a size and a surface.
+.plus-panel-drawer {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: var(--border-width-default) solid transparent;
+    background-color: var(--ds-surface-overlay);
+    color: var(--ds-text);
+    box-shadow: var(--ds-shadow-overlay);
+
+    @include plus-overlay-ring-reset;
+
+    &[data-side='left'],
+    &[data-side='right'] {
+        width: min(var(--panel-width-default), 100vw);
+        height: 100%;
+    }
+
+    &[data-side='top'],
+    &[data-side='bottom'] {
+        width: 100%;
+        max-height: 85dvh;
+    }
+
+    // A sheet with snap points is as large as its largest one.
+    &.plus-panel-drawer--snap[data-side='top'],
+    &.plus-panel-drawer--snap[data-side='bottom'] {
+        height: 100dvh;
+        max-height: 100dvh;
+    }
+
+    &[data-side='bottom'] {
+        border-radius: var(--popup-radius) var(--popup-radius) 0 0;
+    }
+
+    &[data-side='top'] {
+        justify-content: flex-end;
+        border-radius: 0 0 var(--popup-radius) var(--popup-radius);
+    }
+}
+
+.plus-panel-drawer-view {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+    flex: 0 1 auto;
+}
+
+[data-side='left'] > .plus-panel-drawer-view,
+[data-side='right'] > .plus-panel-drawer-view {
+    flex: 1;
+}
+
+// The handle is on the edge that faces the page.
+[data-side='top'] > .plus-panel-drawer-view {
+    flex-direction: column-reverse;
+}
+
+.plus-panel-drawer-panel {
+    flex: 1;
+    min-height: 0;
+    background: none;
+    border-inline-start: 0;
+}
+
+.plus-panel-drawer-handle {
+    align-self: center;
+    flex: none;
+    width: var(--control-lg);
+    height: var(--stack-sm);
+    margin-block: var(--stack-md);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control-md);
+    background-color: var(--ds-border-input);
+    cursor: grab;
+
+    &:focus-visible {
+        @include plus-ring;
+    }
+}

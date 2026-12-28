@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import useFormReset from '../_internal/useFormReset';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
+import Toolbar, { ToolbarButton } from '@/components/buttons/Toolbar/Toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { useDisabled } from '@/lib/disabled';
 import { FieldLabel } from '@/lib/field';
@@ -104,19 +104,16 @@ const holdPlace = (editor, node, offset) => {
  * it a toggle with `aria-pressed`, so here it is only the selected look.
  */
 const BlockTrigger = ({ isSelected, className, children, ...props }) => (
-    <ToolbarButton
-        {...props}
-        render={(
-            <Button
-                appearance="subtle"
-                spacing="default"
-                className={clsx('plus-rich-text-editor-block-toggle', isSelected && 'plus-btn--selected', className)}
-                iconAfter={<Icon name="angle-down" size={12} />}
-            >
-                {children}
-            </Button>
-        )}
-    />
+    <ToolbarButton {...props}>
+        <Button
+            appearance="subtle"
+            spacing="default"
+            className={clsx('plus-rich-text-editor-block-toggle', isSelected && 'plus-btn--selected', className)}
+            iconAfter={<Icon name="angle-down" size={12} />}
+        >
+            {children}
+        </Button>
+    </ToolbarButton>
 );
 
 /** RichTextEditor: a text field with a formatting toolbar, for where the formatting is part of the meaning. */
@@ -488,7 +485,7 @@ const RichTextEditor = ({
               */}
             <div className="plus-rich-text-editor-box">
                 {/* Its buttons carry `disabled`: on the toolbar itself it would keep them in the tab order. */}
-                <Toolbar className="plus-rich-text-editor-toolbar" aria-label="Rich text formatting">
+                <Toolbar appearance="plain" className="plus-rich-text-editor-toolbar" label="Rich text formatting">
                     {useFullToolbar ? (
                         renderFullToolbar()
                     ) : (
