@@ -2,7 +2,7 @@ import React, {
     useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
 } from 'react';
 import PropTypes from 'prop-types';
-import { announce, isComposing } from '@ui-sdk/core';
+import { announce, createInputHistory, isComposing } from '@ui-sdk/core';
 import { FileInput, FileInputDropzone, FileInputTrigger } from '@ui-sdk/react/file-input';
 import { createTriggerMenuController, textFieldAdapter } from '@ui-sdk/react/trigger-menu';
 import { IconButton } from '../../buttons/IconButton/IconButton';
@@ -83,6 +83,8 @@ const withKeys = (items) => {
  * - **onAddFiles(files, source)** adds the attach button, drop and paste. The
  *   owner uploads the files and passes them back through `attachments`. A file
  *   that breaks `accept` or `maxFiles` is turned away and named under the field.
+ * - **history** holds earlier messages, oldest first. ArrowUp on the first line
+ *   brings them back, and ArrowDown returns to what was being typed.
  * - **isLoading** turns the send button into Stop (`onStop`) and rings the
  *   field in a `GenerativeBorder`.
  *
@@ -107,6 +109,7 @@ const PromptInput = ({
     maxFiles,
     skills = NO_ITEMS,
     mentions = NO_ITEMS,
+    history = NO_ITEMS,
     skill: skillProp,
     defaultSkill = null,
     onSkillChange,
@@ -147,6 +150,15 @@ const PromptInput = ({
     const isSkillControlled = skillProp !== undefined;
     const skillValue = isSkillControlled ? skillProp : pickedSkill;
     const skill = skills.find((item) => item.value === skillValue) ?? null;
+
+    // Earlier messages on the arrow keys. It is made once, so it reads the latest list through a ref.
+    const earlier = useRef(history);
+    earlier.current = history;
+    const [recall] = useState(() => createInputHistory({
+        entries: () => earlier.current,
+        read: () => controlRef.current.value,
+        write: (next) => writeText(controlRef.current, next, next.length),
+    }));
 
     const takesFiles = Boolean(onAddFiles);
     const fileRules = { accept, maxFiles, multiple: true };
@@ -262,6 +274,7 @@ const PromptInput = ({
         onSubmit?.(text, { skill: skill?.value ?? null, attachments: uploaded });
         setRefusal(null);
         shutAt.current = null;
+        recall.reset();
         if (!isControlled) setTyped('');
         if (!isSkillControlled) setPickedSkill(null);
     };
@@ -278,6 +291,11 @@ const PromptInput = ({
         onKeyDown?.(event);
         // A key the open list used is already prevented: ui-sdk listens for it first.
         if (event.defaultPrevented) return;
+        // A text brought back that starts with "/" or "@" must not stop the next press.
+        if (recall.keydown(event.nativeEvent)) {
+            event.preventDefault();
+            return;
+        }
         const composing = isComposing(event);
         const atStart = event.target.selectionStart === 0 && event.target.selectionEnd === 0;
         if (event.key === 'Backspace' && skill && atStart && !composing) {
@@ -518,6 +536,8 @@ PromptInput.propTypes = {
         /** A Font Awesome Free name, or an `AiIcon` name. */
         icon: PropTypes.string,
     })),
+    /** Earlier messages, oldest first. ArrowUp on the first line brings the last one back; ArrowDown past the newest returns the draft. */
+    history: PropTypes.arrayOf(PropTypes.string),
     /** People or records a person can name. Typing `@` lists them; a pick writes the name in the text. */
     mentions: PropTypes.arrayOf(PropTypes.shape({
         value: PropTypes.string.isRequired,

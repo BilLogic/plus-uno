@@ -135,6 +135,20 @@ EnterSends.play = async ({ canvasElement }) => {
 
 /* ----------------------------------------------------------- shift-enter */
 
+export const EarlierMessages = () => (
+    <PromptInput label="Message to AI chat" history={['Summarize today', 'Draft a note to Maya']} />
+);
+EarlierMessages.play = async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('textbox', { name: 'Message to AI chat' });
+    field.focus();
+    await type('half');
+    field.setSelectionRange(0, 0);
+    await keys('ArrowUp');
+    await waitFor(() => expect(field).toHaveValue('Draft a note to Maya'));
+    await keys('ArrowDown');
+    await waitFor(() => expect(field).toHaveValue('half'));
+};
+
 export const ShiftEnterStartsALine = () => (
     <div style={wrap}>
         <PromptInput label="Message to AI chat" onSubmit={fn()} />
