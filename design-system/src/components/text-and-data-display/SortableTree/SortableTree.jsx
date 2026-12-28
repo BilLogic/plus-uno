@@ -29,6 +29,18 @@ const nest = (rows, byValue) => {
     return trim(root);
 };
 
+// Each row's place among the rows that share its parent. The list is flat, so a screen reader is told.
+const places = (order) => {
+    const groups = [];
+    const found = order.map(({ depth }) => {
+        groups.length = depth + 1;
+        groups[depth] ??= { size: 0 };
+        groups[depth].size += 1;
+        return { group: groups[depth], position: groups[depth].size };
+    });
+    return found.map(({ group, position }) => ({ 'aria-posinset': position, 'aria-setsize': group.size }));
+};
+
 const Row = ({ value, children, ...props }) => usePart(sortableTree, 'row', { value }, { ...props, children, render: <li /> });
 
 Row.propTypes = {
@@ -80,7 +92,8 @@ const SortableTree = ({
         className: 'plus-sortable-tree__list',
         render: (rootProps, state) => (
             <ul {...rootProps}>
-                {state.order.map(({ key, depth }) => {
+                {places(state.order).map((place, at) => {
+                    const { key, depth } = state.order[at];
                     const item = byValue.get(key);
                     if (!item) return null;
                     const still = disabled || item.disabled;
@@ -90,6 +103,7 @@ const SortableTree = ({
                             value={key}
                             role="treeitem"
                             aria-level={depth + 1}
+                            {...place}
                             aria-disabled={still ? 'true' : undefined}
                             className="plus-sortable-tree__row"
                             style={{ '--plus-sortable-tree-level': depth }}

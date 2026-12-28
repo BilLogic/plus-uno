@@ -23,6 +23,9 @@ describe('SortableTree', () => {
     it('shows every row at its level, with one tab stop', () => {
         show();
         expect(row('Hours')).toHaveAttribute('aria-level', '2');
+        expect(row('Hours')).toHaveAttribute('aria-setsize', '1');
+        expect(row('Leave')).toHaveAttribute('aria-posinset', '3');
+        expect(row('Leave')).toHaveAttribute('aria-setsize', '3');
         expect(screen.getAllByRole('treeitem').filter((el) => el.tabIndex === 0)).toHaveLength(1);
     });
 
