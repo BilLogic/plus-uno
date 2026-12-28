@@ -40,7 +40,9 @@ export const pageId = (component) => {
     const registered = REGISTRY[component]?.code?.storybookId;
     if (registered) return registered.replace(/--docs$/, '');
     const group = COMPONENTS.find((c) => c.name === component)?.group;
-    return group ? `components-${group}-${component.toLowerCase()}` : null;
+    // A sidebar name of two words ("Date input") puts a hyphen in the page's id.
+    const name = SIDEBAR_NAMES.get(key(component)) ?? component;
+    return group ? `components-${group}-${name.toLowerCase().replace(/ /g, '-')}` : null;
 };
 
 const Names = ({ of }) => of.map((component, i) => {
