@@ -4,7 +4,7 @@
 
 FileUpload: a form field that opens the platform file or folder picker, takes drops and pastes, turns away files that break its rules, and displays chosen FileItem rows below the drop zone.
 
-Also asked as: attach file, dropzone, drag and drop file.
+Also asked as: attach file, dropzone, drag and drop file, file input.
 
 **Import:** `import { FileUpload } from '@/components';`
 
