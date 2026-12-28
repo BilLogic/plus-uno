@@ -117,7 +117,7 @@ export const TestTutorList = {
         await expect(listH1).toBeInTheDocument();
 
         // 1. Search with no matches shows filtered-empty state, then Reset filters
-        const searchInput = canvas.getByPlaceholderText('Search tutor name');
+        const searchInput = canvas.getByPlaceholderText('Search name or school');
         await userEvent.type(searchInput, 'Nobody Matches');
         await expect(await canvas.findByText('No match in My tutors')).toBeInTheDocument();
         const resetSearchBtn = canvas.getByRole('button', { name: 'Reset filters' });

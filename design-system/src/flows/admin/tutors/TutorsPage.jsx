@@ -556,7 +556,9 @@ export const TutorsPageBody = ({
         const { status: stFilter, role: rFilter, missing: mFilter, university: uFilter, nextSession: nFilter } = filters;
 
         return baseTutors.filter((tutor) => {
-            if (trimmedSearch && !tutor.name.toLowerCase().includes(trimmedSearch)) {
+            // The school is the one the Next session column shows, after the day and time.
+            const school = tutor.nextSession?.split(' · ')[1] ?? '';
+            if (trimmedSearch && ![tutor.name, school].some((text) => text.toLowerCase().includes(trimmedSearch))) {
                 return false;
             }
             if (stFilter && stFilter !== 'All' && tutor.status !== stFilter) {
@@ -880,8 +882,8 @@ export const TutorsPageBody = ({
 
     const searchMissDescription = search.trim()
         ? (currentView === 'all-tutors'
-            ? `“${search.trim()}” is not one of the ${baseScopeCount} tutors.`
-            : `“${search.trim()}” is not one of your ${baseScopeCount} tutors.`)
+            ? `No name or next session’s school among the ${baseScopeCount} tutors has “${search.trim()}”.`
+            : `No name or next session’s school among your ${baseScopeCount} tutors has “${search.trim()}”.`)
         : undefined;
 
     const noResultsView = (
@@ -907,7 +909,7 @@ export const TutorsPageBody = ({
     const toolbarRow = (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flexWrap: 'wrap', width: '100%' }}>
             <SearchField
-                placeholder="Search tutor name"
+                placeholder="Search name or school"
                 spacing="compact"
                 value={search}
                 onValueChange={handleSearchChange}

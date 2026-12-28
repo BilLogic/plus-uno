@@ -232,10 +232,16 @@ describe('Flows › Admin › Tutors', () => {
             expect(screen.getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
         });
 
+        it('finds tutors by the school of their next session', () => {
+            const there = ALL_TUTORS.filter((tutor) => tutor.nextSession.endsWith('· Garfield'));
+            render(<TutorsPage view="all-tutors" tutors={ALL_TUTORS} defaultSearch="garfield" />);
+            expect(screen.getByText(`${there.length} of 140 tutors`)).toBeInTheDocument();
+        });
+
         it('shows search miss copy with no "your" in All tutors', async () => {
             render(<TutorsPage view="all-tutors" tutors={ALL_TUTORS} defaultSearch="NonexistentTutor" />);
             expect(screen.getByRole('heading', { level: 3, name: 'No match in All tutors' })).toBeInTheDocument();
-            expect(screen.getByText('“NonexistentTutor” is not one of the 140 tutors.')).toBeInTheDocument();
+            expect(screen.getByText('No name or next session’s school among the 140 tutors has “NonexistentTutor”.')).toBeInTheDocument();
             expect(screen.queryByText(/your 140 tutors/)).toBeNull();
         });
 
