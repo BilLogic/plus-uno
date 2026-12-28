@@ -556,6 +556,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'Preferences',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Draws nothing of its own; what reads the attribute changes at once.' },
+    },
+  },
+  {
     name: 'Select',
     tier: 'component',
     events: {
@@ -585,6 +592,13 @@ export const MOTION_REGISTRY = [
     events: {
       enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fade only, after 250 ms. A second Tooltip soon after shows at once.' },
       exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades 100 ms after the pointer leaves.' },
+    },
+  },
+  {
+    name: 'SwipeList',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'A row follows the pointer at once, then settles with a short slide when let go.' },
     },
   },
   {
@@ -773,6 +787,13 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       expand: { transition: 'Expand and collapse', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Rows open and close under their parent by spring height, as do the loading and failed rows. Reduced motion holds the final size and fades.' },
+    },
+  },
+  {
+    name: 'WheelPicker',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The browser scrolls and snaps the list.' },
     },
   },
   {

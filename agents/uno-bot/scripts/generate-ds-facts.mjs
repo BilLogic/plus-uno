@@ -135,9 +135,10 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
  * 355k: the whole UI SDK batch landed together and came out 1.1k over 350k.
  * 360k: CellGrid, SortableTree and SelectionGrid joined the design system, about 1.5k each.
  * 365k: ThemeControl, XYPad and Canvas joined the design system, about 1.5k each.
+ * 370k: SwipeList, WheelPicker and Preferences joined the design system.
  * Raise it in a PR that says what the bytes bought.
  */
-export const DS_FACTS_BYTE_BUDGET = 365_000;
+export const DS_FACTS_BYTE_BUDGET = 370_000;
 
 /**
  * Null when `payload` fits the budget, else what to say: the overrun in UTF-8 bytes.

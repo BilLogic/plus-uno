@@ -140,7 +140,7 @@ as a card. On the bare page, keep the default separated look.
 
 - [Section](?path=/docs/components-containers-section--docs): use when every section should stay visible at once so people can compare them without opening and closing rows.
 
-Same group: `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

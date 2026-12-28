@@ -50,7 +50,7 @@ A node is one line.
 
 - [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): steps in order.
 
-Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

@@ -4,11 +4,15 @@
 
 Main job: a part here exists to help other parts look or read right, with no content job of their own.
 
-4 components. Each row links to the generated facts; the three columns after it are the
+5 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
 
+- **[Preferences](Preferences/index.md)** — Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
+  - For light or dark, use `ThemeControl`.
+  - For a choice kept on the server, save it with the rest of the account.
+  - For a choice that lasts only while the screen is open, keep it in component state.
 - **[ScrollBar](ScrollBar/index.md)** — Use `ScrollBar` when a region has to scroll inside a page that does not — a long list in a fixed panel, a wide table in a narrow column. It caps the height, and turns on overflow.
   - For a long list that should page rather than scroll, use `Pagination`.
   - For content the user opens rather than scrolls past, use `Accordion`.
@@ -25,12 +29,13 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
+| [Preferences](Preferences/index.md) | 3 | ✅ | ✕ | ✅ |
 | [ScrollBar](ScrollBar/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Separator](Separator/index.md) | 4 | ✅ | ✅ | ✅ |
 | [SplitView](SplitView/index.md) | 10 | ✅ | ✕ | ✅ |
 | [VisuallyHidden](VisuallyHidden/index.md) | 3 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 4/4 (100%) · Correct/incorrect 3/4 (75%) · Accessibility 4/4 (100%)
+**Authored coverage:** When to use 5/5 (100%) · Correct/incorrect 3/5 (60%) · Accessibility 5/5 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

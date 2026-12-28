@@ -76,6 +76,7 @@ import {
     SplitViewHandle,
     SplitViewPane,
     Suggestion,
+    SwipeList,
     Switch,
     Tabs,
     TagInput,
@@ -95,6 +96,7 @@ import {
     TreeTable,
     TriggerMenu,
     Waterfall,
+    WheelPicker,
     XYPad,
 } from '@/components';
 import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
@@ -146,6 +148,7 @@ const CARD_FILTER_CATEGORIES = [
  * and therefore fall back to their transition's kit drawing.
  */
 export const COMPONENT_SUBJECT_FALLBACKS = Object.freeze({
+    Preferences: 'Draws nothing of its own: it puts saved choices on the part of the page inside it.',
     AiChat: 'Chat surface requires the Frame shell, its Panel area and the shared AiChat provider to open as a Popup.',
     Sidebar: 'Full-app navigation rail requires the Frame shell layout and shared open-tabs store.',
     Spotlight: 'Coachmark popover requires a page target and steals focus onto its dismiss control when opened.',
@@ -921,6 +924,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     // The real control applies its choice to the page, so the preview draws its segments alone.
+    SwipeList: () => (
+        <SwipeList label="Inbox" items={[{ id: 'a', label: 'Ana asked for help' }]} endActions={[{ id: 'archive', label: 'Archive' }]} onAction={NOOP} />
+    ),
     ThemeControl: () => (
         <SegmentedControl label="Color mode" value="light" onValueChange={NOOP} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'auto', label: 'System' }]} />
     ),
@@ -1134,6 +1140,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 onValueChange={NOOP}
             />
         </div>
+    ),
+    WheelPicker: () => (
+        <WheelPicker label="Session length" options={[{ value: '30', label: '30 minutes' }, { value: '45', label: '45 minutes' }]} value="30" onValueChange={NOOP} />
     ),
     XYPad: () => (
         <XYPad label="Feedback tone" x={{ label: 'Warmth' }} y={{ label: 'Detail' }} value={{ x: 60, y: 40 }} onValueChange={NOOP} />

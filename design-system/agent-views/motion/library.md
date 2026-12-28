@@ -176,6 +176,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Popup | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | PopupSelect | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | PopupSelect | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| Preferences | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | ProgressBar | component | change | Load content | `--ds-motion-linear` |  |
 | ProgressBar | component | success | Update a value or state | `--ds-motion-appearance-fast` | `sound.done.step` on land: a module or lesson is done |
 | ProgressIndicator | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
@@ -211,6 +212,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Spotlight | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Suggestion | component | enter | Swap content in place | `--ds-motion-appearance-fast` |  |
 | Suggestion | component | exit | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| SwipeList | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Switch | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Tabs | component | change | Switch views | `--ds-motion-spatial-fast` |  |
 | Tabs | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
@@ -237,4 +239,5 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | TreeTable | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TriggerMenu | component | enter | Open and close an overlay | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Waterfall | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| WheelPicker | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | XYPad | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |

@@ -53,7 +53,7 @@ Mark an item `disabled` when it cannot be picked up. Others still move past it.
 - [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): a flat order.
 - [Tree](?path=/docs/components-text-and-data-display-tree--docs): browse and pick nested items.
 
-Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
 ## Parts
 

@@ -96,7 +96,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (126)
+## UI components (129)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -169,6 +169,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [PageHeader](../../src/components/containers/Page/PageHeader/index.md)
 - [Pagination](../../src/components/navigation/Pagination/index.md)
 - [PopupSelect](../../src/components/forms-and-inputs/PopupSelect/index.md)
+- [Preferences](../../src/components/utilities/Preferences/index.md)
 - [ProgressBar](../../src/components/progress-and-loading/ProgressBar/index.md)
 - [ProgressIndicator](../../src/components/progress-and-loading/ProgressIndicator/index.md)
 - [ProgressRing](../../src/components/progress-and-loading/ProgressRing/index.md)
@@ -200,6 +201,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [StaticTable](../../src/components/text-and-data-display/StaticTable/index.md)
 - [StatusTag](../../src/components/tags/StatusTag/index.md)
 - [Suggestion](../../src/components/ai/Suggestion/index.md)
+- [SwipeList](../../src/components/text-and-data-display/SwipeList/index.md)
 - [Switch](../../src/components/forms-and-inputs/Switch/index.md)
 - [Tabs](../../src/components/navigation/Tabs/index.md)
 - [Tag](../../src/components/tags/Tag/index.md)
@@ -223,6 +225,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [TriggerMenu](../../src/components/forms-and-inputs/TriggerMenu/index.md)
 - [VisuallyHidden](../../src/components/utilities/VisuallyHidden/index.md)
 - [Waterfall](../../src/components/text-and-data-display/Waterfall/index.md)
+- [WheelPicker](../../src/components/forms-and-inputs/WheelPicker/index.md)
 - [XYPad](../../src/components/forms-and-inputs/XYPad/index.md)
 
 ## Before you finish

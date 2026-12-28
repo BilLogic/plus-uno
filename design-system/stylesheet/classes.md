@@ -99,6 +99,7 @@ and markup come from the component's source and docs
 | `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-drawer` `-drawer--snap` `-drawer-blanket` `-drawer-handle` `-drawer-panel` `-drawer-view` `-footer` `-header` `-header-actions` `-header-back` `-header-icon` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
 | `PopupSelect` | `.plus-popup-select` |  | `__list` |
+| `Preferences` | no class of its own: built from other components | | |
 | `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--segmented` `--success` | `-fill` `-segment` `-segment--filled` |
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |
@@ -131,6 +132,7 @@ and markup come from the component's source and docs
 | `StaticTable` | no class of its own: built from other components | | |
 | `StatusTag` | `.plus-status` | `--danger` `--discovery` `--info` `--loading` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--menu` `--neutral` `--spacious` `--success` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
 | `Suggestion` | `.plus-suggestion` |  | `__icon` `__label` |
+| `SwipeList` | `.plus-swipe-list` |  | `__actions` `__actions--end` `__actions--start` `__content` `__description` `__list` `__row` |
 | `Switch` | `.plus-switch` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tabs` | `.plus-tabs` | `--appearance-default` `--appearance-pill` `--collapse` `--justified` `--menu` `--scroll` | `-ghosts` `-indicator` `-list` `-list--center` `-list--justified` `-list--right` `-menu-check` `-panel` |
 | `Tag` | `.plus-tag` | `--avatar` `--blue` `--brown` `--circle` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--purple` `--selectable` `--selected` `--split` `--square` `--teal` `--yellow` | `__avatar` `__avatar--saving` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
@@ -154,4 +156,5 @@ and markup come from the component's source and docs
 | `TriggerMenu` | `.plus-trigger-menu` |  | `__description` `__icon` `__list` `__option` `__text` |
 | `VisuallyHidden` | no class of its own: built from other components | | |
 | `Waterfall` | `.plus-waterfall` |  | `__axis` `__bar` `__cell` `__failed` `__grid` `__header` `__label` `__loading` `__name` `__row` `__spinner` `__tick` `__time` `__track` |
+| `WheelPicker` | `.plus-wheel-picker` |  | `__item` `__list` |
 | `XYPad` | `.plus-xy-pad` |  | `__surface` `__thumb` `__values` |

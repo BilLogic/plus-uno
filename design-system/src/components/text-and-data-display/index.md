@@ -6,7 +6,7 @@ Main job: a part here exists to present text, records or data for reading.
 
 For an assistant's reply with its sources, see AI message under AI UI.
 
-18 components. Each row links to the generated facts; the three columns after it are the
+19 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -39,6 +39,9 @@ authored half, counted rather than assumed.
   - For a flat list people put in order, use `SortableList`.
   - For nested items people pick or check, use `Tree`.
 - **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
+- **[SwipeList](SwipeList/index.md)** — No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
+  - For actions that should always show, use `Table` or `DynamicTable`.
+  - For a few actions on one item, use `Dropdown`.
 - **[Table](Table/index.md)** — A table sits in a Section and spans it: how the two fit together is on the Section page, under Section with a table. This page covers the table itself.
   - For a few objects people scan one by one, use `Card`.
   - For the labels and values of one record, use `Facts`.
@@ -76,6 +79,7 @@ authored half, counted rather than assumed.
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |
 | [SortableTree](SortableTree/index.md) | 6 | ✅ | ✕ | ✅ |
 | [StaticTable](StaticTable/index.md) | 15 | ✅ | ✅ | ✅ |
+| [SwipeList](SwipeList/index.md) | 7 | ✅ | ✕ | ✅ |
 | [Table](Table/index.md) | 22 | ✅ | ✅ | ✅ |
 | [TimeTracks](TimeTracks/index.md) | 25 | ✅ | ✕ | ✅ |
 | [Timeline](Timeline/index.md) | 6 | ✅ | ✅ | ✅ |
@@ -83,7 +87,7 @@ authored half, counted rather than assumed.
 | [TreeTable](TreeTable/index.md) | 12 | ✅ | ✅ | ✅ |
 | [Waterfall](Waterfall/index.md) | 14 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 18/18 (100%) · Correct/incorrect 10/18 (56%) · Accessibility 18/18 (100%)
+**Authored coverage:** When to use 19/19 (100%) · Correct/incorrect 10/19 (53%) · Accessibility 19/19 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

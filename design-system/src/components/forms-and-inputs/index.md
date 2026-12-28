@@ -4,7 +4,7 @@
 
 Main job: a part here exists to let a person enter, choose or change a value.
 
-40 components. Each row links to the generated facts; the three columns after it are the
+41 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -155,6 +155,9 @@ authored half, counted rather than assumed.
 - **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
   - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
   - To choose one value for a form field, use `Select` or `PopupSelect`.
+- **[WheelPicker](WheelPicker/index.md)** — No PLUS screen uses `WheelPicker` yet. It fits a short ordered set picked on a phone, such as a session length.
+  - For most choices from a list, use `Select`.
+  - For a few choices side by side, use `SegmentedControl`.
 - **[XYPad](XYPad/index.md)** — No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge together, such as warmth and detail of AI feedback.
   - For one number, use `Range`.
   - For exact numbers, use `TextField`.
@@ -200,9 +203,10 @@ authored half, counted rather than assumed.
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 | [TriggerMenu](TriggerMenu/index.md) | 5 | ✅ | ✕ | ✅ |
+| [WheelPicker](WheelPicker/index.md) | 7 | ✅ | ✕ | ✅ |
 | [XYPad](XYPad/index.md) | 9 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 39/40 (98%) · Correct/incorrect 27/40 (68%) · Accessibility 39/40 (98%)
+**Authored coverage:** When to use 40/41 (98%) · Correct/incorrect 27/41 (66%) · Accessibility 40/41 (98%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

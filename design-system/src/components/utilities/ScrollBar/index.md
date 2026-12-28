@@ -104,7 +104,7 @@ each container.
 - `StaticTable`: use when wrapping a wide table in a horizontal `ScrollBar` rather than shrinking its columns.
 - `Panel`: use when scrolling body content inside `PanelBody`.
 
-Same group: `Separator` · `SplitView` · `VisuallyHidden`
+Same group: `Preferences` · `Separator` · `SplitView` · `VisuallyHidden`
 
 ## Parts
 

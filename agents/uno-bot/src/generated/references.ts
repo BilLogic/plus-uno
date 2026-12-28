@@ -1380,7 +1380,7 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`image-cropper\` | \`ImageCropper\` | |
 | \`input\` | \`SearchField\`, \`TextField\` | |
 | \`label\` | \`AiNoteCleanup\`, \`Switch\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DateTimePicker\`, \`Field\`, \`Fieldset\`, \`FileUpload\`, \`InlineEdit\`, \`Listbox\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\` |
-| \`listbox\` | \`Cascader\`, \`Listbox\`, \`PopupSelect\`, \`TagInput\` | \`Select\` |
+| \`listbox\` | \`Cascader\`, \`Listbox\`, \`PopupSelect\`, \`TagInput\`, \`WheelPicker\` | \`Select\` |
 | \`menu\` | \`ContextMenu\`, \`DropdownMenu\` | \`AvatarGroup\`, \`DynamicTable\`, \`RichTextEditor\`, \`TableBulkActions\`, \`Tabs\`, \`TagGroup\` |
 | \`menubar\` | \`Menubar\` | |
 | \`meter\` | \`ProgressBar\` | |
@@ -1390,7 +1390,7 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`pagination\` | \`Pagination\` | |
 | \`password-input\` | \`TextField\` | |
 | \`popover\` | \`Popup\`, \`Spotlight\` | \`Cascader\`, \`DatePicker\`, \`TagInput\`, \`TreeSelect\` |
-| \`preferences\` | \`ThemeControl\` | |
+| \`preferences\` | \`Preferences\`, \`ThemeControl\` | |
 | \`progress\` | \`ProgressBar\`, \`ProgressRing\` | |
 | \`radio\` | \`ChoiceGrid\`, \`DatePicker\`, \`Radio\`, \`RadioGroup\` | |
 | \`rating\` | \`Rating\` | |
@@ -1576,10 +1576,12 @@ The \`ui-sdk\` skill's component table, in PLUS components. Read a page with
 | Browse things that nest | \`Tree\`, \`TreeTable\` |
 | Sort, select or act on rows | \`DynamicTable\` |
 | Pick two numbers | \`XYPad\` |
+| Pick by scrolling a wheel | \`WheelPicker\` |
 | Pick dark mode | \`ThemeControl\` |
 | Scroll a very long list | \`Select\`, \`PopupSelect\`, \`TagInput\` do it past 100 options |
 | Put a list or tree in order | \`SortableList\`, \`SortableTree\` |
 | Paste a block of values | \`CellGrid\` |
+| Swipe a row for actions | \`SwipeList\` |
 | Box-select tiles | \`SelectionGrid\` |
 | Follow events, timings or time ranges | \`Timeline\`, \`Waterfall\`, \`TimeTracks\` |
 | Page through items sideways | \`Carousel\` |
@@ -1587,7 +1589,7 @@ The \`ui-sdk\` skill's component table, in PLUS components. Read a page with
 | Separate content | \`Separator\` |
 | Scroll inside a region | The container that owns the region, or \`ScrollBar\` |
 | Resize two areas against each other | \`SplitView\`; \`Frame\` resizes its docked \`Panel\` |
-| Keep a display preference | **not wrapped** (ui-sdk \`preferences\`) |
+| Keep a display preference | \`Preferences\` |
 | Link canvas nodes | \`Canvas\` |
 | Drag on a canvas or draw to select | **not wrapped** (\`@ui-sdk/core\`: \`bindDrag\`, \`createConnect\`, \`createLasso\`, \`createArea\`) |
 

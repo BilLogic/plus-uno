@@ -82,6 +82,7 @@ export { default as TimeInput } from '@/components/forms-and-inputs/TimeInput';
 export { default as TimePicker, DEFAULT_TIMES, parseTime } from '@/components/forms-and-inputs/TimePicker';
 export { default as TreeSelect, TREE_SELECT_SPACINGS } from '@/components/forms-and-inputs/TreeSelect';
 export { default as TriggerMenu } from '@/components/forms-and-inputs/TriggerMenu';
+export { default as WheelPicker } from '@/components/forms-and-inputs/WheelPicker';
 export { default as XYPad } from '@/components/forms-and-inputs/XYPad';
 
 export { default as Avatar, AVATAR_COLORS, AVATAR_SHAPES, AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from '@/components/images-and-icons/Avatar';
@@ -139,6 +140,7 @@ export { default as Heading, HEADING_COLORS, HEADING_SIZES, HeadingContextProvid
 export { default as SortableList } from '@/components/text-and-data-display/SortableList';
 export { default as SortableTree } from '@/components/text-and-data-display/SortableTree';
 export { default as StaticTable } from '@/components/text-and-data-display/StaticTable';
+export { default as SwipeList } from '@/components/text-and-data-display/SwipeList';
 export { default as Table, HeadCell, ListRow, ROW_ACTION_MENU_WIDTH, ROW_ACTION_WIDTH, RowAction, RowLink, TABLE_KINDS, TableBulkActions, TableCell, TableEmptyBox, TableFooter, TableFooterRow, TableMessageRow, TableRow, TableSummaryRow } from '@/components/text-and-data-display/Table';
 export { default as Timeline, TIMELINE_STATUSES } from '@/components/text-and-data-display/Timeline';
 export { default as TimeTracks, TIME_BLOCK_APPEARANCES } from '@/components/text-and-data-display/TimeTracks';
@@ -146,6 +148,7 @@ export { default as Tree } from '@/components/text-and-data-display/Tree';
 export { default as TreeTable } from '@/components/text-and-data-display/TreeTable';
 export { default as Waterfall, createWaterfallController, WATERFALL_STATUSES } from '@/components/text-and-data-display/Waterfall';
 
+export { default as Preferences, createSavedPreference, usePreference } from '@/components/utilities/Preferences';
 export { default as ScrollBar } from '@/components/utilities/ScrollBar';
 export { default as Separator } from '@/components/utilities/Separator';
 export { default as SplitView, SplitViewHandle, SplitViewPane } from '@/components/utilities/SplitView';
