@@ -1524,11 +1524,9 @@ prints these steps:
 "docs/engineering/ui-sdk-parts": `\
 # What a person needs to do → the PLUS component
 
-PLUS's version of the component table in the \`ui-sdk\` skill's
-\`references/build-interface.md\`. Use the PLUS component wherever one is named;
-read its page with \`npm run ds -- get <Name>\`. A **not wrapped** row is a
-gap: build it by \`docs/engineering/ui-sdk.md\` § Pick the path. To start from a
-ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md\`
+The \`ui-sdk\` skill's component table, in PLUS components. Read a page with
+\`npm run ds -- get <Name>\`. A **not wrapped** row is a gap: build it by
+\`docs/engineering/ui-sdk.md\` § Pick the path. For a ui-sdk name, see its
 § Use ours instead.
 
 | The person needs to | PLUS component |
@@ -1576,7 +1574,7 @@ ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md
 | See progress or an amount | \`ProgressBar\`; \`ProgressRing\` in an icon-sized slot |
 | Browse things that nest | \`Tree\`, \`TreeTable\` |
 | Sort, select or act on rows | \`DynamicTable\` |
-| Draw only the rows in view of a long list | \`Select\`, \`PopupSelect\`, \`TagInput\` do it past 100 options |
+| Scroll a very long list | \`Select\`, \`PopupSelect\`, \`TagInput\` do it past 100 options |
 | Put a list or tree in order | \`SortableList\`, \`SortableTree\` |
 | Paste a block of values | \`CellGrid\` |
 | Box-select tiles | \`SelectionGrid\` |
