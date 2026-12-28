@@ -108556,6 +108556,15 @@
 			},
 			{
 				"names": [
+					"createSpans",
+					"createMove",
+					"createResize"
+				],
+				"need": "Move or resize blocks on a calendar or timeline, or a box anywhere",
+				"partly": false
+			},
+			{
+				"names": [
 					"field",
 					"label"
 				],
