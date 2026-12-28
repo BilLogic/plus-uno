@@ -57,6 +57,8 @@
     "Heading": ["title", "headline"],
     "Carousel": ["slideshow", "gallery"],
     "Facts": ["key-value", "details list"],
+    "Field": ["label wrapper", "error message"],
+    "TriggerMenu": ["mention menu", "slash command menu"],
     "Fieldset": ["form layout", "form section"],
     "Separator": ["divider", "rule"],
     "Waterfall": ["run steps", "trace", "step timing"],

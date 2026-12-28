@@ -131,6 +131,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | DropdownMenu | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | DynamicTable | component | change | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | DynamicTable | component | roster | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | `sound.roster` on land: in a session; changes within 2 s play once |
+| Field | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | FileItem | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | FileItem | component | progress | Load content | `--ds-motion-linear` |  |
 | FileUpload | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
@@ -222,4 +223,5 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | TreeSelect | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TreeSelect | component | change | Expand and collapse | `--ds-motion-spatial-fast` |  |
 | TreeTable | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| TriggerMenu | component | enter | Open and close an overlay | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Waterfall | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |

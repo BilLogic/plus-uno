@@ -402,6 +402,20 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'TriggerMenu',
+    tier: 'component',
+    events: {
+      enter: { transition: 'Open and close an overlay', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'The list opens and closes as PromptInput\'s does.' },
+    },
+  },
+  {
+    name: 'Field',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'The caption moves as every PLUS field caption does: an error makes room, then fades in.' },
+    },
+  },
+  {
     name: 'TextArea',
     tier: 'component',
     events: {

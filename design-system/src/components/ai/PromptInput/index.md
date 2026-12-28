@@ -2,7 +2,7 @@
 
 # PromptInput
 
-Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onValueChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.
+Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onValueChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **history** holds earlier messages, oldest first. ArrowUp on the first line brings them back, and ArrowDown returns to what was being typed. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.
 
 Also asked as: ask the assistant, prompt box, chat input.
 
@@ -12,7 +12,7 @@ Also asked as: ask the assistant, prompt box, chat input.
 
 **Source:** `design-system/src/components/ai/PromptInput/PromptInput.jsx`
 
-**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, ListShrinksWhileOpen, ListEmptiesWhileOpen, ListGrowsWhileOpen, ListShrinksThenPressed, SkillsArriveLate, NewListsEveryRender, EscapeKeepsItShut, TwoFilesOneName, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
+**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, EarlierMessages, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, ListShrinksWhileOpen, ListEmptiesWhileOpen, ListGrowsWhileOpen, ListShrinksThenPressed, SkillsArriveLate, NewListsEveryRender, EscapeKeepsItShut, TwoFilesOneName, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/ai/PromptInput/PromptInput.mdx`
 
@@ -174,6 +174,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `accept` | string or arrayOf | — | File types to take, such as `['.pdf']` or `'image/ '`. A file of another type is turned away, however it arrives, and named under the field. |
 | `maxFiles` | number | — | The most files a message takes, counting `attachments`. |
 | `skills` | arrayOf | `NO_ITEMS` | AI skills a person can pick. With none there is no Skills button and no `/` list. |
+| `history` | arrayOf | `NO_ITEMS` | Earlier messages, oldest first. ArrowUp on the first line brings the last one back; ArrowDown past the newest returns the draft. |
 | `mentions` | arrayOf | `NO_ITEMS` | People or records a person can name. Typing `@` lists them; a pick writes the name in the text. |
 | `skill` | string | — | The picked skill's value, for a controlled field. |
 | `defaultSkill` | string | `null` | The starting skill of an uncontrolled field. |

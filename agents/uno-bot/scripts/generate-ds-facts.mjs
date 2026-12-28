@@ -128,6 +128,7 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
  * 339k: the RowAction tip and the DynamicTable lost-sort fallback, over after merging main.
  * 340k: 44 prop defaults the component data had missed (`disabled` is `false`), 210 bytes over.
  * 342k: TimeTracks joined the design system, about 1.5k.
+ * 345k: Field and TriggerMenu joined the design system.
  * 350k: room for the rest of the UI SDK components landing in one batch, about 1.5k each.
  * Raise it in a PR that says what the bytes bought.
  */

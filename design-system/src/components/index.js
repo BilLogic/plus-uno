@@ -51,6 +51,7 @@ export { default as ColorPicker, COLOR_PRESETS } from '@/components/forms-and-in
 export { default as Comment } from '@/components/forms-and-inputs/Comment';
 export { default as DatePicker } from '@/components/forms-and-inputs/DatePicker';
 export { default as DateTimePicker } from '@/components/forms-and-inputs/DateTimePicker';
+export { default as Field } from '@/components/forms-and-inputs/Field';
 export { default as Fieldset } from '@/components/forms-and-inputs/Fieldset';
 export { default as FileItem, FILE_ITEM_KINDS, FILE_ITEM_REMOVALS, FILE_ITEM_STATUSES } from '@/components/forms-and-inputs/FileItem';
 export { default as FileUpload } from '@/components/forms-and-inputs/FileUpload';
@@ -74,6 +75,7 @@ export { default as TextArea } from '@/components/forms-and-inputs/TextArea';
 export { default as TextField } from '@/components/forms-and-inputs/TextField';
 export { default as TimePicker, DEFAULT_TIMES, parseTime } from '@/components/forms-and-inputs/TimePicker';
 export { default as TreeSelect, TREE_SELECT_SPACINGS } from '@/components/forms-and-inputs/TreeSelect';
+export { default as TriggerMenu } from '@/components/forms-and-inputs/TriggerMenu';
 
 export { default as Avatar, AVATAR_COLORS, AVATAR_SHAPES, AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from '@/components/images-and-icons/Avatar';
 export { default as AvatarGroup } from '@/components/images-and-icons/AvatarGroup';

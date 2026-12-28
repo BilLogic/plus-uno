@@ -40,7 +40,7 @@
     .plus-navigation-menu__content,
     .plus-command-menu__list,
     .plus-search-field__panel,
-    .plus-prompt-skills__list,
+    .plus-trigger-menu__list,
     [role='menu'],
     [role='listbox']
 ) {
@@ -79,7 +79,7 @@
     .plus-navigation-menu__content,
     .plus-command-menu__list,
     .plus-search-field__panel,
-    .plus-prompt-skills__list
+    .plus-trigger-menu__list
 ) {
     // A row reached by keyboard stops clear of the fade.
     scroll-padding-block: 28px;

@@ -29,7 +29,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Type text, a number or a password | `TextField`, `TextArea` |
 | Search with suggestions | `SearchField` |
 | Edit text where it is read | `InlineEdit` for one line, `TextArea` with `appearance="subtle"` for more |
-| Label a control and show its errors | Built into every PLUS field; `Fieldset` for a group |
+| Label a control and show its errors | Built into PLUS fields; `Field`, `Fieldset` |
 | Enter several values as tags | `TagInput` |
 | Enter a one-time code | `OneTimeCode` |
 | Enter a date or a time | `DatePicker`, `TimePicker`, `DateTimePicker` |
@@ -80,7 +80,7 @@ differs from the rest of its component's.
 | `button` | `Button` |
 | `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | `Panel`, on ui-sdk's `dialog`: a drawer leaves the `Frame` for the window's edge, takes the window's full height and slides in, and all it adds is a swipe to close on touch |
-| `field`, `label` | The PLUS field itself, which draws its own label and errors; `Fieldset` for a group; around a control PLUS has no field for, such as a list that stays open, **not wrapped** |
+| `field`, `label` | PLUS fields draw their own; `Field` around any other control, `Fieldset` for a group |
 | `file-input` | `FileUpload` |
 | `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
 | `MenuContextTrigger` | **not wrapped**: no PLUS menu opens on a right-click |
@@ -91,7 +91,7 @@ differs from the rest of its component's.
 | `toggle` | `Toggle` |
 | `ToggleGroup` | `ToggleGroup` |
 | `token-input` | `TagInput` |
-| `trigger-menu` | `PromptInput` for writing to the AI; in any other text, **not wrapped** |
+| `trigger-menu` | `PromptInput` for writing to the AI, `TriggerMenu` in other text |
 
 `scripts/ui-sdk-parts.test.mjs` fails when a name here is not a PLUS component,
 or when the installed ui-sdk ships a component neither table places.
