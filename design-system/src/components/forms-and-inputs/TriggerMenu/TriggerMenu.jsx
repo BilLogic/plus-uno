@@ -4,14 +4,7 @@ import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { createTriggerMenuController, textFieldAdapter } from '@ui-sdk/react/trigger-menu';
 import TriggerList, { triggerListShape } from './TriggerList';
 import './TriggerList.scss';
-
-/** Writes `next` as if typed, so a controlled field reports it. */
-const writeText = (control, next, caret) => {
-    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(control), 'value').set;
-    setter.call(control, next);
-    control.dispatchEvent(new Event('input', { bubbles: true }));
-    control.setSelectionRange(caret, caret);
-};
+import { writeMention } from './writeText';
 
 /**
  * `TriggerMenu` -- a list that opens as a person types a character, such as `@`
@@ -48,14 +41,7 @@ const TriggerMenu = ({ lists, onSelect, onOpenChange, className = '', children }
         if (!item || !field || field.disabled || field.readOnly) return;
         const details = { trigger: char, reason: 'agent', source: 'agent' };
         onSelect?.(item, details);
-        const before = field.value.slice(0, field.selectionEnd ?? field.value.length);
-        // Takes the place of a half-typed name just before the caret, else goes after what is there.
-        const typed = before.lastIndexOf(char);
-        const isHalf = typed !== -1 && item.label.toLowerCase().startsWith(before.slice(typed + char.length).toLowerCase());
-        const start = isHalf ? typed : before.length;
-        const gap = !isHalf && before && !/\s$/.test(before) ? ' ' : '';
-        const content = `${gap}${list.insert?.(item) ?? `${char}${item.label} `}`;
-        writeText(field, field.value.slice(0, start) + content + field.value.slice(before.length), start + content.length);
+        writeMention(field, char, item, list.insert);
     };
 
     const root = (

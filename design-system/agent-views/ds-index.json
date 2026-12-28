@@ -30916,7 +30916,7 @@
 					"## Behavior\n",
 					"\n",
 					"ui-sdk: `core`, `react/field`, `react/file-input`, `react/label`, `react/scroll-area`, `react/trigger-menu`. Composes: `FileItem`, `GenerativeBorder`, `IconButton`, `Tag`.\n",
-					"Agent layer `prompt-input`: state `label`, `value`, `skill`, `skills`, `attachments`, `loading`, `canSend`, `disabled`; actions `setValue`, `setSkill`.\n",
+					"Agent layer `prompt-input`: state `label`, `value`, `skill`, `skills`, `mentions`, `attachments`, `loading`, `canSend`, `disabled`; actions `setValue`, `mention`, `setSkill`.\n",
 					"States: `isLoading`, `disabled`.\n",
 					"Events: `onValueChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyDown`.\n",
 					"\n",

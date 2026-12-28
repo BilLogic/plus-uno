@@ -15337,6 +15337,7 @@
               "value",
               "skill",
               "skills",
+              "mentions",
               "attachments",
               "loading",
               "canSend",
@@ -15344,6 +15345,7 @@
             ],
             "actions": [
               "setValue",
+              "mention",
               "setSkill"
             ]
           }
