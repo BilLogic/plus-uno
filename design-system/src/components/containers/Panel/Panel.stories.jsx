@@ -19,6 +19,7 @@ import { DetailsFrame, DetailsPanel, FLOAT_STAGE, GoneFrame, InboxFrame, PanelFr
 import { INBOX_STAGE } from '@/storybook-docs/lib/inbox-demo.jsx';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { PanelActionGroup, PanelBackAction, PanelBody, PanelCloseAction, PanelContainer, PanelDisclaimer, PanelFooter, PanelHeader, PanelMoreAction, PanelOverlay, PanelProvider, PanelSubheader } from './Panel';
+import PanelDrawer, { PanelDrawerClose } from './PanelDrawer';
 import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './PanelCases.jsx';
 
@@ -715,4 +716,40 @@ export const TestEvenSides = {
             expect(parseFloat(paddingRight) + body.offsetWidth - body.clientWidth, 'kept place and end pad make the start pad').toBe(parseFloat(paddingLeft));
         }));
     },
+};
+
+const filtersDrawer = (side, extra) => (
+    <PanelDrawer label="Session filters" side={side} trigger={<Button text={`Filters from the ${side}`} />} {...extra}>
+        <PanelHeader title="Session filters" actions={<PanelDrawerClose><PanelCloseAction /></PanelDrawerClose>} />
+        <PanelBody>Show sessions from this week, for your own students.</PanelBody>
+        <PanelFooter>
+            <span />
+            <PanelDrawerClose><Button text="Apply" /></PanelDrawerClose>
+        </PanelFooter>
+    </PanelDrawer>
+);
+
+export const AsADrawer = () => (
+    <div style={{ display: 'flex', gap: 'var(--stack-lg)', flexWrap: 'wrap' }}>
+        {filtersDrawer('end')}
+        {filtersDrawer('start')}
+        {filtersDrawer('bottom', { snapPoints: [0.5, 0.9] })}
+    </div>
+);
+
+AsADrawer.play = async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = within(canvasElement).getByRole('button', { name: 'Filters from the end' });
+    await userEvent.click(trigger);
+    await waitFor(() => expect(page.getByRole('dialog', { name: 'Session filters' })).toBeVisible());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+    trigger.blur();
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Filters from the bottom' }));
+    // Resting at half height, the footer is still on screen.
+    await waitFor(() => expect(rect(page.getByRole('button', { name: 'Apply' })).bottom).toBeLessThanOrEqual(window.innerHeight + 1));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+    document.activeElement.blur();
 };

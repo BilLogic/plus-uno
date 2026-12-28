@@ -27,6 +27,8 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Panel | container | start-exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Panel | container | narrow-enter | Open and close an overlay | `--ds-motion-spatial-slow` |  |
 | Panel | container | narrow-exit | Open and close an overlay | `--ds-motion-spatial-default` |  |
+| Panel | container | drawer-enter | Open and close an overlay | `--ds-motion-spatial-default` |  |
+| Panel | container | drawer-exit | Open and close an overlay | `--ds-motion-spatial-default` |  |
 | Popup | container | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Popup | container | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Section | container | view-bar | Swap content in place | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
@@ -197,6 +199,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | SplitButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | SplitButton | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | SplitButton | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| SplitView | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Spotlight | component | enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-fast` |  |
 | Spotlight | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Suggestion | component | enter | Swap content in place | `--ds-motion-appearance-fast` |  |
@@ -214,6 +217,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | TimePicker | component | change | Step to the next or previous | `--ds-motion-spatial-default` |  |
 | Toggle | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | ToggleGroup | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
+| Toolbar | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Tooltip | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Tooltip | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Tree | component | expand | Expand and collapse | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |

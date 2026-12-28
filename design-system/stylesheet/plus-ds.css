@@ -11663,6 +11663,10 @@
   .plus-close-btn.plus-close-btn--inverse:focus-visible {
     outline-color: var(--ds-border-focused-inverse);
   }
+  .plus-context-menu-area:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
   @keyframes plus-overlay-fade {
     from {
       opacity: 0;
@@ -11916,6 +11920,52 @@
     align-items: center;
     gap: var(--inline-sm);
     max-width: 100%;
+  }
+  :where(.plus-toolbar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--stack-sm);
+    box-sizing: border-box;
+  }
+  :where(.plus-toolbar[aria-orientation=vertical]) {
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+  }
+  .plus-toolbar--bordered {
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--pad-x-xs);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-control-lg);
+    background-color: var(--ds-surface);
+  }
+  :where(.plus-toolbar) .plus-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
+  }
+  :where(.plus-toolbar-group) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--stack-sm);
+  }
+  :where(.plus-toolbar[aria-orientation=vertical] .plus-toolbar-group) {
+    flex-direction: column;
+  }
+  .plus-toolbar-separator {
+    align-self: stretch;
+    flex: none;
+    width: var(--border-width-default);
+    margin-inline: var(--stack-sm);
+    background-color: var(--ds-border);
+  }
+  .plus-toolbar-separator[aria-orientation=horizontal] {
+    width: auto;
+    height: var(--border-width-default);
+    margin-inline: 0;
+    margin-block: var(--stack-sm);
   }
   /* PLUS card: sunken, default, or raised surface, full-bleed image, padded content. */
   .plus-container-card {
@@ -13050,6 +13100,67 @@
     width: var(--panel-width-default);
     border-inline-start: var(--border-width-default) solid var(--ds-border);
   }
+  .plus-panel-drawer-blanket {
+    background-color: var(--ds-blanket);
+  }
+  .plus-panel-drawer {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: var(--border-width-default) solid transparent;
+    background-color: var(--ds-surface-overlay);
+    color: var(--ds-text);
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-panel-drawer:focus {
+    outline: none;
+    box-shadow: none;
+    box-shadow: var(--ds-shadow-overlay);
+  }
+  .plus-panel-drawer[data-side=left], .plus-panel-drawer[data-side=right] {
+    width: min(var(--panel-width-default), 100vw);
+    height: 100%;
+  }
+  .plus-panel-drawer[data-side=top], .plus-panel-drawer[data-side=bottom] {
+    width: 100%;
+    max-height: 85dvh;
+  }
+  .plus-panel-drawer.plus-panel-drawer--snap[data-side=top], .plus-panel-drawer.plus-panel-drawer--snap[data-side=bottom] {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+  .plus-panel-drawer[data-side=bottom] {
+    border-radius: var(--popup-radius) var(--popup-radius) 0 0;
+  }
+  .plus-panel-drawer[data-side=top] {
+    flex-direction: column-reverse;
+    border-radius: 0 0 var(--popup-radius) var(--popup-radius);
+  }
+  .plus-panel-drawer-panel {
+    flex: 1;
+    min-height: 0;
+    background: none;
+    border-inline-start: 0;
+  }
+  .plus-panel-drawer-handle {
+    align-self: center;
+    flex: none;
+    width: var(--control-lg);
+    height: var(--stack-sm);
+    margin-block: var(--stack-md);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control-md);
+    background-color: var(--ds-border-input);
+    cursor: grab;
+  }
+  .plus-panel-drawer-handle:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
   @keyframes plus-reduced-fade-off {
     from {
       opacity: 0;
@@ -13441,6 +13552,54 @@
     display: flex;
     justify-content: flex-end;
     min-width: 0;
+  }
+  .plus-split-view {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+  .plus-split-view--bordered {
+    overflow: hidden;
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-control-lg);
+    background-color: var(--ds-surface);
+  }
+  .plus-split-view-pane {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+  .plus-split-view-handle {
+    position: relative;
+    z-index: 1;
+    width: var(--border-width-default);
+    padding: 0;
+    border: 0;
+    background-color: var(--ds-border);
+  }
+  .plus-split-view-handle[data-orientation=vertical] {
+    width: auto;
+    height: var(--border-width-default);
+  }
+  .plus-split-view-handle::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(-1 * var(--border-width-default));
+  }
+  .plus-split-view-handle[data-orientation=vertical]::after {
+    inset-block: calc(-1 * var(--border-width-default));
+    inset-inline: 0;
+  }
+  .plus-split-view-handle[data-hovering]:not([data-disabled])::after, .plus-split-view-handle[data-dragging]::after, .plus-split-view-handle:focus-visible::after {
+    background-color: var(--ds-border-focused);
+  }
+  .plus-split-view-handle:focus-visible {
+    outline: none;
+    box-shadow: none;
+    background-color: var(--ds-border-focused);
   }
   @keyframes plus-reduced-fade-off {
     from {

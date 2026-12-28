@@ -91,7 +91,7 @@ and markup come from the component's source and docs
 | `Page` | `.plus-page-header-actions` |  |  |
 | `PageHeader` | `.plus-page-header` |  | `-actions` `-bottom-bar` `-breadcrumbs` `-row` `-title` |
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` `__words` |
-| `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-actions` `-header-back` `-header-icon` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
+| `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-drawer` `-drawer--snap` `-drawer-blanket` `-drawer-handle` `-drawer-panel` `-footer` `-header` `-header-actions` `-header-back` `-header-icon` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
 | `PopupSelect` | `.plus-popup-select` |  | `__list` |
 | `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--segmented` `--success` | `-fill` `-segment` `-segment--filled` |
@@ -119,6 +119,7 @@ and markup come from the component's source and docs
 | `SortableList` | `.plus-sortable-list` |  | `__handle` `__label` `__number` `__remove` `__row` |
 | `Spinner` | `.plus-spinner` | `--invert` |  |
 | `SplitButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
+| `SplitView` | `.plus-split-view` | `--bordered` | `-handle` `-pane` |
 | `Spotlight` | `.plus-spotlight` |  | `-action` `-action--primary` `-action--secondary` `-actions` `-body` `-dismiss` `-footer` `-header` `-headline` `-media` `-step-count` |
 | `StaticTable` | no class of its own: built from other components | | |
 | `StatusTag` | `.plus-status` | `--danger` `--discovery` `--info` `--loading` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--menu` `--neutral` `--spacious` `--success` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
@@ -135,6 +136,7 @@ and markup come from the component's source and docs
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `Toggle` | no class of its own: built from other components | | |
 | `ToggleGroup` | `.plus-toggle-group` |  |  |
+| `Toolbar` | `.plus-toolbar` | `--bordered` | `-group` `-separator` |
 | `Tooltip` | `.plus-tooltip` |  | `-toggletip` |
 | `Tree` | `.plus-tree` |  |  |
 | `TreeSelect` | `.plus-tree-select-field` |  |  |

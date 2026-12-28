@@ -66,7 +66,7 @@ A group lets a person press the same toggle again and end with nothing pressed.
 
 - `ButtonGroup`: use when each button runs an action.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `Toolbar`
 
 ## Parts
 

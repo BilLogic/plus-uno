@@ -23,7 +23,7 @@ export { default as Suggestion, SUGGESTION_TYPES } from '@/components/ai/Suggest
 export { default as Button, BUTTON_APPEARANCES, BUTTON_SPACINGS } from '@/components/buttons/Button';
 export { default as ButtonGroup } from '@/components/buttons/ButtonGroup';
 export { default as CloseButton } from '@/components/buttons/CloseButton';
-export { default as DropdownMenu, ButtonItem, CheckboxItem, CustomItem, DropdownMenuSection, LinkItem, Menubar, RadioItem } from '@/components/buttons/DropdownMenu';
+export { default as DropdownMenu, ButtonItem, CheckboxItem, ContextMenu, CustomItem, DropdownMenuSection, LinkItem, Menubar, RadioItem } from '@/components/buttons/DropdownMenu';
 export { default as FilterButton, FILTER_BUTTON_APPEARANCES } from '@/components/buttons/FilterButton';
 export { default as FooterActions } from '@/components/buttons/FooterActions';
 export { default as IconButton, ICON_BUTTON_APPEARANCES, ICON_BUTTON_SHAPES } from '@/components/buttons/IconButton';
@@ -32,15 +32,17 @@ export { default as LinkIconButton } from '@/components/buttons/LinkIconButton';
 export { default as SplitButton } from '@/components/buttons/SplitButton';
 export { default as Toggle, TOGGLE_APPEARANCES, TOGGLE_SPACINGS } from '@/components/buttons/Toggle';
 export { default as ToggleGroup } from '@/components/buttons/ToggleGroup';
+export { default as Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from '@/components/buttons/Toolbar';
 
 export { default as Card } from '@/components/containers/Card';
 export { default as Frame, FRAME_LAYOUT, FrameToggle, PANEL_STORAGE_KEY, useOwnWidth, usePanelControl } from '@/components/containers/Frame';
 export { default as Modal, MODAL_HEIGHTS, MODAL_WIDTH_PX, MODAL_WIDTH_SCREENS, MODAL_WIDTHS } from '@/components/containers/Modal';
 export { default as Page } from '@/components/containers/Page';
 export { default as PageHeader } from '@/components/containers/Page/PageHeader';
-export { default as Panel, PANEL_PLACEMENTS, PanelActionGroup, PanelBackAction, PanelBody, PanelCloseAction, PanelContainer, PanelDisclaimer, PanelDownAction, PanelFooter, PanelHeader, PanelHostContext, PanelMoreAction, PanelNewTabAction, PanelOverlay, PanelProvider, PanelSubheader, PanelUpAction, PanelViewSwitcher, usePanelManager } from '@/components/containers/Panel';
+export { default as Panel, PANEL_DRAWER_SIDES, PANEL_PLACEMENTS, PanelActionGroup, PanelBackAction, PanelBody, PanelCloseAction, PanelContainer, PanelDisclaimer, PanelDownAction, PanelDrawer, PanelDrawerClose, PanelFooter, PanelHeader, PanelHostContext, PanelMoreAction, PanelNewTabAction, PanelOverlay, PanelProvider, PanelSubheader, PanelUpAction, PanelViewSwitcher, usePanelManager } from '@/components/containers/Panel';
 export { default as Popup, acceptsExpandedState, POPUP_WIDTH_PX, POPUP_WIDTHS } from '@/components/containers/Popup';
 export { default as Section, SECTION_DETAIL_FLOOR, SECTION_HEADER_TYPES, SECTION_LAYOUTS, SECTION_SPACINGS, SECTION_VISIBLE_FILTERS } from '@/components/containers/Section';
+export { default as SplitView, SplitViewHandle, SplitViewPane } from '@/components/containers/SplitView';
 
 export { default as Calendar } from '@/components/forms-and-inputs/Calendar';
 export { default as Cascader, CASCADER_SPACINGS } from '@/components/forms-and-inputs/Cascader';

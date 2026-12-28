@@ -1,0 +1,81 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as SplitViewStories from './SplitView.stories.jsx';
+import { ComponentExample, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={SplitViewStories} tags={['dev']} />
+
+<Title />
+Two or more panes a person resizes against each other.
+
+<DocsTabs of={SplitViewStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/containers/SplitView" />
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Types
+
+<ComponentExample of={SplitViewStories.Overview} title="Side by side" description="Drag the line, or focus it and use the arrow keys." />
+
+<ComponentExample of={SplitViewStories.Stacked} title="Stacked" description="orientation=&quot;vertical&quot; stacks the panes. The box needs a height." />
+
+<ComponentExample of={SplitViewStories.Collapsible} title="Collapsible pane" description="Enter or a double press on the line closes the pane and opens it again." />
+
+<ComponentExample of={SplitViewStories.RightToLeft} title="Right to left" description="The panes and the Left and Right keys swap." />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as "Resize transcript". Sizes are percentages, or strings such as `"240px"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- A Panel docked beside the page is already resizable: use the `Frame`'s Panel area.
+- When nobody needs to change the sizes, use a plain layout.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **The line is a separator with a value.** A screen reader hears its name and the first pane's share in percent.
+- **Keys.** Arrows move it 1%, Shift with an arrow 10%, Home and End as far as it goes. Enter collapses a collapsible pane and restores it.
+- **Right to left.** Left and Right swap with the panes.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Frame](?path=/docs/components-containers-frame--docs): its docked Panel resizes against the page.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

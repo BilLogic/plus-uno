@@ -101,6 +101,8 @@ export const MOTION_REGISTRY = [
       'start-exit': { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place, the same as the enter.' },
       'narrow-enter': { transition: 'Open and close an overlay', spatial: 'spatial.slow', note: 'At narrow widths it slides over with no Blanket.' },
       'narrow-exit': { transition: 'Open and close an overlay', spatial: 'spatial.default', note: 'The same way back.' },
+      'drawer-enter': { transition: 'Open and close an overlay', spatial: 'spatial.default', note: 'PanelDrawer slides in from its edge on the spatial.default spring as the Blanket dims. From the keyboard and in in-app Reduced mode it arrives at once; the system reduced-motion setting fades it.' },
+      'drawer-exit': { transition: 'Open and close an overlay', spatial: 'spatial.default', note: 'The same way back.' },
     },
   },
   {
@@ -467,6 +469,20 @@ export const MOTION_REGISTRY = [
     events: {
       enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place on appearance.fast, with no clip or travel. From the keyboard it opens with no animation.' },
       exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades in place on appearance.fast, the same as the enter.' },
+    },
+  },
+  {
+    name: 'SplitView',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Panes follow the pointer and the keys with no motion of their own.' },
+    },
+  },
+  {
+    name: 'Toolbar',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Its buttons change color on hover and press; focus moves between them with no motion.' },
     },
   },
   {

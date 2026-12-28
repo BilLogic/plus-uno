@@ -7062,7 +7062,8 @@
         "Overflow",
         "CheckboxAndRadioRows",
         "Menubar",
-        "CheckboxRowsAreSeparate"
+        "CheckboxRowsAreSeparate",
+        "RightClick"
       ],
       "tokens": [
         "--available-height",
@@ -13774,7 +13775,8 @@
         "OverlayOpensInView",
         "OverlayTextOnlyFocus",
         "OverlayControlFocus",
-        "TestEvenSides"
+        "TestEvenSides",
+        "AsADrawer"
       ],
       "tokens": [
         "--body-sm",
@@ -16563,14 +16565,14 @@
           "react/field",
           "react/label",
           "react/menu",
-          "react/primitive",
-          "react/toolbar"
+          "react/primitive"
         ],
         "uses": [
           "Button",
           "DropdownMenu",
           "Icon",
-          "IconButton"
+          "IconButton",
+          "Toolbar"
         ],
         "agent": [
           {
@@ -19568,6 +19570,139 @@
         "agent": [],
         "states": [],
         "events": []
+      }
+    },
+    {
+      "name": "SplitView",
+      "kind": "container",
+      "import": "import { SplitView } from '@/components';",
+      "group": "containers",
+      "source": "design-system/src/components/containers/SplitView/SplitView.jsx",
+      "summary": "SplitView: two or more panes a person resizes against each other, such as a recording beside its transcript. It is built on ui-sdk's Resizable: the handle drags, steps with the arrow keys (Shift for 10%), goes to its limit with Home and End, and collapses a collapsible pane with Enter or a double press. A layout is one percentage per pane, adding up to 100.",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "enum",
+          "required": false,
+          "default": "'horizontal'",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "`horizontal` panes sit side by side; `vertical` panes stack, and need a height.",
+          "deprecated": null
+        },
+        {
+          "name": "appearance",
+          "type": "enum",
+          "required": false,
+          "default": "'bordered'",
+          "values": [
+            "bordered",
+            "plain"
+          ],
+          "description": "`bordered` draws a box around the panes; `plain` draws only the lines between them.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Each pane's size in percent, in order, when the page holds them.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The sizes at first, when the SplitView holds them.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` as the sizes change. `details.cancel()` keeps the old ones.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueCommit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called once a drag or a key ends, with `(value, details)`: the moment to save.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Stops every handle.",
+          "deprecated": null
+        },
+        {
+          "name": "autoSaveId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Remembers the sizes in this browser under this key. Give each pane an `id` with it.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`SplitViewPane`s with a `SplitViewHandle` between each two.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "Stacked",
+        "Collapsible",
+        "RightToLeft"
+      ],
+      "tokens": [
+        "--border-width-default",
+        "--ds-border",
+        "--ds-border-focused",
+        "--ds-surface",
+        "--radius-control-lg"
+      ],
+      "behavior": {
+        "parts": [
+          "react/resizable"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onValueCommit"
+        ]
       }
     },
     {
@@ -23899,6 +24034,111 @@
         "events": [
           "onValueChange"
         ]
+      }
+    },
+    {
+      "name": "Toolbar",
+      "kind": "component",
+      "import": "import { Toolbar } from '@/components';",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/Toolbar/Toolbar.jsx",
+      "summary": "Toolbar: a row (or column) of related controls with one tab stop. It is built on ui-sdk's Toolbar: arrow keys move between the items, Home and End jump to the ends, and in right-to-left text Left and Right swap. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself; wrap any other button in `ToolbarButton`.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Names the toolbar for assistive tech, such as \"Text formatting\".",
+          "deprecated": null
+        },
+        {
+          "name": "orientation",
+          "type": "enum",
+          "required": false,
+          "default": "'horizontal'",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "Which way the items run, and which arrow keys move between them.",
+          "deprecated": null
+        },
+        {
+          "name": "appearance",
+          "type": "enum",
+          "required": false,
+          "default": "'bordered'",
+          "values": [
+            "bordered",
+            "plain"
+          ],
+          "description": "`bordered` draws its own box; `plain` draws none, for a toolbar inside another component's box.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Stops every item. They stay reachable by arrow keys, so the toolbar keeps its tab stop.",
+          "deprecated": null
+        },
+        {
+          "name": "loop",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether arrow keys wrap from the last item to the first.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The controls.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "Vertical",
+        "WithText",
+        "Disabled",
+        "RightToLeft"
+      ],
+      "tokens": [
+        "--border-width-default",
+        "--ds-border",
+        "--ds-surface",
+        "--pad-x-xs",
+        "--radius-control-lg",
+        "--stack-sm"
+      ],
+      "behavior": {
+        "parts": [
+          "react/toolbar"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": []
       }
     },
     {

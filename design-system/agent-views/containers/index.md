@@ -9,4 +9,5 @@
 - [Panel](../../src/components/containers/Panel/index.md)
 - [Popup](../../src/components/containers/Popup/index.md)
 - [Section](../../src/components/containers/Section/index.md)
+- [Split view](../../src/components/containers/SplitView/index.md)
 - [Overview](ContainersOverview.md)
