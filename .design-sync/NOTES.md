@@ -46,8 +46,6 @@ Target artifact: see artifact.json ("PLUS UNO"). Never sync to "PLUS Uno design 
 - NetworkGraph preview draws about two thirds of Storybook's size; cause not found.
 - Dark-mode tokens (`[data-color-mode=dark]`) are not listed on the tokens pages; only the light theme is.
 
-## A copy without charts
+## Third-party notices
 
-Highcharts' licence does not cover handing it to other people. `PLUS_NO_CHARTS=1` on the build command (`buildCmd`, or `node .design-sync/build-lib.mjs`) swaps `PlusChart` and `highchartsModules` for the stand-ins in `extras/no-charts/`: each chart is a box reading "Chart left out of this copy", with its legend and axes gone too, and the build fails if any Highcharts code is still in. Publish that output to its own private page, never over PLUS UNO.
-
-Every build writes `THIRD-PARTY-NOTICES.js` from the packages actually bundled, and `finish.mjs` puts it at the top of `components/bundle.js`.
+Every build writes `THIRD-PARTY-NOTICES.js` from the packages actually bundled, and `finish.mjs` puts it at the top of `components/bundle.js`. Build before running `finish.mjs`.

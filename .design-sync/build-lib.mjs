@@ -16,9 +16,7 @@ const out = resolve(ds, 'dist/design-sync'); // gitignored (dist/)
 rmSync(out, { recursive: true, force: true });
 mkdirSync(resolve(out, 'fonts'), { recursive: true });
 
-// PLUS_NO_CHARTS=1 leaves Highcharts out, for a copy that goes to people its licence does not cover.
-const noCharts = process.env.PLUS_NO_CHARTS === '1';
-const stub = (file) => resolve(root, '.design-sync/extras/no-charts', file);
+// Bundled package files, for the licence notices.
 const packaged = [];
 
 await build({
@@ -42,10 +40,6 @@ await build({
     { find: /^storybook\/test$/, replacement: resolve(root, '.design-sync/extras/storybook-test.js') },
     { find: /^storybook\/internal\/csf$/, replacement: resolve(root, '.design-sync/extras/storybook-csf-stub.js') },
     { find: /^.*\/(PartPage|ScreenPage|FlowPage)\.jsx$/, replacement: resolve(root, '.design-sync/extras/docs-page-stub.jsx') },
-    ...(noCharts ? [
-      { find: /^(.*\/)?PlusChart(\.jsx)?$/, replacement: stub('PlusChart.jsx') },
-      { find: /^(.*\/)?highchartsModules(\.js)?$/, replacement: stub('highcharts.js') },
-    ] : []),
     { find: '@', replacement: resolve(ds, 'src') },
   ], dedupe: ['react', 'react-dom', 'motion'] },
   define: { 'process.env.NODE_ENV': '"production"' },
@@ -90,7 +84,6 @@ const shim = readFileSync(resolve(root, '.design-sync/react18-host.js'), 'utf8')
 const esbuild = createRequire(resolve(root, '.ds-sync/package.json'))('esbuild');
 writeFileSync(lib, (await esbuild.transform(`${shim}\n${code}`, { minify: true, format: 'esm', legalComments: 'none' })).code);
 // finish.mjs puts these back on the converter's output, which strips comments.
-if (noCharts && packaged.some((id) => /node_modules\/highcharts/.test(id))) throw new Error('PLUS_NO_CHARTS build still holds Highcharts');
 writeFileSync(resolve(out, 'THIRD-PARTY-NOTICES.js'), notices(packaged));
 writeScreenList();
 console.log(`library ${(statSync(lib).size / 1e6).toFixed(1)} MB`);
