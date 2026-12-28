@@ -79,6 +79,8 @@ const MORE_GHOST = '[data-tab-more-ghost]';
 
 const isTab = (child) => React.isValidElement(child) && child.type === Tab;
 const tabKeyOf = (tabProps) => tabProps.value;
+// A value may hold spaces, which would split an id named by `aria-labelledby`.
+const idPart = (key) => String(key).replace(/\s+/g, '_');
 const tabDisabledOf = (tabProps) => Boolean(tabProps.disabled);
 
 /**
@@ -335,7 +337,7 @@ const Tabs = ({
 
         const lostTab = prevTabs.find((tab) => {
             const rawKey = tabKeyOf(tab.props);
-            return lost.id?.endsWith(`-tab-${rawKey}`) || labelText(tab.props.children) === lost.textContent?.trim();
+            return lost.id?.endsWith(`-tab-${idPart(rawKey)}`) || labelText(tab.props.children) === lost.textContent?.trim();
         });
 
         if (!lostTab && !isMore && !inMenu) {
@@ -353,7 +355,7 @@ const Tabs = ({
         if (inMenu && lostTab) {
             const tabEl = tabEls.find((el) => {
                 const rawKey = tabKeyOf(lostTab.props);
-                return el.id?.endsWith(`-tab-${rawKey}`) || labelText(lostTab.props.children) === el.textContent?.trim();
+                return el.id?.endsWith(`-tab-${idPart(rawKey)}`) || labelText(lostTab.props.children) === el.textContent?.trim();
             });
             if (tabEl) return tabEl;
             const lostIndex = prevTabs.indexOf(lostTab);
@@ -678,7 +680,7 @@ const Tabs = ({
     const panelLink = useContext(TabsPanelLinkContext);
     const isLinked = Boolean(panelLink) && !isMenu && tabs.length > 0 && !rest.some((child) => React.isValidElement(child) && child.type === Panel);
     const linkId = useId();
-    const linkedTabId = (tab) => tab.props.id ?? `${linkId}-tab-${tabKeyOf(tab.props)}`;
+    const linkedTabId = (tab) => tab.props.id ?? `${linkId}-tab-${idPart(tabKeyOf(tab.props))}`;
     const linkedTabs = isLinked
         ? tabs.map((tab) => React.cloneElement(tab, { id: linkedTabId(tab), 'aria-controls': panelLink.panelId }))
         : tabs;
@@ -754,6 +756,7 @@ const Tabs = ({
                                     ref={moreRef}
                                     count={hiddenTabs.length}
                                     holdsSelection={holdsSelection}
+                                    aria-controls={isLinked && holdsSelection ? panelLink.panelId : undefined}
                                 />
                             )}
                         >
