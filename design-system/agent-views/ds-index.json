@@ -34689,6 +34689,15 @@
 			],
 			"props": [
 				{
+					"name": "ref",
+					"type": "func or object",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "The box that scrolls, for a caller that moves it.",
+					"deprecated": null
+				},
+				{
 					"name": "children",
 					"type": "node",
 					"required": false,
@@ -34901,6 +34910,7 @@
 					"\n",
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
+					"| `ref` | func or object | — | The box that scrolls, for a caller that moves it. |\n",
 					"| `children` | node | — | — |\n",
 					"| `maxHeight` | string or number | `'var(--scroll-bar-max-height)'` | Maximum height before vertical scrolling begins (e.g., \"240px\") |\n",
 					"| `horizontal` | bool | `false` | Scroll horizontally instead of vertically |\n",

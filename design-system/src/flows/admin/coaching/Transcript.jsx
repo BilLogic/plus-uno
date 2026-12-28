@@ -149,6 +149,7 @@ const Transcript = ({
     const active = flags.find((flag) => flag.id === activeFlagId);
     const [open, setOpen] = useState(() => [visitFor(visits, active?.from ?? 0).id]);
     const root = useRef(null);
+    const boxRef = useRef(null);
 
     const pick = (next) => {
         setPicked(next);
@@ -169,7 +170,7 @@ const Transcript = ({
         setOpen((all) => (all.includes(id) ? all : [...all, id]));
         const later = setTimeout(() => {
             const head = root.current?.querySelector(`[data-flag-head="${active.id}"]`);
-            const box = head?.closest('.plus-scrollbar');
+            const box = boxRef.current;
             if (!head || !box) return;
             const by = head.getBoundingClientRect().top - box.getBoundingClientRect().top - head.offsetHeight;
             box.scrollTo?.({ top: box.scrollTop + by });
@@ -253,7 +254,7 @@ const Transcript = ({
                 )}
                 {shown.length === 0 ? (
                     <EmptyState spacing="compact" icon="flag" header="No flags in this recording" primaryAction={<Button appearance="default" text="Show all" onClick={() => setView('all')} />} />
-                ) : <ScrollBar maxHeight="var(--_transcript-max)" aria-label="Transcript">{list}</ScrollBar>}
+                ) : <ScrollBar ref={boxRef} maxHeight="var(--_transcript-max)" aria-label="Transcript">{list}</ScrollBar>}
             </Section>
         </div>
     );

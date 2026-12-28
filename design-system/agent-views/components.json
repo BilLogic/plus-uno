@@ -17444,6 +17444,15 @@
       "summary": "ScrollBar — a wrapper that applies the Design System's tokenized custom scrollbar styling (thin width, border-colored thumb, transparent track) to its scrollable content.",
       "props": [
         {
+          "name": "ref",
+          "type": "func or object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The box that scrolls, for a caller that moves it.",
+          "deprecated": null
+        },
+        {
           "name": "children",
           "type": "node",
           "required": false,

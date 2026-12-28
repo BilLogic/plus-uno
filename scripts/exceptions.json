@@ -547,64 +547,40 @@
     "check:no-class-queries": {
       "known": [
         {
-          "at": "design-system/src/flows/admin/coaching/Transcript.jsx",
-          "class": "plus-scrollbar",
-          "count": 1,
-          "reason": "scrolls the flagged visit into view inside the box that scrolls it, and holds no ref to that box"
-        },
-        {
           "at": "design-system/src/flows/admin/sessions/SessionsPage.jsx",
           "class": "plus-frame__surface",
           "count": 1,
-          "reason": "keeps and restores the page scroll between list and session view through the frame surface"
+          "reason": "one screen needs the Frame surface; a Frame prop for it would have one caller"
         },
         {
           "at": "design-system/src/flows/admin/tutors/AddTutorsModal.jsx",
           "class": "plus-accordion-trigger",
           "count": 1,
-          "reason": "moves focus to the next row header after a removal on a phone"
-        },
-        {
-          "at": "design-system/src/flows/training/clips/ClipTranscript.jsx",
-          "class": "plus-scrollbar",
-          "count": 1,
-          "reason": "keeps the current line in view inside the box that scrolls it, and holds no ref to that box"
-        },
-        {
-          "at": "design-system/src/flows/training/clips/SuggestClipFlow.jsx",
-          "class": "plus-clip-trim",
-          "count": 1,
-          "reason": "asks whether a clip time could not be read before leaving the step"
+          "reason": "one screen focuses a row header; an Accordion trigger ref would have one caller"
         },
         {
           "at": "design-system/src/flows/toolkit/reflection/RecordingUploadSection.jsx",
           "class": "plus-file-item__name",
           "count": 1,
-          "reason": "lands focus on the file name link of the next upload row"
+          "reason": "one screen lands focus on the next file name; FileItem hands out no ref to its link"
         },
         {
           "at": "design-system/src/flows/toolkit/reflection/RecordingUploadSection.jsx",
           "class": "plus-file-upload-button",
           "count": 1,
-          "reason": "sends focus back to the upload field once no file is left"
+          "reason": "one screen sends focus back to the upload field; FileUpload has no way to ask for that"
         },
         {
           "at": "design-system/src/flows/toolkit/reflection/RecordingUploadSection.jsx",
           "class": "plus-file-upload-inline-action",
           "count": 1,
-          "reason": "sends focus back to the upload field once no file is left (inline form)"
-        },
-        {
-          "at": "design-system/src/flows/home/ToDoSectionSupervisor.jsx",
-          "class": "plus-row-link",
-          "count": 4,
-          "reason": "returns focus to a to-do row link after its dialog closes or the row changes"
+          "reason": "one screen sends focus back to the upload field (inline form); FileUpload has no way to ask"
         },
         {
           "at": "design-system/src/flows/home/useInbox.js",
           "class": "plus-sidebar-account__bell",
           "count": 1,
-          "reason": "hands the sidebar bell to the inbox popover as the element focus returns to"
+          "reason": "one hook needs the bell; a ref would have to pass through Sidebar and its account for that alone"
         }
       ]
     }
