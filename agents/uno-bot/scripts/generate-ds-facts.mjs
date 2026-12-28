@@ -131,9 +131,11 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
  * 345k: Field and TriggerMenu joined the design system.
  * 350k: UI SDK's missing components join the design system (split view, toolbar, context menu, drawer),
  * about 1.4k over at first, with room for the rest of that batch.
+ * 345k: DateInput, TimeInput, Listbox and Range's second handle.
+ * 355k: the whole UI SDK batch landed together and came out 1.1k over 350k.
  * Raise it in a PR that says what the bytes bought.
  */
-export const DS_FACTS_BYTE_BUDGET = 350_000;
+export const DS_FACTS_BYTE_BUDGET = 355_000;
 
 /**
  * Null when `payload` fits the budget, else what to say: the overrun in UTF-8 bytes.

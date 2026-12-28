@@ -33,9 +33,10 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Label a control and show its errors | Built into PLUS fields; `Field`, `Fieldset` |
 | Enter several values as tags | `TagInput` |
 | Enter a one-time code | `OneTimeCode` |
-| Enter a date or a time | `DatePicker`, `TimePicker`, `DateTimePicker` |
+| Enter a date or a time | `DatePicker`, `TimePicker`, `DateTimePicker`; typed only, `DateInput`, `TimeInput` |
 | Pick days from a month | `Calendar` |
-| Pick a number by dragging | `Range` |
+| Pick a number, or a span, by dragging | `Range` |
+| Choose from a list that stays open | `Listbox` |
 | Give a score | `Rating` |
 | Pick a color | `ColorPicker` |
 | Add files | `FileUpload` |
@@ -79,16 +80,13 @@ differs from the rest of its component's.
 |---|---|
 | `alert-dialog` | `Modal` with `type="confirm"`, on ui-sdk's `dialog` |
 | `button` | `Button` |
-| `date-input` | `DatePicker`, `DateTimePicker` |
 | `drawer` | PanelDrawer, on the `Panel` page |
 | `field`, `label` | PLUS fields draw their own; `Field` around any other control, `Fieldset` for a group |
 | `file-input` | `FileUpload` |
-| `listbox` | `Select` or `PopupSelect` for a list that opens; one that stays open is **not wrapped** |
+| `listbox` | `Listbox` for a list that stays open; `Select` or `PopupSelect` for one that opens |
 | `MenuContextTrigger` | ContextMenu, on the `DropdownMenu` page |
 | `preferences` | **not wrapped** |
 | `scroll-area` | The container that owns the region, or `ScrollBar` |
-| `slider` | `Range` for one value; a start and an end on one track is **not wrapped** |
-| `time-input` | `TimePicker`, a searchable list on ui-sdk's `combobox` |
 | `toggle` | `Toggle` |
 | `ToggleGroup` | `ToggleGroup` |
 | `token-input` | `TagInput` |

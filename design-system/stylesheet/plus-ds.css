@@ -14939,6 +14939,47 @@
   .plus-inline-edit--compact .plus-inline-edit__actions {
     border-radius: calc(var(--button-radius-compact) + var(--stack-sm));
   }
+  /*
+   * Listbox — Select's rows in a list that stays open. The box is a field's: one border on
+   * `background.input`, no shadow. It grows with its rows to Popup/max-height-menu 320 and then
+   * scrolls.
+   */
+  .plus-list-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: var(--dropdown-menu-max-height);
+    border: var(--border-width-default) solid var(--ds-border-input);
+    border-radius: var(--popup-radius);
+    background-color: var(--ds-background-input);
+    color: var(--ds-text);
+  }
+  .plus-list-box__list {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .plus-list-box--invalid {
+    border-color: var(--ds-border-danger);
+  }
+  .plus-list-box--warning {
+    border-color: var(--ds-border-warning);
+  }
+  .plus-list-box--disabled {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-list-box--readonly {
+    background-color: var(--ds-background-neutral);
+  }
+  .plus-list-box__required {
+    position: absolute;
+    inline-size: var(--border-width-default);
+    block-size: var(--border-width-default);
+    opacity: 0;
+    pointer-events: none;
+  }
   .plus-one-time-code__row {
     display: flex;
     flex-wrap: wrap;
@@ -15613,6 +15654,37 @@
     inset: calc((100% - var(--control-md)) / 2) !important;
     width: var(--control-md) !important;
     height: var(--control-md) !important;
+  }
+  .plus-form-range--strip .plus-form-range-control {
+    height: var(--control-xl);
+  }
+  .plus-form-range--strip .plus-form-range-track {
+    height: 100%;
+    border-radius: var(--radius-md);
+  }
+  .plus-form-range--strip .plus-form-range-indicator {
+    box-sizing: border-box;
+    height: 100%;
+    border-block: var(--border-width-selected) solid var(--ds-border-selected);
+    border-radius: 0;
+    background-color: var(--ds-background-selected);
+  }
+  [data-disabled] .plus-form-range--strip .plus-form-range-indicator {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-form-range--strip .plus-form-range-thumb {
+    width: var(--inline-md);
+    height: 100%;
+    border-radius: var(--radius-sm);
+    cursor: ew-resize;
+  }
+  .plus-form-range--strip .plus-form-range-thumb:has(input[type=range]:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-form-range--strip .plus-form-range-thumb[data-disabled] {
+    cursor: not-allowed;
   }
   /**
    * Rating Component Styles
@@ -17189,6 +17261,64 @@
   }
   .plus-listbox[data-open][data-instant=click], .plus-listbox[data-instant=keyboard] {
     animation: none;
+  }
+  .plus-segmented-field__segments {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+  }
+  [dir=rtl] .plus-segmented-field__segments[dir=ltr] {
+    justify-content: flex-end;
+  }
+  .plus-segmented-field__segment {
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  input.plus-segmented-field__segment {
+    inline-size: 2.5ch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control-sm);
+    outline-style: none;
+    background: transparent;
+    text-align: center;
+    caret-color: transparent;
+  }
+  input.plus-segmented-field__segment[data-type=year] {
+    inline-size: 4.5ch;
+  }
+  input.plus-segmented-field__segment[data-type=dayPeriod] {
+    inline-size: 3ch;
+    margin-inline-start: var(--pad-x-xs);
+  }
+  input.plus-segmented-field__segment::placeholder {
+    color: var(--ds-text-subtlest);
+    opacity: 1;
+  }
+  input.plus-segmented-field__segment:focus {
+    background-color: var(--ds-background-selected);
+    color: var(--ds-text-selected);
+  }
+  input.plus-segmented-field__segment:focus::placeholder {
+    color: var(--ds-text-selected);
+  }
+  input.plus-segmented-field__segment:disabled {
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    input.plus-segmented-field__segment:focus {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+  span.plus-segmented-field__segment {
+    color: var(--ds-text-subtle);
+    white-space: pre;
   }
   /*
    * Avatar and AvatarGroup: a person, an agent or a team as a picture, initials or icon.
@@ -23899,7 +24029,7 @@
   }
   .plus-option-row {
     background-color: transparent;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     user-select: none;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);

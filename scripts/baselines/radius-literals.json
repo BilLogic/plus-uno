@@ -3,6 +3,12 @@
   "sets": {
     "main": {
       "entries": {
+        "design-system/src/components/forms-and-inputs/Range/Range.scss|--radius-md": {
+          "count": 1
+        },
+        "design-system/src/components/forms-and-inputs/Range/Range.scss|--radius-sm": {
+          "count": 1
+        },
         "design-system/src/components/forms-and-inputs/_internal/Calendar.scss|--radius-md": {
           "count": 1
         },

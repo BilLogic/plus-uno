@@ -52,6 +52,7 @@ and markup come from the component's source and docs
 | `Comment` | `.plus-comment` | `--highlighted` | `-actions` `-author` `-avatar` `-content` `-edited` `-header` `-main` `-replies` `-restricted` `-row` `-saving` `-time` |
 | `CompetencyTag` | `.plus-competency-tag` | `--spacious` |  |
 | `CountTag` | `.plus-count` | `--bold` `--danger` `--discovery` `--dot` `--info` `--inverse` `--neutral` `--ring` `--subtle` `--success` `--warning` | `__label` `__value` |
+| `DateInput` | no class of its own: built from other components | | |
 | `DatePicker` | `.plus-date-picker` |  | `__icon` |
 | `DateTag` | `.plus-date-tag` | `--danger` `--loading` `--menu` `--neutral` `--spacious` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
 | `DateTimePicker` | `.plus-datetime-wrapper` |  |  |
@@ -84,6 +85,7 @@ and markup come from the component's source and docs
 | `Link` | `.plus-link` | `--default` `--inverse` `--subtle` | `-icon` |
 | `LinkButton` | no class of its own: built from other components | | |
 | `LinkIconButton` | no class of its own: built from other components | | |
+| `Listbox` | `.plus-list-box` | `--disabled` `--invalid` `--readonly` `--warning` | `__list` `__required` |
 | `Modal` | `.plus-modal` |  | `-blanket` `-blanket-in-place` `-blanket-inline` |
 | `NavigationMenu` | `.plus-navigation-menu` | `--collapsed` | `__after` `__before` `__content` `__group` `__item` `__link` `__link--current` `__link--described` `__link-description` `__link-label` `__list` `__menu-button` `__nav` `__panel` `__small` `__sublinks` |
 | `NotificationItem` | `.plus-notification-item` | `--actionable` `--unread` | `__actions` `__body` `__description` `__dot` `__end` `__label` `__link` `__link--unread` `__start` |
@@ -104,7 +106,7 @@ and markup come from the component's source and docs
 | `ProvenanceIndicator` | `.plus-provenance` |  | `__source` |
 | `Radio` | `.plus-form-radio` |  | `-alone` `-indicator` `-invalid` `-label` `-row` `-wrapper` |
 | `RadioGroup` | `.plus-radio-group-fit` |  |  |
-| `Range` | `.plus-form-range` |  | `-control` `-indicator` `-row` `-thumb` `-track` `-wrapper` |
+| `Range` | `.plus-form-range` | `--strip` | `-control` `-indicator` `-row` `-thumb` `-track` `-wrapper` |
 | `Rating` | `.plus-rating-item` |  | `-disabled` `-label` `-selected` `-unselected` `-wrapper` |
 | `RichTextEditor` | `.plus-rich-text-editor` | `--compact` `--full` | `-biu-cluster` `-box` `-content` `-disabled` `-full-group` `-ghost-tools` `-has-value` `-readonly` `-toolbar` |
 | `ScrollBar` | `.plus-scrollbar` |  | `-horizontal` `-vertical` |
@@ -133,6 +135,7 @@ and markup come from the component's source and docs
 | `TextArea` | `.plus-text-area` |  | `__control` |
 | `TextField` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `-saving` `-stepper` `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
 | `Tile` | `.plus-tile` | `--16` `--20` `--24` `--32` `--40` `--48` `--blue` `--bold` `--bordered` `--gray` `--green` `--icon` `--logo` `--magenta` `--purple` `--subtle` `--teal` `--white` `--yellow` | `__icon` `__image` `__logo` |
+| `TimeInput` | no class of its own: built from other components | | |
 | `Timeline` | `.plus-timeline` |  | `__connector` `__content` `__description` `__item` `__list` `__loading` `__marker` `__spinner` `__time` `__title` |
 | `TimePicker` | `.plus-time-picker` |  |  |
 | `TimeTracks` | `.plus-time-tracks` |  | `__block` `__edge` `__label` `__line` `__name` `__now` `__range` `__row` `__text` `__tick` `__ticks` `__track` |

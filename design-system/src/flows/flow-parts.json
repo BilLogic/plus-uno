@@ -2944,6 +2944,7 @@
         "components": [
           "Button",
           "IconButton",
+          "Range",
           "TextField"
         ],
         "containers": [],

@@ -8,8 +8,8 @@ import { newPress } from '@/storybook-docs/lib/new-press.js';
 import * as stories from './ClipTrim.stories.jsx';
 
 export const ANATOMY = [
-    { label: 'Clip start', selector: '[data-handle="start"]', component: 'ui-sdk Slider thumb', description: 'Arrows move it a second, Page Up and Page Down ten', side: 'top', at: 'middle' },
-    { label: 'Picked part', selector: '.plus-clip-trim__picked', component: 'ui-sdk Slider indicator', description: 'What the clip will hold', side: 'bottom', at: 'middle' },
+    { label: 'Clip start', selector: '[data-thumb="start"]', component: 'Range handle', description: 'Arrows move it a second, Page Up and Page Down ten', side: 'top', at: 'middle' },
+    { label: 'Picked part', selector: '.plus-clip-trim .plus-form-range-indicator', component: 'Range', description: 'What the clip will hold', side: 'bottom', at: 'middle' },
     { label: 'Where the video is', selector: '.plus-clip-trim__playhead', component: 'Line', description: 'Shows only while the video is inside the strip', side: 'top', at: 'middle' },
     { label: 'Start and End', selector: '.plus-clip-trim__field', component: 'TextField', description: 'Taken on Enter or on leaving', side: 'start', at: 'middle' },
 ];
