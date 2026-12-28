@@ -1127,6 +1127,15 @@ export const EXCLUDED = [
     reason: 'it needs Playwright Chromium and a Storybook server, which only the storybook-gate container runs, so it runs there; test:scripts skips it.',
   },
   {
+    name: 'test:rehearsals',
+    script: 'REHEARSALS=always node --test scripts/eval-ds-usage.test.mjs scripts/lib/eval-behavior.test.mjs',
+    pkg: 'root',
+    trigger: 'storybook-gate',
+    kind: 'spawn',
+    spawnReason: '`node --test` over real Chromium pages; the result is that run\'s exit code.',
+    reason: 'the eval\'s browser rehearsals need Playwright Chromium and several minutes, so test:scripts runs them only for a change to the eval, and every batch runs them all here.',
+  },
+  {
     name: 'test:design-system',
     script: 'npm --prefix design-system test --',
     pkg: 'root',
@@ -1226,6 +1235,18 @@ export const WORKFLOW_STEPS = [
       "and runs beside the suite.",
     ],
     runs: ["check:docs-chrome"],
+  },
+  {
+    workflow: ".github/workflows/storybook-gate.yml",
+    region: "docs-chrome-checks",
+    name: "npm run test:rehearsals",
+    note: [
+      "The eval's browser rehearsals. The local gate runs them only when a change",
+      "touches the eval, and the harness job has no browser, so this is where a",
+      "change elsewhere that breaks one is found. In this job so the merge rule",
+      "already waits for it.",
+    ],
+    runs: ["test:rehearsals"],
   },
   {
     workflow: ".github/workflows/storybook-gate.yml",

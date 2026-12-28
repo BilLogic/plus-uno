@@ -177,9 +177,11 @@ Worker checks below it, and the design-system tests. The Storybook gate further
 down runs once per batch. [`testing.md`](testing.md) says why, and what a test
 here has to prove.
 
-While building, `npm run test:scripts:quick` runs the script tests without the
-eval's browser rehearsals, the ones CI also skips. `check:harness` still runs
-them all.
+The eval's browser rehearsals take most of the script tests' time, so
+`npm run test:scripts` and `check:harness` run them only when the change touches
+the eval (`scripts/lib/rehearsals.mjs` names what counts). The Storybook gate
+runs them on every batch with `npm run test:rehearsals`, which also works
+locally. `npm run test:scripts:quick` leaves them out whatever changed.
 
 `npm run check:harness` is the command to run before opening a PR
 (`.github/workflows/check-harness.yml`). It composes the deterministic guards
