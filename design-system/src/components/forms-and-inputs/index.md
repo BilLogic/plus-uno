@@ -174,7 +174,7 @@ authored half, counted rather than assumed.
 | [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |
-| [RadioGroup](RadioGroup/index.md) | 20 | ✅ | ✅ | ✅ |
+| [RadioGroup](RadioGroup/index.md) | 21 | ✅ | ✅ | ✅ |
 | [Range](Range/index.md) | 20 | ✅ | ✅ | ✅ |
 | [Rating](Rating/index.md) | 16 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |

@@ -51,7 +51,7 @@ every component could have, extend that check; otherwise add the one test.
 | When | What | Why |
 |---|---|---|
 | Every push to a pull request | `check:harness`, the unit suite, the uno-bot checks, the stories beside the change | answers in minutes and names the change that broke |
-| Once per batch (`ci/**`) | every story, the docs pages, the link check, the layout check, and before and after pictures of what looks different | finds what one change does to another, before `main` |
+| Once per batch (`ci/**`) | every story, the docs pages, the eval's browser rehearsals, the link check, the layout check, and before and after pictures of what looks different | finds what one change does to another, before `main` |
 | Every night | one general question (does focus survive a press?) over every story, and the full redline report on `main` | too slow for a batch, or a report and no gate |
 
 **What changed on screen.** Each batch takes a picture of every story on `main` and on

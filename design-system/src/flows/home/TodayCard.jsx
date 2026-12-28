@@ -126,7 +126,7 @@ const TodayCard = ({
             return;
         }
         retried.current = false;
-        (card.querySelector('.plus-btn--primary') ?? card.querySelector('button'))?.focus({ preventScroll: true });
+        (card.querySelector('[data-primary-action]') ?? card.querySelector('button'))?.focus({ preventScroll: true });
     }, [status]);
 
     const activeSelectedId = selectedSessionId !== undefined
@@ -480,6 +480,7 @@ const TodayCard = ({
                                         <Tooltip key={act.id} text={act.text}>
                                             <Button
                                                 appearance={act.appearance}
+                                                data-primary-action={act.appearance === 'primary' || undefined}
                                                 text={act.text}
                                                 onClick={act.onClick}
                                             />

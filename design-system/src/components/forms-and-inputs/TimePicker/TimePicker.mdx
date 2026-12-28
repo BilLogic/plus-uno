@@ -55,7 +55,7 @@ Use a time picker when a user needs to enter a time of day.
 
 <ComponentExample of={TimePickerStories.PickTime} title="Pick a time" description="Typing filters the list: 9:30 finds 9:30 AM and 9:30 PM. Enter or leaving the field saves the time that was typed, even one that is not in the list, such as 1405. Text that is not a time stays in the field, with a message that says how to fix it." />
 
-<ComponentExample of={TimePickerStories.TwentyFourHourValueIsSplit} title="A 24-hour value" description="A 24-hour value reads as the same time, in 12-hour form." />
+<ComponentExample of={TimePickerStories.TwentyFourHourValueIsSplit} title="A 24-hour value" description="A 24-hour value shows in 12-hour form." />
 
 </div>
 
@@ -176,9 +176,9 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 
 ## Best practices
 
-### Read the 12-hour value `onValueChange` reports.
+### Store the 24-hour value `onValueChange` reports.
 
-`onValueChange` fires with a string like `"02:30 PM"` regardless of how `value` was given, or `null` once the field is cleared. A 24-hour `value` is accepted and read as the same time, but what it hands back is always 12-hour.
+`onValueChange` fires with a string like `"14:30"` whatever the field shows, or `null` once the field is cleared. A 12-hour `value` such as `"02:30 PM"` is accepted and read as the same time, but what it hands back is always 24-hour.
 
 ```jsx
 <TimePicker value={time} onValueChange={setTime} />
@@ -200,9 +200,9 @@ The placeholder shows hours and minutes with a colon (`__ : __`), so an empty fi
 Half-hour or quarter-hour steps match how sessions are booked; pass custom intervals as `times`. Odd minutes nobody books only add noise.
 
 <DoDontPair
-    doExample={<TimePicker aria-label="Session start" value="02:30 PM" />}
+    doExample={<TimePicker aria-label="Session start" value="14:30" />}
     doCaption="A round start time."
-    dontExample={<TimePicker aria-label="Session start" value="02:37 PM" />}
+    dontExample={<TimePicker aria-label="Session start" value="14:37" />}
     dontCaption="An odd minute."
 />
 
@@ -238,9 +238,9 @@ Enter and leaving the field both save what the text means, never a row that only
 `readOnly` shows a time the person may read but not change; `disabled` dims a field that does not apply right now and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
-    doExample={<TimePicker aria-label="Session start" value="02:30 PM" readOnly />}
+    doExample={<TimePicker aria-label="Session start" value="14:30" readOnly />}
     doCaption="A set time, read-only and easy to read."
-    dontExample={<TimePicker aria-label="Session start" value="02:30 PM" disabled />}
+    dontExample={<TimePicker aria-label="Session start" value="14:30" disabled />}
     dontCaption="The same time disabled, dimmed as if it did not apply."
 />
 

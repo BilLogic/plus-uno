@@ -77,4 +77,17 @@ describe('TriggerMenu', () => {
         await act(() => new Promise((done) => setTimeout(done, 50)));
         expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     });
+
+    it('lets an agent read the names and pick one without opening the list', async () => {
+        const onSelect = vi.fn();
+        render(note({ onSelect }));
+        const agent = createAgent();
+        const entry = agent.snapshot().find((each) => each.component === 'mention-list');
+        expect(entry.names).toEqual({ '@': ['Maya Chen', 'Omar Haddad'] });
+        const textbox = screen.getByRole('textbox');
+        act(() => { textbox.focus(); });
+        await act(() => agent.act({ steps: [{ ref: entry.ref, action: 'mention', args: ['@', 'Omar Haddad'] }] }));
+        await waitFor(() => expect(textbox).toHaveValue('@Omar Haddad '));
+        expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ value: 'omar' }), expect.objectContaining({ trigger: '@', source: 'agent' }));
+    });
 });

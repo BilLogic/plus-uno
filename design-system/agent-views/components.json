@@ -2272,6 +2272,15 @@
           "values": null,
           "description": "Maps to `data-testid`, for test queries.",
           "deprecated": null
+        },
+        {
+          "name": "ref",
+          "type": "func or shape or any",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The rendered element, for moving focus to this button: pass a ref instead of looking for it by class.",
+          "deprecated": null
         }
       ],
       "stories": [
@@ -6592,7 +6601,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The time the page holds, such as `02:30 PM`.",
+          "description": "The time the page holds, 24-hour such as `14:30`; `02:30 PM` is read too.",
           "deprecated": null
         },
         {
@@ -6770,7 +6779,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store.",
+          "description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `time` is 24-hour `14:30`; `utc` is the one to store.",
           "deprecated": null
         },
         {
@@ -7943,6 +7952,15 @@
           "default": "''",
           "values": null,
           "description": null,
+          "deprecated": null
+        },
+        {
+          "name": "ref",
+          "type": "func or shape or any",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too).",
           "deprecated": null
         }
       ],
@@ -13043,7 +13061,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it).",
           "deprecated": null
         },
         {
@@ -15914,6 +15932,7 @@
               "value",
               "skill",
               "skills",
+              "mentions",
               "attachments",
               "loading",
               "canSend",
@@ -15921,6 +15940,7 @@
             ],
             "actions": [
               "setValue",
+              "mention",
               "setSkill"
             ]
           }
@@ -16514,6 +16534,15 @@
           "default": "false",
           "values": null,
           "description": "For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width.",
+          "deprecated": null
+        },
+        {
+          "name": "minOptionWidth",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Lays the answers in equal columns at least this wide (a CSS length or a width token), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides.",
           "deprecated": null
         },
         {
@@ -24229,7 +24258,7 @@
       "import": "import { TimeInput } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimeInput/TimeInput.jsx",
-      "summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows. It also reads TimePicker's \"02:30 PM\", and TimePicker reads this one's.",
+      "summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows, as `TimePicker`'s is.",
       "props": [
         {
           "name": "id",
@@ -24504,7 +24533,7 @@
       "import": "import { TimePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
-      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 24-hour string, \"14:30\", or null once cleared, whatever the field shows. A 12-hour `value` (\"02:30 PM\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
       "props": [
         {
           "name": "id",
@@ -24521,7 +24550,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Submitted with a form, as the 12-hour value.",
+          "description": "Submitted with a form, as the 24-hour value.",
           "deprecated": null
         },
         {
@@ -24539,7 +24568,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The time the page holds, a 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\"). The field shows it until the page passes another.",
+          "description": "The time the page holds, 24-hour (\"14:30\"); \"02:30 PM\" is read too. The field shows it until the page passes another.",
           "deprecated": null
         },
         {
@@ -24623,7 +24652,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(value)` — a 12-hour string, \"02:30 PM\", or null once cleared.",
+          "description": "`(value)` — a 24-hour string, \"14:30\", or null once cleared.",
           "deprecated": null
         },
         {
@@ -26307,7 +26336,7 @@
       "import": "import { TriggerMenu } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TriggerMenu/TriggerMenu.jsx",
-      "summary": "`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.",
+      "summary": "`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. An agent reads the names on each character and calls `mention(char, name)`. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.",
       "props": [
         {
           "name": "lists",
@@ -26365,7 +26394,17 @@
           "react/trigger-menu"
         ],
         "uses": [],
-        "agent": [],
+        "agent": [
+          {
+            "name": "mention-list",
+            "state": [
+              "names"
+            ],
+            "actions": [
+              "mention"
+            ]
+          }
+        ],
         "states": [],
         "events": [
           "onSelect",

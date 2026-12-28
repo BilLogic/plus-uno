@@ -4,16 +4,12 @@ import { TimeInput as SdkTimeInput, TimeInputSegment } from '@ui-sdk/react/time-
 import SegmentedField, { fieldLocale } from '../_internal/SegmentedField';
 import { parseTime } from '../TimePicker/TimePicker';
 
-/** "02:30 PM", as TimePicker reports a time, read as the 24-hour "14:30" this field holds. */
+/** This field holds "14:30". A time written with AM or PM is read into that; anything else passes through. */
 const to24 = (value) => {
     if (value === undefined || value === null) return value;
     const text = value.trim();
     if (!text) return null;
-    if (!/[ap]\.?m?\.?$/i.test(text)) return text.replace(/^(\d):/, '0$1:');
-    const time = parseTime(text);
-    if (!time) return null;
-    const [, hours, minutes, period] = time.match(/(\d{2}):(\d{2}) (AM|PM)/);
-    return `${String((Number(hours) % 12) + (period === 'PM' ? 12 : 0)).padStart(2, '0')}:${minutes}`;
+    return /[ap]\.?m?\.?$/i.test(text) ? parseTime(text) : text.replace(/^(\d):/, '0$1:');
 };
 
 /** A 24-hour time as the field writes it: what a message names a bound with. */
@@ -34,7 +30,7 @@ const rangeMessage = (min, max, locale, hourCycle) => {
  * person already knows. There is no list; to choose from a day's times, use `TimePicker`.
  *
  * ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the
- * field shows. It also reads TimePicker's "02:30 PM", and TimePicker reads this one's.
+ * field shows, as `TimePicker`'s is.
  */
 const TimeInput = ({
     value,
