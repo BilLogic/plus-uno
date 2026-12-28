@@ -77,14 +77,15 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `date-input` | `DateInput` | |
 | `date-picker` | `DatePicker` | |
 | `dialog` | `AiChat`, `Frame`, `Modal`, `Panel` | |
-| `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DateInput`, `DateTimePicker`, `FileUpload`, `InlineEdit`, `Listbox`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `RichTextEditor`, `SearchField`, `Select`, `SettingRow`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect` |
+| `drawer` | `PanelDrawer` | |
+| `field` | `Fieldset` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DateInput`, `DateTimePicker`, `Field`, `FileUpload`, `InlineEdit`, `Listbox`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `RichTextEditor`, `SearchField`, `Select`, `SettingRow`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect` |
 | `file-input` | `FileUpload`, `PromptInput` | |
 | `hover-card` | `Popup` | |
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
-| `label` | `AiNoteCleanup`, `Switch` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DateInput`, `DateTimePicker`, `Fieldset`, `FileUpload`, `InlineEdit`, `Listbox`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `RichTextEditor`, `SearchField`, `Select`, `SettingRow`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect` |
+| `label` | `AiNoteCleanup`, `Switch` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DateInput`, `DateTimePicker`, `Field`, `Fieldset`, `FileUpload`, `InlineEdit`, `Listbox`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `RichTextEditor`, `SearchField`, `Select`, `SettingRow`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect` |
 | `listbox` | `Cascader`, `Listbox`, `PopupSelect`, `TagInput` | `Select` |
-| `menu` | `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
+| `menu` | `ContextMenu`, `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
 | `menubar` | `Menubar` | |
 | `meter` | `ProgressBar` | |
 | `navigation-menu` | `NavigationMenu` | |
@@ -96,6 +97,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `progress` | `ProgressBar`, `ProgressRing` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
+| `resizable` | `SplitView` | |
 | `scroll-area` | `AiChat` | `Cascader`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DateInput`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect`, `TreeTable` |
 | `segmented-control` | `SegmentedControl` | |
 | `select` | `Select` | `Listbox`, `PopupSelect`, `TagInput` |
@@ -109,10 +111,10 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `timeline` | `Timeline` | |
 | `toast` | `Flag` | |
 | `toggle` | `Button`, `Toggle`, `ToggleGroup` | |
-| `toolbar` | `RichTextEditor` | |
+| `toolbar` | `Toolbar` | |
 | `tooltip` | `Tooltip` | `Checkbox`, `Radio` |
 | `tree` | `Tree`, `TreeSelect` | |
-| `trigger-menu` | `PromptInput` | |
+| `trigger-menu` | `PromptInput`, `TriggerMenu` | |
 | `waterfall` | `Waterfall` | |
 <!-- plus-twins:end -->
 

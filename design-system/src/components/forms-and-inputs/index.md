@@ -4,7 +4,7 @@
 
 Main job: a part here exists to let a person enter, choose or change a value.
 
-35 components. Each row links to the generated facts; the three columns after it are the
+37 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -45,6 +45,8 @@ authored half, counted rather than assumed.
 - **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows it as MM/DD/YYYY.
   - For a date or date range with no time, use `DatePicker`.
   - For a time of day with no date, use `TimePicker`.
+- **[Field](Field/index.md)** — Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption, so putting one inside `Field` names it twice.
+  - For a group of controls under one name, use `Fieldset`.
 - **[Fieldset](Fieldset.md)** — Use `Fieldset` when a set of mixed controls shares one legend and one validation message, such as related text fields asked together.
   - For a group of radio buttons under one question, use `RadioGroup`.
   - For a group of checkboxes under one question, use `CheckboxGroup`.
@@ -145,6 +147,9 @@ authored half, counted rather than assumed.
 - **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
   - For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
   - For a flat list of options with no hierarchy, use `Select`.
+- **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
+  - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
+  - To choose one value for a form field, use `Select` or `PopupSelect`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -158,6 +163,7 @@ authored half, counted rather than assumed.
 | [DateInput](DateInput/index.md) | 26 | ✅ | ✕ | ✅ |
 | [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
 | [DateTimePicker](DateTimePicker/index.md) | 33 | ✅ | ✅ | ✅ |
+| [Field](Field/index.md) | 14 | ✅ | ✕ | ✅ |
 | [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 28 | ✅ | ✅ | ✅ |
@@ -183,8 +189,9 @@ authored half, counted rather than assumed.
 | [TimeInput](TimeInput/index.md) | 25 | ✅ | ✕ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
+| [TriggerMenu](TriggerMenu/index.md) | 5 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 34/35 (97%) · Correct/incorrect 27/35 (77%) · Accessibility 34/35 (97%)
+**Authored coverage:** When to use 36/37 (97%) · Correct/incorrect 27/37 (73%) · Accessibility 36/37 (97%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

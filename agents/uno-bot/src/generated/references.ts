@@ -1373,14 +1373,15 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`date-input\` | \`DateInput\` | |
 | \`date-picker\` | \`DatePicker\` | |
 | \`dialog\` | \`AiChat\`, \`Frame\`, \`Modal\`, \`Panel\` | |
-| \`field\` | \`Fieldset\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DateTimePicker\`, \`FileUpload\`, \`InlineEdit\`, \`Listbox\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\` |
+| \`drawer\` | \`PanelDrawer\` | |
+| \`field\` | \`Fieldset\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DateTimePicker\`, \`Field\`, \`FileUpload\`, \`InlineEdit\`, \`Listbox\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\` |
 | \`file-input\` | \`FileUpload\`, \`PromptInput\` | |
 | \`hover-card\` | \`Popup\` | |
 | \`image-cropper\` | \`ImageCropper\` | |
 | \`input\` | \`SearchField\`, \`TextField\` | |
-| \`label\` | \`AiNoteCleanup\`, \`Switch\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DateTimePicker\`, \`Fieldset\`, \`FileUpload\`, \`InlineEdit\`, \`Listbox\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\` |
+| \`label\` | \`AiNoteCleanup\`, \`Switch\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DateTimePicker\`, \`Field\`, \`Fieldset\`, \`FileUpload\`, \`InlineEdit\`, \`Listbox\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\` |
 | \`listbox\` | \`Cascader\`, \`Listbox\`, \`PopupSelect\`, \`TagInput\` | \`Select\` |
-| \`menu\` | \`DropdownMenu\` | \`AvatarGroup\`, \`DynamicTable\`, \`RichTextEditor\`, \`TableBulkActions\`, \`Tabs\`, \`TagGroup\` |
+| \`menu\` | \`ContextMenu\`, \`DropdownMenu\` | \`AvatarGroup\`, \`DynamicTable\`, \`RichTextEditor\`, \`TableBulkActions\`, \`Tabs\`, \`TagGroup\` |
 | \`menubar\` | \`Menubar\` | |
 | \`meter\` | \`ProgressBar\` | |
 | \`navigation-menu\` | \`NavigationMenu\` | |
@@ -1392,6 +1393,7 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`progress\` | \`ProgressBar\`, \`ProgressRing\` | |
 | \`radio\` | \`ChoiceGrid\`, \`DatePicker\`, \`Radio\`, \`RadioGroup\` | |
 | \`rating\` | \`Rating\` | |
+| \`resizable\` | \`SplitView\` | |
 | \`scroll-area\` | \`AiChat\` | \`Cascader\`, \`ChoiceGrid\`, \`ColorPicker\`, \`CommandMenu\`, \`DateInput\`, \`DatePicker\`, \`Dialog\`, \`DynamicTable\`, \`Frame\`, \`HeadCell\`, \`PopupSelect\`, \`PromptInput\`, \`ScrollBar\`, \`SearchField\`, \`Select\`, \`StaticTable\`, \`Table\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TimeInput\`, \`TreeSelect\`, \`TreeTable\` |
 | \`segmented-control\` | \`SegmentedControl\` | |
 | \`select\` | \`Select\` | \`Listbox\`, \`PopupSelect\`, \`TagInput\` |
@@ -1405,10 +1407,10 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`timeline\` | \`Timeline\` | |
 | \`toast\` | \`Flag\` | |
 | \`toggle\` | \`Button\`, \`Toggle\`, \`ToggleGroup\` | |
-| \`toolbar\` | \`RichTextEditor\` | |
+| \`toolbar\` | \`Toolbar\` | |
 | \`tooltip\` | \`Tooltip\` | \`Checkbox\`, \`Radio\` |
 | \`tree\` | \`Tree\`, \`TreeSelect\` | |
-| \`trigger-menu\` | \`PromptInput\` | |
+| \`trigger-menu\` | \`PromptInput\`, \`TriggerMenu\` | |
 | \`waterfall\` | \`Waterfall\` | |
 <!-- plus-twins:end -->
 
@@ -1524,7 +1526,7 @@ prints these steps:
 
 PLUS's version of the component table in the \`ui-sdk\` skill's
 \`references/build-interface.md\`. Use the PLUS component wherever one is named;
-read its page with \`npm run ds -- get <Name>\`. A row marked **not wrapped** is a
+read its page with \`npm run ds -- get <Name>\`. A **not wrapped** row is a
 gap: build it by \`docs/engineering/ui-sdk.md\` § Pick the path. To start from a
 ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md\`
 § Use ours instead.
@@ -1533,8 +1535,9 @@ ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md
 |---|---|
 | Run an action | \`Button\`, \`IconButton\` |
 | Choose an action from a button | \`DropdownMenu\`, \`SplitButton\` |
+| Choose an action by right-clicking | ContextMenu, on the \`DropdownMenu\` page |
 | Use an application menu bar | Menubar, on the \`DropdownMenu\` page |
-| Use grouped tools with one tab stop | \`RichTextEditor\` for text; otherwise **not wrapped** (ui-sdk \`toolbar\`) |
+| Use grouped tools with one tab stop | \`Toolbar\`; \`RichTextEditor\` for text |
 | Turn a setting on or off | \`Switch\` |
 | Keep a button pressed, alone or in a row | \`Toggle\`, \`ToggleGroup\` |
 | Choose one or more options, all visible | \`Checkbox\`, \`CheckboxGroup\` |
@@ -1545,7 +1548,7 @@ ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md
 | Type text, a number or a password | \`TextField\`, \`TextArea\` |
 | Search with suggestions | \`SearchField\` |
 | Edit text where it is read | \`InlineEdit\` for one line, \`TextArea\` with \`appearance="subtle"\` for more |
-| Label a control and show its errors | Built into every PLUS field; \`Fieldset\` for a group |
+| Label a control and show its errors | Built into PLUS fields; \`Field\`, \`Fieldset\` |
 | Enter several values as tags | \`TagInput\` |
 | Enter a one-time code | \`OneTimeCode\` |
 | Enter a date or a time | \`DatePicker\`, \`TimePicker\`, \`DateTimePicker\`; typed only, \`DateInput\`, \`TimeInput\` |
@@ -1560,7 +1563,7 @@ ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md
 | Write to the AI, with \`/\` and \`@\` lists | \`PromptInput\` |
 | Confirm before going on | \`Modal\` with \`type="confirm"\` |
 | Finish a short task before going on | \`Modal\` |
-| Work beside the page | \`Panel\` |
+| Work beside the page | \`Panel\`; PanelDrawer, on its page, as a sheet |
 | See or edit something beside its trigger | \`Popup\` |
 | Read a short hint | \`Tooltip\` |
 | Notice a passing message | \`Flag\` |
@@ -1575,14 +1578,14 @@ ui-sdk component's name, use the generated table in \`docs/engineering/ui-sdk.md
 | Sort, select or act on rows | \`DynamicTable\` |
 | Draw only the rows in view of a long list | \`Select\`, \`PopupSelect\`, \`TagInput\` do it past 100 options |
 | Put a list in order | \`SortableList\` |
-| Follow events or timings | \`Timeline\`, \`Waterfall\` |
+| Follow events, timings or time ranges | \`Timeline\`, \`Waterfall\`, \`TimeTracks\` |
 | Page through items sideways | \`Carousel\` |
 | Tell people apart | \`Avatar\`, \`AvatarGroup\` |
 | Separate content | \`Separator\` |
 | Scroll inside a region | The container that owns the region, or \`ScrollBar\` |
-| Resize two areas against each other | \`Frame\` resizes its docked \`Panel\`; otherwise **not wrapped** (ui-sdk \`resizable\`) |
+| Resize two areas against each other | \`SplitView\`; \`Frame\` resizes its docked \`Panel\` |
 | Keep a display preference | **not wrapped** (ui-sdk \`preferences\`) |
-| Drag on a canvas, connect, draw or select an area | **not wrapped** (\`@ui-sdk/core\`: \`bindDrag\`, \`createConnect\`, \`createLasso\`, \`createArea\`) |
+| Drag on a canvas, connect or select an area | **not wrapped** (\`@ui-sdk/core\`: \`bindDrag\`, \`createConnect\`, \`createLasso\`, \`createArea\`) |
 
 \
 `,

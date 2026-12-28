@@ -52,7 +52,7 @@ test('--fix rewrites a ui-sdk import to its PLUS twin in the file, and what it c
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-usage-fix-'));
   try {
     fs.copyFileSync(path.join(ROOT, FIXTURES, 'escaping/src/Mute.jsx'), path.join(dir, 'Mute.jsx'));
-    fs.writeFileSync(path.join(dir, 'Bar.jsx'), "import { Toolbar } from '@ui-sdk/react/toolbar';\nexport const Bar = () => <Toolbar />;\n");
+    fs.writeFileSync(path.join(dir, 'Bar.jsx'), "import { Preferences } from '@ui-sdk/react/preferences';\nexport const Bar = () => <Preferences />;\n");
     fs.writeFileSync(path.join(dir, 'Save.jsx'), "import { Button } from '@ui-sdk/react/button';\nexport const Save = ({ busy }) => <Button pending={busy}>Save</Button>;\n");
     const files = ['Bar.jsx', 'Mute.jsx', 'Save.jsx'];
     assert.deepEqual(fixFiles(dir, files, ROOT), [
@@ -68,12 +68,13 @@ test('--fix rewrites a ui-sdk import to its PLUS twin in the file, and what it c
   }
 });
 
-test('the twins the checker knows are the real tables: one, several, some needs only, and none', () => {
+test('the twins the checker knows are the real tables: one, several, and none', () => {
   const { twins } = contextOf(REPO_ROOT);
   assert.deepEqual(twins.get('button'), { names: ['Button'], partly: false });
   assert.ok(twins.get('dialog').names.length > 1);
-  assert.equal(twins.get('trigger-menu').partly, true);
-  assert.equal(twins.has('toolbar'), false);
+  // Every twin covers its whole job since the last UI SDK components joined; none is partly.
+  assert.equal(twins.get('listbox').partly, false);
+  assert.equal(twins.has('preferences'), false);
 });
 
 test('--json prints the same findings as data', () => {

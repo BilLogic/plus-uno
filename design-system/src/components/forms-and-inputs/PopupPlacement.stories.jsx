@@ -269,7 +269,7 @@ const PHONE_ON_ITS_SIDE = [740, 375];
 
 const MANY = Array.from({ length: 30 }, (_, index) => ({ value: `s${index + 1}`, label: `Student ${index + 1}` }));
 
-const POPUP = '.plus-listbox--floating, .plus-popup, .plus-dropdown-menu, .plus-spotlight, .plus-prompt-skills';
+const POPUP = '.plus-listbox--floating, .plus-popup, .plus-dropdown-menu, .plus-spotlight, .plus-trigger-menu';
 const openPopups = () => [...document.querySelectorAll(POPUP)].filter((el) => el.checkVisibility() && !el.inert);
 const settled = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
 

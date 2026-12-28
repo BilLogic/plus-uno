@@ -4,7 +4,7 @@
 
 Main job: a part here exists to a pressable control that runs an action, or takes people somewhere, styled as a button.
 
-12 components. Each row links to the generated facts; the three columns after it are the
+13 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -62,6 +62,9 @@ authored half, counted rather than assumed.
   - For an answer that is saved with a form, use `RadioGroup` or `CheckboxGroup`.
   - For a row of actions that do not stay on, use `ButtonGroup`.
   - For one toggle, use `Toggle` on its own.
+- **[Toolbar](Toolbar/index.md)** — Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself; wrap any other button, or a menu's trigger, in `ToolbarButton`. Use `appearance="plain"` when another component already draws the box, as the Rich text editor does.
+  - For a choice of one option, use `SegmentedControl` or `ToggleGroup`.
+  - For the actions at the end of a form or a card, use `FooterActions` or `ButtonGroup`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -77,8 +80,9 @@ authored half, counted rather than assumed.
 | [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |
 | [Toggle](Toggle/index.md) | 15 | ✅ | ✅ | ✅ |
 | [ToggleGroup](ToggleGroup/index.md) | 9 | ✅ | ✅ | ✅ |
+| [Toolbar](Toolbar/index.md) | 7 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 12/12 (100%) · Correct/incorrect 12/12 (100%) · Accessibility 12/12 (100%)
+**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 12/13 (92%) · Accessibility 13/13 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

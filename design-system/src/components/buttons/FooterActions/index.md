@@ -107,7 +107,7 @@ Buttons stack before a label is cut, however many there are and with or without 
 - `Modal`: use when a blocking dialog needs `FooterActions` for its bottom action bar.
 - `Panel`: use when pairing `PanelFooter` with `FooterActions` while editing or confirming in a Panel.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup` · `Toolbar`
 
 ## Parts
 

@@ -71,7 +71,7 @@ Pass `aria-label` with what it turns on, and `title` with the same words.
 
 - `Button`: use when an action does not stay on.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `ToggleGroup`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `ToggleGroup` · `Toolbar`
 
 ## Parts
 

@@ -127,10 +127,15 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
  * 338k: the two Panel hang tokens, over after merging main.
  * 339k: the RowAction tip and the DynamicTable lost-sort fallback, over after merging main.
  * 340k: 44 prop defaults the component data had missed (`disabled` is `false`), 210 bytes over.
+ * 342k: TimeTracks joined the design system, about 1.5k.
+ * 345k: Field and TriggerMenu joined the design system.
+ * 350k: UI SDK's missing components join the design system (split view, toolbar, context menu, drawer),
+ * about 1.4k over at first, with room for the rest of that batch.
  * 345k: DateInput, TimeInput, Listbox and Range's second handle.
+ * 355k: the whole UI SDK batch landed together and came out 1.1k over 350k.
  * Raise it in a PR that says what the bytes bought.
  */
-export const DS_FACTS_BYTE_BUDGET = 345_000;
+export const DS_FACTS_BYTE_BUDGET = 355_000;
 
 /**
  * Null when `payload` fits the budget, else what to say: the overrun in UTF-8 bytes.

@@ -96,7 +96,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 
 [`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state.
 
-## UI components (115)
+## UI components (120)
 
 - [Accordion](../../src/components/text-and-data-display/Accordion/index.md)
 - [AiChat](../../src/components/ai/AiChat/index.md)
@@ -137,6 +137,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [EvidenceBlock](../../src/components/ai/EvidenceBlock/index.md)
 - [Facts](../../src/components/text-and-data-display/Facts/index.md)
 - [FeedbackRating](../../src/components/ai/FeedbackRating/index.md)
+- [Field](../../src/components/forms-and-inputs/Field/index.md)
 - [Fieldset](../../src/components/forms-and-inputs/Fieldset.md)
 - [FileItem](../../src/components/forms-and-inputs/FileItem/index.md)
 - [FileUpload](../../src/components/forms-and-inputs/FileUpload/index.md)
@@ -190,6 +191,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [SortableList](../../src/components/text-and-data-display/SortableList/index.md)
 - [Spinner](../../src/components/progress-and-loading/Spinner/index.md)
 - [SplitButton](../../src/components/buttons/SplitButton/index.md)
+- [SplitView](../../src/components/utilities/SplitView/index.md)
 - [Spotlight](../../src/components/messaging/Spotlight/index.md)
 - [StaticTable](../../src/components/text-and-data-display/StaticTable/index.md)
 - [StatusTag](../../src/components/tags/StatusTag/index.md)
@@ -204,13 +206,16 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [Tile](../../src/components/images-and-icons/Tile/index.md)
 - [TimeInput](../../src/components/forms-and-inputs/TimeInput/index.md)
 - [TimePicker](../../src/components/forms-and-inputs/TimePicker/index.md)
+- [TimeTracks](../../src/components/text-and-data-display/TimeTracks/index.md)
 - [Timeline](../../src/components/text-and-data-display/Timeline/index.md)
 - [Toggle](../../src/components/buttons/Toggle/index.md)
 - [ToggleGroup](../../src/components/buttons/ToggleGroup/index.md)
+- [Toolbar](../../src/components/buttons/Toolbar/index.md)
 - [Tooltip](../../src/components/messaging/Tooltip/index.md)
 - [Tree](../../src/components/text-and-data-display/Tree/index.md)
 - [TreeSelect](../../src/components/forms-and-inputs/TreeSelect/index.md)
 - [TreeTable](../../src/components/text-and-data-display/TreeTable/index.md)
+- [TriggerMenu](../../src/components/forms-and-inputs/TriggerMenu/index.md)
 - [VisuallyHidden](../../src/components/utilities/VisuallyHidden/index.md)
 - [Waterfall](../../src/components/text-and-data-display/Waterfall/index.md)
 

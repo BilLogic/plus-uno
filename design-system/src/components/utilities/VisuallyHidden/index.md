@@ -103,7 +103,7 @@ appear on focus.
 
 - `Spinner`: use when rendering a loading indicator, which already includes its own visually hidden label.
 
-Same group: `ScrollBar` · `Separator`
+Same group: `ScrollBar` · `Separator` · `SplitView`
 
 ## Parts
 

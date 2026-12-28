@@ -33,6 +33,7 @@
       "Button group",
       "Toggle",
       "Toggle group",
+      "Toolbar",
       "Close button",
       "Footer actions",
       "Dropdown menu"
@@ -46,7 +47,9 @@
       "Date time picker",
       "Date picker",
       "Time picker",
+      "Field",
       "Fieldset",
+      "Trigger menu",
       "Label and caption",
       "File upload",
       "File item",
@@ -137,11 +140,13 @@
       "Tree table",
       "Tree",
       "Timeline",
+      "Time tracks",
       "Waterfall"
     ],
     "Utilities": [
       "Scrollbar",
       "Separator",
+      "Split view",
       "Visually hidden"
     ]
   },
@@ -312,6 +317,7 @@
         "Button group",
         "Toggle",
         "Toggle group",
+        "Toolbar",
         "Close button",
         "Footer actions",
         "Dropdown menu"
@@ -332,7 +338,9 @@
           "Date picker",
           "Time picker"
         ],
+        "Field",
         "Fieldset",
+        "Trigger menu",
         "Label and caption",
         "File upload",
         [
@@ -443,12 +451,14 @@
         "Table",
         "Tree",
         "Timeline",
+        "Time tracks",
         "Waterfall"
       ],
       "Utilities",
       [
         "Scrollbar",
         "Separator",
+        "Split view",
         "Visually hidden"
       ]
     ],

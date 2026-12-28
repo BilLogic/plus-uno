@@ -40,9 +40,8 @@ export const pageId = (component) => {
     const registered = REGISTRY[component]?.code?.storybookId;
     if (registered) return registered.replace(/--docs$/, '');
     const group = COMPONENTS.find((c) => c.name === component)?.group;
-    // A sidebar name of two words ("Date input") puts a hyphen in the page's id.
-    const name = SIDEBAR_NAMES.get(key(component)) ?? component;
-    return group ? `components-${group}-${name.toLowerCase().replace(/ /g, '-')}` : null;
+    // Storybook builds the id from the title, so a sidebar name such as "Time tracks" keeps its hyphen.
+    return group ? `components-${group}-${displayName(component).toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : null;
 };
 
 const Names = ({ of }) => of.map((component, i) => {

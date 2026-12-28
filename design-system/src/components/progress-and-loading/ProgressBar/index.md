@@ -4,7 +4,7 @@
 
 `ProgressBar` — a bar for progress through a task (`type="progress"`) or a reading in a known range (`type="measurement"`). The underlying primitive clamps `value` to `min`..`max` together with `aria-valuenow` and the fill width, so an out-of-range value never draws a full bar while reporting a number past its own `aria-valuemax` — a state no assistive technology can make sense of.
 
-Also asked as: percent complete, determinate loading.
+Also asked as: percent complete, determinate loading, meter.
 
 **Import:** `import { ProgressBar } from '@/components';`
 
