@@ -91,4 +91,13 @@ Finished work leaves a **rule** in the doc that owns the subject, an **ADR** und
 ## Agent skills
 
 Config for `/tdd`, `/code-review`, `/triage`, `/implement`: `docs/agents/` (`issue-tracker.md`, `triage-labels.md`, `domain.md`).
+
+## Reading before you write
+
+Gather what a screen needs in three rounds, then write.
+
+1. One command: the request, `design-system/guidelines/overview.md`, and `npm run -s ds -- find "<the request in one line>"`.
+2. One round of parallel commands for every existing flow and screen file you will reuse or copy.
+3. Props for every component you will use, in one call: `npm run -s ds -- get <Name> <Name> --section props`. Open a
+   component's source only when that answer lacks what you need.
 <!-- /ide-only -->
