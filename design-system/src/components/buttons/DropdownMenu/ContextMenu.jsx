@@ -33,9 +33,9 @@ const ContextMenu = ({ trigger, children, label, onOpenChange, disabled = false,
                 render={renderTrigger(trigger, {
                     ref: setTriggerNode,
                     // The keyboard needs a stop to open it from.
-                    tabIndex: trigger.props.tabIndex ?? 0,
+                    ...(!disabled && { tabIndex: trigger.props.tabIndex ?? 0 }),
                     // A plain box has no name of its own to be found by.
-                    ...(trigger.type === 'div' && !trigger.props.role ? { role: 'group', 'aria-label': label } : {}),
+                    ...(!disabled && trigger.type === 'div' && !trigger.props.role && { role: 'group', 'aria-label': label }),
                     className: clsx('plus-context-menu-area', trigger.props.className),
                 })}
             />

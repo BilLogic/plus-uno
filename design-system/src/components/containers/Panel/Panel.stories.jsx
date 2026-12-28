@@ -753,3 +753,35 @@ AsADrawer.play = async ({ canvasElement }) => {
     await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
     document.activeElement.blur();
 };
+
+const PageHeldDrawer = () => {
+    const [open, setOpen] = React.useState(false);
+    return (
+        <>
+            <Button text="Open from the page" onClick={() => setOpen(true)} />
+            <PanelDrawer label="Session filters" side="bottom" snapPoints={[0.5, 0.9]} open={open} onOpenChange={setOpen}>
+                <PanelHeader title="Session filters" />
+            </PanelDrawer>
+        </>
+    );
+};
+
+export const DrawerReopenedByThePage = () => <PageHeldDrawer />;
+
+DrawerReopenedByThePage.play = async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const opener = within(canvasElement).getByRole('button', { name: 'Open from the page' });
+    const height = () => canvasElement.ownerDocument.querySelector('.plus-panel-drawer-view').style.height;
+    await userEvent.click(opener);
+    const handle = await waitFor(() => page.getByRole('button', { name: 'Resize Session filters' }));
+    handle.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    await waitFor(() => expect(height()).toBe('90dvh'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+    await userEvent.click(opener);
+    await waitFor(() => expect(height()).toBe('50dvh'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+    document.activeElement.blur();
+};

@@ -41,6 +41,7 @@ describe('ContextMenu', () => {
 
     it('leaves the browser menu alone when disabled', () => {
         render(<Example disabled />);
+        expect(area()).not.toHaveAttribute('tabindex');
         expect(fireEvent.contextMenu(area())).toBe(true);
         expect(menu()).toBeNull();
     });

@@ -51,6 +51,11 @@ describe('PanelDrawer', () => {
         expect(screen.getByRole('button', { name: 'Resize Session filters' })).toBeInTheDocument();
     });
 
+    it('keeps one width on a side, with no handle', () => {
+        render(<Example defaultOpen snapPoints={[0.5, 1]} />);
+        expect(screen.queryByRole('button', { name: 'Resize Session filters' })).toBeNull();
+    });
+
     it('lets an agent find the trigger and open it', async () => {
         render(<Example />);
         const agent = createAgent(document.body);

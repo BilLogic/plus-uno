@@ -13776,7 +13776,8 @@
         "OverlayTextOnlyFocus",
         "OverlayControlFocus",
         "TestEvenSides",
-        "AsADrawer"
+        "AsADrawer",
+        "DrawerReopenedByThePage"
       ],
       "tokens": [
         "--body-sm",

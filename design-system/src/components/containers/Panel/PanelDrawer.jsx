@@ -27,8 +27,8 @@ const AT_ONCE = { response: 0.01, dampingRatio: 1, momentumDampingRatio: 1 };
  * PanelDrawer: a Panel as a sheet that slides in from an edge of the window,
  * over a Blanket. It is built on ui-sdk's Drawer: focus stays inside it, Escape
  * or a press on the Blanket closes it, focus returns to what opened it, and it
- * can be dragged back to its edge. With `snapPoints` it rests at set sizes, and
- * a handle steps between them with a press or the arrow keys.
+ * can be dragged back to its edge. With `snapPoints` a top or bottom sheet rests
+ * at set heights, and a handle steps between them with a press or the arrow keys.
  *
  * Put Panel parts inside. For a Panel that stays beside the page, use the
  * Frame's Panel area or `PanelOverlay`.
@@ -43,13 +43,19 @@ const PanelDrawer = ({ open: openProp, defaultOpen = false, onOpenChange, trigge
 
     // The sheet is as tall as its largest snap point, so what it shows is sized to the one it rests on:
     // a footer stays in view at every height.
-    const firstSnap = defaultSnapPoint ?? snapPoints?.[0];
+    // Only a top or bottom sheet has them: a side drawer keeps the Panel's one width.
+    const points = side === 'top' || side === 'bottom' ? snapPoints : undefined;
+    const firstSnap = defaultSnapPoint ?? points?.[0];
     const [snap, setSnap] = useState(firstSnap);
+    // Each opening starts at the first one again, whether it or the page opened it.
+    const [asked, setAsked] = useState(asksToOpen);
+    if (asked !== asksToOpen) {
+        setAsked(asksToOpen);
+        if (asksToOpen) setSnap(firstSnap);
+    }
 
     const change = (next, details) => {
         onOpenChange?.(next, details);
-        // ui-sdk opens it at its first snap point again.
-        if (!details?.canceled && next) setSnap(firstSnap);
         if (!details?.canceled && openProp === undefined) setOwnOpen(next);
     };
 
@@ -62,9 +68,9 @@ const PanelDrawer = ({ open: openProp, defaultOpen = false, onOpenChange, trigge
             onOpenChange={change}
             side={side}
             dismissible={dismissible}
-            snapPoints={snapPoints}
-            snapPoint={snapPoints ? snap : undefined}
-            onSnapPointChange={snapPoints ? setSnap : undefined}
+            snapPoints={points}
+            snapPoint={points ? snap : undefined}
+            onSnapPointChange={points ? setSnap : undefined}
             container={getOverlayPortalRoot()}
             physics={reduced || keyboard ? AT_ONCE : SPRING}
         >
@@ -73,13 +79,13 @@ const PanelDrawer = ({ open: openProp, defaultOpen = false, onOpenChange, trigge
             <DrawerContent
                 ref={setNode}
                 aria-label={label}
-                className={clsx('plus-panel-drawer', snapPoints && 'plus-panel-drawer--snap', className)}
+                className={clsx('plus-panel-drawer', points && 'plus-panel-drawer--snap', className)}
             >
                 <div
                     className="plus-panel-drawer-view"
-                    style={snapPoints && (side === 'bottom' || side === 'top') ? { height: snapHeight(snap) } : undefined}
+                    style={points ? { height: snapHeight(snap) } : undefined}
                 >
-                    {snapPoints && <DrawerHandle className="plus-panel-drawer-handle" aria-label={`Resize ${label}`} />}
+                    {points && <DrawerHandle className="plus-panel-drawer-handle" aria-label={`Resize ${label}`} />}
                     <PanelHostContext.Provider value>
                         {/* It covers the page, so its title is the h1. */}
                         <HeadingLevelContext.Provider value={1}>
@@ -107,7 +113,7 @@ PanelDrawer.propTypes = {
     label: PropTypes.string.isRequired,
     /** `false` keeps Escape, the Blanket and a drag from closing it, for a form with unsaved changes. */
     dismissible: PropTypes.bool,
-    /** Sizes it can rest at, from its edge: fractions of the window up to 1, pixels or `"20rem"`. */
+    /** Heights a top or bottom sheet can rest at: fractions of the window up to 1, pixels or `"20rem"`. */
     snapPoints: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.number, PropTypes.string])),
     /** The snap point it opens at. */
     defaultSnapPoint: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
