@@ -483,6 +483,10 @@
       ],
       "allowed": [
         {
+          "at": "ThemeControl",
+          "reason": "draws a SegmentedControl, which has the agent layer; ThemeControl.test.jsx operates it"
+        },
+        {
           "at": "ChangeTag",
           "reason": "display only: it names onClick only to refuse it"
         },
