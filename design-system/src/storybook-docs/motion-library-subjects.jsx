@@ -24,6 +24,7 @@ import {
     DateTimePicker,
     DropdownMenu,
     DynamicTable,
+    Field,
     FileItem,
     FileUpload,
     FilterButton,
@@ -72,12 +73,14 @@ import {
     TextField,
     TimePicker,
     Switch,
+    TimeTracks,
     Toggle,
     ToggleGroup,
     Tooltip,
     TreeSelect,
     Tree,
     TreeTable,
+    TriggerMenu,
     Waterfall,
 } from '@/components';
 import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
@@ -366,6 +369,14 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             <ButtonItem onClick={NOOP}>Reschedule</ButtonItem>
             <ButtonItem onClick={NOOP}>Share notes</ButtonItem>
         </DropdownMenu>
+    ),
+
+    Field: ({ step }) => (
+        <div style={{ width: '100%' }}>
+            <Field label="Session date" errorMessage="Pick a date" invalid={step === 'landing'}>
+                <input type="date" className="plus-field__input" />
+            </Field>
+        </div>
     ),
 
     FileItem: ({ event, progress }) => (
@@ -865,6 +876,21 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
+    TimeTracks: ({ step }) => (
+        <TimeTracks
+            label="Today's sessions"
+            min={480}
+            max={1020}
+            step={15}
+            format={(minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`}
+            tracks={[{ id: 'a', label: 'Room A' }]}
+            value={[{ id: 'math', track: 'a', start: 540, end: 630, label: 'Grade 7 math' }]}
+            selected={step === 'landing' ? 'math' : null}
+            onSelectionChange={NOOP}
+            readOnly
+        />
+    ),
+
     Tree: ({ step }) => (
         <div style={{ width: '100%' }}>
             <Tree
@@ -878,6 +904,14 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 ]}
                 expanded={step === 'landing' ? ['relationships'] : []}
             />
+        </div>
+    ),
+
+    TriggerMenu: () => (
+        <div style={{ width: '100%' }}>
+            <TriggerMenu lists={[{ char: '@', label: 'Students', items: [{ value: 'omar', label: 'Omar Haddad' }] }]}>
+                <TextArea label="Session note" placeholder="Type @ for a student" rows={3} />
+            </TriggerMenu>
         </div>
     ),
 
