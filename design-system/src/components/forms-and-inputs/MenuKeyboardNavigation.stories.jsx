@@ -602,7 +602,7 @@ TypedDateIsReportedOnce.play = async ({ args, canvasElement }) => {
             await userEvent.tab();
             await waitFor(() => expect(popupOf(doc)).toBeNull());
             await expect(field, name).not.toHaveFocus();
-            await expect(args.onValueChange.mock.calls, `${name}: one report per Tab`).toEqual([[value]]);
+            await expect(args.onValueChange.mock.calls, `${name}: one report per Tab`).toEqual([[value, expect.anything()]]);
         }
     }
 };

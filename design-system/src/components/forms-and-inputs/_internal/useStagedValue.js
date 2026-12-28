@@ -4,7 +4,7 @@ import { useState } from 'react';
  * A picker's value, controlled through `value` or not, with optional
  * staging: picks made while a list is open land together when it closes.
  *
- * - `commit(next)` sets the value and calls `onChange` now.
+ * - `commit(next)` calls `onChange` now, then sets the value unless `onChange` returned false.
  * - `stage(next)` holds `next` as the draft, which `current` then shows.
  * - `change(next)` stages while a draft is open and commits otherwise.
  * - `beginStaging()` opens a draft from the committed value, when `staged`.
@@ -18,7 +18,7 @@ import { useState } from 'react';
  * @param {boolean} options.multi
  * @param {*} [options.value] the parent's value, to control it
  * @param {*} [options.defaultValue]
- * @param {(next: *) => void} [options.onChange]
+ * @param {(next: *) => (boolean|void)} [options.onChange]
  * @param {boolean} options.staged true: `beginStaging` opens a draft
  */
 export default function useStagedValue({ multi, value, defaultValue, onChange, staged }) {
@@ -33,8 +33,8 @@ export default function useStagedValue({ multi, value, defaultValue, onChange, s
     const current = draft ?? committedList;
 
     const commit = (next) => {
+        if (onChange?.(next) === false) return;
         if (!controlled) setInternalValue(next);
-        if (onChange) onChange(next);
     };
 
     const change = (next) => {

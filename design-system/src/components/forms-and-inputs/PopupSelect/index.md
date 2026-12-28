@@ -136,7 +136,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `options` | arrayOf | `[]` | Strings, or objects with `value`, `label`, `description`, `disabled` and `group`, as Select takes. |
 | `value` | string or number | — | The picked option's `value`. Leave it out to let the menu keep its own. |
 | `defaultValue` | string or number | — | The value it starts with, when `value` is left out. |
-| `onValueChange` | func | — | `(value, option, details)`, called the moment a row is picked. |
+| `onValueChange` | func | — | `(value, details)`, called the moment a row is picked. `details.option` is the picked option, and `details.cancel()` refuses the pick. |
 | `label` | string | — | What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". |
 | `trigger` | node or func | — | A trigger of your own, or `({ open, option }) => node`. Without it the labeled trigger is drawn. |
 | `placement` | enum | `'bottom-start'` | `bottom-start` (default) for a trigger at the start of a bar, `bottom-end` for one at its end. |
