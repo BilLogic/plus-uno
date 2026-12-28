@@ -20,6 +20,7 @@ import {
     CloseButton,
     COLOR_PRESETS,
     ColorPicker,
+    DateInput,
     DatePicker,
     DateTimePicker,
     DropdownMenu,
@@ -41,6 +42,7 @@ import {
     Link,
     LinkButton,
     LinkIconButton,
+    Listbox,
     NavigationMenu,
     NotificationItem,
     OneTimeCode,
@@ -74,6 +76,7 @@ import {
     TagInput,
     TextArea,
     TextField,
+    TimeInput,
     TimePicker,
     Switch,
     TimeTracks,
@@ -342,6 +345,10 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         <CloseButton label="Dismiss item" onClick={NOOP} />
     ),
 
+    DateInput: () => (
+        <DateInput label="Start date" locale="en-US" defaultValue="2026-11-02" />
+    ),
+
     DatePicker: ({ step }) => (
         <div style={{ width: '100%' }}>
             <DatePicker
@@ -544,6 +551,10 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             icon="arrow-up-right-from-square"
             label="Open in new tab"
         />
+    ),
+
+    Listbox: () => (
+        <Listbox label="Subject" options={['Algebra', 'Biology', 'Chemistry']} defaultValue="Biology" />
     ),
 
     NavigationMenu: ({ event, step }) => (
@@ -890,6 +901,10 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 }))}
             />
         </div>
+    ),
+
+    TimeInput: () => (
+        <TimeInput label="Start time" locale="en-US" defaultValue="14:30" />
     ),
 
     TimeTracks: ({ step }) => (
