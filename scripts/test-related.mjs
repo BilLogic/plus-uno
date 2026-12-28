@@ -31,8 +31,11 @@ const PACKAGE = 'design-system';
 /** The suite's own setup: no import graph shows what these reach. */
 const EVERYTHING = /^(design-system\/(package\.json|vite\.config\.js|vitest\.setup\.js)|package-lock\.json)$/;
 
-/** The generated barrel: every component test imports it, so following it runs everything. */
-const BARREL = `${PACKAGE}/src/components/index.js`;
+/**
+ * Written by `npm run regenerate` from sources that are in the change too, and
+ * imported widely (the barrel, the prop index): following them runs everything.
+ */
+const GENERATED = /^design-system\/(src\/components\/index\.js$|agent-views\/|stylesheet\/)/;
 
 const TEST = /\.test\.[jt]sx?$/;
 const READS_SOURCE = /\b(readFileSync|readdirSync)\b|import\.meta\.glob/;
@@ -55,7 +58,7 @@ export function plan(changed, tests, readers) {
       const folder = `${path.posix.dirname(file)}/`;
       // A new file straight under `src/` has no folder of its own to run.
       if (folder !== `${PACKAGE}/src/`) files.push(...tests.filter((test) => test.startsWith(folder)));
-    } else if (file !== BARREL) {
+    } else if (!GENERATED.test(file)) {
       files.push(file);
     }
   }

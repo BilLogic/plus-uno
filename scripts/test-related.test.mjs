@@ -15,9 +15,9 @@ test('an edit runs what imports it and every test that reads source', () => {
   assert.deepEqual(run(M(`${SRC}styles/main.scss`)), { files: [`${SRC}styles/main.scss`, READER] });
 });
 
-test('a new component runs its own folder, and its line in the barrel does not pull in the rest', () => {
+test('a new component runs its own folder, and generated files do not pull in the rest', () => {
   assert.deepEqual(
-    run(A(`${SRC}components/forms-and-inputs/Week/Week.jsx`), A(NEW_TEST), M(`${SRC}components/index.js`)),
+    run(A(`${SRC}components/forms-and-inputs/Week/Week.jsx`), A(NEW_TEST), M(`${SRC}components/index.js`), M('design-system/agent-views/components.json')),
     { files: [NEW_TEST, READER] },
   );
 });
