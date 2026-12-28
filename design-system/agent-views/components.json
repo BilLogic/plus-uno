@@ -6591,7 +6591,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The time the page holds, such as `02:30 PM`.",
+          "description": "The time the page holds, 24-hour such as `14:30`; `02:30 PM` is read too.",
           "deprecated": null
         },
         {
@@ -6769,7 +6769,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store.",
+          "description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `time` is 24-hour `14:30`; `utc` is the one to store.",
           "deprecated": null
         },
         {
@@ -23911,7 +23911,7 @@
       "import": "import { TimeInput } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimeInput/TimeInput.jsx",
-      "summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows. It also reads TimePicker's \"02:30 PM\", and TimePicker reads this one's.",
+      "summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows, as `TimePicker`'s is.",
       "props": [
         {
           "name": "id",
@@ -24186,7 +24186,7 @@
       "import": "import { TimePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
-      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 24-hour string, \"14:30\", or null once cleared, whatever the field shows. A 12-hour `value` (\"02:30 PM\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
       "props": [
         {
           "name": "id",
@@ -24203,7 +24203,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Submitted with a form, as the 12-hour value.",
+          "description": "Submitted with a form, as the 24-hour value.",
           "deprecated": null
         },
         {
@@ -24221,7 +24221,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The time the page holds, a 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\"). The field shows it until the page passes another.",
+          "description": "The time the page holds, 24-hour (\"14:30\"); \"02:30 PM\" is read too. The field shows it until the page passes another.",
           "deprecated": null
         },
         {
@@ -24305,7 +24305,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(value)` — a 12-hour string, \"02:30 PM\", or null once cleared.",
+          "description": "`(value)` — a 24-hour string, \"14:30\", or null once cleared.",
           "deprecated": null
         },
         {

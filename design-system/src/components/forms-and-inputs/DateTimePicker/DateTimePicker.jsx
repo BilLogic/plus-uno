@@ -3,7 +3,7 @@ import useHeldValue from '../_internal/useHeldValue';
 import useFormReset from '../_internal/useFormReset';
 import PropTypes from 'prop-types';
 import DatePicker from '../DatePicker/DatePicker';
-import TimePicker from '../TimePicker/TimePicker';
+import TimePicker, { parseTime } from '../TimePicker/TimePicker';
 import useFieldId from '../useFieldId';
 import { FieldCaption, FieldLabel } from '@/lib/field';
 import { formatDisplay, formatIso, parseDate } from '../_internal/dates';
@@ -31,14 +31,12 @@ const parseLegacyDate = (input) => {
     return parseDate(input);
 };
 
-/** A 12-hour string ("02:30 PM") into 24-hour parts, or null until both halves are set. */
-const parseTimeText = (value) => {
-    if (!value) return null;
-    const match = value.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
-    if (!match) return null;
-    const h12 = parseInt(match[1], 10) % 12;
-    const period = match[3].toUpperCase();
-    return { hours: period === 'PM' ? h12 + 12 : h12, minutes: parseInt(match[2], 10) };
+/** A time ("14:30" or "02:30 PM") into its parts, or null until there is one. */
+const timeParts = (value) => {
+    const time = parseTime(value);
+    if (!time) return null;
+    const [hours, minutes] = time.split(':').map(Number);
+    return { hours, minutes };
 };
 
 /**
@@ -138,12 +136,14 @@ onBlur,
         return date ? formatIso(date) : '';
     };
     const [dateIso, keepDate] = useHeldValue(dateValue === undefined ? undefined : readDate(dateValue), readDate(defaultDateValue));
-    const [timeText, keepTime] = useHeldValue(timeValue === undefined ? undefined : (timeValue || ''), defaultTimeValue || '');
+    // Held as TimePicker reports it, so a date change hands back the same shape a time change does.
+    const readTime = (input) => parseTime(input) || '';
+    const [timeText, keepTime] = useHeldValue(timeValue === undefined ? undefined : readTime(timeValue), readTime(defaultTimeValue));
 
     // A form's Reset. The two fields below are handed their values, so the starting ones are put back here.
     useFormReset(() => document.getElementById(timeInputId), () => {
         keepDate(readDate(defaultDateValue));
-        keepTime(defaultTimeValue || '');
+        keepTime(readTime(defaultTimeValue));
     });
 
     /**
@@ -152,7 +152,7 @@ onBlur,
      */
     const report = (iso, text, details) => {
         if (!onValueChange) return true;
-        const time = parseTimeText(text);
+        const time = timeParts(text);
         const change = {
             date: formatDisplay(iso) || null,
             time: text || null,
@@ -171,7 +171,7 @@ onBlur,
     };
 
     const utc = useMemo(() => {
-        const time = parseTimeText(timeText);
+        const time = timeParts(timeText);
         return (dateIso && time) ? wallTimeToUtc({ date: dateIso, hours: time.hours, minutes: time.minutes, timeZone: zone }) : null;
     }, [dateIso, timeText, zone]);
     const caption = useMemo(
@@ -283,7 +283,7 @@ DateTimePicker.propTypes = {
     timePlaceholder: PropTypes.string,
     /** The date the page holds. The field shows it, whatever is picked, until the page passes another. */
     dateValue: PropTypes.string,
-    /** The time the page holds, such as `02:30 PM`. */
+    /** The time the page holds, 24-hour such as `14:30`; `02:30 PM` is read too. */
     timeValue: PropTypes.string,
     /** The date the field starts with when the page does not hold it. */
     defaultDateValue: PropTypes.string,
@@ -316,7 +316,7 @@ DateTimePicker.propTypes = {
     otherPerson: PropTypes.string,
     className: PropTypes.string,
     style: PropTypes.object,
-    /** `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store. */
+    /** `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `time` is 24-hour `14:30`; `utc` is the one to store. */
     onValueChange: PropTypes.func,
     onFocus: PropTypes.func,
     onBlur: PropTypes.func

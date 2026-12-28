@@ -165,7 +165,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |
 | `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
 | `dateValue` | string | — | The date the page holds. The field shows it, whatever is picked, until the page passes another. |
-| `timeValue` | string | — | The time the page holds, such as `02:30 PM`. |
+| `timeValue` | string | — | The time the page holds, 24-hour such as `14:30`; `02:30 PM` is read too. |
 | `defaultDateValue` | string | — | The date the field starts with when the page does not hold it. |
 | `defaultTimeValue` | string | — | The time the field starts with when the page does not hold it. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
@@ -184,7 +184,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `otherPerson` | string | — | Who the other person is, as the caption says it: "the student". |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
-| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store. |
+| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `time` is 24-hour `14:30`; `utc` is the one to store. |
 | `onFocus` | func | — | — |
 | `onBlur` | func | — | — |
 
