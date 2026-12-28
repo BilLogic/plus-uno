@@ -1133,7 +1133,7 @@ export const EXCLUDED = [
     trigger: 'storybook-gate',
     kind: 'spawn',
     spawnReason: '`node --test` over real Chromium pages; the result is that run\'s exit code.',
-    reason: 'the eval\'s browser rehearsals need Playwright Chromium and several minutes, so test:scripts runs them only for a change to the eval, and every batch runs them all here.',
+    reason: 'browser rehearsals of the eval: test:scripts runs them only when the eval changes; every batch runs them here.',
   },
   {
     name: 'test:design-system',
