@@ -60,7 +60,15 @@ same steps, same order, same card.
 ## 1. Ground the brief — unconditional, scoped
 
 No path from PRD to prototyping skips grounding, at any fidelity. A sketch (§0)
-does only the prior-art and already-in-code checks.
+does the card read below, when the work has a card, plus the prior-art and
+already-in-code checks.
+
+- **Work from a Roadmap card reads the card and what it links, before building,
+  sketches included.** A short request drops what the card holds: a research
+  demo, a recording of today's behavior, a scope line. Open each link that shows
+  what to build or what exists today. List any you could not open, say so before
+  building, keep every claim about it to what you read, and where you fill a gap to show a
+  screen, label it as placeholder.
 
 - Pull user flows, constraints, and current-state context from `uno-blueprint`,
   **scoped to this project's Roadmap card** plus globally-flagged constraints.
