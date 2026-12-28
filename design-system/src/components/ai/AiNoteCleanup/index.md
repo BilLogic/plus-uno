@@ -2,7 +2,7 @@
 
 # AiNoteCleanup
 
-`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with "Tidy up" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, "Reading your note" then "Fixing wording only". - **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers "Undo all" and "Keep all". `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. When it returns a promise that rejects, every change can be decided again. Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.
+`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with "Tidy up" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, "Reading your note" then "Fixing wording only". - **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers "Undo all" and "Keep all". Mod and Z takes back the last Keep or Undo while changes are left, and Mod, Shift and Z makes it again. `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. When it returns a promise that rejects, every change can be decided again. Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.
 
 **Import:** `import { AiNoteCleanup } from '@/components';`
 
@@ -62,6 +62,7 @@ The component has no "no changes" state and no timeout. The page ends the work, 
 - **The review is a group** named "{label}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words. It keeps the field's padding so the words do not jump, and draws the PLUS focus ring on focus-visible (with no default outline on script focus).
 - **While working**, the light sweep paints behind the read-only field with no blend mode, so it reads in both light and dark themes.
 - **One status line announces** each step, the changes left to review and "All changes decided".
+- **A choice can be taken back.** Mod and Z reverses the last Keep or Undo while changes are left, and Mod, Shift and Z makes it again. After the last change the note has gone to the page, so there is nothing left to reverse.
 - **Focus stays in the component.** It is on the note while working, then moves to the first change, to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
 - **Reduced motion** drops the sweep of light and shortens the review's fade.
 
@@ -122,7 +123,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/label`. Composes: `AiIcon`, `Button`, `GenerativeBorder`, `Icon`, `Popup`, `TextArea`.
+ui-sdk: `core`, `react/label`. Composes: `AiIcon`, `Button`, `GenerativeBorder`, `Icon`, `Popup`, `TextArea`.
 Agent layer `ai-note-cleanup`: state `label`, `status`, `value`, `left`, `changes`.
 Events: `onValueChange`, `onTidy`, `onResolve`.
 

@@ -1,0 +1,271 @@
+@use '../../../styles/state' as *;
+
+.plus-time-tracks {
+    --_name: var(--field-width-xs);
+    --_lane: var(--control-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    min-inline-size: 0;
+}
+
+.plus-time-tracks__row {
+    display: grid;
+    grid-template-columns: var(--_name) minmax(0, 1fr);
+    column-gap: var(--inline-md);
+    align-items: center;
+}
+
+.plus-time-tracks__name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--inline-sm);
+    min-inline-size: 0;
+    color: var(--ds-text-subtle);
+    overflow-wrap: anywhere;
+}
+
+.plus-time-tracks__track {
+    position: relative;
+    isolation: isolate;
+    block-size: calc(var(--_lane) * var(--_lanes, 1));
+    border-radius: var(--radius-control-md);
+    background-color: var(--ds-surface-sunken);
+    print-color-adjust: exact;
+    user-select: none;
+}
+
+// A drag on a track or a block is the component's, so a finger does not scroll the page from them.
+.plus-time-tracks:not([data-readonly]) .plus-time-tracks__track:not(:has([data-locked])) {
+    touch-action: none;
+}
+
+.plus-time-tracks__line,
+.plus-time-tracks__now {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--_at);
+    pointer-events: none;
+}
+
+.plus-time-tracks__line {
+    border-inline-start: var(--border-width-default) solid var(--ds-border);
+}
+
+.plus-time-tracks__now {
+    border-inline-start: var(--border-width-selected) solid var(--ds-border-selected);
+}
+
+.plus-time-tracks__ticks {
+    position: relative;
+    block-size: 1lh;
+    margin-inline-start: calc(var(--_name) + var(--inline-md));
+    color: var(--ds-text-subtle);
+}
+
+.plus-time-tracks__tick {
+    position: absolute;
+    inset-inline-start: var(--_at);
+    translate: -50% 0;
+    white-space: nowrap;
+
+    // The end labels stay inside the axis.
+    &:first-child {
+        translate: 0 0;
+    }
+
+    &:last-child:not(:first-child) {
+        translate: -100% 0;
+    }
+}
+
+[dir='rtl'] .plus-time-tracks__tick:not(:first-child):not(:last-child) {
+    translate: 50% 0;
+}
+
+[dir='rtl'] .plus-time-tracks__tick:last-child:not(:first-child) {
+    translate: 100% 0;
+}
+
+.plus-time-tracks__block {
+    @include plus-ring-reset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 var(--pad-x-sm);
+    overflow: hidden;
+    border: var(--border-width-default) solid var(--ds-surface);
+    border-radius: var(--radius-control-md);
+    background-color: var(--_fill);
+    color: var(--_ink);
+    text-align: start;
+    print-color-adjust: exact;
+    // Selecting and lifting fade. Where a block sits follows the pointer at once.
+    transition:
+        border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast),
+        box-shadow var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+
+    --_fill: var(--ds-background-neutral);
+    --_ink: var(--ds-text);
+    --_stroke: var(--ds-border-bold);
+
+    &[data-appearance='primary'] {
+        --_fill: var(--ds-background-brand-bold);
+        --_ink: var(--ds-text-inverse);
+        --_stroke: var(--ds-border-brand);
+    }
+
+    @each $name in success, warning, danger, information {
+        &[data-appearance='#{$name}'] {
+            --_fill: var(--ds-background-#{$name}-subtler);
+            --_stroke: var(--ds-border-#{$name});
+        }
+    }
+
+    // Dashed, so "not settled" shows without the color.
+    &[data-outlined] {
+        --_ink: var(--ds-text);
+        background-color: var(--ds-surface);
+        border-color: var(--_stroke);
+        border-style: dashed;
+        // Above the now line, which would otherwise cut through its words.
+        z-index: 1;
+    }
+
+    &[data-selected] {
+        border: var(--border-width-selected) solid var(--ds-border-selected);
+    }
+
+    &:focus-visible {
+        @include plus-ring($ring-offset: 0, $ring-width: var(--focus-ring-width));
+        z-index: 2;
+    }
+
+    &:not([data-locked]) {
+        cursor: grab;
+    }
+
+    &[data-dragging],
+    &[data-resizing],
+    &[data-drawing] {
+        cursor: grabbing;
+        z-index: 2;
+        box-shadow: var(--ds-shadow-overlay);
+    }
+
+    &:is(button)[data-locked] {
+        cursor: pointer;
+    }
+}
+
+.plus-time-tracks__text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    pointer-events: none;
+}
+
+.plus-time-tracks__label,
+.plus-time-tracks__range {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.plus-time-tracks__label {
+    font-weight: var(--type-weight-medium);
+}
+
+.plus-time-tracks__edge {
+    position: absolute;
+    inset-block: 0;
+    inline-size: var(--inline-lg);
+    cursor: ew-resize;
+
+    &[data-span-edge='start'] {
+        inset-inline-start: 0;
+    }
+
+    &[data-span-edge='end'] {
+        inset-inline-end: 0;
+    }
+}
+
+.plus-time-tracks[data-spacing='compact'] {
+    --_lane: var(--inline-xl);
+
+    .plus-time-tracks__block {
+        padding: 0;
+        border-radius: var(--radius-full);
+    }
+
+    // Read, not shown: a thin bar has no room for words.
+    .plus-time-tracks__text {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+.plus-time-tracks[data-orientation='vertical'] {
+    flex-direction: row;
+
+    .plus-time-tracks__row {
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto var(--_length, calc(var(--row-height-lg) * 6));
+        min-inline-size: 0;
+    }
+
+    .plus-time-tracks__track {
+        block-size: auto;
+        align-self: stretch;
+    }
+
+    .plus-time-tracks__line,
+    .plus-time-tracks__now {
+        inset-block: var(--_at) auto;
+        inset-inline: 0;
+        border-inline-start: none;
+        border-block-start: var(--border-width-default) solid var(--ds-border);
+    }
+
+    .plus-time-tracks__now {
+        border-block-start: var(--border-width-selected) solid var(--ds-border-selected);
+    }
+
+    .plus-time-tracks__ticks {
+        order: -1;
+        inline-size: var(--_name);
+        block-size: auto;
+        margin-inline-start: 0;
+        margin-block-start: calc(var(--control-sm) + var(--stack-sm));
+    }
+
+    .plus-time-tracks__tick {
+        inset-inline-start: 0;
+        inset-block-start: var(--_at);
+        translate: 0 -50%;
+    }
+
+    .plus-time-tracks__edge {
+        inset-block: auto;
+        inset-inline: 0;
+        inline-size: auto;
+        block-size: var(--inline-lg);
+        cursor: ns-resize;
+
+        &[data-span-edge='start'] {
+            inset-block-start: 0;
+        }
+
+        &[data-span-edge='end'] {
+            inset-block-end: 0;
+        }
+    }
+}

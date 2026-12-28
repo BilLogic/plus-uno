@@ -1,0 +1,5 @@
+@use '../../../styles/state' as *;
+
+.plus-context-menu-area:focus-visible {
+    @include plus-ring;
+}

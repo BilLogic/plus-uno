@@ -4,7 +4,7 @@
 
 Main job: a part here exists to let a person enter, choose or change a value.
 
-32 components. Each row links to the generated facts; the three columns after it are the
+37 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -35,6 +35,9 @@ authored half, counted rather than assumed.
 - **[Comment](Comment/index.md)** — Use `Comment` for one entry in a threaded discussion, such as a note on a session or a reply in a review thread.
   - For a plain multi-line input with no author or thread context, use `TextArea`.
   - For formatted notes with lists or links, use `RichTextEditor`.
+- **[DateInput](DateInput/index.md)** — Use `DateInput` when a person already knows the exact date and typing is fastest. Value and `onValueChange(value, details)` use an ISO date, `2026-11-02`.
+  - `DatePicker`: use when choosing is easier than typing.
+  - `DateTimePicker`: use when a date and a time are chosen together.
 - **[DatePicker](DatePicker/index.md)** — Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows it as MM/DD/YYYY.
   - For a time of day with no date, use `TimePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
@@ -42,6 +45,8 @@ authored half, counted rather than assumed.
 - **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows it as MM/DD/YYYY.
   - For a date or date range with no time, use `DatePicker`.
   - For a time of day with no date, use `TimePicker`.
+- **[Field](Field/index.md)** — Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption, so putting one inside `Field` names it twice.
+  - For a group of controls under one name, use `Fieldset`.
 - **[Fieldset](Fieldset.md)** — Use `Fieldset` when a set of mixed controls shares one legend and one validation message, such as related text fields asked together.
   - For a group of radio buttons under one question, use `RadioGroup`.
   - For a group of checkboxes under one question, use `CheckboxGroup`.
@@ -61,6 +66,10 @@ authored half, counted rather than assumed.
   - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
   - For several lines, use `TextArea`: `appearance="subtle"` edits them in place, grows with the text, and Enter starts a new line.
 - **[InlineEditableTextfield](InlineEditableTextfield/index.md)** — InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed. Save queueing, record switching (`key` per record), handler record-binding, and save timeouts follow `InlineEdit` — see the `InlineEdit` docs.
+- **[Listbox](Listbox/index.md)** — Use `Listbox` when a short or medium list of options should stay in view while a person chooses, such as beside a preview. It grows to 320 and then scrolls.
+  - `Select`: the same choice from a list that opens in a field.
+  - `PopupSelect`: from a list that opens from a button.
+  - `RadioGroup` or `CheckboxGroup`: a few options that need no scrolling.
 - **[OneTimeCode](OneTimeCode/index.md)** — No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
   - For an ID or any other text that is not a code sent to the person, use `TextField`.
   - For a password, use `TextField` with `type="password"`.
@@ -129,12 +138,18 @@ authored half, counted rather than assumed.
   - For finding a record in a list by typing, use `SearchField`.
   - For picking a value from a list of options, use `Select`.
   - For dates or times, use `DatePicker`, `TimePicker` or `DateTimePicker`.
+- **[TimeInput](TimeInput/index.md)** — Use `TimeInput` when a person already knows the exact time and typing is fastest. Value and `onValueChange(value, details)` use a 24-hour time, `14:30`, whatever clock is shown.
+  - `TimePicker`: use when choosing is easier than typing.
+  - `DateTimePicker`: use when a date and a time are chosen together.
 - **[TimePicker](TimePicker/index.md)** — Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
   - For a date or date range with no time, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
 - **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
   - For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
   - For a flat list of options with no hierarchy, use `Select`.
+- **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
+  - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
+  - To choose one value for a form field, use `Select` or `PopupSelect`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -145,19 +160,22 @@ authored half, counted rather than assumed.
 | [ChoiceGrid](ChoiceGrid/index.md) | 12 | ✅ | ✅ | ✅ |
 | [ColorPicker](ColorPicker/index.md) | 23 | ✅ | ✕ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
+| [DateInput](DateInput/index.md) | 26 | ✅ | ✕ | ✅ |
 | [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
 | [DateTimePicker](DateTimePicker/index.md) | 33 | ✅ | ✅ | ✅ |
+| [Field](Field/index.md) | 14 | ✅ | ✕ | ✅ |
 | [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 28 | ✅ | ✅ | ✅ |
 | [FilterMenu](FilterMenu/index.md) | 16 | ✅ | ✕ | ✅ |
 | [InlineEdit](InlineEdit/index.md) | 18 | ✅ | ✅ | ✅ |
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |
+| [Listbox](Listbox/index.md) | 25 | ✅ | ✕ | ✅ |
 | [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |
 | [RadioGroup](RadioGroup/index.md) | 21 | ✅ | ✅ | ✅ |
-| [Range](Range/index.md) | 15 | ✅ | ✅ | ✅ |
+| [Range](Range/index.md) | 20 | ✅ | ✅ | ✅ |
 | [Rating](Rating/index.md) | 16 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |
@@ -168,10 +186,12 @@ authored half, counted rather than assumed.
 | [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
+| [TimeInput](TimeInput/index.md) | 25 | ✅ | ✕ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
+| [TriggerMenu](TriggerMenu/index.md) | 5 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)
+**Authored coverage:** When to use 36/37 (97%) · Correct/incorrect 27/37 (73%) · Accessibility 36/37 (97%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

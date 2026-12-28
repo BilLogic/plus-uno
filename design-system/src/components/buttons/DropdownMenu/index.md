@@ -4,7 +4,7 @@
 
 DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). A trigger that is disabled or saving, or in a disabled group, does not open it, and closes it when it is open. The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.
 
-Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions, context menu, menu button, dropdown button.
+Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions, right click menu, menu button, dropdown button.
 
 **Import:** `import { DropdownMenu } from '@/components';`
 
@@ -14,7 +14,7 @@ Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions
 
 **Source:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx`
 
-**Stories:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.stories.jsx` — Overview, Placements, Spacing, WithSections, Loading, LoadFailed, EscapeCloses, MenuKeyboardNavigation, Interactive, Default, Open, OpensWithAFade, CompactRows, FilterTrigger, DisabledRow, DisabledRowWithReason, HoveredState, KeyboardFocus, OpenMenuEdge, BestPracticesLive, Overflow, CheckboxAndRadioRows, Menubar, CheckboxRowsAreSeparate
+**Stories:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.stories.jsx` — Overview, Placements, Spacing, WithSections, Loading, LoadFailed, EscapeCloses, MenuKeyboardNavigation, Interactive, Default, Open, OpensWithAFade, CompactRows, FilterTrigger, DisabledRow, DisabledRowWithReason, HoveredState, KeyboardFocus, OpenMenuEdge, BestPracticesLive, Overflow, CheckboxAndRadioRows, Menubar, CheckboxRowsAreSeparate, RightClick
 
 **Storybook page:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.mdx`
 
@@ -112,7 +112,7 @@ The Tooltip is on only while the label is clipped, and the item keeps its row he
 - `PopupSelect`: use when picking one view or filter value from a button.
 - `PageHeader`: use when placing page-level actions and overflow menus in a header row.
 
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup` · `Toolbar`
 
 ## Parts
 
@@ -128,6 +128,10 @@ Dropdown menu exports six row parts: `DropdownMenuSection` (called a section bel
 ### Menubar
 
 `Menubar` puts several menus in one row with a single tab stop. Left and Right move between the triggers, Down opens a menu, and Right while one is open opens the next. It needs a `label`, such as "Session menus".
+
+### Context menu
+
+`ContextMenu` opens the same rows on an area: by right-click, long press, or Shift+F10 and the menu key while the area has focus. Pass the area as `trigger` and name the menu with `label`. Give every action in it a visible way in too, since a right-click is easy to miss. `disabled` leaves the browser's own menu there.
 
 ### States
 

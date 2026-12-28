@@ -1014,7 +1014,7 @@
       "import": "import { AiNoteCleanup } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.jsx",
-      "summary": "`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with \"Tidy up\" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, \"Reading your note\" then \"Fixing wording only\". - **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers \"Undo all\" and \"Keep all\". `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. When it returns a promise that rejects, every change can be decided again. Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.",
+      "summary": "`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with \"Tidy up\" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, \"Reading your note\" then \"Fixing wording only\". - **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers \"Undo all\" and \"Keep all\". Mod and Z takes back the last Keep or Undo while changes are left, and Mod, Shift and Z makes it again. `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. When it returns a promise that rejects, every change can be decided again. Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.",
       "props": [
         {
           "name": "label",
@@ -1191,6 +1191,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/label"
         ],
         "uses": [
@@ -5674,6 +5675,291 @@
       }
     },
     {
+      "name": "DateInput",
+      "kind": "component",
+      "import": "import { DateInput } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/DateInput/DateInput.jsx",
+      "summary": "DateInput — a date typed one part at a time (month, day, year, in the order the locale writes them), for a date a person knows by heart, such as a birthday. There is no calendar; to choose a day by looking at a month, use `DatePicker`. ui-sdk's DateInput in a PLUS field. The value is an ISO date, `2026-11-02`, or with a time `granularity` a local date and time, `2026-11-02T14:30`.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the group of parts. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Submits the value with a form.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the field. It names the group, and a press on it focuses the first part.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A form does not submit while the field is empty or half typed.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides the label visually. It still names the field.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help under the field. A message takes its place.",
+          "deprecated": null
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The language whose order, separators and clock it shows. The page's when left out.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` is 40; `compact` is 32.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Dims the field and takes it out of the tab order and the form.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the value without letting it change.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the error border; `errorMessage` says why. A value outside `min` and `max` does this by itself.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Why the value is not accepted, under the box.",
+          "deprecated": null
+        },
+        {
+          "name": "warningMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A caution under the box; the value still stands.",
+          "deprecated": null
+        },
+        {
+          "name": "successMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Confirmation under the box.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class on the field's wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the field's wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "An ISO date, `2026-11-02`, or `null` for empty. Leave it out to let the field keep its own.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The date an uncontrolled field starts with.",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The earliest date allowed, ISO.",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The latest date allowed, ISO.",
+          "deprecated": null
+        },
+        {
+          "name": "unavailable",
+          "type": "any",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Days that can't be chosen, as `Calendar` matchers: dates, ranges, weekdays or a function.",
+          "deprecated": null
+        },
+        {
+          "name": "granularity",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "day",
+            "hour",
+            "minute",
+            "second"
+          ],
+          "description": "The smallest part shown. A time part makes the value a date and time.",
+          "deprecated": null
+        },
+        {
+          "name": "hourCycle",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "12",
+            "24"
+          ],
+          "description": "A 12 or 24 hour clock. The locale's when left out.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "States",
+        "RightToLeft",
+        "OrderRightToLeft",
+        "Typing",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "react/date-input",
+          "react/field",
+          "react/label",
+          "react/scroll-area"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
       "name": "DatePicker",
       "kind": "component",
       "import": "import { DatePicker } from '@/components';",
@@ -7071,7 +7357,8 @@
         "Overflow",
         "CheckboxAndRadioRows",
         "Menubar",
-        "CheckboxRowsAreSeparate"
+        "CheckboxRowsAreSeparate",
+        "RightClick"
       ],
       "tokens": [
         "--available-height",
@@ -8049,6 +8336,164 @@
           "onFeedback",
           "onCommentChange"
         ]
+      }
+    },
+    {
+      "name": "Field",
+      "kind": "component",
+      "import": "import { Field } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/Field/Field.jsx",
+      "summary": "`Field` -- the label, caption and error every PLUS field draws, around a control PLUS has no field for, such as a list that stays open or a picker of your own. `TextField`, `Select` and the rest already draw theirs. The one child gets `id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`, `aria-required` and `disabled`. A function child is called with the same, to put them on the right element.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The control's id. One is made when you leave it out.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Names the control.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case after the label.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Keeps the label for a screen reader and takes it out of sight.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help under the control. A message takes its place.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Draws the error and sets `aria-invalid`; `errorMessage` says why, and is announced.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shown in place of `caption` when `invalid` is true.",
+          "deprecated": null
+        },
+        {
+          "name": "warningMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A warning under the control. The value is accepted.",
+          "deprecated": null
+        },
+        {
+          "name": "successMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A confirmation under the control.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Tells a screen reader the control has to be filled in.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Greys the label and tells the control.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names for the outer element.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "element or func",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The control, or a function called with the props to put on it.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Tones",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/label"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "invalid",
+          "required",
+          "disabled"
+        ],
+        "events": []
       }
     },
     {
@@ -12053,6 +12498,295 @@
       }
     },
     {
+      "name": "Listbox",
+      "kind": "component",
+      "import": "import { Listbox } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/Listbox/Listbox.jsx",
+      "summary": "Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `loop`, `data-*`.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the list. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Submits the choice with a form, one entry per pick.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the list. It names the list.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "A form does not submit with nothing picked.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Hides the label visually. It still names the list.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help under the list. A message takes its place.",
+          "deprecated": null
+        },
+        {
+          "name": "options",
+          "type": "array",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Strings, or objects with `value`, `label`, `description`, `disabled`, `group`, `elemBefore` and `elemAfter`, as Select takes.",
+          "deprecated": null
+        },
+        {
+          "name": "multiple",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Several options can be picked; the value is then a list.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The picked option's `value`, a list with `multiple`, or `null` for none.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The choice an uncontrolled list starts with.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(value, details)`; `details.cancel()` keeps the old choice.",
+          "deprecated": null
+        },
+        {
+          "name": "onHighlight",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(item, details)` as the arrows or the pointer reach a row, for a preview beside the list.",
+          "deprecated": null
+        },
+        {
+          "name": "marker",
+          "type": "enum",
+          "required": false,
+          "default": "'check'",
+          "values": [
+            "check",
+            "radio",
+            "none"
+          ],
+          "description": "How a single pick is marked: a check at the row's end, a radio before it, or the fill alone. A `multiple` list shows checkboxes.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": "'default'",
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` draws 32 rows; `compact` draws 24 rows.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Dims the list and takes it out of the tab order and the form.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The list can be browsed but the choice stays.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Draws the error border; `errorMessage` says why.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Why the choice is not accepted.",
+          "deprecated": null
+        },
+        {
+          "name": "warningMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the warning border and says this.",
+          "deprecated": null
+        },
+        {
+          "name": "successMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Says the choice is confirmed.",
+          "deprecated": null
+        },
+        {
+          "name": "emptyMessage",
+          "type": "node",
+          "required": false,
+          "default": "'No options'",
+          "values": null,
+          "description": "Shown when `options` is empty.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class on the field wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the field wrapper.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "Picking",
+        "Multiple",
+        "Groups",
+        "States",
+        "RightToLeft",
+        "Interactive"
+      ],
+      "tokens": [
+        "--border-width-default",
+        "--dropdown-menu-max-height",
+        "--ds-background-disabled",
+        "--ds-background-input",
+        "--ds-background-neutral",
+        "--ds-border-danger",
+        "--ds-border-disabled",
+        "--ds-border-input",
+        "--ds-border-warning",
+        "--ds-text",
+        "--popup-radius"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/combobox",
+          "react/field",
+          "react/label",
+          "react/listbox",
+          "react/select"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onValueChange",
+          "onHighlight"
+        ]
+      }
+    },
+    {
       "name": "Logo",
       "kind": "component",
       "import": "import { Logo } from '@/components';",
@@ -13792,7 +14526,9 @@
         "OverlayOpensInView",
         "OverlayTextOnlyFocus",
         "OverlayControlFocus",
-        "TestEvenSides"
+        "TestEvenSides",
+        "AsADrawer",
+        "DrawerReopenedByThePage"
       ],
       "tokens": [
         "--body-sm",
@@ -14887,7 +15623,7 @@
       "import": "import { PromptInput } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/PromptInput/PromptInput.jsx",
-      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onValueChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
+      "summary": "Where a person writes to the AI: a composer. The text area spans the top and grows from one line to five, then scrolls. Picked skill and staged files sit above it; a toolbar row sits beneath, with tools at the start and extra actions plus send at the end. - **value / defaultValue / onValueChange** control or seed the text. Uncontrolled, the field clears itself after a send; controlled, the owner clears it in `onSubmit`. - **onSubmit(text, { skill, attachments })** runs on Enter or the send button. A message sends on text, a picked skill or an uploaded file. Shift+Enter starts a new line. Nothing sends while a file uploads, while disabled or loading, or while an input method is mid-composition. - **skills** adds the Skills button and the `/` list. One skill at most, held by `skill` / `defaultSkill` / `onSkillChange`. - **mentions** adds the `@` list: a pick writes the name in the text. - **onAddFiles(files, source)** adds the attach button, drop and paste. The owner uploads the files and passes them back through `attachments`. A file that breaks `accept` or `maxFiles` is turned away and named under the field. - **history** holds earlier messages, oldest first. ArrowUp on the first line brings them back, and ArrowDown returns to what was being typed. - **isLoading** turns the send button into Stop (`onStop`) and rings the field in a `GenerativeBorder`. A PLUS composition of `FieldBox`, `Tag`, `FileItem`, `IconButton` and `GenerativeBorder`.",
       "props": [
         {
           "name": "id",
@@ -15034,6 +15770,15 @@
           "deprecated": null
         },
         {
+          "name": "history",
+          "type": "arrayOf",
+          "required": false,
+          "default": "NO_ITEMS",
+          "values": null,
+          "description": "Earlier messages, oldest first. ArrowUp on the first line brings the last one back; ArrowDown past the newest returns the draft.",
+          "deprecated": null
+        },
+        {
           "name": "mentions",
           "type": "arrayOf",
           "required": false,
@@ -15115,6 +15860,7 @@
         "ButtonStaysBottom",
         "RingFollowsField",
         "EnterSends",
+        "EarlierMessages",
         "ShiftEnterStartsALine",
         "CannotSendWhenEmpty",
         "Loading",
@@ -15952,7 +16698,7 @@
       "import": "import { Range } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Range/Range.jsx",
-      "summary": "Range — slider over a numeric span. A range input carries its value, never its meaning: \"49\" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.",
+      "summary": "Range — slider over a numeric span. A range input carries its value, never its meaning: \"49\" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. A `value` of two numbers draws two handles that stop at each other; the label then names the pair and `thumbLabels` name the handles. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.",
       "props": [
         {
           "name": "id",
@@ -16010,20 +16756,20 @@
         },
         {
           "name": "value",
-          "type": "number",
+          "type": "number or arrayOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": "The current value, for a controlled slider. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled.",
+          "description": "The current value, for a controlled slider: a number, or `[start, end]` for two handles. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled.",
           "deprecated": null
         },
         {
           "name": "defaultValue",
-          "type": "number",
+          "type": "number or arrayOf",
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The starting value of an uncontrolled slider. Two numbers, `[start, end]`, draw two handles.",
           "deprecated": null
         },
         {
@@ -16050,7 +16796,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with `(value, details)` as the value moves.",
+          "description": "Called with `(value, details)` as the value moves. With two handles `value` is the pair and `details.thumb` says which moved.",
           "deprecated": null
         },
         {
@@ -16072,6 +16818,54 @@
             "edge"
           ],
           "description": "`edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`.",
+          "deprecated": null
+        },
+        {
+          "name": "largeStep",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "How far Page Up, Page Down and Shift with an arrow move. Ten steps when left out.",
+          "deprecated": null
+        },
+        {
+          "name": "minStepsBetweenThumbs",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "With two handles, how many steps apart they stay.",
+          "deprecated": null
+        },
+        {
+          "name": "thumbLabels",
+          "type": "arrayOf",
+          "required": false,
+          "default": "['Minimum', 'Maximum']",
+          "values": null,
+          "description": "With two handles, the accessible names of the start and end handle.",
+          "deprecated": null
+        },
+        {
+          "name": "appearance",
+          "type": "enum",
+          "required": false,
+          "default": "'standard'",
+          "values": [
+            "standard",
+            "strip"
+          ],
+          "description": "`strip` draws a tall track with a bar for each handle, for picking a part of a recording or a timeline.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks drawn over the track, such as where a video is now. Place them by percentage with `insetInlineStart`, and keep them out of the pointer's way.",
           "deprecated": null
         },
         {
@@ -16106,17 +16900,30 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "DisabledState"
+        "DisabledState",
+        "TwoHandles",
+        "TwoHandlesKeys",
+        "Strip"
       ],
       "tokens": [
+        "--border-width-selected",
         "--control-md",
+        "--control-xl",
         "--ds-background-disabled",
         "--ds-background-neutral",
+        "--ds-background-selected",
         "--ds-background-selected-bold",
         "--ds-background-selected-bold-hovered",
+        "--ds-border-disabled",
+        "--ds-border-focused",
+        "--ds-border-selected",
         "--ds-icon-disabled",
         "--ds-shadow-raised",
+        "--focus-ring-width",
+        "--inline-md",
         "--radius-full",
+        "--radius-md",
+        "--radius-sm",
         "--range-dot-size-default",
         "--range-track-height-4",
         "--stack-sm"
@@ -16590,14 +17397,14 @@
           "react/field",
           "react/label",
           "react/menu",
-          "react/primitive",
-          "react/toolbar"
+          "react/primitive"
         ],
         "uses": [
           "Button",
           "DropdownMenu",
           "Icon",
-          "IconButton"
+          "IconButton",
+          "Toolbar"
         ],
         "agent": [
           {
@@ -17207,7 +18014,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Row 2, at the start: the views, Tabs in the pill appearance, two or more of them; with one view leave the slot empty. Under page tabs there is no views row: a switch such as Status is a quick filter after Search. It scrolls sideways when it does not fit.",
+          "description": "Row 2, at the start: the views, Tabs in the pill appearance, two or more of them; with one view leave the slot empty. Under page tabs there is no views row: a switch such as Status is a quick filter after Search. It scrolls sideways when it does not fit. Tabs here make the content below their tab panel.",
           "deprecated": null
         },
         {
@@ -19595,6 +20402,142 @@
         "agent": [],
         "states": [],
         "events": []
+      }
+    },
+    {
+      "name": "SplitView",
+      "kind": "component",
+      "import": "import { SplitView } from '@/components';",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/SplitView/SplitView.jsx",
+      "summary": "SplitView: two or more panes a person resizes against each other, such as a recording beside its transcript. It is built on ui-sdk's Resizable: the handle drags, steps with the arrow keys (Shift for 10%), goes to its limit with Home and End, and collapses a collapsible pane with Enter or a double press. A layout is one percentage per pane, adding up to 100.",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "enum",
+          "required": false,
+          "default": "'horizontal'",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "`horizontal` panes sit side by side; `vertical` panes stack, and need a height.",
+          "deprecated": null
+        },
+        {
+          "name": "appearance",
+          "type": "enum",
+          "required": false,
+          "default": "'bordered'",
+          "values": [
+            "bordered",
+            "plain"
+          ],
+          "description": "`bordered` draws a box around the panes; `plain` draws only the lines between them.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Each pane's size in percent, in order, when the page holds them.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The sizes at first, when the SplitView holds them.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `(value, details)` as the sizes change. `details.cancel()` keeps the old ones.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueCommit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called once a drag or a key ends, with `(value, details)`: the moment to save.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Stops every handle.",
+          "deprecated": null
+        },
+        {
+          "name": "autoSaveId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Remembers the sizes in this browser under this key. Give each pane an `id` with it.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`SplitViewPane`s with a `SplitViewHandle` between each two.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "Stacked",
+        "Collapsible",
+        "RightToLeft"
+      ],
+      "tokens": [
+        "--border-width-default",
+        "--control-lg",
+        "--ds-border",
+        "--ds-border-focused",
+        "--ds-border-input",
+        "--ds-surface",
+        "--radius-control-lg",
+        "--radius-control-md"
+      ],
+      "behavior": {
+        "parts": [
+          "react/resizable"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": [
+          "onValueChange",
+          "onValueCommit"
+        ]
       }
     },
     {
@@ -23308,12 +24251,287 @@
       }
     },
     {
+      "name": "TimeInput",
+      "kind": "component",
+      "import": "import { TimeInput } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/TimeInput/TimeInput.jsx",
+      "summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows. It also reads TimePicker's \"02:30 PM\", and TimePicker reads this one's.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of the group of parts. A generated id is used when omitted.",
+          "deprecated": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Submits the value with a form.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Visible label above the field. It names the group, and a press on it focuses the first part.",
+          "deprecated": null
+        },
+        {
+          "name": "labelMarker",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "required",
+            "optional"
+          ],
+          "description": "Marks the form's minority case in plain text after the label.",
+          "deprecated": null
+        },
+        {
+          "name": "required",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A form does not submit while the field is empty or half typed.",
+          "deprecated": null
+        },
+        {
+          "name": "isLabelHidden",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hides the label visually. It still names the field.",
+          "deprecated": null
+        },
+        {
+          "name": "info",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text for an info tooltip beside the label.",
+          "deprecated": null
+        },
+        {
+          "name": "caption",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Standing help under the field. A message takes its place.",
+          "deprecated": null
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The language whose order, separators and clock it shows. The page's when left out.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`default` is 40; `compact` is 32.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Dims the field and takes it out of the tab order and the form.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shows the value without letting it change.",
+          "deprecated": null
+        },
+        {
+          "name": "invalid",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws the error border; `errorMessage` says why. A value outside `min` and `max` does this by itself.",
+          "deprecated": null
+        },
+        {
+          "name": "errorMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Why the value is not accepted, under the box.",
+          "deprecated": null
+        },
+        {
+          "name": "warningMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A caution under the box; the value still stands.",
+          "deprecated": null
+        },
+        {
+          "name": "successMessage",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Confirmation under the box.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "`(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class on the field's wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the field's wrapper.",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A 24-hour time, `14:30`, or `null` for empty. `02:30 PM` is read too.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The time an uncontrolled field starts with.",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The earliest time allowed, `09:00`.",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The latest time allowed, `17:30`.",
+          "deprecated": null
+        },
+        {
+          "name": "granularity",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "hour",
+            "minute",
+            "second"
+          ],
+          "description": "The smallest part shown.",
+          "deprecated": null
+        },
+        {
+          "name": "hourCycle",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "12",
+            "24"
+          ],
+          "description": "A 12 or 24 hour clock. The locale's when left out.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "States",
+        "RightToLeft",
+        "OrderRightToLeft",
+        "Typing",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "react/field",
+          "react/label",
+          "react/scroll-area",
+          "react/time-input"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "required",
+          "disabled",
+          "readOnly",
+          "invalid"
+        ],
+        "events": [
+          "onValueChange"
+        ]
+      }
+    },
+    {
       "name": "TimePicker",
       "kind": "component",
       "import": "import { TimePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
-      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
       "props": [
         {
           "name": "id",
@@ -23512,6 +24730,312 @@
           "onValueChange",
           "onFocus",
           "onBlur"
+        ]
+      }
+    },
+    {
+      "name": "TimeTracks",
+      "kind": "component",
+      "import": "import { TimeTracks } from '@/components';",
+      "group": "text-and-data-display",
+      "source": "design-system/src/components/text-and-data-display/TimeTracks/TimeTracks.jsx",
+      "summary": "`TimeTracks` -- blocks with a start and an end on named tracks, such as a day's sessions or the marked moments of a recording. People can draw, move, resize and remove blocks unless it is `readOnly`.",
+      "props": [
+        {
+          "name": "tracks",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The rows blocks sit on, in order, such as days, rooms or layers.",
+          "deprecated": null
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "What the whole set is, such as \"Sessions on Monday\".",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The blocks: `{ id, track, start, end, label, appearance, outlined, disabled, tooltip }`. `start` and `end` are numbers in your own units.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "array",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The blocks to start with, when the component holds them.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next blocks and `{ reason, id, action }`; `details.cancel()` refuses them.",
+          "deprecated": null
+        },
+        {
+          "name": "selected",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The id of the selected block.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultSelected",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The block selected at first, when the component holds the selection.",
+          "deprecated": null
+        },
+        {
+          "name": "onSelectionChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a pressed block's id. Passing it, or `selected`, makes blocks buttons.",
+          "deprecated": null
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Where every track starts.",
+          "deprecated": null
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Where every track ends.",
+          "deprecated": null
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "values": null,
+          "description": "What starts and ends snap to, and what an arrow key moves by.",
+          "deprecated": null
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The shortest a block can be.",
+          "deprecated": null
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The longest a block can be.",
+          "deprecated": null
+        },
+        {
+          "name": "newSize",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "How long a block is when a click or the Add button makes it.",
+          "deprecated": null
+        },
+        {
+          "name": "overlap",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether blocks on one track may overlap, side by side in lanes.",
+          "deprecated": null
+        },
+        {
+          "name": "removable",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether Delete removes the focused block.",
+          "deprecated": null
+        },
+        {
+          "name": "createBlock",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Given `{ track, start, end }`, returns the new block (at least its `label`), or `null`. Without it, nothing can be added.",
+          "deprecated": null
+        },
+        {
+          "name": "format",
+          "type": "func",
+          "required": false,
+          "default": "String",
+          "values": null,
+          "description": "A start or end as people read it, such as a clock time.",
+          "deprecated": null
+        },
+        {
+          "name": "ticks",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Where the axis is marked and labeled.",
+          "deprecated": null
+        },
+        {
+          "name": "now",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Marks this point on every track, such as the time now.",
+          "deprecated": null
+        },
+        {
+          "name": "orientation",
+          "type": "enum",
+          "required": false,
+          "default": "'horizontal'",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "Which way time runs: across the page, or down it.",
+          "deprecated": null
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": "'default'",
+          "values": [
+            "default",
+            "compact"
+          ],
+          "description": "`compact` draws thin bars whose text is read and not shown.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Dims the whole set; nothing can be changed or selected.",
+          "deprecated": null
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Blocks can be read and selected, not changed.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names for the outer element.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Editing",
+        "Lanes",
+        "Appearances",
+        "Vertical",
+        "Disabled",
+        "Interactive",
+        "Tooltips",
+        "Pointer",
+        "RightToLeft"
+      ],
+      "tokens": [
+        "--border-width-default",
+        "--border-width-selected",
+        "--control-lg",
+        "--control-sm",
+        "--ds-background-",
+        "--ds-background-brand-bold",
+        "--ds-background-neutral",
+        "--ds-border",
+        "--ds-border-",
+        "--ds-border-bold",
+        "--ds-border-brand",
+        "--ds-border-selected",
+        "--ds-motion-appearance-fast",
+        "--ds-motion-appearance-fast-duration",
+        "--ds-shadow-overlay",
+        "--ds-surface",
+        "--ds-surface-sunken",
+        "--ds-text",
+        "--ds-text-inverse",
+        "--ds-text-subtle",
+        "--field-width-xs",
+        "--focus-ring-width",
+        "--inline-lg",
+        "--inline-md",
+        "--inline-sm",
+        "--inline-xl",
+        "--pad-x-sm",
+        "--radius-control-md",
+        "--radius-full",
+        "--row-height-lg",
+        "--stack-sm",
+        "--type-weight-medium"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/primitive"
+        ],
+        "uses": [
+          "IconButton",
+          "Tooltip"
+        ],
+        "agent": [],
+        "states": [
+          "disabled",
+          "readOnly"
+        ],
+        "events": [
+          "onValueChange",
+          "onSelectionChange"
         ]
       }
     },
@@ -23926,6 +25450,111 @@
         "events": [
           "onValueChange"
         ]
+      }
+    },
+    {
+      "name": "Toolbar",
+      "kind": "component",
+      "import": "import { Toolbar } from '@/components';",
+      "group": "buttons",
+      "source": "design-system/src/components/buttons/Toolbar/Toolbar.jsx",
+      "summary": "Toolbar: a row (or column) of related controls with one tab stop. It is built on ui-sdk's Toolbar: arrow keys move between the items, Home and End jump to the ends, and in right-to-left text Left and Right swap. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself; wrap any other button in `ToolbarButton`.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Names the toolbar for assistive tech, such as \"Text formatting\".",
+          "deprecated": null
+        },
+        {
+          "name": "orientation",
+          "type": "enum",
+          "required": false,
+          "default": "'horizontal'",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "Which way the items run, and which arrow keys move between them.",
+          "deprecated": null
+        },
+        {
+          "name": "appearance",
+          "type": "enum",
+          "required": false,
+          "default": "'bordered'",
+          "values": [
+            "bordered",
+            "plain"
+          ],
+          "description": "`bordered` draws its own box; `plain` draws none, for a toolbar inside another component's box.",
+          "deprecated": null
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Stops every item. They stay reachable by arrow keys, so the toolbar keeps its tab stop.",
+          "deprecated": null
+        },
+        {
+          "name": "loop",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether arrow keys wrap from the last item to the first.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The controls.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "Overview",
+        "Vertical",
+        "WithText",
+        "Disabled",
+        "RightToLeft"
+      ],
+      "tokens": [
+        "--border-width-default",
+        "--ds-border",
+        "--ds-surface",
+        "--pad-x-xs",
+        "--radius-control-lg",
+        "--stack-sm"
+      ],
+      "behavior": {
+        "parts": [
+          "react/toolbar"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [
+          "disabled"
+        ],
+        "events": []
       }
     },
     {
@@ -24696,6 +26325,78 @@
         "states": [],
         "events": [
           "onExpandedChange"
+        ]
+      }
+    },
+    {
+      "name": "TriggerMenu",
+      "kind": "component",
+      "import": "import { TriggerMenu } from '@/components';",
+      "group": "forms-and-inputs",
+      "source": "design-system/src/components/forms-and-inputs/TriggerMenu/TriggerMenu.jsx",
+      "summary": "`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.",
+      "props": [
+        {
+          "name": "lists",
+          "type": "arrayOf",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "One list for each character: `{ char, label, items, insert?, defaultIcon? }`.",
+          "deprecated": null
+        },
+        {
+          "name": "onSelect",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the picked item and ui-sdk's details, `trigger` among them.",
+          "deprecated": null
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with whether a list is open.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names for the outer element.",
+          "deprecated": null
+        },
+        {
+          "name": "children",
+          "type": "element",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The `TextArea` or `TextField` to type in.",
+          "deprecated": null
+        }
+      ],
+      "stories": [
+        "InUse",
+        "Interactive"
+      ],
+      "behavior": {
+        "parts": [
+          "core",
+          "react/trigger-menu"
+        ],
+        "uses": [],
+        "agent": [],
+        "states": [],
+        "events": [
+          "onSelect",
+          "onOpenChange"
         ]
       }
     },

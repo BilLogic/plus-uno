@@ -102,7 +102,7 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 - `ButtonGroup`: use when related buttons sit together in a spaced row.
 - `ProgressBar`: use when showing progress on the page rather than inside the button.
 
-Same group: `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
+Same group: `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup` · `Toolbar`
 
 ## Parts
 

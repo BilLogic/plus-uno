@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { throughCanvasWrappers } from './extras/canvas-css.mjs';
+import { notices } from './extras/notices.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ds = resolve(root, 'design-system');
@@ -15,12 +16,26 @@ const out = resolve(ds, 'dist/design-sync'); // gitignored (dist/)
 rmSync(out, { recursive: true, force: true });
 mkdirSync(resolve(out, 'fonts'), { recursive: true });
 
+// Bundled package files, for the licence notices.
+const packaged = [];
+
 await build({
   configFile: false,
   root,
   logLevel: 'warn',
   // React stays external, including the require("react") some bundled dependencies make.
-  plugins: [esmExternalRequirePlugin({ external: [/^react($|\/)/, /^react-dom($|\/)/] }), react({ include: /\.(jsx?|tsx?)$/ })],
+  plugins: [
+    esmExternalRequirePlugin({ external: [/^react($|\/)/, /^react-dom($|\/)/] }),
+    react({ include: /\.(jsx?|tsx?)$/ }),
+    {
+      name: 'plus-notices',
+      generateBundle(_, bundle) {
+        for (const chunk of Object.values(bundle)) {
+          if (chunk.type === 'chunk') packaged.push(...Object.entries(chunk.modules).filter(([, m]) => m.renderedLength).map(([id]) => id));
+        }
+      },
+    },
+  ],
   resolve: { alias: [
     { find: /^storybook\/test$/, replacement: resolve(root, '.design-sync/extras/storybook-test.js') },
     { find: /^storybook\/internal\/csf$/, replacement: resolve(root, '.design-sync/extras/storybook-csf-stub.js') },
@@ -68,6 +83,8 @@ const code = await shrinkImages(readFileSync(lib, 'utf8'));
 const shim = readFileSync(resolve(root, '.design-sync/react18-host.js'), 'utf8');
 const esbuild = createRequire(resolve(root, '.ds-sync/package.json'))('esbuild');
 writeFileSync(lib, (await esbuild.transform(`${shim}\n${code}`, { minify: true, format: 'esm', legalComments: 'none' })).code);
+// finish.mjs puts these back on the converter's output, which strips comments.
+writeFileSync(resolve(out, 'THIRD-PARTY-NOTICES.js'), notices(packaged));
 writeScreenList();
 console.log(`library ${(statSync(lib).size / 1e6).toFixed(1)} MB`);
 

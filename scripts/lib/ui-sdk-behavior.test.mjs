@@ -75,14 +75,13 @@ const parts = fs.readFileSync(`${REPO_ROOT}/docs/engineering/ui-sdk-parts.md`, '
 
 test('every row marked not wrapped is a gap, with the ui-sdk names it gives', () => {
   const names = gapsFrom(parts).flatMap((g) => g.names);
-  for (const name of ['toolbar', 'resizable', 'preferences', 'createLasso', 'listbox', 'MenuContextTrigger']) assert.ok(names.includes(name), name);
-  for (const name of ['drawer', 'file-input', 'pagination', 'ToggleGroup']) assert.ok(!names.includes(name), name);
+  for (const name of ['preferences', 'createLasso']) assert.ok(names.includes(name), name);
+  for (const name of ['toolbar', 'resizable', 'MenuContextTrigger', 'drawer', 'file-input', 'pagination', 'ToggleGroup', 'listbox', 'slider', 'date-input', 'time-input']) assert.ok(!names.includes(name), name);
 });
 
 test('a search PLUS has no component for names the ui-sdk part', () => {
   const asks = {
-    'resizable split pane': 'resizable', toolbar: 'toolbar', 'right click menu': 'MenuContextTrigger', 'context menu': 'MenuContextTrigger',
-    'keep a display preference': 'preferences', 'draw a lasso on a canvas': 'createLasso', 'always open listbox': 'listbox',
+    'keep a display preference': 'preferences', 'draw a lasso on a canvas': 'createLasso',
   };
   for (const [query, name] of Object.entries(asks)) {
     const row = lookup.find(query).results.find((r) => r.kind === 'ui-sdk');
@@ -90,11 +89,11 @@ test('a search PLUS has no component for names the ui-sdk part', () => {
     const line = render('find', lookup.find(query)).split('\n').find((l) => l.startsWith('ui-sdk'));
     assert.ok(line.length <= 160, `${line.length}: ${line}`);
   }
-  assert.match(render('find', lookup.find('resizable split pane')), /ui-sdk {4}resizable  not in PLUS: Resize two areas.* → ds_guide\("ui-sdk"\)/);
+  assert.match(render('find', lookup.find('keep a display preference')), /ui-sdk {4}preferences  not in PLUS: Keep a display preference.* → ds_guide\("ui-sdk"\)/);
 });
 
 test('a search PLUS answers names no ui-sdk part', () => {
-  for (const query of ['text field', 'form field label', 'select', 'dropdown menu', 'date picker', 'tabs', 'modal', 'toggle', 'toggle several at once', 'select several options', 'filter a table', 'side panel', 'DropdownMenu', 'button', 'empty state']) {
+  for (const query of ['text field', 'form field label', 'select', 'dropdown menu', 'date picker', 'tabs', 'modal', 'toggle', 'toggle several at once', 'select several options', 'always open listbox', 'filter a table', 'side panel', 'DropdownMenu', 'button', 'empty state']) {
     assert.equal(gapFor(query, facts.gaps), null, query);
     assert.ok(!lookup.find(query).results.some((r) => r.kind === 'ui-sdk'), query);
   }
@@ -105,8 +104,8 @@ test('a search for several toggles at once finds the Toggle group', () => {
 });
 
 test('ds_get on a ui-sdk part PLUS does not wrap returns its facts', () => {
-  const text = render('get', lookup.get(['resizable']));
-  assert.match(text, /^# resizable \(ui-sdk [\w.-]+\)\n\nPLUS has no component for this/);
-  assert.match(text, /### ui-sdk `resizable`/);
+  const text = render('get', lookup.get(['preferences']));
+  assert.match(text, /^# preferences \(ui-sdk [\w.-]+\)\n\nPLUS has no component for this/);
+  assert.match(text, /### ui-sdk `preferences`/);
   assert.match(render('get', lookup.get(['definitely-nothing'])), /unknown/);
 });

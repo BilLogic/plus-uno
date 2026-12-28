@@ -68,7 +68,7 @@ const minutesOf = (value) => {
  *
  * It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard,
  * the focus, the list and what an agent can do. ui-sdk's time input is typed
- * one part at a time and has no list, so it is not used here. What this file
+ * one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file
  * adds is reading a typed time and keeping the list in the order of the day.
  * The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its
  * own period, and typing "2:30p" or "1430" picks it.

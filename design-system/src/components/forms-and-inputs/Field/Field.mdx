@@ -1,0 +1,128 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as FieldStories from './Field.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={FieldStories} tags={['dev']} />
+
+<Title />
+A label, caption and error around a control PLUS has no field for.
+
+<DocsTabs of={FieldStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/Field"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={FieldStories.InUse} title="A control of your own" description="Pressing the label puts focus on the control." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Tones
+
+<ComponentExample of={FieldStories.Tones} title="Help, error, warning, success and disabled" description="The same captions every PLUS field draws." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={FieldStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption, so putting one inside `Field` names it twice.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For a group of controls under one name, use `Fieldset`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label.** Names the control. It can carry a `(required)` or `(optional)` marker and an info tooltip.
+2. **Control.** The one child.
+3. **Caption** (optional). Help, a warning, a confirmation or an error.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Put the wiring on the element people focus.
+
+When the child wraps its control in other elements, pass a function and spread what it receives.
+
+```jsx
+<Field label="Rooms">
+    {(wiring) => (
+        <div className="room-picker">
+            <RoomList {...wiring} />
+        </div>
+    )}
+</Field>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Name and description.** The label names the control and the caption describes it.
+- **Errors.** `invalid` marks the control invalid and announces `errorMessage`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Fieldset](?path=/docs/components-forms-and-inputs-fieldset--docs): one name over a group of controls.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>
