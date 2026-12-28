@@ -40,7 +40,8 @@ export const pageId = (component) => {
     const registered = REGISTRY[component]?.code?.storybookId;
     if (registered) return registered.replace(/--docs$/, '');
     const group = COMPONENTS.find((c) => c.name === component)?.group;
-    return group ? `components-${group}-${component.toLowerCase()}` : null;
+    // The sidebar name is the story title, so "Split view" is at split-view.
+    return group ? `components-${group}-${(SIDEBAR_NAMES.get(key(component)) ?? component).toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : null;
 };
 
 const Names = ({ of }) => of.map((component, i) => {
