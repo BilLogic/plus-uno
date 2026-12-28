@@ -371,7 +371,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 label="Session time"
                 spacing="compact"
                 dateValue={step === 'landing' ? '2026-11-18' : '2026-11-16'}
-                timeValue={step === 'landing' ? '03:00 PM' : '02:30 PM'}
+                timeValue={step === 'landing' ? '15:00' : '14:30'}
                 onValueChange={NOOP}
             />
         </div>

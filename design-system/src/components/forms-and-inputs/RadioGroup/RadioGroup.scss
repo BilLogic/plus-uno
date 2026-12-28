@@ -110,6 +110,31 @@
     }
 }
 
+// Equal columns, as many as fit at `minOptionWidth`. Cards fill their column and sit close; plain answers
+// keep their own height and the wider gap.
+.plus-radio-group-columns .plus-radio-group-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_option-min)), 1fr));
+    align-items: start;
+    column-gap: var(--inline-lg);
+}
+
+.plus-radio-group-columns.plus-radio-group-card {
+    .plus-radio-group-options {
+        align-items: stretch;
+        column-gap: var(--inline-md);
+    }
+
+    .plus-radio-group-item {
+        min-width: 0;
+
+        > [class*='-wrapper'] {
+            width: 100%;
+            height: 100%;
+        }
+    }
+}
+
 // Under the option's label, past its control and the label gap.
 .plus-radio-group-reveal {
     padding-left: calc(var(--radio-control-size) + var(--stack-md));

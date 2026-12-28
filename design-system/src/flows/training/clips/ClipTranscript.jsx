@@ -39,21 +39,21 @@ LineTime.propTypes = {
  * marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.
  * The times are one tab stop: Up, Down, Home and End move between them.
  */
-export const ClipTranscript = ({ transcript = [], time = 0, range, onSeek }) => {
+export const ClipTranscript = ({ transcript = [], time = 0, range, onSeek, boxRef }) => {
     const lines = usePrimitive(transcriptLines, {});
     const listRef = useRef(null);
     const now = lineAt(transcript, time);
 
     // In a box that scrolls on its own, the line being said stays in view. The page itself never moves.
     useEffect(() => {
-        const box = listRef.current?.closest('.plus-scrollbar');
+        const box = boxRef?.current;
         const line = listRef.current?.children[now];
         if (!box || !line) return;
         const { top, bottom } = line.getBoundingClientRect();
         const view = box.getBoundingClientRect();
         if (top < view.top) box.scrollTop -= view.top - top;
         else if (bottom > view.bottom) box.scrollTop += bottom - view.bottom;
-    }, [now]);
+    }, [now, boxRef]);
 
     if (transcript.length === 0) {
         return (
@@ -89,6 +89,8 @@ export const ClipTranscript = ({ transcript = [], time = 0, range, onSeek }) => 
 };
 
 ClipTranscript.propTypes = {
+    /** The box that scrolls the transcript on its own, where there is one: the line being said is kept in view in it. */
+    boxRef: PropTypes.shape({ current: PropTypes.object }),
     /** The lines in order: `at` (the second it starts), `speaker` and `text`. Empty says there is none. */
     transcript: PropTypes.arrayOf(PropTypes.shape({
         at: PropTypes.number.isRequired,

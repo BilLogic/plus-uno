@@ -197,6 +197,8 @@ Button.propTypes = {
     id: PropTypes.string,
     /** Maps to `data-testid`, for test queries. */
     testId: PropTypes.string,
+    /** The rendered element, for moving focus to this button: pass a ref instead of looking for it by class. */
+    ref: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
 };
 
 export default Button;

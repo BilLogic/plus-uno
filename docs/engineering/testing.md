@@ -51,7 +51,7 @@ every component could have, extend that check; otherwise add the one test.
 | When | What | Why |
 |---|---|---|
 | Every push to a pull request | `check:harness`, the unit suite, the uno-bot checks, the stories beside the change | answers in minutes and names the change that broke |
-| Once per batch (`ci/**`) | every story, the docs pages, the link check, the layout check, and before and after pictures of what looks different | finds what one change does to another, before `main` |
+| Once per batch (`ci/**`) | every story, the docs pages, the eval's browser rehearsals, the link check, the layout check, and before and after pictures of what looks different | finds what one change does to another, before `main` |
 | Every night | one general question (does focus survive a press?) over every story, and the full redline report on `main` | too slow for a batch, or a report and no gate |
 
 **What changed on screen.** Each batch takes a picture of every story on `main` and on
@@ -75,5 +75,8 @@ whose branch is not named `ci/…` needs the label too.
 A red batch: read the failing story, find the pull request that touched it, and take
 that one out of the batch. Its author fixes it on its own branch.
 
-Before pushing, run the tests for what you changed: `npm run test:changed-stories`,
-and `npx vitest run <file>` in `design-system/`.
+Before pushing, run the tests for what you changed: `npm run test:changed-stories`
+and `npm run test:related`. The second runs a new file's own folder, follows imports
+from an edited one, and always runs the tests that read source files. An edit to a
+part others import is then most of the suite, about ten minutes: push instead and
+read the `design-system` check. Leave the whole suite to CI.

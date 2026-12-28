@@ -4266,6 +4266,15 @@
 					"values": null,
 					"description": "Maps to `data-testid`, for test queries.",
 					"deprecated": null
+				},
+				{
+					"name": "ref",
+					"type": "func or shape or any",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "The rendered element, for moving focus to this button: pass a ref instead of looking for it by class.",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -4453,6 +4462,7 @@
 					"| `iconAfter` | string or node | — | A Font Awesome Free glyph name, or a node, after the label. |\n",
 					"| `id` | string | — | The `id` attribute of the rendered element. |\n",
 					"| `testId` | string | — | Maps to `data-testid`, for test queries. |\n",
+					"| `ref` | func or shape or any | — | The rendered element, for moving focus to this button: pass a ref instead of looking for it by class. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -12818,7 +12828,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The time the page holds, such as `02:30 PM`.",
+					"description": "The time the page holds, 24-hour such as `14:30`; `02:30 PM` is read too.",
 					"deprecated": null
 				},
 				{
@@ -12996,7 +13006,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store.",
+					"description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `time` is 24-hour `14:30`; `utc` is the one to store.",
 					"deprecated": null
 				},
 				{
@@ -13191,7 +13201,7 @@
 					"| `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |\n",
 					"| `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |\n",
 					"| `dateValue` | string | — | The date the page holds. The field shows it, whatever is picked, until the page passes another. |\n",
-					"| `timeValue` | string | — | The time the page holds, such as `02:30 PM`. |\n",
+					"| `timeValue` | string | — | The time the page holds, 24-hour such as `14:30`; `02:30 PM` is read too. |\n",
 					"| `defaultDateValue` | string | — | The date the field starts with when the page does not hold it. |\n",
 					"| `defaultTimeValue` | string | — | The time the field starts with when the page does not hold it. |\n",
 					"| `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |\n",
@@ -13210,7 +13220,7 @@
 					"| `otherPerson` | string | — | Who the other person is, as the caption says it: \"the student\". |\n",
 					"| `className` | string | `''` | — |\n",
 					"| `style` | object | — | — |\n",
-					"| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store. |\n",
+					"| `onValueChange` | func | — | `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `time` is 24-hour `14:30`; `utc` is the one to store. |\n",
 					"| `onFocus` | func | — | — |\n",
 					"| `onBlur` | func | — | — |\n",
 					"\n",
@@ -15072,6 +15082,15 @@
 					"values": null,
 					"description": null,
 					"deprecated": null
+				},
+				{
+					"name": "ref",
+					"type": "func or shape or any",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too).",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -15240,6 +15259,7 @@
 					"| `secondaryAction` | node | — | An optional second action: a default Button. |\n",
 					"| `spacing` | enum | `'default'` | `default` for a view or panel; `compact` for a table body or a card. |\n",
 					"| `className` | string | `''` | — |\n",
+					"| `ref` | func or shape or any | — | The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too). |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -25097,7 +25117,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
+					"description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it).",
 					"deprecated": null
 				},
 				{
@@ -25549,7 +25569,7 @@
 					"| `showBottomButtons` | bool | `true` | Show the footer: `footer`, or the secondary and primary buttons. |\n",
 					"| `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |\n",
 					"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. |\n",
-					"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. |\n",
+					"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it). |\n",
 					"| `dividers` | bool | `false` | A rule under the header and over the footer. |\n",
 					"| `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |\n",
 					"| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. |\n",
@@ -31951,7 +31971,7 @@
 					"## Behavior\n",
 					"\n",
 					"ui-sdk: `core`, `react/field`, `react/file-input`, `react/label`, `react/scroll-area`, `react/trigger-menu`. Composes: `FileItem`, `GenerativeBorder`, `IconButton`, `Tag`.\n",
-					"Agent layer `prompt-input`: state `label`, `value`, `skill`, `skills`, `attachments`, `loading`, `canSend`, `disabled`; actions `setValue`, `setSkill`.\n",
+					"Agent layer `prompt-input`: state `label`, `value`, `skill`, `skills`, `mentions`, `attachments`, `loading`, `canSend`, `disabled`; actions `setValue`, `mention`, `setSkill`.\n",
 					"States: `isLoading`, `disabled`.\n",
 					"Events: `onValueChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `onKeyDown`.\n",
 					"\n",
@@ -33182,6 +33202,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "minOptionWidth",
+					"type": "string",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Lays the answers in equal columns at least this wide (a CSS length or a width token), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides.",
+					"deprecated": null
+				},
+				{
 					"name": "labelMarker",
 					"type": "enum",
 					"required": false,
@@ -33446,6 +33475,7 @@
 					"| `trailingText` | node | — | Scale end after the options, e.g. \"Very\". Describes the group. The words wrap when the row is narrow. |\n",
 					"| `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |\n",
 					"| `shouldFitContainer` | bool | `false` | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |\n",
+					"| `minOptionWidth` | string | — | Lays the answers in equal columns at least this wide (a CSS length or a width token), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides. |\n",
 					"| `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |\n",
 					"| `required` | bool | `false` | Sets `aria-required` on the radiogroup. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form. |\n",
 					"| `disabled` | bool | `false` | Overrides every Radio's own `disabled`. |\n",
@@ -34895,6 +34925,15 @@
 			],
 			"props": [
 				{
+					"name": "ref",
+					"type": "func or object",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "The box that scrolls, for a caller that moves it.",
+					"deprecated": null
+				},
+				{
 					"name": "children",
 					"type": "node",
 					"required": false,
@@ -35107,6 +35146,7 @@
 					"\n",
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
+					"| `ref` | func or object | — | The box that scrolls, for a caller that moves it. |\n",
 					"| `children` | node | — | — |\n",
 					"| `maxHeight` | string or number | `'var(--scroll-bar-max-height)'` | Maximum height before vertical scrolling begins (e.g., \"240px\") |\n",
 					"| `horizontal` | bool | `false` | Scroll horizontally instead of vertically |\n",
@@ -37889,7 +37929,7 @@
 					"\n",
 					"### Pick the mode by the answer. {#pick-the-mode-by-the-answer}\n",
 					"\n",
-					"`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a \"Select all\" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a \"Create\" row when nothing matches. `onCreate` hears the text of a created option. To turn typed text into a value of another shape, as `TimePicker` reads `1430` as `02:30 PM`, pass `readTyped`. `clearable` defaults to on, except for a required single select.\n",
+					"`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a \"Select all\" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a \"Create\" row when nothing matches. `onCreate` hears the text of a created option. To turn typed text into a value of another shape, as `TimePicker` reads `1430` as `14:30`, pass `readTyped`. `clearable` defaults to on, except for a required single select.\n",
 					"\n",
 					"### Mark a single pick with a check or a radio. {#mark-a-single-pick-with-a-check-or-a-radio}\n",
 					"\n",
@@ -38183,7 +38223,7 @@
 						"\n",
 						"### Pick the mode by the answer.\n",
 						"\n",
-						"`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a \"Select all\" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a \"Create\" row when nothing matches. `onCreate` hears the text of a created option. To turn typed text into a value of another shape, as `TimePicker` reads `1430` as `02:30 PM`, pass `readTyped`. `clearable` defaults to on, except for a required single select.\n",
+						"`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a \"Select all\" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a \"Create\" row when nothing matches. `onCreate` hears the text of a created option. To turn typed text into a value of another shape, as `TimePicker` reads `1430` as `14:30`, pass `readTyped`. `clearable` defaults to on, except for a required single select.\n",
 						"\n",
 						"### Mark a single pick with a check or a radio.\n",
 						"\n",
@@ -48297,7 +48337,7 @@
 			"import": "import { TimeInput } from '@/components';",
 			"source": "design-system/src/components/forms-and-inputs/TimeInput/TimeInput.jsx",
 			"aliasOf": null,
-			"summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows. It also reads TimePicker's \"02:30 PM\", and TimePicker reads this one's.",
+			"summary": "TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows, as `TimePicker`'s is.",
 			"aliases": [
 				"typed time",
 				"segmented time"
@@ -48552,7 +48592,7 @@
 					"\n",
 					"# TimeInput\n",
 					"\n",
-					"TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows. It also reads TimePicker's \"02:30 PM\", and TimePicker reads this one's.\n",
+					"TimeInput — a time typed one part at a time (hour, minute, AM or PM), for an exact time a person already knows. There is no list; to choose from a day's times, use `TimePicker`. ui-sdk's TimeInput in a PLUS field. The value is a 24-hour time, `14:30`, whatever clock the field shows, as `TimePicker`'s is.\n",
 					"\n",
 					"Also asked as: typed time, segmented time.\n",
 					"\n",
@@ -48684,7 +48724,7 @@
 			"import": "import { TimePicker } from '@/components';",
 			"source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
 			"aliasOf": null,
-			"summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+			"summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 24-hour string, \"14:30\", or null once cleared, whatever the field shows. A 12-hour `value` (\"02:30 PM\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
 			"aliases": [
 				"clock",
 				"time field",
@@ -48706,7 +48746,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Submitted with a form, as the 12-hour value.",
+					"description": "Submitted with a form, as the 24-hour value.",
 					"deprecated": null
 				},
 				{
@@ -48724,7 +48764,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The time the page holds, a 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\"). The field shows it until the page passes another.",
+					"description": "The time the page holds, 24-hour (\"14:30\"); \"02:30 PM\" is read too. The field shows it until the page passes another.",
 					"deprecated": null
 				},
 				{
@@ -48808,7 +48848,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "`(value)` — a 12-hour string, \"02:30 PM\", or null once cleared.",
+					"description": "`(value)` — a 24-hour string, \"14:30\", or null once cleared.",
 					"deprecated": null
 				},
 				{
@@ -48858,7 +48898,7 @@
 					"\n",
 					"# TimePicker\n",
 					"\n",
-					"TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.\n",
+					"TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 24-hour string, \"14:30\", or null once cleared, whatever the field shows. A 12-hour `value` (\"02:30 PM\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.\n",
 					"\n",
 					"Also asked as: clock, time field, time selector.\n",
 					"\n",
@@ -48895,9 +48935,9 @@
 					"\n",
 					"## Best practices\n",
 					"\n",
-					"### Read the 12-hour value `onValueChange` reports. {#read-the-12-hour-value-onvaluechange-reports}\n",
+					"### Store the 24-hour value `onValueChange` reports. {#store-the-24-hour-value-onvaluechange-reports}\n",
 					"\n",
-					"`onValueChange` fires with a string like `\"02:30 PM\"` regardless of how `value` was given, or `null` once the field is cleared. A 24-hour `value` is accepted and read as the same time, but what it hands back is always 12-hour.\n",
+					"`onValueChange` fires with a string like `\"14:30\"` whatever the field shows, or `null` once the field is cleared. A 12-hour `value` such as `\"02:30 PM\"` is accepted and read as the same time, but what it hands back is always 24-hour.\n",
 					"\n",
 					"```jsx\n",
 					"<TimePicker value={time} onValueChange={setTime} />\n",
@@ -49006,9 +49046,9 @@
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
 					"| `id` | string | — | The `id` of the combobox input. |\n",
-					"| `name` | string | — | Submitted with a form, as the 12-hour value. |\n",
+					"| `name` | string | — | Submitted with a form, as the 24-hour value. |\n",
 					"| `placeholder` | string | `'__ : __'` | Defaults to `__ : __`. |\n",
-					"| `value` | string | — | The time the page holds, a 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\"). The field shows it until the page passes another. |\n",
+					"| `value` | string | — | The time the page holds, 24-hour (\"14:30\"); \"02:30 PM\" is read too. The field shows it until the page passes another. |\n",
 					"| `defaultValue` | string | — | The time the field starts with when the page does not hold it. |\n",
 					"| `times` | arrayOf | `DEFAULT_TIMES` | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |\n",
 					"| `timeIsEditable` | bool | `true` | Lets a typed time that is not in the list be saved. On by default. |\n",
@@ -49017,7 +49057,7 @@
 					"| `readOnly` | bool | `false` | Shows the time without letting the user change it. |\n",
 					"| `invalid` | bool | `false` | Draws the field invalid; a typed text that is not a time does too, and says why. |\n",
 					"| `isValid` | bool | `false` | Draws the field valid. |\n",
-					"| `onValueChange` | func | — | `(value)` — a 12-hour string, \"02:30 PM\", or null once cleared. |\n",
+					"| `onValueChange` | func | — | `(value)` — a 24-hour string, \"14:30\", or null once cleared. |\n",
 					"| `onFocus` | func | — | Focus entering the field from outside it. |\n",
 					"| `onBlur` | func | — | Focus leaving the field and its list. |\n",
 					"| `className` | string | `''` | Extra class names on the field's wrapper, beside its own. |\n",
@@ -49058,9 +49098,9 @@
 				"usage": "Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.",
 				"best": {
 					"$lines": [
-						"### Read the 12-hour value `onValueChange` reports.\n",
+						"### Store the 24-hour value `onValueChange` reports.\n",
 						"\n",
-						"`onValueChange` fires with a string like `\"02:30 PM\"` regardless of how `value` was given, or `null` once the field is cleared. A 24-hour `value` is accepted and read as the same time, but what it hands back is always 12-hour.\n",
+						"`onValueChange` fires with a string like `\"14:30\"` whatever the field shows, or `null` once the field is cleared. A 12-hour `value` such as `\"02:30 PM\"` is accepted and read as the same time, but what it hands back is always 24-hour.\n",
 						"\n",
 						"```jsx\n",
 						"<TimePicker value={time} onValueChange={setTime} />\n",
@@ -52288,7 +52328,7 @@
 			"import": "import { TriggerMenu } from '@/components';",
 			"source": "design-system/src/components/forms-and-inputs/TriggerMenu/TriggerMenu.jsx",
 			"aliasOf": null,
-			"summary": "`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.",
+			"summary": "`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. An agent reads the names on each character and calls `mention(char, name)`. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.",
 			"aliases": [
 				"mention menu",
 				"slash command menu"
@@ -52350,7 +52390,7 @@
 					"\n",
 					"# TriggerMenu\n",
 					"\n",
-					"`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.\n",
+					"`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. An agent reads the names on each character and calls `mention(char, name)`. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.\n",
 					"\n",
 					"Also asked as: mention menu, slash command menu.\n",
 					"\n",
@@ -52411,6 +52451,7 @@
 					"## Behavior\n",
 					"\n",
 					"ui-sdk: `core`, `react/trigger-menu`.\n",
+					"Agent layer `mention-list`: state `names`; actions `mention`.\n",
 					"Events: `onSelect`, `onOpenChange`.\n",
 					"\n",
 					"<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->\n",
@@ -88314,6 +88355,7 @@
 			"recordingHref",
 			"resolveTagKind",
 			"scrollToSpot",
+			"sectionTitleIn",
 			"setSoundEnabled",
 			"soundStartFor",
 			"springT90",
@@ -106631,7 +106673,7 @@
 				"| `showBottomButtons` | bool | `true` | Show the footer: `footer`, or the secondary and primary buttons. |\n",
 				"| `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |\n",
 				"| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. |\n",
-				"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. |\n",
+				"| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it). |\n",
 				"| `dividers` | bool | `false` | A rule under the header and over the footer. |\n",
 				"| `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |\n",
 				"| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. |\n",

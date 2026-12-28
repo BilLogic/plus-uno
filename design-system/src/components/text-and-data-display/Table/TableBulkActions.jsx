@@ -27,6 +27,7 @@ const TableBulkActions = ({ count, actions = [], disabled = false, className = '
             {shown.map((action) => (
                 <Button
                     key={action.label}
+                    ref={action.ref}
                     text={action.label}
                     appearance="subtle"
                     spacing="compact"

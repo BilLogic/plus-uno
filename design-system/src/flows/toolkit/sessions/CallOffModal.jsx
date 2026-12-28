@@ -70,7 +70,7 @@ const CallOffModal = ({
     const [reasonError, setReasonError] = useState(null);
     const body = useRef(null);
     const { showFirstField } = useBlockedSubmit(body);
-    const closing = useRef(null);
+    const closeRef = useRef(null);
     const sessionId = session?.id;
 
     // Each opening starts from the menu item the tutor picked, with no reason yet.
@@ -97,9 +97,7 @@ const CallOffModal = ({
     const gone = Boolean(canceled);
     useEffect(() => {
         if (!show || !gone) return;
-        // The footer's Close, the Modal's last button.
-        const buttons = closing.current?.closest('[role="dialog"], [role="alertdialog"]')?.querySelectorAll('button') ?? [];
-        buttons[buttons.length - 1]?.focus();
+        closeRef.current?.focus();
     }, [show, gone]);
 
     if (!session) return null;
@@ -130,7 +128,7 @@ const CallOffModal = ({
             showCloseButton={false}
             headerActions={<CloseButton label="Close" onClick={onClose} />}
             secondaryButton={gone ? undefined : { text: 'Keep session', onClick: onClose, disabled: sending }}
-            primaryButton={gone ? { text: 'Close', onClick: onClose } : {
+            primaryButton={gone ? { text: 'Close', onClick: onClose, ref: closeRef } : {
                 text: failed ? 'Try again' : SEND_TEXT[mode],
                 isLoading: sending,
                 onClick: send,
@@ -138,7 +136,7 @@ const CallOffModal = ({
             }}
         >
             {gone ? (
-                <div ref={closing}>
+                <div>
                     <SectionMessage appearance="warning" title="Canceled by the school" dismissible={false}>
                         {canceled}
                     </SectionMessage>

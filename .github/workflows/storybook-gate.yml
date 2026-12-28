@@ -140,7 +140,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -163,6 +163,13 @@ jobs:
       # and runs beside the suite.
       - name: npm run check:docs-chrome
         run: npm run check:docs-chrome
+
+      # The eval's browser rehearsals. The local gate runs them only when a change
+      # touches the eval, and the harness job has no browser, so this is where a
+      # change elsewhere that breaks one is found. In this job so the merge rule
+      # already waits for it.
+      - name: npm run test:rehearsals
+        run: npm run test:rehearsals
       # <<< END GENERATED (docs-chrome-checks)
 
   # Same container and setup as the stories; see `storybook-part` for why.

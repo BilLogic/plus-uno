@@ -35,15 +35,6 @@
     min-inline-size: 0;
 }
 
-/* The three decisions side by side, one under another where the card is narrow. */
-
-.plus-flag-choices .plus-radio-group-options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--width-1000)), 1fr));
-    align-items: start;
-    column-gap: var(--inline-lg);
-}
-
 /* The picture: who is on the call at this second, and what is said. */
 
 // In a short window the picture gives up height, so the decision under the timeline stays on screen.
