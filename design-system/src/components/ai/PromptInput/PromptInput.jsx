@@ -16,6 +16,7 @@ import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import GenerativeBorder from '../GenerativeBorder';
 import TriggerList from '../../forms-and-inputs/TriggerMenu/TriggerList';
+import { writeMention, writeText } from '../../forms-and-inputs/TriggerMenu/writeText';
 import FileItem from '../../forms-and-inputs/FileItem';
 import Tag from '../../tags/Tag';
 import SkillIcon from './SkillIcon';
@@ -28,13 +29,6 @@ const NO_FILES = [];
 const SOURCES = { drop: 'drop', paste: 'paste', picker: 'pick' };
 
 // Types into the field the way a person would, so a controlled owner hears it.
-const writeText = (control, next, caret) => {
-    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
-    setter.call(control, next);
-    control.dispatchEvent(new Event('input', { bubbles: true }));
-    control.setSelectionRange(caret, caret);
-};
-
 /** A "/" or "@" just before the caret with no list yet, as ui-sdk's trigger menu matches it. */
 const ASKS_FOR_LIST = /(?:^|[\s([{"'])([/@])[\p{L}\p{N}\p{M}_.-]{0,50}$/u;
 
@@ -362,6 +356,7 @@ const PromptInput = ({
         value: text,
         skill: skill?.value ?? null,
         skills: skills.map((item) => item.value),
+        mentions: mentions.map((item) => item.label),
         attachments: attachments.map((item) => ({ name: item.name, status: item.status })),
         loading: isLoading,
         canSend,
@@ -373,6 +368,10 @@ const PromptInput = ({
             const control = controlRef.current;
             if (typeof next !== 'string' || !control) return;
             writeText(control, next, next.length);
+        },
+        mention: (name) => {
+            const item = mentions.find((each) => each.label === name || each.value === name);
+            if (item && controlRef.current) writeMention(controlRef.current, '@', item);
         },
         setSkill: (next) => {
             if (next === null || next === undefined) {

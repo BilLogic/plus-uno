@@ -542,3 +542,15 @@ describe('PromptInput earlier messages', () => {
         expect(field()).toHaveValue('@');
     });
 });
+
+describe('PromptInput for an agent', () => {
+    it('names who can be mentioned and writes one, without opening the list', async () => {
+        render(<PromptInput label="Message" mentions={MENTIONS} />);
+        const agent = createAgent();
+        const entry = agent.snapshot().find((each) => each.component === 'prompt-input');
+        expect(entry.mentions).toContain('Sam Ortiz');
+        await act(() => agent.act({ steps: [{ ref: entry.ref, action: 'setValue', args: ['Ask @sa'] }] }));
+        await act(() => agent.act({ steps: [{ ref: entry.ref, action: 'mention', args: ['Sam Ortiz'] }] }));
+        await waitFor(() => expect(field()).toHaveValue('Ask @Sam Ortiz '));
+    });
+});
