@@ -1,12 +1,28 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import ThemeControl from './ThemeControl';
+import ThemeControl, { colorMode } from './ThemeControl';
+
+// The control applies the saved choice to the page. Here the Storybook toolbar
+// owns the page, so the saved choice follows the toolbar.
+const FollowToolbar = ({ mode, children }) => {
+    React.useLayoutEffect(() => {
+        colorMode.set(mode);
+    }, [mode]);
+    return children;
+};
 
 export default {
     title: 'Components/Forms and inputs/Theme control',
     component: ThemeControl,
     tags: ['!dev', '!autodocs'],
+    decorators: [
+        (Story, { globals }) => (
+            <FollowToolbar mode={globals.plusColorMode ?? 'light'}>
+                <Story />
+            </FollowToolbar>
+        ),
+    ],
     parameters: {
         docs: { description: { component: 'Lets a person choose light, dark or their device color mode.' } },
     },
