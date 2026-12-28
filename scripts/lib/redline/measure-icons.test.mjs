@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { ICONS, iconFontReady, noIconFont, serveIconFont } from './icon-font.mjs';
 import { judge } from './judge.mjs';
 import { measure } from './measure.mjs';
 import { MEASURE_PARTS } from './parts.mjs';
@@ -25,15 +26,14 @@ const chromium = await (async () => {
   }
 })();
 const skip = chromium ? false : 'no browser runs here';
-// The stylesheet Storybook loads (.storybook/preview-head.html).
-const ICONS = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css';
 
 async function judged(body, rule) {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await serveIconFont(page);
     await page.setContent(`<!doctype html><link rel="stylesheet" href="${ICONS}" crossorigin="anonymous"><style>body{font:16px/24px sans-serif}.row{display:flex;align-items:center;gap:4px}i{font-size:16px;width:16px;line-height:1}</style>${body}`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.load('900 16px "Font Awesome 7 Free"').catch(() => []));
+    await iconFontReady(page);
     const elements = await page.evaluate(measure, MEASURE_PARTS);
     return judge({ width: 1440, height: 900, elements }, { rules: [rule] });
   } finally {
@@ -42,7 +42,7 @@ async function judged(body, rule) {
 }
 
 // The icon font comes from another site: without it there is no glyph to draw.
-const fontSkip = skip || (await fetch(ICONS).then((r) => (r.ok ? false : 'the icon font did not load'), () => 'the icon font did not load'));
+const fontSkip = skip || (await noIconFont());
 
 test('icon-beside-text: an icon on the capitals passes, and one nudged 2px off is named', { skip: fontSkip }, async () => {
   const row = (nudge) => `<div class="row"><i class="fa-solid fa-square" style="position:relative;top:${nudge}px"></i><span>Sessions</span></div>`;
