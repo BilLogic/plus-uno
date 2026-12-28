@@ -44,13 +44,22 @@ input.plus-segmented-field__segment {
         opacity: 1;
     }
 
+    // The box rings the field; this fill alone says which part has the cursor, so it is the bold one,
+    // as a picked day in the calendar is.
     &:focus {
-        background-color: var(--ds-background-selected);
-        color: var(--ds-text-selected);
+        background-color: var(--ds-background-selected-bold);
+        color: var(--ds-text-inverse);
 
         &::placeholder {
-            color: var(--ds-text-selected);
+            color: var(--ds-text-inverse);
         }
+    }
+
+    // ui-sdk selects the part's text as it takes focus. The fill above already marks the part, so the
+    // browser's highlight is not drawn over it.
+    &:focus::selection {
+        background-color: transparent;
+        color: var(--ds-text-inverse);
     }
 
     &:disabled {
@@ -61,6 +70,10 @@ input.plus-segmented-field__segment {
     @media (forced-colors: active) {
         &:focus {
             background-color: Highlight;
+            color: HighlightText;
+        }
+
+        &:focus::selection {
             color: HighlightText;
         }
     }

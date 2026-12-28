@@ -84,7 +84,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `image-cropper` | `ImageCropper` | |
 | `input` | `SearchField`, `TextField` | |
 | `label` | `AiNoteCleanup`, `Switch` | `Cascader`, `Checkbox`, `ColorPicker`, `CommandMenu`, `DateInput`, `DateTimePicker`, `Field`, `Fieldset`, `FileUpload`, `InlineEdit`, `Listbox`, `OneTimeCode`, `PopupSelect`, `PromptInput`, `Radio`, `Range`, `Rating`, `RichTextEditor`, `SearchField`, `Select`, `SettingRow`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect` |
-| `listbox` | `Cascader`, `Listbox`, `PopupSelect`, `TagInput` | `Select` |
+| `listbox` | `Cascader`, `Listbox`, `PopupSelect`, `TagInput`, `WheelPicker` | `Select` |
 | `menu` | `ContextMenu`, `DropdownMenu` | `AvatarGroup`, `DynamicTable`, `RichTextEditor`, `TableBulkActions`, `Tabs`, `TagGroup` |
 | `menubar` | `Menubar` | |
 | `meter` | `ProgressBar` | |
@@ -94,11 +94,12 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
+| `preferences` | `Preferences` | |
 | `progress` | `ProgressBar`, `ProgressRing` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
 | `resizable` | `SplitView` | |
-| `scroll-area` | `AiChat` | `Cascader`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DateInput`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect`, `TreeTable` |
+| `scroll-area` | `AiChat` | `Cascader`, `CellGrid`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DateInput`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TimeInput`, `TreeSelect`, `TreeTable` |
 | `segmented-control` | `SegmentedControl` | |
 | `select` | `Select` | `Listbox`, `PopupSelect`, `TagInput` |
 | `separator` | `Separator` | |

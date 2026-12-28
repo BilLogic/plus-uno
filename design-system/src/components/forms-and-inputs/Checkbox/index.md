@@ -122,7 +122,7 @@ The box keeps its size, level with the first line of the label, and the label is
 - `ChoiceGrid`: use when asking the same checkbox question across multiple rows.
 - `Select`: use when choosing from a long list of options (`multiple`).
 
-Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu`
+Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`
 
 ## Parts
 

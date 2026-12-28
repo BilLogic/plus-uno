@@ -4,7 +4,7 @@
 
 Main job: a part here exists to let a person enter, choose or change a value.
 
-37 components. Each row links to the generated facts; the three columns after it are the
+41 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -116,6 +116,9 @@ authored half, counted rather than assumed.
   - For free-form tags a person can create and manage in place, use `TagInput`.
   - For switching a view or setting one filter from a button, use `PopupSelect`.
   - For a menu of actions, use `DropdownMenu`.
+- **[SelectionGrid](SelectionGrid/index.md)** — No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items that are shown as tiles.
+  - For a short list of options in a form, use `Checkbox`.
+  - For one choice among tiles, use `Radio`.
 - **[SettingRow](SettingRow/index.md)** — Use `SettingRow` on settings and preference pages where each row adjusts one independent setting or external connection that takes effect immediately. Stack related rows directly under a section heading: adjacent `SettingRow` elements divide with a `1px` border at `--setting-row-pad-y` (`12px`) vertical padding, with no card per row.
   - For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see Forms).
   - For an option inside a submitted form, use `Checkbox` rather than `Switch` or `SettingRow`.
@@ -138,6 +141,8 @@ authored half, counted rather than assumed.
   - For finding a record in a list by typing, use `SearchField`.
   - For picking a value from a list of options, use `Select`.
   - For dates or times, use `DatePicker`, `TimePicker` or `DateTimePicker`.
+- **[ThemeControl](ThemeControl/index.md)** — No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account menu. The choice is stored in the browser, and `colorMode` from the same module reads or sets it in code.
+  - For other choices among a few options, use `SegmentedControl`.
 - **[TimeInput](TimeInput/index.md)** — Use `TimeInput` when a person already knows the exact time and typing is fastest. Value and `onValueChange(value, details)` use a 24-hour time, `14:30`, whatever clock is shown.
   - `TimePicker`: use when choosing is easier than typing.
   - `DateTimePicker`: use when a date and a time are chosen together.
@@ -150,6 +155,12 @@ authored half, counted rather than assumed.
 - **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
   - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
   - To choose one value for a form field, use `Select` or `PopupSelect`.
+- **[WheelPicker](WheelPicker/index.md)** — No PLUS screen uses `WheelPicker` yet. It fits a short ordered set picked on a phone, such as a session length.
+  - For most choices from a list, use `Select`.
+  - For a few choices side by side, use `SegmentedControl`.
+- **[XYPad](XYPad/index.md)** — No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge together, such as warmth and detail of AI feedback.
+  - For one number, use `Range`.
+  - For exact numbers, use `TextField`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -181,17 +192,21 @@ authored half, counted rather than assumed.
 | [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |
 | [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
 | [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
+| [SelectionGrid](SelectionGrid/index.md) | 7 | ✅ | ✕ | ✅ |
 | [SettingRow](SettingRow/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Switch](Switch/index.md) | 19 | ✅ | ✅ | ✅ |
 | [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
+| [ThemeControl](ThemeControl/index.md) | 6 | ✅ | ✕ | ✅ |
 | [TimeInput](TimeInput/index.md) | 25 | ✅ | ✕ | ✅ |
 | [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 | [TriggerMenu](TriggerMenu/index.md) | 5 | ✅ | ✕ | ✅ |
+| [WheelPicker](WheelPicker/index.md) | 7 | ✅ | ✕ | ✅ |
+| [XYPad](XYPad/index.md) | 9 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 36/37 (97%) · Correct/incorrect 27/37 (73%) · Accessibility 36/37 (97%)
+**Authored coverage:** When to use 40/41 (98%) · Correct/incorrect 27/41 (66%) · Accessibility 40/41 (98%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

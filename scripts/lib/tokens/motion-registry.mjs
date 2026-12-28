@@ -27,6 +27,27 @@
  * @type {{name: string, tier: 'component' | 'pattern' | 'container', events: Record<string, MotionEvent>}[]}
  */
 export const MOTION_REGISTRY = [
+  {
+    name: 'XYPad',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The thumb follows the pointer and the keys at once.' },
+    },
+  },
+  {
+    name: 'ThemeControl',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The selected segment moves as in SegmentedControl; the page changes mode at once.' },
+    },
+  },
+  {
+    name: 'Canvas',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The lifted shadow and the target fill fade. Nodes, lines and the view follow the pointer at once.' },
+    },
+  },
   // Containers: the page-level moves. A container page and a component can share a name
   // (Panel, Popup); the page names its tier in `<MotionSection tier="container">`.
   {
@@ -369,6 +390,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'CellGrid',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The selected fill and the focus ring do not ease as the range grows.' },
+    },
+  },
+  {
     name: 'ChoiceGrid',
     tier: 'component',
     events: {
@@ -477,6 +505,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'SelectionGrid',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The hover and selected fills change on hover and press. The box follows the pointer at once.' },
+    },
+  },
+  {
     name: 'SegmentedControl',
     tier: 'component',
     events: {
@@ -521,6 +556,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'Preferences',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Draws nothing of its own; what reads the attribute changes at once.' },
+    },
+  },
+  {
     name: 'Select',
     tier: 'component',
     events: {
@@ -550,6 +592,13 @@ export const MOTION_REGISTRY = [
     events: {
       enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fade only, after 250 ms. A second Tooltip soon after shows at once.' },
       exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades 100 ms after the pointer leaves.' },
+    },
+  },
+  {
+    name: 'SwipeList',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'A row follows the pointer at once, then settles with a short slide when let go.' },
     },
   },
   {
@@ -741,6 +790,13 @@ export const MOTION_REGISTRY = [
     },
   },
   {
+    name: 'WheelPicker',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The browser scrolls and snaps the list.' },
+    },
+  },
+  {
     name: 'Waterfall',
     tier: 'component',
     events: {
@@ -752,6 +808,13 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The selected border and the lifted shadow fade. A block follows the pointer and the keys at once, with no easing.' },
+    },
+  },
+  {
+    name: 'SortableTree',
+    tier: 'component',
+    events: {
+      change: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The hover fill and the lifted shadow fade. Rows move at once as the held item passes them.' },
     },
   },
   {

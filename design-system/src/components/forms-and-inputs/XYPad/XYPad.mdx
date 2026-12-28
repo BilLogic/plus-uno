@@ -1,0 +1,140 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as XYPadStories from './XYPad.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={XYPadStories} tags={['dev']} />
+
+<Title />
+Picks two numbers at once by placing one point on a square.
+
+<DocsTabs of={XYPadStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/XYPad"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={XYPadStories.InUse} title="Feedback tone" description="Drag or press anywhere on the square." />
+
+<ComponentExample of={XYPadStories.Placed} title="A set value" description="The numbers show under the square." />
+
+<ComponentExample of={XYPadStories.Disabled} title="Disabled" description="The point cannot move." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={XYPadStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge together, such as warmth and detail of AI feedback.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For one number, use `Range`.
+- For exact numbers, use `TextField`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Square.** Both axes, with center lines.
+2. **Thumb.** The picked point.
+3. **Values.** Each axis name and number.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move by one step.</td></tr>
+<tr><td>Shift with an arrow</td><td>Move by a larger step.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Square</td><td><code>--control-lg</code>, <code>--border-width-default</code>, <code>--ds-border</code>, <code>--ds-surface</code>, <code>--radius-control-md</code></td></tr>
+<tr><td>Thumb</td><td><code>--control-sm</code>, <code>--ds-background-selected-bold</code>, <code>--border-width-selected</code></td></tr>
+<tr><td>Values</td><td><code>--body-sm</code>, <code>--ds-text-subtle</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Name both axes.
+
+A screen reader reads the two names with their numbers.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **A slider on two axes.** A screen reader hears both names and numbers after each move.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Range](?path=/docs/components-forms-and-inputs-range--docs): one number.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>

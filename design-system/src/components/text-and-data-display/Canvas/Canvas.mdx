@@ -1,0 +1,148 @@
+import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+
+import * as CanvasStories from './Canvas.stories.jsx';
+import {
+    ComponentExample,
+    DocsInteractivePlayground,
+    DocsTable,
+    ResourcesBlock,
+} from '@/storybook-docs/ds-docs-layout.jsx';
+
+<Meta of={CanvasStories} tags={['dev']} />
+
+<Title />
+Labeled nodes people arrange and join on a surface that pans and zooms.
+
+<DocsTabs of={CanvasStories}>
+
+<DocsTab tab="examples">
+
+<ResourcesBlock
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/text-and-data-display/Canvas"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Examples
+
+<ComponentExample of={CanvasStories.InUse} title="Student journey" description="Drag a node to move it, drag its dot to another node to draw a line, drag the background to pan." />
+
+<ComponentExample of={CanvasStories.ReadOnly} title="Read only" description="Pan and zoom, with nothing to change." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={CanvasStories.Interactive}
+    description="Change props in the table below."
+/>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+No PLUS screen uses `Canvas` yet. It fits a small map of steps people arrange, such as a student journey.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+- For steps in a fixed order, use `ProgressTracker`.
+- For nested items people browse, use `Tree`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Surface.** Pans and zooms.
+2. **Node.** A labeled box.
+3. **Dot.** Drag it to another node to draw a line.
+4. **Line.** Joins one node to another.
+5. **Tools.** Zoom out, zoom in and fit.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys on a node</td><td>Go to the next node.</td></tr>
+<tr><td>Alt with an arrow</td><td>Move the node.</td></tr>
+<tr><td>C</td><td>Start a line; arrows pick where it ends, Enter draws it, Escape cancels.</td></tr>
+<tr><td>Arrow keys on the surface</td><td>Pan.</td></tr>
+<tr><td>Plus and minus on the surface</td><td>Zoom.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Node</td><td><code>--control-lg</code>, <code>--pad-x-md</code>, <code>--radius-control-md</code>, <code>--ds-surface-overlay</code>, <code>--ds-border</code>, <code>--body-default</code>, <code>--ds-text</code></td></tr>
+<tr><td>Line</td><td><code>--ds-border-bold</code>, <code>--ds-border-selected</code>, <code>--border-width-selected</code></td></tr>
+<tr><td>Picking a target</td><td><code>--ds-background-selected</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Keep names short.
+
+A node is one line.
+
+### Save positions and lines.
+
+`onNodesChange` and `onEdgesChange` report the whole lists.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Accessibility
+
+- **Lines as a list.** The drawn lines are also listed for a screen reader.
+- **Keyboard for every change.** Moving and joining work without a pointer.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): steps in order.
+
+</div>
+
+</div>
+
+</DocsTab>
+
+</DocsTabs>
