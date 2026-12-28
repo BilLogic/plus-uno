@@ -2272,6 +2272,15 @@
           "values": null,
           "description": "Maps to `data-testid`, for test queries.",
           "deprecated": null
+        },
+        {
+          "name": "ref",
+          "type": "func or shape or any",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The rendered element, for moving focus to this button: pass a ref instead of looking for it by class.",
+          "deprecated": null
         }
       ],
       "stories": [
@@ -7944,6 +7953,15 @@
           "values": null,
           "description": null,
           "deprecated": null
+        },
+        {
+          "name": "ref",
+          "type": "func or shape or any",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too).",
+          "deprecated": null
         }
       ],
       "stories": [
@@ -13043,7 +13061,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it).",
           "deprecated": null
         },
         {
@@ -16516,6 +16534,15 @@
           "default": "false",
           "values": null,
           "description": "For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width.",
+          "deprecated": null
+        },
+        {
+          "name": "minOptionWidth",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Lays the answers in equal columns at least this wide (a CSS length or a width token), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides.",
           "deprecated": null
         },
         {
