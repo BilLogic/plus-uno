@@ -188,7 +188,7 @@ For the step up when the quick look is not enough. Only draw the More button whe
 - Forms: use when the Panel edits a record.
 - Patterns: use when you need the rules around a Panel: Navigation, Empty, Notifications.
 
-Same group: `Card` · `Frame` · `Modal` · `Page` · `Popup` · `Section` · `SplitView`
+Same group: `Card` · `Frame` · `Modal` · `Page` · `Popup` · `Section`
 
 ## Types
 

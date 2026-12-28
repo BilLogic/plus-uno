@@ -13136,8 +13136,22 @@
     border-radius: var(--popup-radius) var(--popup-radius) 0 0;
   }
   .plus-panel-drawer[data-side=top] {
-    flex-direction: column-reverse;
+    justify-content: flex-end;
     border-radius: 0 0 var(--popup-radius) var(--popup-radius);
+  }
+  .plus-panel-drawer-view {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+    flex: 0 1 auto;
+  }
+  [data-side=left] > .plus-panel-drawer-view,
+  [data-side=right] > .plus-panel-drawer-view {
+    flex: 1;
+  }
+  [data-side=top] > .plus-panel-drawer-view {
+    flex-direction: column-reverse;
   }
   .plus-panel-drawer-panel {
     flex: 1;
@@ -13552,54 +13566,6 @@
     display: flex;
     justify-content: flex-end;
     min-width: 0;
-  }
-  .plus-split-view {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    box-sizing: border-box;
-  }
-  .plus-split-view--bordered {
-    overflow: hidden;
-    border: var(--border-width-default) solid var(--ds-border);
-    border-radius: var(--radius-control-lg);
-    background-color: var(--ds-surface);
-  }
-  .plus-split-view-pane {
-    min-width: 0;
-    min-height: 0;
-    overflow: auto;
-  }
-  .plus-split-view-handle {
-    position: relative;
-    z-index: 1;
-    width: var(--border-width-default);
-    padding: 0;
-    border: 0;
-    background-color: var(--ds-border);
-  }
-  .plus-split-view-handle[data-orientation=vertical] {
-    width: auto;
-    height: var(--border-width-default);
-  }
-  .plus-split-view-handle::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline: calc(-1 * var(--border-width-default));
-  }
-  .plus-split-view-handle[data-orientation=vertical]::after {
-    inset-block: calc(-1 * var(--border-width-default));
-    inset-inline: 0;
-  }
-  .plus-split-view-handle[data-hovering]:not([data-disabled])::after, .plus-split-view-handle[data-dragging]::after, .plus-split-view-handle:focus-visible::after {
-    background-color: var(--ds-border-focused);
-  }
-  .plus-split-view-handle:focus-visible {
-    outline: none;
-    box-shadow: none;
-    background-color: var(--ds-border-focused);
   }
   @keyframes plus-reduced-fade-off {
     from {
@@ -23035,6 +23001,54 @@
     content: "";
     flex: 1 1 0%;
     border-block-start: var(--border-width-default) solid var(--ds-border);
+  }
+  .plus-split-view {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+  .plus-split-view--bordered {
+    overflow: hidden;
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-control-lg);
+    background-color: var(--ds-surface);
+  }
+  .plus-split-view-pane {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+  .plus-split-view-handle {
+    position: relative;
+    z-index: 1;
+    width: var(--border-width-default);
+    padding: 0;
+    border: 0;
+    background-color: var(--ds-border);
+  }
+  .plus-split-view-handle[data-orientation=vertical] {
+    width: auto;
+    height: var(--border-width-default);
+  }
+  .plus-split-view-handle::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(-1 * var(--border-width-default));
+  }
+  .plus-split-view-handle[data-orientation=vertical]::after {
+    inset-block: calc(-1 * var(--border-width-default));
+    inset-inline: 0;
+  }
+  .plus-split-view-handle[data-hovering]:not([data-disabled])::after, .plus-split-view-handle[data-dragging]::after, .plus-split-view-handle:focus-visible::after {
+    background-color: var(--ds-border-focused);
+  }
+  .plus-split-view-handle:focus-visible {
+    outline: none;
+    box-shadow: none;
+    background-color: var(--ds-border-focused);
   }
   /*
    * Label heights — written down once, for the labels and their skeletons.

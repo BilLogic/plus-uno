@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import SplitView, { SplitViewHandle, SplitViewPane } from './SplitView';
 
 export default {
-    title: 'Components/Containers/Split view',
+    title: 'Components/Utilities/Split view',
     component: SplitView,
     tags: ['!dev', '!autodocs', 'new'],
     parameters: { docs: { description: { component: 'Two or more panes a person resizes against each other.' } } },

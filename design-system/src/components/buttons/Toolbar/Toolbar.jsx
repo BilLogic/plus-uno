@@ -46,7 +46,7 @@ Toolbar.propTypes = {
     children: PropTypes.node,
 };
 
-/** Makes one button an item of the toolbar: `<ToolbarButton><IconButton … /></ToolbarButton>`. */
+/** Makes the one button inside it an item of the toolbar. */
 export const ToolbarButton = ({ children, ...props }) => <SdkToolbarButton {...props} render={children} />;
 
 ToolbarButton.propTypes = {

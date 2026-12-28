@@ -19574,10 +19574,10 @@
     },
     {
       "name": "SplitView",
-      "kind": "container",
+      "kind": "component",
       "import": "import { SplitView } from '@/components';",
-      "group": "containers",
-      "source": "design-system/src/components/containers/SplitView/SplitView.jsx",
+      "group": "utilities",
+      "source": "design-system/src/components/utilities/SplitView/SplitView.jsx",
       "summary": "SplitView: two or more panes a person resizes against each other, such as a recording beside its transcript. It is built on ui-sdk's Resizable: the handle drags, steps with the arrow keys (Shift for 10%), goes to its limit with Home and End, and collapses a collapsible pane with Enter or a double press. A layout is one percentage per pane, adding up to 100.",
       "props": [
         {

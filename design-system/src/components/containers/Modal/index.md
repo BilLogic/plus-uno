@@ -198,7 +198,7 @@ Don't: A confirm dialog with no footer action.
 - Patterns: use when you need the rules across Modals: Common actions, Forms, Errors, Loading.
 - `FooterActions`: use when placing three actions or a leading action across the four-track footer.
 
-Same group: `Card` · `Frame` · `Page` · `Panel` · `Popup` · `Section` · `SplitView`
+Same group: `Card` · `Frame` · `Page` · `Panel` · `Popup` · `Section`
 
 ## Types
 

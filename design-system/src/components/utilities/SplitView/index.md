@@ -4,17 +4,15 @@
 
 SplitView: two or more panes a person resizes against each other, such as a recording beside its transcript. It is built on ui-sdk's Resizable: the handle drags, steps with the arrow keys (Shift for 10%), goes to its limit with Home and End, and collapses a collapsible pane with Enter or a double press. A layout is one percentage per pane, adding up to 100.
 
-Two or more panes a person resizes against each other.
-
 Also asked as: split pane, resizable panes, resize handle, side by side.
 
 **Import:** `import { SplitView } from '@/components';`
 
-**Source:** `design-system/src/components/containers/SplitView/SplitView.jsx`
+**Source:** `design-system/src/components/utilities/SplitView/SplitView.jsx`
 
-**Stories:** `design-system/src/components/containers/SplitView/SplitView.stories.jsx` — Overview, Stacked, Collapsible, RightToLeft
+**Stories:** `design-system/src/components/utilities/SplitView/SplitView.stories.jsx` — Overview, Stacked, Collapsible, RightToLeft
 
-**Storybook page:** `design-system/src/components/containers/SplitView/SplitView.mdx`
+**Storybook page:** `design-system/src/components/utilities/SplitView/SplitView.mdx`
 
 **Motion:** change `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -45,7 +43,7 @@ SplitView reads these motion tokens and no literal duration or curve.
 
 - [Frame](?path=/docs/components-containers-frame--docs): its docked Panel resizes against the page.
 
-Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Popup` · `Section`
+Same group: `ScrollBar` · `Separator` · `VisuallyHidden`
 
 ## Props
 
@@ -80,7 +78,7 @@ Events: `onValueChange`, `onValueCommit`.
 
 `--border-width-default` · `--ds-border` · `--ds-border-focused` · `--ds-surface` · `--radius-control-lg`
 
-From `design-system/src/components/containers/SplitView/SplitView.scss`. Override these through the token layer, never with a literal.
+From `design-system/src/components/utilities/SplitView/SplitView.scss`. Override these through the token layer, never with a literal.
 
 <!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
 

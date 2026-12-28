@@ -42,7 +42,6 @@ export { default as PageHeader } from '@/components/containers/Page/PageHeader';
 export { default as Panel, PANEL_DRAWER_SIDES, PANEL_PLACEMENTS, PanelActionGroup, PanelBackAction, PanelBody, PanelCloseAction, PanelContainer, PanelDisclaimer, PanelDownAction, PanelDrawer, PanelDrawerClose, PanelFooter, PanelHeader, PanelHostContext, PanelMoreAction, PanelNewTabAction, PanelOverlay, PanelProvider, PanelSubheader, PanelUpAction, PanelViewSwitcher, usePanelManager } from '@/components/containers/Panel';
 export { default as Popup, acceptsExpandedState, POPUP_WIDTH_PX, POPUP_WIDTHS } from '@/components/containers/Popup';
 export { default as Section, SECTION_DETAIL_FLOOR, SECTION_HEADER_TYPES, SECTION_LAYOUTS, SECTION_SPACINGS, SECTION_VISIBLE_FILTERS } from '@/components/containers/Section';
-export { default as SplitView, SplitViewHandle, SplitViewPane } from '@/components/containers/SplitView';
 
 export { default as Calendar } from '@/components/forms-and-inputs/Calendar';
 export { default as Cascader, CASCADER_SPACINGS } from '@/components/forms-and-inputs/Cascader';
@@ -137,6 +136,7 @@ export { default as Waterfall, createWaterfallController, WATERFALL_STATUSES } f
 
 export { default as ScrollBar } from '@/components/utilities/ScrollBar';
 export { default as Separator } from '@/components/utilities/Separator';
+export { default as SplitView, SplitViewHandle, SplitViewPane } from '@/components/utilities/SplitView';
 export { default as VisuallyHidden } from '@/components/utilities/VisuallyHidden';
 
 // Siblings of components/, not groups inside it.

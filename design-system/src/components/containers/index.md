@@ -4,7 +4,7 @@
 
 Main job: a part here exists to hold and arrange other components in named areas, with rules about what goes inside.
 
-9 components. Each row links to the generated facts; the three columns after it are the
+8 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.
 
 ## Which component to reach for
@@ -44,9 +44,6 @@ authored half, counted rather than assumed.
   - For one object with an agreed shape, use `Card` inside a Section.
   - For a queue page or a quick look at a row from a table, use `Panel`.
   - For the page's own title, use `PageHeader`, with Sections under it; a page that is one form takes its title from a page-level Section instead (Forms).
-- **[SplitView](SplitView/index.md)** — Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as "Resize transcript". Sizes are percentages, or strings such as `"240px"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser.
-  - A Panel docked beside the page is already resizable: use the `Frame`'s Panel area.
-  - When nobody needs to change the sizes, use a plain layout.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
@@ -58,9 +55,8 @@ authored half, counted rather than assumed.
 | [Panel](Panel/index.md) | 3 | ✅ | ✅ | ✅ |
 | [Popup](Popup/index.md) | 17 | ✅ | ✅ | ✅ |
 | [Section](Section/index.md) | 33 | ✅ | ✅ | ✅ |
-| [SplitView](SplitView/index.md) | 10 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 9/9 (100%) · Correct/incorrect 8/9 (89%) · Accessibility 9/9 (100%)
+**Authored coverage:** When to use 8/8 (100%) · Correct/incorrect 8/8 (100%) · Accessibility 8/8 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

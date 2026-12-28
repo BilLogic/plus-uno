@@ -21,7 +21,6 @@
       "Card",
       "Modal",
       "Panel",
-      "Split view",
       "Popup"
     ],
     "Buttons": [
@@ -141,6 +140,7 @@
     "Utilities": [
       "Scrollbar",
       "Separator",
+      "Split view",
       "Visually hidden"
     ]
   },
@@ -298,7 +298,6 @@
         "Card",
         "Modal",
         "Panel",
-        "Split view",
         "Popup"
       ],
       "Buttons",
@@ -447,6 +446,7 @@
       [
         "Scrollbar",
         "Separator",
+        "Split view",
         "Visually hidden"
       ]
     ],

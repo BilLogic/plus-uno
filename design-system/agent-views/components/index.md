@@ -188,7 +188,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 - [SortableList](../../src/components/text-and-data-display/SortableList/index.md)
 - [Spinner](../../src/components/progress-and-loading/Spinner/index.md)
 - [SplitButton](../../src/components/buttons/SplitButton/index.md)
-- [SplitView](../../src/components/containers/SplitView/index.md)
+- [SplitView](../../src/components/utilities/SplitView/index.md)
 - [Spotlight](../../src/components/messaging/Spotlight/index.md)
 - [StaticTable](../../src/components/text-and-data-display/StaticTable/index.md)
 - [StatusTag](../../src/components/tags/StatusTag/index.md)

@@ -233,7 +233,7 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 - Patterns: use when you need the rules around a Popup: Filtering, Overflow, Loading, Disabled.
 - `DropdownMenu`: use when the layer is a menu of commands rather than prose.
 
-Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section` · `SplitView`
+Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
 
 ## Types
 
