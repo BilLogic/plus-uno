@@ -136,6 +136,8 @@
         width: var(--inline-md);
         height: 100%;
         border-radius: var(--radius-sm);
+        // A bar on the strip, not a dot floating over a line.
+        box-shadow: none;
         cursor: ew-resize;
 
         // A gap keeps the ring off the handle, so it sits on the strip and the picked part.

@@ -15677,6 +15677,7 @@
     width: var(--inline-md);
     height: 100%;
     border-radius: var(--radius-sm);
+    box-shadow: none;
     cursor: ew-resize;
   }
   .plus-form-range--strip .plus-form-range-thumb:has(input[type=range]:focus-visible) {
