@@ -68,7 +68,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Button](Button/index.md) | 22 | ✅ | ✅ | ✅ |
+| [Button](Button/index.md) | 23 | ✅ | ✅ | ✅ |
 | [ButtonGroup](ButtonGroup/index.md) | 6 | ✅ | ✅ | ✅ |
 | [CloseButton](CloseButton/index.md) | 5 | ✅ | ✅ | ✅ |
 | [DropdownMenu](DropdownMenu/index.md) | 17 | ✅ | ✅ | ✅ |

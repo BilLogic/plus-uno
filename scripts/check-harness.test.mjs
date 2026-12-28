@@ -118,6 +118,25 @@ test('a red suite reaches the report without its green tests, and with its stder
   assert.match((await run(0)).output, /green/);
 });
 
+test('a background row starts before the others and is reported after them', async () => {
+  const events = [];
+  const slow = { name: 'slow', pkg: 'root', kind: 'spawn', background: true };
+  const start = async (args) => {
+    events.push(`started ${args.at(-1)}`);
+    return { status: 1, stdout: 'red' };
+  };
+  const load = async () => ({ run: () => [] });
+  const { failures } = await runAll({
+    repoRoot: REPO_ROOT,
+    rows: [{ name: 'module', pkg: 'root', module: 'x.mjs' }, slow],
+    start,
+    load,
+    onResult: (row) => events.push(`reported ${row.name}`),
+  });
+  assert.deepEqual(events, ['started slow', 'reported module', 'reported slow']);
+  assert.deepEqual(failures.map((row) => row.name), ['slow']);
+});
+
 test('a row that declares neither kind fails, rather than being spawned by default', async () => {
   // This is the whole of what #509 removed. While the runner spawned an
   // undeclared row, the registry's silence carried a decision — and a reader

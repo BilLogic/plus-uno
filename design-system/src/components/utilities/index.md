@@ -30,7 +30,7 @@ authored half, counted rather than assumed.
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
 | [Preferences](Preferences/index.md) | 3 | ✅ | ✕ | ✅ |
-| [ScrollBar](ScrollBar/index.md) | 7 | ✅ | ✅ | ✅ |
+| [ScrollBar](ScrollBar/index.md) | 8 | ✅ | ✅ | ✅ |
 | [Separator](Separator/index.md) | 4 | ✅ | ✅ | ✅ |
 | [SplitView](SplitView/index.md) | 10 | ✅ | ✕ | ✅ |
 | [VisuallyHidden](VisuallyHidden/index.md) | 3 | ✅ | ✅ | ✅ |

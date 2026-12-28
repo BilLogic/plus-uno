@@ -31,6 +31,9 @@ export default {
 };
 
 export const InUse = () => <SelectionGrid label="Students to invite" items={students} />;
+InUse.parameters = {
+    docs: { description: { story: 'Drag from empty space: the highlighted rectangle is the area being dragged, and every tile it touches is selected.' } },
+};
 InUse.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const tile = (name) => canvas.getByRole('option', { name: new RegExp(name) });

@@ -24,7 +24,7 @@ const ROW_ACTION_WIDTHS = ['default', 'narrow', 'fill'];
  * once. A `DynamicTable` row with `href` draws it by itself; use it directly
  * only inside a `ListRow`.
  */
-export const RowLink = ({ href, onOpen, children, className, ...props }) => {
+export const RowLink = ({ href, onOpen, children, className, ref, ...props }) => {
     const open = (event) => {
         if (isSelectingText(event, event.currentTarget)) {
             event.preventDefault();
@@ -40,7 +40,12 @@ export const RowLink = ({ href, onOpen, children, className, ...props }) => {
         <ClippedTooltip text={readable ? String(children) : ''}>
             {({ measureRef }) => (
                 <Button
-                    ref={measureRef}
+                    // The tooltip measures the link, and a caller may hold it too.
+                    ref={(node) => {
+                        measureRef.current = node;
+                        if (typeof ref === 'function') ref(node);
+                        else if (ref) ref.current = node;
+                    }}
                     appearance="link"
                     href={href}
                     onClick={open}
@@ -58,6 +63,8 @@ export const RowLink = ({ href, onOpen, children, className, ...props }) => {
 };
 
 RowLink.propTypes = {
+    /** The link itself, for moving focus back to the row. */
+    ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     /** Where the row goes. It makes the name a real link, so it opens in a new tab too. */
     href: PropTypes.string.isRequired,
     /** Opens the row in place. Without it the browser follows `href`. */

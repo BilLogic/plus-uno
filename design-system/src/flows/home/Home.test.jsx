@@ -104,6 +104,8 @@ describe('Home screen, tutor and lead tutor states', () => {
         expect(within(sessionCard).getByRole('button', { name: 'Open session' })).toBeInTheDocument();
         expect(within(sessionCard).queryByRole('alert')).toBeNull();
         expect(onRetry).toHaveBeenCalledWith('sessions');
+        // Try again took its own button away: focus lands on the card's primary action.
+        await waitFor(() => expect(document.activeElement).toHaveAttribute('data-primary-action'));
     }, 30000);
 
     it('drills into lesson from Home and climbs back via Sidebar Back with focus on opener', async () => {

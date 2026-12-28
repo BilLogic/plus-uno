@@ -547,6 +547,46 @@
           "reason": "draws Select, which has the agent layer; the check reads only its own files"
         }
       ]
+    },
+    "check:no-class-queries": {
+      "known": [
+        {
+          "at": "design-system/src/flows/admin/sessions/SessionsPage.jsx",
+          "class": "plus-frame__surface",
+          "count": 1,
+          "reason": "one screen needs the Frame surface; a Frame prop for it would have one caller"
+        },
+        {
+          "at": "design-system/src/flows/admin/tutors/AddTutorsModal.jsx",
+          "class": "plus-accordion-trigger",
+          "count": 1,
+          "reason": "one screen focuses a row header; an Accordion trigger ref would have one caller"
+        },
+        {
+          "at": "design-system/src/flows/toolkit/reflection/RecordingUploadSection.jsx",
+          "class": "plus-file-item__name",
+          "count": 1,
+          "reason": "one screen lands focus on the next file name; FileItem hands out no ref to its link"
+        },
+        {
+          "at": "design-system/src/flows/toolkit/reflection/RecordingUploadSection.jsx",
+          "class": "plus-file-upload-button",
+          "count": 1,
+          "reason": "one screen sends focus back to the upload field; FileUpload has no way to ask for that"
+        },
+        {
+          "at": "design-system/src/flows/toolkit/reflection/RecordingUploadSection.jsx",
+          "class": "plus-file-upload-inline-action",
+          "count": 1,
+          "reason": "one screen sends focus back to the upload field (inline form); FileUpload has no way to ask"
+        },
+        {
+          "at": "design-system/src/flows/home/useInbox.js",
+          "class": "plus-sidebar-account__bell",
+          "count": 1,
+          "reason": "one hook needs the bell; a ref would have to pass through Sidebar and its account for that alone"
+        }
+      ]
     }
   }
 }

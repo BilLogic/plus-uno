@@ -66,7 +66,7 @@ describe('DateTimePicker, the hints', () => {
         await user.type(time, `${typed}{Enter}`);
         expect(time).not.toHaveAttribute('aria-invalid', 'true');
         expect(time).toHaveValue('10:45 AM');
-        expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ time: '10:45 AM' }), expect.anything());
+        expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ time: '10:45' }), expect.anything());
     });
 });
 

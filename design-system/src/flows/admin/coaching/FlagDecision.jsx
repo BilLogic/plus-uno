@@ -245,7 +245,7 @@ const FlagDecision = ({
                 )}
                 <RadioGroup
                     legend="Decision"
-                    className="plus-flag-choices"
+                    minOptionWidth="var(--width-1000)"
                     options={flag.isYours ? DECISIONS.slice(0, 2) : DECISIONS}
                     value={draft.decision}
                     disabled={isSaving}

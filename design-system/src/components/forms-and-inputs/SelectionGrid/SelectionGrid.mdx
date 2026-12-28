@@ -28,7 +28,7 @@ Tiles to pick several of, one at a time or with a box drawn round them.
 
 ## Examples
 
-<ComponentExample of={SelectionGridStories.InUse} title="Students to invite" description="Press tiles, Shift with a press for a range, or drag a box from empty space." />
+<ComponentExample of={SelectionGridStories.InUse} title="Students to invite" description="Press tiles, Shift with a press for a range, or drag from empty space. The highlighted rectangle that follows the pointer is the drag area: every tile it touches is selected." />
 
 <ComponentExample of={SelectionGridStories.Selected} title="Selected" description="A selected tile has a fill, a border and a check." />
 
@@ -78,7 +78,7 @@ No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items
 
 1. **Tile.** One item, with a name and an optional second line.
 2. **Check.** Shows on a selected tile.
-3. **Box.** Drawn by dragging from empty space. Every tile it touches is selected.
+3. **Drag area.** The highlighted rectangle that follows the pointer while you drag from empty space. Every tile it touches is selected, and it goes away when you let go.
 
 ### Keyboard
 
@@ -91,7 +91,7 @@ No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items
 <tr><td>Space or Enter</td><td>Pick or unpick the tile.</td></tr>
 <tr><td>Shift with an arrow</td><td>Grow the range.</td></tr>
 <tr><td>Control or Command with A</td><td>Pick every tile, or none.</td></tr>
-<tr><td>Escape while dragging</td><td>Drop the box without selecting.</td></tr>
+<tr><td>Escape while dragging</td><td>Cancel the drag without selecting.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -114,9 +114,9 @@ No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items
 
 ## Best practices
 
-### Never make the box the only way.
+### Never make dragging the only way.
 
-Presses and the keyboard do the same job; the box is a shortcut.
+Presses and the keyboard do the same job; dragging is a shortcut.
 
 ### Keep tiles short.
 
@@ -129,7 +129,7 @@ A name and one short line scan best.
 ## Accessibility
 
 - **A listbox.** A screen reader hears each tile as an option, selected or not.
-- **Box announcement.** After a box, a screen reader hears how many tiles are selected.
+- **Drag announcement.** After a drag, a screen reader hears how many tiles are selected.
 
 </div>
 

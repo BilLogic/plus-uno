@@ -2,7 +2,7 @@
 
 # TimePicker
 
-TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, "2:30" as 2:30 AM and never 12:30, whether or not it is in the list ("9:05", "905a", "21:05"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour `value` ("14:30") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
+TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, "2:30" as 2:30 AM and never 12:30, whether or not it is in the list ("9:05", "905a", "21:05"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 24-hour string, "14:30", or null once cleared, whatever the field shows. A 12-hour `value` ("02:30 PM") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
 
 Also asked as: clock, time field, time selector.
 
@@ -39,9 +39,9 @@ TimePicker reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
-### Read the 12-hour value `onValueChange` reports. {#read-the-12-hour-value-onvaluechange-reports}
+### Store the 24-hour value `onValueChange` reports. {#store-the-24-hour-value-onvaluechange-reports}
 
-`onValueChange` fires with a string like `"02:30 PM"` regardless of how `value` was given, or `null` once the field is cleared. A 24-hour `value` is accepted and read as the same time, but what it hands back is always 12-hour.
+`onValueChange` fires with a string like `"14:30"` whatever the field shows, or `null` once the field is cleared. A 12-hour `value` such as `"02:30 PM"` is accepted and read as the same time, but what it hands back is always 24-hour.
 
 ```jsx
 <TimePicker value={time} onValueChange={setTime} />
@@ -150,9 +150,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | string | — | The `id` of the combobox input. |
-| `name` | string | — | Submitted with a form, as the 12-hour value. |
+| `name` | string | — | Submitted with a form, as the 24-hour value. |
 | `placeholder` | string | `'__ : __'` | Defaults to `__ : __`. |
-| `value` | string | — | The time the page holds, a 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). The field shows it until the page passes another. |
+| `value` | string | — | The time the page holds, 24-hour ("14:30"); "02:30 PM" is read too. The field shows it until the page passes another. |
 | `defaultValue` | string | — | The time the field starts with when the page does not hold it. |
 | `times` | arrayOf | `DEFAULT_TIMES` | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |
 | `timeIsEditable` | bool | `true` | Lets a typed time that is not in the list be saved. On by default. |
@@ -161,7 +161,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `readOnly` | bool | `false` | Shows the time without letting the user change it. |
 | `invalid` | bool | `false` | Draws the field invalid; a typed text that is not a time does too, and says why. |
 | `isValid` | bool | `false` | Draws the field valid. |
-| `onValueChange` | func | — | `(value)` — a 12-hour string, "02:30 PM", or null once cleared. |
+| `onValueChange` | func | — | `(value)` — a 24-hour string, "14:30", or null once cleared. |
 | `onFocus` | func | — | Focus entering the field from outside it. |
 | `onBlur` | func | — | Focus leaving the field and its list. |
 | `className` | string | `''` | Extra class names on the field's wrapper, beside its own. |

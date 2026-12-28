@@ -70,7 +70,7 @@ TimeField.propTypes = {
  * Keys, from Range: Tab reaches each handle; the arrows move it a second, Page Up and
  * Page Down (or Shift with an arrow) ten; Home and End go as far as the strip and the other handle allow.
  */
-export const ClipTrim = ({ total, value, time = 0, onChange, onPreview, isPreviewing = false }) => {
+export const ClipTrim = ({ total, value, time = 0, onChange, onPreview, isPreviewing = false, ref }) => {
     const { start, end, viewStart, viewLength } = value;
     const viewEnd = viewStart + viewLength;
     const isTimeInView = time >= viewStart && time <= viewEnd;
@@ -80,7 +80,7 @@ export const ClipTrim = ({ total, value, time = 0, onChange, onPreview, isPrevie
     const tooLate = (seconds) => (seconds > total ? `This recording is ${formatTime(total)} long.` : null);
 
     return (
-        <div className="plus-clip-trim" role="group" aria-label="Your clip">
+        <div ref={ref} className="plus-clip-trim" role="group" aria-label="Your clip">
             <Range
                 appearance="strip"
                 aria-label="Clip"
@@ -150,6 +150,8 @@ export const ClipTrim = ({ total, value, time = 0, onChange, onPreview, isPrevie
 };
 
 ClipTrim.propTypes = {
+    /** The whole trimmer, for asking whether a typed time could not be read. */
+    ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     /** How long the recording is, in seconds. */
     total: PropTypes.number.isRequired,
     /** The clip (`start`, `end`) and the piece of the recording the strip shows (`viewStart`, `viewLength`), in seconds. */

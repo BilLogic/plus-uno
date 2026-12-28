@@ -788,6 +788,8 @@ DynamicTable.propTypes = {
         label: PropTypes.string.isRequired,
         onClick: PropTypes.func,
         'data-agent-confirm': PropTypes.string,
+        /** The bar's own button, for code that moves focus back to it. An action folded into "More actions" has none. */
+        ref: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
     })),
     /** Pin the head row inside the table's own scroll region; needs `maxHeight`. */
     stickyHeader: PropTypes.bool,

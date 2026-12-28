@@ -449,11 +449,7 @@ export const TutorsPageBody = ({
     const [isExportModalOpen, setIsExportModalOpen] = useState(initialModalOpen);
     const [exportModalMode, setExportModalMode] = useState(initialModalMode);
 
-    const getBulkExportButton = () => {
-        const buttons = tableRef.current?.querySelectorAll('.plus-table-bulk-actions button');
-        if (!buttons) return null;
-        return Array.from(buttons).find((b) => b.textContent.trim() === 'Export') || null;
-    };
+    const bulkExportRef = useRef(null);
 
     const handleOpenExportFromMenu = () => {
         openerRef.current = moreButtonRef.current;
@@ -462,7 +458,7 @@ export const TutorsPageBody = ({
     };
 
     const handleBulkExport = (event) => {
-        openerRef.current = event?.currentTarget || getBulkExportButton() || document.activeElement;
+        openerRef.current = event?.currentTarget || bulkExportRef.current || document.activeElement;
         setIsExportModalOpen(true);
         setExportModalMode('selected');
     };
@@ -476,7 +472,7 @@ export const TutorsPageBody = ({
     const wasExportModalOpen = useRef(isExportModalOpen);
     useEffect(() => {
         if (wasExportModalOpen.current && !isExportModalOpen) {
-            const opener = openerRef.current?.isConnected ? openerRef.current : getBulkExportButton() ?? moreButtonRef.current;
+            const opener = openerRef.current?.isConnected ? openerRef.current : bulkExportRef.current ?? moreButtonRef.current;
             requestAnimationFrame(() => opener?.focus());
             openerRef.current = null;
         }
@@ -489,7 +485,7 @@ export const TutorsPageBody = ({
                 if (exportModalMode === 'list') {
                     openerRef.current = moreButtonRef.current;
                 } else {
-                    openerRef.current = getBulkExportButton();
+                    openerRef.current = bulkExportRef.current;
                 }
             }
         }
@@ -628,6 +624,7 @@ export const TutorsPageBody = ({
         {
             label: 'Export',
             onClick: handleBulkExport,
+            ref: bulkExportRef,
         },
     ];
 
