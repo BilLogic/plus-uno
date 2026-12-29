@@ -16,7 +16,7 @@
 
 @container recording-review (min-width: 900px) {
     .plus-recording-review__columns {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     }
 
     // The transcript stays beside the decision while the page scrolls.
@@ -38,7 +38,9 @@
 /* The picture: the shared screen or the cameras at this second, and what is said. */
 
 // In a short window the picture gives up height, so the decision under the timeline stays on screen.
+// The controls are sized by the player’s own width.
 .plus-recording-player {
+    container: recording-player / inline-size;
     --_stage-floor: calc(var(--height-750) + var(--stack-md));
     --_stage-max: max(var(--_stage-floor), calc(100dvh - var(--width-3000) - var(--width-1000) - 3 * var(--stack-xl)));
 }
@@ -54,7 +56,7 @@
     padding: var(--pad-y-sm) var(--pad-x-sm);
     box-sizing: border-box;
     border-radius: var(--radius-lg);
-    background: var(--ds-background-accent-gray-bolder);
+    background: var(--ds-background-neutral-bold);
     color: var(--ds-text-inverse);
     overflow: hidden;
     print-color-adjust: exact;
@@ -69,11 +71,9 @@
 }
 
 .plus-recording-stage__screen {
-    position: relative;
     flex-direction: column;
-    inline-size: 75%;
-    margin-inline: auto;
-    background: var(--ds-surface);
+    inline-size: 82%;
+    background: var(--ds-surface-container, var(--ds-surface));
     color: var(--ds-text);
     overflow: hidden;
 }
@@ -86,10 +86,16 @@
     color: var(--ds-text-inverse);
 }
 
+.plus-recording-stage__bar > span:last-child {
+    margin-inline-start: auto;
+}
+
 .plus-recording-stage__work {
+    flex: 1;
+    min-block-size: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--inline-lg);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--inline-md);
     padding: var(--pad-y-md) var(--pad-x-md);
 }
 
@@ -97,28 +103,111 @@
     display: flex;
     flex-direction: column;
     gap: var(--stack-sm);
+    padding: var(--pad-y-sm) var(--pad-x-md);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--radius-lg);
+    background: var(--ds-surface);
+}
+
+.plus-recording-stage__ask {
+    font: var(--heading-lg);
+}
+
+.plus-recording-stage__reply {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
 }
 
 .plus-recording-stage__answer {
-    display: inline-block;
-    min-inline-size: var(--control-md);
-    padding-inline: var(--inline-sm);
-    border: var(--border-width-default) solid var(--ds-border);
+    position: relative;
+    min-inline-size: var(--width-500);
+    padding-inline: var(--inline-md);
+    border: var(--border-width-default) solid var(--ds-background-accent-blue-bolder);
     border-radius: var(--radius-sm);
+    font: var(--heading-sm);
+    box-shadow: 0 0 0 var(--border-width-default) var(--ds-background-accent-blue-bolder);
 }
 
-.plus-recording-stage__numbers {
+// The student's pointer, with their name, as a shared screen shows it.
+.plus-recording-stage__cursor {
+    position: absolute;
+    inset-block-start: 60%;
+    inset-inline-start: 60%;
     display: flex;
-    justify-content: space-between;
+    align-items: flex-start;
+    white-space: nowrap;
+
+    svg {
+        inline-size: var(--icon-md);
+        block-size: var(--icon-md);
+        fill: var(--ds-text);
+        stroke: var(--ds-surface);
+    }
+
+    > span {
+        padding-inline: var(--inline-sm);
+        border-radius: var(--radius-sm);
+        background: var(--ds-background-accent-purple-subtler);
+    }
+}
+
+.plus-recording-stage__axis {
+    position: relative;
+    block-size: var(--control-md);
+    margin-block: auto;
+    margin-inline: var(--inline-md);
+    border-block-start: var(--border-width-default) solid var(--ds-text);
+}
+
+.plus-recording-stage__tick {
+    position: absolute;
+    inset-inline-start: var(--from);
+    translate: -50%;
     padding-block-start: var(--stack-sm);
-    border-block-start: var(--border-width-default) solid var(--ds-border);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset-block-start: calc(-1 * var(--stack-sm) / 2);
+        inset-inline-start: 50%;
+        block-size: var(--stack-sm);
+        border-inline-start: var(--border-width-default) solid var(--ds-text);
+    }
+}
+
+.plus-recording-stage__point {
+    position: absolute;
+    inset-inline-start: var(--from);
+    inset-block-start: calc(-1 * var(--stack-sm));
+    translate: -50%;
+    inline-size: var(--stack-md);
+    block-size: var(--stack-md);
+    border-radius: var(--radius-sm);
+    background: var(--ds-background-accent-blue-bolder);
 }
 
 .plus-recording-stage__sharing {
-    position: absolute;
-    inset-block-end: var(--stack-sm);
-    inset-inline-start: var(--inline-md);
+    padding: 0 var(--pad-x-md) var(--pad-y-sm);
     color: var(--ds-text-subtle);
+}
+
+.plus-recording-stage__face {
+    block-size: 100%;
+    max-inline-size: 100%;
+    min-block-size: 0;
+}
+
+.plus-recording-stage__skin { fill: var(--ds-background-accent-orange-subtle); }
+.plus-recording-stage__hair { fill: var(--ds-text); }
+.plus-recording-stage__shirt { fill: var(--ds-background-accent-teal-bolder); }
+.plus-recording-stage__face[data-face='student'] .plus-recording-stage__shirt { fill: var(--ds-background-accent-purple-bolder); }
+.plus-recording-stage__line { fill: var(--ds-text); }
+
+.plus-recording-stage__mouth {
+    fill: none;
+    stroke: var(--ds-text);
+    stroke-width: 1.3;
 }
 
 .plus-recording-stage__room {
@@ -161,13 +250,13 @@
 
 .plus-recording-stage__tiles {
     position: absolute;
-    inset-block-start: var(--stack-md);
-    inset-inline-end: var(--inline-md);
+    inset-block-start: var(--pad-y-sm);
+    inset-inline-end: var(--pad-x-sm);
     display: flex;
     flex-direction: column;
     gap: var(--stack-sm);
-    inline-size: 11%;
-    block-size: 55%;
+    inline-size: calc(18% - var(--pad-x-sm) * 2);
+    block-size: 70%;
 }
 
 .plus-recording-stage__caption {
@@ -191,6 +280,20 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+.plus-recording-controls__star {
+    display: none;
+}
+
+@container recording-player (max-width: 720px) {
+    .plus-recording-controls__highlight {
+        display: none;
+    }
+
+    .plus-recording-controls__star {
+        display: inline-flex;
+    }
 }
 
 .plus-recording-controls__time {
@@ -230,8 +333,8 @@
     font-variant-numeric: tabular-nums;
 }
 
-// In a short window the lanes close up, so the decision stays on screen.
-@media (max-height: 700px) {
+// On a laptop's height the lanes close up, so the decision and Save stay on screen.
+@media (max-height: 940px) {
     .plus-recording-lanes .plus-recording-lane__track {
         block-size: var(--control-sm);
     }
@@ -241,13 +344,27 @@
     }
 }
 
-.plus-recording-lane__ruler {
-    overflow: hidden;
-}
-
 .plus-recording-lane__ruler > span {
     position: absolute;
     inset-inline-start: var(--from);
+    translate: -50%;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-start: 50%;
+        block-size: var(--stack-sm);
+        border-inline-start: var(--border-width-default) solid var(--ds-border);
+    }
+
+    &:first-child {
+        translate: none;
+
+        &::after {
+            inset-inline-start: 0;
+        }
+    }
 }
 
 .plus-recording-lane__track {
@@ -287,6 +404,7 @@
 .plus-recording-lane__span {
     display: flex;
     align-items: center;
+    justify-content: center;
     border-radius: var(--radius-sm);
     background: var(--ds-background-neutral);
     padding-inline: var(--inline-sm);
@@ -327,23 +445,23 @@
     inset-block-start: calc(var(--row) * (var(--control-sm) + var(--stack-sm)));
 }
 
-.plus-recording-lane__stretch {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-start: var(--from);
-    inline-size: var(--span);
-    min-inline-size: var(--inline-sm);
-    block-size: calc(var(--stack-sm));
+.plus-recording-lane__flag.plus-recording-lane__mark.plus-btn {
+    inset-inline-start: clamp(0px, var(--from), calc(100% - var(--control-md) * 1.25));
+    width: max(var(--span), calc(var(--control-md) * 1.25));
+    justify-content: center;
     background: var(--ds-background-accent-red-subtle);
+    color: var(--ds-text);
     print-color-adjust: exact;
 }
 
-.plus-recording-lane__stretch[data-severity='High'] {
+.plus-recording-lane__flag.plus-recording-lane__mark.plus-btn[data-severity='High'] {
     background: var(--ds-background-accent-red-bolder);
+    color: var(--ds-text-inverse);
 }
 
-.plus-recording-lane__stretch[data-severity='added'] {
+.plus-recording-lane__flag.plus-recording-lane__mark.plus-btn[data-severity='added'] {
     background: var(--ds-background-accent-teal-bolder);
+    color: var(--ds-text-inverse);
 }
 
 .plus-recording-lane__review {
@@ -395,12 +513,22 @@
     background: var(--ds-background-accent-blue-subtlest);
 }
 
+.plus-transcript__line[data-now] {
+    background: var(--ds-background-neutral);
+}
+
 .plus-transcript__line[data-flagged] {
     background: var(--ds-background-accent-red-subtlest);
 }
 
+.plus-transcript__line[data-remark] {
+    background: var(--ds-background-accent-red-subtler);
+    box-shadow: inset var(--stack-sm) 0 0 var(--ds-background-accent-red-bolder);
+}
+
 .plus-transcript__line[data-now] {
-    background: var(--ds-background-neutral);
+    outline: var(--border-width-default) solid var(--ds-text);
+    outline-offset: calc(-1 * var(--border-width-default));
 }
 
 .plus-transcript__line[data-picked] {
@@ -437,4 +565,14 @@
 
 .plus-transcript__who[data-role='student'] {
     color: var(--ds-text-accent-purple);
+}
+
+.plus-transcript__visit {
+    display: flex;
+    align-items: baseline;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--inline-sm);
+    font-variant-numeric: tabular-nums;
 }

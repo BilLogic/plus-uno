@@ -39,10 +39,10 @@ const LINE_SECONDS = 12;
 const initialsOf = (name) => name.replace('.', '').split(' ').map((part) => part[0]).join('').slice(0, 2);
 
 /** One line: a box to pick it, its time, and who said what or what happened. */
-const Line = ({ line, isFlagged, isNow, isPicked, onPick, onSeek }) => {
+const Line = ({ line, isRemark, isFlagged, isNow, isPicked, onPick, onSeek }) => {
     const event = EVENTS[line.kind];
     return (
-        <li className="plus-transcript__line" data-kind={event ? line.kind : undefined} data-flagged={isFlagged ? '' : undefined} data-now={isNow ? '' : undefined} data-picked={isPicked ? '' : undefined} data-line-at={line.at}>
+        <li className="plus-transcript__line" data-kind={event ? line.kind : undefined} data-flagged={isFlagged ? '' : undefined} data-remark={isRemark ? '' : undefined} data-now={isNow ? '' : undefined} data-picked={isPicked ? '' : undefined} data-line-at={line.at}>
             <Checkbox checked={isPicked} onCheckedChange={() => onPick(line.at)} aria-label={`Pick the line at ${spokenAt(line.at)}`} />
             <Button
                 className="plus-transcript__time"
@@ -71,6 +71,7 @@ const Line = ({ line, isFlagged, isNow, isPicked, onPick, onSeek }) => {
 
 Line.propTypes = {
     line: PropTypes.object.isRequired,
+    isRemark: PropTypes.bool,
     isFlagged: PropTypes.bool,
     isNow: PropTypes.bool,
     isPicked: PropTypes.bool,
@@ -204,8 +205,13 @@ const Transcript = ({
             items={shown.map((visit) => ({
                 value: visit.id,
                 elemBefore: <Avatar size={24} initials={initialsOf(visit.student)} />,
-                header: `${visit.student}, ${visit.round.toLowerCase()}`,
-                summary: rangeOf(visit),
+                header: (
+                    <span className="plus-transcript__visit">
+                        <span>{`${visit.student}, ${visit.round.toLowerCase()}`}</span>
+                        {' '}
+                        <span className="body-sm" style={subtle}>{rangeOf(visit)}</span>
+                    </span>
+                ),
                 body: (
                     <ul className="plus-transcript__lines">
                         {linesOf(visit).map(({ flag, line }) => (flag ? (
@@ -223,6 +229,7 @@ const Transcript = ({
                             <Line
                                 key={`${line.at}-${line.kind}`}
                                 line={line}
+                                isRemark={line.kind === 'speech' && flags.some((f) => f.from === line.at)}
                                 isFlagged={flags.some((f) => isInside(line.at, f))}
                                 isNow={line.at === nowAt}
                                 isPicked={Boolean(range) && isInside(line.at, range) && picked.includes(line.at)}

@@ -33,9 +33,9 @@ import './RecordingReview.scss';
 export const PART_PATTERNS = ['Forms', 'Errors', 'Common actions', 'Notifications'];
 
 const DECISIONS = [
-    { value: UNEXCUSED, label: UNEXCUSED },
-    { value: EXCUSED, label: EXCUSED },
-    { value: NOT_A_VIOLATION, label: NOT_A_VIOLATION },
+    { value: UNEXCUSED, label: UNEXCUSED, tooltip: 'It broke a rule. It counts in the tutor’s coaching.' },
+    { value: EXCUSED, label: EXCUSED, tooltip: 'It broke a rule, for a good reason.' },
+    { value: NOT_A_VIOLATION, label: NOT_A_VIOLATION, tooltip: 'The flag is wrong.' },
 ];
 
 const optionsOf = (values) => values.map((value) => ({ value, label: value }));

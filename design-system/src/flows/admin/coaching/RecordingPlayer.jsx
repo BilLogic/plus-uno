@@ -40,6 +40,9 @@ export const ALL_LANES = LANES.map((lane) => lane.key);
 /** The color of each thing on screen; its words are on the span too. */
 const SCREEN_TONES = { iReady: 'share', Camera: 'camera', 'Tutor’s screen': 'tutor', 'Camera off': 'off' };
 
+/** The words a span has room for; the whole name is in its title. */
+const SCREEN_WORDS = { iReady: 'iReady', Camera: 'Camera', 'Tutor’s screen': 'Tutor', 'Camera off': 'Off', 'Main room': 'Main' };
+
 /** Time labels over the lanes, this far apart. */
 const TICK = 300;
 
@@ -50,15 +53,38 @@ const initialsOf = (name) => name.replace('.', '').split(' ').map((part) => part
 
 const tick = <Icon name="check" size={16} />;
 
+/** A drawn, made-up face: nobody on a sample recording is a real person. */
+const Face = ({ who }) => (
+    <svg className="plus-recording-stage__face" data-face={who} viewBox="0 0 48 48" aria-hidden="true">
+        <path className="plus-recording-stage__shirt" d="M6 48c0-11 8-16 18-16s18 5 18 16z" />
+        <rect className="plus-recording-stage__skin" x="20" y="26" width="8" height="9" rx="3" />
+        <circle className="plus-recording-stage__skin" cx="24" cy="19" r="11" />
+        <path
+            className="plus-recording-stage__hair"
+            d={who === 'student'
+                ? 'M11 27c-3-14 3-22 13-22s16 8 13 22l-3-2c1-6 0-9-2-11-5 3-12 4-16 2-1 2-2 5-2 9z'
+                : 'M13 19c-1-9 4-13 11-13s12 4 11 13c-2-4-4-6-6-7-4 3-10 3-13 1-2 1-3 3-3 6z'}
+        />
+        <circle className="plus-recording-stage__line" cx="20" cy="20" r="1.3" />
+        <circle className="plus-recording-stage__line" cx="28" cy="20" r="1.3" />
+        <path className="plus-recording-stage__mouth" d="M20.5 24.5q3.5 2.5 7 0" />
+    </svg>
+);
+
+Face.propTypes = { who: PropTypes.oneOf(['tutor', 'student']).isRequired };
+
+/** Where a number sits on the drawn number line, from -8 to 8. */
+const onLine = (n) => `${((Number(n) + 8) / 16) * 100}%`;
+
 /** A camera tile: a made-up person, or the note that their camera is off. */
-const Camera = ({ name, isOff = false }) => (
+const Camera = ({ name, who, isOff = false }) => (
     <span className="plus-recording-stage__camera" data-off={isOff ? '' : undefined}>
-        <Icon name={isOff ? 'video-slash' : 'user'} size={16} />
+        {isOff ? <Icon name="video-slash" size={16} /> : <Face who={who} />}
         <span className="body-sm plus-recording-stage__tag">{isOff ? `${name}, camera off` : name}</span>
     </span>
 );
 
-Camera.propTypes = { name: PropTypes.string.isRequired, isOff: PropTypes.bool };
+Camera.propTypes = { name: PropTypes.string.isRequired, who: PropTypes.oneOf(['tutor', 'student']).isRequired, isOff: PropTypes.bool };
 
 /** What is shared or on camera at this second, over what is being said. Drawn, since no sample has a video. */
 const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
@@ -80,17 +106,23 @@ const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
                     <span className="plus-recording-stage__work">
                         <span className="plus-recording-stage__sheet">
                             <span className="body-sm">Solve</span>
-                            <span style={{ font: 'var(--heading-sm)' }}>{problem.ask}</span>
-                            <span className="body-default">
+                            <span className="plus-recording-stage__ask">{problem.ask}</span>
+                            <span className="body-default plus-recording-stage__reply">
                                 Answer
-                                {' '}
-                                <span className="plus-recording-stage__answer">{answer ?? '\u00A0'}</span>
+                                <span className="plus-recording-stage__answer">
+                                    {answer ?? '\u00A0'}
+                                    <span className="plus-recording-stage__cursor">
+                                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1l11 7-5 1 3 5-2 1-3-5-4 4z" /></svg>
+                                        <span className="body-sm">{student.split(' ')[0]}</span>
+                                    </span>
+                                </span>
                             </span>
                         </span>
                         <span className="plus-recording-stage__sheet">
                             <span className="body-sm">Number line</span>
-                            <span className="body-sm plus-recording-stage__numbers">
-                                {[-8, -4, 0, 4, 8].map((n) => <span key={n}>{n}</span>)}
+                            <span className="plus-recording-stage__axis">
+                                {answer && <span className="plus-recording-stage__point" style={{ '--from': onLine(answer) }} />}
+                                {[-8, -4, 0, 4, 8].map((n) => <span key={n} className="body-sm plus-recording-stage__tick" style={{ '--from': onLine(n) }}>{n}</span>)}
                             </span>
                         </span>
                     </span>
@@ -98,14 +130,14 @@ const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
                 </div>
             ) : (
                 <div className="plus-recording-stage__room">
-                    {student && <Camera name={student} isOff={showing === 'Camera off'} />}
-                    <Camera name={tutor} />
+                    {student && <Camera name={student} who="student" isOff={showing === 'Camera off'} />}
+                    <Camera name={tutor} who="tutor" />
                 </div>
             )}
             {shares && (
                 <span className="plus-recording-stage__tiles">
-                    <Camera name={tutor.split(' ')[0]} />
-                    <Camera name={student.split(' ')[0]} />
+                    <Camera name={tutor.split(' ')[0]} who="tutor" />
+                    <Camera name={student.split(' ')[0]} who="student" />
                 </span>
             )}
             <p className="body-default plus-recording-stage__caption" aria-hidden="true">{said ? `${said.who}: ${said.text}` : (visit ? '\u00A0' : 'Between students')}</p>
@@ -206,9 +238,15 @@ const RecordingPlayer = ({
                 <IconButton icon="rotate-left" label={`Back ${SKIP} seconds`} appearance="subtle" onClick={() => seek(time - SKIP)} />
                 <IconButton icon="rotate-right" label={`Forward ${SKIP} seconds`} appearance="subtle" onClick={() => seek(time + SKIP)} />
                 <span className="body-default plus-recording-controls__time">{`${formatAt(time)} / ${formatAt(length)}`}</span>
-                <span className="body-sm plus-recording-controls__visit" style={subtle}>{visit ? `${visit.student}, ${visit.round.toLowerCase()}` : 'Between students'}</span>
+                <span className="body-sm plus-recording-controls__visit" style={subtle}>{visit ? visit.student : 'Between students'}</span>
                 <div className="plus-recording-controls__end">
-                    <IconButton icon="star" label="Add to highlights" appearance="default" spacing="compact" onClick={onAddHighlight} />
+                    {/* The words where the row has room for them, the star alone where it has not. */}
+                    <span className="plus-recording-controls__highlight">
+                        <Button appearance="default" spacing="compact" iconBefore="star" text="Add to highlights" onClick={onAddHighlight} />
+                    </span>
+                    <span className="plus-recording-controls__star">
+                        <IconButton icon="star" label="Add to highlights" appearance="default" spacing="compact" onClick={onAddHighlight} />
+                    </span>
                     <Button appearance="default" spacing="compact" iconBefore="flag" text="Flag moment" onClick={onFlagMoment} />
                     <DropdownMenu
                         placement="bottom-end"
@@ -253,24 +291,16 @@ const RecordingPlayer = ({
                     onValueChange={seek}
                 />
                 <Lane name="Flags" icon="flag" rows={flagRows.includes(1) ? 2 : 1}>
-                    {flags.map((flag) => (
-                        <span
-                            key={`${flag.id}-stretch`}
-                            aria-hidden="true"
-                            className="plus-recording-lane__stretch"
-                            data-severity={flag.confidence ? flag.severity : 'added'}
-                            style={{ '--from': share(flag.from), '--span': share(flag.to - flag.from) }}
-                        />
-                    ))}
                     {flags.map((flag, i) => (
                         <Button
                             key={flag.id}
-                            className="plus-recording-lane__mark"
-                            style={{ '--from': share(flag.from), '--row': flagRows[i] }}
+                            className="plus-recording-lane__mark plus-recording-lane__flag"
+                            data-severity={flag.confidence ? flag.severity : 'added'}
+                            style={{ '--from': share(flag.from), '--span': share(flag.to - flag.from), '--row': flagRows[i] }}
                             appearance="default"
                             spacing="compact"
                             isSelected={flag.id === activeFlagId}
-                            iconBefore={isDecided(flag) ? 'check' : 'flag'}
+                            iconBefore={isDecided(flag) ? 'check' : undefined}
                             text={String(i + 1)}
                             aria-label={`Flag ${i + 1}, ${[flag.area, flag.severity, `at ${spokenAt(flag.from)}`, isDecided(flag) && 'decided'].filter(Boolean).join(', ')}`}
                             onClick={() => onSelectFlag?.(flag)}
@@ -304,7 +334,7 @@ const RecordingPlayer = ({
                                 style={{ '--from': share(s.from), '--span': share(s.to - s.from) }}
                                 title={`${s.text}, ${rangeOf(s)}`}
                             >
-                                {!isNarrow && s.to - s.from >= 160 ? s.text : ''}
+                                {!isNarrow && s.to - s.from >= 200 ? SCREEN_WORDS[s.text] ?? s.text : ''}
                             </span>
                         ))}
                     </Lane>
