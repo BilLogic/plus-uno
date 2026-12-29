@@ -235,12 +235,8 @@ export const NoEmptyTilesAndAppearanceFast = {
       hold: async () => {},
     });
     await expect(tokens).toEqual(['appearance.fast']);
-    const wrap = document.createElement('div');
-    const { createRoot } = await import('react-dom/client');
-    const root = createRoot(wrap);
-    root.render(<svg>{app.draw(app.landing)}</svg>);
-    await waitFor(() => expect(wrap.querySelectorAll('rect').length).toBeGreaterThan(0));
-    await expect(wrap.querySelector(`path[fill="${PAINT.pointer}"]`)).toBeNull();
-    root.unmount();
+    // The app tile is the real table: no drawn rectangles and no drawn pointer.
+    await expect(app.draw).toBeUndefined();
+    await expect(typeof app.real).toBe('function');
   },
 };

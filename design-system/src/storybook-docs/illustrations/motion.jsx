@@ -340,6 +340,9 @@ function useTracker(initialSpeed = 1) {
 }
 
 
+/** A real-parts scene is as wide as a drawing gets: its 160-unit viewBox at 2px a unit. */
+const REAL_SCENE_WIDTH = 160 * 2;
+
 /** One tile: a scene's drawing, its arrows layer, the tap ring and its caption. */
 const Tile = ({ scene, state, arrows, dim, showArrows }) => {
   // While a loop resets, the finished drawing fades out over the start state:
@@ -366,6 +369,17 @@ const Tile = ({ scene, state, arrows, dim, showArrows }) => {
           '--stroke-hairline': HERO_HAIRLINE,
         }}
       >
+        {scene.real ? (
+          // A scene drawn with real PLUS parts: a picture, so nothing in it takes focus.
+          <div
+            role="img"
+            aria-label={scene.label ?? `${scene.title ?? ''}. ${scene.caption ?? ''}`.trim()}
+            data-real-scene=""
+            style={{ aspectRatio: '8 / 5', inlineSize: '100%', maxInlineSize: REAL_SCENE_WIDTH, marginInline: 'auto', display: 'grid', placeItems: 'center', paddingInline: 'var(--card-pad)', opacity: round((1 - dim * VEIL) * (state.fade ?? 1)) }}
+          >
+            <div inert style={{ display: 'contents' }}>{scene.real(state)}</div>
+          </div>
+        ) : (
         <Illustration viewBox={scene.viewBox} title={scene.label ?? (`${scene.title ?? ''}. ${scene.caption ?? ''}`.trim() || scene.id)}>
           <g opacity={round(1 - dim * VEIL)}>
             {resetting && (
@@ -386,6 +400,7 @@ const Tile = ({ scene, state, arrows, dim, showArrows }) => {
             </g>
           )}
         </Illustration>
+        )}
       </div>
       {scene.verdict ? (
         <DoDontCaption
