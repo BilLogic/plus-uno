@@ -91,7 +91,7 @@ Camera.propTypes = { name: PropTypes.string.isRequired, who: PropTypes.oneOf(['t
 
 /** A clip's still: the tutor and a student on camera, drawn like the recording it was cut from. */
 export const ClipStill = ({ tutor }) => (
-    <div className="plus-recording-stage plus-recording-stage--still">
+    <div className="plus-recording-stage plus-recording-stage--still" data-look={(tutor.length + tutor.charCodeAt(0)) % 3}>
         <div className="plus-recording-stage__room">
             <Camera name="Student" who="student" />
             <Camera name={tutor.split(' ')[0]} who="tutor" />

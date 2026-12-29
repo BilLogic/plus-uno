@@ -185,7 +185,10 @@ const FlagDecision = ({
 
     // A save that failed brings Try again into view.
     useEffect(() => {
-        if (status === 'failed') formRef.current?.lastElementChild?.scrollIntoView?.({ block: 'nearest' });
+        if (status !== 'failed') return undefined;
+        // After the error message has opened, or the button moves down again behind the fold.
+        const later = setTimeout(() => formRef.current?.lastElementChild?.scrollIntoView?.({ block: 'nearest' }), 400);
+        return () => clearTimeout(later);
     }, [status]);
 
     const save = (event) => {

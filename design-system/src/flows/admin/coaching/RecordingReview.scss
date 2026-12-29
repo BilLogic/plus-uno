@@ -673,3 +673,9 @@
     color: var(--ds-text-danger);
     white-space: nowrap;
 }
+
+// Clip stills differ from each other, so a row of them doesn't read as one placeholder.
+.plus-recording-stage--still[data-look='1'] .plus-recording-stage__shirt { fill: var(--ds-background-accent-blue-bolder); }
+.plus-recording-stage--still[data-look='2'] .plus-recording-stage__shirt { fill: var(--ds-background-accent-orange-bolder); }
+.plus-recording-stage--still[data-look='1'] .plus-recording-stage__camera { background: var(--ds-background-accent-blue-subtler); }
+.plus-recording-stage--still[data-look='2'] .plus-recording-stage__camera { background: var(--ds-background-accent-teal-subtler); }
