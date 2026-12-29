@@ -10,26 +10,19 @@ Drawn moments of online tutoring for the views a person meets once.
 
 ## Overview
 
-PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Illustration kit. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Diagram kit. Decide first that an illustration is needed.
 
 ## Scenes
 
-Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. The paper outside a drawing is transparent. The empty and error scenes also have a soft shape behind them, which takes `--ds-surface-sunken` and so follows Dark. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. Three names are aliases: the same art under the name of the moment it serves.
+Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. The paper outside a drawing is transparent. The empty and error scenes also have a soft shape behind them, which takes `--ds-surface-sunken` and so follows Dark. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. `add-students` is an alias: the same art under the name of the moment it serves.
 
 | Scene | When to use | Size | Where used |
 | --- | --- | --- | --- |
 | `couldnt-load` | A view or panel failed to load. | 160 or 240 | Clip library, Lesson, Lessons and Onboarding module error states; Flags, Tutors and session Student tables, Tutor record, Feedback and Reflections. |
-| `couldnt-load-object` | The same failure where people are too much; the objects of the moment. | 240 | Not placed yet. |
-| `connected` | Alias of `couldnt-load-object`: an account or calendar connects. | 160 | Not placed: no screen connects an account or calendar. |
 | `no-students-yet` | Nothing here yet, and students are on the way. | 240 | EmptyState example. |
 | `no-students-yet-object` | The same moment as objects. | 160 | Not placed yet. |
 | `add-students` | Alias of `no-students-yet-object`: a tutor has no students yet. | 160 | Home Students card, empty. |
 | `all-caught-up` | Everything is done for now. | 240 | Lessons caught up, Flags table empty. |
-| `generating-trust` | The cover of the lesson it was drawn for. | 240 | Not placed: the lesson banner is the raster. |
-| `determining-what-students-know` | The cover of the lesson it was drawn for. | 240 | Not placed: the lesson banner is the raster. |
-| `prompting-students-to-explain` | The cover of the lesson it was drawn for. | 240 | Not placed: the lesson banner is the raster. |
-| `goal-met` | Alias of `prompting-students-to-explain`: a student met a goal. | 160 | Not placed: no screen shows a goal met. |
-| `continue-banner` | The Continue card on Lessons. | 240 | Not placed yet. |
 | `first-sign-in` | A tutor signs in for the first time and waits for a first session. | 240 | Home, waiting for the first session card; Reflections, a new tutor. |
 | `module-complete` | An onboarding module is done. | 240 | Not placed yet. |
 | `certified` | Onboarding is done and the tutor is certified. | 160 | Not placed: the certificate is drawn on its own frame. |
@@ -39,13 +32,11 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | `demo-supervisor` | The Supervisor choice: three supervisors with a roster of their tutors. Always shown beside `demo-tutor`. | 160 | Try a demo, Supervisor tile. |
 | `demo-tutor` | The Tutor choice: three tutors with a student on a laptop. Always shown beside `demo-supervisor`. | 160 | Try a demo, Tutor tile. |
 
-### Covers
-
 ### Empty and error states
 
 ### Spots
 
-Spots sit on a transparent ground, so they work on any surface in Light and Dark. Three reuse earlier art for a new moment: `goal-met`, `connected` and `add-students`.
+Spots sit on a transparent ground, so they work on any surface in Light and Dark. `add-students` reuses earlier art for a new moment.
 
 ## Lesson banners
 
@@ -74,7 +65,7 @@ Keep the drawing you replace until the new one is approved. The art for earned a
 | --- | --- | --- |
 | Full-view empty or error state | Yes | One scene above the message, at 240. |
 | Empty state on a card that repeats | No | An icon, or nothing: a picture on every card turns into noise. |
-| Lesson cover | Yes | The scene drawn for that lesson. |
+| Lesson cover | No | A lesson has its own banner, not a scene. |
 | One card or notice that names a single moment | Yes | The scene for that moment, at 160 or 240, in that one card. |
 | A choice met once, with two large tiles | Yes | A pair drawn as one set, at 160, such as Supervisor and Tutor on Try a demo. The label carries the meaning: on a phone the tile shrinks the picture. |
 | Other choice tiles and small slots | No | An icon, or nothing: below 160 a scene stops reading. |

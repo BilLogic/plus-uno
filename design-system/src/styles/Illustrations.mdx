@@ -31,29 +31,22 @@ import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 <FoundationSection title="Overview">
 
-PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See <DocsLink id="components-images-and-icons-illustration">Illustration</DocsLink> for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the <DocsLink id="get-started-illustration-kit">Illustration kit</DocsLink>. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See <DocsLink id="components-images-and-icons-illustration">Illustration</DocsLink> for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the <DocsLink id="foundations-brand-diagram-kit">Diagram kit</DocsLink>. Decide first that an illustration is needed.
 
 </FoundationSection>
 
 <FoundationSection title="Scenes">
 
-Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. The paper outside a drawing is transparent. The empty and error scenes also have a soft shape behind them, which takes `--ds-surface-sunken` and so follows Dark. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. Three names are aliases: the same art under the name of the moment it serves.
+Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. The paper outside a drawing is transparent. The empty and error scenes also have a soft shape behind them, which takes `--ds-surface-sunken` and so follows Dark. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. `add-students` is an alias: the same art under the name of the moment it serves.
 
 <RefTable
     head={['Scene', 'When to use', 'Size', 'Where used']}
     rows={[
         [<C>couldnt-load</C>, 'A view or panel failed to load.', '160 or 240', 'Clip library, Lesson, Lessons and Onboarding module error states; Flags, Tutors and session Student tables, Tutor record, Feedback and Reflections.'],
-        [<C>couldnt-load-object</C>, 'The same failure where people are too much; the objects of the moment.', '240', 'Not placed yet.'],
-        [<C>connected</C>, <>Alias of <C>couldnt-load-object</C>: an account or calendar connects.</>, '160', 'Not placed: no screen connects an account or calendar.'],
         [<C>no-students-yet</C>, 'Nothing here yet, and students are on the way.', '240', 'EmptyState example.'],
         [<C>no-students-yet-object</C>, 'The same moment as objects.', '160', 'Not placed yet.'],
         [<C>add-students</C>, <>Alias of <C>no-students-yet-object</C>: a tutor has no students yet.</>, '160', 'Home Students card, empty.'],
         [<C>all-caught-up</C>, 'Everything is done for now.', '240', 'Lessons caught up, Flags table empty.'],
-        [<C>generating-trust</C>, 'The cover of the lesson it was drawn for.', '240', 'Not placed: the lesson banner is the raster.'],
-        [<C>determining-what-students-know</C>, 'The cover of the lesson it was drawn for.', '240', 'Not placed: the lesson banner is the raster.'],
-        [<C>prompting-students-to-explain</C>, 'The cover of the lesson it was drawn for.', '240', 'Not placed: the lesson banner is the raster.'],
-        [<C>goal-met</C>, <>Alias of <C>prompting-students-to-explain</C>: a student met a goal.</>, '160', 'Not placed: no screen shows a goal met.'],
-        [<C>continue-banner</C>, 'The Continue card on Lessons.', '240', 'Not placed yet.'],
         [<C>first-sign-in</C>, 'A tutor signs in for the first time and waits for a first session.', '240', 'Home, waiting for the first session card; Reflections, a new tutor.'],
         [<C>module-complete</C>, 'An onboarding module is done.', '240', 'Not placed yet.'],
         [<C>certified</C>, 'Onboarding is done and the tutor is certified.', '160', 'Not placed: the certificate is drawn on its own frame.'],
@@ -65,12 +58,6 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
     ]}
 />
 
-<FoundationSubsection title="Covers">
-
-<Canvas of={IllustrationsStories.CoverScenes} />
-
-</FoundationSubsection>
-
 <FoundationSubsection title="Empty and error states">
 
 <Canvas of={IllustrationsStories.StateScenes} />
@@ -79,7 +66,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 
 <FoundationSubsection title="Spots">
 
-Spots sit on a transparent ground, so they work on any surface in Light and Dark. Three reuse earlier art for a new moment: `goal-met`, `connected` and `add-students`.
+Spots sit on a transparent ground, so they work on any surface in Light and Dark. `add-students` reuses earlier art for a new moment.
 
 <Canvas of={IllustrationsStories.SpotScenes} />
 
@@ -125,7 +112,7 @@ Keep the drawing you replace until the new one is approved. The art for earned a
     rows={[
         ['Full-view empty or error state', 'Yes', 'One scene above the message, at 240.'],
         ['Empty state on a card that repeats', 'No', 'An icon, or nothing: a picture on every card turns into noise.'],
-        ['Lesson cover', 'Yes', 'The scene drawn for that lesson.'],
+        ['Lesson cover', 'No', 'A lesson has its own banner, not a scene.'],
         ['One card or notice that names a single moment', 'Yes', 'The scene for that moment, at 160 or 240, in that one card.'],
         ['A choice met once, with two large tiles', 'Yes', <>A pair drawn as one set, at 160, such as Supervisor and Tutor on Try a demo. The label carries the meaning: on a phone the tile shrinks the picture.</>],
         ['Other choice tiles and small slots', 'No', 'An icon, or nothing: below 160 a scene stops reading.'],
@@ -194,7 +181,7 @@ A single scene carries the mood; a crowd competes with the message.
         { title: 'Tile', description: 'A square frame for an icon, logo or image.', href: '?path=/docs/components-images-and-icons-tile--docs' },
         { title: 'Logos', description: 'The PLUS mark.', href: '?path=/docs/foundations-brand-logos--docs' },
         { title: 'Iconography', description: 'Icons for actions and objects.', href: '?path=/docs/foundations-visual-iconography--docs' },
-        { title: 'Illustration kit', description: 'The shared shapes every illustration is drawn from.', href: '?path=/docs/get-started-illustration-kit--docs' },
+        { title: 'Diagram kit', description: 'The shared shapes the docs diagrams are drawn from.', href: '?path=/docs/foundations-brand-diagram-kit--docs' },
     ]}
 />
 

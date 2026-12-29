@@ -10,6 +10,7 @@ import {
   GridHero,
   IconographyHero,
   IllustrationsHero,
+  DiagramKitHero,
   LogosHero,
   VoiceAndToneHero,
   LanguageHero,
@@ -133,6 +134,11 @@ export const HEROES = {
     Hero: IllustrationsHero,
     description:
       'A fanned stack of heroes; the front shows the house style.',
+  },
+  'foundations-brand-diagram-kit': {
+    Hero: DiagramKitHero,
+    description:
+      'Three kit parts in a row; the middle card in the brand color.',
   },
   'foundations-brand-content-voice-and-tone': {
     Hero: VoiceAndToneHero,

@@ -84,7 +84,7 @@ tutoring, in its own colors. Which scene to use, and when, is on
 ## Usage
 
 Use `Illustration` with `scene` on a full view a person meets once (an empty or
-error state, a lesson cover) or in one card or notice that names a single
+error state) or in one card or notice that names a single
 moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so
 small slots take an icon. In an empty state, the header and action do the work;
 the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
@@ -113,7 +113,7 @@ import { Illustration } from '@/components';
 ## Parts
 
 1. **Frame.** The layout box, `size` wide, its height from the drawing.
-2. **Picture.** The drawn scene, with its own colors. A traced scene's soft blob takes `--ds-surface-sunken`; a raster scene carries no blob.
+2. **Picture.** The drawn scene, with its own colors. An empty or error scene's soft blob takes `--ds-surface-sunken`; other scenes carry no blob.
 
 ### States
 
@@ -174,7 +174,7 @@ import { Illustration } from '@/components';
 - **Never put required information in the drawing alone.** The drawing is
   decorative art; state any meaning in visible text or `title`.
 - **Every mode.** A scene keeps its own colors in Light, Dark and increased
-  contrast; a traced scene's blob follows the page's sunken surface.
+  contrast; an empty or error scene's blob follows the page's sunken surface.
 
 </div>
 

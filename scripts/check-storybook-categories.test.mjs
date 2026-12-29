@@ -346,11 +346,11 @@ test('the real Containers category leads Components: the overview and seven cont
   assert.ok(!order.includes('Page templates'));
 });
 
-test('the illustration kit is a Get started page, not a Containers source', () => {
+test('the diagram kit is a Foundations page, not a Containers source', () => {
   const tax = JSON.parse(fs.readFileSync(new URL('../storybook.taxonomy.json', import.meta.url), 'utf8'));
   assert.ok(!tax.rootSources['Components/Containers'].some((dir) => dir.includes('/illustrations')));
   const mdx = fs.readFileSync(new URL('../design-system/src/storybook-docs/illustrations/IllustrationKit.mdx', import.meta.url), 'utf8');
-  assert.equal(docsTitle(mdx), 'Get started/Illustration kit');
+  assert.equal(docsTitle(mdx), 'Foundations/Brand/Diagram kit');
 });
 
 /** Lists the Foundations › Expression › Motion pages in the fixture's sidebar sort. */

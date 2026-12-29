@@ -29,7 +29,7 @@
     {
       "group": "Overlays",
       "name": "Modal",
-      "use": "A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline."
+      "use": "A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called a confirmation dialog."
     },
     {
       "group": "Overlays",
@@ -39,7 +39,7 @@
     {
       "group": "Overlays",
       "name": "Popup",
-      "use": "A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu."
+      "use": "A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. Also called a popover or a hover card."
     }
   ]
 }
