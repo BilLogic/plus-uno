@@ -53,7 +53,7 @@ const tick = <Icon name="check" size={16} />;
 /** A camera tile: a made-up person, or the note that their camera is off. */
 const Camera = ({ name, isOff = false }) => (
     <span className="plus-recording-stage__camera" data-off={isOff ? '' : undefined}>
-        <Icon name={isOff ? 'video-slash' : 'user'} size={24} />
+        <Icon name={isOff ? 'video-slash' : 'user'} size={16} />
         <span className="body-sm plus-recording-stage__tag">{isOff ? `${name}, camera off` : name}</span>
     </span>
 );
@@ -80,7 +80,7 @@ const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
                     <span className="plus-recording-stage__work">
                         <span className="plus-recording-stage__sheet">
                             <span className="body-sm">Solve</span>
-                            <span className="h4">{problem.ask}</span>
+                            <span style={{ font: 'var(--heading-sm)' }}>{problem.ask}</span>
                             <span className="body-default">
                                 Answer
                                 {' '}
