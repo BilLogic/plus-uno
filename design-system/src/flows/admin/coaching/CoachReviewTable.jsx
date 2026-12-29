@@ -38,6 +38,11 @@ const STATUSES = [{ value: TO_CHECK, label: 'To check' }, { value: ACCEPTED, lab
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const initialsOf = (name) => name.split(' ').map((part) => part[0]).join('');
 const waitingIn = (group) => group.items.filter((item) => item.status === TO_CHECK);
+/** A tutor with more than one improvement says so, or the two groupings seem to disagree. */
+const moreOf = (wrap) => {
+    const more = wrap.items.filter((item) => item.kind === IMPROVEMENT).length - 1;
+    return more > 0 ? ` (and ${more} more)` : '';
+};
 const firstImprovement = (wrap) => (wrap.items.find((item) => item.kind === IMPROVEMENT && item.status === TO_CHECK) ?? wrap.items.find((item) => item.kind === IMPROVEMENT))?.text ?? '';
 
 const HEADS = {
@@ -184,7 +189,7 @@ const CoachReviewTable = ({
                 { key: `${g.id}-tutors`, content: <span style={row}><AvatarGroup size={24} max={3} label={names.join(', ')}>{names.map((name) => <Avatar key={name} name={name} initials={initialsOf(name)} />)}</AvatarGroup>{plural(names.length, 'tutor')}</span> },
             ] : [
                 { key: g.tutor, elemBefore: <PersonAvatar name={g.tutor} />, content: <span data-group-id={g.id}>{g.tutor}</span> },
-                { key: `${g.id}-text`, content: text(firstImprovement(g)) },
+                { key: `${g.id}-text`, content: text(`${firstImprovement(g)}${moreOf(g)}`) },
                 { key: `${g.id}-items`, content: g.items.length },
             ]),
             { key: `${g.id}-action`, content: action(g) },

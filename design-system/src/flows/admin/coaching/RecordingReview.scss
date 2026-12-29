@@ -679,3 +679,8 @@
 .plus-recording-stage--still[data-look='2'] .plus-recording-stage__shirt { fill: var(--ds-background-accent-orange-bolder); }
 .plus-recording-stage--still[data-look='1'] .plus-recording-stage__camera { background: var(--ds-background-accent-blue-subtler); }
 .plus-recording-stage--still[data-look='2'] .plus-recording-stage__camera { background: var(--ds-background-accent-teal-subtler); }
+
+// A clip shows no student's face, which is what Add to highlights promises.
+.plus-recording-stage--still .plus-recording-stage__face[data-face='student'] {
+    filter: blur(var(--stack-md));
+}

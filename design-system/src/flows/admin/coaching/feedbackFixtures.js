@@ -107,12 +107,12 @@ const SUGGESTIONS = [
         ],
     },
     {
-        id: 'normal-voice',
-        title: 'Read a student’s answer back in your normal voice',
-        text: 'Read a student’s answer back in your normal voice',
-        why: 'Students keep answering when they hear their own words taken seriously.',
-        area: 'Communication & conduct',
-        tutors: [['Ben Adler', 'Repeated an answer in a joking voice.', 252, '2026-11-18', 'Theo']],
+        id: 'wait-time',
+        title: 'Wait five seconds after you ask a question',
+        text: 'Wait five seconds after you ask a question before you say more',
+        why: 'Students need the quiet to start thinking.',
+        area: 'Conversational engagement',
+        tutors: [['Ben Adler', 'Answered your own question after 2 seconds.', 655, '2026-11-18', 'Theo']],
     },
 ];
 
@@ -156,7 +156,7 @@ const tips = WRAP_TUTORS.map((tutor, i) => ({
     id: `tip-${slug(tutor)}`,
     kind: TIP,
     tutor,
-    text: tutor === 'Ben Adler' ? 'Before the session, plan how you’ll read answers back: repeat the words, in your own voice.' : TIPS[i % TIPS.length],
+    text: tutor === 'Ben Adler' ? 'Before the session, write down one question to ask and then wait on.' : TIPS[i % TIPS.length],
     why: '',
     source: 'Tips library',
 }));
@@ -215,7 +215,7 @@ export const FOLLOW_UPS = [
         id: 'ada',
         tutor: 'Ada Ibrahim',
         kind: 'note',
-        note: 'Visit each assigned student once before anyone twice. In 3 of your last 4 sessions, one student got two visits while another waited.',
+        note: 'Visit each assigned student once before anyone twice. Twice this week, one student got two visits while another waited.',
         reason: '2 flags in rotation patterns in 3 days.',
         status: 'todo',
         done: [0, 2],
