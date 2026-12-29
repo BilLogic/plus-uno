@@ -24,7 +24,7 @@ import {
 import { motionLibraryOf } from '../../../scripts/lib/tokens/motion-library.mjs';
 import {
     COMPONENT_SUBJECTS,
-    COMPONENT_SUBJECT_FALLBACKS,
+    MOTION_SCENES,
     MotionLibrary,
     MotionLibraryCard,
 } from '@/storybook-docs/motion-library.jsx';
@@ -39,7 +39,7 @@ export default {
 const ROWS = motionLibraryOf();
 const MULTI_EVENT_ROW = ROWS.find((r) => r.tier === 'component' && r.name === 'Popup') ?? ROWS.find((r) => r.tier === 'component' && r.events.length > 1);
 const CHECKBOX_ROW = ROWS.find((r) => r.tier === 'component' && r.name === 'Checkbox') ?? MULTI_EVENT_ROW;
-const FALLBACK_ROW = ROWS.find((r) => r.tier === 'component' && r.name === 'Sidebar');
+const SCENE_ROW = ROWS.find((r) => r.tier === 'component' && r.name === 'Sidebar');
 const PATTERN_ROW = ROWS.find((r) => r.tier === 'pattern') ?? ROWS[0];
 const MILESTONE_ROW = ROWS.find((r) => r.tier === 'container' && r.name === 'Card') ?? ROWS[0];
 
@@ -262,22 +262,23 @@ export const ComponentSubjectCoverage = {
     render: () => (
         <div style={{ display: 'grid', gap: 'var(--stack-3xl)' }}>
             <MotionLibraryCard row={MULTI_EVENT_ROW} reduced playOnInView={false} />
-            {FALLBACK_ROW ? <MotionLibraryCard row={FALLBACK_ROW} reduced playOnInView={false} /> : null}
+            <MotionLibraryCard row={SCENE_ROW} reduced playOnInView={false} />
             <MotionLibraryCard row={PATTERN_ROW} reduced playOnInView={false} />
         </div>
     ),
     play: async ({ canvasElement }) => {
-        const componentRows = motionLibraryOf().filter((r) => r.tier === 'component');
-        const subjectKeys = new Set(Object.keys(COMPONENT_SUBJECTS));
-        const fallbackKeys = new Set(Object.keys(COMPONENT_SUBJECT_FALLBACKS));
+        const allRows = motionLibraryOf();
+        const subjectKeys = Object.keys(COMPONENT_SUBJECTS);
+        const sceneKeys = Object.keys(MOTION_SCENES);
+        const isSubject = (row) => row.tier === 'component' && subjectKeys.includes(row.name);
+        const isScene = (row) => sceneKeys.includes(`${row.tier}:${row.name}`);
 
-        const uncovered = [];
-        const overlapped = [];
-        for (const row of componentRows) {
-            const hasSubject = subjectKeys.has(row.name);
-            const hasFallback = fallbackKeys.has(row.name);
-            if (!hasSubject && !hasFallback) uncovered.push(row.name);
-            if (hasSubject && hasFallback) overlapped.push(row.name);
+        // Every card draws real PLUS parts: a component subject or a scene, never both
+        await expect(allRows.filter((r) => !isSubject(r) && !isScene(r)).map((r) => `${r.tier}:${r.name}`)).toEqual([]);
+        await expect(allRows.filter((r) => isSubject(r) && isScene(r)).map((r) => r.name)).toEqual([]);
+
+        for (const row of allRows) {
+            const hasSubject = isSubject(row);
             if (hasSubject) {
                 const renderFn = COMPONENT_SUBJECTS[row.name];
                 const startEl = renderFn({
@@ -302,34 +303,19 @@ export const ComponentSubjectCoverage = {
                 await expect(React.isValidElement(landingEl)).toBe(true);
             }
         }
-        await expect(uncovered).toEqual([]);
-        await expect(overlapped).toEqual([]);
+        // No stale keys: every subject and scene names a registry row
+        const componentNames = allRows.filter((r) => r.tier === 'component').map((r) => r.name);
+        const ids = allRows.map((r) => `${r.tier}:${r.name}`);
+        await expect(subjectKeys.filter((k) => !componentNames.includes(k))).toEqual([]);
+        await expect(sceneKeys.filter((k) => !ids.includes(k))).toEqual([]);
 
-        // Verify no stale keys exist in COMPONENT_SUBJECTS or COMPONENT_SUBJECT_FALLBACKS
-        const validNames = new Set(componentRows.map((r) => r.name));
-        const staleSubjects = [...subjectKeys].filter((k) => !validNames.has(k));
-        const staleFallbacks = [...fallbackKeys].filter((k) => !validNames.has(k));
-        await expect(staleSubjects).toEqual([]);
-        await expect(staleFallbacks).toEqual([]);
-
-        // Popup renders its real PLUS subject inside the component card
-        const popupCard = canvasElement.querySelector(`[data-motion-card="component:${MULTI_EVENT_ROW.name}"]`);
-        await expect(popupCard.querySelector('[data-subject="component"]')).toBeTruthy();
-        await expect(popupCard.querySelector('.plus-popup')).toBeTruthy();
-
-        // Fallback component row and pattern row keep their kit drawing
-        if (FALLBACK_ROW) {
-            const fallbackCard = canvasElement.querySelector(
-                `[data-motion-card="component:${FALLBACK_ROW.name}"]`,
-            );
-            await expect(fallbackCard.querySelector('[data-subject="component"]')).toBeNull();
-            await expect(fallbackCard.querySelector('svg')).toBeTruthy();
+        // Component, scene and pattern cards all show real PLUS parts
+        for (const row of [MULTI_EVENT_ROW, SCENE_ROW, PATTERN_ROW]) {
+            const card = canvasElement.querySelector(`[data-motion-card="${row.tier}:${row.name}"]`);
+            await expect(card.querySelector('[data-subject="component"]')).toBeTruthy();
         }
-        const patternCard = canvasElement.querySelector(
-            `[data-motion-card="${PATTERN_ROW.tier}:${PATTERN_ROW.name}"]`,
-        );
-        await expect(patternCard.querySelector('[data-subject="component"]')).toBeNull();
-        await expect(patternCard.querySelector('svg')).toBeTruthy();
+        const popupCard = canvasElement.querySelector(`[data-motion-card="component:${MULTI_EVENT_ROW.name}"]`);
+        await expect(popupCard.querySelector('.plus-popup')).toBeTruthy();
     },
 };
 
@@ -406,9 +392,10 @@ const checkElementTreePropTypes = (node, subjectName) => {
 export const ComponentSubjectsMatchPropTypes = {
     render: () => <div data-subject-prop-check-host />,
     play: async ({ canvasElement }) => {
-        const componentRows = motionLibraryOf().filter(
-            (r) => r.tier === 'component' && Object.prototype.hasOwnProperty.call(COMPONENT_SUBJECTS, r.name),
-        );
+        const subjectRows = motionLibraryOf().map((row) => ({
+            row,
+            renderFn: MOTION_SCENES[`${row.tier}:${row.name}`] ?? COMPONENT_SUBJECTS[row.name],
+        }));
         const propTypeErrors = [];
         const originalConsoleError = console.error;
         console.error = (...args) => {
@@ -421,8 +408,7 @@ export const ComponentSubjectsMatchPropTypes = {
 
         const host = canvasElement.querySelector('[data-subject-prop-check-host]') ?? canvasElement;
         try {
-            for (const row of componentRows) {
-                const renderFn = COMPONENT_SUBJECTS[row.name];
+            for (const { row, renderFn } of subjectRows) {
                 const events = row.events?.length ? row.events : [{ event: 'default' }];
                 for (const event of events) {
                     const isExit =
@@ -442,6 +428,7 @@ export const ComponentSubjectsMatchPropTypes = {
                             reduced: true,
                             mode: 'productive',
                             container: host,
+                            spec: { duration: 0 },
                         });
                         checkElementTreePropTypes(element, row.name);
 

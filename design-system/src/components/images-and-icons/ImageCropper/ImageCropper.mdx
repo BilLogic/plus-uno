@@ -49,15 +49,7 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <div className="sb-ds-doc-section">
 
-## In use
-
-<ComponentExample of={ImageCropperStories.InUse} title="Crop your photo" description="A circle cropper inside a Modal for adjusting a tutor profile photo." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Modes and shapes
+## Appearance
 
 <ComponentExample of={ImageCropperStories.ProfilePhoto} title="Frame mode" description="A circle frame stays centered while the photo pans, zooms, and rotates underneath." />
 
@@ -69,7 +61,29 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <div className="sb-ds-doc-section">
 
-## States
+## Size and layout
+
+<ComponentExample of={ImageCropperStories.VeryWide} title="Very wide picture" description="Scales wide pictures down to fit the available width while keeping their shape." />
+
+<ComponentExample of={ImageCropperStories.VeryTall} title="Very tall picture" description="Caps tall pictures at the maximum height and narrows the box to match." />
+
+<ComponentExample of={ImageCropperStories.TallPhoto} title="Tall photo in a circle frame" description="Centers a tall portrait inside the fixed frame so it can pan and zoom." />
+
+<ComponentExample of={ImageCropperStories.Narrow} title="Narrow space" description="Keeps both frame and box croppers, handles, and toolbar controls inside a narrow column." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
+
+<ComponentExample of={ImageCropperStories.MakeFile} title="Export with cropImage" description="Passes the chosen crop and circle shape to cropImage to produce a file." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
 
 <ComponentExample of={ImageCropperStories.Moving} title="Moving" description="Shows the rule-of-thirds grid lines while dragging." />
 
@@ -89,23 +103,9 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <div className="sb-ds-doc-section">
 
-## Proportions and space
+## In use
 
-<ComponentExample of={ImageCropperStories.VeryWide} title="Very wide picture" description="Scales wide pictures down to fit the available width while keeping their shape." />
-
-<ComponentExample of={ImageCropperStories.VeryTall} title="Very tall picture" description="Caps tall pictures at the maximum height and narrows the box to match." />
-
-<ComponentExample of={ImageCropperStories.TallPhoto} title="Tall photo in a circle frame" description="Centers a tall portrait inside the fixed frame so it can pan and zoom." />
-
-<ComponentExample of={ImageCropperStories.Narrow} title="Narrow space" description="Keeps both frame and box croppers, handles, and toolbar controls inside a narrow column." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Making a file
-
-<ComponentExample of={ImageCropperStories.MakeFile} title="Export with cropImage" description="Passes the chosen crop and circle shape to cropImage to produce a file." />
+<ComponentExample of={ImageCropperStories.InUse} title="Crop your photo" description="A circle cropper inside a Modal for adjusting a tutor profile photo." />
 
 </div>
 

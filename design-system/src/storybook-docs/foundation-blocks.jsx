@@ -65,9 +65,9 @@ export const TokenTable = ({ rows, swatch = false, valueHeader = 'Value', showFi
     // so a page of tables reads down one line instead of zigzagging between them.
     const widths = {
         'token,value': [40, 60],
-        'token,figma,value': [35, 25, 40],
-        'token,value,use': [40, 25, 35],
-        'token,figma,value,use': [30, 20, 20, 30],
+        'token,figma,value': [40, 20, 40],
+        'token,value,use': [40, 20, 40],
+        'token,figma,value,use': [40, 20, 15, 25],
     }[['token', hasFigma && 'figma', 'value', hasUse && 'use'].filter(Boolean).join(',')];
     return (
         <DocsTable className="sb-ds-token-table">

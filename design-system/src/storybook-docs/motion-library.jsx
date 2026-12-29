@@ -24,7 +24,7 @@ import { motionLibraryOf } from '../../../scripts/lib/tokens/motion-library.mjs'
 import { MotionDemo } from './illustrations/motion.jsx';
 import {
     COMPONENT_SUBJECTS,
-    COMPONENT_SUBJECT_FALLBACKS,
+    MOTION_SCENES,
     renderComponentSubject,
 } from './motion-library-subjects.jsx';
 import {
@@ -247,7 +247,7 @@ export function sceneForEvent(row, event) {
     };
 }
 
-export { COMPONENT_SUBJECTS, COMPONENT_SUBJECT_FALLBACKS, renderComponentSubject };
+export { COMPONENT_SUBJECTS, MOTION_SCENES, renderComponentSubject };
 
 /**
  * One animated card in the Motion · Library gallery.
@@ -255,8 +255,8 @@ export { COMPONENT_SUBJECTS, COMPONENT_SUBJECT_FALLBACKS, renderComponentSubject
  * Plays the selected event's transition drawing once when scrolled into view,
  * holds at the landing, and replays on demand. `subject` (a node or render
  * function `(row, event, { replayKey, reduced, mode }) => node`) defaults to
- * `renderComponentSubject` so component-tier rows render their real PLUS
- * component while container, pattern, and fallback rows render their kit drawing.
+ * `renderComponentSubject` so every row renders real PLUS components; a row
+ * with neither a component nor a scene falls back to the kit drawing.
  */
 export const MotionLibraryCard = ({
     row,

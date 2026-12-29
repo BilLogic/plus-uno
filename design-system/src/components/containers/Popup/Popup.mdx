@@ -209,14 +209,6 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 
 <div className="sb-ds-doc-section">
 
-## Motion
-
-<MotionSection component="Popup" tier="container" />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
 ## Popup component
 
 ### Popup component placement
@@ -280,7 +272,7 @@ A link that previews on hover or focus is a `Link` with a `Popup`: see [Link pre
 
 <div className="sb-ds-doc-section">
 
-## Dismissal
+## Behavior
 
 How a Popup closes: click away, Escape, and what a manual `open` ignores.
 
@@ -292,12 +284,6 @@ How a Popup closes: click away, Escape, and what a manual `open` ignores.
 
 <ComponentExample of={PopupDismissalStories.StaysOpenUnderModal} title="Stays open under Modal" description="A Modal raised from a popup does not count as an outside press, so the popup stays open under its Blanket." />
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Behavior
-
 How wide a Popup is, how it opens over the page, and how it keeps off the screen edge.
 
 <ComponentExample of={PopupBehaviorStories.PopupWidths} title="Popup widths" description="Auto hugs 160 to 320, 3-col and 4-col span the screen grid, padded 16 and 4 from the trigger." />
@@ -305,6 +291,14 @@ How wide a Popup is, how it opens over the page, and how it keeps off the screen
 <ComponentExample of={PopupBehaviorStories.PopupLayers} title="Popup layers" description={<>In the browser's top layer: nothing in the page clips or covers it. One given a <code>container</code> stays in it.</>} />
 
 <ComponentExample of={PopupBehaviorStories.PopupKeepsOffTheScreenEdge} title="Keeps off the screen edge" description="A wide popup opened near the edge stays at least 8 from the viewport." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="Popup" tier="container" />
 
 </div>
 

@@ -156,11 +156,45 @@ export function ResourcesCard({ href, icon, title }) {
  */
 export function DocsTable({ children, className = '' }) {
     const wrapClass = ['sb-ds-doc-table-wrap', 'sb-unstyled', className].filter(Boolean).join(' ');
+    const widths = docsColumnWidths(children);
     return (
         <div className={wrapClass}>
-            <table className="sb-ds-doc-table">{children}</table>
+            <table className={widths ? 'sb-ds-doc-table sb-ds-doc-table--grid' : 'sb-ds-doc-table'}>
+                {widths ? <colgroup>{widths.map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup> : null}
+                {children}
+            </table>
         </div>
     );
+}
+
+/** The elements among `children` with fragments opened, so a table written either way reads the same. */
+const childElements = (children) => React.Children.toArray(children)
+    .flatMap((child) => (child?.type === React.Fragment ? childElements(child.props.children) : [child]))
+    .filter(React.isValidElement);
+
+const textOf = (node) => React.Children.toArray(node?.props?.children)
+    .map((child) => (typeof child === 'string' ? child : textOf(child)))
+    .join('');
+
+/**
+ * The docs table grid, read from the header row so no page sets its own widths.
+ * Names take one fifth and token names two fifths, so the first column lines up
+ * from table to table; the props table has its own four.
+ *
+ * @returns {number[] | null} percentages, or null when the table brings its own `colgroup`
+ */
+export function docsColumnWidths(children) {
+    const parts = childElements(children);
+    if (parts.some((part) => part.type === 'colgroup')) return null;
+    const head = parts.find((part) => part.type === 'thead');
+    const row = head && childElements(head.props.children)[0];
+    if (!row) return null;
+    const names = childElements(row.props.children).map((cell) => textOf(cell).trim());
+    if (names.length < 2) return null;
+    if (names.join('|') === 'Name|Type|Default|Description') return [20, 30, 15, 35];
+    if (names.join('|') === "Do|Don't") return [50, 50];
+    const first = names[0] === 'Token' ? 40 : 20;
+    return [first, ...names.slice(1).map(() => (100 - first) / (names.length - 1))];
 }
 
 /**

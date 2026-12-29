@@ -49,15 +49,29 @@ A website's main links, with groups that open as panels.
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Size and layout
 
-<ComponentExample of={NavigationMenuStories.InUse} title="Public header" description="Logo, main links with an open panel of described pages, and a Log in action." />
+<ComponentExample of={NavigationMenuStories.SmallScreen} title="Small screen" description="Moves links into one Menu button with collapsible groups when the row does not fit. Descriptions are left out." />
+
+<ComponentExample of={NavigationMenuStories.SmallScreenClosed} title="Small screen closed" description="Keeps the logo, end action, and Menu button aligned when collapsed." />
+
+<ComponentExample of={NavigationMenuStories.SmallScreenLongNames} title="Small screen with long names" description="Wraps long group and link names inside the narrow menu without overflowing." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## States
+## Behavior
+
+<ComponentExample of={NavigationMenuStories.Keyboard} title="Keyboard navigation" description="Arrow keys open a group, move through its links, and Escape closes back to the button." />
+
+<ComponentExample of={NavigationMenuStories.Hover} title="Hover" description="Resting the pointer on a group opens its panel, moving to the next group swaps it, and leaving closes it." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
 
 <ComponentExample of={NavigationMenuStories.Rest} title="Rest" description="Closed bar showing plain links, group buttons, logo, and Log in action." />
 
@@ -75,27 +89,19 @@ A website's main links, with groups that open as panels.
 
 <div className="sb-ds-doc-section">
 
-## Keyboard and hover
-
-<ComponentExample of={NavigationMenuStories.Keyboard} title="Keyboard navigation" description="Arrow keys open a group, move through its links, and Escape closes back to the button." />
-
-<ComponentExample of={NavigationMenuStories.Hover} title="Hover" description="Resting the pointer on a group opens its panel, moving to the next group swaps it, and leaving closes it." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Space and long names
+## Overflow
 
 <ComponentExample of={NavigationMenuStories.LongNames} title="Long names" description="Wraps long labels inside the panel's maximum width so no row overflows." />
 
 <ComponentExample of={NavigationMenuStories.ManyLinks} title="Many links" description="A panel taller than the space under it scrolls." />
 
-<ComponentExample of={NavigationMenuStories.SmallScreen} title="Small screen" description="Moves links into one Menu button with collapsible groups when the row does not fit. Descriptions are left out." />
+</div>
 
-<ComponentExample of={NavigationMenuStories.SmallScreenClosed} title="Small screen closed" description="Keeps the logo, end action, and Menu button aligned when collapsed." />
+<div className="sb-ds-doc-section">
 
-<ComponentExample of={NavigationMenuStories.SmallScreenLongNames} title="Small screen with long names" description="Wraps long group and link names inside the narrow menu without overflowing." />
+## In use
+
+<ComponentExample of={NavigationMenuStories.InUse} title="Public header" description="Logo, main links with an open panel of described pages, and a Log in action." />
 
 </div>
 
