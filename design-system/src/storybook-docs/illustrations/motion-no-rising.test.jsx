@@ -12,6 +12,8 @@ import { crossings, ghostOf, pointsOf } from './trails.js';
  * both in their drawn initial vs landing transforms and in their trail arrows.
  */
 const translateYs = (scene, state) => {
+  // A scene made of real parts fades and scales in place; it draws no translated group to read.
+  if (!scene.draw) return [];
   const { container } = render(<svg viewBox={scene.viewBox}>{scene.draw(state)}</svg>);
   return [...container.querySelectorAll('g[transform]')].map((g) => {
     const m = g.getAttribute('transform').match(/translate\(\s*([-\d.]+)(?:[\s,]+([-\d.]+))?\s*\)/);

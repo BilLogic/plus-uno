@@ -200,7 +200,7 @@ export function docsColumnSpans(names, rows) {
         if (tokens || name === 'Token') fixed = names.length === 2 ? 4 : 3;
         else if (longest <= 14) fixed = 2;
         else if (longest <= 28) fixed = 3;
-        return { fixed, longest, isDescription: DESCRIPTION.test(name) };
+        return { fixed, longest, tokens: tokens || name === 'Token', isDescription: DESCRIPTION.test(name) };
     });
     let open = columns.filter((c) => c.fixed === null);
     if (open.length === 0) {
@@ -218,6 +218,16 @@ export function docsColumnSpans(names, rows) {
     const spans = columns.map((c) => c.fixed ?? share);
     const widest = [...open].sort((x, y) => Number(y.isDescription) - Number(x.isDescription) || y.longest - x.longest)[0];
     spans[columns.indexOf(widest)] += GRID - spans.reduce((sum, n) => sum + n, 0);
+    // In a table of four, the column that describes the row still gets five: the other labels give way.
+    const described = columns.findIndex((c) => c.isDescription);
+    if (names.length === 4 && described >= 0) {
+        for (let i = 0; i < spans.length && spans[described] < 5; i += 1) {
+            if (i !== described && spans[i] > 2 && !columns[i].tokens) {
+                spans[i] -= 1;
+                spans[described] += 1;
+            }
+        }
+    }
     return spans;
 }
 

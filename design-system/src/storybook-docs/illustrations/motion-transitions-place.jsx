@@ -6,6 +6,7 @@ import { HAIRLINE, PAINT } from './paint.js';
 import {
   Blanket, ButtonShape, CardBox, Field, Flag, Layer, Modal, Panel, PageHeader, Popup, Rect, Rule, Row, Screen, SkeletonBar,
 } from './primitives.jsx';
+import { RealAttention, RealModal } from './motion-real.jsx';
 import { BEAT, pair } from './motion.jsx';
 import { Clip, Moved, VIEW, mix } from './motion-parts.jsx';
 import { travel } from './trails.js';
@@ -421,21 +422,10 @@ export const modalScene = ({
     initial: closing ? { m: 1, s: 1, d: 1 } : { m: 0, s: 0.96, d: 0 },
     landing: closing ? { m: 0, s: 0.98, d: 0 } : { m: 1, s: 1, d: 1 },
     arrows: [],
-    draw: ({ m, s, d }) => (
-      <>
-        <UnderPage />
-        <g opacity={d}>
-          <Blanket {...FRAME} />
-        </g>
-        <Scaled s={s} opacity={m}>
-          <Modal {...MODAL} accent />
-        </Scaled>
-      </>
-    ),
+    real: ({ m, s, d }) => <RealModal m={m} s={s} d={d} title="Move session" action="Move" />,
     play: async (ctx) => {
       await ctx.hold(1);
       if (closing) {
-        await ctx.tap(116, 76);
         await Promise.all([
           ctx.spring('s', 0.98, spatial),
           ctx.spring('m', 0, appearance),
@@ -443,7 +433,6 @@ export const modalScene = ({
         ]);
         return;
       }
-      await ctx.tap(...HEADER_BUTTON);
       await Promise.all([
         ctx.spring('s', 1, spatial),
         ctx.spring('m', 1, appearance),
@@ -758,15 +747,7 @@ export const attentionScene = ({
     caption,
     initial: { h: 0, seen: 0 },
     landing: { h: 0, seen: 1 },
-    draw: ({ h }) => (
-      <>
-        <Base />
-        <Row x={60} y={48} w={83} />
-        <Row x={60} y={62} w={83} />
-        <Row x={60} y={76} w={83} />
-        <Rect x={60} y={62} w={83} h={14} stroke={PAINT.accent} opacity={h} />
-      </>
-    ),
+    real: ({ h }) => <RealAttention h={h} />,
     play: async (ctx) => {
       await ctx.hold(1);
       await ctx.spring('h', 1, appearance);

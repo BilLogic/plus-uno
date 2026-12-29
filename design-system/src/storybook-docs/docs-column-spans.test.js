@@ -17,4 +17,9 @@ describe('docsColumnSpans', () => {
     it('never draws a description narrower than another column', () => {
         expect(docsColumnSpans(['Part', 'Values', 'What it says'], [row(10, 120, 60)])).toEqual([2, 5, 5]);
     });
+
+    it('gives a described column five of twelve in a table of four', () => {
+        const rows = [['expand', 'Expand and collapse', '--ds-motion-spatial-fast', 'x'.repeat(120)]];
+        expect(docsColumnSpans(['Event', 'Transition', 'Tokens', 'What it does'], rows)).toEqual([2, 2, 3, 5]);
+    });
 });

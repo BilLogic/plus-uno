@@ -8,6 +8,7 @@ import { ExampleFrame } from '../example-frame.jsx';
 import { Illustration } from './Illustration.jsx';
 import { HERO_HAIRLINE, PAINT } from './paint.js';
 import { Blanket, Frame, Modal, PageHeader, Panel, Popup, Rect, Row, Rule } from './primitives.jsx';
+import { RealModal } from './motion-real.jsx';
 import { ChartAxis, ChartCurve, Pointer } from './primitives-motion.jsx';
 import { SPEEDS, SPEED_LABELS, measure, ratioOf, resisted, springFor, stepOf, unresisted } from './motion.jsx';
 import { PHYSICS_DEMOS } from './motion-physics.jsx';
@@ -283,18 +284,8 @@ const shake = {
   initial: { x: 0, shook: 0 },
   landing: { x: 0, shook: 1 },
   arrows: [],
-  draw: ({ x }) => (
-    <>
-      <Frame x={8} y={6} w={144} h={88} />
-      <PageHeader x={16} y={24} w={128} />
-      <Blanket x={8} y={20} w={144} h={74} />
-      <g transform={`translate(${x} 0)`}>
-        <Modal x={34} y={32} w={92} h={52} accent />
-      </g>
-    </>
-  ),
+  real: ({ x }) => <RealModal x={x / 2} title="Edit session" action="Save" />,
   play: async (ctx) => {
-    await ctx.tap(112, 78);
     ctx.set({ shook: 1, x: 0.001 });
     await ctx.spring('x', 0, SHAKE_SPRING, { velocity: SHAKE_KICK });
   },
