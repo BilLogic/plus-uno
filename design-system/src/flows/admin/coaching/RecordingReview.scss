@@ -660,3 +660,16 @@
 .plus-recording-review__transcript .plus-accordion .plus-accordion-trigger {
     padding-block: var(--stack-sm);
 }
+
+// A wrong answer reads as wrong in the picture, as it does in the transcript.
+.plus-recording-stage__answer[data-wrong] {
+    border-color: var(--ds-border-danger);
+    box-shadow: 0 0 0 var(--border-width-default) var(--ds-border-danger);
+}
+
+.plus-recording-stage__verdict {
+    position: absolute;
+    inset-inline-start: calc(100% + var(--inline-sm));
+    color: var(--ds-text-danger);
+    white-space: nowrap;
+}

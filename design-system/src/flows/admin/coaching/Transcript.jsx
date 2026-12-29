@@ -175,8 +175,12 @@ const Transcript = ({
             const box = boxRef.current;
             if (!head || !box) return;
             // The flag's heading goes to the top, so no line is cut in half above it.
-            const by = head.getBoundingClientRect().top - box.getBoundingClientRect().top;
-            box.scrollTo?.({ top: box.scrollTop + by });
+            const offsetOf = (el) => box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+            const end = box.scrollHeight - box.clientHeight;
+            const want = offsetOf(head);
+            // Too near the end to reach the top: stop at a line's edge above it instead.
+            const edge = want <= end ? want : Math.max(0, ...[...box.querySelectorAll('li')].map(offsetOf).filter((top) => top <= end));
+            box.scrollTo?.({ top: edge });
         }, 300);
         return () => clearTimeout(later);
         // eslint-disable-next-line react-hooks/exhaustive-deps -- only another flag moves it

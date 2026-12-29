@@ -203,7 +203,7 @@ export const FOLLOW_UPS = [
         lesson: 'asking',
         reason: 'Quiet for 3 minutes or more in 4 of the last 5 sessions.',
         others: ['Nadia Farah', 'Isaac Bloom'],
-        note: 'Try the open question at 22:48 next time a student goes quiet.',
+        note: 'At 22:48 Kai asked “Is this right?”. Next time, answer with an open question.',
         status: 'todo',
         done: [0, 2],
         last: { what: 'Friday digest', day: '2026-11-13' },

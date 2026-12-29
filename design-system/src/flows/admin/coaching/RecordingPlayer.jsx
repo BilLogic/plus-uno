@@ -32,7 +32,7 @@ export const LANES = [
     { key: 'screen', label: 'On screen', about: 'Camera, iReady or the tutor’s screen', icon: 'desktop' },
     { key: 'audio', label: 'Audio', about: 'How much is said, and quiet stretches', icon: 'microphone' },
     { key: 'chat', label: 'Chat', about: 'Messages in the Zoom chat', icon: 'comment' },
-    { key: 'reviews', label: 'Reviews', about: 'Your and colleagues’ past calls', icon: 'user-check' },
+    { key: 'reviews', label: 'Reviews', about: 'Past decisions by you and colleagues', icon: 'user-check' },
 ];
 
 export const ALL_LANES = LANES.map((lane) => lane.key);
@@ -107,7 +107,8 @@ const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
     const said = lines.findLast((line) => line.kind === 'speech' && line.at <= time && line.at > time - 20);
     const showing = onScreen.find((s) => time >= s.from && time < s.to)?.text ?? 'Main room';
     const student = visit?.student;
-    const answer = lines.findLast((line) => line.answer && line.at <= time && visit && line.at >= visit.from)?.answer;
+    const entered = lines.findLast((line) => line.answer && line.at <= time && visit && line.at >= visit.from);
+    const answer = entered?.answer;
     const shares = student && showing === 'iReady';
     return (
         <div className="plus-recording-stage" data-testid="recording-stage">
@@ -124,8 +125,9 @@ const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
                             <span className="plus-recording-stage__ask">{problem.ask}</span>
                             <span className="body-default plus-recording-stage__reply">
                                 Answer
-                                <span className="plus-recording-stage__answer">
+                                <span className="plus-recording-stage__answer" data-wrong={entered?.isWrong ? '' : undefined}>
                                     {answer ?? '\u00A0'}
+                                    {entered?.isWrong && <span className="body-sm plus-recording-stage__verdict">Not quite</span>}
                                     <span className="plus-recording-stage__cursor">
                                         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1l11 7-5 1 3 5-2 1-3-5-4 4z" /></svg>
                                         <span className="body-sm">{student.split(' ')[0]}</span>
@@ -351,7 +353,7 @@ const RecordingPlayer = ({
                 )}
                 {has('screen') && (
                     <Lane name="On screen" icon="desktop">
-                        {onScreen.map((s) => (
+                        {onScreen.filter((s) => s.to - s.from > 45).map((s) => (
                             <span
                                 key={s.from}
                                 className="body-sm plus-recording-lane__span"
@@ -411,7 +413,7 @@ const RecordingPlayer = ({
                             return (
                                 <span key={flag.id} className="body-sm plus-recording-lane__review" style={{ '--from': share(flag.from) }} title={words}>
                                     <Icon name={who ? 'check' : 'eye-slash'} size={12} />
-                                    <span aria-hidden="true">{who ? 'Reviewed' : 'Hidden'}</span>
+                                    <span aria-hidden="true">{who ? 'Reviewed' : 'Hidden until you decide'}</span>
                                     <VisuallyHidden>{words}</VisuallyHidden>
                                 </span>
                             );

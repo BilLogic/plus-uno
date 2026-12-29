@@ -21,11 +21,11 @@ const TYPES = [{ value: ALL, label: 'All' }, { value: 'lesson', label: 'Lesson' 
 const HEAD = {
     cells: [
         { key: 'tutor', content: 'Tutor', isSortable: true, width: 'calc(var(--width-500) * 2.2)' },
-        { key: 'what', content: 'Follow-up', minWidth: 'calc(var(--width-500) * 3)' },
+        { key: 'what', content: 'Follow-up', minWidth: 'calc(var(--width-500) * 4.2)' },
         { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.4)' },
-        { key: 'done', content: 'Advice followed', isSortable: true, width: 'calc(var(--width-500) * 1.6)' },
+        { key: 'done', content: 'Advice followed', isSortable: true, width: 'calc(var(--width-500) * 1.4)' },
         { key: 'last', content: 'Last advice', isSortable: true, width: 'calc(var(--width-500) * 1.6)' },
-        { key: 'landed', content: 'Flags since', width: 'calc(var(--width-500) * 2)' },
+        { key: 'landed', content: 'Flags since', width: 'calc(var(--width-500) * 1.6)' },
         { key: 'action', content: 'Actions', isScreenReaderOnly: true, width: ROW_ACTION_WIDTH },
     ],
 };

@@ -183,6 +183,11 @@ const FlagDecision = ({
     const willEscalate = isEscalating(draft);
     const isSaving = status === 'saving';
 
+    // A save that failed brings Try again into view.
+    useEffect(() => {
+        if (status === 'failed') formRef.current?.lastElementChild?.scrollIntoView?.({ block: 'nearest' });
+    }, [status]);
+
     const save = (event) => {
         if (isSecondHalf(event) || isSaving) return undefined;
         if (Object.keys(missing).length > 0) {
