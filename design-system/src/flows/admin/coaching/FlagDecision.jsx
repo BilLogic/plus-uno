@@ -235,7 +235,7 @@ const FlagDecision = ({
                     : (
                         <p className="body-default" style={{ margin: 0 }}>
                             {`${flag.why} `}
-                            <span style={subtle}>{`AI, ${flag.confidence} confidence.`}</span>
+                            <span style={{ ...subtle, whiteSpace: 'nowrap' }}>{`AI, ${flag.confidence} confidence.`}</span>
                         </p>
                     )}
                 {status === 'failed' && (

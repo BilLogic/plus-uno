@@ -17,7 +17,7 @@ import {
 import './RecordingReview.scss';
 import { column, row, subtle } from '../sessions/panelPieces.jsx';
 import { AREAS } from './fixtures.js';
-import { CONDUCT, formatAt, isInside, rangeOf, spokenAt, visitFor } from './reviewModel.js';
+import { CONDUCT, formatAt, isInside, rangeOf, SHORT_AREAS, spokenAt, visitFor } from './reviewModel.js';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Selection', 'Common actions', 'Empty'];
@@ -174,7 +174,8 @@ const Transcript = ({
             const head = root.current?.querySelector(`[data-flag-head="${active.id}"]`);
             const box = boxRef.current;
             if (!head || !box) return;
-            const by = head.getBoundingClientRect().top - box.getBoundingClientRect().top - head.offsetHeight;
+            // The flag's heading goes to the top, so no line is cut in half above it.
+            const by = head.getBoundingClientRect().top - box.getBoundingClientRect().top;
             box.scrollTo?.({ top: box.scrollTop + by });
         }, 300);
         return () => clearTimeout(later);
@@ -221,7 +222,7 @@ const Transcript = ({
                                     spacing="compact"
                                     isSelected={flag.id === activeFlagId}
                                     iconBefore="flag"
-                                    text={`Flag ${flags.indexOf(flag) + 1}: ${[flag.area, flag.severity].filter(Boolean).join(', ')}`}
+                                    text={`Flag ${flags.indexOf(flag) + 1}: ${[SHORT_AREAS[flag.area] ?? flag.area, flag.severity].filter(Boolean).join(', ')}`}
                                     onClick={() => onSelectFlag?.(flag)}
                                 />
                             </li>

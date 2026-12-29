@@ -78,3 +78,6 @@ export const nextToDecide = (flags, id, isDecided) => {
     const round = [...flags.slice(at + 1), ...flags.slice(0, Math.max(0, at + 1))];
     return round.find((f) => f.id !== id && !isDecided(f)) ?? null;
 };
+
+/** An area in a word or two, where a flag is named in little room. */
+export const SHORT_AREAS = { [CONDUCT]: 'Conduct', 'Assigned student coverage': 'Coverage', 'Conversational engagement': 'Engagement', 'Greeting & transitions': 'Greeting', 'Rotation patterns': 'Rotation', 'Student non-compliance': 'Off task' };

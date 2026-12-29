@@ -43,6 +43,9 @@ const SCREEN_TONES = { iReady: 'share', Camera: 'camera', 'Tutor’s screen': 't
 /** The words a span has room for; the whole name is in its title. */
 const SCREEN_WORDS = { iReady: 'iReady', Camera: 'Camera', 'Tutor’s screen': 'Tutor', 'Camera off': 'Off', 'Main room': 'Main' };
 
+/** A span too short for its word shows its picture. */
+const SCREEN_ICONS = { iReady: 'desktop', Camera: 'video', 'Tutor’s screen': 'chalkboard-user', 'Camera off': 'video-slash' };
+
 /** Time labels over the lanes, this far apart. */
 const TICK = 300;
 
@@ -105,7 +108,7 @@ const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
                     </span>
                     <span className="plus-recording-stage__work">
                         <span className="plus-recording-stage__sheet">
-                            <span className="body-sm">Solve</span>
+                            <span className="body-sm plus-recording-stage__label">Solve</span>
                             <span className="plus-recording-stage__ask">{problem.ask}</span>
                             <span className="body-default plus-recording-stage__reply">
                                 Answer
@@ -119,7 +122,7 @@ const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
                             </span>
                         </span>
                         <span className="plus-recording-stage__sheet">
-                            <span className="body-sm">Number line</span>
+                            <span className="body-sm plus-recording-stage__label">Number line</span>
                             <span className="plus-recording-stage__axis">
                                 {answer && <span className="plus-recording-stage__point" style={{ '--from': onLine(answer) }} />}
                                 {[-8, -4, 0, 4, 8].map((n) => <span key={n} className="body-sm plus-recording-stage__tick" style={{ '--from': onLine(n) }}>{n}</span>)}
@@ -260,6 +263,7 @@ const RecordingPlayer = ({
                         placement="bottom-end"
                         trigger={<Button appearance="subtle" spacing="compact" text={`Lanes ${lanes.length + 1} of ${LANES.length + 1}`} iconAfter="chevron-down" aria-label={`Lanes, ${lanes.length + 1} of ${LANES.length + 1} shown`} />}
                     >
+                        <CheckboxItem checked disabled description="Always on" elemAfter={tick}>Flags</CheckboxItem>
                         {LANES.map(({ key, label, about }) => (
                             <CheckboxItem
                                 key={key}
@@ -277,7 +281,7 @@ const RecordingPlayer = ({
             <div className="plus-recording-lanes" style={{ '--at': share(time) }}>
                 <span aria-hidden="true" />
                 <div className="body-sm plus-recording-lane__ruler" aria-hidden="true">
-                    {Array.from({ length: Math.floor((length - TICK / 2) / TICK) + 1 }, (_, i) => (
+                    {Array.from({ length: Math.floor(length / TICK) + 1 }, (_, i) => (
                         <span key={i} style={{ '--from': share(i * TICK), visibility: Math.abs(i * TICK - time) < TICK / 2 ? 'hidden' : undefined }}>{formatAt(i * TICK)}</span>
                     ))}
                     <span className="plus-recording-lane__now" style={{ '--from': share(time) }}>{formatAt(time)}</span>
@@ -339,11 +343,14 @@ const RecordingPlayer = ({
                             <span
                                 key={s.from}
                                 className="body-sm plus-recording-lane__span"
+                                data-short={s.to - s.from < 200 ? '' : undefined}
                                 data-tone={SCREEN_TONES[s.text]}
                                 style={{ '--from': share(s.from), '--span': share(s.to - s.from) }}
                                 title={`${s.text}, ${rangeOf(s)}`}
                             >
-                                {!isNarrow && s.to - s.from >= 200 ? SCREEN_WORDS[s.text] ?? s.text : ''}
+                                {!isNarrow && s.to - s.from >= 200
+                                    ? SCREEN_WORDS[s.text] ?? s.text
+                                    : s.to - s.from >= 90 && SCREEN_ICONS[s.text] && <span className="plus-icon-fit"><Icon name={SCREEN_ICONS[s.text]} size={12} /></span>}
                             </span>
                         ))}
                     </Lane>
@@ -392,6 +399,7 @@ const RecordingPlayer = ({
                             return (
                                 <span key={flag.id} className="body-sm plus-recording-lane__review" style={{ '--from': share(flag.from) }} title={words}>
                                     <Icon name={who ? 'check' : 'eye-slash'} size={12} />
+                                    <span aria-hidden="true">{who ? 'Reviewed' : 'Hidden'}</span>
                                     <VisuallyHidden>{words}</VisuallyHidden>
                                 </span>
                             );

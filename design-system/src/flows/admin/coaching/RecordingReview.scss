@@ -41,11 +41,12 @@
 // The controls are sized by the player’s own width.
 .plus-recording-player {
     container: recording-player / inline-size;
-    --_stage-floor: calc(var(--height-750) + var(--stack-md));
+    --_stage-floor: calc(var(--width-1000) + var(--control-md));
     --_stage-max: max(var(--_stage-floor), calc(100dvh - var(--width-3000) - var(--width-1000) - 3 * var(--stack-xl)));
 }
 
 .plus-recording-stage {
+    container: recording-stage / size;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -237,7 +238,7 @@
 
 .plus-recording-stage__camera[data-off] {
     background: none;
-    border: var(--border-width-default) dashed var(--ds-border);
+    border: var(--border-width-default) dashed var(--ds-border-inverse);
     color: var(--ds-text-inverse);
 }
 
@@ -265,6 +266,29 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+// In a very short window the decision comes first, so the picture goes down to what the problem needs.
+@media (max-height: 700px) {
+    .plus-recording-player {
+        --_stage-floor: calc(var(--height-750) + var(--stack-md));
+    }
+}
+
+// A short stage keeps the problem and the answer, and drops what says the same thing twice.
+@container recording-stage (max-height: 240px) {
+    .plus-recording-stage__label,
+    .plus-recording-stage__sharing {
+        display: none;
+    }
+
+    .plus-recording-stage__ask {
+        font: var(--heading-sm);
+    }
+
+    .plus-recording-stage__work {
+        padding-block: var(--pad-y-sm);
+    }
 }
 
 .plus-recording-controls {
@@ -335,8 +359,24 @@
 
 // On a laptop's height the lanes close up, so the decision and Save stay on screen.
 @media (max-height: 940px) {
-    .plus-recording-lanes .plus-recording-lane__track {
+    // Each row gives up a little, and what stands in it gives up the same.
+    .plus-recording-lanes .plus-recording-lane__track[data-rows='1'] {
         block-size: var(--control-sm);
+
+        > .plus-recording-lane__span,
+        > .plus-recording-lane__stretch,
+        > .plus-recording-lane__review,
+        > .plus-recording-lane__mark.plus-btn {
+            inset-block-start: var(--stack-sm);
+            block-size: calc(var(--control-sm) - var(--stack-sm) * 2);
+            min-block-size: 0;
+            padding-block: 0;
+        }
+
+        > .plus-recording-lane__bar {
+            inset-block-end: var(--stack-sm);
+            block-size: calc(var(--loud) * (var(--control-sm) - var(--stack-sm) * 2));
+        }
     }
 
     .plus-recording-lanes .plus-recording-lane__ruler {
@@ -391,7 +431,8 @@
 .plus-recording-lane__track::after {
     content: '';
     position: absolute;
-    inset-block: 0;
+    // Over the divider above too, so it is one unbroken line.
+    inset-block: calc(-1 * var(--border-width-default)) 0;
     inset-inline-start: var(--at);
     border-inline-start: var(--border-width-default) solid var(--ds-text);
     pointer-events: none;
@@ -423,6 +464,11 @@
     padding-inline: var(--inline-sm);
     color: var(--ds-text-subtle);
     white-space: nowrap;
+}
+
+.plus-recording-lane__span[data-short] {
+    padding-inline: 0;
+    overflow: visible;
 }
 
 .plus-recording-lane__span[data-tone='camera'] {
@@ -488,11 +534,13 @@
     inset-block-start: calc(var(--stack-sm) / 2);
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: var(--inline-sm);
     block-size: var(--control-sm);
-    inline-size: var(--control-sm);
-    border: var(--border-width-default) solid var(--ds-border);
+    padding-inline: var(--inline-sm);
     border-radius: var(--radius-sm);
+    background: var(--ds-background-neutral);
+    color: var(--ds-text-subtle);
+    white-space: nowrap;
 }
 
 .plus-recording-lane__bar {
@@ -523,6 +571,7 @@
     align-items: start;
     column-gap: var(--inline-sm);
     padding-block: var(--stack-sm);
+    padding-inline: var(--inline-md);
     border-radius: var(--radius-sm);
 }
 
@@ -565,11 +614,18 @@
     overflow-wrap: anywhere;
 }
 
+// A tagged line reads like a spoken one: what it is, then what it says.
 .plus-transcript__event {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--inline-sm);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-sm);
+}
+
+// The flag's heading is as wide as the tinted lines under it.
+.plus-transcript__lines [data-flag-head] > .plus-btn {
+    inline-size: 100%;
+    justify-content: flex-start;
 }
 
 // Presenting fills the page, so its actions sit at the bottom of the screen however short the step is.
@@ -587,11 +643,9 @@
 
 .plus-transcript__visit {
     display: flex;
-    align-items: baseline;
     flex: 1;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--inline-sm);
+    flex-direction: column;
+    min-inline-size: 0;
     font-variant-numeric: tabular-nums;
 }
 

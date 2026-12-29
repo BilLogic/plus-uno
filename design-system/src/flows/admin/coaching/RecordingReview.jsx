@@ -26,7 +26,7 @@ import { focusTitle } from './focusTitle.js';
 import FlagDecision from './FlagDecision.jsx';
 import HighlightModal from './HighlightModal.jsx';
 import RecordingPlayer, { ALL_LANES } from './RecordingPlayer.jsx';
-import { CONDUCT, nextToDecide } from './reviewModel.js';
+import { CONDUCT, nextToDecide, SHORT_AREAS } from './reviewModel.js';
 import Transcript from './Transcript.jsx';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -37,8 +37,6 @@ const LEAD = 10;
 
 /** A clip or a flag started from one second covers this many. */
 const MOMENT = 30;
-
-const SHORT_AREAS = { [CONDUCT]: 'Conduct', 'Assigned student coverage': 'Coverage', 'Conversational engagement': 'Engagement', 'Greeting & transitions': 'Greeting', 'Rotation patterns': 'Rotation', 'Student non-compliance': 'Off task' };
 
 /** The inner Sidebar of a review: the recordings to go through, then this one's flags. */
 export const reviewSidebar = ({ recordings, recordingId, flags, isDecided, onSelectRecording }) => ({
