@@ -16,8 +16,8 @@ connected design tool driven through its gated writer), producing directly is
 legitimate — the rule's target is hand-faking what a tool must render, never
 delegated production through sanctioned channels. Hi-fi builds UNO makes
 directly, against `uno-storybook`. Critique belongs to uno-review; sharing and
-handoff to uno-publish. The hand-craft path bypasses this skill by design —
-but nothing bypasses the stage-lens review.
+handoff to uno-publish. The hand-craft path bypasses this skill by design; a
+hand-crafted screen headed to a pull request still gets the stage-lens review.
 
 ## 0. PRD gate: sketch freely, build with a PRD
 
@@ -240,8 +240,8 @@ Before any artifact leaves the skill:
    results land in the draft PR under "Machine checks" — the PR review is their
    fix loop, and a ❌ there blocks review sign-off, not PR creation. Spec
    deliverables carry their validation inside the spec (§3).
-2. **DS-lens validation pass** — a conformance check at the artifact's own
-   fidelity (no token nits on a flow sketch; full rigor on a hi-fi build).
+2. **DS-lens validation pass**, for a screen headed to a pull request (a sketch
+   skips it) — a conformance check at the artifact's own fidelity.
    A coded build's exit rule lives in
    `references/deliverables/coded-build.md`. Major findings loop back to the route
    decision (§2).
@@ -252,12 +252,11 @@ Before any artifact leaves the skill:
    detached and unbound counts (`references/deliverables/static-mockup.md`). A coded build adds the `ds check`
    (`check:ds-usage`) result (clean, or escapes by rule). Review's
    mandatory input; **every path exit produces it**.
-4. Hand to **uno-review** for the stage-lens review. On the one-sentence path
-   (the PRD's hand-off says it began at uno-synthesize § Entry) this runs
-   **before the person sees any board**: findings are folded into the boards,
-   or listed beside them, so a rule stated as fact that the records only
-   propose, or a style the system lacks, is fixed first. Passing review and being
-   ready to share are separate gates — iteration by choice re-enters at §2.
+4. **A screen headed to a pull request** goes to **uno-review** for the
+   stage-lens review. A sketch or other prototype ends at its manifest line
+   (`skills/uno-review/references/method.md` § When it is required). Passing
+   review and being ready to share are separate gates — iteration by choice
+   re-enters at §2.
 
 ## Quality bar
 

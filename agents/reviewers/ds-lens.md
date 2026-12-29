@@ -18,7 +18,7 @@ Stays in-lens: product intent belongs to uno-lens, accessibility to a11y-lens.
 ## Invoked by
 
 - `skills/uno-review` — one of the parallel stage lenses
-- `skills/uno-prototype` — validation pass before an artifact leaves the skill
+- `skills/uno-prototype` — validation pass on a screen headed to a pull request
 
 ## Workflow
 

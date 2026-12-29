@@ -36,6 +36,6 @@ the manifest.
 
 ## Exit
 
-Method §5: manifest line (fidelity · tool · PRD link) · hand to uno-review.
+Method §5: manifest line (fidelity · tool · PRD link).
 A concept image feeding further work rungs up the ladder (→ storyboard,
 wireframe) rather than exiting.

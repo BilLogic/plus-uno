@@ -88,7 +88,9 @@ the shape script and records the rest as unavailable, not as failures:
   To operate it, `window.agent` saves calls (`docs/engineering/ui-sdk.md`
   § Using a running page); it is blind to looks, so keep looking.
 
-**Exit (required):** done means **reviewers/ds-lens** has run and each
-finding is fixed or listed with its rule. The report lists both; manifest: fidelity · tools · PRD link · `ds check`
+**Exit (required):** a screen headed to a pull request is done when
+**reviewers/ds-lens** has run and each finding is fixed or listed with its rule;
+then `skills/uno-review` (stage lens). A sketch skips both. Every build's report
+carries the manifest: fidelity · tools · PRD link · `ds check`
 result (`clean` or escapes) · new behaviors (unchecked) ·
-sample rows that broke a PRD rule · other failures. Then `skills/uno-review` (stage lens).
+sample rows that broke a PRD rule · other failures.

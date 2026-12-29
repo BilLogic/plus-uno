@@ -1,13 +1,13 @@
 ---
 name: uno-review
 description: >
-  Diagnose-only design review with three scenarios: (1) stage-lens review of any
-  artifact exiting prototyping — DS, product-intent (UNO), and accessibility
+  Diagnose-only design review with three scenarios: (1) stage-lens review of a
+  screen headed to a pull request — DS, product-intent (UNO), and accessibility
   lenses in parallel at stage-appropriate depth; (2) the handoff gate (DS / UNO /
   a11y) before a package publishes; (3) Design QA — Figma spec vs the QA build
   when a Roadmap card hits Ready for QA. Use when the user says "review this",
   "critique", "check against the design system", "poke holes", "run design QA",
-  when an artifact exits uno-prototype, before uno-publish hands off, or when
+  when a screen headed to a pull request exits uno-prototype, before uno-publish hands off, or when
   Dev Status flips to Ready for QA (RTT). Mandatory input: a one-line artifact
   manifest (fidelity / tools / PRD link / stories built and deferred). It never fixes what it finds — fixes
   route to uno-prototype (artifact) or uno-maintain (harness/docs).

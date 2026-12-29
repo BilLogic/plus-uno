@@ -23,7 +23,7 @@ references below — load them at the moments the load table names.
 ## Agents it summons
 
 writers/blueprint (grounding reads) · researchers/explorer (prior art) ·
-reviewers/ds-lens (exit validation) · writers/figma (Figma frames) — defined
+reviewers/ds-lens (exit validation of a screen headed to a pull request) · writers/figma (Figma frames) — defined
 in `agents/` (see `agents/README.md`). Summoned by this skill, never by users.
 
 ## When to use / when NOT
@@ -54,9 +54,9 @@ work — the designer's manual path carries no skill; it re-joins at review.
    mark); recommend nothing yet.
 3. **Deliver** — the five fidelity dials select the deliverable and its ONE
    reference doc (table below); plan, produce, validate per that doc.
-4. **Exit** — ds-lens pass (required on a coded build:
-   `references/deliverables/coded-build.md`) · one-line manifest · hand to
-   `skills/uno-review` (method §5). Iteration or a failed review re-enters at the reflection
+4. **Exit** — one-line manifest (method §5). A screen headed to a pull request
+   also takes the ds-lens pass (`references/deliverables/coded-build.md`) and
+   goes to `skills/uno-review`; a sketch skips both. Iteration or a failed review re-enters at the reflection
    (`reflect_learn`), not at "fix the artifact".
 
 Always optimize for **learning, not completeness**: the successful prototype is

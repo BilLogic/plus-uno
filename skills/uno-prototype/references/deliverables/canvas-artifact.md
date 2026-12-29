@@ -74,13 +74,12 @@ focus rings and cut-off text, before showing it. A board with a visible
 defect (an unstyled control, a label that should be hidden, an icon outside
 its field) is fixed before anyone sees it, and only then shown; an unstyled class
 is a stylesheet bug, so regenerate and re-attach the stylesheet and keep
-the board's markup as the components render it. On the one-sentence path the
-review (Exit) runs first, so the boards arrive already reviewed.
+the board's markup as the components render it.
 
 ## Exit
 
-Method §5: DS-lens pass at visual rigor · one-line manifest (dials · surface used
-and why · PRD link · stories built and deferred) · hand to `skills/uno-review`.
+Method §5: one-line manifest (dials · surface used and why · PRD link · stories
+built and deferred).
 
 Once the canvas passes, ask one question: **spec it in Figma, explore edge
 cases, or both?** Edge cases add artboards for the empty, error and limit

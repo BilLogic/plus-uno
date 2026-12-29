@@ -67,6 +67,6 @@ Linear and gated; the order is load-bearing.
 
 ## Boundaries
 
-- Publish doesn't judge quality — `uno-review` gates before entry (Flow 2 exit) and at step 4.
+- Publish doesn't judge quality — `uno-review` gates a screen headed to a pull request (Flow 2 exit) and the handoff (step 4).
 - Publish doesn't act on collected feedback — that re-enters prototyping.
 - Publish doesn't gather or conclude research — guides are `uno-research`, synthesis is `uno-synthesize`.
