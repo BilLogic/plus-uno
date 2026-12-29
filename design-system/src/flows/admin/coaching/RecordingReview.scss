@@ -684,3 +684,15 @@
 .plus-recording-stage--still .plus-recording-stage__face[data-face='student'] {
     filter: blur(var(--stack-md));
 }
+
+// On a short stage the two small tiles keep each name under its face, not across it.
+@container recording-stage (max-height: 240px) {
+    .plus-recording-stage__tiles .plus-recording-stage__face {
+        block-size: calc(100% - var(--stack-xl));
+        align-self: flex-start;
+    }
+
+    .plus-recording-stage__tiles .plus-recording-stage__tag {
+        inset-block-end: 0;
+    }
+}

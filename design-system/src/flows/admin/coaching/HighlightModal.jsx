@@ -92,7 +92,7 @@ const HighlightModal = ({ recording, defaultRange, onAdd, onClose }) => {
                     </div>
                     <TextField label="Title" value={clip.title} placeholder="What the tutor does well" onValueChange={(title) => set({ title })} invalid={Boolean(said.title)} errorMessage={said.title} />
                     <Select label="Skill" placeholder="Choose one" options={optionsOf(SKILLS)} value={clip.skill ?? undefined} onValueChange={(skill) => set({ skill })} isSearchable={false} clearable={false} invalid={Boolean(said.skill)} errorMessage={said.skill} />
-                    <TextArea label="Why it works" labelMarker="optional" rows={2} value={clip.why} onValueChange={(why) => set({ why })} />
+                    <TextArea label="Why it works" labelMarker="optional" rows={1} value={clip.why} onValueChange={(why) => set({ why })} />
                     <Select label="Lesson it fits" labelMarker="optional" placeholder="No lesson" options={optionsOf(LESSONS)} value={clip.lesson ?? undefined} onValueChange={(lesson) => set({ lesson: lesson ?? null })} isSearchable={false} />
                     <StudentCheck isChecked={clip.isChecked} onCheckedChange={(isChecked) => set({ isChecked })} isMissing={said.check} wayOut="If you see or hear one, change the start or end to leave it out." />
                     <p className="body-sm" style={{ ...subtle, margin: 0 }}>

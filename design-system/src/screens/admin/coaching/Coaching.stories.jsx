@@ -538,10 +538,10 @@ export const ReviewSaveFailed = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await level1(canvasElement, 'Lucas Ferreira, Carver Middle');
-        await press(canvasElement, 'radio', 'Excused');
+        await press(canvasElement, 'radio', 'Unexcused');
         await press(canvasElement, 'button', 'Save and escalate');
         await expect(await canvas.findByRole('heading', { name: 'Your decision didn’t save' })).toBeInTheDocument();
-        await expect(canvas.getByRole('radio', { name: 'Excused' }), 'the answer is kept').toBeChecked();
+        await expect(canvas.getByRole('radio', { name: 'Unexcused' }), 'the answer is kept').toBeChecked();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeEnabled();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Flag 1 of 3' }), 'it stays on the flag').toBeInTheDocument();
     },

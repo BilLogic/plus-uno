@@ -94,7 +94,7 @@ const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNex
                 {/* With nothing to press in it, the body takes focus itself, so it scrolls by key. */}
                 <PanelBody {...(isOpen ? {} : { tabIndex: 0, role: 'group', 'aria-label': 'Highlight details' })}>
                     <div style={column('var(--stack-xl)')}>
-                        <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: 'var(--radius-md)' }}>
+                        <div style={{ position: 'relative', aspectRatio: '2 / 1', overflow: 'hidden', borderRadius: 'var(--radius-md)' }}>
                             <ClipThumbnail length={formatAt(highlight.length)} color="gray" still={<ClipStill tutor={highlight.tutor} />} />
                         </div>
                         {standing && <div><StatusTag appearance={standing.appearance}>{standing.text}</StatusTag></div>}
