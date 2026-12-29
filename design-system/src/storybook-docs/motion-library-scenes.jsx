@@ -160,7 +160,6 @@ const SessionDialog = ({ title = 'Move this session?', children, primary = 'Move
         type="active"
         width="4-col"
         title={title}
-        titleAs="div"
         secondaryButton={{ text: 'Cancel', onClick: NOOP }}
         primaryButton={{ text: primary, onClick: NOOP }}
         onOpenChange={NOOP}
