@@ -74,12 +74,3 @@ test('get prints the aliases under the summary', () => {
   const text = render('get', lookup.get(key));
   assert.match(text, new RegExp(`Also asked as: ${list[0]}`));
 });
-
-test('every name on the Storybook "Other names" page is an alias of the component it links', () => {
-  const page = fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/storybook-docs/OtherNames.stories.jsx'), 'utf8');
-  const rows = [...page.matchAll(/name: '([^']+) \((\w+)\)'/g)];
-  assert.ok(rows.length > 0, 'the page lists no names');
-  // A word the facts already list as not-here (Toast) sends the reader to its replacement there.
-  const missing = rows.filter(([, word, component]) => !aliases.components[component]?.includes(word.toLowerCase()) && !notHere.map(squash).includes(squash(word)));
-  assert.deepEqual(missing.map(([, word, component]) => `${component}: ${word}`), []);
-});

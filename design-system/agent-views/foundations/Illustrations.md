@@ -10,7 +10,7 @@ Drawn moments of online tutoring for the views a person meets once.
 
 ## Overview
 
-PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Illustration kit. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Diagram kit. Decide first that an illustration is needed.
 
 ## Scenes
 
