@@ -58,5 +58,4 @@ the manifest.
 
 ## Exit
 
-All routes: method §5 — DS-lens pass at the artifact's own rigor · one-line
-manifest (fidelity · tools · PRD link) · hand to uno-review.
+All routes: method §5 — one-line manifest (fidelity · tools · PRD link).

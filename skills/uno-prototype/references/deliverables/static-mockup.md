@@ -58,8 +58,7 @@ rather than escalating to a coded build.
 
 ## Exit
 
-Method §5: DS-lens pass at visual/token/component rigor · one-line artifact
-manifest (fidelity dials · tools · PRD link) · hand to `skills/uno-review`.
+Method §5: one-line artifact manifest (fidelity dials · tools · PRD link).
 
 ## Spec step after a canvas
 

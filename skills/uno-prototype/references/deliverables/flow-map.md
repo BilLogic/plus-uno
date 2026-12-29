@@ -38,5 +38,4 @@ Golden example: `skills/uno-prototype/examples/flow-map-spec.md`. Before handing
 `bash skills/uno-prototype/scripts/validate-spec.sh <spec.md>` on a local draft of the spec (scratch file; the issue holds the posted copy) — a [MISS] means
 fill the section, not ship anyway. Deliver the spec ready-to-paste. Offer the paste-back: designer brings the
 generated result here, UNO re-checks it against the same self-check block.
-Exit per method §5: DS-lens pass at sketch rigor (no token nits on a flow
-sketch) · one-line artifact manifest · hand to uno-review.
+Exit per method §5: one-line artifact manifest.
