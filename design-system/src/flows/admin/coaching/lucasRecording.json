@@ -1,0 +1,308 @@
+{
+  "note": "Made up. No real recording, student or tutor. Modeled on the shape of the pipeline’s output; not a copy of its schema.",
+  "segmentSeconds": 600,
+  "segments": [
+    {
+      "segment": 1,
+      "starts": "00:00",
+      "events": [
+        {
+          "time": "00:34",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Hey Ezra, how is your day going?"
+        },
+        {
+          "time": "00:40",
+          "type": "speech",
+          "speaker": "Ezra L.",
+          "role": "student",
+          "text": "Good."
+        },
+        {
+          "time": "02:00",
+          "type": "screen",
+          "text": "Ezra shares iReady: Lesson 12, Dividing integers."
+        },
+        {
+          "time": "03:20",
+          "type": "chat",
+          "text": "Ezra: “can you see my screen”"
+        },
+        {
+          "time": "03:34",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Yes, I see it. Start with number four."
+        },
+        {
+          "time": "05:35",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Hi Jae, can you hear me?"
+        },
+        {
+          "time": "05:45",
+          "type": "speech",
+          "speaker": "Jae S.",
+          "role": "student",
+          "text": "Yeah."
+        },
+        {
+          "time": "06:12",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Show me where you stopped."
+        },
+        {
+          "time": "06:30",
+          "type": "speech",
+          "speaker": "Jae S.",
+          "role": "student",
+          "text": "Here, the one with the minus sign."
+        }
+      ]
+    },
+    {
+      "segment": 2,
+      "starts": "10:00",
+      "events": [
+        {
+          "time": "03:24",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Hi Noor, sorry for the wait."
+        },
+        {
+          "time": "03:32",
+          "type": "speech",
+          "speaker": "Noor A.",
+          "role": "student",
+          "text": "Hi."
+        },
+        {
+          "time": "03:50",
+          "type": "screen",
+          "text": "Noor shares iReady: “Find 21 ÷ (-3).”"
+        },
+        {
+          "time": "04:06",
+          "type": "speech",
+          "speaker": "Noor A.",
+          "role": "student",
+          "text": "Is it seven?"
+        },
+        {
+          "time": "04:12",
+          "type": "iready",
+          "text": "Noor enters 7. iReady marks it wrong.",
+          "answer": "7",
+          "marked": "wrong"
+        },
+        {
+          "time": "04:20",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Come on, this is easy stuff."
+        },
+        {
+          "time": "04:34",
+          "type": "speech",
+          "speaker": "Noor A.",
+          "role": "student",
+          "text": "…sorry, I forgot the negative."
+        },
+        {
+          "time": "04:44",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Positive divided by negative. Fix it now."
+        },
+        {
+          "time": "05:06",
+          "type": "speech",
+          "speaker": "Noor A.",
+          "role": "student",
+          "text": "Negative seven?"
+        },
+        {
+          "time": "05:12",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Yes. Next one."
+        },
+        {
+          "time": "05:30",
+          "type": "iready",
+          "text": "Noor enters -7. iReady marks it right.",
+          "answer": "-7"
+        }
+      ]
+    },
+    {
+      "segment": 3,
+      "starts": "20:00",
+      "events": [
+        {
+          "time": "01:02",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Okay Ezra, let’s look at your goal for this week."
+        },
+        {
+          "time": "01:30",
+          "type": "speech",
+          "speaker": "Ezra L.",
+          "role": "student",
+          "text": "Thirty minutes?"
+        },
+        {
+          "time": "01:36",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Thirty minutes and two lessons. What would make that easier?"
+        },
+        {
+          "time": "01:58",
+          "type": "speech",
+          "speaker": "Ezra L.",
+          "role": "student",
+          "text": "Doing it before practice."
+        },
+        {
+          "time": "06:02",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Jae, quick goal check."
+        },
+        {
+          "time": "06:10",
+          "type": "quiet",
+          "until": "09:10",
+          "text": "No speech or chat from either side."
+        }
+      ]
+    },
+    {
+      "segment": 4,
+      "starts": "30:00",
+      "events": [
+        {
+          "time": "00:32",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Noor, let’s do your goal."
+        },
+        {
+          "time": "02:40",
+          "type": "speech",
+          "speaker": "Noor A.",
+          "role": "student",
+          "text": "I don’t get it."
+        },
+        {
+          "time": "03:10",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Okay, one first step. Which number is further from zero?"
+        },
+        {
+          "time": "03:32",
+          "type": "speech",
+          "speaker": "Noor A.",
+          "role": "student",
+          "text": "Seven."
+        },
+        {
+          "time": "03:50",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Right. So which one is smaller, -4 or -7?"
+        },
+        {
+          "time": "04:04",
+          "type": "speech",
+          "speaker": "Noor A.",
+          "role": "student",
+          "text": "Negative seven."
+        },
+        {
+          "time": "04:20",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Good. Now which is greater?"
+        },
+        {
+          "time": "05:40",
+          "type": "speech",
+          "speaker": "Noor A.",
+          "role": "student",
+          "text": "Negative four?"
+        },
+        {
+          "time": "07:04",
+          "type": "speech",
+          "speaker": "Lucas Ferreira",
+          "role": "tutor",
+          "text": "Okay, hold on, I have to go."
+        }
+      ]
+    }
+  ],
+  "flags": [
+    {
+      "id": "m1-1",
+      "category": "Communication & conduct",
+      "severity": "High",
+      "confidence": 0.91,
+      "observation": "Lucas said “Come on, this is easy stuff” after a wrong answer, then gave an order instead of help.",
+      "evidence": [
+        {
+          "from": "14:20",
+          "to": "14:50"
+        }
+      ]
+    },
+    {
+      "id": "m1-2",
+      "category": "Conversational engagement",
+      "severity": "Low",
+      "confidence": 0.91,
+      "observation": "No speech or chat for 3 minutes while Jae’s camera was off. Lucas didn’t check in.",
+      "evidence": [
+        {
+          "from": "26:10",
+          "to": "29:10"
+        }
+      ]
+    },
+    {
+      "id": "m1-3",
+      "category": "Greeting & transitions",
+      "severity": "Low",
+      "confidence": 0.68,
+      "observation": "The visit with Noor ended in the middle of a problem, with no goodbye.",
+      "evidence": [
+        {
+          "from": "37:04",
+          "to": "37:20"
+        }
+      ]
+    }
+  ]
+}

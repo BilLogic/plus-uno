@@ -2,14 +2,16 @@
  * Sample recordings for Admin › Coaching, Review a recording: what the player,
  * the timeline and the transcript show for each recording in the Flags queue.
  *
- * Lucas Ferreira's is written out whole. The rest are made from their row in
+ * Lucas Ferreira's comes from a file shaped like the AI's output, lucasRecording.json. The rest are made from their row in
  * the queue, the same every time: the first flag sits where the row says, so
  * the queue and the review never disagree. Every name and word is fictional,
  * and no video loads.
  *
  * Times are seconds from the start of the recording.
  */
-import { CONDUCT, parseAt } from './reviewModel.js';
+import lucasRecording from './lucasRecording.json';
+import { recordingFrom } from './recordingFile.js';
+import { parseAt } from './reviewModel.js';
 
 /** The moment the stories are fixed at. */
 export { NOW } from '../sessions/scheduleFixtures.js';
@@ -61,58 +63,6 @@ const said = (who, role) => (at, text) => ({ at, kind: 'speech', who, role, text
 
 const LUCAS_STUDENTS = STUDENTS[0];
 
-const lucas = () => {
-    const [ezra, jae, noor] = LUCAS_STUDENTS;
-    const L = said('Lucas Ferreira', 'tutor');
-    const E = said(ezra, 'student');
-    const J = said(jae, 'student');
-    const N = said(noor, 'student');
-    return {
-        flags: [
-            { id: 'm1-1', area: CONDUCT, severity: 'High', confidence: 'high', from: 860, to: 890, why: 'Lucas said “Come on, this is easy stuff” after a wrong answer, then gave an order instead of help.' },
-            { id: 'm1-2', area: 'Conversational engagement', severity: 'Low', confidence: 'high', from: 1570, to: 1750, why: 'No speech or chat for 3 minutes while Jae’s camera was off. Lucas didn’t check in.' },
-            { id: 'm1-3', area: 'Greeting & transitions', severity: 'Low', confidence: 'medium', from: 2224, to: 2240, why: 'The visit with Noor ended in the middle of a problem, with no goodbye.' },
-        ],
-        lines: [
-            L(34, 'Hey Ezra, how is your day going?'),
-            E(40, 'Good.'),
-            { at: 120, kind: 'screen', text: 'Ezra shares iReady: Lesson 12, Dividing integers.' },
-            { at: 200, kind: 'chat', text: 'Ezra: “can you see my screen”' },
-            L(214, 'Yes, I see it. Start with number four.'),
-            L(335, 'Hi Jae, can you hear me?'),
-            J(345, 'Yeah.'),
-            L(372, 'Show me where you stopped.'),
-            J(390, 'Here, the one with the minus sign.'),
-            L(804, 'Hi Noor, sorry for the wait.'),
-            N(812, 'Hi.'),
-            { at: 830, kind: 'screen', text: 'Noor shares iReady: “Find 21 ÷ (-3).”' },
-            N(846, 'Is it seven?'),
-            { at: 852, kind: 'iready', answer: '7', isWrong: true, text: 'Noor enters 7. iReady marks it wrong.' },
-            L(860, 'Come on, this is easy stuff.'),
-            N(874, '…sorry, I forgot the negative.'),
-            L(884, 'Positive divided by negative. Fix it now.'),
-            N(906, 'Negative seven?'),
-            L(912, 'Yes. Next one.'),
-            { at: 930, kind: 'iready', answer: '-7', text: 'Noor enters -7. iReady marks it right.' },
-            L(1262, 'Okay Ezra, let’s look at your goal for this week.'),
-            E(1290, 'Thirty minutes?'),
-            L(1296, 'Thirty minutes and two lessons. What would make that easier?'),
-            E(1318, 'Doing it before practice.'),
-            L(1562, 'Jae, quick goal check.'),
-            { at: 1570, to: 1750, kind: 'quiet', text: 'No speech or chat from either side.' },
-            L(1832, 'Noor, let’s do your goal.'),
-            N(1960, 'I don’t get it.'),
-            L(1990, 'Okay, one first step. Which number is further from zero?'),
-            N(2012, 'Seven.'),
-            L(2030, 'Right. So which one is smaller, -4 or -7?'),
-            N(2044, 'Negative seven.'),
-            L(2060, 'Good. Now which is greater?'),
-            N(2140, 'Negative four?'),
-            L(2224, 'Okay, hold on, I have to go.'),
-        ],
-    };
-};
-
 /** A second flag for a recording that holds two, away from the first. */
 const SECOND = {
     area: 'Conversational engagement',
@@ -159,7 +109,7 @@ export const reviewOf = (recording) => {
     const n = numberOf(recording.id);
     const students = recording.id === 'm1' ? LUCAS_STUDENTS : STUDENTS[n % STUDENTS.length];
     const visits = visitsOf(students);
-    const { flags, lines } = recording.id === 'm1' ? lucas() : made(recording, students);
+    const { flags, lines } = recording.id === 'm1' ? recordingFrom(lucasRecording) : made(recording, students);
     return {
         id: recording.id,
         tutor: recording.tutor,
