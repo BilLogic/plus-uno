@@ -602,7 +602,6 @@
       "storyFile": "design-system/src/screens/admin/coaching/RecordingPlayer.stories.jsx",
       "builtFrom": {
         "components": [
-          "Avatar",
           "Button",
           "CheckboxItem",
           "DropdownMenu",
@@ -612,7 +611,8 @@
           "RadioItem",
           "Range",
           "SectionMessage",
-          "Skeleton"
+          "Skeleton",
+          "VisuallyHidden"
         ],
         "containers": [],
         "patterns": [

@@ -33,9 +33,9 @@ import './RecordingReview.scss';
 export const PART_PATTERNS = ['Forms', 'Errors', 'Common actions', 'Notifications'];
 
 const DECISIONS = [
-    { value: UNEXCUSED, label: UNEXCUSED, description: 'It broke a rule. It counts in the tutor’s coaching.' },
-    { value: EXCUSED, label: EXCUSED, description: 'It broke a rule, for a good reason.' },
-    { value: NOT_A_VIOLATION, label: NOT_A_VIOLATION, description: 'The flag is wrong.' },
+    { value: UNEXCUSED, label: UNEXCUSED },
+    { value: EXCUSED, label: EXCUSED },
+    { value: NOT_A_VIOLATION, label: NOT_A_VIOLATION },
 ];
 
 const optionsOf = (values) => values.map((value) => ({ value, label: value }));
@@ -228,7 +228,7 @@ const FlagDecision = ({
 
     return (
         <Card surface="default" data-testid="flag-decision">
-            <div ref={formRef} style={column('var(--stack-lg)')}>
+            <div ref={formRef} style={column('var(--stack-md)')}>
                 {header}
                 {flag.isYours
                     ? <p className="body-default" style={{ margin: 0 }}>You marked this part. Say what kind of flag it is.</p>
@@ -301,8 +301,9 @@ const FlagDecision = ({
                         errorMessage={said.note}
                         onValueChange={(note) => onDraft({ note })}
                     />
-                ) : <Button appearance="subtle" iconBefore="plus" text="Add a note" onClick={() => setHasNote(true)} style={{ alignSelf: 'flex-start', marginInlineStart: 'calc(-1 * var(--inline-lg))' }} />}
+                ) : null}
                 <div style={{ ...row, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    {!showsNote && <Button appearance="subtle" iconBefore="plus" text="Add a note" onClick={() => setHasNote(true)} style={{ marginInlineEnd: 'auto', marginInlineStart: 'calc(-1 * var(--inline-lg))' }} />}
                     {flag.isYours && <Button appearance="default" text="Discard" disabled={isSaving} onClick={onDiscard} />}
                     <Button
                         appearance="primary"

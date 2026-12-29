@@ -1175,7 +1175,7 @@
         "name": "lanes",
         "type": "arrayOf",
         "required": false,
-        "default": "['visits']",
+        "default": null,
         "description": "The lanes shown besides Flags, by key."
       },
       {

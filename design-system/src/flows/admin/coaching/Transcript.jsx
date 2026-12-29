@@ -27,8 +27,8 @@ const AREA_OPTIONS = AREAS.map((value) => ({ value, label: value }));
 
 const EVENTS = {
     quiet: { label: 'Quiet', appearance: 'warning' },
-    screen: { label: 'On screen', appearance: 'neutral' },
-    iready: { label: 'iReady', appearance: 'neutral' },
+    screen: { label: 'On screen', appearance: 'info' },
+    iready: { label: 'iReady', appearance: 'info' },
     chat: { label: 'Chat', appearance: 'neutral' },
     moment: { label: 'AI note', appearance: 'neutral' },
 };
@@ -39,10 +39,10 @@ const LINE_SECONDS = 12;
 const initialsOf = (name) => name.replace('.', '').split(' ').map((part) => part[0]).join('').slice(0, 2);
 
 /** One line: a box to pick it, its time, and who said what or what happened. */
-const Line = ({ line, isNow, isPicked, onPick, onSeek }) => {
+const Line = ({ line, isFlagged, isNow, isPicked, onPick, onSeek }) => {
     const event = EVENTS[line.kind];
     return (
-        <li className="plus-transcript__line" data-now={isNow ? '' : undefined} data-picked={isPicked ? '' : undefined} data-line-at={line.at}>
+        <li className="plus-transcript__line" data-kind={event ? line.kind : undefined} data-flagged={isFlagged ? '' : undefined} data-now={isNow ? '' : undefined} data-picked={isPicked ? '' : undefined} data-line-at={line.at}>
             <Checkbox checked={isPicked} onCheckedChange={() => onPick(line.at)} aria-label={`Pick the line at ${spokenAt(line.at)}`} />
             <Button
                 className="plus-transcript__time"
@@ -60,7 +60,7 @@ const Line = ({ line, isNow, isPicked, onPick, onSeek }) => {
                     </span>
                 ) : (
                     <>
-                        <span className="body-sm" style={subtle}>{`${line.who}, ${line.role}`}</span>
+                        <span className="body-sm plus-transcript__who" data-role={line.role}>{`${line.who}, ${line.role}`}</span>
                         <span className="body-default">{line.text}</span>
                     </>
                 )}
@@ -71,6 +71,7 @@ const Line = ({ line, isNow, isPicked, onPick, onSeek }) => {
 
 Line.propTypes = {
     line: PropTypes.object.isRequired,
+    isFlagged: PropTypes.bool,
     isNow: PropTypes.bool,
     isPicked: PropTypes.bool,
     onPick: PropTypes.func.isRequired,
@@ -222,6 +223,7 @@ const Transcript = ({
                             <Line
                                 key={`${line.at}-${line.kind}`}
                                 line={line}
+                                isFlagged={flags.some((f) => isInside(line.at, f))}
                                 isNow={line.at === nowAt}
                                 isPicked={Boolean(range) && isInside(line.at, range) && picked.includes(line.at)}
                                 onPick={toggle}

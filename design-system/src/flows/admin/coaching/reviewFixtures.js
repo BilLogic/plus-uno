@@ -46,6 +46,9 @@ const ON_SCREEN = [
     { from: 2260, to: LENGTH, text: 'Main room' },
 ];
 
+/** The problem on a student's shared screen. */
+const PROBLEM = { lesson: 'Lesson 12: Dividing integers', place: 'Problem 4 of 10', ask: 'Find 21 ÷ (-3)' };
+
 /** How much is said in each minute, 0 to 1. */
 const SPEECH = [
     0.5, 0.8, 0.7, 0.6, 0.75, 0.55, 0.7, 0.65, 0.6, 0.45, 0.5, 0.6, 0.55, 0.4, 0.7, 0.8, 0.75, 0.6, 0.7, 0.8, 0.85, 0.9,
@@ -82,13 +85,13 @@ const lucas = () => {
             N(812, 'Hi.'),
             { at: 830, kind: 'screen', text: 'Noor shares iReady: “Find 21 ÷ (-3).”' },
             N(846, 'Is it seven?'),
-            { at: 852, kind: 'iready', text: 'Noor enters 7. iReady marks it wrong.' },
+            { at: 852, kind: 'iready', answer: '7', text: 'Noor enters 7. iReady marks it wrong.' },
             L(860, 'Come on, this is easy stuff.'),
             N(874, '…sorry, I forgot the negative.'),
             L(884, 'Negative divided by positive. Fix it now.'),
             N(906, 'Negative seven?'),
             L(912, 'Yes. Next one.'),
-            { at: 930, kind: 'iready', text: 'Noor enters -7. iReady marks it right.' },
+            { at: 930, kind: 'iready', answer: '-7', text: 'Noor enters -7. iReady marks it right.' },
             L(1262, 'Okay Ezra, let’s look at your goal for this week.'),
             E(1290, 'Thirty minutes?'),
             L(1296, 'Thirty minutes and two lessons. What would make that easier?'),
@@ -166,6 +169,7 @@ export const reviewOf = (recording) => {
         flags: flags.map((flag) => (COLLEAGUES[flag.id] ? { ...flag, colleague: COLLEAGUES[flag.id] } : flag)),
         lines,
         onScreen: ON_SCREEN,
+        problem: PROBLEM,
         speech: SPEECH,
     };
 };

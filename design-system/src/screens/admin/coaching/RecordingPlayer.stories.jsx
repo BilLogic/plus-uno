@@ -13,7 +13,7 @@ const RECORDING = reviewOf(OPEN_RECORDINGS.find((r) => r.id === 'm1'));
 const Q = '[data-testid="recording-player"]';
 
 export const ANATOMY = [
-    { label: 'Picture', selector: `${Q} .plus-recording-stage`, component: 'Avatar', description: 'Who is in the room, and the line being said', side: 'start', at: 'start' },
+    { label: 'Picture', selector: `${Q} .plus-recording-stage`, component: 'Icon', description: 'The shared screen or the cameras, and the line being said', side: 'start', at: 'start' },
     { label: 'Controls', selector: `${Q} .plus-recording-controls`, component: 'IconButton', description: 'Play, back and forward 10 seconds, then the time and the visit it falls in', side: 'start', at: 'middle' },
     { label: 'Actions', selector: `${Q} .plus-recording-controls__end`, component: 'Button, DropdownMenu', description: 'Add to highlights, Flag moment, speed and lanes', side: 'end', at: 'middle' },
     { label: 'Slider', selector: `${Q} .plus-form-range-track`, component: 'Slider', description: 'Moves through the recording by key or pointer', side: 'end', at: 'middle' },
@@ -24,7 +24,7 @@ export const ANATOMY = [
 export const RULES = [
     'Every lane shares the slider’s scale, so a flag, a visit and a quiet stretch line up.',
     'A flag is numbered and named, never told by color alone.',
-    'Flags and Visits show at first. Lanes adds who spoke and how much, the screen, and the chat.',
+    'Every lane shows at first: flags, visits, the screen, audio, chat and reviews. Lanes hides any but Flags.',
     'When the video does not load, the timeline and the transcript still work, so a flag can be decided.',
     'At phone width a visit shows the student’s initials, and its name says it in full.',
 ];
@@ -112,7 +112,7 @@ export const Playing = {
 export const AllLanes = {
     tags: ['!dev'],
     name: 'Every lane',
-    args: { lanes: ['visits', 'screen', 'audio', 'chat'] },
+    args: { lanes: ['visits', 'screen', 'audio', 'chat', 'reviews'] },
     render: (args) => <RecordingPlayer {...args} />,
 };
 

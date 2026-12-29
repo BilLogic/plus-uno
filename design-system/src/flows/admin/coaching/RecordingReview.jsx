@@ -25,12 +25,15 @@ import { column, row, subtle } from '../sessions/panelPieces.jsx';
 import { focusTitle } from './focusTitle.js';
 import FlagDecision from './FlagDecision.jsx';
 import HighlightModal from './HighlightModal.jsx';
-import RecordingPlayer from './RecordingPlayer.jsx';
+import RecordingPlayer, { ALL_LANES } from './RecordingPlayer.jsx';
 import { CONDUCT, nextToDecide } from './reviewModel.js';
 import Transcript from './Transcript.jsx';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Forms', 'Errors', 'Loading', 'Notifications', 'Common actions'];
+
+/** A flag plays from this many seconds before it, so what led to it is seen. */
+const LEAD = 10;
 
 /** A clip or a flag started from one second covers this many. */
 const MOMENT = 30;
@@ -98,7 +101,7 @@ const RecordingReview = ({
     status = 'ready',
     videoStatus = 'ready',
     defaultTime,
-    defaultLanes = ['visits'],
+    defaultLanes = ALL_LANES,
     defaultPicked,
     defaultTranscriptView,
     defaultIsAddingHighlight = false,
@@ -162,7 +165,7 @@ const RecordingReview = ({
     const openFlag = (next, { plays = false } = {}) => {
         movesFocus.current = true;
         onSelectFlag?.(next.id);
-        setTime(next.from);
+        setTime(plays ? Math.max(0, next.from - LEAD) : next.from);
         setPlaying(plays ? { to: next.to } : null);
     };
     const play = (to = review.length) => setPlaying({ to });
@@ -272,7 +275,7 @@ const RecordingReview = ({
                             onPlayingChange={(on) => (on ? play() : setPlaying(null))}
                             onSpeedChange={setSpeed}
                             onLanesChange={setLanes}
-                            onSelectFlag={(next) => openFlag(next)}
+                            onSelectFlag={(next) => openFlag(next, { plays: videoStatus === 'ready' })}
                             onAddHighlight={() => {
                                 setPlaying(null);
                                 setClip(picked ?? { from: time, to: Math.min(review.length, time + MOMENT) });
@@ -311,7 +314,7 @@ const RecordingReview = ({
                             onPrevious={() => stepBy(-1)}
                             onNext={() => stepBy(1)}
                             onPlay={() => {
-                                setTime(flag.from);
+                                setTime(Math.max(0, flag.from - LEAD));
                                 play(flag.to);
                             }}
                             onOpenEscalation={onOpenEscalation}
