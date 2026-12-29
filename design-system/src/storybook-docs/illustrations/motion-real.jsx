@@ -74,7 +74,7 @@ export const RealAttention = ({ h }) => (
               style={{
                 position: 'absolute',
                 inset: 'calc(-1 * var(--stack-sm))',
-                border: 'var(--border-md) solid var(--ds-border-brand)',
+                border: 'var(--border-width-selected) solid var(--ds-border-brand)',
                 borderRadius: 'var(--radius-sm)',
                 opacity: h,
               }}
