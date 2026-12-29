@@ -52,7 +52,7 @@ Figma holds them in `color / semantics` (modes Light, Dark, Light IC and Dark IC
 Primitives hold raw ramps and stay hidden; bind only semantic tokens. Names read from general to specific: property, role, emphasis, state. In Figma, parts join with slashes (`color/background/danger/bold/hovered`); in CSS, drop `color` and join with dashes behind `--ds-` (`--ds-background-danger-bold-hovered`).
 
 <RefTable
-    head={['Part', 'In `color/background/danger/bold/hovered`', 'Values', 'What it says']}
+    head={['Part', 'In the example', 'Values', 'What it says']}
     rows={[
         ['color', 'Namespace', <C>color</C>, 'Dropped in CSS. Surface and shadow tokens start with elevation.'],
         ['background', 'Property', <><C>text</C> · <C>icon</C> · <C>border</C> · <C>background</C> · <C>link</C> · <C>surface</C> · <C>shadow</C> · <C>blanket</C> · <C>skeleton</C> · <C>interaction</C> · <C>chart</C></>, 'What the color paints.'],

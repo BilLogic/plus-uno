@@ -220,6 +220,7 @@ export const PageViewBar = ({ view }) => {
     }
     return (
         <div className="plus-page-view__bar">
+            <span className="plus-page-view__title plus-page-view__label">Page preview</span>
             <SegmentedControl
                 label="Page zoom"
                 spacing="compact"

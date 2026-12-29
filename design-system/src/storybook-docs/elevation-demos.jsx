@@ -701,12 +701,11 @@ export const ShadowComposer = () => {
     const onCount = layers.filter((l) => enabled[l.slot] !== false).length;
 
     return (
-        <ElevationPanel>
+        <ElevationPanel
+            lead={<Choice name="Level" options={SLOTTED_LEVELS.map((l) => ({ id: l.id, label: l.name }))} value={levelId} onChange={setLevelId} />}
+            controls={<Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />}
+        >
             <div style={stack} data-testid="shadow-composer">
-                <div style={{ ...row, justifyContent: 'space-between' }}>
-                    <Choice name="Level" options={SLOTTED_LEVELS.map((l) => ({ id: l.id, label: l.name }))} value={levelId} onChange={setLevelId} />
-                    <Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
-                </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, var(--card-min-width-md)), 1fr))', gap: 'var(--grid-gutter)', alignItems: 'start' }}>
                     <div
                         ref={ground}
@@ -784,10 +783,9 @@ export const CrossSection = () => {
     const y = (v) => H - B - (Math.min(v, peak) / peak) * (H - B - 12);
 
     return (
-        <ElevationPanel>
-            <div style={stack} data-testid="cross-section">
-                <div style={{ ...row, justifyContent: 'space-between' }}>
-                    <ul aria-label="Levels" style={{ ...row, margin: 0, padding: 0, listStyle: 'none' }}>
+        <ElevationPanel
+            lead={(
+                <ul aria-label="Levels" style={{ ...row, margin: 0, padding: 0, listStyle: 'none' }}>
                         {series.map((s) => (
                             <li key={s.level.id} style={{ ...row, gap: 'var(--inline-sm)', ...typeStyle('body-default'), color: 'var(--ds-text)' }}>
                                 <span aria-hidden="true" style={{ width: 'var(--image-xs)', height: 'calc(var(--border-width-default) * 2)', background: CHART_TONES[s.level.id] }} />
@@ -795,8 +793,10 @@ export const CrossSection = () => {
                             </li>
                         ))}
                     </ul>
-                    <Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
-                </div>
+            )}
+            controls={<Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />}
+        >
+            <div style={stack} data-testid="cross-section">
                 <div ref={ref} data-color-mode={mode} {...(contrast ? { 'data-contrast-mode': contrast } : {})} data-docs-stage style={{ ...well, background: 'var(--ds-surface)' }}>
                     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="elevation-cross-title" style={{ display: 'block', width: '100%', height: 'auto', overflow: 'visible' }}>
                         <title id="elevation-cross-title">
@@ -1109,11 +1109,16 @@ export const ContrastDemo = () => {
     const [more, setMore] = useState(false);
     const [mode, setMode] = useState(pageMode);
     return (
-        <div style={stack} data-testid="contrast-demo">
-            <div style={{ ...row, justifyContent: 'space-between' }}>
-                <Switch label="Increased contrast" checked={more} onCheckedChange={() => setMore((m) => !m)} />
-                <Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
-            </div>
+        <ElevationPanel
+            data-testid="contrast-demo"
+            title="Ring"
+            controls={(
+                <>
+                    <Switch label="Increased contrast" checked={more} onCheckedChange={() => setMore((m) => !m)} />
+                    <Choice name="Color mode" options={MODE_OPTIONS} value={mode} onChange={setMode} />
+                </>
+            )}
+        >
             <div
                 data-color-mode={mode}
                 data-contrast-mode={more ? 'more' : 'no-preference'}
@@ -1134,7 +1139,7 @@ export const ContrastDemo = () => {
                     </Popup>
                 </DocsOverlayBoundary>
             </div>
-        </div>
+        </ElevationPanel>
     );
 };
 

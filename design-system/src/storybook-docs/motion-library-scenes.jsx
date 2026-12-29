@@ -115,11 +115,14 @@ const Roster = ({ rows = ROSTER, label = 'Session roster', selected }) => (
 Roster.propTypes = { rows: PropTypes.array, label: PropTypes.string, selected: PropTypes.array };
 
 /** The app at 1024 × 600, scaled to the card: the real Frame and Sidebar. */
-const APP = { width: 1024, height: 600, scale: 0.27 };
+const APP = { width: 1024, height: 600, scale: 0.7 };
+/** The card shows the part of the app that moves, at a size that can be read. */
+const APP_VIEW = { width: 420, height: 280 };
 
 export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, activeTab = 'home', children }) => (
-    <div style={{ width: APP.width * APP.scale, height: APP.height * APP.scale, overflow: 'hidden', borderRadius: 'var(--radius-md)', boxShadow: 'var(--ds-shadow-raised)' }}>
-        <div style={{ width: APP.width, height: APP.height, transform: `scale(${APP.scale})`, transformOrigin: 'top left', position: 'relative' }}>
+    <div style={{ position: 'relative', width: APP_VIEW.width * APP.scale, height: APP_VIEW.height * APP.scale, overflow: 'hidden', borderRadius: 'var(--radius-md)', boxShadow: 'var(--ds-shadow-raised)' }}>
+        {/* A side panel opens on the right, so its pictures show that end of the app. */}
+        <div style={{ position: 'absolute', insetBlockStart: 0, insetInlineStart: panel ? (APP_VIEW.width - APP.width) * APP.scale : 0, width: APP.width, height: APP.height, transform: `scale(${APP.scale})`, transformOrigin: 'top left' }}>
             <Frame
                 contentAs="div"
                 style={{ width: APP.width, height: APP.height, minHeight: 0 }}
@@ -617,7 +620,7 @@ const APP_SCENES = {
                     <PopupSurface>
                         <Column>
                             <Text>Sparky · How can I help with this session?</Text>
-                            <AiSourceTrail read={landed(step) ? 1 : 0} sources={[{ key: 'notes', icon: 'file-lines', label: 'Past session notes', status: 'Reading past notes', lines: [{ text: 'Ava used a number line.', hit: true }] }]} />
+                            <AiSourceTrail read={landed(step) ? 1 : 0} sources={[{ key: 'notes', icon: 'file-lines', label: 'Past session notes', status: 'Reading past notes', lines: [{ text: 'Number lines', hit: true }] }]} />
                         </Column>
                     </PopupSurface>
                 </Move>
