@@ -576,3 +576,8 @@
     gap: var(--inline-sm);
     font-variant-numeric: tabular-nums;
 }
+
+// A visit's heading is one line, so more of what was said is on screen.
+.plus-recording-review__transcript .plus-accordion .plus-accordion-trigger {
+    padding-block: var(--stack-sm);
+}
