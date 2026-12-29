@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { FoundationHero, FoundationContents, FoundationSection } from '@/storybook-docs/foundation-page.jsx';
+import { FoundationSection } from '@/storybook-docs/foundation-page.jsx';
+import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import { RefTable } from '@/storybook-docs/foundation-blocks.jsx';
 import { IllustrationKitGallery } from '@/storybook-docs/illustrations/IllustrationKitGallery.jsx';
 import { IllustrationFigure } from '@/storybook-docs/illustrations/Illustration.jsx';
@@ -8,13 +9,20 @@ import { ScaleStrip, CoreSizeMatrix, ControlConstruction } from '@/storybook-doc
 
 <Meta title="Foundations/Brand/Diagram kit" />
 
-<FoundationHero
-    kind="Foundation"
+<DocsLanding
+    page="foundations-brand-diagram-kit"
+    eyebrow="Foundation"
     title="Diagram kit"
-    summary="The shared primitives and rules for every Containers, Patterns and Motion diagram."
+    purpose="The shared parts and rules for drawing the diagrams on these docs pages."
+    links={{
+        label: 'Sections',
+        items: [
+            { title: 'Fidelity', href: '#foundation-fidelity' },
+            { title: 'Drawing rules', href: '#foundation-drawing-rules' },
+            { title: 'Primitives', href: '#foundation-primitives' },
+        ],
+    }}
 />
-
-<FoundationContents />
 
 <FoundationSection title="Fidelity">
 

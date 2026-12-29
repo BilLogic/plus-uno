@@ -2,7 +2,7 @@
 
 # Diagram kit
 
-The shared primitives and rules for every Containers, Patterns and Motion diagram.
+The shared parts and rules for drawing the diagrams on these docs pages.
 
 **Kind:** Foundation
 

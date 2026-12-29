@@ -25219,7 +25219,7 @@
 			"import": "import { Modal } from '@/components';",
 			"source": "design-system/src/components/containers/Modal/Modal.jsx",
 			"aliasOf": null,
-			"summary": "A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline.",
+			"summary": "A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called a confirmation dialog.",
 			"aliases": [
 				"confirm",
 				"confirmation dialog",
@@ -25530,7 +25530,7 @@
 					"\n",
 					"ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It opens in the browser's top layer. One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline=\"static\"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.\n",
 					"\n",
-					"A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called an alert dialog.\n",
+					"A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called a confirmation dialog.\n",
 					"\n",
 					"Also asked as: confirm, confirmation dialog, destructive confirm, popup window, alert dialog.\n",
 					"\n",
@@ -29205,7 +29205,7 @@
 			"import": "import { Popup } from '@/components';",
 			"source": "design-system/src/components/containers/Popup/Popup.jsx",
 			"aliasOf": null,
-			"summary": "A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu.",
+			"summary": "A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. Also called a popover or a hover card.",
 			"aliases": [
 				"popover",
 				"flyout",
@@ -55203,14 +55203,14 @@
 		},
 		{
 			"kind": "container",
-			"intro": "A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called an alert dialog.",
+			"intro": "A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called a confirmation dialog.",
 			"name": "Modal",
 			"doc": "design-system/src/components/containers/Modal/index.md",
 			"text": {
 				"$lines": [
 					"# Modal\n",
 					"\n",
-					"A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called an alert dialog.\n",
+					"A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called a confirmation dialog.\n",
 					"\n",
 					"## Types\n",
 					"\n",
@@ -102108,7 +102108,7 @@
 			"$lines": [
 				"# Diagram kit\n",
 				"\n",
-				"The shared primitives and rules for every Containers, Patterns and Motion diagram.\n",
+				"The shared parts and rules for drawing the diagrams on these docs pages.\n",
 				"\n",
 				"**Kind:** Foundation\n",
 				"\n",
@@ -107766,7 +107766,7 @@
 				"\n",
 				"ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type=\"confirm\"` gives it an alert dialog's role and rules. It opens in the browser's top layer. One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline=\"static\"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.\n",
 				"\n",
-				"A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called an alert dialog.\n",
+				"A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called a confirmation dialog.\n",
 				"\n",
 				"Also asked as: confirm, confirmation dialog, destructive confirm, popup window, alert dialog.\n",
 				"\n",

@@ -317,6 +317,17 @@ export const IllustrationsHero = () => (
   </HeroDrawing>
 );
 
+/** The kit's own parts laid side by side: a surface, a row of text, and one accented card. */
+export const DiagramKitHero = () => (
+  <HeroDrawing>
+    <CardBox x={20} y={35} w={80} h={90} />
+    <CardBox x={110} y={35} w={80} h={90} accent />
+    <Rect x={200} y={35} w={80} h={90} fill={PAINT.frameSunken} stroke={PAINT.illustrationEdge} corner="card" />
+    <SkeletonBar x={212} y={55} w={52} h={5} heading />
+    <SkeletonBar x={212} y={70} w={40} h={4} />
+  </HeroDrawing>
+);
+
 export const LogosHero = () => (
   <HeroDrawing>
     <LogoConstruction x={75} y={5} size={150} accent mark />
