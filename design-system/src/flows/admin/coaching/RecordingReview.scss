@@ -73,7 +73,7 @@
 .plus-recording-stage__screen {
     flex-direction: column;
     inline-size: 82%;
-    background: var(--ds-surface-container, var(--ds-surface));
+    background: var(--ds-background-accent-gray-subtlest);
     color: var(--ds-text);
     overflow: hidden;
 }
