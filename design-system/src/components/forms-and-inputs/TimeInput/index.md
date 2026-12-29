@@ -30,8 +30,18 @@ TimeInput reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- `TimePicker`: use when choosing is easier than typing.
-- `DateTimePicker`: use when a date and a time are chosen together.
+- For choosing a time where that is easier than typing, use `TimePicker`.
+- For a date and a time chosen together, use `DateTimePicker`.
+
+## Best practices
+
+### Label the field with the time it asks for. {#label-the-field-with-the-time-it-asks-for}
+
+Name the time itself, such as a start time, so the person knows which one to type.
+
+### Store the 24-hour time that `onValueChange` returns. {#store-the-24-hour-time-that-onvaluechange-returns}
+
+It keeps one form, whatever clock is shown.
 
 ## Accessibility
 
@@ -41,8 +51,8 @@ TimeInput reads these motion tokens and no literal duration or curve.
 
 ## Related
 
-- `TimePicker`: use to choose from a day's times.
-- `DateInput`: use for a date.
+- `TimePicker`: use when a person picks from a day's times.
+- `DateInput`: use when the value is a date.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`
 

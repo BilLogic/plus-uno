@@ -35,6 +35,16 @@ Toolbar reads these motion tokens and no literal duration or curve.
 - For a choice of one option, use `SegmentedControl` or `ToggleGroup`.
 - For the actions at the end of a form or a card, use `FooterActions` or `ButtonGroup`.
 
+## Best practices
+
+### Name the toolbar for what its controls change. {#name-the-toolbar-for-what-its-controls-change}
+
+`label` is what a screen reader reads on the way in.
+
+### Wrap any other button or menu trigger in `ToolbarButton`. {#wrap-any-other-button-or-menu-trigger-in-toolbarbutton}
+
+It then joins the single tab stop and the arrow keys.
+
 ## Accessibility
 
 - **One tab stop.** Tab enters on the item used last; Tab again leaves.
@@ -42,7 +52,7 @@ Toolbar reads these motion tokens and no literal duration or curve.
 
 ## Related
 
-- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): holds a Toolbar of formatting controls.
+- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): use when the controls format written text; it holds its own Toolbar.
 
 Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 

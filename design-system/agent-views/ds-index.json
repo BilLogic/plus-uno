@@ -5392,7 +5392,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): steps in order.\n",
+					"- [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): use when the steps run in one order.\n",
 					"\n",
 					"Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`\n",
 					"\n",
@@ -5467,7 +5467,7 @@
 						"`onNodesChange` and `onEdgesChange` report the whole lists."
 					]
 				},
-				"related": "- [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): steps in order."
+				"related": "- [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): use when the steps run in one order."
 			}
 		},
 		{
@@ -6960,7 +6960,7 @@
 					"\n",
 					"## Alternatives\n",
 					"\n",
-					"- For rows people sort, select or act on, use `DynamicTable`.\n",
+					"- For sortable or selectable rows that people act on, use `DynamicTable`.\n",
 					"- For one choice per row from fixed columns, use `ChoiceGrid`.\n",
 					"\n",
 					"## Best practices\n",
@@ -6980,7 +6980,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): a choice per row.\n",
+					"- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): use when each row takes one choice.\n",
 					"\n",
 					"Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`\n",
 					"\n",
@@ -7058,7 +7058,7 @@
 						"A screen reader hears the column and row of the cell being edited."
 					]
 				},
-				"related": "- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): a choice per row."
+				"related": "- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): use when each row takes one choice."
 			}
 		},
 		{
@@ -11869,8 +11869,18 @@
 					"\n",
 					"## Alternatives\n",
 					"\n",
-					"- `DatePicker`: use when choosing is easier than typing.\n",
-					"- `DateTimePicker`: use when a date and a time are chosen together.\n",
+					"- For choosing a day where that is easier than typing, use `DatePicker`.\n",
+					"- For a date and a time chosen together, use `DateTimePicker`.\n",
+					"\n",
+					"## Best practices\n",
+					"\n",
+					"### Label the field with the date it asks for. {#label-the-field-with-the-date-it-asks-for}\n",
+					"\n",
+					"Name the date itself, such as a start date, so the person knows which one to type.\n",
+					"\n",
+					"### Store the ISO date that `onValueChange` returns. {#store-the-iso-date-that-onvaluechange-returns}\n",
+					"\n",
+					"It keeps one form, whatever order the parts are shown in.\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -11880,8 +11890,8 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- `DatePicker`: use to choose a day from a month.\n",
-					"- `TimeInput`: use for a time.\n",
+					"- `DatePicker`: use when a person picks the day from a month.\n",
+					"- `TimeInput`: use when the value is a time.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`\n",
 					"\n",
@@ -11958,11 +11968,21 @@
 			"figma": null,
 			"rankedText": {
 				"usage": "Use `DateInput` when a person already knows the exact date and typing is fastest. Value and `onValueChange(value, details)` use an ISO date, `2026-11-02`.",
-				"best": "",
+				"best": {
+					"$lines": [
+						"### Label the field with the date it asks for.\n",
+						"\n",
+						"Name the date itself, such as a start date, so the person knows which one to type.\n",
+						"\n",
+						"### Store the ISO date that `onValueChange` returns.\n",
+						"\n",
+						"It keeps one form, whatever order the parts are shown in."
+					]
+				},
 				"related": {
 					"$lines": [
-						"- `DatePicker`: use to choose a day from a month.\n",
-						"- `TimeInput`: use for a time."
+						"- `DatePicker`: use when a person picks the day from a month.\n",
+						"- `TimeInput`: use when the value is a time."
 					]
 				}
 			}
@@ -16560,7 +16580,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Fieldset](?path=/docs/components-forms-and-inputs-fieldset--docs): one name over a group of controls.\n",
+					"- [Fieldset](?path=/docs/components-forms-and-inputs-fieldset--docs): use when one name covers a group of controls.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`\n",
 					"\n",
@@ -16625,7 +16645,7 @@
 						"```"
 					]
 				},
-				"related": "- [Fieldset](?path=/docs/components-forms-and-inputs-fieldset--docs): one name over a group of controls."
+				"related": "- [Fieldset](?path=/docs/components-forms-and-inputs-fieldset--docs): use when one name covers a group of controls."
 			}
 		},
 		{
@@ -24868,9 +24888,19 @@
 					"\n",
 					"## Alternatives\n",
 					"\n",
-					"- `Select`: the same choice from a list that opens in a field.\n",
-					"- `PopupSelect`: from a list that opens from a button.\n",
-					"- `RadioGroup` or `CheckboxGroup`: a few options that need no scrolling.\n",
+					"- For a list that opens in a field, use `Select`.\n",
+					"- For a list that opens from a button, use `PopupSelect`.\n",
+					"- For a few options that need no scrolling, use `RadioGroup` or `CheckboxGroup`.\n",
+					"\n",
+					"## Best practices\n",
+					"\n",
+					"### Keep the options in view only when seeing them helps the choice. {#keep-the-options-in-view-only-when-seeing-them-helps-the-choice}\n",
+					"\n",
+					"When the list only needs to be open while choosing, a `Select` saves the space.\n",
+					"\n",
+					"### Name the list with a label. {#name-the-list-with-a-label}\n",
+					"\n",
+					"A screen reader and an agent find the list by that name.\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -24961,7 +24991,17 @@
 			"figma": null,
 			"rankedText": {
 				"usage": "Use `Listbox` when a short or medium list of options should stay in view while a person chooses, such as beside a preview. It grows to 320 and then scrolls.",
-				"best": "",
+				"best": {
+					"$lines": [
+						"### Keep the options in view only when seeing them helps the choice.\n",
+						"\n",
+						"When the list only needs to be open while choosing, a `Select` saves the space.\n",
+						"\n",
+						"### Name the list with a label.\n",
+						"\n",
+						"A screen reader and an agent find the list by that name."
+					]
+				},
 				"related": {
 					"$lines": [
 						"- `Select`: use when the list should open from a field.\n",
@@ -30409,6 +30449,8 @@
 					"\n",
 					"Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.\n",
 					"\n",
+					"A choice kept on the server is saved with the rest of the account, and one that lasts only while the screen is open stays in component state.\n",
+					"\n",
 					"## Motion\n",
 					"\n",
 					"Preferences reads these motion tokens and no literal duration or curve.\n",
@@ -30420,8 +30462,6 @@
 					"## Alternatives\n",
 					"\n",
 					"- For light or dark, use `ThemeControl`.\n",
-					"- For a choice kept on the server, save it with the rest of the account.\n",
-					"- For a choice that lasts only while the screen is open, keep it in component state.\n",
 					"\n",
 					"## Best practices\n",
 					"\n",
@@ -30439,7 +30479,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Theme control](?path=/docs/components-forms-and-inputs-theme-control--docs): the color mode.\n",
+					"- [Theme control](?path=/docs/components-forms-and-inputs-theme-control--docs): use when the choice is the color mode.\n",
 					"\n",
 					"Same group: `ScrollBar` · `Separator` · `SplitView` · `VisuallyHidden`\n",
 					"\n",
@@ -30478,7 +30518,13 @@
 			},
 			"figma": null,
 			"rankedText": {
-				"usage": "Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.",
+				"usage": {
+					"$lines": [
+						"Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.\n",
+						"\n",
+						"A choice kept on the server is saved with the rest of the account, and one that lasts only while the screen is open stays in component state."
+					]
+				},
 				"best": {
 					"$lines": [
 						"### Give each choice its own name.\n",
@@ -30490,7 +30536,7 @@
 						"Declare the array outside the component."
 					]
 				},
-				"related": "- [Theme control](?path=/docs/components-forms-and-inputs-theme-control--docs): the color mode."
+				"related": "- [Theme control](?path=/docs/components-forms-and-inputs-theme-control--docs): use when the choice is the color mode."
 			}
 		},
 		{
@@ -30679,7 +30725,7 @@
 					"- For a compact determinate ring beside a title or a file row, use `ProgressRing`.\n",
 					"- For the outcome when a task finishes, use `Flag` or `SectionMessage`.\n",
 					"- For position in a hierarchy rather than progress through a task, use `Breadcrumb`.\n",
-					"- Rating segments in Feedback and the Range slider are not progress and are drawn by their own parts.\n",
+					"- For a value a person sets on a slider, use `Range`.\n",
 					"\n",
 					"## Best practices\n",
 					"\n",
@@ -38825,7 +38871,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Checkbox](?path=/docs/components-forms-and-inputs-checkbox-checkbox--docs): a short list of options.\n",
+					"- [Checkbox](?path=/docs/components-forms-and-inputs-checkbox-checkbox--docs): use when the list of options is short.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`\n",
 					"\n",
@@ -38896,7 +38942,7 @@
 						"A name and one short line scan best."
 					]
 				},
-				"related": "- [Checkbox](?path=/docs/components-forms-and-inputs-checkbox-checkbox--docs): a short list of options."
+				"related": "- [Checkbox](?path=/docs/components-forms-and-inputs-checkbox-checkbox--docs): use when the list of options is short."
 			}
 		},
 		{
@@ -40881,8 +40927,8 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): a flat order.\n",
-					"- [Tree](?path=/docs/components-text-and-data-display-tree--docs): browse and pick nested items.\n",
+					"- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): use when the order is flat.\n",
+					"- [Tree](?path=/docs/components-text-and-data-display-tree--docs): use when people browse and pick nested items without reordering.\n",
 					"\n",
 					"Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`\n",
 					"\n",
@@ -40955,8 +41001,8 @@
 				},
 				"related": {
 					"$lines": [
-						"- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): a flat order.\n",
-						"- [Tree](?path=/docs/components-text-and-data-display-tree--docs): browse and pick nested items."
+						"- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): use when the order is flat.\n",
+						"- [Tree](?path=/docs/components-text-and-data-display-tree--docs): use when people browse and pick nested items without reordering."
 					]
 				}
 			}
@@ -41652,7 +41698,7 @@
 					"\n",
 					"## Usage\n",
 					"\n",
-					"Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as \"Resize transcript\". Sizes are percentages, or strings such as `\"240px\"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser.\n",
+					"Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as \"Resize transcript\". Sizes are percentages, or strings such as `\"240px\"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser. When nobody needs to change the sizes, use a plain layout.\n",
 					"\n",
 					"## Motion\n",
 					"\n",
@@ -41664,8 +41710,17 @@
 					"\n",
 					"## Alternatives\n",
 					"\n",
-					"- A Panel docked beside the page is already resizable: use the `Frame`'s Panel area.\n",
-					"- When nobody needs to change the sizes, use a plain layout.\n",
+					"- For a resizable panel docked beside the page, use `Frame` and its Panel area.\n",
+					"\n",
+					"## Best practices\n",
+					"\n",
+					"### Name each handle for what it resizes. {#name-each-handle-for-what-it-resizes}\n",
+					"\n",
+					"A `label` such as \"Resize transcript\" says which pane changes.\n",
+					"\n",
+					"### Set `autoSaveId` for a layout people set once. {#set-autosaveid-for-a-layout-people-set-once}\n",
+					"\n",
+					"The browser then remembers the sizes on the next visit.\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -41675,7 +41730,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Frame](?path=/docs/components-containers-frame--docs): its docked Panel resizes against the page.\n",
+					"- [Frame](?path=/docs/components-containers-frame--docs): use when a docked Panel resizes against the page.\n",
 					"\n",
 					"Same group: `Preferences` · `ScrollBar` · `Separator` · `VisuallyHidden`\n",
 					"\n",
@@ -41721,9 +41776,19 @@
 			},
 			"figma": null,
 			"rankedText": {
-				"usage": "Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as \"Resize transcript\". Sizes are percentages, or strings such as `\"240px\"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser.",
-				"best": "",
-				"related": "- [Frame](?path=/docs/components-containers-frame--docs): its docked Panel resizes against the page."
+				"usage": "Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as \"Resize transcript\". Sizes are percentages, or strings such as `\"240px\"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser. When nobody needs to change the sizes, use a plain layout.",
+				"best": {
+					"$lines": [
+						"### Name each handle for what it resizes.\n",
+						"\n",
+						"A `label` such as \"Resize transcript\" says which pane changes.\n",
+						"\n",
+						"### Set `autoSaveId` for a layout people set once.\n",
+						"\n",
+						"The browser then remembers the sizes on the next visit."
+					]
+				},
+				"related": "- [Frame](?path=/docs/components-containers-frame--docs): use when a docked Panel resizes against the page."
 			}
 		},
 		{
@@ -43498,7 +43563,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): rows people reorder.\n",
+					"- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): use when people reorder rows.\n",
 					"\n",
 					"Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`\n",
 					"\n",
@@ -43566,7 +43631,7 @@
 						"`onAction` reports the press; the screen decides whether to confirm."
 					]
 				},
-				"related": "- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): rows people reorder."
+				"related": "- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): use when people reorder rows."
 			}
 		},
 		{
@@ -48720,7 +48785,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Segmented control](?path=/docs/components-forms-and-inputs-segmented-control--docs): a choice among a few options.\n",
+					"- [Segmented control](?path=/docs/components-forms-and-inputs-segmented-control--docs): use when the choice is among a few options that are not color modes.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`\n",
 					"\n",
@@ -48782,7 +48847,7 @@
 						"Import `colorMode` where the app starts, so a returning person does not see the other mode first."
 					]
 				},
-				"related": "- [Segmented control](?path=/docs/components-forms-and-inputs-segmented-control--docs): a choice among a few options."
+				"related": "- [Segmented control](?path=/docs/components-forms-and-inputs-segmented-control--docs): use when the choice is among a few options that are not color modes."
 			}
 		},
 		{
@@ -49404,8 +49469,18 @@
 					"\n",
 					"## Alternatives\n",
 					"\n",
-					"- `TimePicker`: use when choosing is easier than typing.\n",
-					"- `DateTimePicker`: use when a date and a time are chosen together.\n",
+					"- For choosing a time where that is easier than typing, use `TimePicker`.\n",
+					"- For a date and a time chosen together, use `DateTimePicker`.\n",
+					"\n",
+					"## Best practices\n",
+					"\n",
+					"### Label the field with the time it asks for. {#label-the-field-with-the-time-it-asks-for}\n",
+					"\n",
+					"Name the time itself, such as a start time, so the person knows which one to type.\n",
+					"\n",
+					"### Store the 24-hour time that `onValueChange` returns. {#store-the-24-hour-time-that-onvaluechange-returns}\n",
+					"\n",
+					"It keeps one form, whatever clock is shown.\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -49415,8 +49490,8 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- `TimePicker`: use to choose from a day's times.\n",
-					"- `DateInput`: use for a date.\n",
+					"- `TimePicker`: use when a person picks from a day's times.\n",
+					"- `DateInput`: use when the value is a date.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`\n",
 					"\n",
@@ -49492,11 +49567,21 @@
 			"figma": null,
 			"rankedText": {
 				"usage": "Use `TimeInput` when a person already knows the exact time and typing is fastest. Value and `onValueChange(value, details)` use a 24-hour time, `14:30`, whatever clock is shown.",
-				"best": "",
+				"best": {
+					"$lines": [
+						"### Label the field with the time it asks for.\n",
+						"\n",
+						"Name the time itself, such as a start time, so the person knows which one to type.\n",
+						"\n",
+						"### Store the 24-hour time that `onValueChange` returns.\n",
+						"\n",
+						"It keeps one form, whatever clock is shown."
+					]
+				},
 				"related": {
 					"$lines": [
-						"- `TimePicker`: use to choose from a day's times.\n",
-						"- `DateInput`: use for a date."
+						"- `TimePicker`: use when a person picks from a day's times.\n",
+						"- `DateInput`: use when the value is a date."
 					]
 				}
 			}
@@ -50270,7 +50355,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Timeline](?path=/docs/components-text-and-data-display-timeline--docs): dated events in order.\n",
+					"- [Timeline](?path=/docs/components-text-and-data-display-timeline--docs): use when dated events read in order.\n",
 					"\n",
 					"Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`\n",
 					"\n",
@@ -50385,7 +50470,7 @@
 						"```"
 					]
 				},
-				"related": "- [Timeline](?path=/docs/components-text-and-data-display-timeline--docs): dated events in order."
+				"related": "- [Timeline](?path=/docs/components-text-and-data-display-timeline--docs): use when dated events read in order."
 			}
 		},
 		{
@@ -51396,6 +51481,16 @@
 					"- For a choice of one option, use `SegmentedControl` or `ToggleGroup`.\n",
 					"- For the actions at the end of a form or a card, use `FooterActions` or `ButtonGroup`.\n",
 					"\n",
+					"## Best practices\n",
+					"\n",
+					"### Name the toolbar for what its controls change. {#name-the-toolbar-for-what-its-controls-change}\n",
+					"\n",
+					"`label` is what a screen reader reads on the way in.\n",
+					"\n",
+					"### Wrap any other button or menu trigger in `ToolbarButton`. {#wrap-any-other-button-or-menu-trigger-in-toolbarbutton}\n",
+					"\n",
+					"It then joins the single tab stop and the arrow keys.\n",
+					"\n",
 					"## Accessibility\n",
 					"\n",
 					"- **One tab stop.** Tab enters on the item used last; Tab again leaves.\n",
@@ -51403,7 +51498,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): holds a Toolbar of formatting controls.\n",
+					"- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): use when the controls format written text; it holds its own Toolbar.\n",
 					"\n",
 					"Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`\n",
 					"\n",
@@ -51446,8 +51541,18 @@
 			"figma": null,
 			"rankedText": {
 				"usage": "Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself; wrap any other button, or a menu's trigger, in `ToolbarButton`. Use `appearance=\"plain\"` when another component already draws the box, as the Rich text editor does.",
-				"best": "",
-				"related": "- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): holds a Toolbar of formatting controls."
+				"best": {
+					"$lines": [
+						"### Name the toolbar for what its controls change.\n",
+						"\n",
+						"`label` is what a screen reader reads on the way in.\n",
+						"\n",
+						"### Wrap any other button or menu trigger in `ToolbarButton`.\n",
+						"\n",
+						"It then joins the single tab stop and the arrow keys."
+					]
+				},
+				"related": "- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): use when the controls format written text; it holds its own Toolbar."
 			}
 		},
 		{
@@ -53203,7 +53308,17 @@
 					"## Alternatives\n",
 					"\n",
 					"- For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.\n",
-					"- To choose one value for a form field, use `Select` or `PopupSelect`.\n",
+					"- For choosing one value for a form field, use `Select` or `PopupSelect`.\n",
+					"\n",
+					"## Best practices\n",
+					"\n",
+					"### Give every list a label. {#give-every-list-a-label}\n",
+					"\n",
+					"A label, such as Students, names the list for a screen reader.\n",
+					"\n",
+					"### Wrap one field in each `TriggerMenu`. {#wrap-one-field-in-each-triggermenu}\n",
+					"\n",
+					"The list is placed by that field, and focus stays in it.\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -53212,7 +53327,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): the AI composer, with the same lists built in.\n",
+					"- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): use when a person writes to the AI; the same lists are built in.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `WheelPicker` · `XYPad`\n",
 					"\n",
@@ -53246,8 +53361,18 @@
 			"figma": null,
 			"rankedText": {
 				"usage": "Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.",
-				"best": "",
-				"related": "- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): the AI composer, with the same lists built in."
+				"best": {
+					"$lines": [
+						"### Give every list a label.\n",
+						"\n",
+						"A label, such as Students, names the list for a screen reader.\n",
+						"\n",
+						"### Wrap one field in each `TriggerMenu`.\n",
+						"\n",
+						"The list is placed by that field, and focus stays in it."
+					]
+				},
+				"related": "- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): use when a person writes to the AI; the same lists are built in."
 			}
 		},
 		{
@@ -54038,7 +54163,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Select](?path=/docs/components-forms-and-inputs-select-select--docs): a choice from a longer list.\n",
+					"- [Select](?path=/docs/components-forms-and-inputs-select-select--docs): use when the list is longer.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `XYPad`\n",
 					"\n",
@@ -54101,7 +54226,7 @@
 						"People scroll past neighbors, so sort by time or size."
 					]
 				},
-				"related": "- [Select](?path=/docs/components-forms-and-inputs-select-select--docs): a choice from a longer list."
+				"related": "- [Select](?path=/docs/components-forms-and-inputs-select-select--docs): use when the list is longer."
 			}
 		},
 		{
@@ -54247,7 +54372,7 @@
 					"\n",
 					"## Related\n",
 					"\n",
-					"- [Range](?path=/docs/components-forms-and-inputs-range--docs): one number.\n",
+					"- [Range](?path=/docs/components-forms-and-inputs-range--docs): use when there is one number to set.\n",
 					"\n",
 					"Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker`\n",
 					"\n",
@@ -54313,7 +54438,7 @@
 						"A screen reader reads the two names with their numbers."
 					]
 				},
-				"related": "- [Range](?path=/docs/components-forms-and-inputs-range--docs): one number."
+				"related": "- [Range](?path=/docs/components-forms-and-inputs-range--docs): use when there is one number to set."
 			}
 		}
 	],

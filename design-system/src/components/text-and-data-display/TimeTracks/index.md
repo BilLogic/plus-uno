@@ -68,7 +68,7 @@ The label and times name a block to a screen reader, and a color alone says noth
 
 ## Related
 
-- [Timeline](?path=/docs/components-text-and-data-display-timeline--docs): dated events in order.
+- [Timeline](?path=/docs/components-text-and-data-display-timeline--docs): use when dated events read in order.
 
 Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 

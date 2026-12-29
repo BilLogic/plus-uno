@@ -48,7 +48,7 @@ A node is one line.
 
 ## Related
 
-- [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): steps in order.
+- [Progress tracker](?path=/docs/components-progress-and-loading-progress-tracker--docs): use when the steps run in one order.
 
 Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 

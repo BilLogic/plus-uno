@@ -20,7 +20,7 @@ authored half, counted rather than assumed.
   - For switching between alternative views of the same content, use `Tabs`.
   - For a short guided tour of a new feature, use `Spotlight`.
 - **[CellGrid](CellGrid/index.md)** — No PLUS screen uses `CellGrid` yet. It fits bulk entry, such as pasting a roster from a spreadsheet.
-  - For rows people sort, select or act on, use `DynamicTable`.
+  - For sortable or selectable rows that people act on, use `DynamicTable`.
   - For one choice per row from fixed columns, use `ChoiceGrid`.
 - **[Code](Code/index.md)** — Use `Code` for a name, command, value or snippet that sits inside a sentence: a function, a file path, a flag, a token.
   - For several lines of code or a snippet with line numbers, use `CodeBlock`.

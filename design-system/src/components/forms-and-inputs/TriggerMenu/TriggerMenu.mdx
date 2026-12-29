@@ -18,6 +18,7 @@ A list that opens as a person types a character in a text field.
 <DocsTab tab="examples">
 
 <ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25444-12970"
     githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/TriggerMenu"
 />
 
@@ -63,7 +64,7 @@ Use `TriggerMenu` to let people name a student, a session or a tag while they ke
 ## Alternatives
 
 - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
-- To choose one value for a form field, use `Select` or `PopupSelect`.
+- For choosing one value for a form field, use `Select` or `PopupSelect`.
 
 </div>
 
@@ -74,6 +75,20 @@ Use `TriggerMenu` to let people name a student, a session or a tag while they ke
 1. **Field.** The wrapped text area or text field, which keeps focus.
 2. **List.** One for each character, placed by the field.
 3. **Option.** A label, with an icon and a description if given.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Give every list a label.
+
+A label, such as Students, names the list for a screen reader.
+
+### Wrap one field in each `TriggerMenu`.
+
+The list is placed by that field, and focus stays in it.
 
 </div>
 
@@ -90,7 +105,7 @@ Use `TriggerMenu` to let people name a student, a session or a tag while they ke
 
 ## Related
 
-- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): the AI composer, with the same lists built in.
+- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): use when a person writes to the AI; the same lists are built in.
 
 </div>
 

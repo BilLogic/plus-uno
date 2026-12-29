@@ -13,7 +13,7 @@ A group of related controls with one tab stop.
 
 <DocsTab tab="examples">
 
-<ResourcesBlock githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/Toolbar" />
+<ResourcesBlock figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25444-12476" githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/buttons/Toolbar" />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
@@ -60,6 +60,20 @@ Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSel
 
 <div className="sb-ds-doc-section">
 
+## Best practices
+
+### Name the toolbar for what its controls change.
+
+`label` is what a screen reader reads on the way in.
+
+### Wrap any other button or menu trigger in `ToolbarButton`.
+
+It then joins the single tab stop and the arrow keys.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Accessibility
 
 - **One tab stop.** Tab enters on the item used last; Tab again leaves.
@@ -71,7 +85,7 @@ Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSel
 
 ## Related
 
-- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): holds a Toolbar of formatting controls.
+- [Rich text editor](?path=/docs/components-forms-and-inputs-rich-text-editor--docs): use when the controls format written text; it holds its own Toolbar.
 
 </div>
 
