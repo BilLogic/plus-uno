@@ -505,13 +505,21 @@
           "Avatar",
           "Button",
           "CheckboxGroup",
+          "CheckboxItem",
+          "DropdownMenu",
+          "DropdownMenuSection",
           "EmptyState",
           "Facts",
           "HeadingContextProvider",
           "Icon",
+          "IconButton",
           "Illustration",
+          "RadioItem",
+          "Range",
+          "SectionMessage",
           "Skeleton",
-          "StatusTag"
+          "StatusTag",
+          "VisuallyHidden"
         ],
         "containers": [
           "Card",

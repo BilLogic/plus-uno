@@ -11,7 +11,7 @@ Admin › Coaching, Highlights: good moments people, the AI and the research tea
 ## Built from
 
 - **Containers:** `Card`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Section`
-- **Components:** `AiIcon`, `Avatar`, `Button`, `CheckboxGroup`, `EmptyState`, `Facts`, `HeadingContextProvider`, `Icon`, `Illustration`, `Skeleton`, `StatusTag`
+- **Components:** `AiIcon`, `Avatar`, `Button`, `CheckboxGroup`, `CheckboxItem`, `DropdownMenu`, `DropdownMenuSection`, `EmptyState`, `Facts`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `RadioItem`, `Range`, `SectionMessage`, `Skeleton`, `StatusTag`, `VisuallyHidden`
 - **Patterns:** `Common actions`, `Empty`, `Errors`, `Filtering`, `Loading`, `Notifications`, `Search`
 
 ## Where used

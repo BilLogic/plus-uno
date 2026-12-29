@@ -43,6 +43,7 @@ const SUGGESTIONS = [
             ['Nadia Farah', 'No check-in for 6 minutes during independent practice.', 750, '2026-11-17', 'Lila'],
             ['Tomás Greer', 'Quiet 3 minutes 45 seconds while the student worked alone.', 970, '2026-11-18', 'Theo'],
             ['Isaac Bloom', 'Quiet 4 minutes after Ana finished the problem.', 580, '2026-11-23', 'Ana'],
+            ['Lucas Ferreira', 'No check-in for 3 minutes while Jae’s camera was off.', 1570, '2026-11-18', 'Jae'],
         ],
     },
     {
@@ -80,7 +81,6 @@ const SUGGESTIONS = [
         tutors: [
             ['Ada Ibrahim', 'One student got two visits while another waited.', 1460, '2026-11-18', 'Lila'],
             ['Isaac Bloom', 'The third student waited 19 minutes.', 1150, '2026-11-17', 'Ana'],
-            ['Lucas Ferreira', 'Went back to the first student before seeing the third.', 1295, '2026-11-18', 'Theo'],
         ],
     },
     {
@@ -144,6 +144,9 @@ const praise = WRAP_TUTORS.flatMap((tutor, i) => {
             { id: 'ben-reflections', kind: RECOGNITION, tutor, text: 'All 4 reflections in within 24 hours, two reviews in a row.', why: '', source: 'Reflections' },
             { id: 'ben-strategy', kind: RECOGNITION, tutor, text: 'You praised the strategy, not just the answer.', why: '“Drawing the number line first was smart. Do that again.”', moment: { at: 1085, day: '2026-11-24', with: 'Lila' }, source: 'AI' },
         ];
+    }
+    if (tutor === 'Lucas Ferreira') {
+        return [{ id: 'lucas-first-step', kind: RECOGNITION, tutor, text: 'You gave one first step to a stuck student.', why: '“Which number is further from zero?”', moment: { at: 1990, day: '2026-11-18', with: 'Noor' }, source: 'AI' }];
     }
     const [text, why] = PRAISE[i % PRAISE.length];
     return [{ id: `praise-${slug(tutor)}`, kind: RECOGNITION, tutor, text, why, source: 'AI' }];
@@ -213,7 +216,7 @@ export const FOLLOW_UPS = [
         tutor: 'Ada Ibrahim',
         kind: 'note',
         note: 'Visit each assigned student once before anyone twice. In 3 of your last 4 sessions, one student got two visits while another waited.',
-        reason: '3 unexcused flags in rotation patterns.',
+        reason: '2 flags in rotation patterns in 3 days.',
         status: 'todo',
         done: [0, 2],
         last: { what: 'Friday digest', day: '2026-11-06' },

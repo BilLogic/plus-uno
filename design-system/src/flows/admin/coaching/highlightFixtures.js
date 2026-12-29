@@ -83,7 +83,7 @@ export const HIGHLIGHTS = [
         source: 'You',
         by: 'Sam Rivera',
         why: 'Gives a stuck student one thing to look at.',
-        quote: 'Which number is further from zero?',
+        quote: 'Point to zero first. Which way do you go from there?',
         lesson: 'Asking Questions to Guide Thinking',
         status: 'waiting',
         places: ['library', 'lesson'],

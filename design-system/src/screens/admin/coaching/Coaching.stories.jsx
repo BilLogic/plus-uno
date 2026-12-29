@@ -557,7 +557,7 @@ export const ReviewEscalated = {
         await press(canvasElement, 'radio', 'Unexcused');
         await expect(await canvas.findByRole('heading', { name: 'This goes to Escalations, not coaching' })).toBeInTheDocument();
         await press(canvasElement, 'button', 'Add a note');
-        await userEvent.type(await canvas.findByRole('textbox', { name: /Note for the record/ }), 'Spoke over Noor twice.');
+        await userEvent.type(await canvas.findByRole('textbox', { name: /Note for the record/ }), 'Gave an order instead of help.');
         await press(canvasElement, 'button', 'Save and escalate');
         await said(canvasElement, 'Lucas’s flag was escalated');
         await expect(args.onDecideFlag).toHaveBeenLastCalledWith(expect.objectContaining({ area: 'Communication & conduct' }), expect.objectContaining({ escalation: expect.objectContaining({ about: 'Lucas Ferreira', priority: 'High', owner: ME }) }));
@@ -771,12 +771,12 @@ export const FeedbackSuggestion = {
     name: 'Feedback: one suggestion',
     args: { defaultTab: 'feedback', now: DRAFTS_READY, feedbackView: { reviews: { defaultSelectedId: 'quiet-minutes' } } },
     play: async ({ canvasElement }) => {
-        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 4 tutors' })).toBeEnabled();
+        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 5 tutors' })).toBeEnabled();
         await userEvent.click(body(canvasElement).getByRole('checkbox', { name: 'Nadia Farah' }));
-        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 3 tutors' })).toBeEnabled();
+        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 4 tutors' })).toBeEnabled();
         await newPress();
         await userEvent.click(body(canvasElement).getByRole('checkbox', { name: 'Nadia Farah' }));
-        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 4 tutors' })).toBeEnabled();
+        await expect(await body(canvasElement).findByRole('button', { name: 'Accept for 5 tutors' })).toBeEnabled();
     },
 };
 

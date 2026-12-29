@@ -63,6 +63,13 @@
     print-color-adjust: exact;
 }
 
+.plus-recording-stage--still {
+    block-size: 100%;
+    max-block-size: none;
+    padding: var(--inline-sm);
+    border-radius: 0;
+}
+
 .plus-recording-stage__screen,
 .plus-recording-stage__room {
     flex: 1;
@@ -237,8 +244,7 @@
 }
 
 .plus-recording-stage__camera[data-off] {
-    background: none;
-    border: var(--border-width-default) dashed var(--ds-border-inverse);
+    background: var(--ds-background-accent-gray-bolder);
     color: var(--ds-text-inverse);
 }
 
@@ -269,7 +275,7 @@
 }
 
 // In a very short window the decision comes first, so the picture goes down to what the problem needs.
-@media (max-height: 700px) {
+@media (max-height: 760px) {
     .plus-recording-player {
         --_stage-floor: calc(var(--height-750) + var(--stack-md));
     }
@@ -608,6 +614,7 @@
 }
 
 .plus-transcript__words {
+    color: var(--ds-text);
     display: flex;
     flex-direction: column;
     min-inline-size: 0;

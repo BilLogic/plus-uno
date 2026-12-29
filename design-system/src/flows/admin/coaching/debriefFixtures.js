@@ -74,7 +74,7 @@ export const ACTIONS = [
     { id: 'model', text: 'Model the open check-in question at Monday’s huddle', lead: 'Maya R.', due: '2026-11-23' },
     { id: 'pair', text: 'Pair with Marcus Bell for two sessions on check-ins', lead: 'Leah P.', due: '2026-11-25' },
     { id: 'goodbye', text: 'Remind tutors to say goodbye before leaving a room', lead: 'Leah P.', due: '2026-11-24' },
-    { id: 'clip', text: 'Show the “asking before showing” clip at the Tuesday huddle', lead: 'Marcus C.', due: '2026-11-24' },
+    { id: 'clip', text: 'Show the “one first step” clip at the Tuesday huddle', lead: 'Marcus C.', due: '2026-11-24' },
 ];
 
 /** When the draft last saved. */

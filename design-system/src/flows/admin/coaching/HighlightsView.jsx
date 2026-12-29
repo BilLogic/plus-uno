@@ -32,6 +32,7 @@ import SessionsToolbar from '../sessions/SessionsToolbar.jsx';
 import { LoadFailed } from '../sessions/tableStates.jsx';
 import HighlightCard, { SourceMark, standingOf, suggestedBy } from './HighlightCard.jsx';
 import { DAY_OF_REMINDER, DAYS_TO_ANSWER, PLACES, SKILLS, SOURCES } from './highlightFixtures.js';
+import { ClipStill } from './RecordingPlayer.jsx';
 import { formatAt } from './reviewModel.js';
 import StudentCheck from './StudentCheck.jsx';
 import { needsYes } from './useHighlights.jsx';
@@ -94,7 +95,7 @@ const HighlightPanel = ({ highlight, picks, onPicks, onDecide, onPrevious, onNex
                 <PanelBody {...(isOpen ? {} : { tabIndex: 0, role: 'group', 'aria-label': 'Highlight details' })}>
                     <div style={column('var(--stack-xl)')}>
                         <div style={{ position: 'relative', aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: 'var(--radius-md)' }}>
-                            <ClipThumbnail length={formatAt(highlight.length)} color="gray" />
+                            <ClipThumbnail length={formatAt(highlight.length)} color="gray" still={<ClipStill tutor={highlight.tutor} />} />
                         </div>
                         {standing && <div><StatusTag appearance={standing.appearance}>{standing.text}</StatusTag></div>}
                         {highlight.quote && <p className="body-default" style={{ margin: 0 }}>{`“${highlight.quote}”`}</p>}

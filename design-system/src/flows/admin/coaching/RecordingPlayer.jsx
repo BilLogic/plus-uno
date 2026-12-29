@@ -89,6 +89,18 @@ const Camera = ({ name, who, isOff = false }) => (
 
 Camera.propTypes = { name: PropTypes.string.isRequired, who: PropTypes.oneOf(['tutor', 'student']).isRequired, isOff: PropTypes.bool };
 
+/** A clip's still: the tutor and a student on camera, drawn like the recording it was cut from. */
+export const ClipStill = ({ tutor }) => (
+    <div className="plus-recording-stage plus-recording-stage--still">
+        <div className="plus-recording-stage__room">
+            <Camera name="Student" who="student" />
+            <Camera name={tutor.split(' ')[0]} who="tutor" />
+        </div>
+    </div>
+);
+
+ClipStill.propTypes = { tutor: PropTypes.string.isRequired };
+
 /** What is shared or on camera at this second, over what is being said. Drawn, since no sample has a video. */
 const Stage = ({ tutor, visits, lines, onScreen, problem, time }) => {
     const visit = visitAt(visits, time);

@@ -7,7 +7,7 @@ import { CompetencyTag, Tile, Card } from '@/components';
  * The thumbnail drawn in place of a video still: the competency's accent, a
  * play mark and the clip's length. No media loads; the still is a placeholder.
  */
-export const ClipThumbnail = ({ length, color, hasPlay = true }) => (
+export const ClipThumbnail = ({ length, color, hasPlay = true, still = null }) => (
     <div
         aria-hidden="true"
         style={{
@@ -20,7 +20,8 @@ export const ClipThumbnail = ({ length, color, hasPlay = true }) => (
             backgroundColor: `var(--ds-background-accent-${color}-subtler)`,
         }}
     >
-        {hasPlay ? <Tile icon="play" size={32} color="white" /> : null}
+        {still ? <div style={{ position: 'absolute', inset: 0 }}>{still}</div> : null}
+        {hasPlay ? <span style={{ position: 'relative' }}><Tile icon="play" size={32} color={still ? 'gray' : 'white'} appearance={still ? 'bold' : undefined} /></span> : null}
         {length ? <span
             className="body-sm"
             style={{
@@ -48,6 +49,8 @@ ClipThumbnail.propTypes = {
     color: PropTypes.string.isRequired,
     /** Draws the play mark. Off where the still carries a real Play button. */
     hasPlay: PropTypes.bool,
+    /** A picture of the moment, behind the play mark, in place of the plain color. */
+    still: PropTypes.node,
 };
 
 /** The title stops at two lines, with an ellipsis. */

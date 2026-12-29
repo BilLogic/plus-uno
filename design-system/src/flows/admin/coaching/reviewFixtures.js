@@ -18,6 +18,8 @@ const LENGTH = 2480;
 
 const SCHOOLS = ['Hawthorne Middle', 'Lincoln Middle', 'Carver Middle', 'Garfield Middle'];
 const STARTS = ['13:40', '12:50', '14:10', '10:20'];
+/** Tutors whose school another part of Coaching names. */
+const SCHOOL_OF = { 'Grace Kim': 'Lincoln Middle' };
 const STUDENTS = [
     ['Ezra L.', 'Jae S.', 'Noor A.'],
     ['Theo L.', 'Milo T.', 'Nora K.'],
@@ -67,7 +69,7 @@ const lucas = () => {
     const N = said(noor, 'student');
     return {
         flags: [
-            { id: 'm1-1', area: CONDUCT, severity: 'High', confidence: 'high', from: 860, to: 890, why: 'Lucas said “Come on, this is easy stuff” after a wrong answer, then moved on without help.' },
+            { id: 'm1-1', area: CONDUCT, severity: 'High', confidence: 'high', from: 860, to: 890, why: 'Lucas said “Come on, this is easy stuff” after a wrong answer, then gave an order instead of help.' },
             { id: 'm1-2', area: 'Conversational engagement', severity: 'Low', confidence: 'high', from: 1570, to: 1750, why: 'No speech or chat for 3 minutes while Jae’s camera was off. Lucas didn’t check in.' },
             { id: 'm1-3', area: 'Greeting & transitions', severity: 'Low', confidence: 'medium', from: 2224, to: 2240, why: 'The visit with Noor ended in the middle of a problem, with no goodbye.' },
         ],
@@ -98,7 +100,6 @@ const lucas = () => {
             E(1318, 'Doing it before practice.'),
             L(1562, 'Jae, quick goal check.'),
             { at: 1570, to: 1750, kind: 'quiet', text: 'No speech or chat from either side.' },
-            { at: 1600, kind: 'chat', text: 'Jae: “is your camera on?”' },
             L(1832, 'Noor, let’s do your goal.'),
             N(1960, 'I don’t get it.'),
             L(1990, 'Okay, one first step. Which number is further from zero?'),
@@ -162,7 +163,7 @@ export const reviewOf = (recording) => {
     return {
         id: recording.id,
         tutor: recording.tutor,
-        school: SCHOOLS[n % SCHOOLS.length],
+        school: SCHOOL_OF[recording.tutor] ?? SCHOOLS[n % SCHOOLS.length],
         startsAt: `${recording.session}T${STARTS[n % STARTS.length]}`,
         length: LENGTH,
         visits,

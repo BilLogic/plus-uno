@@ -6,6 +6,7 @@ import { AiIcon, Avatar, Card, Icon, StatusTag } from '@/components';
 import { dateLabel, dateOf } from '../../toolkit/sessions/slotDates.js';
 import { ClipThumbnail } from '../../training/clips/ClipCard.jsx';
 import { column, row, subtle } from '../sessions/panelPieces.jsx';
+import { ClipStill } from './RecordingPlayer.jsx';
 import { formatAt } from './reviewModel.js';
 import { answerBy } from './useHighlights.jsx';
 
@@ -51,7 +52,7 @@ const HighlightCard = ({ highlight, isOpen = false, onOpen }) => {
             role="button"
             aria-current={isOpen ? 'true' : undefined}
             onClick={(event) => onOpen?.(highlight.id, event.currentTarget)}
-            image={<ClipThumbnail length={formatAt(length)} color="gray" />}
+            image={<ClipThumbnail length={formatAt(length)} color="gray" still={<ClipStill tutor={tutor} />} />}
             imageRatio="16:9"
             // In a row of uneven cards the spare height goes below the words, not between the clip and its title.
             style={{ alignContent: 'flex-start' }}
