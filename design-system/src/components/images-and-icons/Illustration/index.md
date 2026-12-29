@@ -19,7 +19,7 @@ Also asked as: mascot.
 ## Usage
 
 Use `Illustration` with `scene` on a full view a person meets once (an empty or
-error state, a lesson cover) or in one card or notice that names a single
+error state) or in one card or notice that names a single
 moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so
 small slots take an icon. In an empty state, the header and action do the work;
 the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on Illustrations.
@@ -55,7 +55,7 @@ Don't: A title that repeats the heading, so it is read twice.
 - **Never put required information in the drawing alone.** The drawing is
   decorative art; state any meaning in visible text or `title`.
 - **Every mode.** A scene keeps its own colors in Light, Dark and increased
-  contrast; a traced scene's blob follows the page's sunken surface.
+  contrast; an empty or error scene's blob follows the page's sunken surface.
 
 ## Related
 
@@ -67,7 +67,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 ## Parts
 
 1. **Frame.** The layout box, `size` wide, its height from the drawing.
-2. **Picture.** The drawn scene, with its own colors. A traced scene's soft blob takes `--ds-surface-sunken`; a raster scene carries no blob.
+2. **Picture.** The drawn scene, with its own colors. An empty or error scene's soft blob takes `--ds-surface-sunken`; other scenes carry no blob.
 
 ### States
 
@@ -93,12 +93,6 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 | `title` | string | — | Makes the scene an image with this name. Without it the scene is decorative and hidden. |
 | `className` | string | `''` | Extra class names added to the scene's frame element beside the component's own. |
 | `style` | object | — | Inline styles for the frame element. They are applied after its width, so they can override `size`. |
-
-## Variants
-
-**`scene`** — `generating-trust` · `determining-what-students-know` · `prompting-students-to-explain` · `continue-banner` · `couldnt-load-object` · `goal-met` · `connected` · `first-sign-in` · `module-complete` · `certified` · `no-access` · `no-matches` · `what-a-goal-is` · `demo-supervisor` · `demo-tutor` · `all-caught-up` · `couldnt-load` · `no-students-yet` · `no-students-yet-object` · `add-students`
-
-The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
 ## Tokens touched
 

@@ -29,10 +29,10 @@ export default {
     },
 };
 
-/** Waits for a scene's picture to load: traced scenes are drawn inline, raster scenes are a loaded image. */
+/** Waits for a scene's picture to load. */
 const expectDrawn = (frame, scene) => waitFor(() => {
     const picture = frame.querySelector('img.plus-illustration__scene');
-    const drawn = frame.querySelector('.plus-illustration__scene svg') || (picture && picture.complete && picture.naturalWidth > 0 && !picture.src.endsWith('.svg'));
+    const drawn = picture && picture.complete && picture.naturalWidth > 0;
     expect(drawn, `${scene} drawn`).toBeTruthy();
 }, { timeout: 5000 });
 

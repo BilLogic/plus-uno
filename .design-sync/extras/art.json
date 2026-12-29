@@ -9,16 +9,6 @@
     "size": 64530,
     "sha256": "e937daaf231bc81926d74079996eed79ae8f18be6d5a9252cee5b67c622d08c7"
   },
-  "Illustrations/continue-banner.svg": {
-    "blob": "6139c884195a10d54a08492b058d969c",
-    "size": 248020,
-    "sha256": "46e0944f5a3346d032bd071d5c439b4176d8d6fc41a9d049f891296118fe54db"
-  },
-  "Illustrations/couldnt-load-object.svg": {
-    "blob": "b5ba1038e636934c32f27beb38413dfa",
-    "size": 305758,
-    "sha256": "3d6085ecdf4de6a3b3660863f08d21fcf2f04b4f4aaf38740c90920ca6c67dbe"
-  },
   "Illustrations/demo-supervisor.webp": {
     "blob": "f05deb4e7c59fb825c374c7916ebf5f3",
     "size": 115188,
@@ -29,20 +19,10 @@
     "size": 114622,
     "sha256": "045dd1c5625251a47411730e45622acc6318bd8d06a41c6cb18742501ad7a4a1"
   },
-  "Illustrations/determining-what-students-know.svg": {
-    "blob": "a0e2f5cdf91265a0e257a90fbecc361d",
-    "size": 308547,
-    "sha256": "0be8272f861d03cda1fa8aec402d018ecffd27b622ec7d97f99d9dd2a1c3b191"
-  },
   "Illustrations/first-sign-in.webp": {
     "blob": "a6ae470a93b0f1f9ad77d911b18a8021",
     "size": 87184,
     "sha256": "959aa949aa61acba8b5fe3146d94c3ae1f28f72fb417d189db89a5b78f1718d0"
-  },
-  "Illustrations/generating-trust.svg": {
-    "blob": "57ee0413c7fa9a67f27b171f2857e51d",
-    "size": 455685,
-    "sha256": "588605e263edcdfd637aa4547198e2679f25a59d7077568b5aca9ac569007d72"
   },
   "Illustrations/module-complete.webp": {
     "blob": "290c712102e80df01f8e4685be5b8732",
@@ -58,11 +38,6 @@
     "blob": "8aeb5d1ba57c02a895036745198fc349",
     "size": 64940,
     "sha256": "3b356e12b3596b5b54ec02d07a9561ab7eabccf492f6553405faf5b71412efe2"
-  },
-  "Illustrations/prompting-students-to-explain.svg": {
-    "blob": "de31df527f56022ac411d3ffcd9dbca8",
-    "size": 459716,
-    "sha256": "eac269ecc29d07275c81fa873f41eb9d20a0f8240a4516e228f8cdd6ba2c2ab0"
   },
   "Illustrations/what-a-goal-is.webp": {
     "blob": "4921fd2d0a216718d652a0651805d82f",

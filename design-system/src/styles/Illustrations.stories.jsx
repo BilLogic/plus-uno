@@ -38,14 +38,9 @@ const art = { flex: 1, display: 'grid', placeItems: 'center', minHeight: 'calc(v
 const name = { ...typeStyle('body-sm'), color: 'var(--ds-text)', textAlign: 'center' };
 
 const SCENE_NAMES = {
-    'generating-trust': 'Generating Trust',
-    'determining-what-students-know': 'Determining What Students Know',
-    'prompting-students-to-explain': 'Prompting Students to Explain',
-    'continue-banner': 'Continue',
     'all-caught-up': 'All caught up',
     'couldnt-load': 'Couldn\u2019t load',
     'no-students-yet': 'No students yet',
-    'couldnt-load-object': 'Couldn\u2019t load, object',
     'no-students-yet-object': 'No students yet, object',
     'first-sign-in': 'First sign-in',
     'module-complete': 'Module complete',
@@ -55,8 +50,6 @@ const SCENE_NAMES = {
     'what-a-goal-is': 'What a goal is',
     'demo-supervisor': 'Supervisor demo',
     'demo-tutor': 'Tutor demo',
-    'goal-met': 'Goal met',
-    connected: 'Connected',
     'add-students': 'Add students',
 };
 const sceneGrid = {
@@ -80,27 +73,19 @@ const SceneGallery = ({ scenes }) => (
     </div>
 );
 
-/** Lesson covers and the Continue card: full-bleed scenes in their own colors. */
-export const CoverScenes = {
-    render: () => <SceneGallery scenes={['generating-trust', 'determining-what-students-know', 'prompting-students-to-explain', 'continue-banner']} />,
+/** Empty and error scenes, and the object spots drawn from the same moments. */
+export const StateScenes = {
+    render: () => <SceneGallery scenes={['all-caught-up', 'couldnt-load', 'no-students-yet', 'no-students-yet-object']} />,
     play: async ({ canvas }) => {
         await expect(canvas.getAllByRole('img')).toHaveLength(4);
     },
 };
 
-/** Empty and error scenes, and the object spots drawn from the same moments. */
-export const StateScenes = {
-    render: () => <SceneGallery scenes={['all-caught-up', 'couldnt-load', 'no-students-yet', 'couldnt-load-object', 'no-students-yet-object']} />,
-    play: async ({ canvas }) => {
-        await expect(canvas.getAllByRole('img')).toHaveLength(5);
-    },
-};
-
 /** Spots: drawings on a transparent ground for one moment each, and approved art given a second job. */
 export const SpotScenes = {
-    render: () => <SceneGallery scenes={['first-sign-in', 'module-complete', 'certified', 'no-access', 'no-matches', 'what-a-goal-is', 'demo-supervisor', 'demo-tutor', 'goal-met', 'connected', 'add-students']} />,
+    render: () => <SceneGallery scenes={['first-sign-in', 'module-complete', 'certified', 'no-access', 'no-matches', 'what-a-goal-is', 'demo-supervisor', 'demo-tutor', 'add-students']} />,
     play: async ({ canvas }) => {
-        await expect(canvas.getAllByRole('img')).toHaveLength(11);
+        await expect(canvas.getAllByRole('img')).toHaveLength(9);
     },
 };
 

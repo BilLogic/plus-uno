@@ -1,15 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import './Illustration.scss';
 
-import generatingTrustScene from '@/assets/images/illustrations/scenes/generating-trust.svg';
-import determiningWhatStudentsKnowScene from '@/assets/images/illustrations/scenes/determining-what-students-know.svg';
-import promptingStudentsToExplainScene from '@/assets/images/illustrations/scenes/prompting-students-to-explain.svg';
-import continueBannerScene from '@/assets/images/illustrations/scenes/continue-banner.svg';
 import allCaughtUpScene from '@/assets/images/illustrations/scenes/all-caught-up.webp';
 import couldntLoadScene from '@/assets/images/illustrations/scenes/couldnt-load.webp';
 import noStudentsYetScene from '@/assets/images/illustrations/scenes/no-students-yet.webp';
-import couldntLoadObjectScene from '@/assets/images/illustrations/scenes/couldnt-load-object.svg';
 import noStudentsYetObjectScene from '@/assets/images/illustrations/scenes/no-students-yet-object.webp';
 import firstSignInScene from '@/assets/images/illustrations/scenes/first-sign-in.webp';
 import moduleCompleteScene from '@/assets/images/illustrations/scenes/module-complete.webp';
@@ -31,25 +26,10 @@ import demoTutorScene from '@/assets/images/illustrations/scenes/demo-tutor.webp
 export const ILLUSTRATION_SIZES = [160, 240];
 
 /**
- * The scenes: drawn moments of online tutoring, traced to SVG from the approved
- * drawings. A scene is a whole picture with its own colors; only the soft blob
- * behind a traced empty or error scene takes a token. */
-const SCENES = {
-    'generating-trust': generatingTrustScene,
-    'determining-what-students-know': determiningWhatStudentsKnowScene,
-    'prompting-students-to-explain': promptingStudentsToExplainScene,
-    'continue-banner': continueBannerScene,
-    'couldnt-load-object': couldntLoadObjectScene,
-    // Approved drawings given a second job: the same art under the name of the moment it now serves.
-    'goal-met': promptingStudentsToExplainScene,
-    connected: couldntLoadObjectScene,
-};
-
-/**
- * Raster scenes: drawings shipped as transparent webp, not traced. They show
- * as an image, so nothing inside the picture can take a token.
+ * The scenes: drawings shipped as transparent webp. A scene is a whole picture
+ * with its own colors, so nothing inside it can take a token.
  */
-const RASTER_SCENES = {
+const SCENES = {
     'first-sign-in': firstSignInScene,
     'module-complete': moduleCompleteScene,
     certified: certifiedScene,
@@ -67,7 +47,7 @@ const RASTER_SCENES = {
 };
 
 /**
- * The raster empty and error scenes keep the soft shape behind them. It is
+ * The empty and error scenes keep the soft shape behind them. It is
  * drawn here, not in the picture, so it takes the token and follows Dark.
  */
 const BLOB_SCENES = new Set([
@@ -84,40 +64,7 @@ const Blob = () => (
     </svg>
 );
 
-export const ILLUSTRATION_SCENES = [...Object.keys(SCENES), ...Object.keys(RASTER_SCENES)];
-
-/** Each scene's markup once fetched, shared by every instance on the page. */
-const sceneMarkup = new Map();
-
-/**
- * A scene is drawn inline, not as an `<img>`: an image is its own document and
- * cannot read the page's tokens, so the blob would keep its light fallback in
- * Dark. Until the markup arrives the same file shows as an image.
- */
-const SceneArt = ({ src }) => {
-    const [markup, setMarkup] = useState(() => {
-        const cached = sceneMarkup.get(src);
-        return typeof cached === 'string' ? cached : undefined;
-    });
-    useEffect(() => {
-        if (markup) return undefined;
-        let live = true;
-        const pending = sceneMarkup.get(src) || fetch(src).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
-        sceneMarkup.set(src, pending);
-        Promise.resolve(pending).then((text) => {
-            sceneMarkup.set(src, text);
-            if (live) setMarkup(text);
-        }, () => sceneMarkup.delete(src));
-        return () => { live = false; };
-    }, [src, markup]);
-    if (typeof markup === 'string') {
-        // Our own traced file, never user content.
-        return <span className="plus-illustration__scene" dangerouslySetInnerHTML={{ __html: markup }} />;
-    }
-    return <img className="plus-illustration__scene" src={src} alt="" />;
-};
-
-SceneArt.propTypes = { src: PropTypes.string.isRequired };
+export const ILLUSTRATION_SCENES = Object.keys(SCENES);
 
 /** One PLUS illustration scene: a drawn moment of online tutoring. It is decorative unless given a `title`. */
 export const Illustration = ({
@@ -134,8 +81,7 @@ export const Illustration = ({
         ? { role: 'img', 'aria-label': title }
         : { 'aria-hidden': 'true' };
 
-    const raster = RASTER_SCENES[scene];
-    const src = raster || SCENES[scene];
+    const src = SCENES[scene];
     if (!src) return null;
     return (
         <span
@@ -146,9 +92,7 @@ export const Illustration = ({
             {...a11y}
         >
             {BLOB_SCENES.has(scene) && <Blob />}
-            {raster
-                ? <img className="plus-illustration__scene" src={raster} alt="" />
-                : <SceneArt src={src} />}
+            <img className="plus-illustration__scene" src={src} alt="" />
         </span>
     );
 };
