@@ -50,7 +50,7 @@ Swiping is hidden, so a screen that needs an action should also offer it in plai
 
 ## Related
 
-- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): rows people reorder.
+- [Sortable list](?path=/docs/components-text-and-data-display-sortable-list--docs): use when people reorder rows.
 
 Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 

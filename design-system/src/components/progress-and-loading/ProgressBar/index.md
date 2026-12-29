@@ -57,7 +57,7 @@ ProgressBar reads these motion tokens and no literal duration or curve.
 - For a compact determinate ring beside a title or a file row, use `ProgressRing`.
 - For the outcome when a task finishes, use `Flag` or `SectionMessage`.
 - For position in a hierarchy rather than progress through a task, use `Breadcrumb`.
-- Rating segments in Feedback and the Range slider are not progress and are drawn by their own parts.
+- For a value a person sets on a slider, use `Range`.
 
 ## Best practices
 

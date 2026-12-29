@@ -20,6 +20,8 @@ Also asked as: saved setting, remember view, list or grid.
 
 Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
 
+A choice kept on the server is saved with the rest of the account, and one that lasts only while the screen is open stays in component state.
+
 ## Motion
 
 Preferences reads these motion tokens and no literal duration or curve.
@@ -31,8 +33,6 @@ Preferences reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For light or dark, use `ThemeControl`.
-- For a choice kept on the server, save it with the rest of the account.
-- For a choice that lasts only while the screen is open, keep it in component state.
 
 ## Best practices
 
@@ -50,7 +50,7 @@ Declare the array outside the component.
 
 ## Related
 
-- [Theme control](?path=/docs/components-forms-and-inputs-theme-control--docs): the color mode.
+- [Theme control](?path=/docs/components-forms-and-inputs-theme-control--docs): use when the choice is the color mode.
 
 Same group: `ScrollBar` · `Separator` · `SplitView` · `VisuallyHidden`
 

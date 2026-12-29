@@ -32,9 +32,19 @@ Listbox reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- `Select`: the same choice from a list that opens in a field.
-- `PopupSelect`: from a list that opens from a button.
-- `RadioGroup` or `CheckboxGroup`: a few options that need no scrolling.
+- For a list that opens in a field, use `Select`.
+- For a list that opens from a button, use `PopupSelect`.
+- For a few options that need no scrolling, use `RadioGroup` or `CheckboxGroup`.
+
+## Best practices
+
+### Keep the options in view only when seeing them helps the choice. {#keep-the-options-in-view-only-when-seeing-them-helps-the-choice}
+
+When the list only needs to be open while choosing, a `Select` saves the space.
+
+### Name the list with a label. {#name-the-list-with-a-label}
+
+A screen reader and an agent find the list by that name.
 
 ## Accessibility
 

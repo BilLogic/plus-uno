@@ -30,7 +30,7 @@ CellGrid reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For rows people sort, select or act on, use `DynamicTable`.
+- For sortable or selectable rows that people act on, use `DynamicTable`.
 - For one choice per row from fixed columns, use `ChoiceGrid`.
 
 ## Best practices
@@ -50,7 +50,7 @@ A screen reader hears the column and row of the cell being edited.
 
 ## Related
 
-- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): a choice per row.
+- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): use when each row takes one choice.
 
 Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 

@@ -36,8 +36,8 @@ authored half, counted rather than assumed.
   - For a plain multi-line input with no author or thread context, use `TextArea`.
   - For formatted notes with lists or links, use `RichTextEditor`.
 - **[DateInput](DateInput/index.md)** — Use `DateInput` when a person already knows the exact date and typing is fastest. Value and `onValueChange(value, details)` use an ISO date, `2026-11-02`.
-  - `DatePicker`: use when choosing is easier than typing.
-  - `DateTimePicker`: use when a date and a time are chosen together.
+  - For choosing a day where that is easier than typing, use `DatePicker`.
+  - For a date and a time chosen together, use `DateTimePicker`.
 - **[DatePicker](DatePicker/index.md)** — Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows it as MM/DD/YYYY.
   - For a time of day with no date, use `TimePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
@@ -67,9 +67,9 @@ authored half, counted rather than assumed.
   - For several lines, use `TextArea`: `appearance="subtle"` edits them in place, grows with the text, and Enter starts a new line.
 - **[InlineEditableTextfield](InlineEditableTextfield/index.md)** — InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed. Save queueing, record switching (`key` per record), handler record-binding, and save timeouts follow `InlineEdit` — see the `InlineEdit` docs.
 - **[Listbox](Listbox/index.md)** — Use `Listbox` when a short or medium list of options should stay in view while a person chooses, such as beside a preview. It grows to 320 and then scrolls.
-  - `Select`: the same choice from a list that opens in a field.
-  - `PopupSelect`: from a list that opens from a button.
-  - `RadioGroup` or `CheckboxGroup`: a few options that need no scrolling.
+  - For a list that opens in a field, use `Select`.
+  - For a list that opens from a button, use `PopupSelect`.
+  - For a few options that need no scrolling, use `RadioGroup` or `CheckboxGroup`.
 - **[OneTimeCode](OneTimeCode/index.md)** — No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
   - For an ID or any other text that is not a code sent to the person, use `TextField`.
   - For a password, use `TextField` with `type="password"`.
@@ -144,8 +144,8 @@ authored half, counted rather than assumed.
 - **[ThemeControl](ThemeControl/index.md)** — No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account menu. The choice is stored in the browser, and `colorMode` from the same module reads or sets it in code.
   - For other choices among a few options, use `SegmentedControl`.
 - **[TimeInput](TimeInput/index.md)** — Use `TimeInput` when a person already knows the exact time and typing is fastest. Value and `onValueChange(value, details)` use a 24-hour time, `14:30`, whatever clock is shown.
-  - `TimePicker`: use when choosing is easier than typing.
-  - `DateTimePicker`: use when a date and a time are chosen together.
+  - For choosing a time where that is easier than typing, use `TimePicker`.
+  - For a date and a time chosen together, use `DateTimePicker`.
 - **[TimePicker](TimePicker/index.md)** — Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
   - For a date or date range with no time, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
@@ -154,7 +154,7 @@ authored half, counted rather than assumed.
   - For a flat list of options with no hierarchy, use `Select`.
 - **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
   - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
-  - To choose one value for a form field, use `Select` or `PopupSelect`.
+  - For choosing one value for a form field, use `Select` or `PopupSelect`.
 - **[WheelPicker](WheelPicker/index.md)** — No PLUS screen uses `WheelPicker` yet. It fits a short ordered set picked on a phone, such as a session length.
   - For most choices from a list, use `Select`.
   - For a few choices side by side, use `SegmentedControl`.

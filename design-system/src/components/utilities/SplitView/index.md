@@ -18,7 +18,7 @@ Also asked as: split pane, resizable panes, resize handle, side by side.
 
 ## Usage
 
-Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as "Resize transcript". Sizes are percentages, or strings such as `"240px"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser.
+Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as "Resize transcript". Sizes are percentages, or strings such as `"240px"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser. When nobody needs to change the sizes, use a plain layout.
 
 ## Motion
 
@@ -30,8 +30,17 @@ SplitView reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- A Panel docked beside the page is already resizable: use the `Frame`'s Panel area.
-- When nobody needs to change the sizes, use a plain layout.
+- For a resizable panel docked beside the page, use `Frame` and its Panel area.
+
+## Best practices
+
+### Name each handle for what it resizes. {#name-each-handle-for-what-it-resizes}
+
+A `label` such as "Resize transcript" says which pane changes.
+
+### Set `autoSaveId` for a layout people set once. {#set-autosaveid-for-a-layout-people-set-once}
+
+The browser then remembers the sizes on the next visit.
 
 ## Accessibility
 
@@ -41,7 +50,7 @@ SplitView reads these motion tokens and no literal duration or curve.
 
 ## Related
 
-- [Frame](?path=/docs/components-containers-frame--docs): its docked Panel resizes against the page.
+- [Frame](?path=/docs/components-containers-frame--docs): use when a docked Panel resizes against the page.
 
 Same group: `Preferences` · `ScrollBar` · `Separator` · `VisuallyHidden`
 

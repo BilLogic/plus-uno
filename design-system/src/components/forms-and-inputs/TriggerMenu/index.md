@@ -31,7 +31,17 @@ TriggerMenu reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
-- To choose one value for a form field, use `Select` or `PopupSelect`.
+- For choosing one value for a form field, use `Select` or `PopupSelect`.
+
+## Best practices
+
+### Give every list a label. {#give-every-list-a-label}
+
+A label, such as Students, names the list for a screen reader.
+
+### Wrap one field in each `TriggerMenu`. {#wrap-one-field-in-each-triggermenu}
+
+The list is placed by that field, and focus stays in it.
 
 ## Accessibility
 
@@ -40,7 +50,7 @@ TriggerMenu reads these motion tokens and no literal duration or curve.
 
 ## Related
 
-- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): the AI composer, with the same lists built in.
+- [PromptInput](?path=/docs/ai-ui-components-prompt-input--docs): use when a person writes to the AI; the same lists are built in.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `WheelPicker` · `XYPad`
 

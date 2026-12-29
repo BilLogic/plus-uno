@@ -19,6 +19,7 @@ A date typed one part at a time, in the order the locale writes it.
 <DocsTab tab="examples">
 
 <ResourcesBlock
+    figmaLink="https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25444-762"
     githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/components/forms-and-inputs/DateInput"
 />
 
@@ -67,8 +68,8 @@ Use `DateInput` when a person already knows the exact date and typing is fastest
 
 ## Alternatives
 
-- `DatePicker`: use when choosing is easier than typing.
-- `DateTimePicker`: use when a date and a time are chosen together.
+- For choosing a day where that is easier than typing, use `DatePicker`.
+- For a date and a time chosen together, use `DateTimePicker`.
 
 </div>
 
@@ -99,6 +100,20 @@ Use `DateInput` when a person already knows the exact date and typing is fastest
 
 <div className="sb-ds-doc-section">
 
+## Best practices
+
+### Label the field with the date it asks for.
+
+Name the date itself, such as a start date, so the person knows which one to type.
+
+### Store the ISO date that `onValueChange` returns.
+
+It keeps one form, whatever order the parts are shown in.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Accessibility
 
 - **Label every field.** A press on the label focuses the first part.
@@ -111,8 +126,8 @@ Use `DateInput` when a person already knows the exact date and typing is fastest
 
 ## Related
 
-- `DatePicker`: use to choose a day from a month.
-- `TimeInput`: use for a time.
+- `DatePicker`: use when a person picks the day from a month.
+- `TimeInput`: use when the value is a time.
 
 </div>
 
