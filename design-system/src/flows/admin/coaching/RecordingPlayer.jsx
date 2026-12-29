@@ -67,7 +67,7 @@ const Face = ({ who }) => (
         />
         <circle className="plus-recording-stage__line" cx="20" cy="20" r="1.3" />
         <circle className="plus-recording-stage__line" cx="28" cy="20" r="1.3" />
-        <path className="plus-recording-stage__mouth" d="M20.5 24.5q3.5 2.5 7 0" />
+        <path className="plus-recording-stage__mouth" d="M21 25h6" />
     </svg>
 );
 
@@ -278,8 +278,9 @@ const RecordingPlayer = ({
                 <span aria-hidden="true" />
                 <div className="body-sm plus-recording-lane__ruler" aria-hidden="true">
                     {Array.from({ length: Math.floor((length - TICK / 2) / TICK) + 1 }, (_, i) => (
-                        <span key={i} style={{ '--from': share(i * TICK) }}>{formatAt(i * TICK)}</span>
+                        <span key={i} style={{ '--from': share(i * TICK), visibility: Math.abs(i * TICK - time) < TICK / 2 ? 'hidden' : undefined }}>{formatAt(i * TICK)}</span>
                     ))}
+                    <span className="plus-recording-lane__now" style={{ '--from': share(time) }}>{formatAt(time)}</span>
                 </div>
                 <span aria-hidden="true" />
                 <Range
@@ -291,12 +292,20 @@ const RecordingPlayer = ({
                     onValueChange={seek}
                 />
                 <Lane name="Flags" icon="flag" rows={flagRows.includes(1) ? 2 : 1}>
+                    {flags.map((flag) => (
+                        <span
+                            key={`${flag.id}-stretch`}
+                            aria-hidden="true"
+                            className="plus-recording-lane__stretch"
+                            data-severity={flag.confidence ? flag.severity : 'added'}
+                            style={{ '--from': share(flag.from), '--span': share(flag.to - flag.from) }}
+                        />
+                    ))}
                     {flags.map((flag, i) => (
                         <Button
                             key={flag.id}
                             className="plus-recording-lane__mark plus-recording-lane__flag"
-                            data-severity={flag.confidence ? flag.severity : 'added'}
-                            style={{ '--from': share(flag.from), '--span': share(flag.to - flag.from), '--row': flagRows[i] }}
+                            style={{ '--from': share(flag.to), '--row': flagRows[i] }}
                             appearance="default"
                             spacing="compact"
                             isSelected={flag.id === activeFlagId}

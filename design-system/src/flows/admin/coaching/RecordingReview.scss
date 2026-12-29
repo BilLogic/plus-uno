@@ -367,6 +367,19 @@
     }
 }
 
+.plus-recording-lane__ruler > .plus-recording-lane__now {
+    z-index: 1;
+    translate: -50%;
+    padding-inline: var(--inline-sm);
+    border-radius: var(--radius-sm);
+    background: var(--ds-text);
+    color: var(--ds-surface);
+
+    &::after {
+        content: none;
+    }
+}
+
 .plus-recording-lane__track {
     position: relative;
     block-size: calc(var(--control-sm) + var(--stack-sm));
@@ -446,22 +459,27 @@
 }
 
 .plus-recording-lane__flag.plus-recording-lane__mark.plus-btn {
-    inset-inline-start: clamp(0px, var(--from), calc(100% - var(--control-md) * 1.25));
-    width: max(var(--span), calc(var(--control-md) * 1.25));
-    justify-content: center;
+    inset-inline-start: clamp(0px, calc(var(--from) + var(--inline-sm)), calc(100% - var(--control-md)));
+}
+
+// A flag's bar is exactly as long as the flag; its number stands beside it.
+.plus-recording-lane__stretch {
+    position: absolute;
+    inset-block-start: calc(var(--stack-sm) / 2);
+    inset-inline-start: var(--from);
+    inline-size: var(--span);
+    block-size: var(--control-sm);
+    border-radius: var(--radius-sm);
     background: var(--ds-background-accent-red-subtle);
-    color: var(--ds-text);
     print-color-adjust: exact;
 }
 
-.plus-recording-lane__flag.plus-recording-lane__mark.plus-btn[data-severity='High'] {
+.plus-recording-lane__stretch[data-severity='High'] {
     background: var(--ds-background-accent-red-bolder);
-    color: var(--ds-text-inverse);
 }
 
-.plus-recording-lane__flag.plus-recording-lane__mark.plus-btn[data-severity='added'] {
+.plus-recording-lane__stretch[data-severity='added'] {
     background: var(--ds-background-accent-teal-bolder);
-    color: var(--ds-text-inverse);
 }
 
 .plus-recording-lane__review {
