@@ -68,7 +68,7 @@ test('netlify.toml parses as valid TOML with no empty tables or duplicate keys',
   parseTomlStrict(toml);
 });
 
-const rules = [...toml.matchAll(/from = "\/storybook\/"\n\s+query = \{ path = "\/docs\/([a-z0-9-]+)--docs" \}\n\s+to = "\/storybook\/\?path=\/docs\/([a-z0-9-]+)--docs(#[a-z0-9-]+)?"/g)].map(
+const rules = [...toml.matchAll(/from = "\/storybook\/"\n\s+query = \{ path = "\/docs\/([a-z0-9-]+)--docs" \}\n\s+to = "\/storybook\/\?path=\/docs\/([a-z0-9-]+)--docs(?:&tab=plus-usage)?(#[a-z0-9-]+)?"/g)].map(
   (m) => ({ from: m[1], to: m[2], anchor: m[3] }),
 );
 const ids = new Set(PAGES.map((p) => p.id));
