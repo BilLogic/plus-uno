@@ -460,8 +460,8 @@ const BLANK_FILTERS = Object.freeze({
 
 /* A card is large when its demo draws a whole screen or dialog, wide when it draws a
  * table, and small otherwise. Sizes follow what is drawn, not the tier. */
-const HERO_ROWS = new Set(['container:Frame', 'container:Modal', 'pattern:Navigation', 'component:Sidebar']);
-const WIDE_ROWS = new Set(['component:DynamicTable', 'component:TreeTable']);
+const HERO_ROWS = new Set(['container:Frame', 'container:Modal', 'container:Page', 'pattern:Navigation', 'component:Sidebar']);
+const WIDE_ROWS = new Set(['component:DynamicTable', 'component:TreeTable', 'component:FileItem', 'component:FileUpload', 'component:ProgressTracker', 'component:NavigationMenu', 'component:Cascader', 'component:AiNoteCleanup', 'component:TimeTracks', 'component:Canvas']);
 const sizeOf = (row) => {
     const key = `${row.tier}:${row.name}`;
     if (HERO_ROWS.has(key)) return 'hero';

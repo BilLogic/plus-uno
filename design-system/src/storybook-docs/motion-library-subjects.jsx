@@ -199,7 +199,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                         icon: 'bullseye',
                         label: 'Student goals',
                         status: 'Reading goals',
-                        lines: [{ text: 'Compare fractions with unlike denominators.' }],
+                        lines: [{ text: 'Compare fractions' }],
                     },
                 ]}
             />
@@ -259,7 +259,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     Canvas: () => (
-        <Canvas label="Student journey" nodes={[{ id: 'join', label: 'Signs up', x: 8, y: 8 }]} onNodesChange={NOOP} />
+        <div style={{ width: '100%' }}>
+            <Canvas label="Student journey" nodes={[{ id: 'join', label: 'Signs up', x: 8, y: 8 }]} onNodesChange={NOOP} />
+        </div>
     ),
     Carousel: ({ step }) => (
         <div style={{ width: '100%' }}>
@@ -398,7 +400,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     FileItem: ({ event, progress }) => (
         <div style={{ width: '100%' }}>
             <FileItem
-                name="fraction-practice.pdf"
+                name="fractions.pdf"
                 meta="1.4 MB"
                 status={event?.event === 'progress' ? 'uploading' : 'done'}
                 progress={event?.event === 'progress' ? Math.round(20 + progress * 80) : undefined}
@@ -412,7 +414,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         <div style={{ width: '100%' }}>
             <FileUpload label="Worksheet upload" buttonText="Attach worksheet">
                 <FileItem
-                    name="exit-ticket.pdf"
+                    name="ticket.pdf"
                     meta="840 KB"
                     status={event?.event === 'progress' ? 'uploading' : 'done'}
                     progress={event?.event === 'progress' ? Math.round(25 + progress * 75) : undefined}
@@ -561,7 +563,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     NavigationMenu: ({ event, step }) => (
-        <div style={{ width: '100%' }}>
+        // The open panel drops below the bar, so the preview keeps room for all of it.
+        <div style={{ width: '100%', minHeight: 'var(--field-width-xs)' }}>
             <NavigationMenu
                 label="Main"
                 items={[
@@ -743,7 +746,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         <PromptStarters
             label="Suggested prompts"
             starters={[
-                { id: 'warmup', label: 'Create a 5-minute warm-up', text: 'Create a 5-minute warm-up' },
+                { id: 'warmup', label: 'Plan a warm-up', text: 'Plan a warm-up' },
                 { id: 'recap', label: 'Summarize session notes', text: 'Summarize session notes' },
             ]}
             onSelect={NOOP}
@@ -881,9 +884,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     SplitView: () => (
         <div style={{ width: '100%', height: 'var(--field-width-xs)' }}>
             <SplitView>
-                <SplitViewPane defaultSize={60} minSize={30}>Session notes</SplitViewPane>
+                <SplitViewPane defaultSize={60} minSize={30}><div style={{ padding: 'var(--stack-md)' }}>Session notes</div></SplitViewPane>
                 <SplitViewHandle label="Resize transcript" />
-                <SplitViewPane minSize={20}>Transcript</SplitViewPane>
+                <SplitViewPane minSize={20}><div style={{ padding: 'var(--stack-md)' }}>Transcript</div></SplitViewPane>
             </SplitView>
         </div>
     ),
@@ -897,7 +900,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     DynamicTable: ({ step }) => (
-        <div style={{ width: '100%' }}>
+        // docs-literal: lifts the page minimum width inside a card; no token is a zero width
+        <div style={{ width: '100%', '--content-min-width': '0px' }}>
             <DynamicTable
                 label="Session roster"
                 head={{ cells: [{ key: 'student', content: 'Student' }, { key: 'status', content: 'Status' }] }}
@@ -924,18 +928,20 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     TimeTracks: ({ step }) => (
+        <div style={{ width: '100%' }}>
         <TimeTracks
             label="Today's sessions"
             min={480}
-            max={1020}
+            max={720}
             step={15}
             format={(minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`}
             tracks={[{ id: 'a', label: 'Room A' }]}
-            value={[{ id: 'math', track: 'a', start: 540, end: 630, label: 'Grade 7 math' }]}
+            value={[{ id: 'math', track: 'a', start: 540, end: 630, label: 'Math' }]}
             selected={step === 'landing' ? 'math' : null}
             onSelectionChange={NOOP}
             readOnly
         />
+        </div>
     ),
 
     Toolbar: () => (
@@ -991,7 +997,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     TreeTable: ({ step }) => (
-        <div style={{ width: '100%' }}>
+        // docs-literal: lifts the page minimum width inside a card; no token is a zero width
+        <div style={{ width: '100%', '--content-min-width': '0px' }}>
             <TreeTable
                 label="School roster"
                 head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'type', content: 'Type' }] }}

@@ -98,13 +98,13 @@ const Text = ({ children }) => (
 Text.propTypes = { children: PropTypes.node };
 
 /** A two-column table fits a card, so its page minimum width is lifted. */
-const Roster = ({ rows = ROSTER, label = 'Session roster', selected }) => (
+const Roster = ({ rows = ROSTER, label = 'Session roster', columns = ['Student', 'Status'], selected }) => (
     // docs-literal: lifts the page minimum width inside a card; no token is a zero width
     <div style={{ width: '100%', '--content-min-width': '0px', zoom: selected === undefined ? 1 : 0.8 }}>
     <DynamicTable
         label={label}
         {...(selected === undefined ? {} : { isSelectable: true, selectedRowKeys: selected, onSelectionChange: NOOP, bulkActions: [{ label: 'Message', onClick: NOOP }] })}
-        head={{ cells: [{ key: 'student', content: 'Student' }, { key: 'status', content: 'Status' }] }}
+        head={{ cells: [{ key: 'student', content: columns[0] }, { key: 'status', content: columns[1] }] }}
         rows={rows.map(([student, status]) => ({
             key: student,
             cells: [{ key: 'student', content: student }, { key: 'status', content: status }],
@@ -112,19 +112,16 @@ const Roster = ({ rows = ROSTER, label = 'Session roster', selected }) => (
     />
     </div>
 );
-Roster.propTypes = { rows: PropTypes.array, label: PropTypes.string, selected: PropTypes.array };
+Roster.propTypes = { rows: PropTypes.array, label: PropTypes.string, columns: PropTypes.array, selected: PropTypes.array };
 
-/** The app at 1024 × 600, scaled to the card: the real Frame and Sidebar. */
-const APP = { width: 1024, height: 600, scale: 0.7 };
-/** The card shows the part of the app that moves, at a size that can be read. */
-const APP_VIEW = { width: 420, height: 280 };
+/* A screen is always shown whole, scaled to the width its tile has, so no column or
+ * control is ever cut. It is the real app, at its smallest desktop proportions. */
+const APP = { width: 1024, height: 640 };
 
-/** True in a large Motion library tile: the app shows more of itself, near real size. */
+/** True in a large Motion library tile: a dialog there is shown over the app. */
 export const RoomyContext = createContext(false);
-const ROOMY = { scale: 0.85, height: 460, minWidth: 400 };
 
 export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, activeTab = 'home', overlay, children }) => {
-    const roomy = useContext(RoomyContext);
     const ref = useRef(null);
     const [room, setRoom] = useState(0);
     useLayoutEffect(() => {
@@ -135,17 +132,12 @@ export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, active
         const observer = new ResizeObserver(measure);
         observer.observe(el);
         return () => observer.disconnect();
-    }, [roomy]);
-    const large = roomy && room >= ROOMY.minWidth;
-    const scale = large ? ROOMY.scale : APP.scale;
-    const view = large
-        ? { width: Math.min(room, APP.width * scale), height: Math.min(ROOMY.height, APP.height * scale) }
-        : { width: APP_VIEW.width * APP.scale, height: APP_VIEW.height * APP.scale };
+    }, []);
+    const scale = room ? Math.min(1, room / APP.width) : 0.3;
     return (
-        <div ref={ref} style={{ display: 'flex', justifyContent: 'center', width: roomy ? '100%' : undefined }}>
-            <div style={{ position: 'relative', flex: 'none', width: view.width, height: view.height, overflow: 'hidden', borderRadius: 'var(--radius-md)', boxShadow: 'var(--ds-shadow-raised)' }}>
-                {/* A side panel opens on the right, so its pictures show that end of the app. */}
-                <div style={{ position: 'absolute', insetBlockStart: 0, insetInlineStart: panel ? view.width - APP.width * scale : 0, width: APP.width, height: APP.height, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+        <div ref={ref} style={{ display: 'flex', justifyContent: 'center', width: '100%', minWidth: 0 }}>
+            <div style={{ position: 'relative', flex: 'none', width: APP.width * scale, height: APP.height * scale, overflow: 'hidden', borderRadius: 'var(--radius-md)', boxShadow: 'var(--ds-shadow-raised)' }}>
+                <div style={{ position: 'absolute', insetBlockStart: 0, insetInlineStart: 0, width: APP.width, height: APP.height, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
                     <Frame
                         contentAs="div"
                         style={{ width: APP.width, height: APP.height, minHeight: 0 }}
@@ -158,8 +150,8 @@ export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, active
                     >
                         {children}
                     </Frame>
+                    {overlay}
                 </div>
-                {overlay}
             </div>
         </div>
     );
@@ -183,7 +175,7 @@ SessionPage.propTypes = { title: PropTypes.string };
 
 /** A 4-column dialog is wider than a card, so its picture is scaled down whole. */
 const SessionDialog = ({ title = 'Move this session?', children, primary = 'Move session' }) => (
-    <div style={{ zoom: useContext(RoomyContext) ? 0.85 : 0.6, display: 'flex', justifyContent: 'center', width: '100%' }}>
+    <div style={{ zoom: useContext(RoomyContext) ? 1 : 0.6, display: 'flex', justifyContent: 'center', width: '100%' }}>
     <Modal
         inline="static"
         open
@@ -262,14 +254,30 @@ const modalDialog = ({ event, step, spec }) => {
         );
 };
 
+/* Where only layering matters the screen is drawn whole, its parts as grey blocks,
+ * and the one part that moves stays real. */
+const Block = ({ style }) => <div style={{ background: 'var(--ds-background-neutral)', borderRadius: 'var(--radius-sm)', ...style }} />;
+Block.propTypes = { style: PropTypes.object };
+
+const GreyScreen = ({ children }) => (
+    <div style={{ position: 'relative', display: 'flex', gap: 'var(--inline-sm)', width: '100%', aspectRatio: '16 / 10', padding: 'var(--stack-md)', overflow: 'hidden', borderRadius: 'var(--radius-md)', background: 'var(--ds-surface)', boxShadow: 'var(--ds-shadow-raised)' }}>
+        <Block style={{ width: '18%' }} />
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+            <Block style={{ width: '45%', height: '12%' }} />
+            {[0, 1, 2, 3].map((row) => <Block key={row} style={{ flex: 1 }} />)}
+        </div>
+        {children}
+    </div>
+);
+GreyScreen.propTypes = { children: PropTypes.node };
+
 /* Containers ------------------------------------------------------------- */
 
 const CONTAINER_SCENES = {
     Blanket: ({ event, step, spec }) => (
-        <div style={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center' }}>
-            <Column><Roster /></Column>
-            <Move show={present(event, step)} spec={spec} style={{ position: 'absolute', inset: 0, background: 'var(--ds-blanket)', borderRadius: 'var(--radius-md)' }} />
-        </div>
+        <GreyScreen>
+            <Move show={present(event, step)} spec={spec} style={{ position: 'absolute', inset: 0, background: 'var(--ds-blanket)' }} />
+        </GreyScreen>
     ),
     Card: ({ event, step }) => (
         <div style={{ width: '100%' }}>
@@ -306,28 +314,30 @@ const CONTAINER_SCENES = {
     },
     Modal: (props) => <OverApp>{modalDialog(props)}</OverApp>,
     Page: ({ event, step, spec }) => {
-        if (event?.event === 'tabs-shadow') {
-            return (
-                <Column>
-                    <div style={{ boxShadow: landed(step) ? 'var(--ds-shadow-raised)' : 'none', background: 'var(--ds-surface)' }}>
-                        <Tabs aria-label="Student" value="goals" onValueChange={NOOP}>
-                            <Tabs.Tab value="goals">Goals</Tabs.Tab>
-                            <Tabs.Tab value="notes">Notes</Tabs.Tab>
-                        </Tabs>
-                    </div>
-                    <Text>Compare fractions on a number line.</Text>
-                </Column>
-            );
-        }
+        const tabsOnly = event?.event === 'tabs-shadow';
+        const scrolled = tabsOnly || landed(step);
         return (
-            <div style={{ width: '100%', height: 132, overflow: 'hidden' }}>
-                <motion.div initial={false} animate={{ y: landed(step) ? -48 : 0 }} transition={spec}>
-                    <Column>
+            <MiniApp>
+                <motion.div initial={false} animate={{ y: !tabsOnly && landed(step) ? -64 : 0 }} transition={spec}>
+                    <Column gap="var(--stack-lg)">
                         <PageHeader title="Ava Thompson" titleAs="div" />
-                        <Roster label="Past sessions" rows={[['Nov 9', 'Fractions'], ['Nov 16', 'Ratios']]} />
+                        <div style={{ boxShadow: tabsOnly && scrolled && landed(step) ? 'var(--ds-shadow-raised)' : 'none', background: 'var(--ds-surface)' }}>
+                            <Row justify="space-between">
+                                <Tabs aria-label="Student" value="goals" onValueChange={NOOP}>
+                                    <Tabs.Tab value="goals">Goals</Tabs.Tab>
+                                    <Tabs.Tab value="notes">Notes</Tabs.Tab>
+                                </Tabs>
+                                {!tabsOnly && (
+                                    <Move show={landed(step)} spec={spec}>
+                                        {event?.event === 'anchor' ? <Button appearance="primary" spacing="compact" onClick={NOOP}>Add note</Button> : <Text>Ava Thompson</Text>}
+                                    </Move>
+                                )}
+                            </Row>
+                        </div>
+                        <Roster label="Past sessions" columns={['Date', 'Topic']} rows={[['Nov 9', 'Fractions'], ['Nov 16', 'Ratios'], ['Nov 23', 'Number lines']]} />
                     </Column>
                 </motion.div>
-            </div>
+            </MiniApp>
         );
     },
     Panel: ({ event, step, spec }) => {
@@ -401,7 +411,9 @@ const PATTERN_SCENES = {
         }
         return (
             <Move show={present(event, step)} spec={spec}>
-                <SessionDialog title="Call off this session?" primary="Call off" />
+                <SessionDialog title="Call off this session?" primary="Call off">
+                    <Text>Ava Thompson and her family get an email.</Text>
+                </SessionDialog>
             </Move>
         );
     },
@@ -445,7 +457,7 @@ const PATTERN_SCENES = {
     Filtering: ({ event, step, spec }) => {
         const name = event?.event ?? '';
         const on = landed(step);
-        const trigger = <FilterButton text={on && name === 'count-change' ? 'Status: 2' : 'Status'} trailingMetric={name.startsWith('count') && on ? (name === 'count-change' ? 2 : 1) : undefined} isSelected={name.startsWith('count') && on} onClick={NOOP} />;
+        const trigger = <FilterButton text="Status" trailingMetric={name.startsWith('count') && on ? (name === 'count-change' ? 2 : 1) : undefined} isSelected={name.startsWith('count') && on} onClick={NOOP} />;
         if (name === 'menu-open' || name === 'menu-close') {
             return (
                 <Column>

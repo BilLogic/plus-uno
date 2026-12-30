@@ -374,12 +374,12 @@ html {
    do and don't cards: a component paints its own link ink (Link's inverse and
    subtle appearances, Link button's filled appearances), and this rule's
    !important overrode it, turning every link a story renders link-colored. */
-.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *)),
+.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *, .plus-btn)),
 a.sbdocs-a {
     color: var(--ds-link) !important;
 }
 
-.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *)):hover {
+.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *, .plus-btn)):hover {
     color: var(--ds-link-pressed) !important;
 }
 

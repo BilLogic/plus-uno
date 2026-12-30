@@ -15,3 +15,6 @@
 .sb-ds-bento__tile .plus-container-card-body > * { flex: 1; }
 .sb-ds-bento__tile [data-motion-card-subject] { flex: 1; display: flex; flex-direction: column; }
 .sb-ds-bento__tile [data-motion-card-subject] [data-motion-demo] { flex: 1; }
+
+/* A text slide sits in the middle of its card, clear of the edge. */
+[data-motion-card-subject] .plus-carousel-content { display: grid; place-items: center; block-size: 100%; }

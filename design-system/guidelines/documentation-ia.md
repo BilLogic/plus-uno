@@ -220,6 +220,19 @@ Figma docs and the review checklists point here.
 **Example fidelity.** Show the real component by default, for appearance, states, behavior, usage, wording and do/don't pairs, with believable content. Draw an illustration only for what a screen cannot show: one isolated property, a measurement, curve, grid, layer or relationship, followed by a real example where the idea appears in product UI. In a mixed figure keep the subject real and reduce surroundings to grey blocks. Illustrations are blocked-out shapes from the
 illustration kit, with no words inside the figure.
 
+**Full or cropped.** The default is whole. Never cut through text, a table
+column or a control, and check the frame a reader sees first.
+
+- A component is shown whole, centered in its frame with room around it.
+- A screen is shown whole, scaled to the frame, when position or full-screen
+  motion is the point: navigation, sidebar, docked panel, page scroll, dialog
+  over a page.
+- When only layering or position matters, draw the whole screen with its parts
+  as grey blocks and keep the one moving part real.
+- Crop only to enlarge a detail of a screen. Keep the screen's full width and
+  let it run off the frame's own edge, usually the bottom, so it reads as
+  continuing. A cut-off box floating inside a frame reads as a mistake.
+
 **One illustration kit.** Every docs diagram and animation, abstract or
 specific, is drawn from the shared illustration kit
 (`design-system/src/storybook-docs/illustrations/`, the Illustration kit page in

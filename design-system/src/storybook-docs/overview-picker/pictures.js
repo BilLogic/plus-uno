@@ -14,6 +14,8 @@ export const componentPictures = {
     [component('containers-section')]: { story: 'header-default', stageWidth: 640 },
     [component('containers-panel')]: { stageWidth: 800 },
     [component('containers-modal')]: { stageWidth: 800 },
+    [component('text-and-data-display-canvas')]: { stageWidth: 720 },
+    [component('forms-and-inputs-file-upload-file-item')]: { stageWidth: 640 },
     [component('containers-popup')]: { story: 'type-menu' },
     [component('images-and-icons-logo')]: { story: 'lockup' },
     [component('buttons-close-button')]: { story: 'tones' },
