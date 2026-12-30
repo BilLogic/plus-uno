@@ -12,7 +12,7 @@ export const componentPictures = {
     [component('containers-frame')]: { story: 'without-browser-frame', stageWidth: 1280 },
     [component('containers-page')]: { story: 'header-and-banner', stageWidth: 960 },
     [component('containers-section')]: { story: 'header-default', stageWidth: 640 },
-    [component('containers-panel')]: { stageWidth: 800 },
+    [component('containers-panel')]: { stageWidth: 1280 },
     [component('containers-modal')]: { stageWidth: 800 },
     [component('text-and-data-display-canvas')]: { stageWidth: 720 },
     [component('forms-and-inputs-file-upload-file-item')]: { stageWidth: 640 },
