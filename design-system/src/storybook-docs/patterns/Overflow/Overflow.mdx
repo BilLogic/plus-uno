@@ -4,10 +4,8 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 import * as OverflowStories from './Overflow.stories.jsx';
-import { FOLD_STAGE, NARROW, TABLE_STAGE } from './overflowDemo.jsx';
 import { CODE, ClippedCellNoTextCase, ClippedCellOpensTextCase, ClippedSectionTitleCase, FadedListCase, ShowMoreWithCountCase, WrappedSectionTitleCase } from './OverflowCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 <Meta title="Patterns/States/Overflow" tags={['manifest']} />
@@ -43,12 +41,13 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 Pick by what the text is. Wrap when it must be read whole; truncate when the room is fixed and the full text can be reached; fold a list; page a table.
 
-<TypeGrid>
-<TypeCard of={OverflowStories.WrapTitlesAndErrors} to="#wrap-titles-and-messages" title="Wrap" stage={NARROW}>Titles, labels, errors and notifications take more lines. They never end in an ellipsis.</TypeCard>
-<TypeCard of={OverflowStories.TruncatedCell} to="#a-cell" title="Truncate with a Tooltip" stage={TABLE_STAGE}>A cell ends in an ellipsis on one line. Its full text opens on hover and focus, only while it is clipped.</TypeCard>
-<TypeCard of={OverflowStories.FoldedTagGroup} to="#fold-a-tag-group" title="Fold a list" stage={FOLD_STAGE}>A Tag group keeps one line and folds the rest behind +n. For other lists, "Show n more" and "Show less" are built from a Button and `useShowMore`; no component carries them.</TypeCard>
-<TypeCard of={OverflowStories.PagedInFooter} to="#page-a-table" title="Page a table" stage={TABLE_STAGE}>A table pages instead of growing. A Dynamic table draws its own pager; a Static table takes a Pagination in its footer.</TypeCard>
-</TypeGrid>
+<ComponentExample of={OverflowStories.WrapTitlesAndErrors} title="Wrap: titles and messages" description="Titles, labels, errors and notifications take more lines. They never end in an ellipsis." />
+
+<ComponentExample of={OverflowStories.TruncatedCellTooltip} title="A cell" description="Truncate with a Tooltip: one line ending in an ellipsis, the full text opening on hover and focus only while it is clipped. A short cell in the same column is not a tab stop." />
+
+<ComponentExample of={OverflowStories.FoldedTagGroup} title="Fold: a Tag group" description="A Tag group keeps one line and folds the rest behind +n; click it to open the folded tags. For other lists, &quot;Show n more&quot; and &quot;Show less&quot; are built from a Button and `useShowMore`; no component carries them." />
+
+<ComponentExample of={OverflowStories.PagedInFooter} title="Page a table" description="A table pages instead of growing. A Dynamic table draws its own range and pager at the end of its footer; a Static table takes a Pagination in its footer." />
 
 </div>
 
@@ -56,15 +55,7 @@ Pick by what the text is. Wrap when it must be read whole; truncate when the roo
 
 ## Key cases
 
-<ComponentExample of={OverflowStories.WrapTitlesAndErrors} title="Wrap: titles and messages" description="A narrow Section title and its error message both run onto multiple lines so every word stays visible." />
-
 <ComponentExample of={OverflowStories.TruncatedTags} title="A tag" description="A Tag stops at its maxWidth, 180 by default, and a Status tag at 200. A clipped tag becomes a tab stop so its Tooltip opens on focus." />
-
-<ComponentExample of={OverflowStories.TruncatedCellTooltip} title="A cell" description="A table cell stays one line and ends in an ellipsis. A short cell in the same column is not a tab stop and has no Tooltip. Hover or tab to the clipped note to open its Tooltip." />
-
-<ComponentExample of={OverflowStories.FoldedTagGroup} title="Fold: a Tag group" description="Click +n to open the menu of folded tags." />
-
-<ComponentExample of={OverflowStories.PagedInFooter} title="Page a table" description="A Dynamic table draws its own range and pager at the end of its footer; a Static table takes a Pagination in its footer. Use the pager to switch pages." />
 
 Two cases carry more than the one-line rule.
 

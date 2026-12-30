@@ -12,10 +12,10 @@ The kinds of form and how a form takes and checks what someone types: when it va
 
 There is no Form component or container. A form is a `Fieldset` of fields inside a host, and the host owns the title and the footer. Pick the kind by the task; its host page has the layout, the footer and the sizes.
 
-- **Settings.** Values saved as a group, on their own page.
-- **Create.** A rare, critical task with fewer than five fields.
-- **Quick edit.** A short edit of a row, with the page still in view.
-- **In steps.** A long form someone works through.
+- **Settings.** Values saved as a group, on their own page. Hosted by the Section page header: its title is the page's h1, and a page saved by one submit puts its groups in subsections.
+- **Create.** A rare, critical task with fewer than five fields. Hosted by a Modal, which owns its footer; a confirm on the way out stays in the same Modal.
+- **Quick edit.** A short edit of a row, with the page still in view. Hosted by a Panel, which shows its footer only while editing.
+- **In steps.** A long form someone works through: one group of fields per step, under the steps in the Sidebar. Hosted by the multi-step task on Frame, with one footer for every step: Common actions.
 
 ## Marks and help
 

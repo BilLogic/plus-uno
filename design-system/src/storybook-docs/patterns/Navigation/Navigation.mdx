@@ -45,19 +45,11 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 Four tiers, from the whole app down to one record. A quick look is a layer, not a tier; steps move within a level.
 
 <TypeGrid>
-<TypeCard of={NavigationStories.TierAreas} to="#1-areas" title="1 · Areas" stage={SIDEBAR_STAGE}>Go to: the Sidebar's fixed items. The selected row takes the selected fill.</TypeCard>
-<TypeCard of={NavigationStories.TierOpenItems} to="#1b-open-items" title="1b · Open items" stage={SIDEBAR_STAGE}>Records the person opened, a session or a student, as temporary items in the Sidebar: add and remove, then go to.</TypeCard>
-<TypeCard of={NavigationStories.TierViews} to="#2-views" title="2 · Views" stage={SMALL_STAGE}>Pill views in a Section's header swap their content in place; page tabs under the page title slide it.</TypeCard>
-<TypeCard of={NavigationStories.TierDrill} to="#3-drill-in-and-climb-out" title="3 · Drill in and climb out" stage={STAGE}>A record page with a breadcrumb: the record's place, parents only. Climb out through the breadcrumb.</TypeCard>
+<TypeCard of={NavigationStories.TierAreas} title="1 · Areas" stage={SIDEBAR_STAGE}>Go to: the Sidebar's fixed items. The selected row takes the selected fill.</TypeCard>
+<TypeCard of={NavigationStories.TierOpenItems} title="1b · Open items" stage={SIDEBAR_STAGE}>Records the person opened, a session or a student, as temporary items in the Sidebar: add and remove, then go to.</TypeCard>
+<TypeCard of={NavigationStories.TierViews} title="2 · Views" stage={SMALL_STAGE}>Pill views in a Section's header swap their content in place; page tabs under the page title slide it.</TypeCard>
+<TypeCard of={NavigationStories.TierDrill} title="3 · Drill in and climb out" stage={STAGE}>A record page with a breadcrumb: the record's place, parents only. Climb out through the breadcrumb.</TypeCard>
 </TypeGrid>
-
-<ComponentExample of={NavigationStories.TierAreas} title="1 · Areas" description="Clicking an area item moves the selected fill and marks the current page." />
-
-<ComponentExample of={NavigationStories.TierOpenItems} title="1b · Open items" description="Temporary session items under Sessions, named by time and tutor; click to open or dismiss with the close button." />
-
-<ComponentExample of={NavigationStories.TierViews} title="2 · Views" description="Pill views in a Section's header swap content in place as you switch tabs." />
-
-<ComponentExample of={NavigationStories.TierDrill} title="3 · Drill in and climb out" description="Maya Rodriguez's record page with a Students link in the breadcrumb above the title." />
 
 </div>
 

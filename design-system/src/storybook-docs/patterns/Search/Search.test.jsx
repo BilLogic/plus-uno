@@ -1,16 +1,8 @@
-import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import { CODE, CountBareCase, CountInWordsCase, ScopeNamedCase, ScopeUnnamedCase } from './SearchCases.jsx';
 
 vi.mock('@storybook/addon-docs/blocks', () => import('@/storybook-docs/lib/addon-docs-blocks-mock.jsx'));
-
-describe('Search live example links', () => {
-    it('links every TypeCard anchor to a unique ComponentExample heading id in Search.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Search.mdx'), 3);
-    });
-});
 
 describe('Search do and don\'t cases', () => {
     it('prints consumer code for all four examples', () => {

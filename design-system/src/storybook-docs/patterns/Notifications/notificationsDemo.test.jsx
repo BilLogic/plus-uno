@@ -95,6 +95,6 @@ describe('InboxInSidebar (Patterns › Notifications)', () => {
     });
 
     it('links every TypeCard anchor to a unique ComponentExample heading id in Notifications.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Notifications.mdx'), 7);
+        expectTypeCardAnchors(join(__dirname, 'Notifications.mdx'), 4);
     });
 });

@@ -3,10 +3,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 
 import * as LoadingStories from './Loading.stories.jsx';
-import { KIND_STAGE } from './loadingDemo.jsx';
 import { CODE, MenuOneRowCase, MenuSkeletonRowsCase, SkeletonInShape, SpinnerInBlank } from './LoadingCases.jsx';
 import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -37,21 +35,6 @@ import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 <div className="sb-ds-doc-section">
 
-## By what is loading
-
-Four kinds of wait. Each has its own shape in the 1 to 10 s band; the time bands are the same for all.
-
-<TypeGrid>
-<TypeCard of={LoadingStories.KindList} to="#a-list-or-cards" title="A list or cards" stage={KIND_STAGE}>A skeleton in the real shape, so the layout stays still.</TypeCard>
-<TypeCard of={LoadingStories.KindAction} to="#a-button-action" title="A button action" stage={KIND_STAGE}>A spinner inside the button that started it. The fields stay as they are.</TypeCard>
-<TypeCard of={LoadingStories.KindPage} to="#a-whole-page" title="A whole page" stage={KIND_STAGE}>The Frame and page header draw first; each Section fills as its data arrives.</TypeCard>
-<TypeCard of={LoadingStories.KindMenu} to="#a-menu" title="A menu" stage={KIND_STAGE}>One "Loading options" row, never a skeleton. Fetch items before the click where you can.</TypeCard>
-</TypeGrid>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
 ## Across time
 
 <DocsInteractivePlayground of={LoadingStories.Timeline} description="Pick what is loading and scrub the time, or press Play. Under 1 s nothing new appears; from 1 to 10 s the shape above; past 10 s a Flag says so, or a labeled progress bar for a long job. Under reduced motion the shimmer holds still and Play steps a band at a time." />
@@ -60,15 +43,23 @@ Four kinds of wait. Each has its own shape in the 1 to 10 s band; the time bands
 
 <div className="sb-ds-doc-section">
 
+## By what is loading
+
+Four kinds of wait. Each has its own shape in the 1 to 10 s band; the time bands are the same for all.
+
+<ComponentExample of={LoadingStories.KindList} title="A list or cards" description="A skeleton in the real shape, so the layout stays still." />
+
+<ComponentExample of={LoadingStories.KindAction} title="A button action" description="A spinner inside the button that started the save, and Cancel waits with it. The fields stay as they are." />
+
+<ComponentExample of={LoadingStories.KindPage} title="A whole page" description="The Frame and page header draw first; each Section fills as its data arrives." />
+
+<ComponentExample of={LoadingStories.KindMenu} title="A menu" description="One &quot;Loading options&quot; row, never a skeleton. Fetch items before the click where you can." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Key cases
-
-<ComponentExample of={LoadingStories.KindList} title="A list or cards" />
-
-<ComponentExample of={LoadingStories.KindAction} title="A button action" description="The spinner sits in the button that started the save, and Cancel waits with it." />
-
-<ComponentExample of={LoadingStories.KindPage} title="A whole page" />
-
-<ComponentExample of={LoadingStories.KindMenu} title="A menu" />
 
 <ComponentExample of={LoadingStories.KeyUnderOneSecond} title="Under 1 s" description="Click a column header to sort the existing rows." />
 

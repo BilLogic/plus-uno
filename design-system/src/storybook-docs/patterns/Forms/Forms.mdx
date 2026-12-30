@@ -43,21 +43,13 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 There is no Form component or container. A form is a `Fieldset` of fields inside a host, and the host owns the title and the footer. Pick the kind by the task; its host page has the layout, the footer and the sizes.
 
 <TypeGrid>
-<TypeCard of={FormsStories.KindSettingsPage} to="#settings" title="Settings" stage={PAGE_WIDTH}>Values saved as a group, on their own page.</TypeCard>
-<TypeCard of={FormsStories.KindCreate} to="#create" title="Create" stage={STAGE}>A rare, critical task with fewer than five fields.</TypeCard>
-<TypeCard of={FormsStories.KindQuickEdit} to="#quick-edit" title="Quick edit" stage={STAGE}>A short edit of a row, with the page still in view.</TypeCard>
-<TypeCard of={FormsStories.KindSteps} to="#in-steps" title="In steps" stage={STAGE}>A long form someone works through.</TypeCard>
+<TypeCard of={FormsStories.KindSettingsPage} title="Settings" stage={PAGE_WIDTH}>Values saved as a group, on their own page. Hosted by the <DocsLink id="components-containers-section">Section</DocsLink> page header: its title is the page's h1, and a page saved by one submit puts its groups in subsections.</TypeCard>
+<TypeCard of={FormsStories.KindCreate} title="Create" stage={STAGE}>A rare, critical task with fewer than five fields. Hosted by a <DocsLink id="components-containers-modal">Modal</DocsLink>, which owns its footer; a confirm on the way out stays in the same Modal.</TypeCard>
+<TypeCard of={FormsStories.KindQuickEdit} title="Quick edit" stage={STAGE}>A short edit of a row, with the page still in view. Hosted by a <DocsLink id="components-containers-panel">Panel</DocsLink>, which shows its footer only while editing.</TypeCard>
+<TypeCard of={FormsStories.KindSteps} title="In steps" stage={STAGE}>A long form someone works through: one group of fields per step, under the steps in the Sidebar. Hosted by the multi-step task on <DocsLink id="components-containers-frame">Frame</DocsLink>, with one footer for every step: <DocsLink id="patterns-common-actions">Common actions</DocsLink>.</TypeCard>
 </TypeGrid>
 
-<ComponentExample of={FormsStories.KindSettingsPage} title="Settings" description={<>Hosted by the <DocsLink id="components-containers-section">Section</DocsLink> page header: its title is the page's h1, and a settings page saved by one submit puts its groups in subsections.</>} />
-
 <ComponentExample of={FormsStories.KindInstantSettings} title="Instant settings" description="Settings that apply at once sit in grouped SettingRows under section headings on the page, with a hairline between rows and no card per row: Switch (with no own label), compact Select, and connection rows with StatusTag beside the label and Button at the end. Flipping a Switch saves immediately and confirms with a Flag." />
-
-<ComponentExample of={FormsStories.KindCreate} title="Create" description={<>Hosted by a <DocsLink id="components-containers-modal">Modal</DocsLink>, which owns its footer. A confirm on the way out stays in the same Modal.</>} />
-
-<ComponentExample of={FormsStories.KindQuickEdit} title="Quick edit" description={<>Hosted by a <DocsLink id="components-containers-panel">Panel</DocsLink>, which owns its footer and shows it only while editing.</>} />
-
-<ComponentExample of={FormsStories.KindSteps} title="In steps" description={<>Hosted by the multi-step task on <DocsLink id="components-containers-frame">Frame</DocsLink>: one group of fields per step, under the steps in the Sidebar. The task owns the footer, one for every step, whatever the question: Save and exit at the start with the link look, Back, then Next or Finish. There is no centered Back and Continue and no progress dots. The footer rule: <DocsLink id="patterns-common-actions">Common actions</DocsLink>.</>} />
 
 </div>
 

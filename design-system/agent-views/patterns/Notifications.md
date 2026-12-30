@@ -21,10 +21,6 @@ Four components carry every message. Each component page holds its appearances; 
 
 One banner at a time, scrolling with its content. The Frame tier is system news. The Page tier is about this page. The Section tier is about this collection. The Page has a `banner` slot. The Frame has none, so a Frame-tier Banner goes in the content, set where its tier says.
 
-- **Frame.** System news across the whole width, above the Sidebar and the page.
-- **Page.** Under the page header, about this page.
-- **Section.** At the top of one collection, about that collection.
-
 ## Severity
 
 - **Four statuses, the words first.** Information, success, warning, danger. The fill and icon show it; the words say it, because the icon is hidden from screen readers. Each component names an appearance in its own word: Flag says error where SectionMessage and Banner say danger.

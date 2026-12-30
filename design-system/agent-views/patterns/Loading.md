@@ -8,28 +8,15 @@ What to show while PLUS fetches or saves something. Two inputs decide it: what i
 
 **Storybook page:** `design-system/src/storybook-docs/patterns/Loading/Loading.mdx`
 
-## By what is loading
-
-Four kinds of wait. Each has its own shape in the 1 to 10 s band; the time bands are the same for all.
-
-- **A list or cards.** A skeleton in the real shape, so the layout stays still.
-- **A button action.** A spinner inside the button that started it. The fields stay as they are.
-- **A whole page.** The Frame and page header draw first; each Section fills as its data arrives.
-- **A menu.** One "Loading options" row, never a skeleton. Fetch items before the click where you can.
-
 ## Across time
 
 - Pick what is loading and scrub the time, or press Play. Under 1 s nothing new appears; from 1 to 10 s the shape above; past 10 s a Flag says so, or a labeled progress bar for a long job. Under reduced motion the shimmer holds still and Play steps a band at a time.
 
+## By what is loading
+
+Four kinds of wait. Each has its own shape in the 1 to 10 s band; the time bands are the same for all.
+
 ## Key cases
-
-- **A list or cards.**
-
-- **A button action.** The spinner sits in the button that started the save, and Cancel waits with it.
-
-- **A whole page.**
-
-- **A menu.**
 
 - **Under 1 s.** Click a column header to sort the existing rows.
 
