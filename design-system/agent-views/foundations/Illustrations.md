@@ -51,7 +51,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | `no-matches` | A search or filter found nothing. | Admin, Research and Toolkit tables (160) and Clip library (240). |
 | `first-sign-in` | A tutor signs in for the first time and waits for a first session. | Home and Reflections, for a new tutor (240). |
 | `what-a-goal-is` | What a goal is, before a student has any. | A studentu2019s Goals tab (160). |
-| `module-complete` | An onboarding module is done. | Onboarding, Module done (240). |
+| `module-complete` | An onboarding module is done. | Held for a redraw: its stairs stop dead at the frame edge. Module done shows the module cover. |
 | `no-access` | A page, link or account the person cannot open. | An expired roster link (240). |
 | `demo-supervisor` | The Supervisor choice. Always shown beside `demo-tutor`. | Try a demo (160). |
 | `demo-tutor` | The Tutor choice. Always shown beside `demo-supervisor`. | Try a demo (160). |

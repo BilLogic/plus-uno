@@ -203,7 +203,7 @@ describe('Training › OnboardingModuleView Reflect and Module done', () => {
         expect(screen.getByRole('heading', { level: 2, name: /^Module \d+ of 10 done$/ })).toBeInTheDocument();
         expect(screen.getByText('Module 5 of 10 done')).toBeInTheDocument();
         expect(screen.getByText('Five modules to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
-        expect(document.querySelector('[data-scene="module-complete"]')).toBeInTheDocument();
+        expect(document.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     });

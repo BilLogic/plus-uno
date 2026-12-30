@@ -15,7 +15,8 @@ import {
     TextArea,
     VisuallyHidden,
     StepStage,
-    useBlockedSubmit, Illustration } from '@/components';
+    useBlockedSubmit,
+} from '@/components';
 
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
@@ -260,7 +261,7 @@ ReflectStep.propTypes = {
     notice: PropTypes.node,
 };
 
-/** Module done: the module-complete scene, "Module N of M done", and how many modules and lessons are left before session sign-up and which module is next. */
+/** Module done: the module's cover, "Module N of M done", and how many modules and lessons are left before session sign-up and which module is next. */
 const ModuleDoneStep = ({ module, lessonsLeft }) => {
     const { left, next } = leftAfter(module);
     const toGo = [[left, 'module'], [lessonsLeft, 'lesson']]
@@ -269,7 +270,14 @@ const ModuleDoneStep = ({ module, lessonsLeft }) => {
         .join(' and ');
     return (
         <div style={column('var(--stack-2xl)')}>
-            <Illustration scene="module-complete" size={240} style={{ maxInlineSize: '100%' }} />
+            {module.cover ? (
+                <div
+                    data-testid="module-cover"
+                    style={{ aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: 'var(--radius-lg)' }}
+                >
+                    <Image src={module.cover} alt="" style={{ inlineSize: '100%', blockSize: '100%', objectFit: 'cover' }} />
+                </div>
+            ) : null}
             <Heading as="h2" size="lg">{`Module ${module.number} of ${module.total} done`}</Heading>
             {toGo ? (
                 <p className="body-md" style={{ margin: 0, color: 'var(--ds-text)' }}>
