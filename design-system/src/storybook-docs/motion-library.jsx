@@ -54,6 +54,7 @@ import {
 } from './illustrations/motion-transitions-place.jsx';
 import { SoundCell } from './motion-section.jsx';
 import { typeStyle } from './lib/type-style.js';
+import { RoomyContext } from './motion-library-scenes.jsx';
 import './motion-library.css';
 
 const TIER_TITLES = {
@@ -536,7 +537,7 @@ const BentoGrid = ({ rows, renderCard }) => {
             data-size={cell.size}
             style={{ flexGrow: cell.span, flexBasis: 0 }}
         >
-            {renderCard(cell.row)}
+            <RoomyContext.Provider value={cell.size === 'hero'}>{renderCard(cell.row)}</RoomyContext.Provider>
         </div>
     );
     return (

@@ -8,7 +8,7 @@
  * picture: the stage renders it `inert`, so nothing in it takes focus or adds a
  * second page landmark.
  */
-import React from 'react';
+import React, { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { motion } from 'motion/react';
 import {
@@ -119,26 +119,53 @@ const APP = { width: 1024, height: 600, scale: 0.7 };
 /** The card shows the part of the app that moves, at a size that can be read. */
 const APP_VIEW = { width: 420, height: 280 };
 
-export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, activeTab = 'home', children }) => (
-    <div style={{ position: 'relative', width: APP_VIEW.width * APP.scale, height: APP_VIEW.height * APP.scale, overflow: 'hidden', borderRadius: 'var(--radius-md)', boxShadow: 'var(--ds-shadow-raised)' }}>
-        {/* A side panel opens on the right, so its pictures show that end of the app. */}
-        <div style={{ position: 'absolute', insetBlockStart: 0, insetInlineStart: panel ? (APP_VIEW.width - APP.width) * APP.scale : 0, width: APP.width, height: APP.height, transform: `scale(${APP.scale})`, transformOrigin: 'top left' }}>
-            <Frame
-                contentAs="div"
-                style={{ width: APP.width, height: APP.height, minHeight: 0 }}
-                sidebarDocked={sidebarDocked}
-                panel={panel}
-                panelOpen={panelOpen}
-                onPanelOpenChange={NOOP}
-                panelStorageKey={null}
-                sidebar={<Sidebar user="tutor" activeTabId={activeTab} account={ACCOUNT} storageKey={null} />}
-            >
-                {children}
-            </Frame>
+/** True in a large Motion library tile: the app shows more of itself, near real size. */
+export const RoomyContext = createContext(false);
+const ROOMY = { scale: 0.85, height: 460, minWidth: 400 };
+
+export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, activeTab = 'home', overlay, children }) => {
+    const roomy = useContext(RoomyContext);
+    const ref = useRef(null);
+    const [room, setRoom] = useState(0);
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return undefined;
+        const measure = () => setRoom(el.clientWidth);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [roomy]);
+    const large = roomy && room >= ROOMY.minWidth;
+    const scale = large ? ROOMY.scale : APP.scale;
+    const view = large
+        ? { width: Math.min(room, APP.width * scale), height: Math.min(ROOMY.height, APP.height * scale) }
+        : { width: APP_VIEW.width * APP.scale, height: APP_VIEW.height * APP.scale };
+    return (
+        <div ref={ref} style={{ display: 'flex', justifyContent: 'center', width: roomy ? '100%' : undefined }}>
+            <div style={{ position: 'relative', flex: 'none', width: view.width, height: view.height, overflow: 'hidden', borderRadius: 'var(--radius-md)', boxShadow: 'var(--ds-shadow-raised)' }}>
+                {/* A side panel opens on the right, so its pictures show that end of the app. */}
+                <div style={{ position: 'absolute', insetBlockStart: 0, insetInlineStart: panel ? view.width - APP.width * scale : 0, width: APP.width, height: APP.height, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+                    <Frame
+                        contentAs="div"
+                        style={{ width: APP.width, height: APP.height, minHeight: 0 }}
+                        sidebarDocked={sidebarDocked}
+                        panel={panel}
+                        panelOpen={panelOpen}
+                        onPanelOpenChange={NOOP}
+                        panelStorageKey={null}
+                        sidebar={<Sidebar user="tutor" activeTabId={activeTab} account={ACCOUNT} storageKey={null} />}
+                    >
+                        {children}
+                    </Frame>
+                </div>
+                {overlay}
+            </div>
         </div>
-    </div>
-);
+    );
+};
 MiniApp.propTypes = {
+    overlay: PropTypes.node,
     sidebarDocked: PropTypes.bool,
     panel: PropTypes.node,
     panelOpen: PropTypes.bool,
@@ -156,7 +183,7 @@ SessionPage.propTypes = { title: PropTypes.string };
 
 /** A 4-column dialog is wider than a card, so its picture is scaled down whole. */
 const SessionDialog = ({ title = 'Move this session?', children, primary = 'Move session' }) => (
-    <div style={{ zoom: 0.6, display: 'flex', justifyContent: 'center', width: '100%' }}>
+    <div style={{ zoom: useContext(RoomyContext) ? 0.85 : 0.6, display: 'flex', justifyContent: 'center', width: '100%' }}>
     <Modal
         inline="static"
         open
@@ -207,6 +234,34 @@ const overlayScene = (node, from = { opacity: 0 }) => ({ event, step, spec }) =>
     <Move show={present(event, step)} spec={spec} from={from} style={{ width: '100%' }}>{node}</Move>
 );
 
+/** A large tile shows the dialog where it opens: over the app. */
+const OverApp = ({ children }) => {
+    if (!useContext(RoomyContext)) return children;
+    return (
+        <MiniApp overlay={<div style={{ position: 'absolute', inset: 0, display: 'grid', alignContent: 'center', background: 'var(--ds-blanket)' }}><div style={{ '--ds-blanket': 'transparent' }}>{children}</div></div>}>
+            <SessionPage />
+        </MiniApp>
+    );
+};
+OverApp.propTypes = { children: PropTypes.node };
+
+const modalDialog = ({ event, step, spec }) => {
+        if (event?.event === 'swap') {
+            return (
+                <SessionDialog title={landed(step) ? 'Session moved' : 'Move this session?'} primary={landed(step) ? 'Done' : 'Move session'}>
+                    <Move key={step} show={landed(step) || step === 'start'} spec={spec}>
+                        <Text>{landed(step) ? 'Ava and her family get an email with the new time.' : 'Ava Thompson’s session moves to Thursday at 4:30 PM.'}</Text>
+                    </Move>
+                </SessionDialog>
+            );
+        }
+        return (
+            <Move show={present(event, step)} spec={spec} from={{ opacity: 0, scale: isExit(event) ? 0.98 : 0.96 }}>
+                <SessionDialog />
+            </Move>
+        );
+};
+
 /* Containers ------------------------------------------------------------- */
 
 const CONTAINER_SCENES = {
@@ -249,22 +304,7 @@ const CONTAINER_SCENES = {
         const open = name === 'panel-dock' ? landed(step) : !landed(step);
         return <MiniApp panel={<StudentPanel />} panelOpen={open}><SessionPage /></MiniApp>;
     },
-    Modal: ({ event, step, spec }) => {
-        if (event?.event === 'swap') {
-            return (
-                <SessionDialog title={landed(step) ? 'Session moved' : 'Move this session?'} primary={landed(step) ? 'Done' : 'Move session'}>
-                    <Move key={step} show={landed(step) || step === 'start'} spec={spec}>
-                        <Text>{landed(step) ? 'Ava and her family get an email with the new time.' : 'Ava Thompson’s session moves to Thursday at 4:30 PM.'}</Text>
-                    </Move>
-                </SessionDialog>
-            );
-        }
-        return (
-            <Move show={present(event, step)} spec={spec} from={{ opacity: 0, scale: isExit(event) ? 0.98 : 0.96 }}>
-                <SessionDialog />
-            </Move>
-        );
-    },
+    Modal: (props) => <OverApp>{modalDialog(props)}</OverApp>,
     Page: ({ event, step, spec }) => {
         if (event?.event === 'tabs-shadow') {
             return (
