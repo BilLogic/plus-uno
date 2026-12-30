@@ -3,7 +3,7 @@ import { packBento } from './motion-library.jsx';
 
 const row = (name, tier = 'component') => ({ name, tier, events: [] });
 const namesIn = (bands) =>
-    bands.flatMap((band) => band.cells.flatMap((cell) => (cell.stack ?? [cell]).map((tile) => tile.row.name)));
+    bands.flatMap((band) => band.cells.map((tile) => tile.row.name));
 
 const rows = [
     row('A'), row('B'), row('Frame', 'container'), row('Modal', 'container'), row('C'), row('D'),
@@ -18,10 +18,9 @@ describe('packBento', () => {
         }
     });
 
-    it('stacks two small tiles beside a large one', () => {
-        const [band] = packBento(rows.slice(0, 3), 3);
-        expect(band.cells[0].stack.map((tile) => tile.row.name)).toEqual(['A', 'B']);
-        expect(band.cells[1].size).toBe('hero');
+    it('gives a screen a band to itself', () => {
+        const bands = packBento(rows.slice(0, 3), 3);
+        expect(bands.map((band) => namesIn([band]))).toEqual([['A', 'B'], ['Frame']]);
     });
 
     it('does not leave a lone small tile across the page after a full row', () => {

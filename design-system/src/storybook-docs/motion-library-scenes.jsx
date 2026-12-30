@@ -276,7 +276,9 @@ GreyScreen.propTypes = { children: PropTypes.node };
 const CONTAINER_SCENES = {
     Blanket: ({ event, step, spec }) => (
         <GreyScreen>
-            <Move show={present(event, step)} spec={spec} style={{ position: 'absolute', inset: 0, background: 'var(--ds-blanket)' }} />
+            <Move show={present(event, step)} spec={spec} style={{ position: 'absolute', inset: 0, display: 'grid', alignContent: 'center', background: 'var(--ds-blanket)' }}>
+                <div style={{ '--ds-blanket': 'transparent' }}><SessionDialog /></div>
+            </Move>
         </GreyScreen>
     ),
     Card: ({ event, step }) => (
@@ -563,23 +565,28 @@ const PATTERN_SCENES = {
         }
         if (name === 'view' || name === 'swap') {
             return (
-                <Column>
+                <MiniApp>
+                <Column gap="var(--stack-lg)">
+                    <PageHeader title="Sessions" titleAs="div" />
                     <Tabs aria-label="Sessions" value={on ? 'past' : 'upcoming'} onValueChange={NOOP}>
                         <Tabs.Tab value="upcoming">Upcoming</Tabs.Tab>
                         <Tabs.Tab value="past">Past</Tabs.Tab>
                     </Tabs>
                     <Move key={step} show spec={spec}><Roster rows={on ? [['Nov 9', 'Done'], ['Nov 16', 'Done']] : ROSTER.slice(0, 2)} /></Move>
                 </Column>
+                </MiniApp>
             );
         }
         const deep = name === 'drill' ? on : !on;
         return (
-            <Column>
+            <MiniApp>
+            <Column gap="var(--stack-lg)">
                 <Breadcrumb label="Student breadcrumb" items={deep ? [{ text: 'Students', onClick: NOOP }, { text: 'Ava Thompson', onClick: NOOP }] : [{ text: 'Students', onClick: NOOP }]} />
                 <Move key={step} show spec={spec} from={{ opacity: 0, x: name === 'drill' ? 24 : -24 }}>
                     {deep ? <Card title="Ava Thompson" description="Grade 6 Math · 2 goals" /> : <Roster />}
                 </Move>
             </Column>
+            </MiniApp>
         );
     },
     Notifications: ({ event, step, spec }) => {

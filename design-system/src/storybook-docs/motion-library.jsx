@@ -461,7 +461,7 @@ const BLANK_FILTERS = Object.freeze({
 /* A card is large when its demo draws a whole screen or dialog, wide when it draws a
  * table, and small otherwise. Sizes follow what is drawn, not the tier. */
 const HERO_ROWS = new Set(['container:Frame', 'container:Modal', 'container:Page', 'pattern:Navigation', 'component:Sidebar']);
-const WIDE_ROWS = new Set(['component:DynamicTable', 'component:TreeTable', 'component:FileItem', 'component:FileUpload', 'component:ProgressTracker', 'component:NavigationMenu', 'component:Cascader', 'component:AiNoteCleanup', 'component:TimeTracks', 'component:Canvas']);
+const WIDE_ROWS = new Set(['component:DynamicTable', 'component:TreeTable', 'component:FileItem', 'component:FileUpload', 'component:ProgressTracker', 'component:NavigationMenu', 'component:Cascader', 'component:AiNoteCleanup', 'component:TimeTracks', 'component:Canvas', 'container:Blanket']);
 const sizeOf = (row) => {
     const key = `${row.tier}:${row.name}`;
     if (HERO_ROWS.has(key)) return 'hero';
@@ -470,8 +470,8 @@ const sizeOf = (row) => {
 
 /**
  * Packs rows, in their given order, into bands that always fill the width, so no
- * filter or column count leaves an empty cell. A band is a row of tiles that share
- * its height and width, or a large tile beside two small ones stacked.
+ * filter or column count leaves an empty cell. A screen takes a band to itself,
+ * so it fills the width and the band takes its height.
  */
 export function packBento(rows, columns) {
     const bands = [];
@@ -482,36 +482,22 @@ export function packBento(rows, columns) {
         open = [];
         used = 0;
     };
-    for (let i = 0; i < rows.length; i += 1) {
-        const size = columns === 1 ? 'small' : sizeOf(rows[i]);
-        const tile = { row: rows[i], size, span: size === 'small' ? 1 : 2 };
-        if (size === 'hero' && columns >= 3) {
-            const following = rows.slice(i + 1, i + 3).filter((r) => sizeOf(r) === 'small');
-            if (open.length === 2) {
-                bands.push({ cells: [{ stack: open, span: 1 }, tile] });
-                open = [];
-                used = 0;
-                continue;
-            }
-            if (open.length === 0 && following.length === 2) {
-                bands.push({ cells: [tile, { stack: following.map((row) => ({ row, size: 'small', span: 1 })), span: 1 }] });
-                i += 2;
-                continue;
-            }
-        }
-        if (used + tile.span > columns) close();
-        open.push(tile);
-        used += tile.span;
+    rows.forEach((row) => {
+        const size = columns === 1 ? 'small' : sizeOf(row);
+        const span = { hero: columns, wide: 2, small: 1 }[size];
+        if (used + span > columns) close();
+        open.push({ row, size, span });
+        used += span;
         if (used >= columns) close();
-    }
+    });
     close();
     // A lone small tile stretched across the page reads as empty: share the band above.
-    const last = bands.at(-1);
-    const prior = bands.at(-2);
-    if (columns >= 3 && last?.cells.length === 1 && last.cells[0].span === 1 && !last.cells[0].stack
-        && prior?.cells.length === 3 && prior.cells.every((c) => !c.stack)) {
-        last.cells.unshift(prior.cells.pop());
-    }
+    bands.forEach((band, i) => {
+        const prior = bands[i - 1];
+        if (columns >= 3 && band.cells.length === 1 && band.cells[0].size === 'small' && prior?.cells.length === 3) {
+            band.cells.unshift(prior.cells.pop());
+        }
+    });
     return bands;
 }
 
@@ -543,20 +529,8 @@ const BentoGrid = ({ rows, renderCard }) => {
     return (
         <div ref={ref} className="sb-ds-bento" data-columns={columns}>
             {packBento(rows, columns).map((band) => (
-                <div key={band.cells.map((c) => (c.stack ?? [c])[0].row.name).join('+')} className="sb-ds-bento__band">
-                    {band.cells.map((cell) =>
-                        cell.stack ? (
-                            <div
-                                key={`stack:${cell.stack[0].row.name}`}
-                                className="sb-ds-bento__stack"
-                                style={{ flexGrow: cell.span, flexBasis: 0 }}
-                            >
-                                {cell.stack.map(tile)}
-                            </div>
-                        ) : (
-                            tile(cell)
-                        ),
-                    )}
+                <div key={band.cells[0].row.name} className="sb-ds-bento__band">
+                    {band.cells.map(tile)}
                 </div>
             ))}
         </div>
