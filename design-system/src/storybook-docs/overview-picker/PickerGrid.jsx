@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Card, Link, Spinner, Tag } from '@/components';
+import { Card, Link, Spinner } from '@/components';
 import './picker.css';
 
 /**
@@ -9,13 +9,12 @@ import './picker.css';
  * picture is out of the tab order and hidden from screen readers; the name is
  * what both read.
  */
-export const PickerTile = ({ id, name, picture, note, tag }) => (
+export const PickerTile = ({ id, name, picture, note }) => (
     <li className="plus-picker__item">
         <Card surface="default" className="plus-picker__tile">
             <div className="plus-picker__picture" aria-hidden="true" inert>{picture}</div>
             <div className="plus-picker__caption">
                 <Link className="plus-picker__name" href={`?path=/docs/${id}`}>{name}</Link>
-                {tag ? <Tag text={tag} color="blue" /> : null}
                 {note ? <span className="plus-picker__note">{note}</span> : null}
             </div>
         </Card>
@@ -28,7 +27,6 @@ PickerTile.propTypes = {
     name: PropTypes.string.isRequired,
     picture: PropTypes.node,
     note: PropTypes.string,
-    tag: PropTypes.string,
 };
 
 export const PickerGrid = ({ children }) => <ul className="plus-picker not-prose sb-unstyled">{children}</ul>;

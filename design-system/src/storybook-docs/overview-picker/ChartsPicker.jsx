@@ -7,12 +7,6 @@ import { PickerGrid, PickerStatus, PickerTile } from './PickerGrid.jsx';
 import { CHART_SPECIMENS } from './chartSpecimens.jsx';
 import { useNear } from './useNear.js';
 
-/**
- * The charts a screen or component of the product draws. chartsPicker.test.js
- * reads the sources and fails when this list is wrong.
- */
-export const IN_PRODUCT = ['Bar chart', 'Bullet chart', 'Dot rows', 'Line chart', 'Stacked bar chart'];
-
 /** The question each sidebar group answers, and where to start. */
 const QUESTIONS = {
     Comparison: 'Which is bigger? Start with a bar chart, or a bullet chart against a target.',
@@ -63,19 +57,18 @@ const ChartPicture = ({ draw, scale, noLabels }) => {
 
 ChartPicture.propTypes = { draw: PropTypes.func.isRequired, scale: PropTypes.number.isRequired, noLabels: PropTypes.bool };
 
-/** Every chart page, by group, the ones the product draws first and marked. */
+/** Every chart page, by group. */
 export const ChartsPicker = () => {
     const { entries, failed } = useDocsIndex();
     if (!entries) return <PickerStatus failed={failed} />;
     const pages = pagesUnder(entries, 'Data visualizations').filter((page) => page.path.length > 1);
-    const inProduct = (page) => IN_PRODUCT.includes(page.path[1]);
 
     return groupBy(pages, (page) => page.path[0]).map(([group, inGroup]) => (
         <div key={group}>
             <Heading as="h3" size="sm">{group}</Heading>
             {QUESTIONS[group] ? <p>{QUESTIONS[group]}</p> : null}
             <PickerGrid>
-                {[...inGroup.filter(inProduct), ...inGroup.filter((page) => !inProduct(page))].map((page) => {
+                {inGroup.map((page) => {
                     const name = page.path[1];
                     const draw = CHART_SPECIMENS[name];
                     return (
@@ -83,7 +76,6 @@ export const ChartsPicker = () => {
                             key={page.id}
                             id={page.id}
                             name={name}
-                            tag={inProduct(page) ? 'In the product' : undefined}
                             picture={draw ? <ChartPicture draw={draw} scale={ACTUAL_SIZE.has(name) ? 1 : WIDE_STAGE[name] ?? STAGE} noLabels={NO_LABELS.has(name)} /> : null}
                         />
                     );

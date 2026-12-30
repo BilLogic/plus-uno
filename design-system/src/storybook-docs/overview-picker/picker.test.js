@@ -1,22 +1,12 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
-import { IN_PRODUCT } from './ChartsPicker.jsx';
 import { CHART_SPECIMENS } from './chartSpecimens.jsx';
 import { groupBy, pagesUnder, storiesOf } from './docsIndex.js';
 import { SLOTS, requestSlot } from './loadSlots.js';
 
 const SRC = resolve(__dirname, '../..');
-
-const sources = (dir) => readdirSync(dir).flatMap((name) => {
-    const path = resolve(dir, name);
-    if (statSync(path).isDirectory()) return sources(path);
-    return /\.jsx?$/.test(name) && !/\.(stories|test)\./.test(name) ? [path] : [];
-});
-
-/** `Stacked bar chart` -> `StackedBarChart`; `Dot rows` -> `DotRows`. */
-const componentName = (title) => title.split(/[\s-]+/).map((word) => word[0].toUpperCase() + word.slice(1)).join('');
 
 const chartTitles = readdirSync(resolve(SRC, 'dataviz'), { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name !== 'lib')
@@ -28,13 +18,6 @@ const chartTitles = readdirSync(resolve(SRC, 'dataviz'), { withFileTypes: true }
 describe('the charts picker', () => {
     it('has a picture for every chart page', () => {
         expect(Object.keys(CHART_SPECIMENS).sort()).toEqual([...chartTitles].sort());
-    });
-
-    it('marks exactly the charts the product draws', () => {
-        const product = ['flows', 'screens', 'components'].flatMap((dir) => sources(resolve(SRC, dir)))
-            .map((file) => readFileSync(file, 'utf8')).join('\n');
-        const drawn = chartTitles.filter((title) => new RegExp(`<${componentName(title)}[\\s/>]`).test(product));
-        expect(drawn.sort()).toEqual([...IN_PRODUCT].sort());
     });
 });
 
