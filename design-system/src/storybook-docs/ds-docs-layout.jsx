@@ -276,13 +276,16 @@ export function DocsCanvasShell({ description, children, attachSourceBelow = tru
  * @param {string} [props.title] - the appearance, state or size the story shows; leave it out when
  *   the example is the section's only one and its heading already names it, so the page does not repeat itself
  * @param {React.ReactNode} [props.description] - when it applies, in one sentence
+ * @param {'dialog' | 'center'} [props.fit] - for a product story: 'dialog' draws page blocks behind its
+ *   dialog and sizes the box to it, 'center' centers a narrow card
  */
-export function ComponentExample({ of: ofStory, title, description }) {
+export function ComponentExample({ of: ofStory, title, description, fit }) {
+    const canvas = <Canvas of={ofStory} story={{ inline: true }} layout="padded" sourceState="hidden" />;
     return (
         <>
             {title ? <h3 id={exampleSlug(title)}>{title}</h3> : null}
             <DocsCanvasShell description={description}>
-                <Canvas of={ofStory} story={{ inline: true }} layout="padded" sourceState="hidden" />
+                {fit ? <div className={fit === 'dialog' ? 'sb-ds-fit-dialog' : 'sb-ds-fit-center'}>{canvas}</div> : canvas}
             </DocsCanvasShell>
         </>
     );

@@ -1257,3 +1257,35 @@ html[data-color-mode="dark"] .docs-story {
     background: transparent !important;
     border: 0 !important;
 }
+
+/* A product story shown on a component page (ComponentExample fit="dialog"): the dialog sits over
+   grey page blocks, and the box is only as tall as the dialog needs. */
+.sbdocs .sb-ds-fit-dialog [style*='min-height'] {
+    min-height: 0 !important;
+}
+
+.sbdocs .sb-ds-fit-dialog .plus-modal-blanket-inline {
+    --plus-overlay-screen-height: auto;
+    --plus-overlay-max-height: 100dvh;
+    --block: linear-gradient(var(--ds-background-neutral), var(--ds-background-neutral));
+
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-block: calc(2 * var(--card-pad));
+    border-radius: var(--radius-md);
+    background:
+        linear-gradient(var(--ds-blanket), var(--ds-blanket)),
+        var(--block) left var(--card-pad) top var(--card-pad) / 16% calc(100% - 2 * var(--card-pad)) no-repeat,
+        var(--block) left 24% top var(--card-pad) / 30% 8% no-repeat,
+        var(--block) right var(--card-pad) top 24% / 77% 18% no-repeat,
+        var(--block) right var(--card-pad) top 48% / 77% 18% no-repeat,
+        var(--block) right var(--card-pad) top 72% / 77% 18% no-repeat,
+        var(--ds-surface);
+}
+
+.sbdocs .sb-ds-fit-center .plus-container-card {
+    margin-inline: auto;
+}
