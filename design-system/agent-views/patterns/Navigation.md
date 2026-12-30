@@ -14,12 +14,12 @@ Four tiers, from the whole app down to one record. A quick look is a layer, not 
 
 - **1 · Areas.** Go to: the Sidebar's fixed items. The selected row takes the selected fill.
 - **1b · Open items.** Records the person opened, a session or a student, as temporary items in the Sidebar: add and remove, then go to.
-- **2 · Views.** Pill views in a Section's header, or page tabs under the page title. Content swaps in place.
+- **2 · Views.** Pill views in a Section's header swap their content in place; page tabs under the page title slide it.
 - **3 · Drill in and climb out.** A record page with a breadcrumb: the record's place, parents only. Climb out through the breadcrumb.
 
 ## Key cases
 
-- **Page tabs.** Views of one record, at the bottom of the page header. Only the selected indicator glides; content swaps in place.
+- **Page tabs.** Views of one record, at the bottom of the page header. The indicator glides and both tab bodies slide together toward the chosen tab.
 
 - **One tab system per page.** Under page tabs a Section has no views row. A switch such as Status is a quick filter after Search ("Status: Upcoming").
 
@@ -92,7 +92,7 @@ Navigation reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | area | Go to another area | `--ds-motion-spatial-fast` · `--ds-motion-appearance-default` | The Sidebar highlight glides on spatial.fast; the page fades through on appearance.default. |
 | open-item | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | Opening a record adds an open item to the Sidebar; closing one removes it. Picking one is Go to another area. |
-| view | Switch views | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | Only the selected indicator glides; the content swaps in place. |
+| view | Switch views | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | Page tabs: the indicator glides and both bodies slide together toward the chosen tab. Pill views: the fill glides and the content swaps in place. |
 | swap | Swap content in place | `--ds-motion-appearance-fast` | Filters swap the content in place. |
 | drill | Drill into and climb back out | `--ds-motion-spatial-default` | Drilling into a record moves on spatial.default. |
 | climb | Drill into and climb back out | `--ds-motion-spatial-fast` | Climbing out moves on spatial.fast. The Breadcrumb never animates on its own. |

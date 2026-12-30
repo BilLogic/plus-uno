@@ -166,8 +166,8 @@ export const MOTION_REGISTRY = [
     events: {
       focus: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'Border color on appearance.fast. The focus ring never animates.' },
       error: { transition: 'Call attention', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'An error on leaving a field makes room on spatial.fast, then fades in; it fades and the room closes once the field is fixed.' },
-      blocked: { transition: 'Call attention', spatial: 'spatial.fast', note: 'A blocked submit shakes the Modal, or the field with its own button, once. Never bigger on repeat; never in Reduced mode.' },
-      failed: { transition: 'Call attention', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'When the system failed, a message makes room at the top of the Modal or form, then fades in. No shake: the person did nothing wrong. A page-level error is a one-line summary that makes room at the top; focus goes to the first error.', sound: { token: 'error', when: 'the person\'s own submit was rejected (a danger SectionMessage)' } },
+      blocked: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'A blocked submit marks each missing field and moves focus to the first; each message makes room, then fades in. Nothing moves sideways, and the Modal or field stays where it is.' },
+      failed: { transition: 'Call attention', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'When the system failed, a message makes room at the top of the Modal or form, then fades in. The Modal stays still: the person did nothing wrong. A page-level error is a one-line summary that makes room at the top; focus goes to the first error.', sound: { token: 'error', when: 'the person\'s own submit was rejected (a danger SectionMessage)' } },
       steps: { transition: 'Step to the next or previous', appearance: 'appearance.fast', note: 'Step states change in place.' },
       saving: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'The button keeps its width: its label fades out, a Spinner fades in, and the done label follows in the same button.' },
       success: { transition: 'Update a value or state', appearance: 'appearance.fast', note: 'In the same button, the Spinner fades out and the done label fades in, at the same width. A Flag carries the confirmation.', sound: { token: 'commit', when: 'a sign-up is confirmed: one-time, recurring or fill-in' } },
@@ -179,7 +179,7 @@ export const MOTION_REGISTRY = [
     events: {
       appear: { transition: 'Call attention', appearance: 'appearance.fast', note: 'Once; the message carries the meaning.' },
       field: { transition: 'Add or remove an item', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'A field error makes room on spatial.fast, then fades in on appearance.fast; it reverses once fixed.' },
-      blocked: { transition: 'Call attention', spatial: 'spatial.fast', note: 'A blocked submit shakes once, a spring per Physics; never in Reduced mode.' },
+      blocked: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'A blocked submit marks each field and moves focus to the first; each message makes room, then fades in. Nothing moves sideways.' },
     },
   },
   {
@@ -255,7 +255,7 @@ export const MOTION_REGISTRY = [
     events: {
       area: { transition: 'Go to another area', spatial: 'spatial.fast', appearance: 'appearance.default', note: 'The Sidebar highlight glides on spatial.fast; the page fades through on appearance.default.' },
       'open-item': { transition: 'Add or remove an item', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Opening a record adds an open item to the Sidebar; closing one removes it. Picking one is Go to another area.' },
-      view: { transition: 'Switch views', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Only the selected indicator glides; the content swaps in place.' },
+      view: { transition: 'Switch views', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Page tabs: the indicator glides and both bodies slide together toward the chosen tab. Pill views: the fill glides and the content swaps in place.' },
       swap: { transition: 'Swap content in place', appearance: 'appearance.fast', note: 'Filters swap the content in place.' },
       drill: { transition: 'Drill into and climb back out', spatial: 'spatial.default', note: 'Drilling into a record moves on spatial.default.' },
       climb: { transition: 'Drill into and climb back out', spatial: 'spatial.fast', note: 'Climbing out moves on spatial.fast. The Breadcrumb never animates on its own.' },
@@ -755,7 +755,7 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       change: { transition: 'Swap content in place', appearance: 'appearance.fast', note: 'Read and edit states swap in place.' },
-      rejected: { transition: 'Call attention', spatial: 'spatial.fast', note: 'A blocked save shakes the field and its button once.' },
+      rejected: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'A refused save keeps the field open; its message makes room under it, then fades in. Nothing moves sideways.' },
     },
   },
   {
@@ -763,7 +763,7 @@ export const MOTION_REGISTRY = [
     tier: 'component',
     events: {
       change: { transition: 'Swap content in place', appearance: 'appearance.fast', note: 'Read and edit states swap in place.' },
-      rejected: { transition: 'Call attention', spatial: 'spatial.fast', note: 'A blocked save shakes the field and its button once.' },
+      rejected: { transition: 'Update a value or state', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'A refused save keeps the field open; its message makes room under it, then fades in. Nothing moves sideways.' },
     },
   },
   {

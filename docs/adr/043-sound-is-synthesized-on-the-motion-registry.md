@@ -36,7 +36,7 @@ Finish moments, Milestone on its Milestone moments, plus the rows the registry n
 visits. Nothing is opt-in. Reduced motion does not mute sound; the device volume applies.
 
 **Always silent.** These never play, whatever a registry row says: field errors and a
-blocked submit's shake; a load failure in the empty-state slot; Banners; AI generating
+blocked submit; a load failure in the empty-state slot; Banners; AI generating
 and AI messages streaming; "Revise your response"; Goal updated; saves, live counts and
 Copied; navigation, search and filtering; strikes, Tutor Coach flags, TIP and PIP;
 escalations; any concern while a student can hear.

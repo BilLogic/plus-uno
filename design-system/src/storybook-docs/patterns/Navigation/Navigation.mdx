@@ -47,7 +47,7 @@ Four tiers, from the whole app down to one record. A quick look is a layer, not 
 <TypeGrid>
 <TypeCard of={NavigationStories.TierAreas} to="#1-areas" title="1 · Areas" stage={SIDEBAR_STAGE}>Go to: the Sidebar's fixed items. The selected row takes the selected fill.</TypeCard>
 <TypeCard of={NavigationStories.TierOpenItems} to="#1b-open-items" title="1b · Open items" stage={SIDEBAR_STAGE}>Records the person opened, a session or a student, as temporary items in the Sidebar: add and remove, then go to.</TypeCard>
-<TypeCard of={NavigationStories.TierViews} to="#2-views" title="2 · Views" stage={SMALL_STAGE}>Pill views in a Section's header, or page tabs under the page title. Content swaps in place.</TypeCard>
+<TypeCard of={NavigationStories.TierViews} to="#2-views" title="2 · Views" stage={SMALL_STAGE}>Pill views in a Section's header swap their content in place; page tabs under the page title slide it.</TypeCard>
 <TypeCard of={NavigationStories.TierDrill} to="#3-drill-in-and-climb-out" title="3 · Drill in and climb out" stage={STAGE}>A record page with a breadcrumb: the record's place, parents only. Climb out through the breadcrumb.</TypeCard>
 </TypeGrid>
 
@@ -65,7 +65,7 @@ Four tiers, from the whole app down to one record. A quick look is a layer, not 
 
 ## Key cases
 
-<ComponentExample of={NavigationStories.TierPageTabs} title="Page tabs" description="Views of one record, at the bottom of the page header. Only the selected indicator glides; content swaps in place." />
+<ComponentExample of={NavigationStories.TierPageTabs} title="Page tabs" description="Views of one record, at the bottom of the page header. The indicator glides and both tab bodies slide together toward the chosen tab." />
 
 <ComponentExample of={NavigationStories.KeyOneTabSystem} title="One tab system per page" description={'Under page tabs a Section has no views row. A switch such as Status is a quick filter after Search ("Status: Upcoming").'} />
 

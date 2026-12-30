@@ -278,7 +278,7 @@ const SHAKE_SPRING = { type: 'spring', stiffness: 1187.5, damping: 15, mass: 1 }
 const SHAKE_KICK = 210;
 const shake = {
   id: 'shake',
-  title: 'A blocked Save shakes once',
+  title: 'A stiff spring, kicked sideways',
   caption: 'A kick into a stiff spring: it peaks at about 9 px after 40 ms and settles within a quarter of a second.',
   viewBox: VIEW,
   initial: { x: 0, shook: 0 },

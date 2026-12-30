@@ -90,7 +90,7 @@ Errors reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | appear | Call attention | `--ds-motion-appearance-fast` | Once; the message carries the meaning. |
 | field | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A field error makes room on spatial.fast, then fades in on appearance.fast; it reverses once fixed. |
-| blocked | Call attention | `--ds-motion-spatial-fast` | A blocked submit shakes once, a spring per Physics; never in Reduced mode. |
+| blocked | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A blocked submit marks each field and moves focus to the first; each message makes room, then fades in. Nothing moves sideways. |
 
 ## Best practices
 

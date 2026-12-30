@@ -975,7 +975,7 @@ export const FEEDBACK_DEMOS = {
     title: 'Sending from a Modal failed',
     scenes: pair(
       errModal({ id: 'err-modal-do', title: 'A message makes room', caption: 'The failure is the system\'s, so the Modal stays still: a message opens at its top on spatial.fast and fades in.' }),
-      errModal({ id: 'err-modal-dont', title: 'The Modal shakes', shakes: true, caption: 'The person did nothing wrong, yet the Modal shakes as if they had. A shake is only for a blocked submit.' }),
+      errModal({ id: 'err-modal-dont', title: 'The Modal shakes', shakes: true, caption: 'The person did nothing wrong, yet the Modal shakes as if they had. Nothing in PLUS shakes, a blocked submit included.' }),
     ),
   },
   errPage: {

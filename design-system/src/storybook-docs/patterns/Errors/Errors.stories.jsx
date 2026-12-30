@@ -157,7 +157,7 @@ export const PlaceMenu = {
 
 /* --------------------------------------------------------------- key cases */
 
-/** The Modal after a blocked press: open, the fields marked, one dialog. The shake is Planned, so the picture is at rest. */
+/** The Modal after a blocked press: open, the fields marked, one dialog. Nothing shakes. */
 export const KeyBlockedSubmit = {
     name: 'Key case: Blocked submit',
     render: () => staged(<FormInModal initial={EMPTY} marked height="fill" stageHeight={680} />),

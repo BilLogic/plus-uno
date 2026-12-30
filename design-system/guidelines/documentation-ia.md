@@ -217,9 +217,7 @@ fails on a stale marker, and fails a page in its strict list (`STRICT_PAGES`,
 This section owns how every docs example and drawing is made — Storybook pages,
 Figma docs and the review checklists point here.
 
-**Example fidelity.** If an example's lesson depends on a component's look,
-states or wording, show the real component with real labels. If the lesson
-still holds with every word removed, draw blocked-out shapes from the
+**Example fidelity.** Show the real component by default, for appearance, states, behavior, usage, wording and do/don't pairs, with believable content. Draw an illustration only for what a screen cannot show: one isolated property, a measurement, curve, grid, layer or relationship, followed by a real example where the idea appears in product UI. In a mixed figure keep the subject real and reduce surroundings to grey blocks. Illustrations are blocked-out shapes from the
 illustration kit, with no words inside the figure.
 
 **One illustration kit.** Every docs diagram and animation, abstract or
@@ -236,7 +234,7 @@ always a kit composition, so one-off SVGs and hand-drawn figures have no home.
 
 Every Do and Don't goes through `Do`, `Dont`, `DoDont` or `DoDontPair`, and the card owns the frame: ground, border, radius, padding, height and centering. A page passes a figure and a caption, nothing else.
 
-- The figure is a live PLUS component, or an illustration-kit drawing when the lesson holds with every word removed. No `style`, `<svg>`, `<img>` or hex color on a figure. Several parts sit in `FigureRow` or `FigureStack`; a region, a bold ground or a narrow screen is `FigureBox`, `FigureGround` or `FigureScreen`. A figure whose subject is the styling itself (a Foundations page) is a named `*Figure` component, and only there may it carry an inline `style`; a pattern or component page has no such exemption.
+- The figure is a live PLUS component, or an illustration-kit drawing for what a screen cannot show (Examples, above). No `style`, `<svg>`, `<img>` or hex color on a figure. Several parts sit in `FigureRow` or `FigureStack`; a region, a bold ground or a narrow screen is `FigureBox`, `FigureGround` or `FigureScreen`. A figure whose subject is the styling itself (a Foundations page) is a named `*Figure` component, and only there may it carry an inline `style`; a pattern or component page has no such exemption.
 - The caption is one sentence under the figure, saying what to do or not do. Do and Don't show the same component, so only the point differs; where a swap is the lesson, the caption says so.
 - A pair sits side by side at docs width and stacks when narrow. `stacked` is for a figure that needs the full width, and its value says why.
 

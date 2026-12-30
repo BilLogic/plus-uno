@@ -2455,7 +2455,7 @@ The transition that marks a value or state changing in place, such as a count, a
 _Avoid_: "flash"
 
 **Call attention**:
-The transition that draws the eye to something the person did not ask for: a shake for an error, a pulse for new content.
+The transition that draws the eye to something the person did not ask for: a highlight on a field that needs fixing, a pulse for new content.
 _Avoid_: "alert animation"
 
 ### Design system: sound

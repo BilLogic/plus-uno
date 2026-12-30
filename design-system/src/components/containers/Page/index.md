@@ -173,7 +173,7 @@ title is a custom element already carrying its own heading semantics.
 
 - The Page is the `main` landmark. Its header's title is the one h1, or its page-level Section's on a page that is one form (Forms); Sections open at h2.
 - The breadcrumb is a `nav` named "Breadcrumb".
-- Page tabs are a tablist; the selected tab names its panel. Views swap in place and are announced.
+- Page tabs are a tablist; the selected tab names its panel. The two bodies slide together, and reduced motion swaps them in place.
 - The StatusTag is text, never color alone.
 - A long title wraps, so its full text always shows: Overflow.
 - Text on a Page uses `--ds-text` at every level, in every color mode.

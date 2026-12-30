@@ -8,7 +8,7 @@ InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It
 
 **Source:** `design-system/src/components/forms-and-inputs/InlineEditableTextfield/InlineEditableTextfield.jsx`
 
-**Motion:** change `appearance.fast` · rejected `spatial.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
+**Motion:** change `appearance.fast` · rejected `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
 ## Motion
 
@@ -17,7 +17,7 @@ InlineEditableTextfield reads these motion tokens and no literal duration or cur
 | Event | Transition | Tokens | What it does |
 | --- | --- | --- | --- |
 | change | Swap content in place | `--ds-motion-appearance-fast` | Read and edit states swap in place. |
-| rejected | Call attention | `--ds-motion-spatial-fast` | A blocked save shakes the field and its button once. |
+| rejected | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A refused save keeps the field open; its message makes room under it, then fades in. Nothing moves sideways. |
 
 ## Related
 
