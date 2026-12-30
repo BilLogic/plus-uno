@@ -86,12 +86,6 @@ person can change the date in place.
 
 <ComponentExample of={DateTagStories.CalendarRest} title="Rest" description="Outlined with no fill, and the angle down, in the tab order." />
 
-<ComponentExample of={DateTagStories.CalendarHovered} title="Hovered" description="The neutral subtle hovered background. The outline stays." />
-
-<ComponentExample of={DateTagStories.CalendarPressed} title="Pressed" description="The neutral subtle pressed background." />
-
-<ComponentExample of={DateTagStories.CalendarFocused} title="Focused" description="The standard focus ring outside the edge." />
-
 <ComponentExample of={DateTagStories.CalendarOpen} title="Open" description="The Calendar shows in a Popup with the current day picked. The tag is drawn selected, on the pressed background, and the angle points up." />
 
 <ComponentExample of={DateTagStories.CalendarLoading} title="Loading" description={<><code>isLoading</code> hides the content at <code>opacity: 0</code> so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.</>} />
@@ -102,6 +96,12 @@ person can change the date in place.
 
 <ComponentExample of={DateTagStories.CalendarAccessibleName} title="Accessible name" description={<>Name it <code>aria-label="&lt;field&gt;, &lt;record&gt;: &lt;date&gt;"</code>, such as "Due date, Session 12: Due tomorrow".</>} />
 
+### Hover, press and focus
+
+- **Hovered.** The neutral subtle hovered background. The outline stays.
+- **Pressed.** The neutral subtle pressed background.
+- **Focused.** The standard focus ring outside the edge.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -110,13 +110,11 @@ person can change the date in place.
 
 <ComponentExample of={DateTagStories.Rest} title="Rest" description="The only state: an outlined date with a fixed icon." />
 
-<ComponentExample of={DateTagStories.Hovered} title="Hovered" description="No change: a date tag is not a control." />
-
-<ComponentExample of={DateTagStories.Pressed} title="Pressed" description="No change." />
-
-<ComponentExample of={DateTagStories.Focused} title="Focused" description="Not in the tab order." />
-
 <ComponentExample of={DateTagStories.Disabled} title="Disabled" description="Never dimmed." />
+
+### Hover, press and focus
+
+- **Focused.** Not in the tab order.
 
 </div>
 

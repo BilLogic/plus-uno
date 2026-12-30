@@ -98,12 +98,6 @@ it in place.
 
 <ComponentExample of={StatusTagStories.MenuRest} title="Rest" description="The tone's fill and the angle down, in the tab order." />
 
-<ComponentExample of={StatusTagStories.MenuHovered} title="Hovered" description="The tone's hovered background. The edge does not change." />
-
-<ComponentExample of={StatusTagStories.MenuPressed} title="Pressed" description="The tone's pressed background." />
-
-<ComponentExample of={StatusTagStories.MenuFocused} title="Focused" description="The standard focus ring outside the edge." />
-
 <ComponentExample of={StatusTagStories.MenuOpen} title="Open" description="The menu lists the statuses with the current one checked. The tag is drawn selected, on the pressed background, and the angle points up." />
 
 <ComponentExample of={StatusTagStories.MenuLoading} title="Loading" description={<><code>isLoading</code> hides the content at <code>opacity: 0</code> so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.</>} />
@@ -114,6 +108,12 @@ it in place.
 
 <ComponentExample of={StatusTagStories.MenuAccessibleName} title="Accessible name" description={<>Name it <code>aria-label="&lt;field&gt;, &lt;record&gt;: &lt;status&gt;"</code>, such as "Attendance, Ana Ruiz: Present".</>} />
 
+### Hover, press and focus
+
+- **Hovered.** The tone's hovered background. The edge does not change.
+- **Pressed.** The tone's pressed background.
+- **Focused.** The standard focus ring outside the edge.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -122,13 +122,12 @@ it in place.
 
 <ComponentExample of={StatusTagStories.Rest} title="Rest" description="The only state: a filled label for the condition something is in." />
 
-<ComponentExample of={StatusTagStories.Hovered} title="Hovered" description="No change: a status tag is not a control." />
-
-<ComponentExample of={StatusTagStories.Pressed} title="Pressed" description={<>No change. Give it a <code>menu</code> to let a person change the status in place.</>} />
-
-<ComponentExample of={StatusTagStories.Focused} title="Focused" description="Not in the tab order, unless the text is truncated." />
-
 <ComponentExample of={StatusTagStories.Disabled} title="Disabled" description="Never dimmed." />
+
+### Hover, press and focus
+
+- **Pressed.** No change. Give it a <code>menu</code> to let a person change the status in place.
+- **Focused.** Not in the tab order, unless the text is truncated.
 
 </div>
 

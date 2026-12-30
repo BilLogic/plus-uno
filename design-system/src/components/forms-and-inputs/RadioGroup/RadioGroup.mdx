@@ -73,15 +73,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 <ComponentExample of={RadioGroupStories.SoftRest} title="Soft rest" description="Neutral fill, no edge, no check." />
 
-<ComponentExample of={RadioGroupStories.SoftHovered} title="Soft hovered" description="Unselected row steps to the hovered neutral fill." />
-
-<ComponentExample of={RadioGroupStories.SoftPressed} title="Soft pressed" description="Unselected row steps to the pressed neutral fill." />
-
 <ComponentExample of={RadioGroupStories.SoftSelected} title="Soft selected" description="Selected fill, 1px selected edge, and the trailing check." />
-
-<ComponentExample of={RadioGroupStories.SoftSelectedHovered} title="Soft selected hovered" description="Selected row steps to the hovered selected fill and keeps its edge and check." />
-
-<ComponentExample of={RadioGroupStories.SoftFocused} title="Soft focused" description="Keyboard focus draws the 2px focus ring around the row." />
 
 <ComponentExample of={RadioGroupStories.SoftInvalid} title="Soft invalid" description="One group error under the rows, with every unselected row edged in danger." />
 
@@ -92,6 +84,13 @@ A radio group asks one question and offers a set of radio answers, one of which 
 <ComponentExample of={RadioGroupStories.SoftDisabled} title="Soft disabled" description="Disabled fill and edge on every row, the check in the disabled icon color, and out of the tab order." />
 
 <ComponentExample of={RadioGroupStories.SoftMixedFlow} title="Soft choice flow" description="Soft single-select questions in the majority; the multi-select question keeps its visible checkboxes." />
+
+### Hover, press and focus
+
+- **Soft hovered.** Unselected row steps to the hovered neutral fill.
+- **Soft pressed.** Unselected row steps to the pressed neutral fill.
+- **Soft selected hovered.** Selected row steps to the hovered selected fill and keeps its edge and check.
+- **Soft focused.** Keyboard focus draws the 2px focus ring around the row.
 
 </div>
 
@@ -105,17 +104,18 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 <ComponentExample of={RadioGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered label and description." />
 
-<ComponentExample of={RadioGroupStories.TileHovered} title="Tile hovered" description="Hovered surface fill and brand border." />
-
 <ComponentExample of={RadioGroupStories.TileSelected} title="Tile selected" description="Selected fill and 2px selected border, with no visible dot." />
-
-<ComponentExample of={RadioGroupStories.TileFocused} title="Tile focused" description="Keyboard focus draws the 2px focus ring outside the tile." />
 
 <ComponentExample of={RadioGroupStories.TileInvalid} title="Tile invalid" description="One group error under the tiles, with unselected tiles edged in danger." />
 
 <ComponentExample of={RadioGroupStories.TileReadOnly} title="Tile read-only" description="Full contrast, focusable, neutral fill on unselected tiles, and not changeable." />
 
 <ComponentExample of={RadioGroupStories.TileDisabled} title="Tile disabled" description="Disabled fill and border across every tile." />
+
+### Hover, press and focus
+
+- **Tile hovered.** Hovered surface fill and brand border.
+- **Tile focused.** Keyboard focus draws the 2px focus ring outside the tile.
 
 </div>
 
@@ -127,10 +127,6 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 <ComponentExample of={RadioGroupStories.Selected} title="Selected" description="One option shows its ring and dot." />
 
-<ComponentExample of={RadioGroupStories.Hovered} title="Hovered" description="The hovered input fill and a brand edge on the option under the pointer." />
-
-<ComponentExample of={RadioGroupStories.Focused} title="Focused" description="Tab enters the group at its chosen option; a 2px ring marks it for keyboard focus." />
-
 <ComponentExample of={RadioGroupStories.Required} title="Required" description="Draws the marker on the legend and requires an answer natively." />
 
 <ComponentExample of={RadioGroupStories.Invalid} title="Invalid" description={<><code>error</code> renders one message for the group and marks the unselected options invalid.</>} />
@@ -138,6 +134,11 @@ A radio group asks one question and offers a set of radio answers, one of which 
 <ComponentExample of={RadioGroupStories.ReadOnly} title="Read-only" description="Announced, focusable, and the answer does not change." />
 
 <ComponentExample of={RadioGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> on the group overrides every option's own.</>} />
+
+### Hover, press and focus
+
+- **Hovered.** The hovered input fill and a brand edge on the option under the pointer.
+- **Focused.** Tab enters the group at its chosen option; a 2px ring marks it for keyboard focus.
 
 </div>
 
