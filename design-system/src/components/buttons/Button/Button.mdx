@@ -76,6 +76,10 @@ export const figmaMeta = {
   ]
 };
 
+import * as FlagDecisionScreenStories from '../../../screens/admin/coaching/FlagDecision.stories.jsx';
+import * as CancelSessionModalScreenStories from '../../../screens/admin/session-view/CancelSessionModal.stories.jsx';
+import * as CallOffModalScreenStories from '../../../screens/toolkit/sessions/CallOffModal.stories.jsx';
+
 <Meta of={ButtonStories} tags={['dev']} />
 
 <Title />
@@ -91,6 +95,18 @@ A button triggers an action and lets people know what happens next.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={FlagDecisionScreenStories.Decided} title="Review a flag" description="Primary moves the work on, default changes what is saved, and the subtle arrows only step between flags." />
+
+<ComponentExample of={CancelSessionModalScreenStories.Form} title="Cancel a session" description="Danger is for the act that removes something. Keep session, the way out, stays default." />
+
+<ComponentExample of={CallOffModalScreenStories.LateCallOff} title="Ask for a swap" description="The same layout asks for help instead of removing anything, so its action is primary." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

@@ -41,6 +41,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as WholeSessionSectionScreenStories from '../../../screens/toolkit/reflection/WholeSessionSection.stories.jsx';
+
 <Meta of={AccordionStories} tags={['dev']} />
 
 <Title />
@@ -56,6 +58,14 @@ A stack of headings that open to show what is under them.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={WholeSessionSectionScreenStories.Open} title="Reflection sections" description="Each part of the form folds away once it is done." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

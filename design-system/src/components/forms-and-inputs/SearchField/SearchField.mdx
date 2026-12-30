@@ -46,6 +46,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as AddStudentModalScreenStories from '../../../screens/admin/students/AddStudentModal.stories.jsx';
+
 <Meta of={SearchFieldStories} tags={['dev']} />
 
 <Title />
@@ -63,6 +65,14 @@ what is searched. Also called autocomplete.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={AddStudentModalScreenStories.Search} title="Find before adding" description="Searching comes first, so the same student is not added twice." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

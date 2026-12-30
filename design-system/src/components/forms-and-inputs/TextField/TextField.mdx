@@ -30,6 +30,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as AddStudentModalScreenStories from '../../../screens/admin/students/AddStudentModal.stories.jsx';
+
 <Meta of={TextFieldStories} tags={['dev']} />
 
 <Title />
@@ -45,6 +47,14 @@ A text field is an input that allows a user to write or edit text.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={AddStudentModalScreenStories.NewStudent} title="Add a new student" description="Related fields share a row, and optional ones are marked." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

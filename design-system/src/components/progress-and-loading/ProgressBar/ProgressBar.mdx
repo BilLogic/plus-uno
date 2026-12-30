@@ -42,6 +42,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as StudentsCardScreenStories from '../../../screens/home/home/StudentsCard.stories.jsx';
+
 <Meta of={ProgressBarStories} tags={['dev']} />
 
 <Title />
@@ -60,6 +62,14 @@ measurement in a known range (`type="measurement"`). A measurement bar is also c
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={StudentsCardScreenStories.Default} title="Goals for your group" description="Two bars for each student compare minutes and skills down the list." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 
