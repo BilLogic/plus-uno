@@ -321,6 +321,11 @@ describe('PartPage template', () => {
         expect(anatomyFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
     });
 
+    it('passes over a heading the description opens on as a question', () => {
+        render(<PartPage part="TestPart" flow="Login" customData={{ name: 'Test modal', states: [], description: 'Can’t make it? One Modal for a session the tutor cannot make. More.' }} />);
+        expect(screen.getByText('One Modal for a session the tutor cannot make.')).toBeTruthy();
+    });
+
     it('says what the Part is in one sentence under its name', () => {
         render(<PartPage part="TestPart" flow="Login" customData={{ name: 'Test card', states: [], description: 'Test card: the card a tutor reads. It has more to say.' }} />);
         expect(screen.getByText('The card a tutor reads.')).toBeInTheDocument();

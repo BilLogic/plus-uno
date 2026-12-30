@@ -181,10 +181,12 @@ export const PartPage = ({
             },
         }];
     }));
-    // The first sentence of the component's own description, without the name it may open with.
-    const purpose = (computed.description ?? '')
+    // The first sentence of the component's own description, without the name it may open with. A description that
+    // opens on the Part's own heading as a question ("Can’t make it?") says what the Part is in the sentence after.
+    const sentences = (computed.description ?? '')
         .replace(new RegExp(`^(?:${escapeRegExp(name)}|${escapeRegExp(computed.componentName ?? name)}):\\s*`), '')
-        .split(/(?<=[.?!])\s+/)[0];
+        .split(/(?<=[.?!])\s+/);
+    const purpose = sentences.length > 1 && sentences[0].endsWith('?') ? sentences[1] : sentences[0];
 
     return (
         <article
