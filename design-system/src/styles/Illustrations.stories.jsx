@@ -4,10 +4,14 @@ import { Illustration } from '@/components';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { LESSONS_27, SKILL_GROUPS } from '@/flows/training/lessons/fixtures.js';
 import { COMPETENCIES } from '@/flows/training/clips/fixtures.js';
+import BadgeArt from '@/flows/training/certificates/BadgeArt.jsx';
+import { CERTIFICATE_FRAMES } from '@/flows/training/certificates/art.js';
+import { AREAS as BADGE_AREAS, tutoringMilestones } from '@/flows/training/certificates/milestones.js';
 
 /**
  * Specimens for Foundations/Illustrations: the scenes drawn by the real
- * `Illustration` component, and the lesson banners and onboarding covers.
+ * `Illustration` component, the lesson banners, onboarding covers, certificate
+ * frames and badges.
  */
 export default {
     title: 'Foundations/Brand/Illustrations',
@@ -166,5 +170,61 @@ export const OnboardingCovers = {
     ),
     play: async ({ canvasElement }) => {
         await expect(canvasElement.querySelectorAll('img').length).toBe(Object.keys(COVER_FILES).length);
+    },
+};
+
+const FRAMES = [
+    { id: 'frame-onboarding', title: 'Onboarding, teal' },
+    { id: 'frame-certified', title: 'Certified Tutor, marigold' },
+    { id: 'frame-lead', title: 'Lead tutor, periwinkle (not used yet)' },
+];
+
+/** Certificate frames: the drawn border with an empty middle for the app's words. */
+export const CertificateFrames = {
+    render: () => (
+        <div data-docs-stage="" style={panel}>
+            <div style={bannerGrid}>
+                {FRAMES.map((frame) => (
+                    <figure key={frame.id} style={{ ...tile, justifyContent: 'flex-start' }}>
+                        <img src={CERTIFICATE_FRAMES[frame.id]} alt="" style={{ ...bannerImage, aspectRatio: '3 / 2' }} />
+                        <figcaption style={name}>{frame.title}</figcaption>
+                    </figure>
+                ))}
+            </div>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await expect(canvasElement.querySelectorAll('img')).toHaveLength(FRAMES.length);
+    },
+};
+
+// A history with a led session, so the badge that hides until earned is listed.
+const MOMENT_BADGES = tutoringMilestones({ firstLed: 'Led a session' }).map((m) => ({ id: m.id, title: `${m.name}: ${m.meaning}` }));
+const AREA_BADGES = BADGE_AREAS.map((a) => ({ id: a.id, title: a.name }));
+
+const BadgeGroup = ({ title, badges }) => (
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+        <h4 style={heading}>{title}</h4>
+        <div style={sceneGrid}>
+            {badges.map((badge) => (
+                <figure key={badge.id} style={tile}>
+                    <span style={art}><BadgeArt id={badge.id} size={144} /></span>
+                    <figcaption style={name}>{badge.title}</figcaption>
+                </figure>
+            ))}
+        </div>
+    </section>
+);
+
+/** Every badge on its shield, earned: the six moments and the five skill areas. */
+export const Badges = {
+    render: () => (
+        <div data-docs-stage="" style={{ ...panel, display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+            <BadgeGroup title="Moments" badges={MOMENT_BADGES} />
+            <BadgeGroup title="Skill areas" badges={AREA_BADGES} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await expect(canvasElement.querySelectorAll('img')).toHaveLength(MOMENT_BADGES.length + AREA_BADGES.length);
     },
 };
