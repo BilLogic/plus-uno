@@ -4,7 +4,7 @@
  * then grouped by collection and subgroup.
  *
  * Placement is `tokenCollections` in `token-collections.mjs` and nothing here
- * restates it, so a token is on exactly one collection page and one Library
+ * restates it, so a token is in exactly one collection and on one Library
  * row. Plain ESM with no Node-only import, so the page and `node --test` load
  * the same file.
  */

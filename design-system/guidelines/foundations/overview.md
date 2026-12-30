@@ -47,8 +47,8 @@ Storybook and Figma list the foundations in the same order: Overview, Tokens, Ac
 
 ## Reading order
 
-Start at the Tokens pages. Every other foundation names tokens, and each token sits on one
-collection page (Color, Typography, Spacing and size, Elevation and layers, Motion) in one tier
+Start at the Tokens pages. Every other foundation names tokens, and each token sits in one
+collection (Color, Typography, Spacing and size, Elevation and layers, Motion) in one tier
 (primitive or semantic) and, for a semantic, one scope (global or components). Token
 *names* are generated into `design-system/agent-views/tokens/tokens.md`; the
 foundations say which to reach for and why.

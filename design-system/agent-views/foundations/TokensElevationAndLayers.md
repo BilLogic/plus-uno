@@ -10,6 +10,11 @@ Shadow and opacity for how high a surface sits, and the layer order for what sta
 
 ## Overview
 
-Elevation is shown by shadow and surface color ([Elevation](?path=/docs/foundations-visual-elevation-overview--docs)); layers decide stacking. Opacity steps live here too.
+Elevation is shown by shadow and surface color ([Elevation](?path=/docs/foundations-visual-elevation-usage--docs)); layers decide stacking. Opacity steps live here too.
+
+- **Global:** the shadow, opacity and layer scale.
+- **Components:** the Frame layers, which order the Sidebar and Panel against each other.
+
+Every elevation and layer token, with its description and value, is in the Library, filtered to this collection.
 
 ## Related

@@ -103624,6 +103624,11 @@
 				"\n",
 				"Roles such as text, surface and border give a palette step a job and switch with the Light, Dark and high-contrast modes ([Color](?path=/docs/foundations-visual-color--docs)). A screen binds a role, never a palette step.\n",
 				"\n",
+				"- **Primitives:** raw hues and grays, named by ramp and step. They define the roles and are never used in a feature.\n",
+				"- **Semantics:** the roles you bind. Global roles apply anywhere; Components holds the chart and skeleton colors, which only those components read.\n",
+				"\n",
+				"Every color token, with its description and value, is in the Library, filtered to this collection.\n",
+				"\n",
 				"## Related"
 			]
 		},
@@ -103639,7 +103644,12 @@
 				"\n",
 				"## Overview\n",
 				"\n",
-				"Elevation is shown by shadow and surface color ([Elevation](?path=/docs/foundations-visual-elevation-overview--docs)); layers decide stacking. Opacity steps live here too.\n",
+				"Elevation is shown by shadow and surface color ([Elevation](?path=/docs/foundations-visual-elevation-usage--docs)); layers decide stacking. Opacity steps live here too.\n",
+				"\n",
+				"- **Global:** the shadow, opacity and layer scale.\n",
+				"- **Components:** the Frame layers, which order the Sidebar and Panel against each other.\n",
+				"\n",
+				"Every elevation and layer token, with its description and value, is in the Library, filtered to this collection.\n",
 				"\n",
 				"## Related"
 			]
@@ -103681,7 +103691,12 @@
 				"\n",
 				"## Overview\n",
 				"\n",
-				"All motion in PLUS is a spring ([Physics](?path=/docs/foundations-expression-motion-physics--docs)). A primitive is a stiffness and damping pair; a semantic token names the job, such as a fast spatial move or an appearance fade, and aliases one primitive.\n",
+				"All motion in PLUS is a spring ([Physics](?path=/docs/foundations-expression-motion-physics--docs), which tables each spring's stiffness, damping and times).\n",
+				"\n",
+				"- **Primitives:** a stiffness and damping pair, each with its settle duration.\n",
+				"- **Semantics:** the motion tokens a component binds, by job (spatial, appearance, exit, loop and linear), each aliasing one primitive.\n",
+				"\n",
+				"Every motion token, with its description and value, is in the Library, filtered to this collection.\n",
 				"\n",
 				"## Related"
 			]
@@ -103698,7 +103713,12 @@
 				"\n",
 				"## Overview\n",
 				"\n",
-				"Every gap, pad, radius and size is a step on one scale. Global tokens are shared steps; Components holds what a container (Frame, Page, Section, Card, Table, Blanket, Modal, Popup) or single component needs.\n",
+				"Every gap, pad, radius and size is a step on one scale.\n",
+				"\n",
+				"- **Primitives:** the Space, Radius, Stroke, Size, Width and Height scales, numbered by rem × 100: 050 is 0.5rem, 8px.\n",
+				"- **Semantics:** Global tokens are shared steps; Components holds what a container (Frame, Page, Section, Card, Table, Blanket, Modal, Popup) or single component needs. Wider breakpoints override a token; the value shown is the one the page resolves now.\n",
+				"\n",
+				"Every spacing and size token, with its description and value, is in the Library, filtered to this collection.\n",
 				"\n",
 				"## Related"
 			]
@@ -103716,6 +103736,11 @@
 				"## Overview\n",
 				"\n",
 				"A text style bundles family, weight, size, line height and tracking into one token ([Typography](?path=/docs/foundations-visual-typography--docs)). Features bind a text style, never a size on its own.\n",
+				"\n",
+				"- **Primitives:** font sizes and line heights in rem steps, plus the families, weights and tracking values the text styles read.\n",
+				"- **Semantics:** Heading, Body, Metric, Label and Code text styles, each a complete `font` value with a `-tracking` companion beside it. They are global: no component has a type token of its own.\n",
+				"\n",
+				"Every type token, with its description and value, is in the Library, filtered to this collection.\n",
 				"\n",
 				"## Related"
 			]

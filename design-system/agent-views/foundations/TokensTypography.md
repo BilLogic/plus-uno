@@ -12,4 +12,9 @@ The type primitives and the text styles built from them: family, weight, size an
 
 A text style bundles family, weight, size, line height and tracking into one token ([Typography](?path=/docs/foundations-visual-typography--docs)). Features bind a text style, never a size on its own.
 
+- **Primitives:** font sizes and line heights in rem steps, plus the families, weights and tracking values the text styles read.
+- **Semantics:** Heading, Body, Metric, Label and Code text styles, each a complete `font` value with a `-tracking` companion beside it. They are global: no component has a type token of its own.
+
+Every type token, with its description and value, is in the Library, filtered to this collection.
+
 ## Related

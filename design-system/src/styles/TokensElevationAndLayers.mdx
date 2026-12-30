@@ -4,7 +4,6 @@ import {
     FoundationSection,
     FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
-import { TokenCollection } from '@/storybook-docs/token-collection-blocks.jsx';
 
 <Meta title="Foundations/Tokens/Elevation and layers" />
 
@@ -18,14 +17,14 @@ import { TokenCollection } from '@/storybook-docs/token-collection-blocks.jsx';
 
 <FoundationSection title="Overview">
 
-Elevation is shown by shadow and surface color ([Elevation](?path=/docs/foundations-visual-elevation-overview--docs)); layers decide stacking. Opacity steps live here too.
+Elevation is shown by shadow and surface color ([Elevation](?path=/docs/foundations-visual-elevation-usage--docs)); layers decide stacking. Opacity steps live here too.
+
+- **Global:** the shadow, opacity and layer scale.
+- **Components:** the Frame layers, which order the Sidebar and Panel against each other.
+
+Every elevation and layer token, with its description and value, is in the <a href="?path=/docs/foundations-tokens-library--docs&collection=elevation">Library, filtered to this collection</a>.
 
 </FoundationSection>
-
-<TokenCollection
-    collection="elevation"
-    semantics={<p>Global holds the shadow, opacity and layer scale. Components holds the Frame layers, which order the Sidebar and Panel against each other.</p>}
-/>
 
 <FoundationSection title="Related">
 

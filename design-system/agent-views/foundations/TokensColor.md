@@ -12,4 +12,9 @@ Every color a PLUS screen uses, as the palette it comes from and the named roles
 
 Roles such as text, surface and border give a palette step a job and switch with the Light, Dark and high-contrast modes ([Color](?path=/docs/foundations-visual-color--docs)). A screen binds a role, never a palette step.
 
+- **Primitives:** raw hues and grays, named by ramp and step. They define the roles and are never used in a feature.
+- **Semantics:** the roles you bind. Global roles apply anywhere; Components holds the chart and skeleton colors, which only those components read.
+
+Every color token, with its description and value, is in the Library, filtered to this collection.
+
 ## Related
