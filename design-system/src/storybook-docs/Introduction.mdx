@@ -7,8 +7,18 @@ import { RefTable } from '@/storybook-docs/foundation-blocks.jsx';
 <FoundationHero
     kind="Get started"
     title="About"
-    summary="How this Storybook is organized and where each part of the design system lives."
+    summary="Start here: where the rules, components and containers for PLUS live."
 />
+
+<FoundationSection title="Start here">
+
+Storybook holds the usage rules for every foundation, component, container and pattern. The Figma library holds the visual layer: component sets, anatomy, redlines, variants and a link back to each Storybook page.
+
+- **Design:** begin with <DocsLink id="foundations-overview">Foundations</DocsLink> and <DocsLink id="components-containers-overview">Containers</DocsLink>. Words are part of the design: read <DocsLink id="foundations-brand-content-voice-and-tone">Voice and tone</DocsLink>, <DocsLink id="foundations-brand-content-language">Language</DocsLink> and <DocsLink id="foundations-brand-content-messages">Messages</DocsLink> for voice, mechanics and message structure.
+- **Develop:** <DocsLink id="get-started-develop-overview">Develop</DocsLink>.
+- **With AI:** <DocsLink id="get-started-with-ai">With AI</DocsLink>.
+
+</FoundationSection>
 
 <FoundationSection title="Sections">
 
@@ -17,7 +27,7 @@ The sidebar matches the repo folders and two Figma files: the Core library, and 
 <RefTable
     head={['Section', 'Holds']}
     rows={[
-        ['Get started', <>Role guides for <DocsLink id="get-started-design">Design</DocsLink>, <DocsLink id="get-started-develop-overview">Develop</DocsLink> and <DocsLink id="get-started-with-ai">With AI</DocsLink> and this page.</>],
+        ['Get started', <>This page, <DocsLink id="get-started-develop-overview">Develop</DocsLink> and <DocsLink id="get-started-with-ai">With AI</DocsLink>.</>],
         [<DocsLink id="foundations-overview">Foundations</DocsLink>, 'Brand, visual, layout, expression, accessibility and token references.'],
         [<DocsLink id="components-overview">Components</DocsLink>, <>UI building blocks in ten categories. The first is <DocsLink id="components-containers-overview">Containers</DocsLink>, which hold and arrange the others: Frame, Page, Section, Card, Modal, Panel and Popup.</>],
         [<DocsLink id="patterns-overview">Patterns</DocsLink>, 'Code-free guidance for common actions, forms, filtering, navigation, search, indicators, notifications and states.'],
@@ -32,7 +42,7 @@ The sidebar matches the repo folders and two Figma files: the Core library, and 
 
 <FoundationSection title="Component pages">
 
-A component page has four tabs below its title. Three pages have none: <DocsLink id="components-images-and-icons-logo">Logo</DocsLink>, and <DocsLink id="ai-ui-components-button">Button</DocsLink> and <DocsLink id="ai-ui-components-skills-tag">Skills tag</DocsLink> under AI UI.
+A component page has four tabs below its title. <DocsLink id="components-images-and-icons-logo">Logo</DocsLink> has none.
 
 - **Examples:** live stories for each appearance, state and size, followed by the interactive playground.
 - **Code:** the barrel import line and props table, generated from the component source.

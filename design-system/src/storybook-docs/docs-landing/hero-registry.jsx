@@ -56,7 +56,7 @@ import {
   PopupHero,
 } from './ContainerHeroes.jsx';
 
-import { OverviewHero as SoundOverviewHero, WhenToPlayHero, WithMotionHero, SoundsHero, SettingsHero } from './SoundHeroes.jsx';
+import { WhenToPlayHero, SoundsHero } from './SoundHeroes.jsx';
 
 /**
  * The hero registry: each docs page id (its Storybook id, the title lower-cased
@@ -85,11 +85,6 @@ export const HEROES = {
     description:
       'Two surfaces bleed off the edge; only the edge is drawn.',
   },
-  'foundations-visual-elevation-overview': {
-    Hero: ElevationHero,
-    description:
-      'The layers lifted apart, light on the left and dark on the right.',
-  },
   'foundations-visual-elevation-layer-system': {
     Hero: ElevationLayersHero,
     description:
@@ -114,11 +109,6 @@ export const HEROES = {
     Hero: ElevationHero,
     description:
       'The layers lifted apart, light on the left and dark on the right.',
-  },
-  'foundations-visual-elevation-accessibility': {
-    Hero: AccessibilityHero,
-    description:
-      'One big button: its focus ring and the target around it.',
   },
   'foundations-layout-grid': {
     Hero: GridHero,
@@ -211,25 +201,13 @@ export const HEROES = {
     description:
       'One card painted by its role tokens, shown in light on the left and dark on the right; the primary button is the subject.',
   },
-  'foundations-expression-sound-overview': {
-    Hero: SoundOverviewHero,
-    description: 'Three sounds as three waveforms; the chime is ringed.',
-  },
   'foundations-expression-sound-when-to-play': {
     Hero: WhenToPlayHero,
     description: 'A run of events along one line; only a few make a sound.',
   },
-  'foundations-expression-sound-with-motion': {
-    Hero: WithMotionHero,
-    description: 'Two tracks, motion over sound; the tick where the shape lands is where the sound starts.',
-  },
   'foundations-expression-sound-sounds': {
     Hero: SoundsHero,
     description: 'The library as a list: play, waveform, name; one sound playing.',
-  },
-  'foundations-expression-sound-settings-and-accessibility': {
-    Hero: SettingsHero,
-    description: 'Sound off, volume down: the person decides.',
   },
   'foundations-expression-motion-principles': {
     Hero: PrinciplesHero,

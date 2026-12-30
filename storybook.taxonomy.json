@@ -218,19 +218,15 @@
   "storySortOrder": [
     "Get started",
     [
-      "Design",
+      "About",
       "Develop",
       [
         "Overview",
         "Tech stack",
         "ui-sdk",
-        "Building on ui-sdk",
-        "Font Awesome",
-        "Highcharts",
-        "Motion"
+        "Building on ui-sdk"
       ],
-      "With AI",
-      "About"
+      "With AI"
     ],
     "Foundations",
     [
@@ -254,13 +250,11 @@
         "Iconography",
         "Elevation",
         [
-          "Overview",
+          "Usage",
           "Layer system",
           "Shadow ramp",
-          "Usage",
           "Color",
-          "Material",
-          "Accessibility"
+          "Material"
         ],
         "Radius",
         "Border"
@@ -284,11 +278,8 @@
         ],
         "Sound",
         [
-          "Overview",
-          "Sounds",
           "When to play",
-          "With motion",
-          "Settings and accessibility"
+          "Sounds"
         ]
       ],
       "Accessibility",
@@ -511,20 +502,16 @@
       "AI interaction guidelines",
       "Foundations",
       [
-        "Color",
-        "Elevation",
-        "Motion",
+        "Look",
         "Voice and tone"
       ],
       "Components",
       [
-        "Button",
         "Icon",
         "Generative border",
         "Prompt input",
         "Prompt starters",
         "Suggestion",
-        "Skills tag",
         "AI message",
         [
           "AI message",

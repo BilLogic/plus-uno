@@ -20,11 +20,9 @@ topic, which today only `content/` does.
 | [Colors.mdx](../../src/styles/Colors.mdx) | ✅ | Which color, and what does it mean? |
 | [Typography.mdx](../../src/styles/Typography.mdx) | ✅ | Which type class and weight? |
 | [MotionPhysics.mdx](../../src/styles/MotionPhysics.mdx) | ✅ | Which spring, which transition, what may animate |
-| [SoundOverview.mdx](../../src/styles/SoundOverview.mdx) | ✅ | Which sound, when it plays, and how it lands with motion |
 | [Icons.mdx](../../src/styles/Icons.mdx) | ✅ | Which icon set, which size |
 | [Illustrations.mdx](../../src/styles/Illustrations.mdx) | ✅ | Illustration style and assets |
 | [Logos.mdx](../../src/styles/Logos.mdx) | ✅ | The marks, clear space, variants |
-| [ElevationOverview.mdx](../../src/styles/ElevationOverview.mdx) | ✅ | Which layer and surface for which behavior, and how shadows step |
 | [Border.mdx](../../src/styles/Border.mdx) | ✅ | Border widths |
 | [Radius.mdx](../../src/styles/Radius.mdx) | ✅ | Corner radius scale |
 

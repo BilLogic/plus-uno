@@ -43,6 +43,15 @@ Every colored material has a solid fallback.
 - **Increased contrast.** Solid as above, and the edge becomes the 3:1 border.
 - **Forced colors.** System colors replace the fill; the 1px border stays and draws the edge.
 
+## Reduced transparency and forced colors
+
+| Case | What happens |
+| --- | --- |
+| Text contrast | Text on material meets 4.5:1 against the busiest content it can float over, and icons 3:1. Check against the darkest and the lightest picture, not the average. |
+| Reduced transparency | Under `prefers-reduced-transparency`, every material falls back to solid `--ds-surface-overlay`. Shape, edge and shadow stay. |
+| Increased contrast | Under `prefers-contrast: more`, solid as above, and the edge becomes the 3:1 border. |
+| Forced colors | The fill is replaced by the system color; the 1px border stays and draws the edge. |
+
 ## Do and don’t
 
 Each rule as a Do and a Don’t.

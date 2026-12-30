@@ -22,6 +22,14 @@ Every page's outline starts with one `h1`, and a heading's tag is its place in t
 
 Text clears 4.5:1 and icons, borders and the focus ring clear 3:1 against what they sit on, in light and dark (7:1 and 4.5:1 under increased contrast). Each text and icon token pairs with a surface or fill. Never put a neutral text token on a bold fill, or an inverse token on a surface; [Color](?path=/docs/foundations-visual-color--docs) shows every measured pair.
 
+### Boundaries
+
+A boundary someone needs to find a control or read its state meets 3:1 in every mode, drawn with a border or a surface color, never a shadow alone.
+
+### Cards in forced colors
+
+Forced colors drop background fills and shadows but keep borders. Every card carries a 1px transparent border, so its edge still shows there.
+
 ## Focus
 
 Focus is shown by the focus ring, never by a fill: the control's fill and opacity stay unchanged. The ring is the same on every interactive element, including cards, table rows and list items. [Border](?path=/docs/foundations-visual-border--docs#foundation-focus-ring) owns the ring's color, width and offset, and [Radius](?path=/docs/foundations-visual-radius--docs#foundation-focus-ring) owns its corner.

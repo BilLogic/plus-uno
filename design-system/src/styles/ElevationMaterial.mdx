@@ -1,5 +1,5 @@
 import { Meta, Canvas } from '@storybook/addon-docs/blocks';
-import { C, Callout } from '@/storybook-docs/foundation-blocks.jsx';
+import { C, Callout, RefTable } from '@/storybook-docs/foundation-blocks.jsx';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import {
     DocsLink,
@@ -89,6 +89,20 @@ Every colored material has a solid fallback.
 
 </FoundationSection>
 
+<FoundationSection title="Reduced transparency and forced colors">
+
+<RefTable
+    head={['Case', 'What happens']}
+    rows={[
+        ['Text contrast', 'Text on material meets 4.5:1 against the busiest content it can float over, and icons 3:1. Check against the darkest and the lightest picture, not the average.'],
+        ['Reduced transparency', <>Under <C>prefers-reduced-transparency</C>, every material falls back to solid <C>--ds-surface-overlay</C>. Shape, edge and shadow stay.</>],
+        ['Increased contrast', <>Under <C>prefers-contrast: more</C>, solid as above, and the edge becomes the 3:1 border.</>],
+        ['Forced colors', 'The fill is replaced by the system color; the 1px border stays and draws the edge.'],
+    ]}
+/>
+
+</FoundationSection>
+
 <FoundationSection title="Do and don’t">
 
 Each rule as a Do and a Don’t.
@@ -165,7 +179,7 @@ Each rule as a Do and a Don’t.
 
 <FoundationRelated
     items={[
-        { title: 'Accessibility', description: 'Edges at 3:1, forced colors and solid fallbacks.', href: '?path=/docs/foundations-visual-elevation-accessibility--docs' },
+        { title: 'Accessibility', description: 'Edges at 3:1 and forced colors.', href: '?path=/docs/foundations-accessibility--docs' },
         { title: 'Color', description: 'The surface color of each layer, and dark mode.', href: '?path=/docs/foundations-visual-elevation-color--docs' },
         { title: 'Tag', description: 'Material and colored material on a tag.', href: '?path=/docs/components-tags-tag-tag--docs' },
     ]}

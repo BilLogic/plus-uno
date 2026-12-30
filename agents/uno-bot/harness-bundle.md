@@ -2461,7 +2461,7 @@ _Avoid_: "alert animation"
 ### Design system: sound
 
 **Sound switch**:
-The single persisted setting that turns all sound off, on by default and independent of reduced motion; device volume still applies. `design-system/src/styles/SoundSettings.mdx` owns the setting.
+The single persisted setting that turns all sound off, on by default and independent of reduced motion; device volume still applies. `design-system/src/styles/SoundWhenToPlay.mdx` owns the setting.
 
 **Always silent**:
 Moments that carry no sound: Banners, field errors, blocked submits, empty states and load failures, AI generation, saves, live counts, navigation, search and filtering; also revisions, goal updates, copying, strikes, Tutor Coach flags, TIP/PIP, escalations and any concern a student can hear. `design-system/src/styles/SoundWhenToPlay.mdx` and its generated table own the list.

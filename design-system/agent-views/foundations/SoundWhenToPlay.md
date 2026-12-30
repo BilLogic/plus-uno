@@ -2,11 +2,19 @@
 
 # When to play
 
-The registry names every moment that plays. Everything else is silent.
+Sound marks the few moments worth hearing. The registry names every one; everything else is silent.
 
 **Kind:** Foundation
 
 **Storybook page:** `design-system/src/styles/SoundWhenToPlay.mdx`
+
+## Overview
+
+A sound plays where a moment matters and a tutor may be looking elsewhere: a Flag arriving, a step done, a sign-up confirmed. Every sound is synthesized in the browser from one material, a dry abacus bead, so there are no audio files.
+
+## The nine sounds
+
+Press one to hear it. The switch is the same setting the app reads; Sounds adds the three AI feedback sounds.
 
 ## Rules
 
@@ -25,5 +33,11 @@ These moments are silent too, and have no registry row of their own:
 - "Revise your response", Goal updated and Copied
 - Strikes, Tutor Coach flags, TIP and PIP, and escalations
 - Any concern while a student can hear
+
+## Settings and accessibility
+
+- One setting turns every sound off. It is on by default and kept across visits. Nothing is opt-in, and reduced motion does not mute sound. Sound follows the device's volume.
+- Every sound pairs with an on-screen change that says the same thing: a Flag, a step checked, a message. Sound is never the only signal, so turning it off loses nothing.
+- A sound a student can hear is good news only. A concern never plays while a student can hear, and a shared moment, such as a goal reached, plays for both.
 
 ## Related

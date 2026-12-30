@@ -14,7 +14,7 @@ Every sound is struck on one material, Detent: a dry abacus bead, a short tick, 
 
 ## Key
 
-Every sound is in C major, tuned to whole-number ratios on C5 (523.25 Hz). Milestone is tuned a fourth lower, on G4 (392 Hz). Any two sounds can play back to back without clashing.
+Every sound is in one key, so any two can play back to back without clashing. The key is C major, tuned to whole-number ratios on C5 (523.25 Hz). Milestone is tuned a fourth lower, on G4 (392 Hz).
 
 ## The sound sheet
 
@@ -28,15 +28,25 @@ Each token sits on one of three levels, measured offline as its loudest 50 ms.
 
 An AI sound counts in first: six rising ticks over 150 ms, then the result.
 
+## With motion
+
+A sound lands when its motion lands. It starts at its motion token's 90% time minus its pickup, so its first note lands as the motion reads as arrived. Under reduced motion it lands with the reduced motion instead.
+
+A Flag slides in from the top right and Notify lands with it.
+
+Sound follows motion's Expressive moments and adds none. Step plays on every Finish and on a module or lesson done in a ProgressBar or ProgressTracker, and Milestone plays on every Milestone. The list of those moments lives in Motion · Physics.
+
 ## In code
 
 ```js
-import { playSound } from '@/components';
+import { playSound, soundStartFor } from '@/components';
 
 playSound('done.step');
+// Timed to a motion: call it when the motion starts.
+playSound('notify', { at: soundStartFor('spatial.default', 'notify') });
 ```
 
-`playSound` plays nothing until the first tap or key press on the page, and nothing while the switch is off. Mount `SoundProvider` once at the app root to unlock audio on that first gesture.
+`playSound` plays nothing until the first tap or key press on the page, and nothing while the switch is off. Pass `soundStartFor` a `{ mode: 'reduced' }` or `{ mode: 'expressive' }` to time it to that mode's spring. Mount `SoundProvider` once at the app root to unlock audio on that first gesture.
 
 The sound sheet is read from `design-system/src/sound/spec.generated.js`, generated from `scripts/lib/tokens/sound-plan.mjs`; `check:sound-spec` fails when it is stale.
 

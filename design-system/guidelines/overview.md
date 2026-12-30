@@ -30,6 +30,6 @@ Before a pull request that changes what a screen draws, run `npm run redline:cha
 | AI that writes or acts in a page | [`AiInteractionGuidelines.mdx`](../src/storybook-docs/ai/AiInteractionGuidelines.mdx) |
 | Slot props | [`coding.md`](../../docs/engineering/coding.md) § Slot names |
 | Animation | Motion ([`MotionPhysics.mdx`](../src/styles/MotionPhysics.mdx), the transition's page), [`motion/library.md`](../agent-views/motion/library.md) (component tokens), and the generated file's Motion section |
-| A sound | Sound ([`SoundOverview.mdx`](../src/styles/SoundOverview.mdx), then [`SoundWhenToPlay.mdx`](../src/styles/SoundWhenToPlay.mdx)), the row's Motion section (`sound`); code: [`sound.md`](../../docs/engineering/sound.md) |
+| A sound | Sound ([`SoundWhenToPlay.mdx`](../src/styles/SoundWhenToPlay.mdx)), the row's Motion section (`sound`); code: [`sound.md`](../../docs/engineering/sound.md) |
 | Verifying a component's API, or writing a story's code | [`ds-mcp.md`](../../docs/connectors/ds-mcp.md) (`plus-ds` / `npm run ds`) and [`storybook-mcp.md`](../../docs/connectors/storybook-mcp.md) |
 | Grid or Figma breakpoint modes | [`Grid.mdx`](../src/styles/Grid.mdx) (`ds guide grid`) |

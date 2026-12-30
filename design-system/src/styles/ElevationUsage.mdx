@@ -1,5 +1,5 @@
 import { Meta, Canvas } from '@storybook/addon-docs/blocks';
-import { RefTable } from '@/storybook-docs/foundation-blocks.jsx';
+import { C, Callout, RefTable } from '@/storybook-docs/foundation-blocks.jsx';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import {
     FoundationSection,
@@ -14,8 +14,24 @@ import * as ElevationStories from './Elevation.stories.jsx';
     page="foundations-visual-elevation-usage"
     eyebrow="Foundation · Elevation"
     title="Usage"
-    purpose="Choose elevation by what a surface does, never by how strong a shadow looks."
+    purpose="Elevation says what sits above what, and what you can act on. Choose it by what a surface does, never by how strong a shadow looks."
 />
+
+<Canvas of={ElevationStories.OverviewLayers} />
+
+It is never decoration: each cue answers what floats, what groups and what you can press.
+
+<Callout title="Why three cues">
+
+Surface color, shadow and material do one job: they build the sense of layers, so you can tell what sits above what and what you can act on. Each cue covers what the others cannot.
+
+- **Surface color** separates before any shadow: Sunken groups, Raised and overlay surfaces read as a different plane.
+- **Shadow** says how high: contact, then height, stronger for each layer up.
+- **Material** keeps a small floating thing tied to what is behind it, so a control over a picture or a toolbar over a table still reads as above it, not instead of it.
+
+Used together, they make one layer read the same way everywhere.
+
+</Callout>
 
 <RefTable
     head={['What it does', 'Where it sits', 'Containers and components']}
@@ -109,12 +125,53 @@ Elevation changes on a spring and never jumps. A clip never cuts a shadow: a scr
 
 </FoundationSection>
 
+<FoundationSection title="Terms">
+
+<RefTable
+    head={['Term', 'Means']}
+    rows={[
+        [
+            'Layer',
+            'Where a surface sits in the stack: Layer 0 · Frame, Layer 1 · Page, Layer 2 · Navigation, Layer 3 · Non-blocking overlay, Layer 4 · Blocking overlay. A higher layer is always above a lower one.',
+        ],
+        [
+            'Surface',
+            <>
+                The color a layer or element sits on: <C>--ds-surface</C> (Default), <C>--ds-surface-sunken</C>, <C>--ds-surface-raised</C>, <C>--ds-surface-overlay</C>.
+            </>,
+        ],
+        [
+            'Shadow',
+            <>
+                How high a surface floats: <C>--ds-shadow-raised</C>, <C>--ds-shadow-overflow</C>, <C>--ds-shadow-overlay</C>, <C>--ds-shadow-blocking</C>.
+            </>,
+        ],
+        [
+            'Material',
+            <>
+                A translucent surface for a small thing that floats and stays connected to what is behind it: <C>--ds-surface-material-media</C>, <C>--ds-surface-material-control</C>, <C>--ds-surface-material-overlay</C>.
+            </>,
+        ],
+        [
+            'Blanket',
+            <>
+                The dimmed layer under a blocking overlay: <C>--ds-blanket</C>.
+            </>,
+        ],
+        ['Flat', 'No shadow, whatever the surface.'],
+    ]}
+/>
+
+</FoundationSection>
+
 <FoundationSection title="Related">
 
 <FoundationRelated
     items={[
         { title: 'Layer system', description: 'The five layers and the three page surfaces.', href: '?path=/docs/foundations-visual-elevation-layer-system--docs' },
-        { title: 'Accessibility', description: 'Edges at 3:1, forced colors and solid fallbacks.', href: '?path=/docs/foundations-visual-elevation-accessibility--docs' },
+        { title: 'Shadow ramp', description: 'The four shadows and what uses each.', href: '?path=/docs/foundations-visual-elevation-shadow-ramp--docs' },
+        { title: 'Containers', description: 'How each container takes its surface.', href: '?path=/docs/components-containers-overview--docs' },
+        { title: 'Accessibility', description: 'Edges at 3:1 and forced colors.', href: '?path=/docs/foundations-accessibility--docs#foundation-contrast' },
         { title: 'Card', description: 'The three card surfaces in use.', href: '?path=/docs/components-containers-card--docs' },
     ]}
 />
