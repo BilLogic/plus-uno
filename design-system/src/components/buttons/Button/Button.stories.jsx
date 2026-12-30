@@ -696,7 +696,7 @@ const ANATOMY_PARTS = [
 export const Anatomy = {
     render: () => (
         <LiveAnatomy live scrollable width={280} title="A button with its container, leading icon, label and trailing chevron numbered" parts={ANATOMY_PARTS}>
-            <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--pad-y-lg) var(--pad-x-lg)' }}>
+            <div data-anatomy-bare style={{ display: 'flex', justifyContent: 'center', padding: 'var(--pad-y-lg) var(--pad-x-lg)' }}>
                 <Button
                     testId="button-anatomy"
                     text="Session options"

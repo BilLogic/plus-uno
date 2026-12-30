@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { animate } from 'motion';
 import { useReducedMotion } from 'motion/react';
 
-import { Button, IconButton } from '@/components';
+import { IconButton, SegmentedControl } from '@/components';
+import { ExampleFrame } from '../example-frame.jsx';
 import { DoDontCaption } from '@/storybook-docs/ds-docs-layout.jsx';
 
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
@@ -339,6 +340,9 @@ function useTracker(initialSpeed = 1) {
 }
 
 
+/** A real-parts scene is as wide as a drawing gets: its 160-unit viewBox at 2px a unit. */
+const REAL_SCENE_WIDTH = 160 * 2;
+
 /** One tile: a scene's drawing, its arrows layer, the tap ring and its caption. */
 const Tile = ({ scene, state, arrows, dim, showArrows }) => {
   // While a loop resets, the finished drawing fades out over the start state:
@@ -365,6 +369,17 @@ const Tile = ({ scene, state, arrows, dim, showArrows }) => {
           '--stroke-hairline': HERO_HAIRLINE,
         }}
       >
+        {scene.real ? (
+          // A scene drawn with real PLUS parts: a picture, so nothing in it takes focus.
+          <div
+            role="img"
+            aria-label={scene.label ?? `${scene.title ?? ''}. ${scene.caption ?? ''}`.trim()}
+            data-real-scene=""
+            style={{ aspectRatio: '8 / 5', inlineSize: '100%', maxInlineSize: REAL_SCENE_WIDTH, marginInline: 'auto', display: 'grid', placeItems: 'center', paddingInline: 'var(--card-pad)', opacity: round((1 - dim * VEIL) * (state.fade ?? 1)) }}
+          >
+            <div inert style={{ display: 'contents' }}>{scene.real(state)}</div>
+          </div>
+        ) : (
         <Illustration viewBox={scene.viewBox} title={scene.label ?? (`${scene.title ?? ''}. ${scene.caption ?? ''}`.trim() || scene.id)}>
           <g opacity={round(1 - dim * VEIL)}>
             {resetting && (
@@ -385,6 +400,7 @@ const Tile = ({ scene, state, arrows, dim, showArrows }) => {
             </g>
           )}
         </Illustration>
+        )}
       </div>
       {scene.verdict ? (
         <DoDontCaption
@@ -630,8 +646,8 @@ export const MotionDemo = ({
     // `scenes` is a module constant per demo (or memoized per card event); `replay`/`replayKey` restarts a pass.
   }, [reduced, replay, replayKey, inView, loop, mode, scenes, stopAll, track]);
 
-  const cycleSpeed = () => {
-    const next = (speedIndex + 1) % SPEEDS.length;
+  const chooseSpeed = (value) => {
+    const next = SPEEDS.indexOf(Number(value));
     setSpeedIndex(next);
     // The control scales the demo's own rate: ½× of a fast-forwarded test is still half of it.
     setSpeed(SPEEDS[next] * fastForward);
@@ -644,10 +660,10 @@ export const MotionDemo = ({
   const landingMap = Object.fromEntries(scenes.map((s) => [s.id, s.landing]));
 
   return (
-    <section
+    <ExampleFrame
+      as="section"
       ref={sectionRef}
       data-motion-demo
-      data-docs-stage
       data-phase={phase}
       data-passes={String(passes)}
       data-reduced={String(reduced)}
@@ -655,25 +671,17 @@ export const MotionDemo = ({
       data-landing={JSON.stringify(landingMap)}
       data-speed={String(SPEEDS[speedIndex])}
       aria-labelledby={title ? titleId : undefined}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--stack-md)',
-        padding: 'var(--card-pad)',
-        borderRadius: 'var(--card-radius)',
-        background: 'var(--ds-surface-sunken)',
-      }}
-    >
-      {controls && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
-          {title && (
-            <span id={titleId} style={{ flex: 1, ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>
-              {title}
-            </span>
-          )}
-          <Button appearance="subtle" spacing="compact" onClick={cycleSpeed} aria-label={`Playback speed: ${SPEED_LABELS[speedIndex]}`}>
-            {SPEED_LABELS[speedIndex]}
-          </Button>
+      title={controls ? title : undefined}
+      titleId={titleId}
+      controls={controls ? (
+        <>
+          <SegmentedControl
+            label="Playback speed"
+            spacing="compact"
+            value={String(SPEEDS[speedIndex])}
+            onValueChange={chooseSpeed}
+            options={SPEEDS.map((speed, i) => ({ value: String(speed), label: SPEED_LABELS[i] }))}
+          />
           {reduced ? (
             <IconButton appearance="subtle" spacing="compact" icon="play" label="Play this demo once" onClick={() => setReplay((n) => n + 1)} />
           ) : (
@@ -685,8 +693,9 @@ export const MotionDemo = ({
               onClick={togglePause}
             />
           )}
-        </div>
-      )}
+        </>
+      ) : undefined}
+    >
       <div
         style={{
           display: 'grid',
@@ -709,6 +718,6 @@ export const MotionDemo = ({
           />
         ))}
       </div>
-    </section>
+    </ExampleFrame>
   );
 };

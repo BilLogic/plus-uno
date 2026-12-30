@@ -6,6 +6,7 @@ import * as coachingStates from '@/screens/admin/coaching/Coaching.stories.jsx';
 import { COACHING_DOCS_ID, COACHING_PART_LINKS, COACHING_STATES_PREFIX } from '@/screens/admin/coaching/coachingScreen.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
 import { PREPARE_A_DEBRIEF } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -42,6 +43,6 @@ export const PrepareADebrief = {
             'screens-admin-coaching-overview--debrief-send',
             'screens-admin-coaching-overview--debrief-presenting',
         ]);
-        await expect(canvas.getByText(PREPARE_A_DEBRIEF.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(PREPARE_A_DEBRIEF.doneWhen))).toBeInTheDocument();
     },
 };

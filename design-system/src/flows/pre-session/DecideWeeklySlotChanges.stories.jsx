@@ -6,6 +6,7 @@ import * as sessionsStates from '@/screens/admin/sessions/Sessions.stories.jsx';
 import { SESSIONS_PART_LINKS } from '@/screens/admin/sessions/sessionsScreen.js';
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
 import { ADMIN_SESSIONS_STATES_PREFIX, DECIDE_WEEKLY_SLOT_CHANGES } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -40,7 +41,7 @@ export const DecideWeeklySlotChanges = {
             'screens-admin-sessions-overview--call-offs-to-decide',
             'screens-admin-sessions-overview--decide-in-the-panel',
         ]);
-        await expect(canvas.getByText(DECIDE_WEEKLY_SLOT_CHANGES.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(DECIDE_WEEKLY_SLOT_CHANGES.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions-overview--docs');
         await expect(canvas.getAllByRole('link', { name: 'Open the Sessions screen' })).toHaveLength(2);
     },

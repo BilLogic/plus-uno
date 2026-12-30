@@ -24,11 +24,8 @@ export const SECTIONS = {
         ['foundations-tokens-library', 'Library'],
     ]),
     'foundations-sound': strip([
-        ['foundations-expression-sound-overview', 'Overview'],
         ['foundations-expression-sound-when-to-play', 'When to play'],
-        ['foundations-expression-sound-with-motion', 'With motion'],
         ['foundations-expression-sound-sounds', 'Sounds'],
-        ['foundations-expression-sound-settings-and-accessibility', 'Settings and accessibility'],
     ]),
 };
 

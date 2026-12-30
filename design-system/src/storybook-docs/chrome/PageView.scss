@@ -4,7 +4,14 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--inline-md);
-    padding-block-end: var(--pad-y-sm);
+    padding-block-end: var(--pad-y-md);
+    margin-block-end: var(--stack-lg);
+    border-block-end: var(--border-width-default) solid var(--ds-border);
+}
+
+// What is shown sits at the start of the bar, the preview controls at its end.
+.plus-page-view__label {
+    margin-inline-end: auto;
 }
 
 // The page keeps its real width and is scaled from the top left, so its

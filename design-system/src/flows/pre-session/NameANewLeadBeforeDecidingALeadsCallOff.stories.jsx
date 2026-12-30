@@ -6,6 +6,7 @@ import * as sessionsStates from '@/screens/admin/sessions/Sessions.stories.jsx';
 import { SESSIONS_PART_LINKS } from '@/screens/admin/sessions/sessionsScreen.js';
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
 import { ADMIN_SESSIONS_STATES_PREFIX, NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -40,7 +41,7 @@ export const NameANewLeadBeforeDecidingALeadsCallOff = {
             'screens-admin-sessions-overview--call-offs-to-decide',
             'screens-admin-sessions-overview--decide-in-the-panel',
         ]);
-        await expect(canvas.getByText(NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions-overview--docs');
         await expect(canvas.getAllByRole('link', { name: 'Open the Sessions screen' })).toHaveLength(2);
     },

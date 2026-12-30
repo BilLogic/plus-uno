@@ -111,7 +111,6 @@ Overview.play = async ({ canvasElement }) => {
 export const Keyboard = () => (
     <RadioGroup id="rg-keyboard" name="rg-keyboard" legend="Keyboard" options={subjects} defaultValue="math" />
 );
-Keyboard.parameters = { docs: { disable: true } };
 Keyboard.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const math = canvas.getByRole('radio', { name: 'Math' });

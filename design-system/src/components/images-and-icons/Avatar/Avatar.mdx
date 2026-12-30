@@ -44,6 +44,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as ClipCommentsScreenStories from '../../../screens/training/clip/ClipComments.stories.jsx';
+
 <Meta of={AvatarStories} tags={['dev']} />
 
 <Title />
@@ -61,6 +63,14 @@ folds the rest into a `+n`.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={ClipCommentsScreenStories.Thread} title="Comments on a clip" description="Initials tell people apart at a glance beside each comment." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -108,13 +118,11 @@ folds the rest into a `+n`.
 
 <ComponentExample of={AvatarStories.Rest} title="Rest" description="The only state." />
 
-<ComponentExample of={AvatarStories.Hovered} title="Hovered" description="No change: an avatar is not a control." />
-
-<ComponentExample of={AvatarStories.Pressed} title="Pressed" description="No change." />
-
-<ComponentExample of={AvatarStories.Focused} title="Focused" description="Not in the tab order." />
-
 <ComponentExample of={AvatarStories.Disabled} title="Disabled" description="Never dimmed." />
+
+### Hover, press and focus
+
+- **Focused.** Not in the tab order.
 
 </div>
 

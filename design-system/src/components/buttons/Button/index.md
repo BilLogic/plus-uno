@@ -86,6 +86,13 @@ In Modal and Panel footers, `FooterActions` places the primary action last: on t
 
 The button keeps its height, its icons stay at their ends and it never leaves its slot. Shorten the label rather than rely on the ellipsis: a clipped button label has no Tooltip, and the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
+### Keep one AI button to a region, for an action that calls the AI. {#keep-one-ai-button-to-a-region-for-an-action-that-calls-the-ai}
+
+An action such as "Generate summary" on session notes takes the `ai` appearance, with its built-in sparkle and a label. Other AI actions use a default or subtle button with an AI Icon.
+
+Do: One AI button for the region's main AI action, with the other actions subtle.
+Don't: A second AI button competes with the first, and Save notes is not an AI action.
+
 ## Accessibility
 
 - **Action vs. navigation.** `Button` renders a `<button>`; use `LinkButton` for navigation so screen readers announce the right role.
@@ -97,7 +104,6 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 
 ## Related
 
-- [AI Button](?path=/docs/ai-ui-components-button--docs): use when the AI runs the action, such as generate or summarize.
 - `FooterActions`: use when placing spacious buttons across the four-track footer slot of a Modal or Panel.
 - `ButtonGroup`: use when related buttons sit together in a spaced row.
 - `ProgressBar`: use when showing progress on the page rather than inside the button.

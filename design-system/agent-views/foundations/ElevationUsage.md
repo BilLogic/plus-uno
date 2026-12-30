@@ -2,7 +2,17 @@
 
 # Usage
 
-Choose elevation by what a surface does, never by how strong a shadow looks.
+Elevation says what sits above what, and what you can act on. Choose it by what a surface does, never by how strong a shadow looks.
+
+It is never decoration: each cue answers what floats, what groups and what you can press.
+
+**Why three cues.** Surface color, shadow and material do one job: they build the sense of layers, so you can tell what sits above what and what you can act on. Each cue covers what the others cannot.
+
+- **Surface color** separates before any shadow: Sunken groups, Raised and overlay surfaces read as a different plane.
+- **Shadow** says how high: contact, then height, stronger for each layer up.
+- **Material** keeps a small floating thing tied to what is behind it, so a control over a picture or a toolbar over a table still reads as above it, not instead of it.
+
+Used together, they make one layer read the same way everywhere.
 
 | What it does | Where it sits | Containers and components |
 | --- | --- | --- |
@@ -50,5 +60,16 @@ Every card keeps a 1px border, transparent on Sunken and Raised, so forced color
 ### In motion
 
 Elevation changes on a spring and never jumps. A clip never cuts a shadow: a scrolling area leaves room for the shadow of what floats inside it.
+
+## Terms
+
+| Term | Means |
+| --- | --- |
+| Layer | Where a surface sits in the stack: Layer 0 · Frame, Layer 1 · Page, Layer 2 · Navigation, Layer 3 · Non-blocking overlay, Layer 4 · Blocking overlay. A higher layer is always above a lower one. |
+| Surface | The color a layer or element sits on: `--ds-surface` (Default), `--ds-surface-sunken`, `--ds-surface-raised`, `--ds-surface-overlay`. |
+| Shadow | How high a surface floats: `--ds-shadow-raised`, `--ds-shadow-overflow`, `--ds-shadow-overlay`, `--ds-shadow-blocking`. |
+| Material | A translucent surface for a small thing that floats and stays connected to what is behind it: `--ds-surface-material-media`, `--ds-surface-material-control`, `--ds-surface-material-overlay`. |
+| Blanket | The dimmed layer under a blocking overlay: `--ds-blanket`. |
+| Flat | No shadow, whatever the surface. |
 
 ## Related

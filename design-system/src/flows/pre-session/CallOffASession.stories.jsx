@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as sessionsStates from '@/screens/toolkit/sessions/Sessions.stories.jsx';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { CALL_OFF_A_SESSION, SESSIONS_STATES_PREFIX } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 
 const renderFlowDocs = () => (
@@ -58,7 +59,7 @@ export const CallOffASession = {
         ]);
 
         // Done when text
-        await expect(canvas.getByText(CALL_OFF_A_SESSION.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(CALL_OFF_A_SESSION.doneWhen))).toBeInTheDocument();
 
         // Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Sessions' });

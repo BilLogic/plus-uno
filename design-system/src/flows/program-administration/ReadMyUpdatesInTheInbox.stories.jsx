@@ -10,6 +10,7 @@ import {
     PROGRAM_ADMIN_STATES_PREFIXES,
     READ_MY_UPDATES_IN_THE_INBOX,
 } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -54,6 +55,6 @@ export const ReadMyUpdatesInTheInbox = {
             'screens-home-overview--tutor-inbox',
         ]);
 
-        await expect(canvas.getByText(READ_MY_UPDATES_IN_THE_INBOX.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(READ_MY_UPDATES_IN_THE_INBOX.doneWhen))).toBeInTheDocument();
     },
 };

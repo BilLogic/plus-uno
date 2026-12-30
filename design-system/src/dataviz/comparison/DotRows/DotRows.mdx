@@ -110,8 +110,16 @@ with the first line.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={48} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Sessions could not load.</SectionMessage>
-    : rows.length === 0 ? <EmptyState spacing="compact" header="No one needs support" description="Students appear here when a session is marked." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Sessions could not load.
+        </SectionMessage>
+    )
+    : rows.length === 0 ? (
+        <EmptyState spacing="compact" header="No one needs support"
+            description="Students appear here when a session is marked." />
+    )
     : <DotRows rows={rows} />}
 ```
 

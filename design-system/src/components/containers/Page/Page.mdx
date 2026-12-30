@@ -242,14 +242,6 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 
 <div className="sb-ds-doc-section">
 
-## Motion
-
-<MotionSection component="Page" tier="container" />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
 ## Page header
 
 ### Page header appearance
@@ -268,11 +260,11 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 
 <ComponentExample of={PageHeaderStories.Rest} title="Rest" description="A title, with the Schedule action beside it." />
 
-<ComponentExample of={PageHeaderStories.Hovered} title="Hovered" description="The header has no hover layer. Only the action inside it reacts." />
+### Hover, press and focus
 
-<ComponentExample of={PageHeaderStories.Pressed} title="Pressed" description="No pressed layer on the header." />
-
-<ComponentExample of={PageHeaderStories.Focused} title="Focused" description="The header is not a control, so Tab skips it and lands on the action." />
+- **Hovered.** The header has no hover layer. Only the action inside it reacts.
+- **Pressed.** No pressed layer on the header.
+- **Focused.** The header is not a control, so Tab skips it and lands on the action.
 
 ### Page header motion
 
@@ -284,6 +276,14 @@ A menu's label names a group, and a table's labels are column headers. Neither j
     of={PageHeaderStories.Interactive}
     description="Change props in the table below."
 />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="Page" tier="container" />
 
 </div>
 
@@ -578,7 +578,7 @@ title is a custom element already carrying its own heading semantics.
 
 - The Page is the `main` landmark. Its header's title is the one h1, or its page-level Section's on a page that is one form (<DocsLink id="patterns-forms">Forms</DocsLink>); Sections open at h2.
 - The breadcrumb is a `nav` named "Breadcrumb".
-- Page tabs are a tablist; the selected tab names its panel. Views swap in place and are announced.
+- Page tabs are a tablist; the selected tab names its panel. The two bodies slide together, and reduced motion swaps them in place.
 - The StatusTag is text, never color alone.
 - A long title wraps, so its full text always shows: <DocsLink id="patterns-states-overflow">Overflow</DocsLink>.
 - Text on a Page uses `--ds-text` at every level, in every color mode.

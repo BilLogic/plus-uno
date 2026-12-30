@@ -46,7 +46,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Empty | pattern | filled | Swap content in place | `--ds-motion-appearance-fast` |  |
 | Errors | pattern | appear | Call attention | `--ds-motion-appearance-fast` |  |
 | Errors | pattern | field | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
-| Errors | pattern | blocked | Call attention | `--ds-motion-spatial-fast` |  |
+| Errors | pattern | blocked | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Filtering | pattern | menu-open | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Filtering | pattern | menu-close | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Filtering | pattern | count-first | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
@@ -58,7 +58,7 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | Filtering | pattern | results-load | Load content | `--ds-motion-appearance-fast` |  |
 | Forms | pattern | focus | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Forms | pattern | error | Call attention | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
-| Forms | pattern | blocked | Call attention | `--ds-motion-spatial-fast` |  |
+| Forms | pattern | blocked | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | Forms | pattern | failed | Call attention | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | `sound.error` on land: the person's own submit was rejected (a danger SectionMessage) |
 | Forms | pattern | steps | Step to the next or previous | `--ds-motion-appearance-fast` |  |
 | Forms | pattern | saving | Update a value or state | `--ds-motion-appearance-fast` |  |
@@ -156,11 +156,11 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | IconButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | ImageCropper | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | InlineEdit | component | change | Swap content in place | `--ds-motion-appearance-fast` |  |
-| InlineEdit | component | rejected | Call attention | `--ds-motion-spatial-fast` |  |
+| InlineEdit | component | rejected | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | InlineEditableTextfield | component | change | Swap content in place | `--ds-motion-appearance-fast` |  |
-| InlineEditableTextfield | component | rejected | Call attention | `--ds-motion-spatial-fast` |  |
-| InlineMessage | component | enter | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
-| InlineMessage | component | exit | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| InlineEditableTextfield | component | rejected | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
+| InlineMessage | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
+| InlineMessage | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | Link | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | LinkButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | LinkIconButton | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
@@ -225,7 +225,6 @@ Every container's, pattern's and component's enter, exit and change motion, one 
 | TimeInput | component | change | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` |  |
 | TimePicker | component | enter | Open and close an overlay | `--ds-motion-appearance-fast` |  |
 | TimePicker | component | exit | Open and close an overlay | `--ds-motion-appearance-fast` |  |
-| TimePicker | component | change | Step to the next or previous | `--ds-motion-spatial-default` |  |
 | TimeTracks | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | Toggle | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |
 | ToggleGroup | component | change | Update a value or state | `--ds-motion-appearance-fast` |  |

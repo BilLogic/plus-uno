@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import LessonsPage from '@/flows/training/lessons/LessonsPage.jsx';
 import * as lessonsStates from '@/screens/training/lessons/Lessons.stories.jsx';
 import { FIND_A_LESSON_TO_TAKE, LESSONS_STATES_PREFIX } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -47,7 +48,7 @@ export const FindALessonToTake = {
             'screens-training-lessons-overview--nothing-assigned',
         ]);
 
-        await expect(canvas.getByText(FIND_A_LESSON_TO_TAKE.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(FIND_A_LESSON_TO_TAKE.doneWhen))).toBeInTheDocument();
         const screenLink = canvas.getByRole('link', { name: 'Lessons' });
         await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-training-lessons-overview--docs');
     },

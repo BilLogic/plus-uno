@@ -21,7 +21,7 @@ smallest tip, each labeled with its name and value.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>A five-level acquisition pyramid, each band labeled with its name and count.</>}>
+<DocsCanvasShell attachSourceBelow description={<>A four-level enrollment pyramid, each band labeled with its name and count.</>}>
     <Canvas of={PyramidChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -97,8 +97,16 @@ order bands from most to least.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No students yet" description="Levels appear after the first referral." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Enrollment didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No students yet"
+            description="Levels appear after the first referral." />
+    )
     : <PyramidChart data={data} />}
 ```
 

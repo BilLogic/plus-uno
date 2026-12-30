@@ -3,10 +3,12 @@ import { bindDrag } from '@ui-sdk/core';
 import { animate } from 'motion';
 import { useReducedMotion } from 'motion/react';
 
-import { Button, Range, RadioGroup } from '@/components';
+import { Button, Range, SegmentedControl } from '@/components';
+import { ExampleFrame } from '../example-frame.jsx';
 import { Illustration } from './Illustration.jsx';
 import { HERO_HAIRLINE, PAINT } from './paint.js';
 import { Blanket, Frame, Modal, PageHeader, Panel, Popup, Rect, Row, Rule } from './primitives.jsx';
+import { RealModal } from './motion-real.jsx';
 import { ChartAxis, ChartCurve, Pointer } from './primitives-motion.jsx';
 import { SPEEDS, SPEED_LABELS, measure, ratioOf, resisted, springFor, stepOf, unresisted } from './motion.jsx';
 import { PHYSICS_DEMOS } from './motion-physics.jsx';
@@ -126,38 +128,59 @@ export const SpringPlayground = ({ reduced: forcedReduced }) => {
   const ms = (s) => `${Math.round(s * 1000)} ms`;
 
   return (
-    <section
+    <ExampleFrame
+      as="section"
       data-playground
-      data-docs-stage
       data-config={JSON.stringify(config)}
       data-played={played ? JSON.stringify(played) : ''}
       data-phase={phase}
       data-speed={String(speed)}
-      style={{
+      title="Spring preview"
+      controls={(
+        <>
+          <SegmentedControl
+            label="Playback speed"
+            spacing="compact"
+            options={SPEED_OPTIONS}
+            value={String(speed)}
+            onValueChange={(v) => setSpeed(Number(v))}
+          />
+          <Button appearance="primary" spacing="compact" onClick={play}>
+            Play
+          </Button>
+          <Button appearance="subtle" spacing="compact" onClick={() => reset(() => {})}>
+            Reset
+          </Button>
+        </>
+      )}
+      bodyStyle={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, var(--card-min-width-sm)), 1fr))',
         gap: 'var(--grid-gutter)',
-        padding: 'var(--card-pad)',
-        borderRadius: 'var(--card-radius)',
-        background: 'var(--ds-surface-sunken)',
         alignItems: 'start',
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-        <RadioGroup
-          legend="Start from"
-          orientation="inline"
-          options={TOKENS}
-          value={token}
-          onValueChange={(v) => reset(() => setToken(v))}
-        />
-        <RadioGroup
-          legend="Mode"
-          orientation="inline"
-          options={MODES}
-          value={mode}
-          onValueChange={(v) => reset(() => setMode(v))}
-        />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', alignItems: 'flex-start' }}>
+          <span style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Start from</span>
+          <SegmentedControl
+            label="Start from"
+            spacing="compact"
+            options={TOKENS}
+            value={token}
+            onValueChange={(v) => reset(() => setToken(v))}
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', alignItems: 'flex-start' }}>
+          <span style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text-subtle)' }}>Mode</span>
+          <SegmentedControl
+            label="Mode"
+            spacing="compact"
+            options={MODES}
+            value={mode}
+            onValueChange={(v) => reset(() => setMode(v))}
+          />
+        </div>
         <Range
           label="Stiffness"
           min={40}
@@ -174,21 +197,6 @@ export const SpringPlayground = ({ reduced: forcedReduced }) => {
           value={ratio ?? ratioOf(base)}
           onValueChange={(v) => setRatio(round2(v))}
         />
-        <RadioGroup
-          legend="Playback speed"
-          orientation="inline"
-          options={SPEED_OPTIONS}
-          value={String(speed)}
-          onValueChange={(v) => setSpeed(Number(v))}
-        />
-        <div style={{ display: 'flex', gap: 'var(--inline-xl)', alignItems: 'center' }}>
-          <Button appearance="primary" onClick={play}>
-            Play
-          </Button>
-          <Button appearance="subtle" onClick={() => reset(() => {})}>
-            Reset
-          </Button>
-        </div>
         <code style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
           {`{ stiffness: ${config.stiffness}, damping: ${config.damping}, mass: ${config.mass ?? 1} }`}
         </code>
@@ -220,7 +228,7 @@ export const SpringPlayground = ({ reduced: forcedReduced }) => {
           <ChartCurve x={12} y={10} w={136} h={80} values={values} accent />
         </Illustration>
       </div>
-    </section>
+    </ExampleFrame>
   );
 };
 
@@ -270,24 +278,14 @@ const SHAKE_SPRING = { type: 'spring', stiffness: 1187.5, damping: 15, mass: 1 }
 const SHAKE_KICK = 210;
 const shake = {
   id: 'shake',
-  title: 'A blocked Save shakes once',
+  title: 'A stiff spring, kicked sideways',
   caption: 'A kick into a stiff spring: it peaks at about 9 px after 40 ms and settles within a quarter of a second.',
   viewBox: VIEW,
   initial: { x: 0, shook: 0 },
   landing: { x: 0, shook: 1 },
   arrows: [],
-  draw: ({ x }) => (
-    <>
-      <Frame x={8} y={6} w={144} h={88} />
-      <PageHeader x={16} y={24} w={128} />
-      <Blanket x={8} y={20} w={144} h={74} />
-      <g transform={`translate(${x} 0)`}>
-        <Modal x={34} y={32} w={92} h={52} accent />
-      </g>
-    </>
-  ),
+  real: ({ x }) => <RealModal x={x / 2} title="Edit session" action="Save" />,
   play: async (ctx) => {
-    await ctx.tap(112, 78);
     ctx.set({ shook: 1, x: 0.001 });
     await ctx.spring('x', 0, SHAKE_SPRING, { velocity: SHAKE_KICK });
   },

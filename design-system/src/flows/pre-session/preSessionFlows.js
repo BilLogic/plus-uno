@@ -684,7 +684,7 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
         },
         {
             number: 2,
-            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and pick Approve or Decline, then Save and next. A double press on it decides one change. The answer lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.',
+            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and pick Approve or Decline, then Save and next. A double press on it decides one change. The answer lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],

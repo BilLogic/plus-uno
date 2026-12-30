@@ -10,6 +10,7 @@ import {
     LOGIN_SCREEN_LINKS,
     ONBOARDING_STATES_PREFIXES,
 } from './onboardingFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -48,7 +49,7 @@ export const AskForAccessWhenIHaveNoInvitation = {
         const shown = step1.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id');
         await expect(shown).toBe('screens-login-overview--no-invitation');
 
-        await expect(canvas.getByText(ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
     },
 };

@@ -63,7 +63,8 @@ export const PartPageStory = {
     name: 'Roster section (Lead tutor)',
     render: renderPage,
     play: async ({ canvasElement }) => {
-        const part = canvasElement.querySelector('section[aria-labelledby="heading-the-part"]');
+        // The part opens on its first state; the anatomy draws the default the numbers describe.
+        const part = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"]');
         await expect(within(part).getByRole('button', { name: 'Attendance for Sam Okafor: Present' })).toBeEnabled();
     },
 };

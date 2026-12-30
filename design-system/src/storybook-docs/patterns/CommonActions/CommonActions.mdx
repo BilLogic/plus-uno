@@ -17,10 +17,8 @@ import {
     PageButtonsLeftCase,
     TwoPrimariesCase,
 } from './CommonActionsCases.jsx';
-import { PAGE_WIDTH, STAGE } from './commonActionsDemo.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
-import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 <Meta title="Patterns/Common actions" tags={['manifest']} />
@@ -78,26 +76,17 @@ One question picks the footer: what does it finish? An action that leaves looks 
 
 The place sets the alignment: a page form's buttons start under the fields; a layer's end where the eye does.
 
-<TypeGrid>
-<TypeCard of={CommonActionsStories.PlacementModal} to="#in-a-modal" title="In a Modal" stage={STAGE}>Four tracks: Discard left, Primary right, no Cancel.</TypeCard>
-<TypeCard of={CommonActionsStories.PlacementModalLeading} to="#in-a-modal-with-a-side-action" title="In a Modal, with a side action" stage={STAGE}>A danger link leads; a secondary and the Primary fill tracks 3 and 4.</TypeCard>
-<TypeCard of={CommonActionsStories.PlacementMultiStep} to="#in-a-multi-step-task" title="In a multi-step task" stage={STAGE}>Save and exit at the left edge with the link look; Back and Next in the right half.</TypeCard>
-<TypeCard of={CommonActionsStories.PlacementPage} to="#in-a-page-form" title="In a page form" stage={PAGE_WIDTH}>Left-aligned under the fields, Primary first.</TypeCard>
-<TypeCard of={CommonActionsStories.PlacementCard} to="#in-a-card" title="In a card" stage={STAGE}>A link for one action that leaves; a compact pair otherwise.</TypeCard>
-<TypeCard of={CommonActionsStories.PlacementPopup} to="#in-a-popup" title="In a Popup" stage={480}>Clear (Subtle) and Apply (Default), compact, at the end.</TypeCard>
-</TypeGrid>
+<ComponentExample of={CommonActionsStories.PlacementModal} title="In a Modal" description="In one row the footer is 48 high, and it never scrolls with the body. Close sits in the header." />
 
-<ComponentExample of={CommonActionsStories.PlacementModal} title="In a Modal" description="Four equal tracks: Discard (Default) in the left half, Primary in the right half, Close in the header, no Cancel. In one row the footer is 48 high, and it never scrolls with the body." />
+<ComponentExample of={CommonActionsStories.PlacementModalLeading} title="In a Modal, with a side action" description="The side action hugs the start; the secondary and the Primary fill tracks 3 and 4." />
 
-<ComponentExample of={CommonActionsStories.PlacementModalLeading} title="In a Modal, with a side action" description="A side action hugs the start as a danger link when it destroys, or a link when it leaves. The secondary and the Primary fill tracks 3 and 4." />
+<ComponentExample of={CommonActionsStories.PlacementMultiStep} title="In a multi-step task" description="The same footer is pinned under every step. The first step has no Back." />
 
-<ComponentExample of={CommonActionsStories.PlacementMultiStep} title="In a multi-step task" description="The same footer pinned under every step: Save and exit at the left edge with the link look, Back (Default) and Next (Primary), no Cancel. The first step has no Back." />
+<ComponentExample of={CommonActionsStories.PlacementPage} title="In a page form" description="Cancel is Subtle beside the Primary." />
 
-<ComponentExample of={CommonActionsStories.PlacementPage} title="In a page form" description="Left-aligned under the fields, Primary first, Cancel Subtle beside it." />
+<ComponentExample of={CommonActionsStories.PlacementCard} title="In a card" description="A compact pair of actions with no Primary." />
 
-<ComponentExample of={CommonActionsStories.PlacementCard} title="In a card" description="One action that goes somewhere is a link; two actions are a compact pair with no Primary. A card that is all one action is clickable and has no inner buttons." />
-
-<ComponentExample of={CommonActionsStories.PlacementPopup} title="In a Popup" description="A Popup that holds choices ends with compact Clear (Subtle) and Apply (Default). It holds no form, so it has no Cancel; Escape or a click outside dismisses it." />
+<ComponentExample of={CommonActionsStories.PlacementPopup} title="In a Popup" description="It holds no form, so it has no Cancel; Escape or a click outside dismisses it." />
 
 </div>
 
@@ -120,12 +109,6 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 ## Destructive tiers
 
 Three tiers, picked by whether the change can be undone. No danger-outline combinations.
-
-<TypeGrid>
-<TypeCard of={CommonActionsStories.TierActiveModal} to="#active" title="Active" stage={STAGE}>Reversible change: Discard and a Primary action.</TypeCard>
-<TypeCard of={CommonActionsStories.TierDangerModal} to="#active-with-danger" title="Active with Danger" stage={STAGE}>A delete: Danger in place of Primary.</TypeCard>
-<TypeCard of={CommonActionsStories.TierTypeNameModal} to="#danger-type-the-name" title="Danger, type the name" stage={STAGE}>Irreversible delete: Danger enables once the typed name matches.</TypeCard>
-</TypeGrid>
 
 <ComponentExample of={CommonActionsStories.TierActiveModal} title="Active" description="A change that can be undone: Discard and the action in Primary." />
 

@@ -6,7 +6,7 @@ import LoginView from '@/flows/login/LoginView.jsx';
 import { LOGIN_USER } from '@/flows/login/fixtures.js';
 
 /**
- * Flows › Login › Log in: the first screen a visitor reaches, offering Google,
+ * Login › Log in: the first screen a visitor reaches, offering Google,
  * Clever, or a demo. Covers each message the Card can open with and
  * in-flight loading spinners.
  */

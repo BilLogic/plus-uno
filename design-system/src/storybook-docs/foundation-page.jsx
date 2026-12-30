@@ -90,7 +90,7 @@ export const FoundationRelated = ({ items }) => (
         }}
     >
         {items.map((item) => (
-            <li key={item.title}>
+            <li key={item.title} style={{ margin: 0 }}>
                 <a
                     href={item.href}
                     style={{

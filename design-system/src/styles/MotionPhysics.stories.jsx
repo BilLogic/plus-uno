@@ -170,18 +170,18 @@ export const OneSpringTable = {
   },
 };
 
-/** The speed control steps 1×, ½×, ¼× and back, for the whole demo at once. */
+/** The speed control picks 1×, ½× or ¼×, for the whole demo at once. */
 export const SpeedControl = {
   render: () => <MotionDemo {...PHYSICS_DEMOS.damping} reduced={false} />,
   play: async ({ canvasElement }) => {
     const root = canvasElement.querySelector('[data-motion-demo]');
-    const button = within(root).getByRole('button', { name: /playback speed/i });
-    await expect(button).toHaveTextContent(SPEED_LABELS[0]);
+    const speed = (label) => within(root).getByRole('radio', { name: label });
+    await expect(speed(SPEED_LABELS[0])).toBeChecked();
     for (const label of [...SPEED_LABELS.slice(1), SPEED_LABELS[0]]) {
-      await userEvent.click(button);
-      await expect(button).toHaveTextContent(label);
+      await userEvent.click(speed(label));
+      await expect(speed(label)).toBeChecked();
     }
-    await userEvent.click(button);
+    await userEvent.click(speed(SPEED_LABELS[1]));
     await expect(root.dataset.speed).toBe('0.5');
   },
 };
@@ -235,12 +235,8 @@ export const NoEmptyTilesAndAppearanceFast = {
       hold: async () => {},
     });
     await expect(tokens).toEqual(['appearance.fast']);
-    const wrap = document.createElement('div');
-    const { createRoot } = await import('react-dom/client');
-    const root = createRoot(wrap);
-    root.render(<svg>{app.draw(app.landing)}</svg>);
-    await waitFor(() => expect(wrap.querySelectorAll('rect').length).toBeGreaterThan(0));
-    await expect(wrap.querySelector(`path[fill="${PAINT.pointer}"]`)).toBeNull();
-    root.unmount();
+    // The app tile is the real table: no drawn rectangles and no drawn pointer.
+    await expect(app.draw).toBeUndefined();
+    await expect(typeof app.real).toBe('function');
   },
 };

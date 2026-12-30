@@ -6,6 +6,7 @@ import * as sessionsStates from '@/screens/admin/sessions/Sessions.stories.jsx';
 import { SESSIONS_DOCS_ID, SESSIONS_PART_LINKS, SESSIONS_STATES_PREFIX } from '@/screens/admin/sessions/sessionsScreen.js';
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
 import { MANAGE_THE_SESSION_SCHEDULE } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -42,6 +43,6 @@ export const ManageTheSessionSchedule = {
             'screens-admin-sessions-overview--schedule-day',
             'screens-admin-sessions-overview--session-with-no-lead',
         ]);
-        await expect(canvas.getByText(MANAGE_THE_SESSION_SCHEDULE.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(MANAGE_THE_SESSION_SCHEDULE.doneWhen))).toBeInTheDocument();
     },
 };

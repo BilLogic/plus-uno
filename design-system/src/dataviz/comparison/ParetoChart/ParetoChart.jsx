@@ -38,7 +38,13 @@ const ParetoChart = ({
             ...chartTheme.yAxis,
             title: { ...chartTheme.yAxis.title, text: 'Cumulative %' },
             opposite: true,
+            min: 0,
             max: 100,
+            // Tick alignment with the count axis would stretch this one past 100%.
+            alignTicks: false,
+            endOnTick: false,
+            gridLineWidth: 0,
+            tickInterval: 25,
             labels: { ...chartTheme.yAxis.labels, format: '{value}%' }
         }],
         plotOptions: {

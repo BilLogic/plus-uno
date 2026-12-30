@@ -246,7 +246,6 @@ const expectWholeButtons = async (root) => {
 
 /** With `stack`, answers that must be read whole take a row each when one would be cut, and keep one row when all fit. */
 export const Stacked = {
-    parameters: { docs: { disable: true } },
     render: () => (
         <div style={{ display: 'grid', gap: 'var(--stack-2xl)' }}>
             {['260px', '560px'].map((width) => (

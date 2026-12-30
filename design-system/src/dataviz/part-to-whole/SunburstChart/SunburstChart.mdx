@@ -21,7 +21,7 @@ any branch.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>A curriculum split into subjects, then topics. Click a subject to drill into its topics.</>}>
+<DocsCanvasShell attachSourceBelow description={<>Sessions split by university, then school. Click a university to see its schools.</>}>
     <Canvas of={SunburstChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -103,8 +103,16 @@ Keep depth to the root plus two rings.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Session hours didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No session hours yet" description="Hours appear after a session is logged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Session hours didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No session hours yet"
+            description="Hours appear after a session is logged." />
+    )
     : <SunburstChart data={data} />}
 ```
 

@@ -76,6 +76,10 @@ export const figmaMeta = {
   ]
 };
 
+import * as FlagDecisionScreenStories from '../../../screens/admin/coaching/FlagDecision.stories.jsx';
+import * as CancelSessionModalScreenStories from '../../../screens/admin/session-view/CancelSessionModal.stories.jsx';
+import * as CallOffModalScreenStories from '../../../screens/toolkit/sessions/CallOffModal.stories.jsx';
+
 <Meta of={ButtonStories} tags={['dev']} />
 
 <Title />
@@ -91,6 +95,18 @@ A button triggers an action and lets people know what happens next.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={FlagDecisionScreenStories.Decided} title="Review a flag" description="Primary moves the work on, default changes what is saved, and the subtle arrows only step between flags." />
+
+<ComponentExample of={CancelSessionModalScreenStories.Form} title="Cancel a session" fit="dialog" description="Danger is for the act that removes something. Keep session, the way out, stays default." />
+
+<ComponentExample of={CallOffModalScreenStories.LateCallOff} title="Ask for a swap" fit="dialog" description="The same layout asks for help instead of removing anything, so its action is primary." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -121,6 +137,11 @@ A button triggers an action and lets people know what happens next.
 ## Size and layout
 
 <ComponentExample of={ButtonStories.Anatomy} title="Anatomy" description="Soft neutral container with no border, optional leading icon, medium-weight label and optional trailing chevron." />
+
+1. Container
+2. Icon before
+3. Label
+4. Icon after
 
 <ComponentExample of={ButtonStories.Compact} title="Compact" description="Spacing compact draws 24 high, for inline toolbars and the other places Dimensions lists. Default draws 32." />
 
@@ -334,6 +355,17 @@ In Modal and Panel footers, `FooterActions` places the primary action last: on t
 
 The button keeps its height, its icons stay at their ends and it never leaves its slot. Shorten the label rather than rely on the ellipsis: a clipped button label has no Tooltip, and the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
+### Keep one AI button to a region, for an action that calls the AI.
+
+An action such as "Generate summary" on session notes takes the `ai` appearance, with its built-in sparkle and a label. Other AI actions use a default or subtle button with an AI <DocsLink id="ai-ui-components-icon">Icon</DocsLink>.
+
+<DoDontPair
+    doExample={<FigureRow><Button appearance="ai" text="Generate summary" /><Button appearance="subtle" text="Edit notes" /></FigureRow>}
+    doCaption="One AI button for the region's main AI action, with the other actions subtle."
+    dontExample={<FigureRow><Button appearance="ai" text="Generate summary" /><Button appearance="ai" text="Save notes" /></FigureRow>}
+    dontCaption="A second AI button competes with the first, and Save notes is not an AI action."
+/>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -371,7 +403,6 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 
 ## Related
 
-- [AI Button](?path=/docs/ai-ui-components-button--docs): use when the AI runs the action, such as generate or summarize.
 - `FooterActions`: use when placing spacious buttons across the four-track footer slot of a Modal or Panel.
 - `ButtonGroup`: use when related buttons sit together in a spaced row.
 - `ProgressBar`: use when showing progress on the page rather than inside the button.

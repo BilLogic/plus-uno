@@ -1,9 +1,7 @@
-import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { focusByKeyboard } from '@/components/_internal/overflowPlays';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
     CODE,
     ClippedCellNoTextCase,
@@ -17,7 +15,7 @@ import { LONG_NOTE, LONG_TITLE } from './overflowDemo.jsx';
 
 vi.mock('@storybook/addon-docs/blocks', () => import('@/storybook-docs/lib/addon-docs-blocks-mock.jsx'));
 
-describe('Overflow live cases and TypeCard links', () => {
+describe('Overflow live cases', () => {
     it('WrappedSectionTitleCase keeps heading text unwrapped-style while ClippedSectionTitleCase truncates with ellipsis', () => {
         const { container, unmount } = render(<WrappedSectionTitleCase />);
         expect(container.querySelector('[inert]')).toBeNull();
@@ -80,9 +78,5 @@ describe('Overflow live cases and TypeCard links', () => {
         expect(CODE.ShowMoreWithCount).toContain('const StudentList');
         expect(CODE.ClippedCellNoText).not.toContain('plus-table-cell-text');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);
-    });
-
-    it('links every TypeCard anchor to a ComponentExample heading id in Overflow.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Overflow.mdx'), 4);
     });
 });

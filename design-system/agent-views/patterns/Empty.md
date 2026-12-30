@@ -12,37 +12,11 @@ What a view shows when it has nothing to show. It says what belongs here, why it
 
 Choose among four situations to set the wording and available action. See Empty state for props.
 
-- **First use.** Nothing has been added yet. Say what will appear and give the one action that adds it, if this person can.
-- **No matches.** A search or filter matched nothing. Name what is active and offer "Reset filters".
-- **All done.** The person finished everything. Say so, and when more arrives. No action.
-- **Can't show.** The data could not load, or this person has no access. Say why and give a way forward: Try again, or who can help.
-
 ## Where it sits
 
 The place sets the spacing. The alignment and the words stay the same.
 
-- **A full page.** The block and its text are centered on the page, the picture above the text.
-- **In a table.** The empty state replaces the whole table: no column headers, no footer. The block and its text are centered.
-- **In a card.** Compact: a smaller picture and heading, the block and its text centered in the card. Several cards at once drop their pictures and use Subtle actions.
-- **In a Panel.** The Details Panel when its record was removed: the block at the top of the body, with a way back.
-
 ## Key cases
-
-- **First use.** Click Add students to fill the group.
-
-- **All done.**
-
-- **A full page.** Click Add students to populate the page.
-
-- **In a card.**
-
-- **In a Panel.** Click Back to sessions to return to the table.
-
-- **No matches in a table.** Click Reset filters or switch view tabs to bring back the rows.
-
-- **A load failure.** Click Try again or switch view tabs to retry loading.
-
-- **No access.**
 
 - **Empty box: nothing yet.** Sunken, card-rounded box with a default button repeating the title row's primary action.
 

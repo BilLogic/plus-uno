@@ -6,6 +6,7 @@ import * as tutorRecordStates from '@/screens/admin/tutor-record/TutorRecord.sto
 import { TUTOR_RECORD_PART_LINKS } from '@/screens/admin/tutor-record/tutorRecordScreen.js';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
 import { SEE_A_TUTORS_ATTENDANCE, TUTOR_RECORD_STATES_PREFIX } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -40,7 +41,7 @@ export const SeeATutorsAttendance = {
             'screens-admin-tutors-detail--record',
             'screens-admin-tutors-detail--status',
         ]);
-        await expect(canvas.getByText(SEE_A_TUTORS_ATTENDANCE.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(SEE_A_TUTORS_ATTENDANCE.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-detail--docs');
     },
 };

@@ -1,4 +1,7 @@
 import React, { useId } from 'react';
+import PropTypes from 'prop-types';
+import { Button, DynamicTable, ProgressBar } from '@/components';
+import { typeStyle } from '../lib/type-style.js';
 import { C, RefTable } from '@/storybook-docs/foundation-blocks.jsx';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import { PAINT } from './paint.js';
@@ -58,6 +61,66 @@ const FRAME_RIGHT = 152;
 
 // ---------- Families ----------
 
+// The "in the app" pictures use the PLUS parts themselves; the shapes beside them stay abstract.
+const ROSTER = ['Ava Thompson', 'Leo Park'];
+const NOOP = () => {};
+
+const SessionPopup = ({ progress }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--stack-sm)' }}>
+    <Button onClick={NOOP}>Session details</Button>
+    <div
+      className="plus-popup"
+      style={{
+        padding: 'var(--card-pad)',
+        borderRadius: 'var(--radius-lg)',
+        background: 'var(--ds-surface-overlay)',
+        boxShadow: 'var(--ds-shadow-overlay)',
+        // Grows from the trigger's corner; the negative inset leaves room for its shadow.
+        clipPath: progress < 1 ? `inset(calc(-1 * var(--stack-lg)) calc(-1 * var(--stack-lg)) calc(${(1 - progress) * 100}% - var(--stack-lg)) calc(${(1 - progress) * 100}% - var(--stack-lg)))` : 'none',
+        opacity: Math.min(1, progress * 3),
+        ...typeStyle('body-sm'),
+        color: 'var(--ds-text)',
+      }}
+    >
+      Room 204 · 4:00 to 5:00 PM
+      <br />
+      Bring fraction tiles.
+    </div>
+  </div>
+);
+SessionPopup.propTypes = { progress: PropTypes.number };
+
+const Roster = ({ selected }) => (
+  <DynamicTable
+    label="Session roster"
+    isSelectable
+    selectedRowKeys={selected}
+    onSelectionChange={NOOP}
+    head={{ cells: [{ key: 'student', content: 'Student' }] }}
+    rows={ROSTER.map((student) => ({ key: student, cells: [{ key: 'student', content: student }] }))}
+  />
+);
+Roster.propTypes = { selected: PropTypes.array };
+
+/** The selected table fades in over the resting one: color changes, nothing moves. */
+const SelectingRoster = ({ amount }) => (
+  // docs-literal: lifts the page minimum width inside a tile; no token is a zero width
+  <div style={{ display: 'grid', width: '100%', '--content-min-width': '0px' }}>
+    {/* The resting table leaves as the selected one arrives, so their headers never sit on top of each other. */}
+    <div style={{ gridArea: '1 / 1', opacity: 1 - amount }}><Roster selected={[]} /></div>
+    <div style={{ gridArea: '1 / 1', opacity: amount }}><Roster selected={[ROSTER[1]]} /></div>
+  </div>
+);
+SelectingRoster.propTypes = { amount: PropTypes.number };
+
+const UploadProgress = ({ progress }) => (
+  <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>
+    Uploading session notes
+    <ProgressBar value={Math.round(progress * 100)} ariaLabel="Uploading session notes" />
+  </div>
+);
+UploadProgress.propTypes = { progress: PropTypes.number };
+
 const spatialShape = {
   id: 'spatial-shape',
   title: 'Spatial, as a shape',
@@ -107,12 +170,17 @@ const popupOpening = ({ id, title, caption, token }) => ({
   },
 });
 
-const spatialApp = popupOpening({
+const spatialApp = {
   id: 'spatial-app',
   title: 'Spatial, in the app',
   caption: 'A Popup grows out of its trigger: position and size, on a spring.',
-  token: 'spatial.fast',
-});
+  initial: { p: 0 },
+  landing: { p: 1 },
+  real: ({ p }) => <SessionPopup progress={p} />,
+  play: async (ctx) => {
+    await ctx.spring('p', 1, 'spatial.fast');
+  },
+};
 
 const appearanceShape = {
   id: 'appearance-shape',
@@ -138,19 +206,10 @@ const appearanceApp = {
   id: 'appearance-app',
   title: 'Appearance, in the app',
   caption: 'A pressed row takes the selected color. Color only, on a spring with no bounce.',
-  viewBox: VIEW,
   initial: { c: 0 },
   landing: { c: 1 },
-  draw: ({ c }) => (
-    <>
-      <Screen />
-      <g opacity={c}>
-        <Row x={16} y={58} w={128} accent />
-      </g>
-    </>
-  ),
+  real: ({ c }) => <SelectingRoster amount={c} />,
   play: async (ctx) => {
-    await ctx.tap(104, 63);
     await ctx.spring('c', 1, 'appearance.fast');
   },
 };
@@ -178,18 +237,9 @@ const linearApp = {
   id: 'linear-app',
   title: 'Linear, in the app',
   caption: 'A progress bar fills with the work. No spring: it reports, it doesn’t settle.',
-  viewBox: VIEW,
   initial: { p: 0 },
   landing: { p: 1 },
-  draw: ({ p }) => (
-    <>
-      <Frame x={8} y={6} w={144} h={88} />
-      <Section x={16} y={24} w={128} h={44} rows={1} />
-      <SkeletonBar x={24} y={52} w={112} tone={PAINT.shape} />
-      <SkeletonBar x={24} y={52} w={112 * p} accent />
-      <Row x={16} y={74} w={128} />
-    </>
-  ),
+  real: ({ p }) => <UploadProgress progress={p} />,
   play: (ctx) => ctx.linear('p', 1, 4),
 };
 

@@ -68,7 +68,7 @@ test('netlify.toml parses as valid TOML with no empty tables or duplicate keys',
   parseTomlStrict(toml);
 });
 
-const rules = [...toml.matchAll(/from = "\/storybook\/"\n\s+query = \{ path = "\/docs\/([a-z0-9-]+)--docs" \}\n\s+to = "\/storybook\/\?path=\/docs\/([a-z0-9-]+)--docs(#[a-z0-9-]+)?"/g)].map(
+const rules = [...toml.matchAll(/from = "\/storybook\/"\n\s+query = \{ path = "\/docs\/([a-z0-9-]+)--docs" \}\n\s+to = "\/storybook\/\?path=\/docs\/([a-z0-9-]+)--docs(?:&tab=plus-usage)?(#[a-z0-9-]+)?"/g)].map(
   (m) => ({ from: m[1], to: m[2], anchor: m[3] }),
 );
 const ids = new Set(PAGES.map((p) => p.id));
@@ -78,10 +78,40 @@ const MOVED_DEVELOP = {
   'tech-stack-overview': 'Get started/Develop/Tech stack',
   'tech-stack-base-ui': 'Get started/Develop/ui-sdk',
   'get-started-develop-base-ui': 'Get started/Develop/ui-sdk',
-  'tech-stack-font-awesome': 'Get started/Develop/Font Awesome',
-  'tech-stack-highcharts': 'Get started/Develop/Highcharts',
-  'tech-stack-motion': 'Get started/Develop/Motion',
+  'tech-stack-font-awesome': 'Get started/Develop/Tech stack',
+  'tech-stack-highcharts': 'Get started/Develop/Tech stack',
+  'tech-stack-motion': 'Get started/Develop/Tech stack',
 };
+
+/** Thin and duplicate pages merged on 2026-12-30: each old docs id, and where its content went. */
+const MERGED = {
+  'get-started-design': 'get-started-about',
+  'get-started-develop-font-awesome': 'get-started-develop-tech-stack#foundation-font-awesome',
+  'get-started-develop-highcharts': 'get-started-develop-tech-stack#foundation-highcharts',
+  'get-started-develop-motion': 'get-started-develop-tech-stack#foundation-motion',
+  'foundations-expression-sound-overview': 'foundations-expression-sound-when-to-play',
+  'foundations-expression-sound-with-motion': 'foundations-expression-sound-sounds#foundation-with-motion',
+  'foundations-expression-sound-settings-and-accessibility': 'foundations-expression-sound-when-to-play#foundation-settings-and-accessibility',
+  'foundations-visual-elevation-overview': 'foundations-visual-elevation-usage',
+  'foundations-visual-elevation-accessibility': 'foundations-accessibility#foundation-contrast',
+  'ai-ui-foundations-color': 'ai-ui-foundations-look#foundation-color',
+  'ai-ui-foundations-elevation': 'ai-ui-foundations-look#foundation-elevation',
+  'ai-ui-foundations-motion': 'ai-ui-foundations-look#foundation-motion',
+  'ai-ui-components-button': 'components-buttons-button#keep-one-ai-button-to-a-region-for-an-action-that-calls-the-ai',
+  'ai-ui-components-skills-tag': 'ai-ui-components-prompt-input#skills-tag',
+};
+
+test('every merged page id redirects to a live page, and no rule still points at a removed one', async () => {
+  const { scanStorybookPages } = await import('./lib/storybook-pages.mjs');
+  const live = new Set(scanStorybookPages(new URL('..', import.meta.url).pathname).map((p) => p.docsId?.split('--')[0]));
+  for (const [from, target] of Object.entries(MERGED)) {
+    const rule = rules.find((r) => r.from === from);
+    assert.equal(rule && rule.to + (rule.anchor ?? ''), target, `${from} target`);
+    assert.ok(!live.has(from), `${from} is still a page`);
+    assert.ok(live.has(rule.to), `${rule.to} is not a page`);
+  }
+  for (const r of rules) assert.ok(!(r.to in MERGED), `${r.from} redirects to ${r.to}, a removed page`);
+});
 
 /** Component pages that moved category on 2026-12-20 (ADR-056), each to its new docs id. */
 const MOVED_CATEGORY = {
@@ -359,11 +389,11 @@ test('the renamed and folded docs ids each redirect to a live page', () => {
   const movedFlowIds = new Set(
     flowShelfMoves().flatMap(({ oldTitle, newTitle }) => [toId(oldTitle), toId(newTitle)]),
   );
-  assert.equal(rules.length, 343);
+  assert.equal(rules.length, 357);
   for (const r of rules) {
     if (movedFlowIds.has(r.from) && movedFlowIds.has(r.to)) continue;
     assert.ok(!ids.has(r.from), `${r.from} is a live page and should not redirect`);
-    if (r.from in MOVED_DEVELOP || r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF || r.from in MOVED_CATEGORY) continue;
+    if (r.from in MERGED || r.from in MOVED_DEVELOP || r.from in FAMILIES || r.from in FLATTENED || r.from in RENAMED_COMPONENTS || r.from in MOVED_AI || r.from in MOVED_FLOW_PARTS || r.from in MOVED_PILOT_DOCS || r.from in MOVED_HOME_DOCS || r.from in MOVED_TOOLKIT_DOCS || r.from in MOVED_TRAINING_DOCS || r.from in MOVED_LOGIN_APP_DOCS || r.from in MOVED_ADMIN_DOCS || r.from in MOVED_SCREEN_SHELF || r.from in MOVED_CATEGORY) continue;
     assert.ok(ids.has(r.to), `${r.from} redirects to ${r.to}, which is not a page`);
   }
 });
@@ -412,10 +442,10 @@ test('every pre-regroup Foundations id lands on its page in the new groups', () 
     'foundations-basics-accessibility': 'foundations-accessibility',
     'foundations-motion-principles': 'foundations-expression-motion-principles',
     'foundations-motion-library': 'foundations-expression-motion-library',
-    'foundations-sound-overview': 'foundations-expression-sound-overview',
-    'foundations-sound-settings-and-accessibility': 'foundations-expression-sound-settings-and-accessibility',
+    'foundations-sound-overview': 'foundations-expression-sound-when-to-play',
+    'foundations-sound-settings-and-accessibility': 'foundations-expression-sound-when-to-play',
     'foundations-color': 'foundations-visual-color',
-    'foundations-visual-elevation': 'foundations-visual-elevation-overview',
+    'foundations-visual-elevation': 'foundations-visual-elevation-usage',
   };
   for (const [from, target] of Object.entries(expected)) {
     assert.equal(to[from], target, `${from} should redirect to ${target}`);
@@ -424,7 +454,8 @@ test('every pre-regroup Foundations id lands on its page in the new groups', () 
 });
 
 test('a folded page lands on its parent section, a renamed page on the page', () => {
-  const folded = rules.filter((r) => r.anchor);
+  const mergedTargets = new Set(Object.values(MERGED));
+  const folded = rules.filter((r) => r.anchor && !mergedTargets.has(r.to + r.anchor));
   assert.deepEqual(folded.map((r) => r.from).sort(), [
     'components-layout-and-structure-page-header',
     'components-messaging-dialog',

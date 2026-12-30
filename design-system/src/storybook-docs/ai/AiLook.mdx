@@ -1,0 +1,91 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Card } from '@/components';
+import { DocsTable, DoDontPair, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
+import { C } from '@/storybook-docs/foundation-blocks.jsx';
+import { FoundationHero, FoundationSection, FoundationSubsection, TokenSwatches, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+
+<Meta title="AI UI/Foundations/Look" />
+
+<FoundationHero
+    kind="AI UI"
+    title="Look"
+    summary="AI shows in its mark, not its surface: one fill for AI actions, two border colors for generation, and PLUS elevation and motion."
+/>
+
+<FoundationSection title="Color">
+
+<FoundationSubsection title="AI action">
+
+See <DocsLink id="components-buttons-button">Button's AI appearance</DocsLink> for when to use the AI action background. Its label uses `--ds-text-inverse`; its icon uses `--ds-icon-inverse`.
+
+<TokenSwatches
+    items={[
+        { token: '--ds-ai-background-bold', text: '--ds-text-inverse' },
+        { token: '--ds-ai-background-bold-hovered', text: '--ds-text-inverse' },
+        { token: '--ds-ai-background-bold-pressed', text: '--ds-text-inverse' },
+    ]}
+/>
+
+</FoundationSubsection>
+
+<FoundationSubsection title="Generative border">
+
+The <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink> alternates hard-edged brand and discovery segments. See its Usage tab for when to show it.
+
+<TokenSwatches
+    items={[
+        { token: '--ds-border-brand', sample: ' ' },
+        { token: '--ds-border-discovery', sample: ' ' },
+    ]}
+/>
+
+</FoundationSubsection>
+
+</FoundationSection>
+
+<FoundationSection title="Elevation">
+
+An AI surface is not a special layer. A proposal, a question and a Feedback item are cards, so they take a card's surface. A chat is a Panel or a popup, so it takes that overlay's surface. Follow <DocsLink id="foundations-visual-elevation-usage">Elevation</DocsLink>.
+
+The AI shows in its mark, not its surface: the <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>, the <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink> or a pulsing icon while it generates, and a provenance label once a person decides. Don't tint a card purple or give it a shadow to say "AI".
+
+<DocsTable>
+<thead>
+<tr><th>AI surface</th><th>Surface</th></tr>
+</thead>
+<tbody>
+<tr><td>A proposal, a question or a Feedback item in a list</td><td>Card, <C>sunken</C> by default</td></tr>
+<tr><td>The one proposal a view is about</td><td>Card, <C>raised</C>: one per view</td></tr>
+<tr><td>A chat docked in the Panel</td><td>The Panel's own surface</td></tr>
+<tr><td>A chat in a popup</td><td><C>--ds-surface-overlay</C> with <C>--ds-shadow-overlay</C></td></tr>
+<tr><td>A Suggestion</td><td>No surface of its own; it sits in the row it fills</td></tr>
+<tr><td>While generating</td><td>The surface is unchanged; a Generative border or a pulsing AI icon shows the work</td></tr>
+</tbody>
+</DocsTable>
+
+<DoDontPair
+    doExample={
+        <FigureStack gap="sm">
+            <Card surface="sunken" title="Check in with Maya about fractions" description="She marked fractions as hard in her last three reflections." />
+            <Card surface="sunken" title="Offer Leo extra practice on two-step equations" description="He needed a hint on four of six problems." />
+        </FigureStack>
+    }
+    doCaption="Proposals in a queue are ordinary sunken cards, with no shadow."
+    dontExample={
+        <FigureStack gap="sm">
+            <Card surface="raised" title="Check in with Maya about fractions" description="She marked fractions as hard in her last three reflections." />
+            <Card surface="raised" title="Offer Leo extra practice on two-step equations" description="He needed a hint on four of six problems." />
+        </FigureStack>
+    }
+    dontCaption="Every proposal raised, when only the one thing a view is about gets lift."
+/>
+
+</FoundationSection>
+
+<FoundationSection title="Motion">
+
+See <DocsLink id="ai-ui-components-generative-border">Generative border</DocsLink> for the generation signal, its spring cycle and reduced-motion treatment. A <DocsLink id="ai-ui-components-ai-question-block">question being written</DocsLink> and a <DocsLink id="ai-ui-components-ai-message-ai-message">reply not yet started</DocsLink> pulse the AI icon instead.
+
+Panels, popups and messages follow <DocsLink id="foundations-expression-motion-physics">Physics</DocsLink>. Streaming text in an <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink> appears as it arrives, with no added motion.
+
+</FoundationSection>

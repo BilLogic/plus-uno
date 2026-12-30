@@ -7,9 +7,9 @@
  * ordered collections. A token's collection (Color, Typography, Spacing and
  * size, Elevation and layers, Motion), tier (primitive or semantic) and scope
  * (global or components) are derived here from its name and its
- * record, and nowhere else: the collection pages, the Library page, the color
+ * record, and nowhere else: the Library page, the color
  * and type blocks and the naming audit all read it. A token added to the source
- * shows on its page once the table is regenerated, with no edit to a page.
+ * shows in the Library once the table is regenerated, with no edit to a page.
  *
  * Components covers container/frame tokens (frame, page, section, card,
  * modal, popup, table, blanket, panel) and per-component tokens; Global is

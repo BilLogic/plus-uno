@@ -173,6 +173,8 @@ export const foldedFigmaMeta = {
   }
 };
 
+import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/ReflectionsTable.stories.jsx';
+
 <Meta of={TableStories} tags={['dev']} />
 
 <DocsLanding
@@ -206,6 +208,14 @@ The examples on this page follow the toolbar's Color mode switch.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={ReflectionsTableScreenStories.ThisWeek} title="Reflections this week" description="Sorted by the newest submission, with filters above and pages below." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Appearance
 
 <ComponentExample of={TableStories.StaticKind} title="Static table" description="People only read it. The Section header carries the title and the action, and the footer sits under the rows." />
@@ -225,30 +235,6 @@ The examples on this page follow the toolbar's Color mode switch.
 <ComponentExample of={TableStories.EmptyHiddenByFilter} title="Empty: hidden by filter" description="The Section title and filter bar stay above the box; clearing the filter reveals the rows." />
 
 <ComponentExample of={TableStories.EmptyNothingToCreate} title="Empty: nothing to create" description="When there is no create action, the empty state box shows the title and line alone." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Motion
-
-<MotionSection component="Table" tier="container" />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Interactive playground
-
-<DocsInteractivePlayground
-    of={TableStories.Interactive}
-    description={
-        <>
-            Use the table below to change props. The preview is rendered{' '}
-            <strong>inline</strong> while you scroll the docs page.
-        </>
-    }
-/>
 
 </div>
 
@@ -302,15 +288,15 @@ Use a Static table when people only read it.
 
 <ComponentExample of={StaticTableStories.Rest} title="Rest" description={<>A rest row is clear; a selected row is on the selected ground.</>} />
 
-<ComponentExample of={StaticTableStories.Hovered} title="Hovered" description={<>A Static table never hovers: a row under the pointer keeps its ground.</>} />
-
-<ComponentExample of={StaticTableStories.Pressed} title="Pressed" description={<>A Static table never presses: a row held down keeps its ground.</>} />
-
-<ComponentExample of={StaticTableStories.Focused} title="Focused" description={<>A row has no focus stop; Tab skips it.</>} />
-
 <ComponentExample of={StaticTableStories.Disabled} title="Disabled" description={<>The row takes the disabled ink, ignores the pointer and is <code>aria-disabled</code>.</>} />
 
 <ComponentExample of={StaticTableStories.Invalid} title="Invalid" description={<>A cell in the error state takes the danger ink.</>} />
+
+### Hover, press and focus
+
+- **Hovered.** A Static table never hovers: a row under the pointer keeps its ground.
+- **Pressed.** A Static table never presses: a row held down keeps its ground.
+- **Focused.** A row has no focus stop; Tab skips it.
 
 ### Static table interactive playground
 
@@ -390,13 +376,13 @@ Headers stay on one line, and a column is never narrower than its label and sort
 
 <ComponentExample of={DynamicTableStories.Rest} title="Rest" description={<>A sortable head cell is clear; its arrow shows on hover or focus.</>} />
 
-<ComponentExample of={DynamicTableStories.Hovered} title="Hovered" description={<>The head cell takes the subtle hovered step.</>} />
-
-<ComponentExample of={DynamicTableStories.Pressed} title="Pressed" description={<>The head cell takes the subtle pressed step.</>} />
-
-<ComponentExample of={DynamicTableStories.Focused} title="Focused" description="The sort button shows the focus ring inset in the cell, and the arrow appears." />
-
 <ComponentExample of={DynamicTableStories.DisabledRow} title="Disabled row" description={<>A row can be disabled and takes the disabled ink.</>} />
+
+### Hover, press and focus
+
+- **Hovered.** The head cell takes the subtle hovered step.
+- **Pressed.** The head cell takes the subtle pressed step.
+- **Focused.** The sort button shows the focus ring inset in the cell, and the arrow appears.
 
 ### Dynamic table motion
 
@@ -440,7 +426,9 @@ Closing a parent takes its rows off the page, so a control in a nested row needs
 
 <ComponentExample of={TreeTableStories.Rest} title="Rest" description={<>A row is clear; a parent's title cell carries the chevron, a leaf keeps the empty box.</>} />
 
-<ComponentExample of={TreeTableStories.Focused} title="Focused" description="The focused row draws the focus ring inset on the row, never a fill." />
+### Hover, press and focus
+
+- **Focused.** The focused row draws the focus ring inset on the row, never a fill.
 
 ### Tree table motion
 
@@ -449,6 +437,30 @@ Closing a parent takes its rows off the page, so a control in a nested row needs
 ### Tree table interactive playground
 
 <DocsInteractivePlayground of={TreeTableStories.Interactive} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="Table" tier="container" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={TableStories.Interactive}
+    description={
+        <>
+            Use the table below to change props. The preview is rendered{' '}
+            <strong>inline</strong> while you scroll the docs page.
+        </>
+    }
+/>
 
 </div>
 

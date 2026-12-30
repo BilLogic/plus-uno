@@ -88,7 +88,7 @@ const save = ({ id, title, caption, shakes }) => ({
   play: async (ctx) => {
     await ctx.hold(1);
     if (shakes) {
-      // The Don't treats a failed save like a blocked submit: it jolts a person already worried.
+      // The Don't jolts a person already worried.
       await Promise.all([ctx.spring('o', 1, 'appearance.fast'), ctx.spring('y', 0, 'spatial.fast')]);
       for (const to of [5, -5, 3, 0]) await ctx.spring('x', to, 'spatial.fast');
       return;
@@ -101,7 +101,7 @@ const leadWithEmpathy = {
   title: 'Lead with empathy',
   scenes: pair(
     save({ id: 'empathy-do', title: 'A failed save eases in', caption: 'It fades in from just above its place and stays still until it is fixed.' }),
-    save({ id: 'empathy-dont', title: 'A failed save shakes', shakes: true, caption: 'A shake belongs to a blocked submit, once. A save that failed is not a scolding.' }),
+    save({ id: 'empathy-dont', title: 'A failed save shakes', shakes: true, caption: 'A shake jolts a person already worried. A save that failed is not a scolding.' }),
   ),
 };
 

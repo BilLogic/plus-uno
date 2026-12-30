@@ -10,6 +10,11 @@ The spring primitives and the named motion tokens that pick one by job.
 
 ## Overview
 
-All motion in PLUS is a spring ([Physics](?path=/docs/foundations-expression-motion-physics--docs)). A primitive is a stiffness and damping pair; a semantic token names the job, such as a fast spatial move or an appearance fade, and aliases one primitive.
+All motion in PLUS is a spring ([Physics](?path=/docs/foundations-expression-motion-physics--docs), which tables each spring's stiffness, damping and times).
+
+- **Primitives:** a stiffness and damping pair, each with its settle duration.
+- **Semantics:** the motion tokens a component binds, by job (spatial, appearance, exit, loop and linear), each aliasing one primitive.
+
+Every motion token, with its description and value, is in the Library, filtered to this collection.
 
 ## Related

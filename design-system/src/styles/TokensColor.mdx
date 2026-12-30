@@ -4,7 +4,6 @@ import {
     FoundationSection,
     FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
-import { TokenCollection } from '@/storybook-docs/token-collection-blocks.jsx';
 
 <Meta title="Foundations/Tokens/Color" />
 
@@ -20,13 +19,12 @@ import { TokenCollection } from '@/storybook-docs/token-collection-blocks.jsx';
 
 Roles such as text, surface and border give a palette step a job and switch with the Light, Dark and high-contrast modes ([Color](?path=/docs/foundations-visual-color--docs)). A screen binds a role, never a palette step.
 
-</FoundationSection>
+- **Primitives:** raw hues and grays, named by ramp and step. They define the roles and are never used in a feature.
+- **Semantics:** the roles you bind. Global roles apply anywhere; Components holds the chart and skeleton colors, which only those components read.
 
-<TokenCollection
-    collection="color" swatch
-    primitives={<p>Raw hues and grays, named by ramp and step. They define the roles below and are never used in a feature.</p>}
-    semantics={<p>Roles you bind in a feature. Global roles apply anywhere; Components holds the chart and skeleton colors, which only those components read.</p>}
-/>
+Every color token, with its description and value, is in the <a href="?path=/docs/foundations-tokens-library--docs&collection=color">Library, filtered to this collection</a>.
+
+</FoundationSection>
 
 <FoundationSection title="Related">
 

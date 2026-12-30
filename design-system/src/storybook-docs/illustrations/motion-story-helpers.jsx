@@ -28,6 +28,9 @@ const effectiveOpacity = (el, svg) => {
 };
 
 const paintedSubjects = (tile) => {
+  // A scene drawn with real PLUS parts paints HTML, not shapes.
+  const real = tile.querySelector('[data-real-scene]');
+  if (real) return Number(real.style.opacity || 1) >= 0.5 && real.getBoundingClientRect().height ? [real] : [];
   const svg = tile.querySelector('svg');
   return [...svg.querySelectorAll('rect, path, circle, ellipse, line, polygon, polyline')].filter((el) => {
     const fill = el.getAttribute('fill');

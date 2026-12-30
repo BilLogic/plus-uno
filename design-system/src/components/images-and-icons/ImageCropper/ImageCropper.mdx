@@ -49,15 +49,7 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <div className="sb-ds-doc-section">
 
-## In use
-
-<ComponentExample of={ImageCropperStories.InUse} title="Crop your photo" description="A circle cropper inside a Modal for adjusting a tutor profile photo." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Modes and shapes
+## Appearance
 
 <ComponentExample of={ImageCropperStories.ProfilePhoto} title="Frame mode" description="A circle frame stays centered while the photo pans, zooms, and rotates underneath." />
 
@@ -69,27 +61,7 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <div className="sb-ds-doc-section">
 
-## States
-
-<ComponentExample of={ImageCropperStories.Moving} title="Moving" description="Shows the rule-of-thirds grid lines while dragging." />
-
-<ComponentExample of={ImageCropperStories.Focused} title="Focused circle" description="Draws the focus ring outside the selection border." />
-
-<ComponentExample of={ImageCropperStories.BoxFocused} title="Focused handle" description="Each handle is its own tab stop with a focus ring." />
-
-<ComponentExample of={ImageCropperStories.Loading} title="Loading" description="Shows a spinner and status message while the picture address or image loads." />
-
-<ComponentExample of={ImageCropperStories.Failed} title="Failed to load" description="Shows an error message and a Try again button that reloads the picture." />
-
-<ComponentExample of={ImageCropperStories.Disabled} title="Disabled circle" description="Locks the cropper and toolbar controls against pointer and keyboard input." />
-
-<ComponentExample of={ImageCropperStories.DisabledBox} title="Disabled box" description="Disables dragging, resizing, and handle interactions while keeping the picture visible." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Proportions and space
+## Size and layout
 
 <ComponentExample of={ImageCropperStories.VeryWide} title="Very wide picture" description="Scales wide pictures down to fit the available width while keeping their shape." />
 
@@ -103,9 +75,38 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <div className="sb-ds-doc-section">
 
-## Making a file
+## Behavior
 
 <ComponentExample of={ImageCropperStories.MakeFile} title="Export with cropImage" description="Passes the chosen crop and circle shape to cropImage to produce a file." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={ImageCropperStories.Moving} title="Moving" description="Shows the rule-of-thirds grid lines while dragging." />
+
+<ComponentExample of={ImageCropperStories.Loading} title="Loading" description="Shows a spinner and status message while the picture address or image loads." />
+
+<ComponentExample of={ImageCropperStories.Failed} title="Failed to load" description="Shows an error message and a Try again button that reloads the picture." />
+
+<ComponentExample of={ImageCropperStories.Disabled} title="Disabled circle" description="Locks the cropper and toolbar controls against pointer and keyboard input." />
+
+<ComponentExample of={ImageCropperStories.DisabledBox} title="Disabled box" description="Disables dragging, resizing, and handle interactions while keeping the picture visible." />
+
+### Hover, press and focus
+
+- **Focused circle.** Draws the focus ring outside the selection border.
+- **Focused handle.** Each handle is its own tab stop with a focus ring.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={ImageCropperStories.InUse} title="Crop your photo" description="A circle cropper inside a Modal for adjusting a tutor profile photo." />
 
 </div>
 

@@ -12,21 +12,17 @@ How a person finds a record by typing, with a Search field in one of three modes
 
 A Search field has three modes: Active, Focused and Basic. PLUS screens use Active, which narrows the rows of the Section it sits in; no screen uses Focused or Basic yet. There is no global search.
 
-- **Active.** Small or on-screen data. The rows narrow in place as the person types.
-- **Focused.** A person's own work, found from the page they are on. A panel under the field lists recent searches, then matches grouped by type, and widens with "See all results".
-- **Basic.** Large or costly data. Nothing runs while typing; Enter takes the person to a results page.
-
 ## Active search
 
-The field starts the Section header's third row, compact, and collapses to an icon until it is needed. The count ends the Search row; the results area under the header holds the rows and the states, and the header never moves.
+For small or on-screen data: the rows narrow in place as the person types. The field starts the Section header's third row, compact, and collapses to an icon until it is needed. The count ends the Search row; the results area under the header holds the rows and the states, and the header never moves.
 
 ## Focused search
 
-Focus in the field opens the panel. With no text it lists recent searches; while typing it lists matches grouped by type, then a last "See all results" row that runs a basic search. An optional action row, such as "Add student", closes the panel.
+For a person's own work, found from the page they are on. Focus in the field opens the panel, which widens with "See all results". With no text it lists recent searches; while typing it lists matches grouped by type, then a last "See all results" row that runs a basic search. An optional action row, such as "Add student", closes the panel.
 
 ## Basic search
 
-The field alone. Typing runs nothing; Enter runs the search and a results page takes over. That results page sits outside this pattern.
+For large or costly data. The field alone: typing runs nothing; Enter runs the search and a results page takes over. That results page sits outside this pattern.
 
 ## Scope filter and placement
 

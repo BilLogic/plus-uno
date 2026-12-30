@@ -6,6 +6,7 @@ import * as coachingStates from '@/screens/admin/coaching/Coaching.stories.jsx';
 import { COACHING_DOCS_ID, COACHING_PART_LINKS, COACHING_STATES_PREFIX } from '@/screens/admin/coaching/coachingScreen.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
 import { GIVE_A_TUTOR_FEEDBACK_AND_FOLLOW_UP } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -44,6 +45,6 @@ export const GiveATutorFeedbackAndFollowUp = {
             'screens-admin-coaching-overview--follow-ups',
             'screens-admin-coaching-overview--follow-up-lesson',
         ]);
-        await expect(canvas.getByText(GIVE_A_TUTOR_FEEDBACK_AND_FOLLOW_UP.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(GIVE_A_TUTOR_FEEDBACK_AND_FOLLOW_UP.doneWhen))).toBeInTheDocument();
     },
 };

@@ -47,7 +47,7 @@ A glyph in a heading is a plain 16; it does not scale with the heading. A bigger
 
 ## Tile or bare icon
 
-A plain icon's box is the square of its size: 12 or 16. That box only sets how big the glyph draws. A container around it — a button, a field, a list row or a Tile — sets the padding, the background and the hit area. A clickable icon's hit area always comes from its control, never from the glyph.
+A plain icon's box is the square of its size: 12 or 16. That box only sets how big the glyph draws. The container around it (a button, field, list row or Tile) sets the padding, the background and the hit area. A clickable icon's hit area always comes from its control, never from the glyph.
 
 - **Bare icon:** use when the glyph sits inline with text or inside a control such as a button, field, menu or list row, with no background of its own.
 - **Tile:** use when the glyph stands for a thing (a file kind, a tool or a category), needs a colored ground, or needs to read larger than 16, as in empty states. Tile colors mark categories, never statuses, so a status icon (error, queued, success) stays bare even in a slot where Tiles sit.

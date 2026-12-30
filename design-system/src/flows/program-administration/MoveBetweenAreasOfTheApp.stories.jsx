@@ -14,6 +14,7 @@ import {
     PROGRAM_ADMIN_SCREEN_LINKS,
     PROGRAM_ADMIN_STATES_PREFIXES,
 } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const allScreenStories = {
     ...homeStates,
@@ -63,6 +64,6 @@ export const MoveBetweenAreasOfTheApp = {
         const lastFrame = walkFrame[walkFrame.length - 1];
         await expect(lastFrame?.getAttribute('data-story-id')).toBe('flows-program-administration-no-blueprint-scenario-app-journey--test-tutor-walks-the-whole-app');
 
-        await expect(canvas.getByText(MOVE_BETWEEN_AREAS_OF_THE_APP.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(MOVE_BETWEEN_AREAS_OF_THE_APP.doneWhen))).toBeInTheDocument();
     },
 };

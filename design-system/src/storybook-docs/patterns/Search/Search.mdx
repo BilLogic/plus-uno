@@ -4,10 +4,8 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 import * as SearchStories from './Search.stories.jsx';
-import { SCOPE, STAGE } from './searchDemo.jsx';
 import { CODE, CountBareCase, CountInWordsCase, ScopeNamedCase, ScopeUnnamedCase } from './SearchCases.jsx';
 import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 <Meta title="Patterns/Search" tags={['manifest']} />
@@ -41,19 +39,13 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 A Search field has three modes: Active, Focused and Basic. PLUS screens use Active, which narrows the rows of the Section it sits in; no screen uses Focused or Basic yet. There is no global search.
 
-<TypeGrid>
-<TypeCard of={SearchStories.TypeActive} to="#narrowing" title="Active" stage={STAGE} thumbRatio="2 / 1">Small or on-screen data. The rows narrow in place as the person types.</TypeCard>
-<TypeCard of={SearchStories.TypeFocused} to="#focused-search" title="Focused" stage={STAGE} thumbRatio="2 / 1">A person's own work, found from the page they are on. A panel under the field lists recent searches, then matches grouped by type, and widens with "See all results".</TypeCard>
-<TypeCard of={SearchStories.TypeBasic} to="#basic-search" title="Basic" stage={STAGE} thumbRatio="2 / 1">Large or costly data. Nothing runs while typing; Enter takes the person to a results page.</TypeCard>
-</TypeGrid>
-
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Active search
 
-The field starts the Section header's third row, compact, and collapses to an icon until it is needed. The count ends the Search row; the results area under the header holds the rows and the states, and the header never moves.
+For small or on-screen data: the rows narrow in place as the person types. The field starts the Section header's third row, compact, and collapses to an icon until it is needed. The count ends the Search row; the results area under the header holds the rows and the states, and the header never moves.
 
 <ComponentExample of={SearchStories.Closed} title="Closed" description="The compact icon in the Section header, named by its scope. The count shows from the start." />
 
@@ -69,7 +61,7 @@ The field starts the Section header's third row, compact, and collapses to an ic
 
 ## Focused search
 
-Focus in the field opens the panel. With no text it lists recent searches; while typing it lists matches grouped by type, then a last "See all results" row that runs a basic search. An optional action row, such as "Add student", closes the panel.
+For a person's own work, found from the page they are on. Focus in the field opens the panel, which widens with "See all results". With no text it lists recent searches; while typing it lists matches grouped by type, then a last "See all results" row that runs a basic search. An optional action row, such as "Add student", closes the panel.
 
 <DocsInteractivePlayground of={SearchStories.FocusedPanel} description="Switch the text: empty lists recent searches, &quot;a&quot; lists grouped results, &quot;zzz&quot; leaves only See all." />
 
@@ -79,7 +71,7 @@ Focus in the field opens the panel. With no text it lists recent searches; while
 
 ## Basic search
 
-The field alone. Typing runs nothing; Enter runs the search and a results page takes over. That results page sits outside this pattern.
+For large or costly data. The field alone: typing runs nothing; Enter runs the search and a results page takes over. That results page sits outside this pattern.
 
 <ComponentExample of={SearchStories.BasicField} description="No panel and no per-keystroke work." />
 

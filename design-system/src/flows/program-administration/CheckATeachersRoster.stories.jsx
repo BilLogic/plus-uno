@@ -6,6 +6,7 @@ import * as studentsStates from '@/screens/admin/students/Students.stories.jsx';
 import { STUDENTS_DOCS_ID, STUDENTS_PART_LINKS, STUDENTS_STATES_PREFIX } from '@/screens/admin/students/studentsScreen.js';
 import StudentsPage from '@/flows/admin/students/StudentsPage.jsx';
 import { CHECK_A_TEACHERS_ROSTER } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -39,6 +40,6 @@ export const CheckATeachersRoster = {
         for (const { number } of CHECK_A_TEACHERS_ROSTER.steps) {
             await expect(canvas.getByTestId(`step-row-${number}`)).toBeInTheDocument();
         }
-        await expect(canvas.getByText(CHECK_A_TEACHERS_ROSTER.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(CHECK_A_TEACHERS_ROSTER.doneWhen))).toBeInTheDocument();
     },
 };

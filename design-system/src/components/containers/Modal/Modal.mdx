@@ -73,6 +73,8 @@ export const foldedFigmaMeta = {
   }
 };
 
+import * as LeaveSlotModalScreenStories from '../../../screens/toolkit/sessions/LeaveSlotModal.stories.jsx';
+
 <Meta of={ModalStories} tags={['dev']} />
 
 <DocsLanding
@@ -92,6 +94,14 @@ export const foldedFigmaMeta = {
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={LeaveSlotModalScreenStories.LeaveForm} title="Leave a weekly slot" fit="dialog" description="A confirm modal states what would change before asking for a reason." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -340,14 +350,6 @@ The Blanket holds no text of its own. The words belong to the Dialog it holds.
 
 <div className="sb-ds-doc-section">
 
-## Motion
-
-<MotionSection component="Modal" tier="container" />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
 ## Dialog
 
 ### Dialog height and layout
@@ -374,11 +376,11 @@ The Blanket holds no text of its own. The words belong to the Dialog it holds.
 
 <ComponentExample of={DialogStories.Rest} title="Rest" description="The panel with its title and the close button at rest." />
 
-<ComponentExample of={DialogStories.Hovered} title="Hovered" description="The close button takes the subtle hovered step." />
+### Hover, press and focus
 
-<ComponentExample of={DialogStories.Pressed} title="Pressed" description="The close button takes the subtle pressed step." />
-
-<ComponentExample of={DialogStories.Focused} title="Focused" description="Shows the focus ring on the close button." />
+- **Hovered.** The close button takes the subtle hovered step.
+- **Pressed.** The close button takes the subtle pressed step.
+- **Focused.** Shows the focus ring on the close button.
 
 ### Dialog interactive playground
 
@@ -386,6 +388,14 @@ The Blanket holds no text of its own. The words belong to the Dialog it holds.
     of={DialogStories.Interactive}
     description="Change props in the table below."
 />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="Modal" tier="container" />
 
 </div>
 

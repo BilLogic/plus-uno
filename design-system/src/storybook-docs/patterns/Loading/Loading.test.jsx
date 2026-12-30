@@ -1,12 +1,10 @@
-import { join } from 'node:path';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import { CODE, MenuOneRowCase, MenuSkeletonRowsCase, SkeletonInShape, SpinnerInBlank } from './LoadingCases.jsx';
 
 vi.mock('@storybook/addon-docs/blocks', () => import('@/storybook-docs/lib/addon-docs-blocks-mock.jsx'));
 
-describe('Loading live cases and TypeCard links', () => {
+describe('Loading live cases', () => {
     it('MenuOneRowCase renders one Loading options row while MenuSkeletonRowsCase renders skeleton menu items', async () => {
         const { container, unmount } = render(<MenuOneRowCase />);
         expect(container.querySelector('[inert]')).toBeNull();
@@ -36,9 +34,5 @@ describe('Loading live cases and TypeCard links', () => {
         expect(CODE.MenuOneRow).toMatch(/<DropdownMenu[^>]*isLoading/s);
         expect(CODE.MenuOneRow).not.toMatch(/<DropdownMenu[^>]*\s(isOpen|open)\b/s);
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);
-    });
-
-    it('links every TypeCard anchor to a ComponentExample heading id in Loading.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Loading.mdx'), 4);
     });
 });

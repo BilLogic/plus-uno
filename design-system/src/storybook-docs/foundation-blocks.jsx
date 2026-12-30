@@ -3,6 +3,7 @@ import { Icon, SegmentedControl } from '@/components';
 import { DocsTable, DoDontCard } from '@/storybook-docs/ds-docs-layout.jsx';
 import { usePageContrast } from '@/storybook-docs/lib/use-page-contrast.js';
 import { typeStyle } from './lib/type-style.js';
+import { ExampleFrame } from './example-frame.jsx';
 
 /**
  * Building blocks for the Foundations docs pages: token tables whose values are
@@ -163,29 +164,16 @@ const MODES = [
  * generated tokens key off that attribute on any element, so the pane reads
  * its own mode's values. The page's contrast setting carries into both panes.
  * `stacked` puts the panes one above the other at full width, for a figure too wide to halve.
- * It is drawn as the Shadow ramp figures are: one neutral panel, the mode switch at the end of
- * its top row, and no Canvas frame around it (`data-docs-stage`).
+ * It sits in the docs example frame, the mode switch at the end of its bar.
  */
-export const ModeCompare = ({ children, initial = 'both', stacked = false }) => {
+export const ModeCompare = ({ children, initial = 'both', stacked = false, title }) => {
     const [mode, setMode] = useState(initial);
     const contrast = usePageContrast();
     const panes = mode === 'both' ? ['light', 'dark'] : [mode];
     return (
-        <div
-            data-docs-stage=""
-            style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 'var(--stack-lg)',
-                boxSizing: 'border-box',
-                width: '100%',
-                padding: 'var(--card-pad)',
-                borderRadius: 'var(--card-radius)',
-                background: 'var(--ds-background-neutral)',
-                color: 'var(--ds-text)',
-            }}
-        >
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 'var(--inline-md)' }}>
+        <ExampleFrame
+            title={title}
+            controls={(
                 <SegmentedControl
                     label="Color mode for these examples"
                     spacing="compact"
@@ -193,7 +181,8 @@ export const ModeCompare = ({ children, initial = 'both', stacked = false }) => 
                     onValueChange={setMode}
                     options={MODES.map((m) => ({ value: m.id, label: m.label }))}
                 />
-            </div>
+            )}
+        >
             <div
                 style={{
                     display: 'grid',
@@ -224,7 +213,7 @@ export const ModeCompare = ({ children, initial = 'both', stacked = false }) => 
                     </div>
                 ))}
             </div>
-        </div>
+        </ExampleFrame>
     );
 };
 

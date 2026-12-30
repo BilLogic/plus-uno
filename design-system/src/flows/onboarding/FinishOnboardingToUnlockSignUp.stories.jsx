@@ -6,6 +6,7 @@ import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import { HOME_DOCS_ID, HOME_PART_LINKS, HOME_STATES_PREFIX } from '@/screens/home/home/homeScreen.js';
 import { FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP } from './onboardingFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -51,7 +52,7 @@ export const FinishOnboardingToUnlockSignUp = {
         ]);
 
         // 3. Done when text
-        await expect(canvas.getByText(FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP.doneWhen))).toBeInTheDocument();
 
         // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });

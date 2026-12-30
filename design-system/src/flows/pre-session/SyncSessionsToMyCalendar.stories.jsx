@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as sessionsStates from '@/screens/toolkit/sessions/Sessions.stories.jsx';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { SYNC_SESSIONS_TO_MY_CALENDAR, SESSIONS_STATES_PREFIX } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 
 const renderFlowDocs = () => (
@@ -55,7 +56,7 @@ export const SyncSessionsToMyCalendar = {
         ]);
 
         // Done when text
-        await expect(canvas.getByText(SYNC_SESSIONS_TO_MY_CALENDAR.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(SYNC_SESSIONS_TO_MY_CALENDAR.doneWhen))).toBeInTheDocument();
 
         // Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Sessions' });

@@ -29,6 +29,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as ReportCardScreenStories from '../../../screens/toolkit/report-what-happened/ReportCard.stories.jsx';
+
 <Meta of={CheckboxStories} tags={['dev']} />
 
 <Title />
@@ -44,6 +46,14 @@ A checkbox lets a person select one or more options from a list, or confirm a si
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={ReportCardScreenStories.RecordingYes} title="Why a session did not happen" description="Checkboxes take every reason that applies." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

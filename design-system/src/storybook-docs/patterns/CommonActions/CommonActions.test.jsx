@@ -1,9 +1,7 @@
-import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
     CODE,
     ModalFooterTracksCase,
@@ -101,9 +99,5 @@ describe('CommonActions live cases and links', () => {
         expect(importedFromComponents(CODE.ModalFooterTracks)).toContain('Modal');
         expect(CODE.ModalFooterTracks).toContain('<FooterActions>');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Case|storybook-docs|Dialog\b/);
-    });
-
-    it('links every TypeCard anchor to a unique ComponentExample heading id in CommonActions.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'CommonActions.mdx'), 9);
     });
 });

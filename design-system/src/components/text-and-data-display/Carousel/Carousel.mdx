@@ -70,15 +70,21 @@ A centered stage of slides: the active one full size, and on each side a smaller
 
 <div className="sb-ds-doc-section">
 
-## Examples
+## Content
+
+<ComponentExample of={CarouselStories.FewSlides} title="Two slides" description="With two slides nothing wraps round, so one side of the stage stays open." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Behavior
 
 <ComponentExample of={CarouselStories.Overview} title="Autoplay" description="The default. The ring round the play button fills over each slide's time, then the next slide comes to the front." />
 
 <ComponentExample of={CarouselStories.Static} title="Autoplay off" description={<>With <code>autoplay={'{false}'}</code>, arrows sit either side of the progress indicator and the slides wait to be chosen.</>} />
 
 <ComponentExample of={CarouselStories.NoLoop} title="No loop" description={<>Without <code>loop</code>, the arrows stop at the first and last slide.</>} />
-
-<ComponentExample of={CarouselStories.FewSlides} title="Two slides" description="With two slides nothing wraps round, so one side of the stage stays open." />
 
 <ComponentExample of={CarouselStories.ReducedMotion} title="Reduced motion" description="When the viewer asks for less motion: no autoplay, no play button, arrows shown, and every move a fade in place." />
 

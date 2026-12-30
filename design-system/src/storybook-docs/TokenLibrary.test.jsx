@@ -53,6 +53,20 @@ describe('TokenLibrary', () => {
         expect(count()).toBeLessThan(global);
     });
 
+    it('starts on the collection the address names, and ignores one it does not know', () => {
+        window.history.pushState({}, '', '?collection=motion');
+        const first = render(<TokenLibrary />);
+        const motion = count();
+        expect(motion).toBeGreaterThan(0);
+        expect(motion).toBeLessThan(TOKENS.length);
+        expect(screen.getByRole('combobox', { name: 'Collection' }).textContent).toContain('Motion');
+        first.unmount();
+        window.history.pushState({}, '', '?collection=nope');
+        render(<TokenLibrary />);
+        expect(count()).toBe(TOKENS.length);
+        window.history.pushState({}, '', window.location.pathname);
+    });
+
     it('shows a light and a dark value on a color role', () => {
         render(<TokenLibrary />);
         search('--ds-text');

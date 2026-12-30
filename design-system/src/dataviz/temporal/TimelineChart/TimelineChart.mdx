@@ -96,8 +96,16 @@ For stages with drop-off counts, use `FunnelChart`.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Milestones didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No milestones yet" description="Milestones appear as the student moves through the program." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Milestones didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No milestones yet"
+            description="Milestones appear as the student moves through the program." />
+    )
     : <TimelineChart data={data} />}
 ```
 

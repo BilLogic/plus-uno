@@ -6,6 +6,7 @@ import * as aiAccuracyStates from '@/screens/research/ai-accuracy/AiAccuracy.sto
 import { AI_ACCURACY_DOCS_ID, AI_ACCURACY_PART_LINKS, AI_ACCURACY_STATES_PREFIX } from '@/screens/research/ai-accuracy/aiAccuracyScreen.js';
 import AiAccuracyPage from '@/flows/research/ai-accuracy/AiAccuracyPage.jsx';
 import { TURN_A_REPORT_INTO_AN_EXPERIMENT } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -38,6 +39,6 @@ export const TurnAReportIntoAnExperiment = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Turn a report into an experiment' })).toBeInTheDocument();
         const shown = TURN_A_REPORT_INTO_AN_EXPERIMENT.steps.map(({ number }) => canvas.getByTestId(`step-row-${number}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown.every((id) => id?.startsWith(`${AI_ACCURACY_STATES_PREFIX}--`))).toBe(true);
-        await expect(canvas.getByText(TURN_A_REPORT_INTO_AN_EXPERIMENT.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(TURN_A_REPORT_INTO_AN_EXPERIMENT.doneWhen))).toBeInTheDocument();
     },
 };

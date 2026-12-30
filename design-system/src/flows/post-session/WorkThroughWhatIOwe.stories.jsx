@@ -6,6 +6,7 @@ import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import { HOME_DOCS_ID, HOME_PART_LINKS, HOME_STATES_PREFIX } from '@/screens/home/home/homeScreen.js';
 import { WORK_THROUGH_WHAT_I_OWE } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -51,7 +52,7 @@ export const WorkThroughWhatIOwe = {
         ]);
 
         // 3. Done when text
-        await expect(canvas.getByText(WORK_THROUGH_WHAT_I_OWE.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(WORK_THROUGH_WHAT_I_OWE.doneWhen))).toBeInTheDocument();
 
         // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });

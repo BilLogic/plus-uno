@@ -12,10 +12,8 @@ import {
     TagRowCase,
     TwoTiersCase,
 } from './FilteringCases.jsx';
-import { STAGE } from './filteringDemo.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 <Meta title="Patterns/Filtering" tags={['manifest']} />
@@ -49,23 +47,15 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 Choose a tier by the number of categories and the length of their lists. See Best practices for when to move filters into a menu.
 
-<TypeGrid>
-<TypeCard of={FilteringStories.TierQuickFilters} to="#1-quick-filters" title="1 · Quick filters" stage={STAGE}>One to three categories, each a short list: a "Field: value" trigger per category opening its own list, applied as you pick.</TypeCard>
-<TypeCard of={FilteringStories.TierOneList} to="#2a-menu-one-category" title="2a · Menu, one category" stage={STAGE}>The Filter icon button opens one list, applied as you pick. No footer.</TypeCard>
-<TypeCard of={FilteringStories.TierSideBySide} to="#2b-menu-side-by-side" title="2b · Menu, side by side" stage={STAGE}>Two or three categories with short lists in columns, with Clear and Apply at the end.</TypeCard>
-<TypeCard of={FilteringStories.TierStacked} to="#2c-menu-stacked" title="2c · Menu, stacked" stage={STAGE}>Four or more categories, or long lists, stacked, with Clear and Apply at the end.</TypeCard>
-<TypeCard of={FilteringStories.TierFilterSide} to="#3-filter-side" title="3 · Filter side" stage={STAGE}>Filtering is the main job: a side at the Section's start, "Reset filters" at its top and a count beside each category. The Section draws its own `side` at the end, so the example sets this one inside the Section's body.</TypeCard>
-</TypeGrid>
+<ComponentExample of={FilteringStories.TierQuickFilters} title="1 · Quick filters" description={'For one to three categories, each a short list. Each category is a "Field: value" trigger in the header\'s third row. It opens its own list from the trigger\'s end edge; picking a value narrows the rows at once, with no Apply or Reset, and marks the trigger.'} />
 
-<ComponentExample of={FilteringStories.TierQuickFilters} title="1 · Quick filters" description={'Each category is a "Field: value" trigger in the header\'s third row. It opens its own list from the trigger\'s end edge; picking a value narrows the rows at once, with no Apply or Reset, and marks the trigger.'} />
+<ComponentExample of={FilteringStories.TierOneList} title="2a · Menu, one category" description="One category: the Filter icon button opens one radio list, applied as you pick. No footer." />
 
-<ComponentExample of={FilteringStories.TierOneList} title="2a · Menu, one category" description="Clicking the Filter icon button opens a single radio list that updates the table as soon as a choice is picked." />
+<ComponentExample of={FilteringStories.TierSideBySide} title="2b · Menu, side by side" description="Two or three categories with short lists in columns. Nothing changes until Apply is pressed, and Clear clears draft ticks." />
 
-<ComponentExample of={FilteringStories.TierSideBySide} title="2b · Menu, side by side" description="Tick boxes across two or three columns; nothing changes until Apply is pressed, and Clear clears draft ticks." />
+<ComponentExample of={FilteringStories.TierStacked} title="2c · Menu, stacked" description="Four or more categories, or long lists, stacked in a scrolling menu with Clear and Apply pinned at the bottom." />
 
-<ComponentExample of={FilteringStories.TierStacked} title="2c · Menu, stacked" description="Four categories stack one above another in a scrolling menu with Clear and Apply pinned at the bottom." />
-
-<ComponentExample of={FilteringStories.TierFilterSide} title="3 · Filter side" description="A persistent filter rail beside the table with live counts per legend and Reset filters at the top." />
+<ComponentExample of={FilteringStories.TierFilterSide} title="3 · Filter side" description="Filtering is the main job: a side at the Section's start, with a count beside each category and Reset filters at the top." />
 
 </div>
 

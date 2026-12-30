@@ -9,6 +9,7 @@ import { MODULE_DOCS_ID, MODULE_STATES_PREFIX } from '@/screens/training/module/
 import { ONBOARDING_PART_LINKS } from '@/screens/training/onboarding/onboardingScreen.js';
 import { FINISH_MY_ONBOARDING_MODULES } from './onboardingFlows.js';
 import { ONBOARDING_STATES_PREFIX } from '@/screens/training/onboarding/onboardingScreen.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -59,7 +60,7 @@ export const FinishMyOnboardingModules = {
             'screens-training-onboarding-detail--done-module-reopened',
         ]);
 
-        await expect(canvas.getByText(FINISH_MY_ONBOARDING_MODULES.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(FINISH_MY_ONBOARDING_MODULES.doneWhen))).toBeInTheDocument();
         const screenLink = canvas.getByRole('link', { name: 'Onboarding' });
         await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-training-onboarding-overview--docs');
     },

@@ -11,6 +11,7 @@ import {
     LOGIN_SCREEN_LINKS,
     ONBOARDING_STATES_PREFIXES,
 } from './onboardingFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const allScreenStories = { ...logInStates, ...beforeYouStartStates };
 
@@ -57,7 +58,7 @@ export const AcceptTheTutorAgreements = {
             'screens-login-before-you-start--saving',
         ]);
 
-        await expect(canvas.getByText(ACCEPT_THE_TUTOR_AGREEMENTS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(ACCEPT_THE_TUTOR_AGREEMENTS.doneWhen))).toBeInTheDocument();
 
         await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
         await expect(within(step2).getByRole('link', { name: 'Open the Before you start screen' })).toHaveAttribute('href', './?path=/docs/screens-login-before-you-start--docs');

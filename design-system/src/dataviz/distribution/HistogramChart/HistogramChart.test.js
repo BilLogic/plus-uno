@@ -39,7 +39,7 @@ describe('HistogramChart options', () => {
         expect(options.legend.enabled).toBe(false);
         expect(options.xAxis[0].title.style.fontWeight).toBe(MEDIUM);
         expect(options.xAxis[1].title.style.fontWeight).toBe(MEDIUM);
-        expect(options.yAxis[0].title.style.fontWeight).toBe(MEDIUM);
+        expect(options.yAxis.title.style.fontWeight).toBe(MEDIUM);
         expect(options.tooltip.pointFormat).toContain(CHART_VALUE_CLASS);
         expect(options.tooltip.pointFormat).not.toMatch(/<b\b/i);
         expect(options.plotOptions.histogram.tooltip.pointFormat).not.toMatch(/<b\b/i);

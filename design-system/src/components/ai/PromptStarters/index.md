@@ -19,6 +19,8 @@ A few things a person could ask the AI, as a wrapping row of prompt `Suggestion`
 Use `PromptStarters` before a person types into an empty chat, new reflection or
 blank prompt field. For a single follow-up during a conversation, use `Suggestion`.
 
+Starters are prompts, not answers: in AI chat, picking one puts its text in the field, where the person can edit it before sending.
+
 ## Motion
 
 PromptStarters reads these motion tokens and no literal duration or curve.

@@ -71,6 +71,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as ClipTrimScreenStories from '../../../screens/training/suggest-clip/ClipTrim.stories.jsx';
+
 <Meta of={IconButtonStories} tags={['dev']} />
 
 <Title />
@@ -86,6 +88,14 @@ An icon button is a button with an icon and no visible label. Its required `labe
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={ClipTrimScreenStories.Picked} title="Trim a clip" description="The arrows nudge the edge by one step, where a text label would be noise." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

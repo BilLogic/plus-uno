@@ -44,6 +44,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as FeedbackItemScreenStories from '../../../screens/toolkit/feedback/FeedbackItem.stories.jsx';
+
 <Meta of={TagStories} tags={['dev']} />
 
 <Title />
@@ -61,6 +63,14 @@ category.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={FeedbackItemScreenStories.TryNextOpen} title="Feedback with evidence" description="A small tag marks what AI wrote, beside the advice it applies to." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -130,23 +140,20 @@ category.
 
 <ComponentExample of={TagStories.StateLayers} title="State layers" description="States use the accent's own steps: hovered the subtlest, pressed the subtlest pressed, selected the subtler; on a removable tag only the × reacts." />
 
-<ComponentExample of={TagStories.FocusRing} title="Focus ring" description="The focus ring sits 2 outside the tag. On the × it hugs the button, clear of the name." />
-
-<ComponentExample of={TagStories.PersonFocusRing} title="Person focus ring" description="On a person tag the ring follows the round shape, and a focused × is round too." />
-
 <ComponentExample of={TagStories.ElevatedDisabled} title="Elevated disabled" description="An elevated tag keeps its solid ground and shadow when disabled; only the label, the swatch, the icon and the avatar turn disabled." />
-
-<ComponentExample of={TagStories.ElevatedRemoveFocus} title="Elevated remove focus" description="Focus on an elevated link's × keeps the same surface gap inside its ring as the tag's own focus." />
 
 <ComponentExample of={TagStories.Rest} title="Rest" description="Outlined only, with the hue on the border and neutral text." />
 
-<ComponentExample of={TagStories.Hovered} title="Hovered" description="The accent's subtlest step; a selected tag holds its ground." />
-
-<ComponentExample of={TagStories.Pressed} title="Pressed" description="The accent's subtlest pressed step." />
-
-<ComponentExample of={TagStories.Focused} title="Focused" description="Shows the focus ring on the tag and on its ×." />
-
 <ComponentExample of={TagStories.Disabled} title="Disabled" description="The disabled ground and words, no ×, out of the tab order." />
+
+### Hover, press and focus
+
+- **Focus ring.** The focus ring sits 2 outside the tag. On the × it hugs the button, clear of the name.
+- **Person focus ring.** On a person tag the ring follows the round shape, and a focused × is round too.
+- **Elevated remove focus.** Focus on an elevated link's × keeps the same surface gap inside its ring as the tag's own focus.
+- **Hovered.** The accent's subtlest step; a selected tag holds its ground.
+- **Pressed.** The accent's subtlest pressed step.
+- **Focused.** Shows the focus ring on the tag and on its ×.
 
 </div>
 
@@ -427,7 +434,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
 
 ## Related
 
-- [Skills tag](?path=/docs/ai-ui-components-skills-tag--docs): use when the tag names what the AI can do.
+- [Skills tag](?path=/docs/ai-ui-components-prompt-input--docs#skills-tag): use when the tag names what the AI can do.
 - `TagGroup`: use when laying out a set of tags with shared spacing, alignment and overflow.
 - `CompetencyTag`: use when tagging one of the five competency areas.
 - `Suggestion`: use when offering proposed tags for the person to accept.

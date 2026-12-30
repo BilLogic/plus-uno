@@ -24,7 +24,7 @@ import { sectionLinks } from './sections.js';
  * the hero.
  */
 /** The label a links row takes when the page passes none and the row is not a sibling list. */
-const DEFAULT_LINKS_LABEL = 'Tokens';
+const DEFAULT_LINKS_LABEL = 'Contents';
 
 export const DocsLanding = ({ page, eyebrow, title, purpose, links, section }) => {
     const entry = HEROES[page];

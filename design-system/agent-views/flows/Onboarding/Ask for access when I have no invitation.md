@@ -5,7 +5,7 @@
 As a visitor whose Google account has no invitation, I want to see why I cannot log in and how to contact support so that I can ask for access.
 
 - **Kind:** Exception
-- **Role:** Tutor
+- **Role:** Visitor
 - **Storybook:** `Flows/Onboarding/Employment & Access/Ask for access when I have no invitation`
 - **Source:** `design-system/src/flows/onboarding/AskForAccessWhenIHaveNoInvitation.stories.jsx`
 

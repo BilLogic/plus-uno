@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as sessionsStates from '@/screens/toolkit/sessions/Sessions.stories.jsx';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { SIGN_UP_FOR_A_WEEKLY_SLOT, SESSIONS_STATES_PREFIX } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 
 const renderFlowDocs = () => (
@@ -55,7 +56,7 @@ export const SignUpForAWeeklySlot = {
         ]);
 
         // Done when text
-        await expect(canvas.getByText(SIGN_UP_FOR_A_WEEKLY_SLOT.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(SIGN_UP_FOR_A_WEEKLY_SLOT.doneWhen))).toBeInTheDocument();
 
         // Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Sessions' });

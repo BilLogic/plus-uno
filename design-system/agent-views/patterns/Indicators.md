@@ -14,12 +14,17 @@ Three jobs, three components. A category with a color is a Tag, not an indicator
 
 ## Key cases
 
-- **Status in a row.** Default spacing in a table cell. One status per object; the label is one or two words.
-- **Status beside a heading.** Spacious beside the page title, after the text.
-- **Counts on navigation.** A count beside an item's name. At zero the component renders nothing; bold asks for action now, at most one per area.
-- **Where color is not enough.** A leading icon joins the color on a status that must be told apart at a glance, such as Missed.
-- **Change where up is bad.** Absences rose by 3: the value is up and the tone is danger, because the good direction is down.
-- **A roll-up.** A group's status shows the worst state among its children: danger over warning over information.
+- **Status in a row.** Default spacing in a table cell. One status per object; the label is one or two words. Sort any column to check the sessions.
+
+- **Status beside a heading.** Spacious beside the page title, after the text. Mark the session reviewed to change the status without turning the tag into a menu.
+
+- **Counts on navigation.** A count beside an item's name. Bold asks for action now, at most one per area. Handle one entry to watch its count drop and vanish at zero.
+
+- **Where color is not enough.** A leading icon joins the color on a status that must be told apart at a glance, such as Missed. Switch the view filter to compare Missed and Completed.
+
+- **Change where up is bad.** Absences rose by 3: the value is up and the tone is danger, because the good direction is down. Switch the comparison period to see an improved drop.
+
+- **A roll-up.** A group's status shows the worst state among its children: danger over warning over information. Resolve the missed session to see the group drop to warning.
 
 ## Usage
 
