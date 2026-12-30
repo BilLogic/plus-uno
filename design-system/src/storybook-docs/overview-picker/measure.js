@@ -53,7 +53,7 @@ export const contentBox = (doc, stageWidth, stageHeight) => {
     };
     roots.forEach(visit);
     if (right <= left || bottom <= top) return null;
-    return { x: left, y: top, width: right - left, height: Math.min(bottom, stageHeight * 2) - top };
+    return { x: left, y: top, width: right - left, height: Math.min(bottom, stageHeight * 3) - top };
 };
 
 /** The scale and offset that center `content` in `box`, enlarging a small part a little. */

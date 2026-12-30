@@ -19,6 +19,21 @@ const SETTLE_MS = 600;
  * small part fills its tile. The frame loads when the tile nears the viewport,
  * a few at a time, and is dropped once far away.
  */
+/** How far past the stage a screen may grow to show what it would otherwise scroll. */
+const TALLEST = 3;
+
+/** The height a story needs for nothing in it to sit below a fold. */
+const unscrolledHeight = (doc, stageWidth, height) => {
+    if (!doc?.body) return height;
+    let hidden = doc.documentElement.scrollHeight - height;
+    for (const node of doc.body.querySelectorAll('*')) {
+        const more = node.scrollHeight - node.clientHeight;
+        if (more <= hidden || node.clientWidth < stageWidth / 4) continue;
+        if (/auto|scroll/.test(doc.defaultView.getComputedStyle(node).overflowY)) hidden = more;
+    }
+    return height + Math.max(0, hidden);
+};
+
 const StoryPicture = ({ storyId, stageWidth = 480, fit = 'content' }) => {
     const boxRef = useRef(null);
     const frameRef = useRef(null);
@@ -78,15 +93,23 @@ const StoryPicture = ({ storyId, stageWidth = 480, fit = 'content' }) => {
         const channel = frame?.contentWindow?.__STORYBOOK_ADDONS_CHANNEL__;
         let settle;
         let done = false;
-        const measureNow = () => {
-            const page = { x: 0, y: 0, width: stageWidth, height: stageHeight };
+        const measureNow = (pass = 0) => {
+            // A screen taller than its stage is grown until it is whole, so no row is cut.
+            const now = frame?.offsetHeight || stageHeight;
+            const wanted = Math.min(unscrolledHeight(frame?.contentDocument, stageWidth, now), stageHeight * TALLEST);
+            if (frame && pass < 3 && wanted > now + 1) {
+                frame.style.blockSize = `${wanted}px`;
+                settle = setTimeout(() => measureNow(pass + 1), SETTLE_MS);
+                return;
+            }
+            const page = { x: 0, y: 0, width: stageWidth, height: now };
             setContent(fit === 'page' ? page : contentBox(frame?.contentDocument, stageWidth, stageHeight) ?? { ...page, blank: true });
             releaseRef.current?.();
         };
         const finish = () => {
             if (done) return;
             done = true;
-            settle = setTimeout(measureNow, SETTLE_MS);
+            settle = setTimeout(() => measureNow(), SETTLE_MS);
         };
         const timeout = setTimeout(finish, SETTLE_TIMEOUT_MS);
         channel?.on?.('storyFinished', finish);
@@ -97,6 +120,13 @@ const StoryPicture = ({ storyId, stageWidth = 480, fit = 'content' }) => {
             channel?.off?.('storyFinished', finish);
         };
     }, [loadedDocument, fit, stageWidth, stageHeight]);
+
+    // A screen's picture takes the screen's own shape, so a tall one is whole and still full width.
+    useLayoutEffect(() => {
+        const picture = boxRef.current?.parentElement;
+        if (fit !== 'page' || !content || !picture) return;
+        picture.style.aspectRatio = `${content.width} / ${content.height}`;
+    }, [fit, content]);
 
     const placed = content ? fitTo(content, box, ...(fit === 'page' ? [0, 1] : [12])) : null;
 
