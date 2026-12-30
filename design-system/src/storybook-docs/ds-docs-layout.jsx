@@ -154,103 +154,13 @@ export function ResourcesCard({ href, icon, title }) {
  * @param {React.ReactNode} props.children - `<thead>` + `<tbody>`
  * @param {string} [props.className]
  */
-export function DocsTable({ children, className = '', spans }) {
+export function DocsTable({ children, className = '' }) {
     const wrapClass = ['sb-ds-doc-table-wrap', 'sb-unstyled', className].filter(Boolean).join(' ');
-    const widths = spans ? spans.map((span) => (span / GRID) * 100) : docsColumnWidths(children);
     return (
         <div className={wrapClass}>
-            <table className={widths ? 'sb-ds-doc-table sb-ds-doc-table--grid' : 'sb-ds-doc-table'}>
-                {widths ? <colgroup>{widths.map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup> : null}
-                {children}
-            </table>
+            <table className="sb-ds-doc-table">{children}</table>
         </div>
     );
-}
-
-/** The elements among `children` with fragments opened, so a table written either way reads the same. */
-const childElements = (children) => React.Children.toArray(children)
-    .flatMap((child) => (child?.type === React.Fragment ? childElements(child.props.children) : [child]))
-    .filter(React.isValidElement);
-
-const textOf = (node) => (typeof node === 'string' || typeof node === 'number'
-    ? String(node)
-    : React.Children.toArray(node?.props?.children).map(textOf).join(''));
-
-/** The docs grid: every table edge falls on a twelfth of the page. */
-const GRID = 12;
-const DESCRIPTION = /^(use( for)?|description|what it (does|says|encodes)|purpose|why|notes?|when|pls? case|plus case)$/i;
-
-/**
- * Column spans in twelfths, from what each column holds, so no page sets its own
- * widths. A short label takes two, a longer name or a token three, and prose
- * shares what is left, with the column that describes the row the widest.
- *
- * @param {string[]} names the header row
- * @param {string[][]} rows the body's text, row by row
- */
-export function docsColumnSpans(names, rows) {
-    const joined = names.join('|');
-    if (joined === 'Name|Type|Default|Description') return [3, 3, 2, 4];
-    if (joined === "Do|Don't") return [6, 6];
-    const columns = names.map((name, i) => {
-        const cells = rows.map((row) => row[i] ?? '');
-        const longest = Math.max(0, ...cells.map((c) => c.length));
-        const tokens = cells.length > 0 && cells.filter((c) => c.startsWith('--')).length > cells.length / 2;
-        let fixed = null;
-        if (tokens || name === 'Token') fixed = names.length === 2 ? 4 : 3;
-        else if (longest <= 14) fixed = 2;
-        else if (longest <= 28) fixed = 3;
-        return { fixed, longest, tokens: tokens || name === 'Token', isDescription: DESCRIPTION.test(name) };
-    });
-    let open = columns.filter((c) => c.fixed === null);
-    if (open.length === 0) {
-        // Nothing reads as prose: the description, or else the last column, takes the rest.
-        const rest = columns.find((c) => c.isDescription) ?? columns[columns.length - 1];
-        rest.fixed = null;
-        open = [rest];
-    }
-    const taken = () => columns.reduce((sum, c) => sum + (c.fixed ?? 0), 0);
-    for (const column of columns) {
-        if (GRID - taken() >= 3 * open.length) break;
-        if (column.fixed > 2) column.fixed -= 1;
-    }
-    const share = Math.floor((GRID - taken()) / open.length);
-    const spans = columns.map((c) => c.fixed ?? share);
-    const widest = [...open].sort((x, y) => Number(y.isDescription) - Number(x.isDescription) || y.longest - x.longest)[0];
-    spans[columns.indexOf(widest)] += GRID - spans.reduce((sum, n) => sum + n, 0);
-    // In a table of four, the column that describes the row still gets five: the other labels give way.
-    const described = columns.findIndex((c) => c.isDescription);
-    if (names.length === 4 && described >= 0) {
-        for (let i = 0; i < spans.length && spans[described] < 5; i += 1) {
-            if (i !== described && spans[i] > 2 && !columns[i].tokens) {
-                spans[i] -= 1;
-                spans[described] += 1;
-            }
-        }
-    }
-    return spans;
-}
-
-/** @returns {number[] | null} percentages, or null when the table brings its own `colgroup` */
-export function docsColumnWidths(children) {
-    const parts = childElements(children);
-    if (parts.some((part) => part.type === 'colgroup')) return null;
-    const head = parts.find((part) => part.type === 'thead');
-    const row = head && childElements(head.props.children)[0];
-    if (!row) return null;
-    // A cell drawn by a component from its props has no text to read here, so it counts as prose.
-    const cellsOf = (tr) => childElements(tr.props.children).map((cell) => textOf(cell).trim()
-        || (childElements(cell.props.children).length ? '·'.repeat(40) : ''));
-    const names = cellsOf(row);
-    if (names.length < 2) return null;
-    const rows = parts
-        .filter((part) => part.type === 'tbody')
-        .flatMap((body) => childElements(body.props.children))
-        .map(cellsOf);
-    // Five columns or more are data: they size to what they hold. So do rows a component draws, which
-    // can't be read here; such a table passes `spans`.
-    if (names.length >= 5 || rows.every((cells) => cells.length === 0)) return null;
-    return docsColumnSpans(names, rows).map((span) => (span / GRID) * 100);
 }
 
 /**
@@ -839,7 +749,7 @@ export function DocsInteractivePlayground({ description, of: ofStory }) {
                 <div
                     className="sb-ds-docs-interactive-panel__controls"
                     style={{
-                        // No inset: the table's edges sit on the same lines as every other docs table.
+                        padding: 'var(--page-stack-md) var(--page-stack-lg)',
                         // Canvas and controls are two groups in one well; the line separates them.
                         borderTop: 'var(--border-width-default) solid var(--ds-border)',
                         backgroundColor: 'var(--ds-surface-sunken)',

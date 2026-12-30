@@ -126,7 +126,7 @@ export const TokenLibrary = () => {
                 <FoundationSection key={g.collection} title={g.title}>
                     {g.sections.map((s) => (
                         <FoundationSubsection key={s.id} title={s.title}>
-                            <DocsTable spans={[4, 4, 4]}>
+                            <DocsTable>
                                 <thead>
                                     <tr>
                                         <th scope="col">Token</th>

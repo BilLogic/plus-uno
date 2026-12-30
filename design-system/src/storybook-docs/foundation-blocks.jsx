@@ -65,16 +65,15 @@ export const TokenTable = ({ rows, swatch = false, valueHeader = 'Value', showFi
     // The same column widths in every token table, set by which columns it has,
     // so a page of tables reads down one line instead of zigzagging between them.
     const widths = {
-        // Twelfths of the page, the grid every docs table is drawn on.
-        'token,value': [4, 8],
-        'token,figma,value': [4, 4, 4],
-        'token,value,use': [4, 3, 5],
-        'token,figma,value,use': [4, 2, 2, 4],
+        'token,value': [40, 60],
+        'token,figma,value': [35, 25, 40],
+        'token,value,use': [40, 25, 35],
+        'token,figma,value,use': [30, 20, 20, 30],
     }[['token', hasFigma && 'figma', 'value', hasUse && 'use'].filter(Boolean).join(',')];
     return (
         <DocsTable className="sb-ds-token-table">
             <colgroup>
-                {widths.map((w, i) => <col key={i} style={{ width: `${(w / 12) * 100}%` }} />)}
+                {widths.map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}
             </colgroup>
             <thead>
                 <tr>

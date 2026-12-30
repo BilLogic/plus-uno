@@ -544,38 +544,14 @@ a.sbdocs-a {
 }
 
 /*
- * One column grid for docs tables: widths come from each table's `colgroup`
- * (`DocsTable` sets it from the header row, `TokenTable` from its columns), so
- * tables line up down a page. A long name or value wraps in its cell.
+ * Token tables (`TokenTable`) share one fixed column grid, so the tables on a
+ * token page line up down the page. A long name or value wraps in its cell.
  */
-.sbdocs .sb-ds-doc-table--grid,
 .sbdocs .sb-ds-token-table .sb-ds-doc-table {
   table-layout: fixed;
 }
 
-.sbdocs .sb-ds-doc-table--grid td,
 .sbdocs .sb-ds-token-table .sb-ds-doc-table td {
-  overflow-wrap: anywhere;
-}
-
-/* A long header wraps with its column rather than running into the next. */
-.sbdocs .sb-ds-doc-table--grid th {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-/* Storybook's own controls table sits on the same twelfths: name 3, description 4, default 2, control 3. */
-.sbdocs .docblock-argstable {
-  table-layout: fixed;
-  width: 100%;
-}
-
-.sbdocs .docblock-argstable thead th:nth-child(1) { width: 25%; }
-.sbdocs .docblock-argstable thead th:nth-child(2) { width: calc(100% / 3); }
-.sbdocs .docblock-argstable thead th:nth-child(3) { width: calc(100% / 6); }
-.sbdocs .docblock-argstable thead th:nth-child(4) { width: 25%; }
-
-.sbdocs .docblock-argstable td {
   overflow-wrap: anywhere;
 }
 
