@@ -3,14 +3,14 @@
  *
  * The containers are the names the `@/components` barrel exports that have a
  * folder under `design-system/src/components/containers/` (Table's is its own). Everything else that lists them
- * is a copy: the glossary's Container entry, the Containers overview, the
+ * is a copy: the glossary's Container entry, the
  * hand-kept agent-view list, the Containers table of the components index and
  * the `Components/Containers/*` Storybook titles. A copy that adds, drops or renames one
  * reads as a container that exists or does not, so each is held to the barrel.
  * `ListPage` has a folder and no export: a CLI registry starter, not a container.
  *
- * Each row of the agent-view list, and any hand-typed overview tile, reads as
- * its page's `purpose` (Table's included), and a page states one.
+ * Each row of the agent-view list reads as its page's `purpose` (Table's included),
+ * and a page states one. The Containers overview lists the docs index, so it is no copy.
  *
  * A container has exactly one generated agent file, `src/components/containers/<T>/index.md`,
  * with its props and its docs page; a second copy under `agent-views/containers/`
@@ -30,7 +30,6 @@ const CONTAINERS_DIR = 'design-system/src/components/containers';
 const AGENT_VIEWS = 'design-system/agent-views';
 const BARREL = 'design-system/src/components/index.js';
 const GLOSSARY = 'docs/conventions/design-system-glossary.md';
-const OVERVIEW = 'design-system/src/storybook-docs/containers/ContainersOverview.mdx';
 const AGENT_LIST = 'design-system/agent-views/_containers.json';
 const INDEX = 'design-system/agent-views/components/index.md';
 
@@ -61,11 +60,6 @@ export function stageContainers(text) {
     .flatMap((l) => [...l.split('|')[2].split(/ and (?:what|which)\b/)[0].matchAll(/`([A-Z]\w+)`/g)].map((m) => m[1]).filter((n) => n !== 'Sidebar'));
 }
 
-/** Hand-typed overview tiles: name to text. */
-export function tileTexts(mdx) {
-  return Object.fromEntries([...mdx.matchAll(/<ThumbTile\s+hero="[^"]*"\s+title="([^"]+)"[^>]*>([^<]*)<\/ThumbTile>/g)].map((m) => [m[1], m[2].trim()]));
-}
-
 /** `[{ file, text }]` -> every `Components/Containers/...` title, as `{ title, file, hidden }`. */
 function titlesOf(files) {
   const found = [];
@@ -90,9 +84,9 @@ export const visibleChildren = (files) =>
 
 /**
  * Every layer held to the roster.
- * @param {{agentFiles?: Record<string, string[]>, roster: string[], layers: Record<string, string[]>, children: {title: string, file: string}[], purposes?: Record<string, string>, uses?: Record<string, string>, tiles?: Record<string, string>}} model
+ * @param {{agentFiles?: Record<string, string[]>, roster: string[], layers: Record<string, string[]>, children: {title: string, file: string}[], purposes?: Record<string, string>, uses?: Record<string, string>}} model
  */
-export function checkRoster({ roster, layers, children, purposes = {}, uses = {}, tiles = {}, agentFiles = {} }) {
+export function checkRoster({ roster, layers, children, purposes = {}, uses = {}, agentFiles = {} }) {
   const problems = [];
   for (const [name, files] of Object.entries(agentFiles)) {
     if (files.length !== 1) problems.push(`${name} has ${files.length} generated agent files (${files.join(', ') || 'none'}); a container has exactly one`);
@@ -104,7 +98,6 @@ export function checkRoster({ roster, layers, children, purposes = {}, uses = {}
   }
   for (const [name, text] of Object.entries(purposes)) if (text === undefined) problems.push(`${name}'s page states no purpose="…" for its row to repeat`);
   for (const [name, use] of Object.entries(uses)) if (purposes[name] !== undefined && use !== purposes[name]) problems.push(`the agent-view list row for ${name} differs from its page purpose`);
-  for (const [name, text] of Object.entries(tiles)) if (purposes[name] !== undefined && text !== purposes[name]) problems.push(`the overview tile for ${name} differs from its page purpose`);
   for (const { title, file } of children) problems.push(`${title} (${file}) shows ${title.split('/')[2]} as a folder in Storybook; tag the stories !dev`);
   return problems;
 }
@@ -122,7 +115,6 @@ export function readRoster(root) {
     .filter((f) => /\.(stories\.jsx|mdx)$/.test(f))
     .map((f) => ({ file: path.relative(root, f), text: fs.readFileSync(f, 'utf8') }));
   const index = read(INDEX);
-  const overview = read(OVERVIEW);
   const data = JSON.parse(read(AGENT_LIST));
   const rows = data.containers;
   const byLower = Object.fromEntries(roster.map((n) => [n.toLowerCase(), n]));
@@ -132,7 +124,6 @@ export function readRoster(root) {
     roster,
     layers: {
       glossary: glossaryContainers(read(GLOSSARY)),
-      overview: [...overview.matchAll(/components-containers-(\w+)--docs/g)].map((m) => byLower[m[1]] ?? m[1]),
       'agent-view list': rows.filter((r) => r.group !== 'Data display').map((r) => r.name),
       'components index': [...section.matchAll(/^\|[^|]*\| \[`(\w+)`\]/gm)].map((m) => m[1]),
       'Storybook titles': titleNames(files),
@@ -140,7 +131,6 @@ export function readRoster(root) {
     },
     purposes: Object.fromEntries([...new Set([...roster, ...rows.map((r) => r.name).filter(containerPage)])].map((n) => [n, purpose(n)])),
     uses: Object.fromEntries(rows.map((r) => [r.name, r.use])),
-    tiles: tileTexts(overview),
     children: visibleChildren(files),
     agentFiles: Object.fromEntries(
       roster.map((n) => [n, [`${CONTAINERS_DIR}/${n}/index.md`, `${AGENT_VIEWS}/containers/${n}.md`].filter((f) => fs.existsSync(path.join(root, f)))]),

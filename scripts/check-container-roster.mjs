@@ -4,11 +4,11 @@
  *
  * The containers are the `@/components` barrel's exports that have a folder
  * under `design-system/src/components/containers/`, and
- * six other layers list them: the glossary's Container entry, the Containers
- * overview, the agent-view list, the components index, the guidelines' first
+ * five other layers list them: the glossary's Container entry, the
+ * agent-view list, the components index, the guidelines' first
  * two stages and the `Components/Containers/*` Storybook titles. This holds every layer to the roster, and fails
  * when a container's page has a visible child title in Storybook.
- * Each agent-view row and hand-typed overview tile also reads as its page's
+ * Each agent-view row also reads as its page's
  * `purpose`, and each row keeps its group, its place and only its own fields
  * (`scripts/lib/containers-index.mjs`). `ListPage` is a CLI registry starter, not a container.
  * `scripts/lib/container-roster.mjs` holds the rule.

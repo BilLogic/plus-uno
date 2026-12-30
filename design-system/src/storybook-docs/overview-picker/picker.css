@@ -1,0 +1,110 @@
+/* The overview pickers: a grid of picture tiles. See PickerGrid.jsx. */
+.plus-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min-width-sm), 100%), 1fr));
+    gap: var(--stack-lg);
+    margin: var(--stack-md) 0 var(--stack-xl);
+    padding: 0;
+    list-style: none;
+}
+
+.sbdocs .plus-picker > .plus-picker__item {
+    margin: 0;
+    display: flex;
+    min-inline-size: 0;
+}
+
+.plus-picker__tile.plus-container-card {
+    inline-size: 100%;
+    position: relative;
+}
+
+.plus-picker__tile:hover {
+    box-shadow: var(--card-shadow-raised);
+    border-color: var(--ds-border-brand);
+}
+
+.plus-picker__tile:has(.plus-picker__name:focus-visible) {
+    outline: var(--border-width-focused) solid var(--ds-border-focused);
+    outline-offset: var(--border-width-focused);
+}
+
+.plus-picker__picture {
+    aspect-ratio: 8 / 5;
+    inline-size: 100%;
+    overflow: hidden;
+    position: relative;
+    pointer-events: none;
+    border-radius: var(--radius-sm);
+    background: var(--ds-surface);
+}
+
+.plus-picker__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--stack-sm);
+    margin-block-start: var(--stack-md);
+    overflow-wrap: anywhere;
+}
+
+/* The link's press area covers its whole tile. */
+.plus-picker__name::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.plus-picker__name:focus-visible {
+    outline: none;
+}
+
+.plus-picker__note {
+    flex-basis: 100%;
+    color: var(--ds-text-subtle);
+}
+
+.plus-picker__frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.plus-picker__frame > iframe {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    border: 0;
+    transform-origin: top left;
+}
+
+.plus-picker__waiting {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+.plus-picker__chart {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.plus-picker__chart-stage {
+    inline-size: 100%;
+    flex: none;
+}
+
+/* A picture says its chart's shape; the legend and axis titles are on its page. */
+.plus-picker__chart .highcharts-legend,
+.plus-picker__chart .highcharts-legend-navigation,
+.plus-picker__chart .highcharts-axis-title,
+.plus-picker__chart--no-labels .highcharts-data-labels,
+.plus-picker__chart--no-labels .highcharts-data-label-connector {
+    display: none;
+}

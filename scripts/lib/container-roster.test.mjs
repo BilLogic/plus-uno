@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { checkRoster, barrelContainers, glossaryContainers, titleNames, visibleChildren, stageContainers, tileTexts, readRoster } from './container-roster.mjs';
+import { checkRoster, barrelContainers, glossaryContainers, titleNames, visibleChildren, stageContainers, readRoster } from './container-roster.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EIGHT = ['Frame', 'Page', 'Section', 'Card', 'Table', 'Modal', 'Panel', 'Popup'];
-const agreeing = () => ({ roster: EIGHT, layers: { glossary: EIGHT, overview: EIGHT, 'agent-view list': EIGHT, 'components index': EIGHT, 'Storybook titles': EIGHT, 'guidelines stages': EIGHT }, children: [], purposes: {}, uses: {}, tiles: {} });
+const agreeing = () => ({ roster: EIGHT, layers: { glossary: EIGHT, 'agent-view list': EIGHT, 'components index': EIGHT, 'Storybook titles': EIGHT, 'guidelines stages': EIGHT }, children: [], purposes: {}, uses: {} });
 
 test('layers that name the same eight containers pass', () => {
   assert.deepEqual(checkRoster(agreeing()), []);
@@ -21,8 +21,8 @@ test('a layer that drops a container fails and names the layer', () => {
 
 test('a layer that adds a container the barrel does not export fails', () => {
   const m = agreeing();
-  m.layers.overview = [...EIGHT, 'Form'];
-  assert.deepEqual(checkRoster(m), ['overview names Form, which the @/components barrel does not export']);
+  m.layers.glossary = [...EIGHT, 'Form'];
+  assert.deepEqual(checkRoster(m), ['glossary names Form, which the @/components barrel does not export']);
 });
 
 test('a renamed container fails as one drop and one add', () => {
@@ -52,14 +52,12 @@ test('a container with two agent files, or none, or one in the wrong place fails
   ]);
 });
 
-test('a row or a tile that differs from its page purpose fails', () => {
+test('a row that differs from its page purpose fails', () => {
   const m = agreeing();
   m.purposes = { Card: 'A container for one object.', Frame: 'The app frame.' };
   m.uses = { Card: 'A raised container.', Frame: 'The app frame.' };
-  m.tiles = { Frame: 'The app frame, retyped.' };
   assert.deepEqual(checkRoster(m), [
     'the agent-view list row for Card differs from its page purpose',
-    'the overview tile for Frame differs from its page purpose',
   ]);
   assert.deepEqual(checkRoster({ ...agreeing(), purposes: { Card: undefined }, uses: { Card: 'x' } }), ['Card\'s page states no purpose="…" for its row to repeat']);
 });
@@ -69,9 +67,6 @@ test('the guidelines stages are read up to what the stage goes on to settle', ()
   assert.deepEqual(stageContainers(text), ['Frame', 'Page', 'Section', 'Card']);
 });
 
-test('hand-typed overview tiles are read by name and text', () => {
-  assert.deepEqual(tileTexts('<ThumbTile hero="components-containers-card" title="Card">A container.</ThumbTile>'), { Card: 'A container.' });
-});
 
 test('the barrel names a container once its folder exists and it is exported; ListPage is a starter', () => {
   const src = "export { default as Frame } from './Frame';\nexport { Popup } from '@/components';\nexport { default as Panel, PanelBody } from './Panel';\n// ListPage stays out";

@@ -1,3 +1,5 @@
+import { EMBEDDED_PARAM } from '../lib/embedded-story.js';
+
 /**
  * Mounts the floating button and the AI agent it opens once into the preview's <body>, outside any story, so it
  * stays put as stories change.
@@ -11,7 +13,7 @@
  */
 export const mountDocsFab = () => {
     if (typeof window === 'undefined' || window.__PLUS_DOCS_FAB__) return;
-    if (window.parent !== window.top) return;
+    if (window.parent !== window.top || new URLSearchParams(window.location.search).has(EMBEDDED_PARAM)) return;
     if (import.meta.env?.MODE === 'test' || import.meta.env?.VITEST) return;
     window.__PLUS_DOCS_FAB__ = true;
     const mount = async () => {

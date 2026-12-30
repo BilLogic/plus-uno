@@ -7,6 +7,7 @@ import {
     FoundationSubsection,
     FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
+import { ChartsPicker } from '@/storybook-docs/overview-picker/ChartsPicker.jsx';
 import * as OverviewStories from './Overview.stories.jsx';
 import * as ColorStories from './Color.stories.jsx';
 
@@ -22,19 +23,9 @@ import * as ColorStories from './Color.stories.jsx';
 
 <FoundationSection title="Pick a chart by the question">
 
-Each sidebar group answers one kind of question.
+Each sidebar group answers one kind of question. A tag marks the charts the product draws today.
 
-<RefTable
-    head={['Question', 'Group', 'Start with']}
-    rows={[
-        ['Which is bigger?', 'Comparison', <><C>BarChart</C>, or <C>BulletChart</C> against a target</>],
-        ['How does it change over time?', 'Temporal', <><C>LineChart</C>, or <C>Sparkline</C> inside a table row</>],
-        ['What share of the whole?', 'Part-to-whole', <><C>DonutChart</C> for a few parts, <C>TreemapChart</C> for many</>],
-        ['How is it spread?', 'Distribution', <><C>HistogramChart</C>, or <C>HeatmapChart</C> across two categories</>],
-        ['Do two measures move together?', 'Correlation', <C>ScatterChart</C>],
-        ['Where does it go, or what connects?', 'Flow and relationships', <><C>SankeyDiagram</C>, <C>FunnelChart</C>, <C>NetworkGraph</C></>],
-    ]}
-/>
+<ChartsPicker />
 
 </FoundationSection>
 

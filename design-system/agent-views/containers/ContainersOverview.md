@@ -8,43 +8,6 @@ A container holds and arranges other components, with rules about what goes insi
 
 **Storybook page:** `design-system/src/storybook-docs/containers/ContainersOverview.mdx`
 
-## What makes a container
-
-Pick a component's category by its main job. If the job is holding and arranging other components, it's a container, and it comes with rules about what goes inside. To check a case: if the main props are areas for other components (`children`, `header`, `footer`, `actions`), it's a container; if they're items, rows or a label, it isn't. How to check: a container draws its own box (background, padding, rounded corners or shadow) and you can put different kinds of things in it. A group of one kind of part, such as Button group or Tag group, stays with that part. That is why Table, Carousel and Fieldset are components.
-
-A container carries two kinds of rules:
-
-- **The nesting order.** Frame holds Page, Page holds Section, Section holds Card. Modal, Panel and Popup are the overlays: they open on top of the page and are never placed inside a Card.
-- **What each slot accepts.** Each container's page lists its slots and what goes in each.
-
-## The seven containers
-
-Containers run from broadest to smallest. Each page covers types, anatomy, key states and usage. See Containers and patterns below for how the layers fit together.
-
-## Containers and patterns
-
-Containers define slots; patterns guide decisions across containers.
-
-### Three layers
-
-Fill a container's slots; consult a pattern when choosing or reconsidering an approach. Each layer owns one kind of guidance.
-
-- **Components** are single pieces with props, imported by name. The question is "Am I using this piece right?" Anatomy is the piece's parts.
-- **Containers** are components whose job is holding and arranging other components, through slots. They hold key scenarios and key states, and link to components for detail. The question is "Are the slots filled right?" Anatomy is the numbered slots.
-- **Patterns** are code-free guidance for a situation, shown on annotated containers used as they are or tweaked. The question is "Is this the right approach?" A pattern has no anatomy and no code.
-
-### The tie-break
-
-Behavior splits out into a component, and a container that only redraws one component stays a component. One component's behavior goes on the component page. How pieces sit in one container goes on that container's page. Anything that holds across two or more containers is a pattern.
-
-The step up from a quick look to its own page is under Opening a record, below. A rule lives in one place. A container page that needs a pattern's rule links to it and keeps its own words for the slots.
-
-### Frame, Screen, Flow
-
-- **Frame:** the container. Sidebar, Page and the AI panel slot, in its default and bare types; a multi-step task runs in its inner sidebar. Every default Frame passes `sidebar={<Sidebar user activeId />}`, which brings the app's navigation itself: see Frame.
-- **Screen:** a Frame with its slots filled for one page. Each has a page, grouped by app area: Screens.
-- **Flow:** Screens in order, fulfilling one user story. Each has a page, grouped by phase: Flows.
-
 ## Which container for which job
 
 A suggested starting point for each scenario, with the patterns to consult and the components it is built from. Never "always use". To start from the situation instead, use the Patterns overview.
@@ -63,6 +26,10 @@ A suggested starting point for each scenario, with the patterns to consult and t
 | Signing in | Frame · bare | Forms · Errors | `Logo`, `TextField`, `Button` |
 | Notifications | Panel · Notifications (the Inbox) | Notifications | `Panel`, `Avatar`, `PopupSelect` |
 | AI chat | Frame, the AI panel region | AI interaction guidelines | `AiChat`, `PromptInput`, `AiMessage` |
+
+## The seven containers
+
+Containers run from broadest to smallest. Each page covers types, anatomy, key states and usage. See Containers and patterns below for how the layers fit together.
 
 ## Frame, Modal, Panel or Popup?
 
@@ -88,3 +55,36 @@ A Panel that needs full attention becomes a Modal. Anything wider than 4-col, or
 Least room to most. Pick the lowest step that fits; Navigation holds the rule.
 
 Where a message sits, in a Frame, Page or Section banner, a Flag or a SectionMessage, is Notifications.
+
+## What makes a container
+
+Pick a component's category by its main job. If the job is holding and arranging other components, it's a container, and it comes with rules about what goes inside. To check a case: if the main props are areas for other components (`children`, `header`, `footer`, `actions`), it's a container; if they're items, rows or a label, it isn't. How to check: a container draws its own box (background, padding, rounded corners or shadow) and you can put different kinds of things in it. A group of one kind of part, such as Button group or Tag group, stays with that part. That is why Table, Carousel and Fieldset are components.
+
+A container carries two kinds of rules:
+
+- **The nesting order.** Frame holds Page, Page holds Section, Section holds Card. Modal, Panel and Popup are the overlays: they open on top of the page and are never placed inside a Card.
+- **What each slot accepts.** Each container's page lists its slots and what goes in each.
+
+## Containers and patterns
+
+Containers define slots; patterns guide decisions across containers.
+
+### Three layers
+
+Fill a container's slots; consult a pattern when choosing or reconsidering an approach. Each layer owns one kind of guidance.
+
+- **Components** are single pieces with props, imported by name. The question is "Am I using this piece right?" Anatomy is the piece's parts.
+- **Containers** are components whose job is holding and arranging other components, through slots. They hold key scenarios and key states, and link to components for detail. The question is "Are the slots filled right?" Anatomy is the numbered slots.
+- **Patterns** are code-free guidance for a situation, shown on annotated containers used as they are or tweaked. The question is "Is this the right approach?" A pattern has no anatomy and no code.
+
+### The tie-break
+
+Behavior splits out into a component, and a container that only redraws one component stays a component. One component's behavior goes on the component page. How pieces sit in one container goes on that container's page. Anything that holds across two or more containers is a pattern.
+
+The step up from a quick look to its own page is under Opening a record, above. A rule lives in one place. A container page that needs a pattern's rule links to it and keeps its own words for the slots.
+
+### Frame, Screen, Flow
+
+- **Frame:** the container. Sidebar, Page and the AI panel slot, in its default and bare types; a multi-step task runs in its inner sidebar. Every default Frame passes `sidebar={<Sidebar user activeId />}`, which brings the app's navigation itself: see Frame.
+- **Screen:** a Frame with its slots filled for one page. Each has a page, grouped by app area: Screens.
+- **Flow:** Screens in order, fulfilling one user story. Each has a page, grouped by phase: Flows.
