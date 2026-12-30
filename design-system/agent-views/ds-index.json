@@ -45337,7 +45337,7 @@
 					"\n",
 					"### Slide page tabs and swap pill views in place. {#slide-page-tabs-and-swap-pill-views-in-place}\n",
 					"\n",
-					"Switching tabs is a frequent action, so the selected marker moves quickly and nothing fades through. Under page tabs, both tab bodies slide together toward the chosen tab (wrap them in `SlideViews`); under pill views, the content swaps in place. Reduced motion removes both transitions and the marker changes at once.\n",
+					"Switching tabs is a frequent action, so the selected marker moves quickly and nothing fades through. Under page tabs, both tab bodies slide together toward the chosen tab; under pill views, the content swaps in place. Reduced motion removes both transitions and the marker changes at once.\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -45573,7 +45573,7 @@
 						"\n",
 						"### Slide page tabs and swap pill views in place.\n",
 						"\n",
-						"Switching tabs is a frequent action, so the selected marker moves quickly and nothing fades through. Under page tabs, both tab bodies slide together toward the chosen tab (wrap them in `SlideViews`); under pill views, the content swaps in place. Reduced motion removes both transitions and the marker changes at once."
+						"Switching tabs is a frequent action, so the selected marker moves quickly and nothing fades through. Under page tabs, both tab bodies slide together toward the chosen tab; under pill views, the content swaps in place. Reduced motion removes both transitions and the marker changes at once."
 					]
 				},
 				"related": "- `PageHeader`: use when placing a page-level `Tabs` strip in the header's `bottomBar` slot."
