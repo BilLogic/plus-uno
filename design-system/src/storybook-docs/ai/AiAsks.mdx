@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { AiQuestionBlock, EmptyState, TextArea, Card } from '@/components';
+import { AiQuestionBlock, TextArea, Card } from '@/components';
+import { ModeTable } from './ModeTable.jsx';
 import * as QuestionStories from '../../components/ai/AiQuestionBlock/AiQuestionBlock.stories.jsx';
 import { ComponentExample, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
@@ -20,49 +21,24 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 
 </FoundationSection>
 
-<FoundationSection title="What it is">
+<FoundationSection title="When to use it">
 
-The AI writes a question and the person may answer it. The reflection form uses it three ways: a question about one student, about the session, and, every tenth session from the fifth, about the tutor's own practice.
+Use this mode when the AI has one question for the person, inside a form, and the form works without an answer. The reflection form uses it three ways: a question about one student, about the session, and, every tenth session from the fifth, about the tutor's own practice.
 
-The page adds the card once there is enough to ask about. In the reflection form, that is when Goal progress and Effort are answered. Nobody has to accept anything first. The answer is optional, and Submit never depends on it. For the other three modes, see <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
-
-</FoundationSection>
-
-<FoundationSection title="Three states">
-
-The card has three states, and shows one at a time.
-
-<ComponentExample of={QuestionStories.Generating} title="Generating" description="The AI icon pulses, a status line names what is being read and the source trail reads one source at a time." />
-
-<ComponentExample of={QuestionStories.Ready} title="Ready" description="The question, then an answer field. “Thought through 4 sources” opens what each source showed." />
-
-<ComponentExample of={QuestionStories.Empty} title="Empty" description="A quiet empty state, with no error and no retry." />
-
-- **The trail follows real work.** It moves on as each source is finished, and never faster than one source per step. A question that arrives early waits for the trail to finish.
-- **The question appears word by word** after a wait. A card that is ready when the page loads shows the question at once, with no trail.
-- **Waiting is limited.** After 20 seconds of generating, the card gives up quietly and shows the empty state.
-
-</FoundationSection>
-
-<FoundationSection title="Built from">
-
-- <DocsLink id="ai-ui-components-ai-question-block">AI question block</DocsLink>: the whole card and its three states.
-- <DocsLink id="ai-ui-components-ai-source-trail">AI source trail</DocsLink>: what the AI is reading.
-- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: marks the card as the AI's.
-- <DocsLink id="components-forms-and-inputs-text-area">Text area</DocsLink>: the optional answer.
-- <DocsLink id="components-messaging-empty-state">Empty state</DocsLink>: where a question that never arrives ends. It follows the <DocsLink id="patterns-states-empty">Empty pattern</DocsLink>.
+<ModeTable current="ai-ui-ai-asks-a-question" />
 
 </FoundationSection>
 
 <FoundationSection title="Rules">
 
-- **Ask only when there is something to ask.** Add the card then, with nothing to accept first.
-- **Never block Submit.** An unanswered or failed question leaves the form submittable.
+- **Ask only when there is something to ask.** Add the card then, with nothing to accept first. In the reflection form, that is when Goal progress and Effort are answered.
+- **Never block Submit.** The answer is optional, and an unanswered or failed question leaves the form submittable.
 - **Never take focus.** The person keeps their place in the form.
-- **Mark it as AI.** The AI icon stays on the card. See <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>.
 - **End quietly.** Nobody asked for the question, so no apology, no error and no retry. An answer a person did ask for says when it failed, with Try again.
 - **Words.** At most one line of acknowledgment, then one question about the work. See <DocsLink id="ai-ui-foundations-voice-and-tone">Voice and tone</DocsLink>.
 - **Visibility.** A written answer is visible to the tutor, their supervisor and the AI. Explain that, if at all, in an `InlineMessage` on the field, never in a banner.
+
+The <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink> hold for every mode.
 
 </FoundationSection>
 
@@ -90,29 +66,16 @@ The card has three states, and shows one at a time.
     dontCaption="A required answer with an error, so the AI now blocks Submit."
 />
 
-<DoDontPair
-    doExample={<AiQuestionBlock name="Leo" status="empty" />}
-    doCaption="A failed question ends in a quiet empty state."
-    dontExample={
-        <EmptyState
-            spacing="compact"
-            icon="triangle-exclamation"
-            header="Something went wrong"
-            description="We couldn't write a question. Please try again later."
-        />
-    }
-    dontCaption="An error for a question the tutor never had to answer."
-/>
-
 </FoundationSection>
 
-<FoundationSection title="Related">
+<FoundationSection title="Parts">
 
-- <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
-- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
-- <DocsLink id="ai-ui-components-ai-question-block">AI question block</DocsLink>
-- <DocsLink id="ai-ui-components-ai-source-trail">AI source trail</DocsLink>
-- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>
-- <DocsLink id="patterns-states-empty">Empty</DocsLink>
+How the card generates, arrives and ends empty is on <DocsLink id="ai-ui-components-ai-question-block">AI question block</DocsLink>.
+
+- <DocsLink id="ai-ui-components-ai-question-block">AI question block</DocsLink>: the whole card and its three states.
+- <DocsLink id="ai-ui-components-ai-source-trail">AI source trail</DocsLink>: what the AI is reading.
+- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: marks the card as the AI's.
+- <DocsLink id="components-forms-and-inputs-text-area">Text area</DocsLink>: the optional answer.
+- <DocsLink id="components-messaging-empty-state">Empty state</DocsLink>: where a question that never arrives ends. It follows the <DocsLink id="patterns-states-empty">Empty pattern</DocsLink>.
 
 </FoundationSection>
