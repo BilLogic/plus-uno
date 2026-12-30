@@ -1279,7 +1279,7 @@ html[data-color-mode="dark"] .docs-story {
     background:
         linear-gradient(var(--ds-blanket), var(--ds-blanket)),
         var(--block) left var(--card-pad) top var(--card-pad) / 16% calc(100% - 2 * var(--card-pad)) no-repeat,
-        var(--block) left 24% top var(--card-pad) / 30% 8% no-repeat,
+        var(--block) left 32% top var(--card-pad) / 30% 8% no-repeat,
         var(--block) right var(--card-pad) top 24% / 77% 18% no-repeat,
         var(--block) right var(--card-pad) top 48% / 77% 18% no-repeat,
         var(--block) right var(--card-pad) top 72% / 77% 18% no-repeat,
