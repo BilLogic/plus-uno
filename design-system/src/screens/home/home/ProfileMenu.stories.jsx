@@ -37,7 +37,6 @@ const renderPage = () => (
     <PartPage
         figmaNode="16393:27752"
         part="ProfileMenu"
-        statePicker
         flow="Home"
         component={WithRoom}
         stories={stories}
@@ -95,7 +94,7 @@ export const PartPageStory = {
         const profileItems = await root.findAllByRole('menuitem', { name: /Profile/i });
         expect(profileItems.length).toBeGreaterThan(0);
         await anatomyFigureIsSound(canvasElement, ANATOMY);
-        const picker = canvasElement.querySelector('section[aria-labelledby="heading-states"] [role="combobox"]');
+        const picker = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [role="combobox"]');
         expect(picker).not.toBeNull();
         await userEvent.click(picker);
         await userEvent.click(await root.findByRole('option', { name: 'Supervisor' }));

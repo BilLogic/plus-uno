@@ -110,6 +110,33 @@ export function buildGroupedOptions(stateKeys, stories = {}) {
     return grouped;
 }
 
+/** The URL parameter that opens a docs page on one state: `&state=<story export>`. */
+const STATE_PARAM = 'state';
+
+/** The address a reader sees: the manager's when the docs sit in it, else the preview's own. */
+const addressWindow = () => {
+    if (new URLSearchParams(window.location.search).get('viewMode') !== 'docs') return null;
+    try {
+        return window.parent.location.href ? window.parent : window;
+    } catch {
+        return window;
+    }
+};
+
+const linkedState = () => {
+    const host = addressWindow();
+    return host ? new URLSearchParams(host.location.search).get(STATE_PARAM) : null;
+};
+
+const linkState = (key) => {
+    const host = addressWindow();
+    if (!host) return;
+    const url = new URL(host.location.href);
+    url.searchParams.set(STATE_PARAM, key);
+    // Kept readable: the manager writes its own `path` with plain slashes.
+    host.history.replaceState(host.history.state, '', url.href.replace(/%2F/g, '/'));
+};
+
 /**
  * The one-canvas state picker component used by ScreenPage and PartPage.
  */
@@ -124,7 +151,10 @@ export const StatePicker = ({
     const keys = stateKeys.length > 0 ? stateKeys : Object.keys(stories);
 
     const initialKey = defaultStateKey && keys.includes(defaultStateKey) ? defaultStateKey : keys[0] || '';
-    const [selectedKey, setSelectedKey] = useState(initialKey);
+    const [selectedKey, setSelectedKey] = useState(() => {
+        const linked = linkedState();
+        return keys.includes(linked) ? linked : initialKey;
+    });
 
     const activeKey = keys.includes(selectedKey) ? selectedKey : keys[0] || '';
     const activeStory = stories[activeKey];
@@ -152,7 +182,7 @@ export const StatePicker = ({
                     label="State"
                     options={options}
                     value={activeKey}
-                    onValueChange={(next) => setSelectedKey(next)}
+                    onValueChange={(next) => { setSelectedKey(next); linkState(next); }}
                     isSearchable={false}
                     clearable={false}
                 />

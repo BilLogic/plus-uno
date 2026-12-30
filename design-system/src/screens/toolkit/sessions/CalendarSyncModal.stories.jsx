@@ -56,7 +56,6 @@ Live.propTypes = CalendarSyncModal.propTypes;
 const renderPage = () => (
     <PartPage
         figmaNode="16341:49795"
-        statePicker
         part="CalendarSyncModal"
         flow="Toolkit"
         component={Framed}
@@ -97,7 +96,7 @@ export const PartPageStory = {
             expect(livePart.matches(selector) || livePart.querySelector(selector), `anatomy "${label}" resolves`).toBeTruthy();
         }
 
-        const statesPicker = canvasElement.querySelector('section[aria-labelledby="heading-states"] [role="combobox"]');
+        const statesPicker = canvasElement.querySelector('section[aria-labelledby="heading-the-part"] [role="combobox"]');
         expect(statesPicker).not.toBeNull();
 
         const propsBlock = canvasElement.querySelector('[data-testid="part-properties"]');

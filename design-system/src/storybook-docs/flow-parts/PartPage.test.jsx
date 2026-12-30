@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 describe('PartPage template', () => {
-    it('renders all six block headings in order', () => {
+    it('renders the block headings in order, Rules above Anatomy', () => {
         render(
             <PartPage
                 part="TestPart"
@@ -38,11 +38,11 @@ describe('PartPage template', () => {
         const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
         expect(headings).toEqual([
             'The part',
+            'Rules',
             'Anatomy',
             'Built from',
             'Where used',
-            'States',
-            'Rules',
+            'Properties',
         ]);
 
         // Tag "Flow-local"
@@ -88,7 +88,7 @@ describe('PartPage template', () => {
         expect(screen.getByText('TestCorePart')).toBeInTheDocument();
     });
 
-    it('renders States block from computed list in order by story name, and adds new states without other edits', () => {
+    it('shows the one state by its story render, and takes a new state from the computed list with no other edits', () => {
         const stories = {
             Default: {
                 name: 'Default',
@@ -113,9 +113,8 @@ describe('PartPage template', () => {
             />,
         );
 
-        expect(screen.getByText('Default')).toBeInTheDocument();
         expect(screen.getByText('Live Default Render')).toBeInTheDocument();
-        expect(screen.queryByText('Custom state story')).toBeNull();
+        expect(screen.queryByRole('combobox', { name: 'State' })).toBeNull();
 
         // When a new state story is declared in the computed list, it appears with no other edits
         rerender(
@@ -131,11 +130,12 @@ describe('PartPage template', () => {
             />,
         );
 
-        expect(screen.getByText('Custom state story')).toBeInTheDocument();
-        expect(screen.getByText('Live Custom State Render')).toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'State' })).toBeInTheDocument();
+        expect(screen.getByText('Live Default Render')).toBeInTheDocument();
+        expect(screen.queryByText('Live Custom State Render')).toBeNull();
     });
 
-    it('shows the states in one canvas with a picker when statePicker is set', async () => {
+    it('shows the states in one canvas with a picker for two or more states, the first one shown', async () => {
         const stories = {
             Default: {
                 name: 'Default',
@@ -157,12 +157,10 @@ describe('PartPage template', () => {
                     states: ['Default'],
                 }}
                 stories={stories}
-                statePicker
             />,
         );
 
         expect(screen.queryByRole('combobox', { name: 'State' })).toBeNull();
-        expect(screen.getAllByText('Default').length).toBeGreaterThan(0);
         expect(screen.getByText('Live Default Render')).toBeInTheDocument();
         expect(screen.queryByText('Live Custom State Render')).toBeNull();
 
@@ -177,7 +175,6 @@ describe('PartPage template', () => {
                     states: ['CustomState', 'Default'],
                 }}
                 stories={stories}
-                statePicker
             />,
         );
 
@@ -207,7 +204,7 @@ describe('PartPage template', () => {
         expect(screen.getByText('No anatomy declared')).toBeInTheDocument();
         expect(screen.getByText('No components or patterns declared')).toBeInTheDocument();
         expect(screen.getByText('No screens use this part')).toBeInTheDocument();
-        expect(screen.getByText('No states declared')).toBeInTheDocument();
+        expect(screen.getByText('Bare Part')).toBeInTheDocument();
         expect(screen.getByText('No properties declared')).toBeInTheDocument();
         expect(screen.getByText('No rules declared')).toBeInTheDocument();
 
@@ -245,7 +242,7 @@ describe('PartPage template', () => {
         ]);
     });
 
-    it('applies fill styling across The part, Anatomy and States when partWidth="fill"', () => {
+    it('applies fill styling across The part and Anatomy when partWidth="fill"', () => {
         const stories = {
             Default: {
                 name: 'Default',
@@ -276,11 +273,6 @@ describe('PartPage template', () => {
         const anatomyFrame = anatomySection.querySelector('div[style*="background-color: var(--ds-surface-sunken)"]');
         expect(anatomyFrame).toHaveStyle({ display: 'block' });
 
-        const stateSection = container.querySelector('section[aria-labelledby="heading-states"]');
-        const stateFrame = stateSection.querySelector('div[style*="background-color: var(--ds-surface-sunken)"]');
-        expect(stateFrame).toHaveStyle({ display: 'block' });
-        expect(stateFrame.firstElementChild).toHaveStyle({ width: '100%' });
-
         // When partWidth is omitted, frame defaults to shrink-to-fit center
         rerender(
             <PartPage
@@ -299,7 +291,7 @@ describe('PartPage template', () => {
         expect(liveFrameDefault).toHaveStyle({ display: 'flex', justifyContent: 'safe center' });
     });
 
-    it('applies docs isolation classes (docs-story not-prose sb-unstyled) to live part, anatomy, and state frames', () => {
+    it('applies docs isolation classes (docs-story not-prose sb-unstyled) to the live part and anatomy frames', () => {
         const stories = {
             Default: {
                 name: 'Default',
@@ -327,9 +319,11 @@ describe('PartPage template', () => {
         const anatomySection = container.querySelector('section[aria-labelledby="heading-anatomy"]');
         const anatomyFrame = anatomySection.querySelector('.docs-story');
         expect(anatomyFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
+    });
 
-        const stateSection = container.querySelector('section[aria-labelledby="heading-states"]');
-        const stateFrame = stateSection.querySelector('.docs-story');
-        expect(stateFrame).toHaveClass('docs-story', 'not-prose', 'sb-unstyled');
+    it('says what the Part is in one sentence under its name', () => {
+        render(<PartPage part="TestPart" flow="Login" customData={{ name: 'Test card', states: [], description: 'Test card: the card a tutor reads. It has more to say.' }} />);
+        expect(screen.getByText('The card a tutor reads.')).toBeInTheDocument();
+        expect(screen.queryByText(/It has more to say/)).toBeNull();
     });
 });

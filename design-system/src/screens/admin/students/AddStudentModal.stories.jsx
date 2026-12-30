@@ -45,7 +45,6 @@ const renderPage = () => (
     <PartPage
         figmaNode="16881:197497"
         part="AddStudentModal"
-        statePicker
         flow="Admin"
         component={Framed}
         stories={stories}

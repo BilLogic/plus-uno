@@ -12,7 +12,7 @@ import { flowsFigmaUrl } from './flowsFigmaLink.js';
 import StatePicker from './StatePicker.jsx';
 
 /**
- * A gap row for an empty block ("No states declared").
+ * A gap row for an empty block ("No rules declared").
  * Static placeholder: must not carry role="status".
  */
 export const GapRow = ({ message }) => (
@@ -40,6 +40,29 @@ GapRow.propTypes = {
 const typeOf = ({ type, values }) => (values?.length
     ? values.map((value) => (Number.isFinite(Number(value)) ? value : `'${value}'`)).join(' | ')
     : type);
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The sunken stage a live Part is drawn on. A `fill` Part takes its whole width. */
+const PartFrame = ({ fill, children }) => (
+    <div
+        data-part-live
+        className="docs-story not-prose sb-unstyled sb-ds-part-figure"
+        style={{
+            padding: 'var(--pad-y-lg) var(--pad-x-lg)',
+            backgroundColor: 'var(--ds-surface-sunken)',
+            border: 'var(--border-width-default) solid var(--ds-border)',
+            borderRadius: 'var(--card-radius, var(--radius-md))',
+            display: fill ? 'block' : 'flex',
+            justifyContent: fill ? undefined : 'safe center',
+            overflow: 'hidden',
+        }}
+    >
+        {fill ? <div style={{ width: '100%' }}>{children}</div> : children}
+    </div>
+);
+
+PartFrame.propTypes = { fill: PropTypes.bool, children: PropTypes.node };
 
 /** A description's `backticked` words as code, as its JSDoc writes them. */
 export const withCode = (text) => text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
@@ -98,9 +121,9 @@ const FILL_DESIGN_WIDTH = 1120;
 
 /**
  * Shared Part page template for flow-local Parts.
- * Renders The part, Anatomy, Built from, States and Rules. Where used appears only
- * on a Shared part. States come from this Part's own stories. A Part with fewer
- * than two states shows them with no picker.
+ * Renders The part, Rules, Anatomy, Built from and Properties. Where used appears
+ * only on a Shared part. The part shows one of its own states at a time, the
+ * first one to start; a Part with fewer than two states has no picker.
  */
 export const PartPage = ({
     part: partKey,
@@ -113,7 +136,6 @@ export const PartPage = ({
     anatomyWidth,
     rules = [],
     stateRenders,
-    statePicker = false,
     shared = false,
     customData,
     figmaNode,
@@ -144,8 +166,25 @@ export const PartPage = ({
         (builtFrom.containers?.length > 0) ||
         (builtFrom.patterns?.length > 0);
     const hasWhereUsed = Array.isArray(whereUsed) && whereUsed.length > 0;
-    const hasStates = Array.isArray(states) && states.length > 0;
-    const showPicker = Boolean(statePicker) && Array.isArray(states) && states.length >= 2;
+    const stateKeys = (Array.isArray(states) ? states : []).map((item) => (typeof item === 'string' ? item : item.exportName || item.name));
+    const stateMap = Object.fromEntries(stateKeys.map((stateKey, index) => {
+        const item = states[index];
+        const story = stories?.[stateKey] || stateRenders?.[stateKey];
+        return [stateKey, {
+            name: (typeof item === 'object' && item.name) || story?.name || stateKey,
+            description: story?.description,
+            parameters: story?.parameters,
+            render: (args) => {
+                if (typeof story?.render === 'function') return story.render({ ...defaultProps, ...(story.args || {}), ...args });
+                if (React.isValidElement(story)) return story;
+                return Component ? <Component {...defaultProps} {...(story?.args || {})} {...args} /> : null;
+            },
+        }];
+    }));
+    // The first sentence of the component's own description, without the name it may open with.
+    const purpose = (computed.description ?? '')
+        .replace(new RegExp(`^(?:${escapeRegExp(name)}|${escapeRegExp(computed.componentName ?? name)}):\\s*`), '')
+        .split(/(?<=[.?!])\s+/)[0];
 
     return (
         <article
@@ -166,33 +205,49 @@ export const PartPage = ({
                 <Heading as="h1" size="xl">
                     {name}
                 </Heading>
+                {purpose ? (
+                    <p style={{ ...typeStyle('body-lg'), color: 'var(--ds-text-subtle)', margin: 0 }}>
+                        {withCode(purpose.charAt(0).toUpperCase() + purpose.slice(1))}
+                    </p>
+                ) : null}
             </header>
 
             <ResourcesBlock figmaLink={flowsFigmaUrl(figmaNode)} />
 
-            {/* Block 1: The part */}
+            {/* The part: one state at a time, the first one shown */}
             <section aria-labelledby="heading-the-part">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--stack-md)', marginBottom: 'var(--stack-md)' }}>
                     <Heading id="heading-the-part" as="h2" size="md">The part</Heading>
                     <Tag text={isCore ? 'Core component' : 'Flow-local'} color="blue" />
                 </div>
-                <div
-                    data-part-live
-                    className="docs-story not-prose sb-unstyled sb-ds-part-figure"
-                    style={{
-                        padding: 'var(--pad-y-lg) var(--pad-x-lg)',
-                        backgroundColor: 'var(--ds-surface-sunken)',
-                        border: 'var(--border-width-default) solid var(--ds-border)',
-                        borderRadius: 'var(--card-radius, var(--radius-md))',
-                        display: isFill ? 'block' : 'flex',
-                        justifyContent: isFill ? undefined : 'safe center',
-                        overflow: 'hidden',
-                    }}
-                >
-                    {isFill ? <div style={{ width: '100%' }}>{defaultElement}</div> : defaultElement}
-                </div>
+                {stateKeys.length >= 2 ? (
+                    <StatePicker
+                        key={stateKeys.join(',')}
+                        stories={stateMap}
+                        stateKeys={stateKeys}
+                        getStoryId={(key) => (stories?.default?.title ? toId(stories.default.title, storyNameFromExport(key)) : '')}
+                        renderFrame={(story, activeKey) => <PartFrame key={activeKey} fill={isFill}>{story?.render?.({})}</PartFrame>}
+                    />
+                ) : (
+                    <PartFrame fill={isFill}>{stateKeys.length === 1 ? stateMap[stateKeys[0]].render({}) : defaultElement}</PartFrame>
+                )}
             </section>
 
+            {/* Block 6: Rules */}
+            <section aria-labelledby="heading-rules">
+                <Heading id="heading-rules" as="h2" size="md">Rules</Heading>
+                {hasRules ? (
+                    <ul style={{ margin: 0, paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        {rules.map((rule, idx) => (
+                            <li key={idx} style={{ ...typeStyle('body-default'), color: 'var(--ds-text)' }}>
+                                {rule}
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <GapRow message="No rules declared" />
+                )}
+            </section>
             {/* Block 2: Anatomy */}
             <section aria-labelledby="heading-anatomy">
                 <Heading id="heading-anatomy" as="h2" size="md">Anatomy</Heading>
@@ -354,134 +409,10 @@ export const PartPage = ({
                 </section>
             ) : null}
 
-            {/* Block 5: States */}
-            <section aria-labelledby="heading-states">
-                <Heading id="heading-states" as="h2" size="md">States</Heading>
-                {showPicker ? (
-                    <div style={{ marginBottom: 'var(--stack-xl)', marginTop: 'var(--stack-md)' }}>
-                        <StatePicker
-                            key={states.map((s) => (typeof s === 'string' ? s : s.exportName || s.name)).join(',')}
-                            stories={(() => {
-                                const map = {};
-                                states.forEach((stateItem) => {
-                                    const stateKey = typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name;
-                                    const story = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
-                                    const stateName = (typeof stateItem === 'object' && stateItem.name) || story?.name || stateKey;
-                                    map[stateKey] = {
-                                        name: stateName,
-                                        description: story?.description,
-                                        parameters: story?.parameters,
-                                        render: (args) => {
-                                            const storyObj = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
-                                            if (typeof storyObj?.render === 'function') {
-                                                return storyObj.render({ ...defaultProps, ...(storyObj?.args || {}), ...args });
-                                            }
-                                            if (React.isValidElement(storyObj)) return storyObj;
-                                            if (Component) return <Component {...defaultProps} {...(storyObj?.args || {})} {...args} />;
-                                            return null;
-                                        },
-                                    };
-                                });
-                                return map;
-                            })()}
-                            stateKeys={states.map((stateItem) => (typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name))}
-                            getStoryId={(key, story) => {
-                                const title = stories?.default?.title;
-                                if (!title) return '';
-                                // Storybook makes a story's id from its export, whatever name it shows.
-                                return toId(title, storyNameFromExport(key));
-                            }}
-                            renderFrame={(story, activeKey) => {
-                                const renderEl = story?.render ? story.render({}) : null;
-                                return (
-                                    <div
-                                        key={activeKey}
-                                        className="docs-story not-prose sb-unstyled sb-ds-part-figure"
-                                        style={{
-                                            padding: 'var(--pad-y-lg) var(--pad-x-lg)',
-                                            backgroundColor: 'var(--ds-surface-sunken)',
-                                            border: 'var(--border-width-default) solid var(--ds-border)',
-                                            borderRadius: 'var(--card-radius, var(--radius-md))',
-                                            display: isFill ? 'block' : 'flex',
-                                            justifyContent: isFill ? undefined : 'safe center',
-                                        }}
-                                    >
-                                        {isFill ? <div style={{ width: '100%' }}>{renderEl}</div> : renderEl}
-                                    </div>
-                                );
-                            }}
-                        />
-                    </div>
-                ) : hasStates ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', marginBottom: 'var(--stack-xl)' }}>
-                        {states.map((stateItem) => {
-                            const stateKey = typeof stateItem === 'string' ? stateItem : stateItem.exportName || stateItem.name;
-                            const story = stories?.[stateKey] || (stateRenders && stateRenders[stateKey]);
-                            const stateName = (typeof stateItem === 'object' && stateItem.name) || story?.name || stateKey;
-                            const renderEl =
-                                typeof story?.render === 'function'
-                                    ? story.render({ ...defaultProps, ...(story?.args || {}) })
-                                    : React.isValidElement(story)
-                                    ? story
-                                    : Component
-                                    ? <Component {...defaultProps} {...(story?.args || {})} />
-                                    : null;
-                            return (
-                                <div
-                                    key={stateKey}
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: 'var(--stack-sm)',
-                                    }}
-                                >
-                                    <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>
-                                        {stateName}
-                                    </div>
-                                    <div
-                                        className="docs-story not-prose sb-unstyled sb-ds-part-figure"
-                                        style={{
-                                            padding: 'var(--pad-y-lg) var(--pad-x-lg)',
-                                            backgroundColor: 'var(--ds-surface-sunken)',
-                                            border: 'var(--border-width-default) solid var(--ds-border)',
-                                            borderRadius: 'var(--card-radius, var(--radius-md))',
-                                            display: isFill ? 'block' : 'flex',
-                                            justifyContent: isFill ? undefined : 'safe center',
-                                        }}
-                                    >
-                                        {isFill ? <div style={{ width: '100%' }}>{renderEl}</div> : renderEl}
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                ) : (
-                    <GapRow message="No states declared" />
-                )}
-
-                {/* Props table */}
-                <div data-testid="part-properties" style={{ marginTop: 'var(--stack-lg)' }}>
-                    <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)', marginBottom: 'var(--stack-sm)' }}>
-                        Properties
-                    </div>
-                    <PartProperties props={computed.props ?? FLOW_PART_PROPS[flow]?.[partKey]} />
-                </div>
-            </section>
-
-            {/* Block 6: Rules */}
-            <section aria-labelledby="heading-rules">
-                <Heading id="heading-rules" as="h2" size="md">Rules</Heading>
-                {hasRules ? (
-                    <ul style={{ margin: 0, paddingLeft: 'var(--pad-x-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                        {rules.map((rule, idx) => (
-                            <li key={idx} style={{ ...typeStyle('body-default'), color: 'var(--ds-text)' }}>
-                                {rule}
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <GapRow message="No rules declared" />
-                )}
+            {/* Properties */}
+            <section aria-labelledby="heading-properties" data-testid="part-properties">
+                <Heading id="heading-properties" as="h2" size="md">Properties</Heading>
+                <PartProperties props={computed.props ?? FLOW_PART_PROPS[flow]?.[partKey]} />
             </section>
         </article>
     );
@@ -490,8 +421,6 @@ export const PartPage = ({
 PartPage.propTypes = {
     /** The Part's node in the Flows and screens Figma file; the Resources card opens it. */
     figmaNode: PropTypes.string,
-    /** Shows two or more states in one canvas with a picker. One state, or none, has no picker. */
-    statePicker: PropTypes.bool,
     /** Shared parts are the only pages that list where the Part is used. */
     shared: PropTypes.bool,
     part: PropTypes.string.isRequired,

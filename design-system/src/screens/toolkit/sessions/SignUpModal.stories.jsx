@@ -54,7 +54,6 @@ Framed.propTypes = SignUpModal.propTypes;
 const renderPage = () => (
     <PartPage
         figmaNode="16341:47087"
-        statePicker
         part="SignUpModal"
         flow="Toolkit"
         component={Framed}

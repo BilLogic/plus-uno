@@ -55,16 +55,16 @@ Two questions sort everything in our product documentation:
 
 - **Flow page:** in order, the title and user story; the blueprint scenario and path; the kind (Happy path, Variant or Exception) and the role; "Starts from" (the Screen the first step opens); numbered steps that each link their Parts and show the Screen live in the state the step reaches; "Done when"; "Play the walk" when a walk is recorded; "What changes for others" when the record names it; and "Related Flows" (the other Flows on the same scenario and path). A block with no source in the record is left out, not filled. Every Flow, Screen and Part page shows a Resources card that opens its frame or section in the Figma Flows and screens file: a Flow record carries `figmaNode`, a Screen or Part page passes it as a prop, and `design-system/src/storybook-docs/flow-parts/flowsFigmaLink.js` builds the URL. `npm run check:flow-figma` fails a page with no node; a record not drawn yet goes in `design-system/src/flows/figma-exempt.json` as `{ kind, title, reason }`.
 - **Screen page:** its purpose, the live Screen with a grouped state picker (Default, Empty, Loading, Errors, then the moments Flows reach), its Parts, and the Flows that cross it. One page per Screen. State stories share that title, tagged `!dev` and `!autodocs` in the states file's meta, so the sidebar has no Docs, States or state entry.
-- **Part page:** The part, Anatomy, Built from, States and Rules. Where used appears only on a Shared part. The page is the Part's one sidebar entry: its page story and every state story carry `!dev`, so the states render on the page and the Part never opens as a folder (`check:storybook-categories`).
-  1. **The part**: the Part rendered live in its default state, with a "Flow-local" or "Core component" tag.
-  2. **Anatomy**: the live Part with numbered markers and a numbered legend. Marker targets and labels are authored beside the Part.
+- **Part page:** one sentence saying what the Part is (the first of its component's description), then The part, Rules, Anatomy, Built from and Properties. Where used appears only on a Shared part. The page is the Part's one sidebar entry: its page story and every state story carry `!dev`, so the states render on the page and the Part never opens as a folder (`check:storybook-categories`).
+  1. **The part**: the Part rendered live, one of its own states at a time, the first to start, with a "Flow-local" or "Core component" tag. Two or more states share one picker; a Part that never changes shows no picker. A picked state is written to the address as `&state=<export>`, on Screen pages too, so it can be linked.
+  2. **Rules**: short authored rules for the Part.
+  3. **Anatomy**: the live Part with numbered markers and a numbered legend. Marker targets and labels are authored beside the Part.
      A marker's box is the part's visible element, cut to the figure and to any scrolling ancestor; an element with no box (`display: contents`) or hidden names nothing, so target the element that draws. A selector may match many elements (a cell in every row): each part takes the first one its gutter has room beside, so cells of one row land on neighboring rows. A part that renders only in some states gets no marker in the default one and says so in its legend. A Part page's play asserts the figure with `anatomyFigureIsSound` (`storybook-docs/lib/anatomy-asserts.js`).
-  3. **Built from**: the Core components, containers and patterns the Part uses. Computed from its imports and the Screen's declared patterns.
-  4. **Where used**: only on a Shared part. The Screens that render it. Computed.
-  5. **States**: only this Part's own states, rendered from those stories. Two or more share one picker. A Part that never changes shows no picker. The props table follows. Computed from stories and prop types.
-  6. **Rules**: short authored rules for the Part.
+  4. **Built from**: the Core components, containers and patterns the Part uses. Computed from its imports and the Screen's declared patterns.
+  5. **Where used**: only on a Shared part. The Screens that render it. Computed.
+  6. **Properties**: the props table. Computed from prop types.
 
-A block with nothing to show prints a gap row ("No states declared") rather than disappearing (except "Play the walk", which shows only when a walk is recorded). No Do/Don't block. No third-party design system named. Computed data is written to `design-system/src/flows/flow-parts.json` by `npm run generate:flow-parts` and guarded by `check:flow-parts` in `check:harness`.
+A block with nothing to show prints a gap row ("No rules declared") rather than disappearing (except "Play the walk", which shows only when a walk is recorded). No Do/Don't block. No third-party design system named. Computed data is written to `design-system/src/flows/flow-parts.json` by `npm run generate:flow-parts` and guarded by `check:flow-parts` in `check:harness`.
 
 ### Sidebar shape
 
@@ -74,7 +74,7 @@ A block with nothing to show prints a gap row ("No states declared") rather than
   - One folder per blueprint scenario inside a phase, one level only. A scenario with a single Flow still gets its folder. Flows with no scenario sit last, in "No blueprint scenario". The path within a scenario ("12+ hours ahead") is printed on the Flow page, never made a folder.
   - One page per Flow, in its scenario's folder, named for the goal as a verb phrase in sentence case ("Call off a session"), completing "I want to…". Each Variant and Exception is its own Flow page. A Flow only one role does carries that role in brackets after its name: "Manage a session (Lead tutor)". Tutor is the default and gets none; inside Admin and Research, where every Flow is an admin's or a researcher's, the bracket is dropped. An Exception Flow is named as the way out: "Log back in after a timeout".
 - **Screens:**
-  - `Overview`: one index of every area, tab, Screen and Shared part. No area has an Overview of its own.
+  - `Overview`: a picture picker of every area, tab, Screen and Part, built from Storybook's index. No area has an Overview of its own.
   - The six areas, in this order: Home, Login, Training, Toolkit, Admin, Research. Research is for researchers and developers, so its screens stay out of Admin. App holds no screen of its own: log out and the Profile menu live in the Sidebar foot and file under Home.
   - Home and Login hold pages. Training, Toolkit, Admin and Research hold tabs, named with the tab label the app shows. Inside a tab, Overview is the tab's main screen, Detail is the item opened from it, and any other Screen keeps its own name. Parts come last, flat, in on-screen order. A name does not repeat its parent. Shared parts sit at the end of a tabbed area.
 

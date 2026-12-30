@@ -45,7 +45,6 @@ const renderPage = () => (
     <PartPage
         figmaNode="16879:177419"
         part="FollowUpsTable"
-        statePicker
         flow="Admin"
         component={HeldFollowUpsTable}
         stories={stories}

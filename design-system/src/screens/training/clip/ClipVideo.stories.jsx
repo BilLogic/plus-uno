@@ -37,7 +37,6 @@ const LiveVideo = ({ startAt = 22, ...props }) => {
 const renderPage = () => (
     <PartPage
         figmaNode="16878:174816"
-        statePicker
         part="ClipVideo"
         flow="Training"
         component={LiveVideo}
