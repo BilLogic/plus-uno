@@ -100602,7 +100602,7 @@
 				"\n",
 				"## States\n",
 				"\n",
-				"Hover and press step along the token's own ladder. Focus is always a ring, never a fill (Border). AI color tokens live on AI UI › Color.\n",
+				"Hover and press step along the token's own ladder. Focus is always a ring, never a fill (Border). AI color tokens live on AI UI › Look.\n",
 				"\n",
 				"Each ladder reads left to right: default, hovered, pressed. Focus never changes the fill.\n",
 				"\n",

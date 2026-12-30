@@ -83,7 +83,7 @@ A surface lifts by shadow, never by a different gray. Surface levels and shadows
 
 ## States
 
-Hover and press step along the token's own ladder. Focus is always a ring, never a fill (Border). AI color tokens live on AI UI › Color.
+Hover and press step along the token's own ladder. Focus is always a ring, never a fill (Border). AI color tokens live on AI UI › Look.
 
 Each ladder reads left to right: default, hovered, pressed. Focus never changes the fill.
 
