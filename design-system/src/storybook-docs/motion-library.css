@@ -1,0 +1,20 @@
+/* The Motion library bento. Every band fills the width and every tile fills its band. */
+.sb-ds-bento { display: flex; flex-direction: column; gap: var(--grid-gutter); }
+.sb-ds-bento__band { display: flex; align-items: stretch; gap: var(--grid-gutter); }
+.sb-ds-bento[data-columns='1'] .sb-ds-bento__band { flex-direction: column; }
+.sb-ds-bento[data-columns='1'] .sb-ds-bento__tile,
+.sb-ds-bento[data-columns='1'] .sb-ds-bento__stack { flex: none !important; }
+.sb-ds-bento__stack { display: flex; flex-direction: column; gap: var(--grid-gutter); min-width: 0; }
+.sb-ds-bento__tile { display: flex; flex-direction: column; min-width: 0; }
+.sb-ds-bento__stack > .sb-ds-bento__tile { flex: 1 0 auto !important; }
+
+/* The card takes the tile, and the demo takes what the card has left. */
+.sb-ds-bento__tile > * { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sb-ds-bento__tile :is(.plus-container-card-inner, .plus-container-card-body) { width: 100%; min-width: 0; }
+.sb-ds-bento__tile .plus-container-card-body { flex: 1; display: flex; flex-direction: column; }
+.sb-ds-bento__tile .plus-container-card-body > * { flex: 1; }
+.sb-ds-bento__tile [data-motion-card-subject] { flex: 1; display: flex; flex-direction: column; }
+.sb-ds-bento__tile [data-motion-card-subject] [data-motion-demo] { flex: 1; }
+
+/* A large tile draws its demo larger, so it does not float in an empty box. */
+.sb-ds-bento__tile[data-size='hero'] [data-motion-demo] > * { zoom: 2; }

@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import {
     Button,
@@ -54,6 +54,7 @@ import {
 } from './illustrations/motion-transitions-place.jsx';
 import { SoundCell } from './motion-section.jsx';
 import { typeStyle } from './lib/type-style.js';
+import './motion-library.css';
 
 const TIER_TITLES = {
     container: 'Containers',
@@ -62,6 +63,8 @@ const TIER_TITLES = {
 };
 
 const CLOSING_EVENT_RE = /(?:^|-)(?:exit|close|undock|dismiss|timeout|cancel|shrink|remove|reset)$/;
+
+const firstSentence = (text) => String(text).match(/^.*?[.!?](?=\s+[A-Z]|$)/)?.[0] ?? text;
 
 const isClosingEvent = (event) => CLOSING_EVENT_RE.test(event?.event ?? '');
 
@@ -317,7 +320,6 @@ export const MotionLibraryCard = ({
                     </div>
                     <div className="plus-container-card-actions">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                            <Tag color="gray">{row.tier}</Tag>
                             <IconButton
                                 icon={reduced ? 'play' : 'rotate-right'}
                                 appearance="subtle"
@@ -381,10 +383,6 @@ export const MotionLibraryCard = ({
                             color: 'var(--ds-text-subtle)',
                         }}
                     >
-                        <strong style={{ ...typeStyle('heading-xxs'), color: 'var(--ds-text)' }}>
-                            {activeEvent.event}
-                        </strong>
-                        <span aria-hidden="true">·</span>
                         <span>{activeEvent.transition}</span>
                         {mode === 'expressive' && <Tag color="purple">expressive</Tag>}
                     </div>
@@ -410,7 +408,7 @@ export const MotionLibraryCard = ({
                                 color: 'var(--ds-text-subtle)',
                             }}
                         >
-                            {activeEvent.note}
+                            {firstSentence(activeEvent.note)}
                         </p>
                     )}
 
@@ -459,11 +457,114 @@ const BLANK_FILTERS = Object.freeze({
     sounds: [],
 });
 
-const CARD_GRID_STYLE = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, var(--card-min-width-md)), 1fr))',
-    gap: 'var(--grid-gutter)',
-    alignItems: 'stretch',
+/* A card is large when its demo draws a whole screen or dialog, wide when it draws a
+ * table, and small otherwise. Sizes follow what is drawn, not the tier. */
+const HERO_ROWS = new Set(['container:Frame', 'container:Modal', 'pattern:Navigation', 'component:Sidebar']);
+const WIDE_ROWS = new Set(['component:DynamicTable', 'component:TreeTable']);
+const sizeOf = (row) => {
+    const key = `${row.tier}:${row.name}`;
+    if (HERO_ROWS.has(key)) return 'hero';
+    return WIDE_ROWS.has(key) ? 'wide' : 'small';
+};
+
+/**
+ * Packs rows, in their given order, into bands that always fill the width, so no
+ * filter or column count leaves an empty cell. A band is a row of tiles that share
+ * its height and width, or a large tile beside two small ones stacked.
+ */
+export function packBento(rows, columns) {
+    const bands = [];
+    let open = [];
+    let used = 0;
+    const close = () => {
+        if (open.length) bands.push({ cells: open });
+        open = [];
+        used = 0;
+    };
+    for (let i = 0; i < rows.length; i += 1) {
+        const size = columns === 1 ? 'small' : sizeOf(rows[i]);
+        const tile = { row: rows[i], size, span: size === 'small' ? 1 : 2 };
+        if (size === 'hero' && columns >= 3) {
+            const following = rows.slice(i + 1, i + 3).filter((r) => sizeOf(r) === 'small');
+            if (open.length === 2) {
+                bands.push({ cells: [{ stack: open, span: 1 }, tile] });
+                open = [];
+                used = 0;
+                continue;
+            }
+            if (open.length === 0 && following.length === 2) {
+                bands.push({ cells: [tile, { stack: following.map((row) => ({ row, size: 'small', span: 1 })), span: 1 }] });
+                i += 2;
+                continue;
+            }
+        }
+        if (used + tile.span > columns) close();
+        open.push(tile);
+        used += tile.span;
+        if (used >= columns) close();
+    }
+    close();
+    // A lone small tile stretched across the page reads as empty: share the band above.
+    const last = bands.at(-1);
+    const prior = bands.at(-2);
+    if (columns >= 3 && last?.cells.length === 1 && last.cells[0].span === 1 && !last.cells[0].stack
+        && prior?.cells.length === 3 && prior.cells.every((c) => !c.stack)) {
+        last.cells.unshift(prior.cells.pop());
+    }
+    return bands;
+}
+
+const columnsFor = (width) => (width >= 840 ? 3 : width >= 560 ? 2 : 1);
+
+/** The bento itself: it repacks when the cards or the width change. */
+const BentoGrid = ({ rows, renderCard }) => {
+    const ref = useRef(null);
+    const [columns, setColumns] = useState(3);
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return undefined;
+        const measure = () => setColumns(columnsFor(el.clientWidth));
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+    const tile = (cell) => (
+        <div
+            key={`${cell.row.tier}:${cell.row.name}`}
+            className="sb-ds-bento__tile"
+            data-size={cell.size}
+            style={{ flexGrow: cell.span, flexBasis: 0 }}
+        >
+            {renderCard(cell.row)}
+        </div>
+    );
+    return (
+        <div ref={ref} className="sb-ds-bento" data-columns={columns}>
+            {packBento(rows, columns).map((band) => (
+                <div key={band.cells.map((c) => (c.stack ?? [c])[0].row.name).join('+')} className="sb-ds-bento__band">
+                    {band.cells.map((cell) =>
+                        cell.stack ? (
+                            <div
+                                key={`stack:${cell.stack[0].row.name}`}
+                                className="sb-ds-bento__stack"
+                                style={{ flexGrow: cell.span, flexBasis: 0 }}
+                            >
+                                {cell.stack.map(tile)}
+                            </div>
+                        ) : (
+                            tile(cell)
+                        ),
+                    )}
+                </div>
+            ))}
+        </div>
+    );
+};
+
+BentoGrid.propTypes = {
+    rows: PropTypes.arrayOf(MotionLibraryCard.propTypes.row).isRequired,
+    renderCard: PropTypes.func.isRequired,
 };
 
 /**
@@ -562,18 +663,18 @@ export const MotionLibrary = ({
     };
 
     const renderCards = (cardRows) => (
-        <div style={CARD_GRID_STYLE}>
-            {cardRows.map((row) => (
+        <BentoGrid
+            rows={cardRows}
+            renderCard={(row) => (
                 <MotionLibraryCard
-                    key={`${row.tier}:${row.name}`}
                     row={row}
                     subject={renderSubject}
                     reduced={reduced}
                     fastForward={fastForward}
                     playOnInView={playOnInView}
                 />
-            ))}
-        </div>
+            )}
+        />
     );
 
     const swapKey = `${query.trim().toLowerCase()}|${JSON.stringify(appliedFilters)}`;
