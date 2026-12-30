@@ -20,7 +20,7 @@ Draws reporting lines as a top-down tree of named boxes, one level per row.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>A four-level team structure, from the top role down to individual teams.</>}>
+<DocsCanvasShell attachSourceBelow description={<>A three-level team structure, from the top role down to individual teams.</>}>
     <Canvas of={OrganizationChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -100,8 +100,16 @@ into one box.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={500} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Team structure didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No team members yet" description="The structure appears once tutors are assigned to a lead." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Team structure didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No team members yet"
+            description="The structure appears once tutors are assigned to a lead." />
+    )
     : <OrganizationChart data={data} />}
 ```
 

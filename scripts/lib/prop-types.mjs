@@ -91,7 +91,7 @@ export function parsePropTypes(source, name) {
   for (const raw of entries) {
     const jsdoc = raw.match(/\/\*\*([\s\S]*?)\*\//);
     const description = jsdoc
-      ? jsdoc[1].replace(/\n[ \t]*\* @ds-context[^\n]*/g, '').replace(/\s*\*\s?/g, ' ').replace(/\s+/g, ' ').trim()
+      ? jsdoc[1].replace(/\n[ \t]*\* @ds-context[^\n]*/g, '').replace(/\n[ \t]*\*[ \t]?/g, ' ').replace(/\s+/g, ' ').trim()
       : '';
     const cleaned = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').trim();
     if (!cleaned) continue;

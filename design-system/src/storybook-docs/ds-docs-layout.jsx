@@ -642,6 +642,9 @@ export function DoDontGrid({ pairs }) {
     );
 }
 
+/* Storybook's reader lists a number-typed prop's own methods (`toFixed`, `valueOf`) as if they were props. */
+const NUMBER_METHODS = Object.getOwnPropertyNames(Number.prototype).filter((name) => name !== 'constructor');
+
 /**
  * Single card: inline Canvas + Controls so the playground reads as one panel.
  */
@@ -760,7 +763,7 @@ export function DocsInteractivePlayground({ description, of: ofStory }) {
                         borderBottomRightRadius: 'calc(var(--card-radius) - var(--border-width-default))',
                     }}
                 >
-                    <Controls of={ofStory} {...(rows ? { include: rows } : {})} />
+                    <Controls of={ofStory} exclude={NUMBER_METHODS} {...(rows ? { include: rows } : {})} />
                 </div>
             </div>
             <DocsAllProps of={ofStory} />

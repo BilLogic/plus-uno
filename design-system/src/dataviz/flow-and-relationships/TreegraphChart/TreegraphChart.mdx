@@ -20,7 +20,7 @@ Draws a parent-child hierarchy as a tree of labeled boxes joined by lines.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>A three-level tree: two roots, their children and one more level below.</>}>
+<DocsCanvasShell attachSourceBelow description={<>A three-level tree: one root, two units and their lessons.</>}>
     <Canvas of={TreegraphChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -97,8 +97,16 @@ cycles, use `NetworkGraph`.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={500} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Topic tree didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No topics yet" description="Topics appear once a subject's lessons are added." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Topic tree didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No topics yet"
+            description="Topics appear once a subject's lessons are added." />
+    )
     : <TreegraphChart data={data} />}
 ```
 

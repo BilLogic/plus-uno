@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ButtonItem, StatusTag } from '@/components';
 
-const NAME = 'Attendance, Hermione Granger: Present';
+const NAME = 'Attendance, Ana Ruiz: Present';
 
 const rows = (
     <>

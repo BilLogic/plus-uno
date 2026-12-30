@@ -98,8 +98,16 @@ order.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Sessions didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No sessions yet" description="The split appears after a session is logged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Sessions didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No sessions yet"
+            description="The split appears after a session is logged." />
+    )
     : <PieChart data={data} />}
 ```
 

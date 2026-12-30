@@ -8,6 +8,7 @@ import {
     GO_ON_WHEN_THE_AI_FEEDBACK_DOES_NOT_COME,
     LESSON_STATES_PREFIX,
 } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -49,7 +50,7 @@ export const GoOnWhenTheAiFeedbackDoesNotCome = {
             'screens-training-lessons-detail--feedback-didnt-come',
         ]);
 
-        await expect(canvas.getByText(GO_ON_WHEN_THE_AI_FEEDBACK_DOES_NOT_COME.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(GO_ON_WHEN_THE_AI_FEEDBACK_DOES_NOT_COME.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-detail--docs');
     },
 };

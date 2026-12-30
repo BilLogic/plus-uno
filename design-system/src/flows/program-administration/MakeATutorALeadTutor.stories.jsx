@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as tutorRecordStates from '@/screens/admin/tutor-record/TutorRecord.stories.jsx';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
 import { MAKE_A_TUTOR_A_LEAD_TUTOR, TUTOR_RECORD_STATES_PREFIX } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -38,7 +39,7 @@ export const MakeATutorALeadTutor = {
         await expect(shown).toEqual([
             'screens-admin-tutors-detail--record',
         ]);
-        await expect(canvas.getByText(MAKE_A_TUTOR_A_LEAD_TUTOR.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(MAKE_A_TUTOR_A_LEAD_TUTOR.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-detail--docs');
     },
 };

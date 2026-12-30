@@ -105,7 +105,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Dy
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `text` | string | `''` | The code, with lines separated by newlines. |
-| `language` | string | — | The language, recorded as a `language- ` class for tools that read it. It does not color the text. |
+| `language` | string | — | The language, recorded as a `language-*` class for tools that read it. It does not color the text. |
 | `showLineNumbers` | bool | `true` | Whether each line is numbered in a gutter that screen readers skip. |
 | `highlight` | string or number or arrayOf | — | Lines to highlight: a string such as "2,4-6", or an array such as [1, 3]. Start and end are announced to screen readers. |
 | `wrap` | bool | `false` | Fold long lines onto the next line instead of scrolling sideways. |

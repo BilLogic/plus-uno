@@ -33,8 +33,7 @@ rankings visually lighter than a bar chart.
 ## When to use
 
 Use `LollipopChart` to rank many categories on one measure, such as scores by
-student, average rating by tutor or views by lesson. Sort data from most to
-least before passing it in; the chart preserves input order.
+student, average rating by tutor or views by lesson.
 
 For a few categories or multiple series, use `BarChart`. For two values per
 category, use `DumbbellChart`. For a low-to-high span, use `ColumnRangeChart`.
@@ -98,8 +97,16 @@ labels in columns.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Ratings didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No ratings yet" description="Ratings appear after students review a session." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Ratings didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No ratings yet"
+            description="Ratings appear after students review a session." />
+    )
     : <LollipopChart categories={categories} data={data} yAxisLabel="Average rating" />}
 ```
 

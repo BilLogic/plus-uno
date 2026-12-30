@@ -2,7 +2,7 @@
 
 # Buttons
 
-Main job: a part here exists to a pressable control that runs an action, or takes people somewhere, styled as a button.
+Main job: a part here exists to run an action, or take people somewhere, from a control styled as a button.
 
 13 components. Each row links to the generated facts; the three columns after it are the
 authored half, counted rather than assumed.

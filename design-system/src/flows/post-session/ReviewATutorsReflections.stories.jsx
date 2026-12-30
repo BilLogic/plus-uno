@@ -6,6 +6,7 @@ import * as sessionsStates from '@/screens/admin/sessions/Sessions.stories.jsx';
 import { SESSIONS_DOCS_ID, SESSIONS_PART_LINKS, SESSIONS_STATES_PREFIX } from '@/screens/admin/sessions/sessionsScreen.js';
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
 import { REVIEW_A_TUTORS_REFLECTIONS } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -41,6 +42,6 @@ export const ReviewATutorsReflections = {
             'screens-admin-sessions-overview--reflections',
             'screens-admin-sessions-overview--read-a-reflection',
         ]);
-        await expect(canvas.getByText(REVIEW_A_TUTORS_REFLECTIONS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(REVIEW_A_TUTORS_REFLECTIONS.doneWhen))).toBeInTheDocument();
     },
 };

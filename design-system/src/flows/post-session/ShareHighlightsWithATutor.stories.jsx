@@ -6,6 +6,7 @@ import * as coachingStates from '@/screens/admin/coaching/Coaching.stories.jsx';
 import { COACHING_DOCS_ID, COACHING_PART_LINKS, COACHING_STATES_PREFIX } from '@/screens/admin/coaching/coachingScreen.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
 import { SHARE_HIGHLIGHTS_WITH_A_TUTOR } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -43,6 +44,6 @@ export const ShareHighlightsWithATutor = {
             'screens-admin-coaching-overview--highlight-open',
             'screens-admin-coaching-overview--highlights-waiting',
         ]);
-        await expect(canvas.getByText(SHARE_HIGHLIGHTS_WITH_A_TUTOR.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(SHARE_HIGHLIGHTS_WITH_A_TUTOR.doneWhen))).toBeInTheDocument();
     },
 };

@@ -6,6 +6,7 @@ import * as sessionViewStates from '@/screens/admin/session-view/SessionView.sto
 import { SESSION_VIEW_DOCS_ID, SESSION_VIEW_PART_LINKS, SESSION_VIEW_STATES_PREFIX } from '@/screens/admin/session-view/sessionViewScreen.js';
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
 import { CANCEL_A_SESSION } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -42,6 +43,6 @@ export const CancelASession = {
             'screens-admin-sessions-detail--cancel-the-session',
             'screens-admin-sessions-detail--canceled-by-you',
         ]);
-        await expect(canvas.getByText(CANCEL_A_SESSION.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(CANCEL_A_SESSION.doneWhen))).toBeInTheDocument();
     },
 };

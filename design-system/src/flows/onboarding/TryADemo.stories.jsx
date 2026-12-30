@@ -11,6 +11,7 @@ import {
     ONBOARDING_STATES_PREFIXES,
     TRY_A_DEMO,
 } from './onboardingFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const allScreenStories = { ...logInStates, ...tryADemoStates };
 
@@ -55,7 +56,7 @@ export const TryADemo = {
             'screens-login-try-a-demo--demo',
         ]);
 
-        await expect(canvas.getByText(TRY_A_DEMO.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(TRY_A_DEMO.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
         await expect(within(step2).getByRole('link', { name: 'Open the Try a demo screen' })).toHaveAttribute('href', './?path=/docs/screens-login-try-a-demo--docs');
     },

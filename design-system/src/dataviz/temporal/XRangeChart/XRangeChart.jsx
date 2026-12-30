@@ -78,7 +78,8 @@ const XRangeChart = ({
                 color: item.color || seriesColor(item.y, rowCount)
             })),
             dataLabels: {
-                enabled: true
+                enabled: true,
+                format: '{point.name}'
             }
         }]
     };

@@ -1248,3 +1248,12 @@ html[data-color-mode="dark"] .docs-story {
   color: var(--ds-icon-subtle);
 }
 
+
+/*
+ * A small anatomy figure marks its own stage `.docs-story` (for the page outline), so the attached-canvas card
+ * rules above reach into it and draw a card with no bottom edge. A stage marked bare takes no card.
+ */
+.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root figure .docs-story > [data-anatomy-bare]:first-child {
+    background: transparent !important;
+    border: 0 !important;
+}

@@ -2,7 +2,7 @@
 
 # Report card
 
-The form for a session that did not happen, opened by ticking so on Session information: why it missed, what happened, and whether there is a recording to upload.
+The form for a session that did not happen, opened by ticking so on Session information: why it didn't happen, what happened, and whether there is a recording to upload.
 
 - **Screen:** Reflections/Report what happened
 - **Story file:** `design-system/src/screens/toolkit/report-what-happened/ReportCard.stories.jsx`

@@ -4695,7 +4695,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The language, recorded as a `language- ` class for tools that read it. It does not color the text.",
+          "description": "The language, recorded as a `language-*` class for tools that read it. It does not color the text.",
           "deprecated": null
         },
         {
@@ -16053,7 +16053,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "File types to take, such as `['.pdf']` or `'image/ '`. A file of another type is turned away, however it arrives, and named under the field.",
+          "description": "File types to take, such as `['.pdf']` or `'image/*'`. A file of another type is turned away, however it arrives, and named under the field.",
           "deprecated": null
         },
         {
@@ -19148,7 +19148,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Offers \"Create text \" when nothing matches exactly, ignoring case. Implies typing.",
+          "description": "Offers \"Create *text*\" when nothing matches exactly, ignoring case. Implies typing.",
           "deprecated": null
         },
         {
@@ -21555,7 +21555,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: \"Attendance, Hermione Granger: Present\".",
+          "description": "The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: \"Attendance, Ana Ruiz: Present\".",
           "deprecated": null
         },
         {

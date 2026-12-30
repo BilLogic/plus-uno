@@ -20,7 +20,7 @@ Draws two or three groups as overlapping circles to show shared membership.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>Students enrolled in Math, Science and English, with every overlap between them.</>}>
+<DocsCanvasShell attachSourceBelow description={<>Tutors certified in Math, Science and English, then students in two programs.</>}>
     <Canvas of={VennDiagramStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -95,8 +95,16 @@ circle including overlaps, not the exclusive portion. `height` defaults to 400.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No enrollment yet" description="Overlaps appear once students enroll in more than one subject." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Enrollment didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No enrollment yet"
+            description="Overlaps appear once students enroll in more than one subject." />
+    )
     : <VennDiagram data={data} />}
 ```
 

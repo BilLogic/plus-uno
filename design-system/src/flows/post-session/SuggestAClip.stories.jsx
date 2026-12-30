@@ -6,6 +6,7 @@ import SuggestClipFlow from '@/flows/training/clips/SuggestClipFlow.jsx';
 import * as suggestStates from '@/screens/training/suggest-clip/SuggestClip.stories.jsx';
 import { SUGGEST_PART_LINKS } from '@/screens/training/suggest-clip/suggestClipScreen.js';
 import { SUGGEST_A_CLIP, SUGGEST_CLIP_STATES_PREFIX } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -51,6 +52,6 @@ export const SuggestAClip = {
             'screens-training-clips-suggest-a-clip--sent',
         ]);
 
-        await expect(canvas.getByText(SUGGEST_A_CLIP.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(SUGGEST_A_CLIP.doneWhen))).toBeInTheDocument();
     },
 };

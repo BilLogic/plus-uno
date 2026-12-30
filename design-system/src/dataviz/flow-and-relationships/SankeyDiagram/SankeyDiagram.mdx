@@ -99,8 +99,16 @@ name, spell each node name identically across rows.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Student flow didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No sessions yet" description="The flow appears after students book their first session." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Student flow didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No sessions yet"
+            description="The flow appears after students book their first session." />
+    )
     : <SankeyDiagram data={data} />}
 ```
 

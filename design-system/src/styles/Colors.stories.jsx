@@ -95,7 +95,7 @@ export const Overview = () => (
             }}
         >
             <span style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>Session with Maya</span>
-            <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>Tuesday, June 3 · 11:00 am</span>
+            <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>Tuesday, June 3 · 11:00 AM</span>
             <span style={{ display: 'inline-flex', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
                 <span style={{ ...typeStyle('body-sm'), padding: '0 var(--pad-x-xs)', borderRadius: 'var(--radius-md)', background: 'var(--ds-background-success)', color: 'var(--ds-text-success)' }}>Confirmed</span>
                 <span style={{ ...typeStyle('body-sm'), padding: '0 var(--pad-x-xs)', borderRadius: 'var(--radius-md)', background: 'var(--ds-background-warning)', color: 'var(--ds-text-warning)' }}>Reflection due</span>

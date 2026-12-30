@@ -48,10 +48,11 @@ export function storyDescription(story) {
     if (!story) return '';
     const raw = story.parameters?.docs?.description?.story || story.description || '';
     if (!raw) return '';
-    // A story's comment may open with the board it was drawn on; a reader of the docs needs the sentence after it.
-    const firstLine = raw.split('\n')[0].trim().replace(/^Board [\d.]+[,.:]?\s*/, '');
-    const firstSentence = firstLine.split(/(?<=\.)\s+/)[0].trim();
-    return firstSentence || firstLine;
+    // The comment wraps its sentences, so its first paragraph is joined before the first one is taken. It may open with
+    // the board it was drawn on ("Board 1.", "Board:", "1.5 —"); a reader of the docs needs the sentence after it.
+    const paragraph = raw.trim().split(/\n\s*\n/)[0].replace(/\s*\n\s*/g, ' ').trim()
+        .replace(/^(?:Board(?:\s+[\d.]+[,.:]?|:)|[\d.]+\s+—)\s*/, '');
+    return paragraph.split(/(?<=\.)\s+/)[0].trim();
 }
 
 /**

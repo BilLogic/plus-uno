@@ -169,6 +169,7 @@ export const TestStepsFitPhone = {
 
 /** 2.2 — Uploading: each file has its own ring and percent; Next already goes on. The upload is held here. */
 export const SessionInformationUploading = {
+    name: 'Session information: uploading',
     args: { initialScreen: "session-information",  initialAnswers: withRecording({ state: 'uploading', percent: 46 }) },
     beforeEach: holdUpload,
     play: async ({ canvasElement }) => {
@@ -184,6 +185,7 @@ export const SessionInformationUploading = {
 
 /** 2.3 — One file failed: it says so and offers Retry; the others keep their percent. */
 export const SessionInformationUploadFailed = {
+    name: 'Session information: upload failed',
     name: 'Upload failed',
     args: { initialScreen: "session-information",  initialAnswers: withRecording({ state: 'failed', percent: 46 }) },
     play: async ({ canvasElement }) => {
@@ -197,6 +199,7 @@ export const SessionInformationUploadFailed = {
 
 /** 2.4 — Uploaded: four files with their sizes and a check on the section. */
 export const SessionInformationUploaded = {
+    name: 'Session information: uploaded',
     args: { initialScreen: "session-information",  initialAnswers: withRecording({ state: 'uploaded', percent: 100 }) },
 };
 

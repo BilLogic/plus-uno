@@ -66,7 +66,7 @@ A suggested starting point for each scenario, with the patterns to consult and t
 
 ## Frame, Modal, Panel or Popup?
 
-One chooser for the four layers that take over from the page or sit above it. A filled dot means the layer is built for it.
+One chooser for the four layers that take over from the page or sit above it. A filled square means the layer is built for it.
 
 | The task… | Frame · multi-step | Modal | Panel | Popup |
 | --- | --- | --- | --- | --- |

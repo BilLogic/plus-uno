@@ -16,7 +16,7 @@ Choose a tier by the number of categories and the length of their lists. See Bes
 - **2a · Menu, one category.** The Filter icon button opens one list, applied as you pick. No footer.
 - **2b · Menu, side by side.** Two or three categories with short lists in columns, with Clear and Apply at the end.
 - **2c · Menu, stacked.** Four or more categories, or long lists, stacked, with Clear and Apply at the end.
-- **3 · Filter side.** Filtering is the main job: a side at the Section's start, "Reset filters" at its top and a count beside each category. The Section draws its own `side` at the end, so the example sets this one inside the Section's body.
+- **3 · Filter side.** Filtering is the main job: a side at the Section's start, "Reset filters" at its top and a count beside each category.
 
 ## What is on
 

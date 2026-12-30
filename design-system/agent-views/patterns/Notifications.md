@@ -104,7 +104,7 @@ Notifications reads these motion tokens and no literal duration or curve.
 | flag-timeout | Open and close an overlay | `--ds-motion-spatial-exit` | A Flag that times out exits the way it came. |
 | flag-dismiss | Open and close an overlay | `--ds-motion-appearance-fast` | A Flag closed by hand does a quick fade in place. |
 | stack | Add or remove an item | `--ds-motion-spatial-default` | The stack closes up when a Flag leaves. |
-| message | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A SectionMessage or InlineMessage makes room on spatial.fast, then fades in; it reverses on exit. |
+| message | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A SectionMessage makes room on spatial.fast, then fades in; it reverses on exit. |
 | banner | Add or remove an item | `--ds-motion-spatial-default` · `--ds-motion-appearance-fast` | A Banner pushes the page down on spatial.default, then fades in. |
 
 ## Best practices

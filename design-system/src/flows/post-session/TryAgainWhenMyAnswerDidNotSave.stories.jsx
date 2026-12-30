@@ -8,6 +8,7 @@ import {
     LESSON_STATES_PREFIX,
     TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE,
 } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -49,7 +50,7 @@ export const TryAgainWhenMyAnswerDidNotSave = {
             'screens-training-lessons-detail--save-and-exit-didnt-save',
         ]);
 
-        await expect(canvas.getByText(TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Lesson' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-detail--docs');
     },
 };

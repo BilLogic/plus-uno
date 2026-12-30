@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as tutorsStates from '@/screens/admin/tutors/Tutors.stories.jsx';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { ADD_TUTORS, TUTORS_STATES_PREFIX } from './applicationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -40,7 +41,7 @@ export const AddTutors = {
             'screens-admin-tutors-overview--add-one-tutor',
             'screens-admin-tutors-overview--done',
         ]);
-        await expect(canvas.getByText(ADD_TUTORS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(ADD_TUTORS.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-overview--docs');
     },
 };

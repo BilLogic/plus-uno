@@ -42,7 +42,7 @@ const typeOf = ({ type, values }) => (values?.length
     : type);
 
 /** A description's `backticked` words as code, as its JSDoc writes them. */
-const withCode = (text) => text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+export const withCode = (text) => text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
 
 /**
  * Props table for a Part: name, type, default and description, read from the Part's

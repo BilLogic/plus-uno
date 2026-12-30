@@ -7,6 +7,7 @@ import * as onboardingStates from '@/screens/training/onboarding/Onboarding.stor
 import { ONBOARDING_PART_LINKS } from '@/screens/training/onboarding/onboardingScreen.js';
 import { COMPLETE_LEAD_TUTOR_ONBOARDING } from './onboardingFlows.js';
 import { ONBOARDING_STATES_PREFIX } from '@/screens/training/onboarding/onboardingScreen.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -46,7 +47,7 @@ export const CompleteLeadTutorOnboarding = {
             'screens-training-onboarding-overview--lead-tutor',
         );
 
-        await expect(canvas.getByText(COMPLETE_LEAD_TUTOR_ONBOARDING.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(COMPLETE_LEAD_TUTOR_ONBOARDING.doneWhen))).toBeInTheDocument();
         const screenLink = canvas.getByRole('link', { name: 'Onboarding' });
         await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-training-onboarding-overview--docs');
     },

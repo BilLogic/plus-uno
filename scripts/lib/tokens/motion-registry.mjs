@@ -245,7 +245,7 @@ export const MOTION_REGISTRY = [
       'flag-timeout': { transition: 'Open and close an overlay', spatial: 'spatial.exit', note: 'A Flag that times out exits the way it came.' },
       'flag-dismiss': { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'A Flag closed by hand does a quick fade in place.' },
       stack: { transition: 'Add or remove an item', spatial: 'spatial.default', note: 'The stack closes up when a Flag leaves.' },
-      message: { transition: 'Add or remove an item', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'A SectionMessage or InlineMessage makes room on spatial.fast, then fades in; it reverses on exit.' },
+      message: { transition: 'Add or remove an item', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'A SectionMessage makes room on spatial.fast, then fades in; it reverses on exit.' },
       banner: { transition: 'Add or remove an item', spatial: 'spatial.default', appearance: 'appearance.fast', note: 'A Banner pushes the page down on spatial.default, then fades in.' },
     },
   },
@@ -659,8 +659,8 @@ export const MOTION_REGISTRY = [
     name: 'InlineMessage',
     tier: 'component',
     events: {
-      enter: { transition: 'Add or remove an item', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Makes room, then fades in.' },
-      exit: { transition: 'Add or remove an item', spatial: 'spatial.fast', appearance: 'appearance.fast', note: 'Fades, then the room closes.' },
+      enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Opens as a Popup: a fade in place.' },
+      exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades.' },
     },
   },
   {
@@ -730,7 +730,6 @@ export const MOTION_REGISTRY = [
     events: {
       enter: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Opens as a Popup: a fade in place.' },
       exit: { transition: 'Open and close an overlay', appearance: 'appearance.fast', note: 'Fades.' },
-      change: { transition: 'Step to the next or previous', spatial: 'spatial.default', note: 'A month change slides the grid flat.' },
     },
   },
   {

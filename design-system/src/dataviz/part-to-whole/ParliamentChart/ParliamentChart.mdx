@@ -96,8 +96,16 @@ seat order stays intact; pass `sort` to order groups from most to least.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>The cohort didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No students yet" description="Students appear once they join the cohort." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            The cohort didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No students yet"
+            description="Students appear once they join the cohort." />
+    )
     : <ParliamentChart data={data} />}
 ```
 

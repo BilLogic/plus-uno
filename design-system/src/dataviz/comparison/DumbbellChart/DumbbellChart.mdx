@@ -111,8 +111,16 @@ required) in `categories` order. Categories sort from most to least by gap
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="Scores appear after a post-test is logged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Scores didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No scores yet"
+            description="Scores appear after a post-test is logged." />
+    )
     : <DumbbellChart categories={categories} data={data} lowLabel="Pre-test" highLabel="Post-test" />}
 ```
 

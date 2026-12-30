@@ -6,6 +6,7 @@ import * as aiAccuracyStates from '@/screens/research/ai-accuracy/AiAccuracy.sto
 import { AI_ACCURACY_DOCS_ID, AI_ACCURACY_PART_LINKS, AI_ACCURACY_STATES_PREFIX } from '@/screens/research/ai-accuracy/aiAccuracyScreen.js';
 import AiAccuracyPage from '@/flows/research/ai-accuracy/AiAccuracyPage.jsx';
 import { CHECK_HOW_AN_EXPERIMENT_IS_DOING } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -38,6 +39,6 @@ export const CheckHowAnExperimentIsDoing = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Check how an experiment is doing' })).toBeInTheDocument();
         const shown = CHECK_HOW_AN_EXPERIMENT_IS_DOING.steps.map(({ number }) => canvas.getByTestId(`step-row-${number}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown.every((id) => id?.startsWith(`${AI_ACCURACY_STATES_PREFIX}--`))).toBe(true);
-        await expect(canvas.getByText(CHECK_HOW_AN_EXPERIMENT_IS_DOING.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(CHECK_HOW_AN_EXPERIMENT_IS_DOING.doneWhen))).toBeInTheDocument();
     },
 };

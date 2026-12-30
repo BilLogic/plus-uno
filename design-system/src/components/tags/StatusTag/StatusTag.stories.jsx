@@ -573,7 +573,7 @@ const MenuMatrix = ({ tagProps = {}, current = 'Present' }) => (
                         appearance={appearance}
                         spacing={size}
                         menu={menuRows(current)}
-                        aria-label={`Attendance, Hermione Granger: ${appearance}`}
+                        aria-label={`Attendance, Ana Ruiz: ${appearance}`}
                         data-testid={`${appearance}-${size}`}
                         {...tagProps}
                     >
@@ -703,7 +703,7 @@ export const MenuPick = () => {
     return (
         <StatusTag
             appearance={MENU_TONES[status]}
-            aria-label={`Attendance, Hermione Granger: ${status}`}
+            aria-label={`Attendance, Ana Ruiz: ${status}`}
             data-testid="pick"
             menu={MENU_STATUSES.map((value) => statusRow(value, status, { onClick: () => setStatus(value) }))}
         >
@@ -717,7 +717,7 @@ MenuPick.play = async ({ canvasElement }) => {
     await userEvent.click(el);
     await userEvent.click(await doc.findByRole('menuitem', { name: 'Late' }));
     await waitFor(() => expect(doc.queryAllByRole('menu')).toHaveLength(0));
-    await expect(el, 'the trigger follows the pick').toHaveAccessibleName('Attendance, Hermione Granger: Late');
+    await expect(el, 'the trigger follows the pick').toHaveAccessibleName('Attendance, Ana Ruiz: Late');
     await expect(within(el).getByText('Late')).toBeInTheDocument();
 };
 
@@ -776,7 +776,7 @@ MenuDisabled.play = async ({ canvasElement }) => {
  * returns focus to the tag.
  */
 export const MenuKeyboard = () => (
-    <StatusTag appearance="success" menu={menuRows()} aria-label="Attendance, Hermione Granger: Present" data-testid="keyboard">Present</StatusTag>
+    <StatusTag appearance="success" menu={menuRows()} aria-label="Attendance, Ana Ruiz: Present" data-testid="keyboard">Present</StatusTag>
 );
 MenuKeyboard.play = async ({ canvasElement }) => {
     const doc = inDocument(canvasElement);
@@ -794,11 +794,11 @@ MenuKeyboard.play = async ({ canvasElement }) => {
 
 /** The accessible name reads "<field>, <record>: <status>". */
 export const MenuAccessibleName = () => (
-    <StatusTag appearance="success" menu={menuRows()} aria-label="Attendance, Hermione Granger: Present" data-testid="named">Present</StatusTag>
+    <StatusTag appearance="success" menu={menuRows()} aria-label="Attendance, Ana Ruiz: Present" data-testid="named">Present</StatusTag>
 );
 MenuAccessibleName.play = async ({ canvasElement }) => {
     const el = within(canvasElement).getByTestId('named');
-    await expect(el).toHaveAccessibleName('Attendance, Hermione Granger: Present');
+    await expect(el).toHaveAccessibleName('Attendance, Ana Ruiz: Present');
     await expect(el).toHaveAttribute('aria-haspopup', 'menu');
     await expect(el).toHaveAttribute('aria-expanded', 'false');
 };
@@ -816,5 +816,5 @@ export const InteractiveMenu = {
         appearance: { control: 'select', options: STATUS_TAG_APPEARANCES },
         spacing: { control: 'inline-radio', options: STATUS_TAG_SPACINGS },
     },
-    render: (args) => <StatusTag {...args} aria-label={`Attendance, Hermione Granger: ${args.children}`} menu={menuRows(args.children)} />,
+    render: (args) => <StatusTag {...args} aria-label={`Attendance, Ana Ruiz: ${args.children}`} menu={menuRows(args.children)} />,
 };

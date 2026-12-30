@@ -112,7 +112,7 @@ it in place.
 
 <ComponentExample of={StatusTagStories.MenuKeyboard} title="Keyboard" description="Enter, Space and ArrowDown open the menu. Escape closes it and returns focus to the tag." />
 
-<ComponentExample of={StatusTagStories.MenuAccessibleName} title="Accessible name" description={<>Name it <code>aria-label="&lt;field&gt;, &lt;record&gt;: &lt;status&gt;"</code>, such as "Attendance, Hermione Granger: Present".</>} />
+<ComponentExample of={StatusTagStories.MenuAccessibleName} title="Accessible name" description={<>Name it <code>aria-label="&lt;field&gt;, &lt;record&gt;: &lt;status&gt;"</code>, such as "Attendance, Ana Ruiz: Present".</>} />
 
 </div>
 
@@ -315,7 +315,7 @@ A row full of `Select` fields is heavy for a value a person mostly reads and
 sometimes flips. Give the tag a `menu` there. Elsewhere, leave it a label.
 
 <DoDontPair
-    doExample={<FigureRow><span>Hermione Granger</span><StatusTag appearance="success" menu={<><ButtonItem isSelected><StatusTag appearance="success">Present</StatusTag></ButtonItem><ButtonItem><StatusTag appearance="warning">Late</StatusTag></ButtonItem></>} aria-label="Attendance, Hermione Granger: Present">Present</StatusTag></FigureRow>}
+    doExample={<FigureRow><span>Ana Ruiz</span><StatusTag appearance="success" menu={<><ButtonItem isSelected><StatusTag appearance="success">Present</StatusTag></ButtonItem><ButtonItem><StatusTag appearance="warning">Late</StatusTag></ButtonItem></>} aria-label="Attendance, Ana Ruiz: Present">Present</StatusTag></FigureRow>}
     doCaption="A menu where the status is flipped in the row."
     dontExample={<FigureRow><span>Session summary</span><StatusTag appearance="success" menu={<ButtonItem><StatusTag>Read-only note</StatusTag></ButtonItem>} aria-label="Summary: Complete">Complete</StatusTag></FigureRow>}
     dontCaption="A menu that only reads is a Popup."
@@ -330,7 +330,7 @@ closes the menu.
 ### Name the tag by field, record and status.
 
 <DoDontPair
-    doExample={<StatusTag appearance="warning" menu={<ButtonItem isSelected><StatusTag appearance="warning">Late</StatusTag></ButtonItem>} aria-label="Attendance, Hermione Granger: Late">Late</StatusTag>}
+    doExample={<StatusTag appearance="warning" menu={<ButtonItem isSelected><StatusTag appearance="warning">Late</StatusTag></ButtonItem>} aria-label="Attendance, Ana Ruiz: Late">Late</StatusTag>}
     doCaption="A name with the field, the record and the status."
     dontExample={<StatusTag appearance="warning" menu={<ButtonItem isSelected><StatusTag appearance="warning">Late</StatusTag></ButtonItem>} aria-label="Late">Late</StatusTag>}
     dontCaption="A name that does not say which field or record."

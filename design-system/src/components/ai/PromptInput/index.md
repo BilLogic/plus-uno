@@ -171,7 +171,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `startSlot` | node | — | An extra control at the start of the toolbar. |
 | `attachments` | arrayOf | `NO_ITEMS` | Staged files, as `FileItem` props, shown above the text. Only `status="done"` files send. |
 | `onAddFiles` | func | — | Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button. |
-| `accept` | string or arrayOf | — | File types to take, such as `['.pdf']` or `'image/ '`. A file of another type is turned away, however it arrives, and named under the field. |
+| `accept` | string or arrayOf | — | File types to take, such as `['.pdf']` or `'image/*'`. A file of another type is turned away, however it arrives, and named under the field. |
 | `maxFiles` | number | — | The most files a message takes, counting `attachments`. |
 | `skills` | arrayOf | `NO_ITEMS` | AI skills a person can pick. With none there is no Skills button and no `/` list. |
 | `history` | arrayOf | `NO_ITEMS` | Earlier messages, oldest first. ArrowUp on the first line brings the last one back; ArrowDown past the newest returns the draft. |

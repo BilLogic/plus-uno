@@ -2,7 +2,7 @@
 
 # Messaging
 
-Main job: a part here exists to tells a person something: an update, a warning, or a hint.
+Main job: a part here exists to tell a person something: an update, a warning, or a hint.
 
 For an AI suggestion the person accepts or dismisses, see Suggestion under AI UI.
 

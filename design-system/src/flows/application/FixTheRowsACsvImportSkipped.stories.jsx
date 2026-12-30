@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as tutorsStates from '@/screens/admin/tutors/Tutors.stories.jsx';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { FIX_THE_ROWS_A_CSV_IMPORT_SKIPPED, TUTORS_STATES_PREFIX } from './applicationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -40,7 +41,7 @@ export const FixTheRowsACsvImportSkipped = {
             'screens-admin-tutors-overview--rows-need-attention',
             'screens-admin-tutors-overview--done',
         ]);
-        await expect(canvas.getByText(FIX_THE_ROWS_A_CSV_IMPORT_SKIPPED.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(FIX_THE_ROWS_A_CSV_IMPORT_SKIPPED.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-overview--docs');
     },
 };

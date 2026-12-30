@@ -79,7 +79,7 @@ pad-y = (height − 20) ÷ 2, so space-0125 at a 24 control and space-0375 at 32
 
 ### A container
 
-A Card, Modal or Popup carries its own pad on every side. Every Card pads space-100 at every size, so cards differ by width, not by pad. A component that pads like a card but is not a container, such as a Section message or a File upload, takes the compact Card pad, space-100. A Section has no pad.
+A Card, Modal or Popup carries its own pad on every side. Every Card pads space-100 at every size, so cards differ by width, not by pad. A component that pads like a card but is not a container, such as a Section message or a File upload, takes the Card pad, space-100. A Section has no pad.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |

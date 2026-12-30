@@ -761,7 +761,7 @@ const attention = attentionScene();
 // ---------- Errors ----------
 
 /**
- * The shake: a loose spring (stiffness 1187.5, damping 15, mass 1) kicked sideways,
+ * The shake: a stiff spring (stiffness 1187.5, damping 15, mass 1) kicked sideways,
  * one pattern and not a token (Physics). The kick is 420 px/s in drawing units.
  */
 const SHAKE = { type: 'spring', stiffness: 1187.5, damping: 15, mass: 1 };

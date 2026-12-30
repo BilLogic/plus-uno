@@ -5,6 +5,20 @@ import taxonomy from '../../../../storybook.taxonomy.json';
 
 <Meta title="Components/Overview" />
 
+{/* Only Containers has an overview page; every other category opens at its first component. */}
+export const categoryPages = {
+    'Containers': 'components-containers-overview',
+    'Buttons': 'components-buttons-button',
+    'Forms and inputs': 'components-forms-and-inputs-calendar',
+    'Images and icons': 'components-images-and-icons-avatar',
+    'Progress and loading': 'components-progress-and-loading-progress-bar',
+    'Messaging': 'components-messaging-banner',
+    'Navigation': 'components-navigation-breadcrumb',
+    'Tags': 'components-tags-change-tag',
+    'Text and data display': 'components-text-and-data-display-accordion',
+    'Utilities': 'components-utilities-preferences',
+};
+
 # Components
 
 Each component sits in one category, picked by its main job: what the part exists to do.
@@ -15,7 +29,7 @@ Each component sits in one category, picked by its main job: what the part exist
 <thead><tr><th>Category</th><th>The part exists to…</th></tr></thead>
 <tbody>
 {Object.entries(taxonomy.categoryJobs).map(([category, job]) => (
-    <tr key={category}><td>{category === 'Containers' ? <DocsLink id="components-containers-overview">Containers</DocsLink> : category}</td><td>{job}</td></tr>
+    <tr key={category}><td>{categoryPages[category] ? <DocsLink id={categoryPages[category]}>{category}</DocsLink> : category}</td><td>{job}</td></tr>
 ))}
 </tbody>
 </DocsTable>
@@ -36,6 +50,6 @@ The AI components (Prompt input, AI message, Suggestion and the rest) live under
 
 <FoundationSection title="Charts">
 
-Charts live under Data visualizations, picked by the question they answer.
+Charts live under <DocsLink id="data-visualizations-overview">Data visualizations</DocsLink>, picked by the question they answer.
 
 </FoundationSection>

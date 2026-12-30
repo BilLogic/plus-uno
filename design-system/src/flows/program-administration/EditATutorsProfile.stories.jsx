@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as tutorRecordStates from '@/screens/admin/tutor-record/TutorRecord.stories.jsx';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
 import { EDIT_A_TUTORS_PROFILE, TUTOR_RECORD_STATES_PREFIX } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -40,7 +41,7 @@ export const EditATutorsProfile = {
             'screens-admin-tutors-detail--edit-profile',
             'screens-admin-tutors-detail--saved',
         ]);
-        await expect(canvas.getByText(EDIT_A_TUTORS_PROFILE.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(EDIT_A_TUTORS_PROFILE.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-detail--docs');
     },
 };

@@ -18,7 +18,7 @@ WholeFlow, ReportWhatHappened, RecordingYes, SubmitWithGaps, RecordingMissingOnS
 
 ## Parts
 
-- **Report card:** The form for a session that did not happen, opened by ticking so on Session information: why it missed, what happened, and whether there is a recording to upload.
+- **Report card:** The form for a session that did not happen, opened by ticking so on Session information: why it didn't happen, what happened, and whether there is a recording to upload.
 
 ## Flows
 

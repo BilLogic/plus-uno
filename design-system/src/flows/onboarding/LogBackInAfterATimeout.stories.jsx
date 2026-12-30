@@ -11,6 +11,7 @@ import {
     LOGIN_SCREEN_LINKS,
     ONBOARDING_STATES_PREFIXES,
 } from './onboardingFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const allScreenStories = { ...logInStates, ...beforeYouStartStates };
 
@@ -55,7 +56,7 @@ export const LogBackInAfterATimeout = {
             'screens-login-before-you-start--before-you-start',
         ]);
 
-        await expect(canvas.getByText(LOG_BACK_IN_AFTER_A_TIMEOUT.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(LOG_BACK_IN_AFTER_A_TIMEOUT.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
         await expect(within(step2).getByRole('link', { name: 'Open the Before you start screen' })).toHaveAttribute('href', './?path=/docs/screens-login-before-you-start--docs');
     },

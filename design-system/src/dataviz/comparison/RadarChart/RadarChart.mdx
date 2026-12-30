@@ -106,8 +106,16 @@ to fill its container). `chartSpacing` is `[top, right, bottom, left]`.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Competencies didn't load.</SectionMessage>
-    : series.length === 0 ? <EmptyState spacing="compact" header="No ratings yet" description="Competencies appear after a session is reviewed." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Competencies didn't load.
+        </SectionMessage>
+    )
+    : series.length === 0 ? (
+        <EmptyState spacing="compact" header="No ratings yet"
+            description="Competencies appear after a session is reviewed." />
+    )
     : <RadarChart categories={categories} series={series} />}
 ```
 

@@ -6,7 +6,7 @@ import { Heading, Link } from '@/components';
 import { DocsTable, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { flowsFigmaUrl } from './flowsFigmaLink.js';
-import { GapRow } from './PartPage.jsx';
+import { GapRow, withCode } from './PartPage.jsx';
 import ScaledScreenFrame from './ScaledScreenFrame.jsx';
 import StatePicker from './StatePicker.jsx';
 
@@ -74,7 +74,7 @@ export const ScreenPage = ({
                 </Heading>
                 {purpose ? (
                     <p style={{ ...typeStyle('body-lg'), color: 'var(--ds-text-subtle)', margin: 0 }}>
-                        {purpose}
+                        {withCode(purpose)}
                     </p>
                 ) : null}
             </header>
@@ -134,7 +134,7 @@ export const ScreenPage = ({
                                             )}
                                         </td>
                                         <td style={{ ...typeStyle('body-sm'), color: 'var(--ds-text-subtle)' }}>
-                                            {p.purpose}
+                                            {withCode(p.purpose)}
                                         </td>
                                     </tr>
                                 ))}

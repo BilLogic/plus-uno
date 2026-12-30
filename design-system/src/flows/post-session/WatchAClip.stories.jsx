@@ -8,6 +8,7 @@ import * as clipsStates from '@/screens/training/clips/Clips.stories.jsx';
 import { CLIP_PART_LINKS } from '@/screens/training/clip/clipPlayerScreen.js';
 import { CLIPS_PART_LINKS } from '@/screens/training/clips/clipsScreen.js';
 import { CLIPS_STATES_PREFIX, CLIP_STATES_PREFIX, WATCH_A_CLIP } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -55,6 +56,6 @@ export const WatchAClip = {
             'screens-training-clips-detail--ended',
         ]);
 
-        await expect(canvas.getByText(WATCH_A_CLIP.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(WATCH_A_CLIP.doneWhen))).toBeInTheDocument();
     },
 };
