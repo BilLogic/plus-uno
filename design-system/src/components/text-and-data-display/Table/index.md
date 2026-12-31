@@ -16,7 +16,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RowActions, RowsInAList, RemoveRows, RemoveRowsAfterModal
+**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, Anatomy, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RowActions, RowsInAList, RemoveRows, RemoveRowsAfterModal
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Table/Table.mdx`
 
@@ -33,41 +33,13 @@ Don't: Don’t put hundreds of students in one long Static table.
 
 Choose by what people do with the rows. Stop at the first yes.
 
-| Question | Type |
-| --- | --- |
-| Does any row nest under another? Nesting wins, even when the table is interactive. | Tree table |
-| Can people act on the table: sort, filter, select, page, expand rows or use row actions? | Dynamic table |
-| Otherwise, people only read it. | Static table |
-
-### Tree table usage
-
-Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
-
-### Dynamic table usage
-
-Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
-
-Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
-
-When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
-
-### Static table usage
-
-Use a Static table for a grid people only read, such as a record, a summary or a rate card.
-
-Put search, filters and actions in the Section header.
-
-### Appearance
-
-Plain is the default, and suits a table that spans its Section.
-
-| Option | Use when | Tables |
+| Use it when | Type | For example |
 | --- | --- | --- |
-| Striped rows | People need help reading across a row. | Static |
-| Vertical lines | Columns need clear separation. | Static, Dynamic |
-| Frame | The table sits beside other content or in a modal. | Static |
-| Bordered | You want both a frame and vertical lines. | Static |
-| Row size `32`, `40` or `48` | Choose by how much each row holds, not by screen width. `40` is the default. | All |
+| Rows nest under another, up to three levels. Nesting wins, even when people also act on rows. | Tree table | Units and lessons, or a folder of sessions |
+| People sort, filter, search, select, page, expand rows or use row actions. | Dynamic table | Sessions or records that people work through |
+| Otherwise: people only read it. | Static table | A record, a summary or a rate card |
+
+For striping, lines, frame and row size, see Appearance, and Rows and cells, on the Examples tab.
 
 ### Rows that open and row actions
 
@@ -99,7 +71,7 @@ Table reads these motion tokens and no literal duration or curve.
 
 **Checked:** Review
 
-The Section gives the table its title and a place for search, filters and actions.
+The Section gives the table its title. Put search, filters and actions in the Section header.
 
 Do: Span the Section, directly under its header.
 Don't: Don’t add a frame or card, which breaks alignment with the header.
@@ -150,6 +122,8 @@ Don't: Don’t wrap cells into rows of uneven height.
 
 Sort dates by their time order, not by the text people read.
 
+Open a Dynamic table sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
+
 Do: Give each date a sort key, so dates sort by time.
 Don't: Don’t leave dates to sort alphabetically as text.
 
@@ -199,6 +173,7 @@ Don't: Don’t add a row press where the row holds a link.
 - **Headings.** Name every column. Head cells label columns; they aren’t page headings.
 - **Names.** Give every Dynamic and Tree table an accessible name.
 - **Controls.** Name icon-only controls, such as “Actions for Ava Thompson”.
+
 - **Selection.** Color is never the only cue: the box is checked and the head row says “2 selected”.
 - **Removed row.** When the focused row is removed, focus moves to the next row’s name, or the previous one. It never moves to that row’s buttons, so a repeat press can’t remove a second row. The first button is one Tab away. See Accessibility.
 - **Last row removed.** When the last row is removed, focus moves to the empty state, or else to the table’s scroll area.
@@ -278,8 +253,8 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 1. **Head row.** Names the columns, over a bold line.
 2. **Rows.** Your `rows`, or `items` on a Tree table, divided by thin lines. Only a Static table can stripe them, with `striped`.
-3. **Footer** (optional). Holds the range, page-size Select and Pagination, from the `footer` slot. On narrow screens it wraps, and the pager stays at the end.
-4. **Empty state.** When `empty` is true, `emptyState` replaces the whole table, caption and footer included. Without `emptyState`, the table renders as usual.
+3. **Footer** (optional). The range, page size and pager, from the `footer` slot. On narrow screens it wraps.
+4. **Empty state.** When `empty` is true, `emptyState` replaces the whole table. Without `emptyState`, the table renders as usual.
 
 `Table` draws `footer` and `emptyState` only around a Static table. Dynamic and Tree tables draw their own.
 
@@ -323,7 +298,7 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 4. **Footer.** The range and pager, on a table that pages. Narrow screens drop the range.
 5. **Message row.** Shows loading and errors across every column, under the head row. Empty and no results replace the whole table with `EmptyState`.
 6. **Checkbox column.** With `isSelectable`, as wide as a row is tall, with select-all on top.
-7. **Bulk bar.** The head row while rows are selected, at the same height. “Select all rows” stays put, beside the count and `bulkActions`. Labels cross-fade in place.
+7. **Bulk bar.** The head row while rows are selected, at the same height. “Select all rows” stays put, beside the count and `bulkActions`. Labels cross-fade in place. The head row shows the count and up to three actions; the rest sit in a menu.
 8. **Frozen column.** With `isFrozen`, the first column, plus the title column beside checkboxes, opaque, with a stronger divider while scrolled. With `isEndFrozen`, the last column under 768, with a divider while columns lie under it.
 9. **Resize handle.** With `isResizable`, on every column but the last. It sits on the column’s end edge, as tall as the head cell. A line shows on hover, drag and focus.
 
@@ -585,11 +560,11 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 
 ## Examples
 
-- **Striped** (Appearance). Use when people need help reading across a row.
-- **Bordered** (Appearance). Use when you want a frame and lines between columns.
-- **Framed and lines** (Appearance). Use a frame beside other content or in a modal.
+- **Striped** (Appearance). Plain is the default, and suits a table that spans its Section. Stripe a Static table when people need help reading across a row.
+- **Bordered** (Appearance). On a Static table, when you want both a frame and vertical lines.
+- **Framed and lines** (Appearance). Frame a Static table that sits beside other content or in a modal. Add vertical lines, on a Static or Dynamic table, when columns need clear separation.
 - **Default rows** (Rows and cells). The default row size is 40, with a title column.
-- **Sizes** (Rows and cells). Pick the row size by how much each row holds.
+- **Sizes** (Rows and cells). Pick 32, 40 or 48 by how much each row holds, not by screen width. 40 is the default on every table.
 - **Cells** (Rows and cells). A cell can add a second line or a leading element, or show loading or an error.
 - **Head cells** (Rows and cells). A heading can carry a type icon, align three ways or truncate.
 - **Hidden column header** (Rows and cells). Use only when the cells say what the column holds, such as row actions.

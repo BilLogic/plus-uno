@@ -8,8 +8,6 @@ A dialog over a dimmed page that holds one task. People finish or close it befor
 
 **Use it when** the next step has to happen before anything else can.
 
-**Use something else when** people can go on without answering: a Panel to read or edit beside the page, a Flag to report what happened. See [Alternatives](#alternatives).
-
 Also asked as: confirm, confirmation dialog, destructive confirm, popup window, alert dialog.
 
 **Import:** `import { Modal } from '@/components';`
@@ -31,6 +29,8 @@ Also asked as: confirm, confirmation dialog, destructive confirm, popup window, 
 Use a Modal for a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
 
 Use `Dialog` instead only to draw the panel in docs or a mockup, with no modal behavior.
+
+When people can go on without answering, it is not a Modal: see [Alternatives](#alternatives).
 
 Do: Use 6-col for a confirm with one line and two buttons.
 Don't: Don't use 10-col for a one-line confirm, which leaves the width empty.
@@ -224,32 +224,6 @@ Pick a type by what the person has to do. Each is a layout of the title, body an
 - **Acknowledge.** One thing to read and accept.
 - **Steps.** A short ordered sequence.
 
-## Anatomy
-
-An Active Modal at the 8-col width with a short form shows every part.
-
-1. **Blanket.** The dimmed layer that covers the screen and centers the Modal.
-2. **Header.** The title and the Close button, level with the title's first line. Tabs, if any, sit under the title.
-3. **Body.** Text, a list, fields or a table.
-4. **Footer** (optional). The buttons.
-
-### Dialog
-
-The panel on the Blanket is the `Dialog`. Its header can carry more than a title.
-
-### Blanket
-
-A press on the Blanket closes the Modal, unless it is a confirm or set to stay open. With a menu or list open inside, the first press closes only that. Let the Blanket place the Modal, and never shift the panel.
-
-Layers above the page stack like this:
-
-- The last one opened is on top, and Escape closes it first.
-- Flags stay above everything, so people can read and press them over a Modal.
-- Popups and Flags show above an in-page Modal.
-- A Modal covers the floating Sidebar and Panel.
-
-### Blanket motion
-
 ## Widths
 
 A width is a number of screen grid columns plus the Modal's pad. It grows with the screen until the grid reaches its cap, and the Sidebar never changes it. On a narrow screen or page area, the Modal stops at the Blanket's side pad.
@@ -280,6 +254,27 @@ A Modal usually covers the whole screen. An in-page Modal covers one part of it,
 
 Never open an in-page Modal on another Modal, or two in one part of the page.
 
+## Composition
+
+What the panel and the Blanket behind it can hold.
+
+### Dialog
+
+The panel on the Blanket is the `Dialog`. Its header can carry more than a title.
+
+### Blanket
+
+A press on the Blanket closes the Modal, unless it is a confirm or set to stay open. With a menu or list open inside, the first press closes only that. Let the Blanket place the Modal, and never shift the panel.
+
+Layers above the page stack like this:
+
+- The last one opened is on top, and Escape closes it first.
+- Flags stay above everything, so people can read and press them over a Modal.
+- Popups and Flags show above an in-page Modal.
+- A Modal covers the floating Sidebar and Panel.
+
+### Blanket motion
+
 ## Key states
 
 - **Long title.** A title runs past one line.
@@ -291,6 +286,15 @@ Never open an in-page Modal on another Modal, or two in one part of the page.
 - **Loading without a content skeleton.** The content is loading and has no skeleton of its own.
 
 - **With a form.** Use when the task has fields; a blocked submit keeps the Modal open, as in Forms.
+
+## Parts
+
+An Active Modal at the 8-col width with a short form shows every part.
+
+1. **Blanket.** The dimmed layer that covers the screen and centers the Modal.
+2. **Header.** The title and the Close button, level with the title's first line. Tabs, if any, sit under the title.
+3. **Body.** Text, a list, fields or a table.
+4. **Footer** (optional). The buttons.
 
 ## Slots
 

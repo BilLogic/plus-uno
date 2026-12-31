@@ -4,6 +4,7 @@ import { removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import Table, { TABLE_KINDS } from './Table';
+import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { Button, ButtonItem, DropdownMenu, IconButton, ListRow, Modal, ROW_ACTION_MENU_WIDTH, RowAction, RowLink, StaticTable, StatusTag } from '@/components';
 import PlusEmptyState from '../../messaging/EmptyState';
 
@@ -134,6 +135,24 @@ export const StaticKind = {
 };
 
 /** A Dynamic table: people sort, page or act on it. It draws its own footer. */
+export const Anatomy = {
+    name: 'Anatomy',
+    render: () => (
+        <LiveAnatomy
+            live
+            width={1024}
+            title="A table with its parts numbered"
+            parts={[
+                { selector: 'thead', label: 'Head row', at: 'start' },
+                { selector: 'tbody', label: 'Rows', at: 'middle' },
+                { selector: '.plus-table-footer', label: 'Footer', at: 'end' },
+            ]}
+        >
+            <Table title="Team members" kind="dynamic" tableProps={dynamicProps} />
+        </LiveAnatomy>
+    ),
+};
+
 export const DynamicKind = {
     name: 'Dynamic table',
     render: () => (

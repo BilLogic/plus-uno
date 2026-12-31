@@ -20,11 +20,7 @@ Also asked as: data table, interactive table.
 
 ## Usage
 
-Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
-
-Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
-
-When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
+Use a Dynamic table when people sort, filter, search, select, page, expand rows or use row actions. For example, sessions or records that people work through.
 
 ## Motion
 
@@ -47,6 +43,8 @@ Don't: Don’t wrap cells into rows of uneven height.
 ### Give a column a sortable key. {#give-a-column-a-sortable-key}
 
 Sort dates by their time order, not by the text people read.
+
+Open a Dynamic table sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
 
 Do: Give each date a sort key, so dates sort by time.
 Don't: Don’t leave dates to sort alphabetically as text.
@@ -103,7 +101,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 4. **Footer.** The range and pager, on a table that pages. Narrow screens drop the range.
 5. **Message row.** Shows loading and errors across every column, under the head row. Empty and no results replace the whole table with `EmptyState`.
 6. **Checkbox column.** With `isSelectable`, as wide as a row is tall, with select-all on top.
-7. **Bulk bar.** The head row while rows are selected, at the same height. “Select all rows” stays put, beside the count and `bulkActions`. Labels cross-fade in place.
+7. **Bulk bar.** The head row while rows are selected, at the same height. “Select all rows” stays put, beside the count and `bulkActions`. Labels cross-fade in place. The head row shows the count and up to three actions; the rest sit in a menu.
 8. **Frozen column.** With `isFrozen`, the first column, plus the title column beside checkboxes, opaque, with a stronger divider while scrolled. With `isEndFrozen`, the last column under 768, with a divider while columns lie under it.
 9. **Resize handle.** With `isResizable`, on every column but the last. It sits on the column’s end edge, as tall as the head cell. A line shows on hover, drag and focus.
 

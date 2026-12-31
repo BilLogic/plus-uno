@@ -86,7 +86,6 @@ import * as LeaveSlotModalScreenStories from '../../../screens/toolkit/sessions/
 
 **Use it when** the next step has to happen before anything else can.
 
-**Use something else when** people can go on without answering: a <DocsLink id="components-containers-panel">Panel</DocsLink> to read or edit beside the page, a <DocsLink id="components-messaging-flag">Flag</DocsLink> to report what happened. See [Alternatives](#alternatives).
 
 <DocsTabs of={ModalStories}>
 
@@ -120,28 +119,21 @@ Pick a type by what the person has to do. Each is a layout of the title, body an
 <TypeCard of={ModalStories.TypeSteps} to="#steps" title="Steps">A short ordered sequence.</TypeCard>
 </TypeGrid>
 
-<ComponentExample of={ModalStories.TypePassive} title="Passive" description="Use when there is something to read and nothing to decide." />
+<ComponentExample of={ModalStories.TypePassive} title="Passive" />
 
-<ComponentExample of={ModalStories.TypeActive} title="Active" description="Use when the person has to choose, confirm or fill in a few fields." />
+<ComponentExample of={ModalStories.TypeActive} title="Active" />
 
-<ComponentExample of={ModalStories.TypeAcknowledge} title="Acknowledge" description="Use when the person has to read one thing and accept it." />
+<ComponentExample of={ModalStories.TypeAcknowledge} title="Acknowledge" />
 
-<ComponentExample of={ModalStories.TypeSteps} title="Steps" description="Use when a short task has to happen in order, with Back and Next." />
+<ComponentExample of={ModalStories.TypeSteps} title="Steps" />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Anatomy
+## Composition
 
-An Active Modal at the 8-col width with a short form shows every part.
-
-<ComponentExample of={ModalStories.AnatomyActive} />
-
-1. **Blanket.** The dimmed layer that covers the screen and centers the Modal.
-2. **Header.** The title and the Close button, level with the title's first line. Tabs, if any, sit under the title.
-3. **Body.** Text, a list, fields or a table.
-4. **Footer** (optional). The buttons.
+What the panel and the Blanket behind it can hold.
 
 <DocsCanvasShell description="A modal with its title, description and a section.">
     <DsCanvasQuiet of={HeadingOutlineStories.ModalTitle} />
@@ -405,6 +397,8 @@ Use a Modal for a confirm, a rare critical task with fewer than five fields, or 
 
 Use `Dialog` instead only to draw the panel in docs or a mockup, with no modal behavior.
 
+When people can go on without answering, it is not a Modal: see [Alternatives](#alternatives).
+
 <DoDontPair
     stacked="The two widths only compare at full size."
     doExample={<DialogWidthMatchesContent />}
@@ -446,7 +440,7 @@ There are {DIALOG_WIDTHS.length} widths. The default is `6-col`.
 A confirm asked inside an open Modal keeps that Modal's width.
 
 <details>
-<summary>Agent questions</summary>
+<summary>Agent questions: how an AI approval shows in a Modal</summary>
 
 ### Agent questions
 
@@ -461,7 +455,7 @@ When an AI agent needs your approval, only one question is on screen at a time.
 </details>
 
 <details>
-<summary>Dialog</summary>
+<summary>Dialog, the panel on its own: parts, states and accessibility</summary>
 
 ### Dialog
 
@@ -504,6 +498,21 @@ Give a Dialog with no title a name of its own, with `ariaLabel`.
 - `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
 
 </details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+An Active Modal at the 8-col width with a short form shows every part.
+
+<ComponentExample of={ModalStories.AnatomyActive} />
+
+1. **Blanket.** The dimmed layer that covers the screen and centers the Modal.
+2. **Header.** The title and the Close button, level with the title's first line. Tabs, if any, sit under the title.
+3. **Body.** Text, a list, fields or a table.
+4. **Footer** (optional). The buttons.
 
 </div>
 
@@ -661,6 +670,9 @@ Pass at least one button for any decision. With none, the Dialog draws no footer
 - In a type-the-name confirm, say in the caption why the Danger button is disabled until the name matches.
 - Use a column width. A fixed width does not shrink on a narrow screen, so the Blanket scrolls.
 
+<details>
+<summary>Keys</summary>
+
 <DocsTable>
 <thead>
 <tr><th>Key</th><th>Result</th></tr>
@@ -671,6 +683,8 @@ Pass at least one button for any decision. With none, the Dialog draws no footer
 <tr><td>Left, Right</td><td>Moves between tabs. The tab names its panel.</td></tr>
 </tbody>
 </DocsTable>
+
+</details>
 
 </div>
 

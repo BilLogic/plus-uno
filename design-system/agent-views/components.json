@@ -22637,6 +22637,7 @@
       ],
       "stories": [
         "StaticKind",
+        "Anatomy",
         "DynamicKind",
         "TreeKind",
         "TableAsChild",

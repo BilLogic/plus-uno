@@ -16,13 +16,22 @@ Also asked as: basic table.
 
 ## Usage
 
-Use a Static table for a grid people only read, such as a record, a summary or a rate card.
-
-Put search, filters and actions in the Section header.
+Use a Static table when people only read it. For example, a record, a summary or a rate card.
 
 ## Best practices
 
+### Put a plain table in a Section. {#put-a-plain-table-in-a-section}
+
+**Checked:** Review
+
+The Section gives the table its title. Put search, filters and actions in the Section header.
+
+Do: Span the Section, directly under its header.
+Don't: Don’t add a frame or card, which breaks alignment with the header.
+
 ### Right-align numbers. {#right-align-numbers}
+
+**Checked:** Review
 
 Align each heading with its cells, for numbers and row actions too.
 
@@ -31,12 +40,16 @@ Don't: Don’t left-align amounts, which makes them hard to compare.
 
 ### Name the record in one column. {#name-the-record-in-one-column}
 
+**Checked:** Review
+
 Emphasis shows which column names the row. A Static table lets you choose it; other tables use the first column.
 
 Do: Emphasize only the column that names the row.
 Don't: Don’t emphasize every cell, or nothing stands out.
 
 ### Keep a cell to one line. {#keep-a-cell-to-one-line}
+
+**Checked:** Review
 
 Long text ends in an ellipsis, and the Tooltip shows it only while clipped. Headings stay on one line too. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 

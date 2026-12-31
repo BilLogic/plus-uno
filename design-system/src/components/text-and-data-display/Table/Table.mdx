@@ -105,6 +105,7 @@ export const foldedFigmaMeta = {
     "view": {
       "prefix": "Static table",
       "rules": [
+        "Put a plain table in a Section.",
         "Right-align numbers.",
         "Name the record in one column.",
         "Keep a cell to one line."
@@ -213,11 +214,11 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 ## Types
 
-<ComponentExample of={TableStories.StaticKind} title="Static table" description="Use when people only read the rows." />
+<ComponentExample of={TableStories.StaticKind} title="Static table" description="Rows people only read." />
 
-<ComponentExample of={TableStories.DynamicKind} title="Dynamic table" description="Use when people sort, page or act on rows." />
+<ComponentExample of={TableStories.DynamicKind} title="Dynamic table" description="Rows people sort, page or act on." />
 
-<ComponentExample of={TableStories.TreeKind} title="Tree table" description="Use when rows nest under a parent." />
+<ComponentExample of={TableStories.TreeKind} title="Tree table" description="Rows that nest under a parent." />
 
 </div>
 
@@ -225,11 +226,11 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 ## Appearance
 
-<ComponentExample of={StaticTableStories.Striped} title="Striped" description="Use when people need help reading across a row." />
+<ComponentExample of={StaticTableStories.Striped} title="Striped" description="Plain is the default, and suits a table that spans its Section. Stripe a Static table when people need help reading across a row." />
 
-<ComponentExample of={StaticTableStories.Bordered} title="Bordered" description="Use when you want a frame and lines between columns." />
+<ComponentExample of={StaticTableStories.Bordered} title="Bordered" description="On a Static table, when you want both a frame and vertical lines." />
 
-<ComponentExample of={StaticTableStories.FramedAndLines} title="Framed and lines" description="Use a frame beside other content or in a modal." />
+<ComponentExample of={StaticTableStories.FramedAndLines} title="Framed and lines" description="Frame a Static table that sits beside other content or in a modal. Add vertical lines, on a Static or Dynamic table, when columns need clear separation." />
 
 </div>
 
@@ -239,7 +240,7 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 <ComponentExample of={StaticTableStories.Overview} title="Default rows" description="The default row size is 40, with a title column." />
 
-<ComponentExample of={StaticTableStories.Sizes} title="Sizes" description="Pick the row size by how much each row holds." />
+<ComponentExample of={StaticTableStories.Sizes} title="Sizes" description="Pick 32, 40 or 48 by how much each row holds, not by screen width. 40 is the default on every table." />
 
 <ComponentExample of={StaticTableStories.Cells} title="Cells" description="A cell can add a second line or a leading element, or show loading or an error." />
 
@@ -660,49 +661,16 @@ Choose by what people do with the rows. Stop at the first yes.
 
 <DocsTable>
 <thead>
-<tr><th>Question</th><th>Type</th></tr>
+<tr><th>Use it when</th><th>Type</th><th>For example</th></tr>
 </thead>
 <tbody>
-<tr><td>Does any row nest under another? Nesting wins, even when the table is interactive.</td><td>Tree table</td></tr>
-<tr><td>Can people act on the table: sort, filter, select, page, expand rows or use row actions?</td><td>Dynamic table</td></tr>
-<tr><td>Otherwise, people only read it.</td><td>Static table</td></tr>
+<tr><td>Rows nest under another, up to three levels. Nesting wins, even when people also act on rows.</td><td>Tree table</td><td>Units and lessons, or a folder of sessions</td></tr>
+<tr><td>People sort, filter, search, select, page, expand rows or use row actions.</td><td>Dynamic table</td><td>Sessions or records that people work through</td></tr>
+<tr><td>Otherwise: people only read it.</td><td>Static table</td><td>A record, a summary or a rate card</td></tr>
 </tbody>
 </DocsTable>
 
-### Tree table usage
-
-Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
-
-### Dynamic table usage
-
-Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
-
-Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
-
-When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
-
-### Static table usage
-
-Use a Static table for a grid people only read, such as a record, a summary or a rate card.
-
-Put search, filters and actions in the Section header.
-
-### Appearance
-
-Plain is the default, and suits a table that spans its Section.
-
-<DocsTable>
-<thead>
-<tr><th>Option</th><th>Use when</th><th>Tables</th></tr>
-</thead>
-<tbody>
-<tr><td>Striped rows</td><td>People need help reading across a row.</td><td>Static</td></tr>
-<tr><td>Vertical lines</td><td>Columns need clear separation.</td><td>Static, Dynamic</td></tr>
-<tr><td>Frame</td><td>The table sits beside other content or in a modal.</td><td>Static</td></tr>
-<tr><td>Bordered</td><td>You want both a frame and vertical lines.</td><td>Static</td></tr>
-<tr><td>Row size <code>32</code>, <code>40</code> or <code>48</code></td><td>Choose by how much each row holds, not by screen width. <code>40</code> is the default.</td><td>All</td></tr>
-</tbody>
-</DocsTable>
+For striping, lines, frame and row size, see Appearance, and Rows and cells, on the Examples tab.
 
 ### Rows that open and row actions
 
@@ -734,10 +702,12 @@ For when a row opens and what its word says, see <a target="_top" href="./?path=
 
 ## Parts
 
+<ComponentExample of={TableStories.Anatomy} />
+
 1. **Head row.** Names the columns, over a bold line.
 2. **Rows.** Your `rows`, or `items` on a Tree table, divided by thin lines. Only a Static table can stripe them, with `striped`.
-3. **Footer** (optional). Holds the range, page-size Select and Pagination, from the `footer` slot. On narrow screens it wraps, and the pager stays at the end.
-4. **Empty state.** When `empty` is true, `emptyState` replaces the whole table, caption and footer included. Without `emptyState`, the table renders as usual.
+3. **Footer** (optional). The range, page size and pager, from the `footer` slot. On narrow screens it wraps.
+4. **Empty state.** When `empty` is true, `emptyState` replaces the whole table. Without `emptyState`, the table renders as usual.
 
 `Table` draws `footer` and `emptyState` only around a Static table. Dynamic and Tree tables draw their own.
 
@@ -759,6 +729,9 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 <tr><td>Empty</td><td>The empty state replaces the table.</td></tr>
 </tbody>
 </DocsTable>
+
+<details>
+<summary>Parts and states of each table type: Static, Dynamic, Tree</summary>
 
 ### Static table parts
 
@@ -791,7 +764,7 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 4. **Footer.** The range and pager, on a table that pages. Narrow screens drop the range.
 5. **Message row.** Shows loading and errors across every column, under the head row. Empty and no results replace the whole table with `EmptyState`.
 6. **Checkbox column.** With `isSelectable`, as wide as a row is tall, with select-all on top.
-7. **Bulk bar.** The head row while rows are selected, at the same height. “Select all rows” stays put, beside the count and `bulkActions`. Labels cross-fade in place.
+7. **Bulk bar.** The head row while rows are selected, at the same height. “Select all rows” stays put, beside the count and `bulkActions`. Labels cross-fade in place. The head row shows the count and up to three actions; the rest sit in a menu.
 8. **Frozen column.** With `isFrozen`, the first column, plus the title column beside checkboxes, opaque, with a stronger divider while scrolled. With `isEndFrozen`, the last column under 768, with a divider while columns lie under it.
 9. **Resize handle.** With `isResizable`, on every column but the last. It sits on the column’s end edge, as tall as the head cell. A line shows on hover, drag and focus.
 
@@ -834,6 +807,8 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 </tbody>
 </DocsTable>
 
+</details>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -842,7 +817,7 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 
 ### Put a plain table in a Section.
 
-The Section gives the table its title and a place for search, filters and actions.
+The Section gives the table its title. Put search, filters and actions in the Section header.
 
 <RuleTag kind="review" />
 
@@ -916,6 +891,8 @@ Long text ends in an ellipsis, and the Tooltip shows it only while clipped. Head
 ### Give a column a sortable key.
 
 Sort dates by their time order, not by the text people read.
+
+Open a Dynamic table sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
 
 <DoDontPair
     doExample={<SortableKeyColumn />}
@@ -1018,6 +995,9 @@ On rows with links or buttons, let only the chevron open them.
 - **Headings.** Name every column. Head cells label columns; they aren’t page headings.
 - **Names.** Give every Dynamic and Tree table an accessible name.
 - **Controls.** Name icon-only controls, such as “Actions for Ava Thompson”.
+<details>
+<summary>Built in for you: focus, scrolling, screen readers and keys</summary>
+
 - **Selection.** Color is never the only cue: the box is checked and the head row says “2 selected”.
 - **Removed row.** When the focused row is removed, focus moves to the next row’s name, or the previous one. It never moves to that row’s buttons, so a repeat press can’t remove a second row. The first button is one Tab away. See <a target="_top" href="./?path=/docs/foundations-accessibility--docs#foundation-focus">Accessibility</a>.
 - **Last row removed.** When the last row is removed, focus moves to the empty state, or else to the table’s scroll area.
@@ -1087,6 +1067,8 @@ Right and Left swap in right-to-left layouts.
 - **Try again.** For pointers and touch; keyboard users press Right on the parent.
 - **Loading.** A loading parent is `aria-busy`.
 - **Failed load.** It is announced: “Roosevelt K-8 didn't load. Try again.” The parent is described by “Didn’t load.” while open.
+
+</details>
 
 </div>
 

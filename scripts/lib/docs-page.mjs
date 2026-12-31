@@ -876,6 +876,17 @@ function withoutBlocks(text, titles) {
   return drop.size ? lines.filter((_, i) => !drop.has(i)).join('\n').trim() : text;
 }
 
+/** A folded view with no usage section of its own reads its row of the page's type table. */
+function typeRow(page, prefix) {
+  const text = page.sections.find((s) => s.title === 'Usage');
+  const all = [text?.text, ...(text?.subsections ?? []).map((s) => s.text)].join('\n');
+  const row = all.split('\n').map((l) => l.split('|').map((c) => c.trim())).find((c) => c[2] === prefix);
+  if (!row) return null;
+  const example = `${row[3].charAt(0).toLowerCase()}${row[3].slice(1)}`;
+  const when = row[1].replace(/^Otherwise: /, '');
+  return { title: 'Usage', level: 2, text: `Use a ${prefix} when ${when.charAt(0).toLowerCase()}${when.slice(1)} For example, ${example}.`, subsections: [] };
+}
+
 /**
  * A component whose docs page folded into another page reads that page through
  * its own `view`, so its doc and its rank are its own sections and not the
@@ -904,7 +915,7 @@ export function foldedViewOf(page, name) {
   return {
     ...page,
     title: view.prefix,
-    sections: [own('Usage', 'usage'), own('Parts', 'parts'), best, own('Accessibility', 'accessibility')].filter(Boolean),
+    sections: [own('Usage', 'usage') ?? typeRow(page, view.prefix), own('Parts', 'parts'), best, own('Accessibility', 'accessibility')].filter(Boolean),
     alternatives: [],
     examples: [],
     rules,

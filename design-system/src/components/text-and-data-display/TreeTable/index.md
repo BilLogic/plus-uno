@@ -18,7 +18,7 @@ Also asked as: table tree, nested table.
 
 ## Usage
 
-Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
+Use a Tree table when rows nest under another, up to three levels. Nesting wins, even when people also act on rows. For example, units and lessons, or a folder of sessions.
 
 ## Motion
 

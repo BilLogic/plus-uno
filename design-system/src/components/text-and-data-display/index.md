@@ -26,7 +26,7 @@ authored half, counted rather than assumed.
   - For several lines of code or a snippet with line numbers, use `CodeBlock`.
 - **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence, a config file.
   - For a name or short phrase inside a sentence, use `Code`.
-- **[DynamicTable](DynamicTable/index.md)** — Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
+- **[DynamicTable](DynamicTable/index.md)** — Use a Dynamic table when people sort, filter, search, select, page, expand rows or use row actions. For example, sessions or records that people work through.
 - **[Facts](Facts/index.md)** — Use `Facts` to show a few facts about one thing, such as a school's name and the date it was created, when the reader only needs to read them.
   - For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
   - For facts about many things in rows, use `Table`.
@@ -38,7 +38,7 @@ authored half, counted rather than assumed.
 - **[SortableTree](SortableTree/index.md)** — No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such as the sections of a handbook or the lessons in a course.
   - For a flat list people put in order, use `SortableList`.
   - For nested items people pick or check, use `Tree`.
-- **[StaticTable](StaticTable/index.md)** — Use a Static table for a grid people only read, such as a record, a summary or a rate card.
+- **[StaticTable](StaticTable/index.md)** — Use a Static table when people only read it. For example, a record, a summary or a rate card.
 - **[SwipeList](SwipeList/index.md)** — No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
   - For actions that should always show, use `Table` or `DynamicTable`.
   - For a few actions on one item, use `DropdownMenu`.
@@ -59,7 +59,7 @@ authored half, counted rather than assumed.
   - For items that each have columns of data, use `TreeTable`.
   - For expandable sections of content, use `Accordion`.
   - For one path chosen one column per level, use `Cascader`.
-- **[TreeTable](TreeTable/index.md)** — Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
+- **[TreeTable](TreeTable/index.md)** — Use a Tree table when rows nest under another, up to three levels. Nesting wins, even when people also act on rows. For example, units and lessons, or a folder of sessions.
 - **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
   - For dated events in chronological order, use `Timeline`.
   - For nested rows with several columns of data, use `TreeTable`.
