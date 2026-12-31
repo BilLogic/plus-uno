@@ -1341,6 +1341,6 @@ html[data-color-mode="dark"] .docs-story {
 @media (min-width: 992px) {
     .sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story:has(.plus-dropdown-menu, .plus-popup) {
         overflow: clip !important;
-        overflow-clip-margin: 12px;
+        overflow-clip-margin: 12px; /* docs-literal: the reach of a menu shadow, not spacing; a token calc here reads as 0 in Chromium */
     }
 }
