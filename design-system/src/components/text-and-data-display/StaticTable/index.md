@@ -70,7 +70,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Disabled | Faint text, no pointer events, `aria-disabled`. |
 | Invalid | A cell with `state: 'error'` uses the danger color. |
 
-Token names for this table are listed under Slots, in the Code tab of `Table`.
+The Code tab of `Table` lists this table's token names.
 
 ## Props
 

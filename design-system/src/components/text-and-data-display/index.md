@@ -42,7 +42,7 @@ authored half, counted rather than assumed.
 - **[SwipeList](SwipeList/index.md)** — No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
   - For actions that should always show, use `Table` or `DynamicTable`.
   - For a few actions on one item, use `DropdownMenu`.
-- **[Table](Table/index.md)** — Use a table to compare records across the same columns. Place it in a Section, spanning its full width. See Section with a table.
+- **[Table](Table/index.md)** — Use a table, or data grid, to compare records across the same columns, with sorting and paging when the list needs them. Place it in a Section, spanning its full width. See Section with a table.
   - For a few objects people scan one by one, use `Card`.
   - For the labels and values of one record, use `Facts`.
   - For rows people put in order by dragging, use `SortableList`.

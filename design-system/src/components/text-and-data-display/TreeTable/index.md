@@ -90,7 +90,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Expanded, collapsed, loading | The chevron points down or right, or becomes a spinner. |
 | Disabled | No disabled rows. |
 
-Token names for this table are listed under Slots, in the Code tab of `Table`.
+The Code tab of `Table` lists this table's token names.
 
 ## Props
 

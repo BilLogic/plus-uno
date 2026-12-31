@@ -4,7 +4,7 @@
 
 ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type="confirm"` gives it an alert dialog's role and rules. It opens in the browser's top layer. One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline="static"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.
 
-A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a confirmation dialog.
+A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a dialog or confirmation dialog.
 
 Also asked as: confirm, confirmation dialog, destructive confirm, popup window, alert dialog.
 
@@ -280,7 +280,7 @@ import { Button, Modal } from '@/components';
 ### Keyboard and screen reader behavior
 
 - **Focus.** It moves to the first control on open, usually Close, and stays inside. The page behind stops scrolling.
-- **Closing.** Escape, Close and a Blanket press close the Modal, and focus returns to what opened it. From a keyboard, people close it from inside.
+- **Closing.** Escape, Close and a Blanket press close the Modal, except that a confirm ignores Blanket presses. Focus returns to what opened it.
 - **Roles.** The panel is a `dialog`, or an `alertdialog` in a confirm. The Blanket has no role.
 - **Confirm.** A screen reader reads its title, description and body as it opens. Escape and Close cancel it.
 - **Confirm focus.** It starts on `secondaryButton`, or on the one button in a custom footer that isn't drawn or marked as the action. With no safe button, a disabled one or more than one, it starts on Close. Enter never presses the action, but it does press the secondary.

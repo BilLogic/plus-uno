@@ -4,7 +4,7 @@
 
 Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).
 
-A table lists records in rows and columns, for people to read, act on or open.
+A data table lists records in rows and columns, for people to read, sort, page through or open.
 
 Also asked as: list of records, data table on a page, table with sortable columns, records with filters, rows and columns, grid, table pattern.
 
@@ -24,7 +24,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 ## Usage
 
-Use a table to compare records across the same columns. Place it in a Section, spanning its full width. See Section with a table.
+Use a table, or data grid, to compare records across the same columns, with sorting and paging when the list needs them. Place it in a Section, spanning its full width. See Section with a table.
 
 ### Type guidance
 
@@ -307,7 +307,7 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 | Disabled | Faint text, no pointer events, `aria-disabled`. |
 | Invalid | A cell with `state: 'error'` uses the danger color. |
 
-Token names for this table are listed under Slots, in the Code tab of `Table`.
+The Code tab of `Table` lists this table's token names.
 
 ### Dynamic table parts
 
@@ -332,7 +332,7 @@ Token names for this table are listed under Slots, in the Code tab of `Table`.
 | Disabled | No disabled rows. A disabled group also disables sorting and selection. |
 | Rows selected | The head row becomes the bulk bar; selected rows are filled. |
 
-Token names for this table are listed under Slots, in the Code tab of `Table`.
+The Code tab of `Table` lists this table's token names.
 
 ### Tree table parts
 
@@ -352,7 +352,7 @@ Token names for this table are listed under Slots, in the Code tab of `Table`.
 | Expanded, collapsed, loading | The chevron points down or right, or becomes a spinner. |
 | Disabled | No disabled rows. |
 
-Token names for this table are listed under Slots, in the Code tab of `Table`.
+The Code tab of `Table` lists this table's token names.
 
 ## Slots
 

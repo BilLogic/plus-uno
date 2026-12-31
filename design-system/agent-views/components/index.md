@@ -90,11 +90,11 @@ A container holds and arranges other components: it owns the frame and leaves yo
 |   | [`Page`](../../src/components/containers/Page/Page.mdx) | `import { Page } from '@/components';` | The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading. |
 | Blocks | [`Section`](../../src/components/containers/Section/Section.mdx) | `import { Section } from '@/components';` | A span of the page grid under one heading: a header, a body, and an optional side, detail and footer. The header owns the title row, the views and the filters. |
 |   | [`Card`](../../src/components/containers/Card/Card.mdx) | `import { Card } from '@/components';` | A container for one student, session, metric or other object, with slots for an image, header, body and footer. |
-| Overlays | [`Modal`](../../src/components/containers/Modal/Modal.mdx) | `import { Modal } from '@/components';` | A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a confirmation dialog. |
+| Overlays | [`Modal`](../../src/components/containers/Modal/Modal.mdx) | `import { Modal } from '@/components';` | A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a dialog or confirmation dialog. |
 |   | [`Panel`](../../src/components/containers/Panel/Panel.mdx) | `import { Panel } from '@/components';` | A full-height layer with no Blanket. Two types: Details, a record on the right of the Page, and Notifications, the Inbox beside the Sidebar. |
 |   | [`Popup`](../../src/components/containers/Popup/Popup.mdx) | `import { Popup } from '@/components';` | A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. Also called a popover or a hover card. |
 
-[`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. A table lists records in rows and columns, for people to read, act on or open.
+[`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. A data table lists records in rows and columns, for people to read, sort, page through or open.
 
 ## UI components (129)
 

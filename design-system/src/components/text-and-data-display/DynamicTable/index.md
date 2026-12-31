@@ -118,7 +118,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Disabled | No disabled rows. A disabled group also disables sorting and selection. |
 | Rows selected | The head row becomes the bulk bar; selected rows are filled. |
 
-Token names for this table are listed under Slots, in the Code tab of `Table`.
+The Code tab of `Table` lists this table's token names.
 
 ## Props
 
