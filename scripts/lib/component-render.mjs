@@ -30,7 +30,7 @@
  * hint adds it.
  */
 
-import { GROUPED, PROP_GROUPS, propGroupOf } from '../../design-system/src/storybook-docs/lib/prop-groups.js';
+import { GROUPED, PROP_GROUPS, propGroupOf } from '../../design-system/src/lib/propGroups.js';
 import path from 'node:path';
 import { contextLabel, contextLines, contextList } from './component-context.mjs';
 

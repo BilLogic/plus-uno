@@ -20,7 +20,7 @@ import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '..
 import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './ModalCases.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import { groupArgTypes } from '@/storybook-docs/lib/prop-groups.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /** The stand-in screen the docs draw the overlay at: the Large mode, and a short page. */
 const SCREEN = { width: 1024, height: 520 };

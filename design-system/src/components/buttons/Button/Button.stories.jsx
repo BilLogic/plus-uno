@@ -11,7 +11,7 @@ import Button, { BUTTON_APPEARANCES, BUTTON_SPACINGS } from './Button';
 import { CountTag, FooterActions, Icon, SectionMessage } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
-import { groupArgTypes } from '@/storybook-docs/lib/prop-groups.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 const icons = {
     'none': null,
     'plus': 'plus',

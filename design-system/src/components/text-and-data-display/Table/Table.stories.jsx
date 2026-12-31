@@ -7,7 +7,7 @@ import Table, { TABLE_KINDS } from './Table';
 import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { Button, ButtonItem, DropdownMenu, IconButton, ListRow, Modal, ROW_ACTION_MENU_WIDTH, RowAction, RowLink, StaticTable, StatusTag } from '@/components';
 import PlusEmptyState from '../../messaging/EmptyState';
-import { groupArgTypes } from '@/storybook-docs/lib/prop-groups.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const MEMBERS = [
     { id: 'jordan', name: 'Jordan Blake', role: 'Tutor', status: 'Active', sessions: 12 },
