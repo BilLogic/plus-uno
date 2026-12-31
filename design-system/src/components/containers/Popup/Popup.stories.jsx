@@ -153,10 +153,10 @@ export const TypeContent = {
 /* --------------------------------------------------------------- anatomy */
 
 const ANATOMY_PARTS = [
-    { selector: '.plus-filter-menu__trigger', label: 'Trigger', side: 'end', at: 'middle' },
+    { selector: '.plus-filter-menu__trigger', label: 'Trigger', side: 'end', at: 'middle', outset: -3 },
     { selector: '.plus-filter-menu', label: 'Layer', side: 'end', at: 'start', holds: true },
-    { selector: '.plus-filter-menu__categories', label: 'Categories', side: 'end', at: 'middle' },
-    { selector: '.plus-filter-menu__footer', label: 'Footer', side: 'end', at: 'end' },
+    { selector: '.plus-filter-menu__categories', label: 'Categories', side: 'end', at: 'middle', outset: 4 },
+    { selector: '.plus-filter-menu__footer', label: 'Footer', side: 'end', at: 'end', outset: 4 },
 ];
 
 export const AnatomyFilterMenu = {

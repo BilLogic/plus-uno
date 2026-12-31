@@ -144,9 +144,9 @@ export const Anatomy = {
             width={1024}
             title="A table with its parts numbered"
             parts={[
-                { selector: 'thead', label: 'Head row', at: 'start', outset: -4 },
-                { selector: 'tbody', label: 'Rows', at: 'middle', outset: -4 },
-                { selector: '.plus-table-footer', label: 'Footer', at: 'end' },
+                { selector: 'thead', label: 'Head row', at: 'start', outset: -4, outsetX: 4, widthOf: 'thead' },
+                { selector: 'tbody', label: 'Rows', at: 'middle', outset: -4, outsetX: 4, widthOf: 'thead' },
+                { selector: '.plus-table-footer', label: 'Footer', at: 'end', outsetX: 4, widthOf: 'thead' },
             ]}
         >
             <Table title="Team members" kind="dynamic" tableProps={dynamicProps} />

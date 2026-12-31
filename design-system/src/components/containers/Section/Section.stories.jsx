@@ -1232,11 +1232,11 @@ export const EmptyInTable = {
 /* ---- anatomy */
 
 const ANATOMY_PARTS = [
-    { selector: '[data-anatomy-root] .plus-container-section-header .plus-container-section-title-row', label: 'Title row' },
-    { selector: '[data-anatomy-root] .plus-container-section-header .plus-section-rows', label: 'Header rows' },
-    { selector: '[data-anatomy-root] .plus-container-section-list', label: 'Body' },
-    { selector: '[data-anatomy-root] .plus-container-section-detail', label: 'Detail', side: 'end' },
-    { selector: '[data-anatomy-root] .plus-container-section-footer', label: 'Footer' },
+    { selector: '[data-anatomy-root] .plus-container-section-header .plus-container-section-title-row', label: 'Title row', outsetX: 6 },
+    { selector: '[data-anatomy-root] .plus-container-section-header .plus-section-rows', label: 'Header rows', outsetX: 6 },
+    { selector: '[data-anatomy-root] .plus-container-section-list', label: 'Body', outsetX: 6 },
+    { selector: '[data-anatomy-root] .plus-container-section-detail', label: 'Detail', side: 'end', outsetX: 6 },
+    { selector: '[data-anatomy-root] .plus-container-section-footer', label: 'Footer', outsetX: 6 },
 ];
 
 /** Every part once: a Section with its header rows, an inline detail and a footer. */

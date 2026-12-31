@@ -168,7 +168,7 @@ TypeCard.propTypes = {
  * @param {object} props
  * @param {number} [props.width]  the stage width the story lays out at when scaled
  * @param {boolean} [props.live=false]  render at full size without inert scaling so controls remain interactive
- * @param {{selector: string, label: string, side?: 'start'|'top'|'end', at?: 'start'|'middle'|'end', outset?: number, widthOf?: string}[]} props.parts
+ * @param {{selector: string, label: string, side?: 'start'|'top'|'end', at?: 'start'|'middle'|'end', outset?: number, outsetX?: number, widthOf?: string}[]} props.parts
  *   each part's CSS selector inside the story, in Parts-list order, and its
  *   name for the figure's accessible description. `side` picks the gutter
  *   (start by default; top puts the marker above the part with a short vertical
@@ -179,6 +179,7 @@ const MARKER = 24; // docs-literal: the marker's own size, --control-sm, in px f
 const ELBOW = 8; // docs-literal: how far outside a part's edge an elbow leader drops, px for the layout math
 const COLUMN_RISE = 6; // docs-literal: how far a column marker rides above the table's top edge, px for the layout math
 const GUTTER = 'var(--control-lg)';
+const OVER_PICTURE = 'var(--layer-blanket)'; // an outline shows over a Panel or other raised part of its picture
 const OUTLINE_ROOM = 'var(--section-stack-sm)'; // room above and below the picture for an outline drawn outside its part
 
 /**
@@ -399,7 +400,8 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                     // The outline: the part's box, `outset` px clear of it, taking its sides from `widthOf` when parts should share one width.
                     const sides = part.widthOf ? local(root.querySelector(part.widthOf).getBoundingClientRect()) : l;
                     const out = part.outset ?? 0;
-                    return { rect: { top: l.top - out, left: sides.left - out, width: sides.right - sides.left + 2 * out, height: l.bottom - l.top + 2 * out }, blockers };
+                    const outX = part.outsetX ?? out;
+                    return { rect: { top: l.top - out, left: sides.left - outX, width: sides.right - sides.left + 2 * outX, height: l.bottom - l.top + 2 * out }, blockers };
                 });
                 return { part, candidates, head: headOf(found[i]) };
             });
@@ -436,6 +438,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
             style={{
                 margin: 0,
                 position: 'relative',
+                isolation: 'isolate',
                 ...(scrollable && width ? { inlineSize: `calc(${width}px + 2 * ${GUTTER})`, boxSizing: 'border-box' } : undefined),
                 paddingInline: GUTTER,
                 // An outline draws just outside its part: room for it at the figure's own edges, which a scroll box would cut.
@@ -472,6 +475,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                                 outline: 'var(--border-width-default) dashed var(--ds-border-brand)',
                                 borderRadius: 'var(--radius-sm)',
                                 pointerEvents: 'none',
+                                zIndex: OVER_PICTURE,
                             }}
                         />
                         <span
@@ -482,6 +486,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                             style={{
                                 position: 'absolute',
                                 pointerEvents: 'none',
+                                zIndex: OVER_PICTURE,
                                 ...(m.side === 'column'
                                     ? {
                                         left: m.leaderX,
@@ -518,6 +523,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                             style={{
                                 position: 'absolute',
                                 pointerEvents: 'none',
+                                zIndex: OVER_PICTURE,
                                 ...(m.side === 'top' ? { top: `calc(-1 * (${GUTTER} + ${MARKER}px) / 2)`, left: m.markerLeft } : { top: m.markerTop }),
                                 ...(m.side === 'top' ? {} : m.side === 'column' || m.side === 'corner' ? { left: m.markerLeft } : m.side === 'end' ? { left: `calc(${boxWidth}px + (${GUTTER} - ${MARKER}px) / 2)` } : { left: `calc(-1 * (${GUTTER} + ${MARKER}px) / 2)` }),
                                 width: 'var(--control-sm)',

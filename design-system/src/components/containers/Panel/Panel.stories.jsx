@@ -167,8 +167,8 @@ export const TypeNotifications = {
 
 const ANATOMY_DETAILS_PARTS = [
     { selector: '.plus-frame__splitter', label: 'Splitter', side: 'top', at: 'start' },
-    { selector: '[data-probe="head"]', label: 'Header', side: 'end', at: 'middle' },
-    { selector: '[data-probe="body"]', label: 'Body', side: 'end', at: 'middle' },
+    { selector: '[data-probe="head"]', label: 'Header', side: 'end', at: 'middle', outset: -4, outsetX: -10 },
+    { selector: '[data-probe="body"]', label: 'Body', side: 'end', at: 'middle', outset: -4, outsetX: -10 },
 ];
 
 export const AnatomyDetails = {
@@ -192,9 +192,9 @@ export const AnatomyDetails = {
 };
 
 const ANATOMY_INBOX_PARTS = [
-    { selector: '.plus-panel-header', label: 'Header', side: 'end', at: 'middle' },
-    { selector: '.plus-tabs-list', label: 'Tabs', side: 'end', at: 'middle' },
-    { selector: '.plus-panel-body', label: 'Items', side: 'end', at: 'middle' },
+    { selector: '.plus-panel-header', label: 'Header', side: 'end', at: 'middle', outset: -4 },
+    { selector: '.plus-tabs-list', label: 'Tabs', side: 'end', at: 'middle', outset: -3 },
+    { selector: '.plus-panel-body', label: 'Items', side: 'end', at: 'middle', outset: -4 },
 ];
 
 export const AnatomyNotifications = {

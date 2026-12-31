@@ -1335,3 +1335,12 @@ html[data-color-mode="dark"] .docs-story {
 .sbdocs .docs-story .plus-dialog {
     margin-inline: auto;
 }
+
+/* A menu that opens by a canvas edge keeps its whole shadow: the canvas clips a little way out, not at its edge.
+   A narrow screen keeps the canvas's sideways scroll instead. */
+@media (min-width: 992px) {
+    .sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story:has(.plus-dropdown-menu, .plus-popup) {
+        overflow: clip !important;
+        overflow-clip-margin: 12px;
+    }
+}

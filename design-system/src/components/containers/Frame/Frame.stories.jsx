@@ -2413,8 +2413,8 @@ export const TypeBare = {
 /** The default anatomy's parts, in the Parts list's order: the figure and its play read this one list. */
 const ANATOMY_DEFAULT_PARTS = [
     { selector: '.plus-frame__sidebar', label: 'Sidebar', at: 'middle' },
-    { selector: '.plus-frame__head', label: 'Header row', side: 'top', at: 'start' },
-    { selector: '.plus-frame__content', label: 'Content', side: 'top', at: 'end' },
+    { selector: '.plus-frame__head', label: 'Header row', side: 'top', at: 'start', outsetX: 6 },
+    { selector: '.plus-frame__content', label: 'Content', side: 'top', at: 'end', outsetX: 6 },
     { selector: '.plus-frame__panel', label: 'AI panel', side: 'end' },
 ];
 
