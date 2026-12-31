@@ -329,6 +329,7 @@ Never open an in-page Modal on another Modal, or two in one part of the page.
 ## Slots
 
 ```jsx
+import { useState } from 'react';
 import { Modal } from '@/components';
 
 const [open, setOpen] = useState(false);
@@ -405,7 +406,7 @@ Use a Modal for a confirm, a rare critical task with fewer than five fields, or 
 Use `Dialog` instead only to draw the panel in docs or a mockup, with no modal behavior.
 
 <DoDontPair
-    stacked="true"
+    stacked="The two widths only compare at full size."
     doExample={<DialogWidthMatchesContent />}
     doCode={CODE.DialogWidthMatchesContent}
     doCaption="Use 6-col for a confirm with one line and two buttons."

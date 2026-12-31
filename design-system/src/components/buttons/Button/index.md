@@ -170,10 +170,6 @@ Most buttons need no icon. Add one only when its meaning is established, such as
 import { Button } from '@/components';
 
 <Button appearance="primary" text="Book session" onClick={bookSession} />
-
-<Button text="Reschedule" iconBefore="calendar" onClick={reschedule} />
-
-<Button appearance="danger" text="Delete recording" isLoading={deleting} onClick={deleteRecording} />
 ```
 
 ## Content guidelines

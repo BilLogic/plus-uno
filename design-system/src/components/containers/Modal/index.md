@@ -295,6 +295,7 @@ Never open an in-page Modal on another Modal, or two in one part of the page.
 ## Slots
 
 ```jsx
+import { useState } from 'react';
 import { Modal } from '@/components';
 
 const [open, setOpen] = useState(false);
