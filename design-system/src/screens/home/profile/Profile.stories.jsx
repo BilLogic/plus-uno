@@ -86,6 +86,8 @@ export const Saved = {
         await expect(await canvas.findByText('Saved')).toBeVisible();
         await expect(args.onSave).toHaveBeenCalledWith('about', expect.objectContaining({ slackEmail: 'jordan.diaz@example.edu' }));
         await expect(canvas.getByText('3 answers left')).toBeInTheDocument();
+        // Saved shows low on the page; the screen scrolls to it.
+        canvas.getByText('Saved').scrollIntoView({ block: 'center' });
     },
 };
 

@@ -248,6 +248,8 @@ export const Earlier = {
         await expect(within(owed).getByRole('button', { name: 'Write reflection, Lincoln Middle, Tue, Nov 17' }))
             .toHaveAccessibleDescription('Opens the session at its Reflection');
         await expect(canvas.getByText('1–8 of 8')).toBeInTheDocument();
+        // The band is below the fold; the screen scrolls to it.
+        band.scrollIntoView({ block: 'start' });
     },
 };
 
@@ -763,6 +765,18 @@ export const SearchSchedule = {
     },
 };
 
+/** A session whose recording upload stopped, under the Earlier band, offering Upload. */
+export const EarlierUploadStopped = {
+    name: 'Earlier: a recording upload stopped',
+    args: { state: 'uploadStopped', now: SESSIONS_NOV_13_NOW },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const upload = await canvas.findByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' });
+        // The row is below the fold; the screen scrolls to it.
+        upload.scrollIntoView({ block: 'center' });
+    },
+};
+
 /**
  * Earlier sessions show under their band without a toggle; their count
  * stays neutral, as nothing there needs the tutor.
@@ -992,6 +1006,41 @@ export const CallOffSent = {
     },
 };
 
+/** Picks Ask for a swap on Monday's session and gives the reason, without sending it. */
+const fillSwapForm = async (canvasElement) => {
+    await pickFromMenu(canvasElement, 'Ask for a swap');
+    const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+    await chooseIllness(canvasElement, dialog);
+    return dialog;
+};
+
+/** Swap: the form. Ask for a swap opens "Can’t make it?" with Ask for a swap chosen, here with a Reason of Illness. */
+export const SwapForm = {
+    name: 'Swap: the form',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await fillSwapForm(canvasElement);
+        await expect(within(dialog).getByRole('radio', { name: /^Ask for a swap/ })).toHaveAttribute('aria-checked', 'true');
+        await expect(within(dialog).getByRole('button', { name: 'Ask for a swap' })).toBeEnabled();
+    },
+};
+
+/** Swap: sent. A Flag says "Swap request sent" and Monday's row reads "Swap requested". */
+export const SwapSent = {
+    name: 'Swap: sent',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = await fillSwapForm(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Ask for a swap' }));
+        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+        const flag = await flagOf(canvas, 'Swap request sent');
+        await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Swap requested');
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(flag);
+    },
+};
+
 /**
  * Call off: withdraw. Once a call-off is sent, the row's More actions holds
  * only Withdraw call-off; picking it takes the call-off back: its Flag
@@ -1218,6 +1267,8 @@ export const CallOffExcused = {
         await expect(tipTagOf(today, 'Called off · Excused'))
             .toHaveAccessibleDescription('Sam R. recorded it as Excused Thu Nov 19, 3:05 PM.');
         await expect(within(today).queryByRole('button', { name: /^More actions/ })).toBeNull();
+        // The row sits low on the page; the screen scrolls to it.
+        today.scrollIntoView({ block: 'center' });
     },
 };
 

@@ -62,6 +62,16 @@ const useFlowView = (flow, stepNumber) => {
     return last.current;
 };
 
+/**
+ * On a narrow page the picked Flow sits under the list, out of sight, so picking one brings it into view. Beside the
+ * list it already shows, and the page stays where it is. Focus stays on the list.
+ */
+const revealView = (split) => {
+    const view = split?.querySelector('.flows-overview__view');
+    const list = split?.querySelector('.flows-overview__list');
+    if (view && list && view.offsetTop > list.offsetTop) view.scrollIntoView({ block: 'start' });
+};
+
 const flowHref = (flow) => `./?path=/docs/${flow.docsId}`;
 
 /** "Done when" is where the Flow ends, so it shows with the last step only. */
@@ -187,6 +197,16 @@ export const FlowsOverview = ({ flows = ALL_FLOWS, notBuilt = NOT_BUILT_FLOWS })
     const [win] = useState(() => addressWindow());
     const [selection, setSelection] = useState(() => readSelection(win.location));
 
+    const splitRef = useRef(null);
+    const reveal = useCallback(() => requestAnimationFrame(() => revealView(splitRef.current)), []);
+    // A link that names a Flow opens on it.
+    const [linked] = useState(() => Boolean(selection.flowId));
+    useEffect(() => {
+        if (!linked) return undefined;
+        const frame = reveal();
+        return () => cancelAnimationFrame(frame);
+    }, [linked, reveal]);
+
     useEffect(() => {
         const sync = () => setSelection(readSelection(win.location));
         win.addEventListener('popstate', sync);
@@ -219,9 +239,9 @@ export const FlowsOverview = ({ flows = ALL_FLOWS, notBuilt = NOT_BUILT_FLOWS })
                 {/* One panel for every phase, not keyed: the screen frame stays mounted, so focus stays where it was. */}
                 <Tabs.Panel value={flow.phase}>
                     <p className="flows-overview__meta flows-overview__summary">{phase.summary}</p>
-                    <div className="flows-overview__split">
+                    <div className="flows-overview__split" ref={splitRef}>
                         <div className="flows-overview__list">
-                            <FlowTree flow={flow} flows={flows} onSelect={(id) => select(id)} />
+                            <FlowTree flow={flow} flows={flows} onSelect={(id) => { select(id); reveal(); }} />
                             {missing.length ? (
                                 <div data-testid={`not-built-${flow.phase}`} className="flows-overview__meta">
                                     Not built yet: {missing.map((f) => `${f.name} (${f.role})`).join('; ')}

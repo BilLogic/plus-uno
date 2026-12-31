@@ -49,7 +49,7 @@ export const SettleMyToDoListSupervisor = {
         await expect(shown).toEqual([
             'screens-home-overview--supervisor',
             'screens-home-overview--supervisor-filter',
-            'screens-home-overview--supervisor-filter',
+            'screens-home-overview--supervisor',
         ]);
 
         // 3. Done when text

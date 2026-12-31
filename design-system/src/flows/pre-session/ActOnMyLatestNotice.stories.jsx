@@ -47,7 +47,7 @@ export const ActOnMyLatestNotice = {
         const rows = ACT_ON_MY_LATEST_NOTICE.steps.map((step) => canvas.getByTestId(`step-row-${step.number}`));
         const shown = rows.map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-home-overview--tutor',
+            'screens-home-overview--tutor-notice',
         ]);
 
         // 3. Done when text

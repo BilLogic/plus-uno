@@ -39,7 +39,7 @@ export const DecideWeeklySlotChanges = {
         const shown = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
             'screens-admin-sessions-overview--call-offs-to-decide',
-            'screens-admin-sessions-overview--decide-in-the-panel',
+            'screens-admin-sessions-overview--decide-a-weekly-change',
         ]);
         await expect(canvas.getByText(doneWhenLine(DECIDE_WEEKLY_SLOT_CHANGES.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Sessions' })).toHaveAttribute('href', './?path=/docs/screens-admin-sessions-overview--docs');

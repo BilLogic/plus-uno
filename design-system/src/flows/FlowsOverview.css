@@ -68,10 +68,26 @@
     max-inline-size: 80ch;
 }
 
+/* A Flow's name is how a reader picks it: it wraps rather than end in an ellipsis. */
+.flows-overview__list .plus-option-row {
+    block-size: auto;
+}
+
+.flows-overview__list .plus-option-row-label {
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
 @container (max-width: 640px) {
     .flows-overview__split {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+/* Tabs are as wide as their longest line; here they and their panel take the page's width, so opening a branch resizes nothing. */
+.flows-overview > .plus-tabs,
+.flows-overview > .plus-tabs > .plus-tabs-panel {
+    inline-size: 100%;
 }
 
 /* Six fixed phase names: show each whole. The strip scrolls when they do not fit. */

@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Reflection: the tutor's three-step Reflect form for one past session (Session information, Students, Wrap-up), then the submitted confirmation.
 
-**Summary:** main container `Frame`; 40 states; 9 parts.
+**Summary:** main container `Frame`; 41 states; 9 parts.
 
 **Source:** `design-system/src/flows/toolkit/reflection/`
 
 ## States
 
-WholeFlow, SessionInformation, SessionInformationUploading, SessionInformationUploadFailed, SessionInformationUploaded, SessionInformationDidNotRecord, SessionInformationNextWithoutRecording, SessionInformationMissingValues, Students, StudentsMiddle, StudentsErrors, StudentsErrorsOtherNote, StudentsErrorsConcernDescription, StudentsFromReflection, StudentsView, StudentsTidy, StudentsTidyKeepAndUndo, StudentsTidyUndoAll, StudentsAiThinking, StudentsAiQuestion, StudentsEveryStudentAnswered, WrapUp, WrapUpAnsweredWithAiQuestion, WrapUpWithFormFeedback, WrapUpRosterChangesYouSent, WrapUpAiFollowUpOnTechFriction, WrapUpAiFollowUpLeavesAboveThree, WrapUpSummaryFollowsTheRating, WrapUpUnansweredOnSubmit, WrapUpFollowUpUnansweredOnSubmit, WrapUpConcernNeedsWhatHappened, WrapUpOtherNeedsANote, WrapUpGapLinkOpensItsSection, WrapUpFormFeedbackUnansweredOnSubmit, WrapUpSubmitReachesConfirmation, Submitted, SubmittedFromReflections, SubmittedWithEscalation, SubmittedWithTwoEscalations, SubmittedWithSupportRequest
+WholeFlow, SessionInformation, SessionInformationUploading, SessionInformationUploadFailed, SessionInformationUploaded, SessionInformationDidNotRecord, SessionInformationNextWithoutRecording, SessionInformationMissingValues, Students, StudentsMiddle, StudentsErrors, StudentsErrorsOtherNote, StudentsErrorsConcernDescription, StudentsFromReflection, StudentsView, StudentsEditing, StudentsTidy, StudentsTidyKeepAndUndo, StudentsTidyUndoAll, StudentsAiThinking, StudentsAiQuestion, StudentsEveryStudentAnswered, WrapUp, WrapUpAnsweredWithAiQuestion, WrapUpWithFormFeedback, WrapUpRosterChangesYouSent, WrapUpAiFollowUpOnTechFriction, WrapUpAiFollowUpLeavesAboveThree, WrapUpSummaryFollowsTheRating, WrapUpUnansweredOnSubmit, WrapUpFollowUpUnansweredOnSubmit, WrapUpConcernNeedsWhatHappened, WrapUpOtherNeedsANote, WrapUpGapLinkOpensItsSection, WrapUpFormFeedbackUnansweredOnSubmit, WrapUpSubmitReachesConfirmation, Submitted, SubmittedFromReflections, SubmittedWithEscalation, SubmittedWithTwoEscalations, SubmittedWithSupportRequest
 
 ## Parts
 

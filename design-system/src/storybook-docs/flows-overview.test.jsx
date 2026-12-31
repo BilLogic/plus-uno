@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import FlowsOverview, { stepName } from '@/flows/FlowsOverview.jsx';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import { readSelection, writeSelection } from '@/flows/flowAddress.js';
 import { ALL_FLOWS, scenariosOf } from '@/flows/flowRecords.js';
 
@@ -73,6 +74,32 @@ describe('Flows overview', () => {
         expect(screen.queryByText('Done when:')).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: /^3/ }));
         expect(screen.getByText('Done when:')).toBeInTheDocument();
+    });
+
+    it('brings the Flow into view only where it sits under the list', async () => {
+        const scrolled = vi.fn();
+        const top = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function offsetTop() {
+            return this.classList.contains('flows-overview__view') ? 600 : 0;
+        });
+        const before = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function scrollIntoView() { scrolled(this.className); };
+        try {
+            render(<FlowsOverview />);
+            await vi.waitFor(() => expect(scrolled).toHaveBeenCalledWith('flows-overview__view'));
+            scrolled.mockClear();
+            top.mockReturnValue(0);
+            fireEvent.click(screen.getByRole('treeitem', { name: 'Call off a session' }));
+            await new Promise((resolve) => { requestAnimationFrame(resolve); });
+            expect(scrolled).not.toHaveBeenCalled();
+        } finally {
+            top.mockRestore();
+            Element.prototype.scrollIntoView = before;
+        }
+    });
+
+    it('says "Done when" once, also before a quoted name', () => {
+        expect(doneWhenLine('Done when "I did not record" is on.')).toBe('"I did not record" is on.');
+        expect(doneWhenLine('Done when the Flag appears.')).toBe('The Flag appears.');
     });
 
     it('gives every step of a Flow its own name', async () => {

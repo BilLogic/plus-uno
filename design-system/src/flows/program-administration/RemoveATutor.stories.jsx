@@ -37,7 +37,7 @@ export const RemoveATutor = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Remove a tutor' })).toBeInTheDocument();
         const shown = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-admin-tutors-detail--record',
+            'screens-admin-tutors-detail--record-menu',
             'screens-admin-tutors-detail--remove-tutor',
         ]);
         await expect(canvas.getByText(doneWhenLine(REMOVE_A_TUTOR.doneWhen))).toBeInTheDocument();

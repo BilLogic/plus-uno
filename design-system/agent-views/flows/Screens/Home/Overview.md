@@ -8,13 +8,13 @@ A Screen in Home: what one page in the app shows across all its states.
 
 Home is the landing page after logging in for three roles: Tutor, Lead tutor, and Supervisor.
 
-**Summary:** main container `Frame`; 21 states; 8 parts.
+**Summary:** main container `Frame`; 22 states; 8 parts.
 
 **Source:** `design-system/src/flows/home/`
 
 ## States
 
-Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow, Lead, LeadError, TutorInbox, CertificateEarned, LeadInbox, TutorMenu, LeadMenu, Supervisor, SupervisorFilter, SupervisorMissedSession, SupervisorLoading, SupervisorError, SupervisorInbox, SupervisorMenu
+Tutor, TutorNotice, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow, Lead, LeadError, TutorInbox, CertificateEarned, LeadInbox, TutorMenu, LeadMenu, Supervisor, SupervisorFilter, SupervisorMissedSession, SupervisorLoading, SupervisorError, SupervisorInbox, SupervisorMenu
 
 ## Parts
 

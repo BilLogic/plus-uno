@@ -24,7 +24,7 @@ export const kindColorOf = (kind) => {
 export const lookupScreen = (map, screenKey) => map?.[screenKey] ?? map?.[displayScreenName(screenKey)];
 
 /** The heading already says "Done when", so the line under it starts with what happens. */
-export const doneWhenLine = (text = '') => text.replace(/^Done when\s+(\w)/, (_, first) => first.toUpperCase());
+export const doneWhenLine = (text = '') => text.replace(/^Done when\s+(.)/, (_, first) => first.toUpperCase());
 
 /**
  * Flow documentation page component.

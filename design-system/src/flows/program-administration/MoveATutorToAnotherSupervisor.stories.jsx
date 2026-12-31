@@ -37,7 +37,7 @@ export const MoveATutorToAnotherSupervisor = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Move a tutor to another supervisor' })).toBeInTheDocument();
         const shown = [1].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
-            'screens-admin-tutors-detail--record',
+            'screens-admin-tutors-detail--record-menu',
         ]);
         await expect(canvas.getByText(doneWhenLine(MOVE_A_TUTOR_TO_ANOTHER_SUPERVISOR.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-detail--docs');

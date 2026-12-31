@@ -134,6 +134,9 @@ const holdUpload = () => {
 
 /** Test stories run in the suite but stay out of the sidebar. */
 
+/** The Recording section sits below the fold; the screen scrolls to it. */
+const showRecording = (canvas) => recordingField(canvas).scrollIntoView({ block: 'start' });
+
 /* ---------- the boards: each story rests on its state ---------- */
 
 /** 2.1 — Step 1: verify attendance and engagement, add the recording. Nothing added yet. */
@@ -177,6 +180,7 @@ export const SessionInformationUploading = {
         await pageTitle(canvas, 'Session information');
         await expect(canvas.getByText('Uploading · 69%')).toBeInTheDocument();
         await expect(canvas.getByText('Uploading · 44%')).toBeInTheDocument();
+        showRecording(canvas);
         await new Promise((resolve) => { setTimeout(resolve, SESSION_INFORMATION_FIXTURES.upload.tickMs + 300); });
         await expect(canvas.getByText('Uploading · 69%'), 'the upload holds past a tick').toBeInTheDocument();
         await expect(canvas.queryByRole('img', { name: 'Uploaded' })).toBeNull();
@@ -194,6 +198,7 @@ export const SessionInformationUploadFailed = {
         await expect(canvas.getByText('Upload failed')).toBeInTheDocument();
         await expect(canvas.getByText('Uploading · 69%')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+        canvas.getByRole('button', { name: 'Retry' }).scrollIntoView({ block: 'center' });
     },
 };
 
@@ -201,12 +206,22 @@ export const SessionInformationUploadFailed = {
 export const SessionInformationUploaded = {
     name: 'Session information: uploaded',
     args: { initialScreen: "session-information",  initialAnswers: withRecording({ state: 'uploaded', percent: 100 }) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Session information');
+        showRecording(canvas);
+    },
 };
 
 /** "I did not record this session" is on: the file field is off and no files are listed. */
 export const SessionInformationDidNotRecord = {
     name: 'Did not record',
     args: { initialScreen: "session-information",  initialAnswers: withRecording({ state: 'not-recorded', percent: 0 }) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Session information');
+        canvas.getByRole('switch', { name: /I did not record this session/ }).scrollIntoView({ block: 'center' });
+    },
 };
 
 /** 2.5 — Next with no recording and no "did not record": the error under the Switch marks the gap in place with no summary, and the tutor stays. */
@@ -638,6 +653,19 @@ export const StudentsView = {
 };
 
 /** When everyone was absent, Students shows an EmptyState and Next leads to Wrap-up. */
+export const StudentsEditing = {
+    name: 'Edit a submitted reflection',
+    args: { ...StudentsView.args, initialEditing: true },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'How did each student do?');
+        const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
+        await userEvent.click(iris.getByRole('radio', { name: 'On track' }));
+        await expect(iris.getByRole('radio', { name: 'On track' })).toBeChecked();
+        await expect(canvas.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
+    },
+};
+
 export const StudentsAllAbsent = {
     name: 'Test: everyone absent shows an empty state',
     tags: TEST,
