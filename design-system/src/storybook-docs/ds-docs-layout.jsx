@@ -567,7 +567,7 @@ export function FigureScreen({ short = false, children }) {
 const FIGURE_GROUNDS = {
     brand: 'var(--ds-background-brand-bold)',
     neutral: 'var(--ds-background-neutral-bold)',
-    inverse: 'var(--ds-background-inverse-subtle)',
+    inverse: 'var(--ds-background-neutral-bold)',
 };
 
 /**

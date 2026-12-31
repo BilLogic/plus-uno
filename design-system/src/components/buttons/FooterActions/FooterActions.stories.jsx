@@ -316,7 +316,7 @@ export const Steps = {
     },
 };
 
-/** Narrow Panel (400): measured by `@container (max-width: 400px)` with no prop, so a single action fills tracks 1–4 and two actions split 50/50. */
+/** Narrow Panel (400): measured by the footer itself with no prop, so a single action fills tracks 1–4 and two actions split 50/50. */
 export const NarrowPanel = {
     parameters: { redline: { gallery: true } },
     render: () => (

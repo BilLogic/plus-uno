@@ -289,7 +289,35 @@ const placeMarkers = (items, boxWidth) => {
     });
 };
 
+/**
+ * The zoom a `scrollable` figure draws at in a docs column narrower than it
+ * needs (its stage and both gutters): a picture cut off at the column's edge
+ * hides parts, so there the whole figure shrinks to fit. It is CSS `zoom`, not
+ * a transform, so the story still lays out at its own width. A story's own
+ * canvas keeps 1.
+ */
+const useDocsZoom = (width, scrollable) => {
+    const ref = React.useRef(null);
+    const [zoom, setZoom] = React.useState(1);
+    React.useLayoutEffect(() => {
+        const el = ref.current;
+        if (!scrollable || !width || !el || !el.closest('.sbdocs')) return undefined;
+        const read = () => {
+            const figure = el.querySelector('figure');
+            const gutter = parseFloat(getComputedStyle(figure).paddingLeft) || 0;
+            setZoom(el.clientWidth > 0 ? Math.min(1, el.clientWidth / (width + 2 * gutter)) : 1);
+        };
+        read();
+        if (typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(read);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [width, scrollable]);
+    return [ref, zoom];
+};
+
 export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, title, children }) => {
+    const [outer, docsZoom] = useDocsZoom(width, scrollable);
     const box = React.useRef(null);
     // The figure's box as state, so an overlay mounted open (a menu held open) re-reads its container once the box exists.
     const [boxEl, setBoxEl] = React.useState(null);
@@ -490,6 +518,8 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                                 display: 'grid',
                                 placeItems: 'center',
                                 borderRadius: 'var(--radius-full)',
+                                // A zoomed figure shrinks its picture, not its markers.
+                                transform: docsZoom < 1 ? `scale(${1 / docsZoom})` : undefined,
                                 background: 'var(--ds-background-brand-bold)',
                                 color: 'var(--ds-text-inverse)',
                                 ...typeStyle('body-sm'),
@@ -503,14 +533,14 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
             </div>
         </figure>
     );
-    return scrollable ? <div style={{ overflowX: 'auto' }}>{figure}</div> : figure;
+    return scrollable ? <div ref={outer} style={{ overflowX: 'auto' }}><div style={docsZoom < 1 ? { zoom: docsZoom } : undefined}>{figure}</div></div> : figure;
 };
 
 LiveAnatomy.propTypes = {
     /** The width the Part is designed at: it lays out at this width and scales down to fit the figure, so no part reflows narrower or is cut off. */
     width: PropTypes.number,
     live: PropTypes.bool,
-    /** Lay the figure out at its width and scroll it, never scale it: a container anatomy renders at scale 1. */
+    /** Lay the figure out at its width and scroll it, never scale it: a container anatomy renders at scale 1. A docs column narrower than that zooms it to fit. */
     scrollable: PropTypes.bool,
     parts: PropTypes.arrayOf(PropTypes.shape({
         selector: PropTypes.string.isRequired,

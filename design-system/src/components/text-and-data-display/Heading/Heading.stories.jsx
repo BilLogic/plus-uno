@@ -103,7 +103,7 @@ NestedContext.play = async ({ canvasElement }) => {
 /* -------------------------------------------------------------------- color */
 
 export const InverseColor = () => (
-    <div style={{ background: 'var(--ds-text)', padding: 'var(--pad-x-lg)' }}>
+    <div style={{ background: 'var(--ds-background-neutral-bold)', padding: 'var(--pad-x-lg)' }}>
         <Heading as="div" size={'md'} color="color.text.inverse">On a dark ground</Heading>
     </div>
 );

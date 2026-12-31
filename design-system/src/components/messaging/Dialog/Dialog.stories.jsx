@@ -74,10 +74,11 @@ export default {
 };
 
 const col = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', alignItems: 'flex-start' };
-const contentVariantGrid = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))' /* token gap: 360px */,
-    gap: 'var(--stack-2xl) var(--inline-2xl)',
+// One per row: a Dialog at its default width does not fit half a docs canvas.
+const contentVariantColumn = {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'var(--stack-2xl)',
     width: '100%',
 };
 
@@ -94,6 +95,8 @@ const dialogDocsHostStyle = {
     background: 'var(--ds-surface-sunken)',
     overflow: 'hidden',
     padding: 'var(--pad-x-lg)',
+    // The width steps are measured against a 1024 screen, as in the width stories.
+    '--plus-overlay-screen': '1024px' /* token gap: 1024px */,
 };
 
 function InlineDialogCanvas({ minHeight = '400px' /* demo frame */, dialog }) {
@@ -120,7 +123,7 @@ function ContentVariantCanvas({ title, description, minHeight, dialog }) {
 
 function DialogContentDemos() {
     return (
-        <div style={contentVariantGrid}>
+        <div style={contentVariantColumn}>
             <ContentVariantCanvas
                 title="Default + Buttons"
                 description="Use for short confirmation content with primary and secondary actions."
@@ -284,7 +287,7 @@ const heightStory = (height, title, body) => ({
     },
 });
 
-export const HeightHug = heightStory('hug', 'Hug', longBody.repeat(3));
+export const HeightHug = heightStory('hug', 'Hug', Array(3).fill(longBody).join(' '));
 HeightHug.storyName = 'Height hug';
 export const HeightFill = heightStory('fill', 'Fill', 'Fill sits at the cap.');
 HeightFill.storyName = 'Height fill';

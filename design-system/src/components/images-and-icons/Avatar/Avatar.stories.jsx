@@ -8,7 +8,7 @@ import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
-import Avatar, { AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from './Avatar';
+import Avatar, { AVATAR_COLORS, AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from './Avatar';
 
 /**
  * `Avatar` and `AvatarGroup`: a person, an agent or a team as a picture, initials or icon.
@@ -278,9 +278,7 @@ IconWidths.play = async ({ canvasElement }) => {
 
 export const Colors = () => (
     <div style={row}>
-        <Avatar name="Jane Park" color="blue" data-testid="blue" />
-        <Avatar name="Jane Park" color="green" data-testid="green" />
-        <Avatar name="Jane Park" color="gray" data-testid="gray" />
+        {AVATAR_COLORS.map((color) => <Avatar key={color} name="Jane Park" color={color} data-testid={color} />)}
     </div>
 );
 
@@ -288,7 +286,7 @@ export const Colors = () => (
 Colors.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await inEveryColorMode(async (mode) => {
-        for (const c of ['blue', 'green', 'gray']) {
+        for (const c of AVATAR_COLORS) {
             const el = canvas.getByTestId(c);
             await expect(getComputedStyle(el).backgroundColor, `${mode} ${c} ground`)
                 .toBe(tokenColor(canvasElement, `--ds-background-accent-${c}-subtler`));

@@ -79,7 +79,10 @@ const XRangeChart = ({
             })),
             dataLabels: {
                 enabled: true,
-                format: '{point.name}'
+                format: '{point.name}',
+                // A name longer than its bar ends in an ellipsis; the tooltip has it whole.
+                inside: true,
+                style: { ...chartTheme.plotOptions.series.dataLabels.style, textOverflow: 'ellipsis' }
             }
         }]
     };

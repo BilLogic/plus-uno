@@ -12,6 +12,7 @@ import {
     SearchField,
     SegmentedControl,
     Sidebar,
+    StaticTable,
     StatusTag,
     Tabs,
     TextField,
@@ -603,9 +604,7 @@ export const SearchableStudents = () => {
             <p role="status" className="body-sm color-secondary" style={{ margin: 0 }}>
                 {narrowed ? `${found.length} of ${names.length} students` : `${names.length} students`}
             </p>
-            <ul className="body-default" style={{ margin: 0, paddingInlineStart: 'var(--inline-xl)' }}>
-                {found.map((student) => <li key={student.name}>{student.name}</li>)}
-            </ul>
+            <StaticTable headers={['Student']} rows={found.map((student) => [student.name])} />
         </Section>
     );
 };

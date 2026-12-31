@@ -225,15 +225,15 @@ Give a `visited` step an action so it can be reopened. Leave a step that cannot 
 
 <DoDontPair
     doExample={<ProgressTracker label="Do: reachable visited step" items={[
-        { id: 'a', label: 'Session information', status: 'visited', onClick: () => {} },
-        { id: 'b', label: 'Student reflection', status: 'current' },
-        { id: 'c', label: 'Form feedback', status: 'disabled' },
+        { id: 'a', label: 'Information', status: 'visited', onClick: () => {} },
+        { id: 'b', label: 'Reflection', status: 'current' },
+        { id: 'c', label: 'Feedback', status: 'disabled' },
     ]} />}
     doCaption="A finished step opens again; a step not yet reachable is disabled."
     dontExample={<ProgressTracker label="Don't: visited step with no action" items={[
-        { id: 'a', label: 'Session information', status: 'visited' },
-        { id: 'b', label: 'Student reflection', status: 'current' },
-        { id: 'c', label: 'Form feedback', status: 'unvisited', onClick: () => {} },
+        { id: 'a', label: 'Information', status: 'visited' },
+        { id: 'b', label: 'Reflection', status: 'current' },
+        { id: 'c', label: 'Feedback', status: 'unvisited', onClick: () => {} },
     ]} />}
     dontCaption="A finished step is plain text, while a step not yet ready can be opened."
 />

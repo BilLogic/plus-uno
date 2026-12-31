@@ -378,7 +378,7 @@ export const WidthAutoCaps = {
 export const WidthColumns = {
     parameters: { redline: { gallery: true } },
     render: () => (
-        <div style={{ padding: 'calc(var(--pad-x-lg) * 16) calc(var(--pad-x-lg) * 4)', display: 'flex', gap: 'calc(var(--inline-xl) * 4)' /* 64px fixed */, justifyContent: 'center' }}>
+        <div style={{ padding: 'calc(var(--pad-x-lg) * 16) calc(var(--pad-x-lg) * 4)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(var(--inline-xl) * 8)' /* room for the open popup under each trigger */ }}>
             {['3-col', '4-col'].map((width) => (
                 <Popup
                     key={width}

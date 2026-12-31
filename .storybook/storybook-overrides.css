@@ -986,6 +986,52 @@ a.sbdocs-a {
     max-inline-size: 100%;
 }
 
+/*
+ * The harness file's Markdown tables, drawn as the other doc tables are
+ * (`.sb-ds-doc-table`): one frame, a line between rows, no cell outlines or
+ * stripes. `!important` outranks Storybook's own Markdown table rules.
+ */
+.sbdocs .sb-ds-agent-view__table {
+    margin-block: var(--stack-md);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--card-radius);
+    background: var(--ds-surface);
+}
+
+.sbdocs .sb-ds-agent-view__table table {
+    width: 100%;
+    margin: 0 !important;
+    border-collapse: collapse;
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text);
+}
+
+.sbdocs .sb-ds-agent-view__table table tr {
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.sbdocs .sb-ds-agent-view__table table th,
+.sbdocs .sb-ds-agent-view__table table td {
+    padding: var(--pad-y-lg) var(--pad-x-md) !important;
+    border: 0 !important;
+    border-bottom: var(--border-width-default) solid var(--ds-border) !important;
+    background: transparent !important;
+    text-align: left;
+    vertical-align: top;
+}
+
+.sbdocs .sb-ds-agent-view__table table th {
+    font: var(--heading-xxs);
+    letter-spacing: var(--heading-xxs-tracking);
+    white-space: nowrap;
+}
+
+.sbdocs .sb-ds-agent-view__table table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
 .sb-ds-agent-view__table:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);

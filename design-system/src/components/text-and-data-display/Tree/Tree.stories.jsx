@@ -214,13 +214,20 @@ export const LoadingItems = () => (
     </div>
 );
 
+// Loading happens on a press, so the docs page runs `play` to show it.
+LoadingItems.parameters = { docs: { story: { autoplay: true } } };
+
 LoadingItems.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('treeitem', { name: /^Build Relationships/ }));
+    // Docs examples have `pointer-events: none`, so the press skips that check.
+    await userEvent.click(canvas.getByRole('treeitem', { name: /^Build Relationships/ }), { pointerEventsCheck: 0 });
     await waitFor(() => expect(canvasElement.querySelector('.plus-tree-message')).toHaveTextContent('Loading lessons'));
     const row = canvas.getByRole('treeitem', { name: /^Build Relationships/ });
+    // Measured from the center: the box of a spinning spinner changes with its angle.
+    const spinner = canvasElement.querySelector('.plus-spinner');
+    const box = spinner.getBoundingClientRect();
     await expect(
-        canvasElement.querySelector('.plus-spinner').getBoundingClientRect().left - row.getBoundingClientRect().left,
+        (box.left + box.width / 2 - spinner.offsetWidth / 2) - row.getBoundingClientRect().left,
         'the message steps in one level',
     ).toBeCloseTo(40, 0);
 };
@@ -238,9 +245,12 @@ export const FailedToLoad = () => (
     </div>
 );
 
+FailedToLoad.parameters = { docs: { story: { autoplay: true } } };
+
 FailedToLoad.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('treeitem', { name: /^Build Relationships/ }));
+    // Docs examples have `pointer-events: none`, so the press skips that check.
+    await userEvent.click(canvas.getByRole('treeitem', { name: /^Build Relationships/ }), { pointerEventsCheck: 0 });
     await waitFor(() => expect(canvas.getByText('Didn’t load.')).toBeVisible());
 };
 

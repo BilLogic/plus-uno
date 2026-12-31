@@ -78,7 +78,7 @@ export const Appearances = () => (
         <ProgressIndicator values={VALUES} selectedIndex={1} appearance="default" />
         <ProgressIndicator values={VALUES} selectedIndex={1} appearance="primary" />
         <ProgressIndicator values={VALUES} selectedIndex={1} appearance="help" />
-        <div style={{ background: 'var(--ds-background-inverse-subtle)', padding: 'var(--stack-xl)', borderRadius: 'var(--radius-lg)' }}>
+        <div style={{ background: 'var(--ds-background-brand-bold)', padding: 'var(--stack-xl)', borderRadius: 'var(--radius-lg)' }}>
             <ProgressIndicator values={VALUES} selectedIndex={1} appearance="inverted" />
         </div>
     </div>

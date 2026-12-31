@@ -1,10 +1,11 @@
 .plus-footer-actions {
-    container-type: inline-size;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--inline-md);
     align-items: center;
     inline-size: 100%;
+    // A label longer than the footer stacks and clips inside it, never widening the parent.
+    min-inline-size: 0;
     min-block-size: var(--footer-height);
     box-sizing: border-box;
 }
@@ -56,10 +57,10 @@
 
 // Stacked, when a label does not fit in one row: `data-stacked` is set by the
 // component. The last two filled actions share a row in halves, and take a row
-// each when either label needs more than its half. Two actions alone already sit
-// in halves, so they need no measuring. Reading order stays: the primary is last.
-.plus-footer-actions[data-stacked],
-.plus-footer-actions:has(> .plus-footer-actions__track-1-2) {
+// each when either label needs more than its half. Reading order stays: the
+// primary is last. Until then the grid holds, which gives the footer a width of
+// its own in a parent that shrinks to fit.
+.plus-footer-actions[data-stacked] {
     display: flex;
     flex-wrap: wrap;
 
@@ -89,8 +90,9 @@
     max-inline-size: none;
 }
 
-@container (max-width: 400px) {
-    .plus-footer-actions__track-3-4:only-child {
-        grid-column: 1 / 5;
-    }
+// Narrow (400 and below): a lone action takes all four tracks. The component sets
+// `data-narrow`: a container query needs size containment, which would leave the
+// footer no width of its own in a parent that shrinks to fit.
+.plus-footer-actions[data-narrow] > .plus-footer-actions__track-3-4:only-child {
+    grid-column: 1 / 5;
 }

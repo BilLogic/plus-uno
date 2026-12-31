@@ -488,12 +488,12 @@ NumberSteppers.play = async ({ canvasElement }) => {
 };
 
 /** An empty number field stays empty, and stepping from it starts at 0 or the bound. */
-export const NumberEmptyIsNotZero = () => {
+export const NumberEmptyIsNotZero = (args, { viewMode }) => {
     const [value, setValue] = useState('');
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', maxWidth: 'var(--field-width-lg)' }}>
             <TextField id="text-field-empty" type="number" label="Hours" value={value} onChange={(e) => setValue(e.target.value)} />
-            <output data-testid="held">{JSON.stringify(value)}</output>
+            {viewMode !== 'docs' && <output data-testid="held">{JSON.stringify(value)}</output>}
             <TextField id="text-field-floor" type="number" label="Students" min={5} />
         </div>
     );

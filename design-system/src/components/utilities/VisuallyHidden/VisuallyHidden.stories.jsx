@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Icon } from '@/components';
+import { Button, Checkbox, Icon, IconButton, StaticTable } from '@/components';
 import { expect, within } from 'storybook/test';
 
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
@@ -111,22 +111,20 @@ NamesAControl.play = async ({ canvasElement }) => {
 /* ----------------------------------------------------------------- header cell */
 
 export const HiddenColumnHeaders = () => (
-    <table className="table" style={{ maxWidth: '420px' /* token gap: 420px */ }}>
-        <thead>
-            <tr>
-                <th scope="col"><VisuallyHidden>Select</VisuallyHidden></th>
-                <th scope="col">Student</th>
-                <th scope="col"><VisuallyHidden>Actions</VisuallyHidden></th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><input type="checkbox" aria-label="Select Ada" /></td>
-                <td>Ada</td>
-                <td><Icon name="ellipsis" /></td>
-            </tr>
-        </tbody>
-    </table>
+    <div style={{ maxWidth: 'var(--field-width-lg)' }}>
+        <StaticTable
+            headers={[
+                { text: <VisuallyHidden>Select</VisuallyHidden>, width: '1%' },
+                'Student',
+                { text: <VisuallyHidden>Actions</VisuallyHidden>, width: '1%' },
+            ]}
+            rows={[[
+                <Checkbox key="select" id="select-ada" aria-label="Select Ada" />,
+                'Ada',
+                <IconButton key="actions" icon="ellipsis" label="Actions for Ada" appearance="subtle" />,
+            ]]}
+        />
+    </div>
 );
 
 /**
