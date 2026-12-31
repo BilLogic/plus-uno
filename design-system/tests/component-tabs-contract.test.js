@@ -100,12 +100,12 @@ describe('componentIdentity', () => {
 
 describe('the tab contract', () => {
   it('declares four tabs, with Examples first and unparameterized and Harness last', () => {
-    expect(TABS.map((t) => t.key)).toEqual(['examples', 'code', 'usage', 'agent']);
-    expect(TABS.map((t) => t.title)).toEqual(['Examples', 'Code', 'Usage', 'Harness']);
+    expect(TABS.map((t) => t.key)).toEqual(['examples', 'usage', 'code', 'agent']);
+    expect(TABS.map((t) => t.title)).toEqual(['Examples', 'Usage', 'Code', 'Harness']);
     // Examples is the DEFAULT tab, so it carries no query param — the addon tabs
     // behaved the same way, and those URLs are still in circulation.
     expect(TABS[0].id).toBeNull();
-    expect(TABS.slice(1).map((t) => t.id)).toEqual(['plus-code', 'plus-usage', 'plus-agent-view']);
+    expect(TABS.slice(1).map((t) => t.id)).toEqual(['plus-usage', 'plus-code', 'plus-agent-view']);
     expect(TABS.at(-1)).toEqual({ key: 'agent', id: TAB_IDS.agent, title: 'Harness' });
   });
 
