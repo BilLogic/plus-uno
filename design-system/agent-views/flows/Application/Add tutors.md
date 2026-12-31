@@ -24,7 +24,7 @@ As a supervisor, I want to add tutors one at a time or from a CSV so that new tu
 
 3. Confirm Add tutor (or Import) to add the Pending row and show the confirmation Flag; for one tutor it says they get an email invite to log in with Google.
    - **Screen:** Admin/Tutors/Overview
-   - **State:** `Done`
+   - **State:** `AddedOneTutor`
    - **Parts:** none
 
 ## Done when

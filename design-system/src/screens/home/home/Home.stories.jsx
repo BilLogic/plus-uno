@@ -166,6 +166,18 @@ export const Tutor = {
     },
 };
 
+/** The tutor Home with a notice under the greeting: a fill-in is open. */
+export const TutorNotice = {
+    name: 'Tutor: a notice',
+    parameters: Tutor.parameters,
+    args: { notice: 'fillin' },
+    play: async ({ canvasElement }) => {
+        const notice = await within(canvasElement).findByTestId('home-notice');
+        await expect(notice).toHaveTextContent('A fill-in is open');
+        await expect(notice).toHaveTextContent('Take session');
+    },
+};
+
 /**
  * Wherever the columns stack (768 and 1024) the page is one column with Next 5 days right under
  * Next session, in the DOM as well as on screen; at 1100 and wider the side column sits beside the main one.
@@ -982,6 +994,8 @@ export const CertificateEarned = {
         await expect(linkedIn).toHaveClass('plus-btn--primary');
         await expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus();
         await expect(dialog.querySelectorAll('.plus-btn--primary')).toHaveLength(1);
+        // The link sits under the certificate; the Modal's body scrolls to it.
+        within(dialog).getByRole('button', { name: 'Copy link' }).scrollIntoView({ block: 'nearest' });
     },
 };
 

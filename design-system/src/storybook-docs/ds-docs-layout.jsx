@@ -1,9 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ArgTypes, Canvas, Controls, Source, Stories, Story, useOf } from '@storybook/addon-docs/blocks';
-import { Button, Icon } from '@/components';
+import { Button, Icon, Tabs } from '@/components';
 import { GeneratedProps, useAgentEntry } from './generated-props.jsx';
 import { playgroundRows } from './lib/generated-arg-types.js';
-import { exampleSlug } from './lib/section-links.js';
+import { exampleSlug, onOpenSection, sectionInAddress } from './lib/section-links.js';
 import { useScrollsSideways } from './lib/use-scrolls-sideways.js';
 import { typeStyle } from './lib/type-style.js';
 
@@ -288,6 +288,86 @@ export function ComponentExample({ of: ofStory, title, description, fit }) {
                 {fit ? <div className={fit === 'dialog' ? 'sb-ds-fit-dialog' : 'sb-ds-fit-center'}>{canvas}</div> : canvas}
             </DocsCanvasShell>
         </>
+    );
+}
+
+/** Longer than a canvas takes to draw its story once it mounts. */
+const EXAMPLE_DRAW_MS = 1000;
+
+/**
+ * Several examples of one section, shown one at a time behind a tab strip labelled
+ * by their titles, so a stack of screens does not push the rest of the page down.
+ * Give it `ComponentExample` children, each with a `title`; with one, it draws the
+ * example alone and no strip. Tabs rather than SegmentedControl: each example is a
+ * different screen, not another view of the same content, and titles run to a phrase.
+ *
+ * Keep titles short: a tab label past its cap ends in an ellipsis (about 16 characters).
+ *
+ * @param {React.ReactNode} children - the `ComponentExample`s
+ * @param {string} [props.label='Examples'] - the tab strip's accessible name
+ */
+export function ExampleSwitch({ children, label = 'Examples' }) {
+    const examples = React.Children.toArray(children).filter(React.isValidElement);
+    const slugs = examples.map((example) => exampleSlug(example.props.title));
+    const key = slugs.join(' ');
+    const [selected, setSelected] = useState(() => {
+        const linked = sectionInAddress();
+        return slugs.includes(linked) ? linked : slugs[0];
+    });
+    // A link to an example that is not on show opens it, as it does a closed docs tab.
+    useEffect(() => onOpenSection((id) => {
+        if (!key.split(' ').includes(id)) return false;
+        setSelected(id);
+        return true;
+    }), [key]);
+
+    // A canvas draws its story a moment after it mounts. Hold the last example's
+    // height over that moment, so the page below does not fold up and drop again.
+    const shownRef = useRef(null);
+    const [held, setHeld] = useState(null);
+    useEffect(() => {
+        if (held === null) return undefined;
+        const timer = setTimeout(() => setHeld(null), EXAMPLE_DRAW_MS);
+        return () => clearTimeout(timer);
+    }, [held, selected]);
+    const select = (slug) => {
+        setHeld(shownRef.current?.offsetHeight || null);
+        setSelected(slug);
+    };
+
+    if (examples.length < 2) return <>{examples}</>;
+
+    const current = slugs.includes(selected) ? selected : slugs[0];
+    const shown = examples[slugs.indexOf(current)];
+    return (
+        <div className="sb-ds-docs-example-switch">
+            <Tabs
+                appearance="pill"
+                // Every title stays reachable on a phone, as on the docs tabs: no More menu.
+                overflow="scroll"
+                aria-label={label}
+                value={current}
+                onValueChange={select}
+                // As wide as the page's text, like the docs tabs above it: a strip alone would hug its labels.
+                style={{ display: 'flex', alignItems: 'stretch' }}
+            >
+                {examples.map((example, i) => (
+                    <Tabs.Tab key={slugs[i]} value={slugs[i]}>{example.props.title}</Tabs.Tab>
+                ))}
+                {/* Only the shown example is drawn: a hidden screen story would still run, dialogs and all. */}
+                <Tabs.Panel key={current} value={current}>
+                    {/* The id an example's heading would carry, so `#cancel-a-session` still lands. */}
+                    <div
+                        ref={shownRef}
+                        id={current}
+                        className="sb-ds-docs-example-switch__example"
+                        style={{ minHeight: held ?? undefined }}
+                    >
+                        {React.cloneElement(shown, { title: undefined })}
+                    </div>
+                </Tabs.Panel>
+            </Tabs>
+        </div>
     );
 }
 

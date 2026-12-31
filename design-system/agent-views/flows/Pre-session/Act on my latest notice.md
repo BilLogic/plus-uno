@@ -13,7 +13,7 @@ As a tutor, I want to act on my current notice so that nothing owed falls behind
 
 1. Read the single notice under the greeting (fill-in open, fill-in taken, fill-ins picked up this week, feedback ready, new clip, or canceled session) and follow its action link or dismiss it where available.
    - **Screen:** Home/Overview
-   - **State:** `Tutor`
+   - **State:** `TutorNotice`
    - **Parts:** Notice message
 
 ## Done when
@@ -23,4 +23,4 @@ Done when the notice is acted on or dismissed.
 ## Walk
 
 - **Screen:** Home/Overview
-- **State:** `Tutor`
+- **State:** `TutorNotice`

@@ -24,7 +24,7 @@ As a tutor, I want to open a submitted reflection read-only from Reflections and
 
 3. Change an answer and click Save changes, on whichever step the tracker has open; the changes are sent and the submitted view returns.
    - **Screen:** Toolkit/Reflections/Detail
-   - **State:** `StudentsView`
+   - **State:** `StudentsEditing`
    - **Parts:** Student questions section
 
 ## Done when

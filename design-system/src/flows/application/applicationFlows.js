@@ -35,7 +35,7 @@ export const ADD_TUTORS = {
             number: 3,
             text: 'Confirm Add tutor (or Import) to add the Pending row and show the confirmation Flag; for one tutor it says they get an email invite to log in with Google.',
             screen: 'Admin/Tutors/Overview',
-            state: 'Done',
+            state: 'AddedOneTutor',
             parts: [],
         },
     ],

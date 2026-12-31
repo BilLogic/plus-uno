@@ -14,7 +14,7 @@ As a supervisor, I want to see what a school’s update changes before it reache
 
 1. In Roster requests, select the school’s row. The update has changed nothing yet. A newer update from the same school takes the place of one that waits.
    - **Screen:** Admin/Students/Overview
-   - **State:** `RosterRequests`
+   - **State:** `SchoolUpdateRow`
    - **Parts:** Requests table
 
 2. Read who joins, moves and leaves, and clear anything you want to leave out. A change that goes against one you approved starts left out. One that agrees with a tutor’s request says it approves that too.
@@ -34,7 +34,7 @@ As a supervisor, I want to see what a school’s update changes before it reache
 
 5. Select Apply. All of it lands as one decision, and one Undo puts back every record it changed.
    - **Screen:** Admin/Students/Overview
-   - **State:** `NothingToDecide`
+   - **State:** `SchoolUpdateApplied`
    - **Parts:** Requests table
 
 ## Done when

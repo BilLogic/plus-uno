@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect. A goal check-in covers the page while it is open, so it is safe to share with the student.
 
-**Summary:** main container `Frame`; 56 states; 6 parts.
+**Summary:** main container `Frame`; 57 states; 6 parts.
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
 ## States
 
-WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpButton, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, AddStudentFound, AddStudentPossible, AddStudentNew, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome, GoalExempt, GoalExemptPopup, GoalExemptHelped, GoalReportForm, GoalReportSendFailed, GoalReportSent, FewStudents, NeedHelpLead, SupervisorsAsked, FirstTimeNote
+WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, SessionSwitched, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpButton, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, AddStudentFound, AddStudentPossible, AddStudentNew, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome, GoalExempt, GoalExemptPopup, GoalExemptHelped, GoalReportForm, GoalReportSendFailed, GoalReportSent, FewStudents, NeedHelpLead, SupervisorsAsked, FirstTimeNote
 
 ## Parts
 

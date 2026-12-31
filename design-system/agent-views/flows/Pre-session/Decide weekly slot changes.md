@@ -19,7 +19,7 @@ As a supervisor, I want to approve or decline weekly slot change requests in the
 
 2. Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and pick Approve or Decline, then Save and next. A double press on it decides one change. The answer lands as a Flag with Undo, and is recorded when the Flag's time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.
    - **Screen:** Admin/Sessions/Overview
-   - **State:** `DecideInThePanel`
+   - **State:** `DecideAWeeklyChange`
    - **Parts:** Approvals table
 
 ## Done when

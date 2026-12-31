@@ -496,9 +496,28 @@ const closeFilterMenuViaApply = async (canvasElement, menu) => {
     await waitSwapSettled(canvasElement);
 };
 
+export const CardRepeatsUntilPaused = {
+    render: (_args, { viewMode }) => (
+        <MotionLibraryCard row={MULTI_EVENT_ROW} reduced={false} autoRepeat fastForward={speedFor(viewMode)} />
+    ),
+    play: async ({ canvasElement }) => {
+        const demo = () => canvasElement.querySelector('[data-motion-demo]');
+        await waitFor(() => expect(Number(demo().dataset.passes)).toBeGreaterThanOrEqual(2), { timeout: 15000 });
+        const pause = canvasElement.querySelector('[data-motion-pause]');
+        await userEvent.click(pause);
+        await userEvent.unhover(pause);
+        pause.blur();
+        await waitFor(() => expect(demo().dataset.phase).toBe('settled'), { timeout: 5000 });
+        const passes = Number(demo().dataset.passes);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await expect(Number(demo().dataset.passes)).toBe(passes);
+    },
+};
+
+
 export const SearchNarrowsByName = {
     render: (_args, { viewMode } = {}) => (
-        <MotionLibrary reduced={false} fastForward={speedFor(viewMode)} />
+        <MotionLibrary reduced={false} autoRepeat={false} fastForward={speedFor(viewMode)} />
     ),
     play: async ({ canvasElement }) => {
         const allRows = motionLibraryOf();
@@ -529,7 +548,7 @@ export const SearchNarrowsByName = {
 
 export const FilterByTierFacet = {
     render: (_args, { viewMode } = {}) => (
-        <MotionLibrary reduced={false} fastForward={speedFor(viewMode)} />
+        <MotionLibrary reduced={false} autoRepeat={false} fastForward={speedFor(viewMode)} />
     ),
     play: async ({ canvasElement }) => {
         const allRows = motionLibraryOf();
@@ -557,7 +576,7 @@ export const FilterByTierFacet = {
 
 export const FilterByTransitionFacet = {
     render: (_args, { viewMode } = {}) => (
-        <MotionLibrary reduced={false} fastForward={speedFor(viewMode)} />
+        <MotionLibrary reduced={false} autoRepeat={false} fastForward={speedFor(viewMode)} />
     ),
     play: async ({ canvasElement }) => {
         const allRows = motionLibraryOf();
@@ -585,7 +604,7 @@ export const FilterByTransitionFacet = {
 
 export const FilterByFamilyFacet = {
     render: (_args, { viewMode } = {}) => (
-        <MotionLibrary reduced={false} fastForward={speedFor(viewMode)} />
+        <MotionLibrary reduced={false} autoRepeat={false} fastForward={speedFor(viewMode)} />
     ),
     play: async ({ canvasElement }) => {
         const allRows = motionLibraryOf();
@@ -612,7 +631,7 @@ export const FilterByFamilyFacet = {
 
 export const FilterBySoundFacet = {
     render: (_args, { viewMode } = {}) => (
-        <MotionLibrary reduced={false} fastForward={speedFor(viewMode)} />
+        <MotionLibrary reduced={false} autoRepeat={false} fastForward={speedFor(viewMode)} />
     ),
     play: async ({ canvasElement }) => {
         const allRows = motionLibraryOf();
@@ -636,7 +655,7 @@ export const FilterBySoundFacet = {
 
 export const TwoFacetsAndResetRestoresAll = {
     render: (_args, { viewMode } = {}) => (
-        <MotionLibrary reduced={false} fastForward={speedFor(viewMode)} />
+        <MotionLibrary reduced={false} autoRepeat={false} fastForward={speedFor(viewMode)} />
     ),
     play: async ({ canvasElement }) => {
         const allRows = motionLibraryOf();
@@ -678,7 +697,7 @@ export const TwoFacetsAndResetRestoresAll = {
 
 export const NoMatchShowsEmptyState = {
     render: (_args, { viewMode } = {}) => (
-        <MotionLibrary reduced={false} fastForward={speedFor(viewMode)} />
+        <MotionLibrary reduced={false} autoRepeat={false} fastForward={speedFor(viewMode)} />
     ),
     play: async ({ canvasElement }) => {
         const allRows = motionLibraryOf();

@@ -1176,6 +1176,17 @@ export const TestAddOneTutorFlow = {
     },
 };
 
+/** One tutor added: the Flag says they get an email invite. */
+export const AddedOneTutor = {
+    name: 'Added one tutor',
+    args: TestAddOneTutorFlow.args,
+    play: async (context) => {
+        await TestAddOneTutorFlow.play(context);
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(within(context.canvasElement).getByText('Added Alex Chen'));
+    },
+};
+
 /** Walk: fix each of the three rows and watch the counts and labels. */
 export const TestFixAttentionRows = {
     name: 'Test: fix each of the three rows and watch the counts and labels',

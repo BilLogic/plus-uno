@@ -14,7 +14,7 @@ As a supervisor, I want to remove a tutor from PLUS when they leave so that thei
 
 1. On the Tutor record, open More actions and choose Remove from PLUS.
    - **Screen:** Admin/Tutors/Detail
-   - **State:** `Record`
+   - **State:** `RecordMenu`
    - **Parts:** none
 
 2. In the confirmation Modal, review which sessions go to fill-ins and click Remove tutor (or Try again if removal fails). Back on the Tutors list, a Flag says who was removed and how many weekly seats go to fill-ins; it has no Undo, because the Modal asked first.

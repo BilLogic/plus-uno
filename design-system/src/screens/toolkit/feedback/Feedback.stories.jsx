@@ -92,6 +92,19 @@ export const Current = {
     },
 };
 
+/** An AI item open on why, the meter, the excerpt from the session and the rating. */
+export const ItemOpen = {
+    name: 'Feedback: an AI item open',
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const row = await canvas.findByRole('button', { name: SELF_TALK });
+        await userEvent.click(row);
+        await expect(row).toHaveAttribute('aria-expanded', 'true');
+        await expect(canvas.getByText('Omar · Mon, Nov 2 · 2:31 PM')).toBeInTheDocument();
+        row.scrollIntoView({ block: 'start' });
+    },
+};
+
 /** On a phone, nothing scrolls sideways, and the period and every item can be opened. */
 export const TestFitsPhone = {
     name: 'Test: fits a phone',

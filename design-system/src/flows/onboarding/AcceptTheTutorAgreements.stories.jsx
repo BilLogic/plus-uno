@@ -4,6 +4,7 @@ import { expect, within } from 'storybook/test';
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as logInStates from '@/screens/login/log-in/LogIn.stories.jsx';
 import * as beforeYouStartStates from '@/screens/login/before-you-start/BeforeYouStart.stories.jsx';
+import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import BeforeYouStartPage from '@/flows/login/BeforeYouStartPage.jsx';
 import {
     ACCEPT_THE_TUTOR_AGREEMENTS,
@@ -13,7 +14,7 @@ import {
 } from './onboardingFlows.js';
 import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
-const allScreenStories = { ...logInStates, ...beforeYouStartStates };
+const allScreenStories = { ...logInStates, ...beforeYouStartStates, ...homeStates };
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -55,7 +56,7 @@ export const AcceptTheTutorAgreements = {
         await expect(shown).toEqual([
             'screens-login-overview--login',
             'screens-login-before-you-start--before-you-start',
-            'screens-login-before-you-start--saving',
+            'screens-home-overview--tutor',
         ]);
 
         await expect(canvas.getByText(doneWhenLine(ACCEPT_THE_TUTOR_AGREEMENTS.doneWhen))).toBeInTheDocument();

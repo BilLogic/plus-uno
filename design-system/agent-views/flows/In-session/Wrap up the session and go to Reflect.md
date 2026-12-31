@@ -19,7 +19,7 @@ As a tutor, I want to wrap up Work with students and move into Reflect so that t
 
 2. Land on Session information in Reflection with the attendance and engagement you marked carried over.
    - **Screen:** Toolkit/Reflections/Detail
-   - **State:** `SessionInformation`
+   - **State:** `SessionInformationCarried`
    - **Parts:** Session info card, Recording upload section
 
 ## Done when

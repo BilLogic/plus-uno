@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as logInStates from '@/screens/login/log-in/LogIn.stories.jsx';
+import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import LoginView from '@/flows/login/LoginView.jsx';
 import {
     LOG_IN,
@@ -15,7 +16,7 @@ import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 const renderFlowDocs = () => (
     <FlowPage
         flow={LOG_IN}
-        screenStories={logInStates}
+        screenStories={{ ...logInStates, ...homeStates }}
         partLinks={LOGIN_PART_LINKS}
         screenLinks={LOGIN_SCREEN_LINKS}
         statesPrefixes={ONBOARDING_STATES_PREFIXES}
@@ -50,7 +51,7 @@ export const LogIn = {
         const shown = [step1, step2].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
             'screens-login-overview--login',
-            'screens-login-overview--clever-pending',
+            'screens-home-overview--tutor',
         ]);
 
         await expect(canvas.getByText(doneWhenLine(LOG_IN.doneWhen))).toBeInTheDocument();

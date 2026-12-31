@@ -22,8 +22,8 @@ As a tutor at first login, I want to accept the Terms of use and tutor agreement
    - **Parts:** none
 
 3. Saves the acceptance and lands on Home.
-   - **Screen:** Login/Before you start
-   - **State:** `Saving`
+   - **Screen:** Home/Overview
+   - **State:** `Tutor`
    - **Parts:** none
 
 ## Done when

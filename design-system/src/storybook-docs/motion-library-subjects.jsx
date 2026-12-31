@@ -103,6 +103,7 @@ import {
 import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
 import { OverlayContainer } from '@/lib/overlay';
 import { MOTION_SCENES } from './motion-library-scenes.jsx';
+import LiveSubject, { opensOnPress } from './motion-library-live.jsx';
 import { BEAT, springFor } from '@/storybook-docs/illustrations/motion.jsx';
 import { typeStyle } from './lib/type-style.js';
 import { ContainedLayer } from './motion-library-scenes.jsx';
@@ -1312,7 +1313,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Expand and collapse': {
             return {
-                opacity: 0.35,
+                opacity: 1,
                 scale: 1,
                 scaleY: 0.88,
                 x: 0,
@@ -1322,7 +1323,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Call attention': {
             return {
-                opacity: /shake/i.test(event?.note ?? '') ? 1 : 0.35,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: 0,
@@ -1332,7 +1333,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Load content': {
             return {
-                opacity: 0.3,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: 0,
@@ -1342,7 +1343,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Swap content in place': {
             return {
-                opacity: 0.25,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: 0,
@@ -1355,7 +1356,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
         case 'Drill into and climb back out':
         case 'Dock and undock a panel': {
             return {
-                opacity: 0.35,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: isExit ? -18 : 18,
@@ -1365,7 +1366,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Scroll to a spot on the page': {
             return {
-                opacity: 0.4,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: 0,
@@ -1376,7 +1377,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
         case 'Update a value or state':
         default: {
             return {
-                opacity: 0.45,
+                opacity: 1,
                 scale: 0.99,
                 scaleY: 1,
                 x: 0,
@@ -1414,6 +1415,20 @@ export const MotionComponentStage = ({
     const [progress, setProgress] = useState(() => (isReduced && replayKey === 0 ? 1 : 0));
 
     const sceneId = `${row.tier}-${row.name}-${event?.event ?? 'default'}`;
+
+    // The stage keeps the tallest height it has needed, so a repeat never moves the page.
+    const [floor, setFloor] = useState({ key: '', height: 0 });
+    useEffect(() => {
+        const el = stageRef.current;
+        if (!el || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(() => {
+            const key = `${sceneId}:${el.offsetWidth}`;
+            const height = el.offsetHeight;
+            setFloor((prior) => (prior.key === key && prior.height >= height ? prior : { key, height }));
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [sceneId]);
 
     useEffect(() => {
         if (!playOnInView) {
@@ -1464,11 +1479,12 @@ export const MotionComponentStage = ({
         const spec = motionSpecForToken(primaryToken, mode, fastForward);
         const speed = Math.max(0.25, fastForward || 1);
 
-        // Hold initial state for a short lead beat so the start-to-landing
-        // change is visible, then drive the transition on the event's token.
+        // Hold the start state long enough to read it, then drive the transition on the
+        // event's token. A load holds longer: the wait is the state being shown.
+        const lead = event?.transition === 'Load content' ? BEAT * 2 : BEAT * 0.5;
         preControls = animate(0, 1, {
             ease: 'linear',
-            duration: (BEAT * 0.2) / speed,
+            duration: lead / speed,
             onComplete: () => {
                 if (cancelled) return;
                 setStep('landing');
@@ -1514,7 +1530,7 @@ export const MotionComponentStage = ({
         step === 'start' &&
         !isReduced;
 
-    const frameStyle = stylesForEvent(row.name, event, step, isReduced, isScene);
+    const frameStyle = stylesForEvent(row.name, event, step, isReduced, isScene || opensOnPress(row));
     const roundedProgress = Math.round(progress * 100) / 100;
 
     return (
@@ -1530,14 +1546,20 @@ export const MotionComponentStage = ({
             data-landing={JSON.stringify({ [sceneId]: { progress: 1 } })}
             style={{
                 position: 'relative',
-                minHeight: 168,
+                minHeight: Math.max(
+                    168,
+                    floor.key.startsWith(`${sceneId}:`) ? floor.height : 0,
+                    opensOnPress(row) ? 360 : 0,
+                ),
+                boxSizing: 'border-box',
                 padding: 'calc(var(--card-pad) * 2)',
                 borderRadius: 'var(--card-radius)',
                 background: 'var(--ds-surface-sunken)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                overflow: 'hidden',
+                // Room, and no clipping, for the menu or picker a press opens.
+                overflow: opensOnPress(row) ? 'visible' : 'hidden',
             }}
         >
             <div
@@ -1574,17 +1596,19 @@ export const MotionComponentStage = ({
                                         <Skeleton preset="paragraph" lines={2} />
                                     </div>
                                 ) : (
-                                    renderSubject({
-                                        row,
-                                        event,
-                                        step,
-                                        progress,
-                                        isExit,
-                                        reduced: isReduced,
-                                        mode,
-                                        container: overlayRoot,
-                                        spec: isReduced ? { duration: 0 } : motionTransition,
-                                    })
+                                    <LiveSubject resetKey={`${event?.event}:${step}:${replayKey}`}>
+                                        {renderSubject({
+                                            row,
+                                            event,
+                                            step,
+                                            progress,
+                                            isExit,
+                                            reduced: isReduced,
+                                            mode,
+                                            container: overlayRoot,
+                                            spec: isReduced ? { duration: 0 } : motionTransition,
+                                        })}
+                                    </LiveSubject>
                                 )}
                             </motion.div>
                         </OverlayContainer>

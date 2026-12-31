@@ -215,6 +215,60 @@ export const NothingToDecide = {
     },
 };
 
+/** Two records combined: the Flag offers Undo, and Recently decided lists it with its own. */
+export const DuplicateCombined = {
+    name: 'Duplicate students combined',
+    args: openAt('duplicate-luis'),
+    play: async ({ canvasElement }) => {
+        await userEvent.click((await panelOf(canvasElement)).getByRole('button', { name: 'Combine' }));
+        await within(canvasElement).findByRole('button', { name: /^Undo: Combined/ });
+        const flag = (await bodyOf(canvasElement).findByRole('button', { name: 'Undo' })).closest('.plus-flag');
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(flag);
+    },
+};
+
+/** The school's row in To decide, below the other requests. */
+export const SchoolUpdateRow = {
+    name: 'Roster requests: the school’s row',
+    args: { defaultTab: 'requests' },
+    play: async ({ canvasElement }) => {
+        const row = await requestRow(within(canvasElement), 'Carver Middle, 6 roster changes');
+        row.scrollIntoView({ block: 'center' });
+    },
+};
+
+/** A school update applied as one decision, with one Undo on its Flag and under Recently decided. */
+export const SchoolUpdateApplied = {
+    name: 'School update applied',
+    args: openAt('update-carver'),
+    play: async ({ canvasElement }) => {
+        const panel = await panelOf(canvasElement);
+        await userEvent.click(panel.getByRole('radio', { name: 'Same student' }));
+        await userEvent.click(panel.getByRole('button', { name: 'Apply 6 changes' }));
+        await within(canvasElement).findByRole('button', { name: /^Undo: Applied/ });
+        const flag = (await bodyOf(canvasElement).findByRole('button', { name: 'Undo' })).closest('.plus-flag');
+        await userEvent.hover(flag);
+    },
+};
+
+/** Someone PLUS has, added to a roster: they show in All students, with a Flag and Undo. */
+export const StudentAdded = {
+    name: 'Student added',
+    args: { addStudent: {}, studentsView: { defaultSearch: 'Brooks' } },
+    play: async ({ canvasElement }) => {
+        const body = bodyOf(canvasElement);
+        const dialog = within(await body.findByRole('dialog', { name: 'Add student' }));
+        await userEvent.type(dialog.getByRole('searchbox'), 'leah');
+        await userEvent.click(await dialog.findByRole('radio', { name: 'Leah Brooks' }));
+        await userEvent.click(dialog.getByRole('button', { name: 'Add student' }));
+        const flag = (await body.findByText('Added Leah Brooks to Mr. Banks’s class')).closest('.plus-flag');
+        const table = within(within(canvasElement).getByRole('table', { name: 'Students' }));
+        await expect(table.getByRole('link', { name: /^Leah Brooks/ })).toBeInTheDocument();
+        await userEvent.hover(flag);
+    },
+};
+
 /** Add student, before a search. */
 export const AddStudent = {
     name: 'Add student',
