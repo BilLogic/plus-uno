@@ -10,6 +10,6 @@ Look up every container's, pattern's and component's enter, exit and change moti
 
 ## Gallery
 
-Search by name, filter by tier, transition, token family or sound (Sound · When to play), and switch event tabs on any card. Cards on screen repeat until you pause them, and component demos respond to your clicks.
+Search by name, filter by tier, transition, token family or sound (Sound · When to play), and switch event tabs on any card. Cards on screen repeat until you pause them, and many component demos respond to your clicks. With reduced motion on, a card waits for you to press play.
 
 ## Related

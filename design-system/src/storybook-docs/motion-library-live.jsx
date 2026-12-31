@@ -5,15 +5,28 @@ import PropTypes from 'prop-types';
  * by the demo's step and hands back nothing. This lets a reader's own press change them, so the
  * component's real motion answers. A new step or event starts from the demo's value again. */
 
+/** Rows whose motion is a menu or picker opening. A demo that opened one by itself would take
+ * the reader's focus, so these wait for a press. */
+const OPENS_ON_PRESS = new Set([
+    'DropdownMenu', 'Select', 'PopupSelect', 'FilterMenu',
+    'DatePicker', 'DateTimePicker', 'TimePicker', 'Cascader', 'TreeSelect',
+]);
+
+export const opensOnPress = (row) => row.tier === 'component' && OPENS_ON_PRESS.has(row.name);
+
 /** A controlled prop, and the handler the component reports its next value through. */
 const PAIRS = [
     ['value', 'onValueChange'],
     ['checked', 'onCheckedChange'],
     ['open', 'onOpenChange'],
     ['expanded', 'onExpandedChange'],
+    ['value', 'onChange'],
 ];
 
 const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+/** What a text control reports: the value itself, or the change event that holds it. */
+const reported = (next) => (next?.target ? next.target.value : next);
 
 const live = (node, path, held, hold) => {
     if (Array.isArray(node)) {
@@ -25,11 +38,11 @@ const live = (node, path, held, hold) => {
     const key = `${path}:${node.key ?? ''}`;
     const next = {};
     PAIRS.forEach(([prop, handler]) => {
-        if (props[prop] === undefined || typeof props[handler] !== 'function') return;
+        if (next[handler] || props[prop] === undefined || typeof props[handler] !== 'function') return;
         const id = `${key}:${prop}`;
         if (id in held) next[prop] = held[id];
         next[handler] = (value, ...rest) => {
-            hold(id, value);
+            hold(id, reported(value));
             props[handler](value, ...rest);
         };
     });

@@ -24,7 +24,7 @@ import {
 import { motionLibraryOf } from '../../../scripts/lib/tokens/motion-library.mjs';
 import { BEAT, MotionDemo, SPEEDS, SPEED_LABELS } from './illustrations/motion.jsx';
 import { useMotionReduced } from '@/lib/motionPreference';
-import useAutoRepeat from './motion-library-repeat.js';
+import useAutoRepeat, { useCssPace } from './motion-library-repeat.js';
 import {
     COMPONENT_SUBJECTS,
     MOTION_SCENES,
@@ -58,6 +58,7 @@ import {
 import { SoundCell } from './motion-section.jsx';
 import { typeStyle } from './lib/type-style.js';
 import { RoomyContext } from './motion-library-scenes.jsx';
+import { opensOnPress } from './motion-library-live.jsx';
 import './motion-library.css';
 
 const TIER_TITLES = {
@@ -284,12 +285,17 @@ export const MotionLibraryCard = ({
             : (events[0]?.event ?? '');
     const [selectedKey, setSelectedKey] = useState(initialKey);
     const [replayKey, setReplayKey] = useState(0);
-    const [paused, setPaused] = useState(false);
+    // The card's own press wins until "Pause all" or "Play all" is pressed again.
+    const [own, setOwn] = useState({ all: allPaused, paused: null });
+    if (own.all !== allPaused) setOwn({ all: allPaused, paused: null });
+    const paused = (own.all === allPaused ? own.paused : null) ?? allPaused;
     const subjectRef = useRef(null);
     const prefersReduced = useMotionReduced();
     const isReduced = reduced ?? prefersReduced;
     // Under reduced motion nothing repeats: the card waits for its Play button.
-    const repeats = autoRepeat && !isReduced;
+    // A menu or picker moves when the reader presses it, so there is nothing to repeat.
+    const onPress = opensOnPress(row);
+    const repeats = autoRepeat && !isReduced && !onPress;
 
     const activeEvent = events.find((e) => e.event === selectedKey) ?? events[0];
     const mode = modeForEvent(activeEvent);
@@ -300,10 +306,12 @@ export const MotionLibraryCard = ({
 
     const rate = fastForward * speed;
     useAutoRepeat(subjectRef, {
-        enabled: repeats && !paused && !allPaused && Boolean(activeEvent),
+        enabled: repeats && !paused && Boolean(activeEvent),
         rest: (BEAT * 3000) / rate,
         onRepeat: () => setReplayKey((n) => n + 1),
     });
+
+    useCssPace(subjectRef, { rate: speed, paused: repeats && paused });
 
     if (!activeEvent) return null;
 
@@ -342,17 +350,12 @@ export const MotionLibraryCard = ({
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                             {repeats && (
                                 <IconButton
-                                    icon={paused || allPaused ? 'play' : 'pause'}
+                                    icon={paused ? 'play' : 'pause'}
                                     appearance="subtle"
                                     spacing="compact"
-                                    label={
-                                        paused || allPaused
-                                            ? `Repeat ${row.name} motion`
-                                            : `Pause ${row.name} motion`
-                                    }
-                                    disabled={allPaused}
+                                    label={paused ? `Play ${row.name} motion` : `Pause ${row.name} motion`}
                                     data-motion-pause
-                                    onClick={() => setPaused((p) => !p)}
+                                    onClick={() => setOwn({ all: allPaused, paused: !paused })}
                                 />
                             )}
                             <IconButton
@@ -419,6 +422,7 @@ export const MotionLibraryCard = ({
                         }}
                     >
                         <span>{activeEvent.transition}</span>
+                        {onPress && <span>· press the demo to play it</span>}
                         {mode === 'expressive' && <Tag color="purple">expressive</Tag>}
                     </div>
 
@@ -796,13 +800,13 @@ export const MotionLibrary = ({
                             onClick={handleResetAll}
                         />
                     )}
-                    <SegmentedControl
+                    {repeats && <SegmentedControl
                         label="Playback speed"
                         spacing="compact"
                         value={String(speed)}
                         onValueChange={(value) => setSpeed(Number(value))}
                         options={SPEEDS.map((s, i) => ({ value: String(s), label: SPEED_LABELS[i] }))}
-                    />
+                    />}
                     {repeats && (
                         <Button
                             text={allPaused ? 'Play all' : 'Pause all'}

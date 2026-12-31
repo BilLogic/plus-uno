@@ -46,3 +46,27 @@ export default function useAutoRepeat(ref, { enabled, rest, onRepeat }) {
         };
     }, [ref, enabled, onScreen, inUse, rest]);
 }
+
+/** The reader's speed and pause also reach what CSS animates: spinners and shimmers. */
+export function useCssPace(ref, { rate, paused }) {
+    useEffect(() => {
+        const el = ref.current;
+        if (!el?.getAnimations) return undefined;
+        const apply = () => {
+            el.getAnimations({ subtree: true }).forEach((animation) => {
+                if (!animation.animationName) return;
+                animation.playbackRate = rate;
+                if (paused) animation.pause();
+                else if (animation.playState === 'paused') animation.play();
+            });
+        };
+        apply();
+        el.addEventListener('animationstart', apply, true);
+        const observer = new MutationObserver(apply);
+        observer.observe(el, { subtree: true, childList: true });
+        return () => {
+            el.removeEventListener('animationstart', apply, true);
+            observer.disconnect();
+        };
+    }, [ref, rate, paused]);
+}
