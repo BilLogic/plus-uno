@@ -8,13 +8,13 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Sessions: where a supervisor watches the schedule, decides call-offs, handles escalations and reads reflections.
 
-**Summary:** main container `Frame`; 21 states; 4 parts.
+**Summary:** main container `Frame`; 22 states; 4 parts.
 
 **Source:** `design-system/src/flows/admin/sessions/`
 
 ## States
 
-ScheduleWeek, ScheduleDay, ScheduleTable, SessionWithNoLead, NoSessions, Loading, CouldntLoad, CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated, Escalations, HandleAnEscalation, ClosedEscalations, NoOpenEscalations, Reflections, ReadAReflection, NoReflections
+ScheduleWeek, ScheduleDay, ScheduleTable, SessionWithNoLead, NoSessions, Loading, CouldntLoad, CallOffsToDecide, DecideInThePanel, DecideAWeeklyChange, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated, Escalations, HandleAnEscalation, ClosedEscalations, NoOpenEscalations, Reflections, ReadAReflection, NoReflections
 
 ## Parts
 

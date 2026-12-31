@@ -1,4 +1,5 @@
 import React from 'react';
+import { Ground } from '@/storybook-docs/lib/ground.jsx';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { decorationUnder, expectInk } from '@/storybook-docs/lib/navigation-states.js';
@@ -17,11 +18,17 @@ export default {
 
 export const Appearances = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-        {LINK_APPEARANCES.map((appearance) => (
-            <Link key={appearance} href="#" appearance={appearance} id={`link-${appearance}`}>
-                {appearance} link
-            </Link>
-        ))}
+        {LINK_APPEARANCES.map((appearance) => {
+            const link = (
+                <Link key={appearance} href="#" appearance={appearance} id={`link-${appearance}`}>
+                    {appearance} link
+                </Link>
+            );
+            // Inverse ink is for a dark fill, so it is shown on one.
+            return appearance === 'inverse'
+                ? <Ground key={appearance} background="--ds-background-neutral-bold" inset="md">{link}</Ground>
+                : link;
+        })}
     </div>
 );
 

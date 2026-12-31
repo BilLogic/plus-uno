@@ -41,7 +41,7 @@ authored half, counted rather than assumed.
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
 | [Breadcrumb](Breadcrumb/index.md) | 6 | ✅ | ✅ | ✅ |
-| [CommandMenu](CommandMenu/index.md) | 13 | ✅ | ✕ | ✅ |
+| [CommandMenu](CommandMenu/index.md) | 14 | ✅ | ✕ | ✅ |
 | [Link](Link/index.md) | 8 | ✅ | ✅ | ✅ |
 | [NavigationMenu](NavigationMenu/index.md) | 11 | ✅ | ✕ | ✅ |
 | [Pagination](Pagination/index.md) | 11 | ✅ | ✅ | ✅ |

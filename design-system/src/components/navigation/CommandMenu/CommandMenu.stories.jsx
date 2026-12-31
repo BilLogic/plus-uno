@@ -399,6 +399,8 @@ export const Narrow = {
                 screenWidth="100%"
                 screenHeight={360}
                 actions={[
+                    // Short, so the highlighted first row is not clipped and no tooltip covers the picture.
+                    { value: 'write-reflection', label: 'Write reflection', icon: 'pen-to-square', group: 'Actions' },
                     {
                         value: 'export-all-tutor-sessions',
                         label: 'Export all completed tutor sessions and reflection notes',

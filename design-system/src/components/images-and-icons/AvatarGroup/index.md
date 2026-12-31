@@ -112,7 +112,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 - **Group types** (Shape and color). Each avatar keeps its type's shape and color. The `+n` is square when everyone in the row is.
 - **Group size and shape** (Shape and color). A size or shape set on the group wins over each avatar's own.
 - **Group fits** (Group). Within `max` there is no `+n`.
-- **Overflow** (Group). Collapse: past the maximum the rest fold into a +n, and every hidden person stays reachable by name; a long name ends in an ellipsis with its full text in a Tooltip.
+- **Overflow** (Group). Collapse: past the maximum the rest fold into a +n. Select +n to open the menu of hidden people, each listed by name; a long name ends in an ellipsis with its full text in a Tooltip.
 - **Rest** (State). The `+n` is the only part of the group that is a control.
 - **Disabled** (State). With nothing to fold there is no control at all.
 

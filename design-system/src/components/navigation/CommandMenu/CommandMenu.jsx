@@ -321,6 +321,8 @@ CommandMenu.propTypes = {
     placeholder: PropTypes.string,
     /** Extra class name added to the modal surface. */
     className: PropTypes.string,
+    /** The Modal's `inline`: `'static'` draws the menu in the page, taking no focus, for a demo or a preview. */
+    inline: PropTypes.oneOf([true, false, 'static']),
 };
 
 export default CommandMenu;

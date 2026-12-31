@@ -116,6 +116,7 @@ export const ASK_FOR_A_SWAP = {
     steps: [
         {
             number: 1,
+            title: 'Swap: the row menu',
             text: 'Open More actions (⋯) on a scheduled session, on its row or its Calendar block, and choose Ask for a swap.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffMenu',
@@ -125,14 +126,14 @@ export const ASK_FOR_A_SWAP = {
             number: 2,
             text: 'In the Can\'t make it? modal, select Ask for a swap, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Ask for a swap.',
             screen: 'Toolkit/Sessions/Overview',
-            state: 'CallOffForm',
+            state: 'SwapForm',
             parts: ['Call-off modal'],
         },
         {
             number: 3,
             text: 'Read the "Swap request sent" Flag and the status Swap requested, which stays until Sam R. records a decision; only Withdraw call-off remains in the row menu. The Calendar shows the same status and keeps the time, since the tutor may still teach it.',
             screen: 'Toolkit/Sessions/Overview',
-            state: 'CallOffSent',
+            state: 'SwapSent',
             parts: ['Call-off modal'],
         },
     ],
@@ -287,7 +288,7 @@ export const CALL_OFF_A_SESSION_AT_SHORT_NOTICE = {
             number: 1,
             text: 'Open More actions (⋯) on a session starting within 12 hours and choose Call off this session.',
             screen: 'Toolkit/Sessions/Overview',
-            state: 'CallOffMenu',
+            state: 'CallOffLateMenu',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
@@ -407,6 +408,7 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
     steps: [
         {
             number: 1,
+            title: 'Check next session',
             text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days. Anything taken, signed up for, or called off in Sessions shows here too; with two sessions today, the card moves on to the next when the first ends, and you can pick either on the timeline.',
             screen: 'Home/Overview',
             state: 'Tutor',
@@ -414,6 +416,7 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
         },
         {
             number: 2,
+            title: 'Review student group',
             text: 'Review the likely student group, notes, minutes, and skills against the goal, or select All students.',
             screen: 'Home/Overview',
             state: 'Tutor',
@@ -460,6 +463,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
     steps: [
         {
             number: 1,
+            title: 'Check session countdown',
             text: 'Open Home to check the countdown, school, teacher, You lead tag, day timeline, and Next 5 days.',
             screen: 'Home/Overview',
             state: 'Lead',
@@ -467,6 +471,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 2,
+            title: 'Retry loading sessions',
             text: 'If sessions fail to load, select Try again or get the Zoom link in Slack. The message stays until the sessions have loaded.',
             screen: 'Home/Overview',
             state: 'LeadError',
@@ -474,6 +479,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 3,
+            title: 'Review tutor roster',
             text: 'Review the Tutor roster seat count, likely students, and open To do items on Home.',
             screen: 'Home/Overview',
             state: 'Lead',
@@ -481,6 +487,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 4,
+            title: 'Join the session',
             text: 'Select Open session before the join window opens; 10 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Lead',
@@ -506,12 +513,12 @@ export const ACT_ON_MY_LATEST_NOTICE = {
             number: 1,
             text: 'Read the single notice under the greeting (fill-in open, fill-in taken, fill-ins picked up this week, feedback ready, new clip, or canceled session) and follow its action link or dismiss it where available.',
             screen: 'Home/Overview',
-            state: 'Tutor',
+            state: 'TutorNotice',
             parts: ['Notice message'],
         },
     ],
     doneWhen: 'Done when the notice is acted on or dismissed.',
-    walk: { screen: 'Home/Overview', state: 'Tutor' },
+    walk: { screen: 'Home/Overview', state: 'TutorNotice' },
 };
 
 export const CHECK_TODAYS_SESSIONS_AND_FILL_INS = {
@@ -550,6 +557,7 @@ export const SETTLE_MY_TO_DO_LIST = {
     steps: [
         {
             number: 1,
+            title: 'Review due decisions',
             text: 'Review decisions and jobs in To do with their due dates and Unexcused this term counts.',
             screen: 'Home/Overview',
             state: 'Supervisor',
@@ -557,6 +565,7 @@ export const SETTLE_MY_TO_DO_LIST = {
         },
         {
             number: 2,
+            title: 'Filter by kind',
             text: 'Open the Kind filter to filter by All, Coaching, Training, Session management, or Tutors.',
             screen: 'Home/Overview',
             state: 'SupervisorFilter',
@@ -564,9 +573,10 @@ export const SETTLE_MY_TO_DO_LIST = {
         },
         {
             number: 3,
+            title: 'Act on a row',
             text: 'Each row is one line ending in a word. Decide opens the call-off Panel on Home, with the same Flag and Undo as in Sessions; Remind sends on Slack at once; Prep, See and Review lead to screens that are not built yet. A double press on a word acts once.',
             screen: 'Home/Overview',
-            state: 'SupervisorFilter',
+            state: 'Supervisor',
             parts: ['To do section (Supervisor)'],
         },
     ],
@@ -686,7 +696,7 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
             number: 2,
             text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and pick Approve or Decline, then Save and next. A double press on it decides one change. The answer lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.',
             screen: 'Admin/Sessions/Overview',
-            state: 'DecideInThePanel',
+            state: 'DecideAWeeklyChange',
             parts: ['Approvals table'],
         },
     ],
@@ -722,7 +732,7 @@ export const REQUEST_MORE_TUTORS_FOR_MY_SESSION = {
             number: 3,
             text: "Press Send to Slack. The button now counts the spots as tutors fill them; press it to ask for more.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
-            state: 'RequestSent',
+            state: 'RequestSentCounting',
             parts: ['Roster section (Lead tutor)'],
         },
         {

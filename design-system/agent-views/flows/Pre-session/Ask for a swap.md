@@ -19,12 +19,12 @@ As a tutor, I want to ask for a swap on a session I cannot attend so that anothe
 
 2. In the Can't make it? modal, select Ask for a swap, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Ask for a swap.
    - **Screen:** Toolkit/Sessions/Overview
-   - **State:** `CallOffForm`
+   - **State:** `SwapForm`
    - **Parts:** Call-off modal
 
 3. Read the "Swap request sent" Flag and the status Swap requested, which stays until Sam R. records a decision; only Withdraw call-off remains in the row menu. The Calendar shows the same status and keeps the time, since the tutor may still teach it.
    - **Screen:** Toolkit/Sessions/Overview
-   - **State:** `CallOffSent`
+   - **State:** `SwapSent`
    - **Parts:** Call-off modal
 
 ## Done when

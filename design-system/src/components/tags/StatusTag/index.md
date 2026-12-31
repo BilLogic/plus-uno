@@ -14,7 +14,7 @@ Also asked as: lozenge, pill, state label, status.
 
 **Source:** `design-system/src/components/tags/StatusTag/StatusTag.jsx`
 
-**Stories:** `design-system/src/components/tags/StatusTag/StatusTag.stories.jsx` — ColoredMaterial, Styles, WithCount, TrailingMetricAppearance, IconBefore, Overflow, NarrowContainer, NeverAButton, PinnedWeight, UnknownValuesFallBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled, WithMenu, MenuRest, MenuHovered, MenuPressed, MenuFocused, MenuOpen, MenuPick, MenuLoading, MenuDisabled, MenuKeyboard, MenuAccessibleName, InteractiveMenu
+**Stories:** `design-system/src/components/tags/StatusTag/StatusTag.stories.jsx` — ColoredMaterial, Styles, WithCount, TrailingMetricAppearance, IconBefore, Overflow, NarrowContainer, NeverAButton, PinnedWeight, UnknownValuesFallBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled, WithMenu, MenuRest, MenuHovered, MenuPressed, MenuFocused, MenuOpen, MenuShownOpen, MenuPick, MenuLoading, MenuDisabled, MenuKeyboard, MenuAccessibleName, InteractiveMenu
 
 **Storybook page:** `design-system/src/components/tags/StatusTag/StatusTag.mdx`
 

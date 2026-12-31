@@ -50,7 +50,7 @@ export const Appearances = () => (
     <div style={col}>
         <ProgressBar value={60} appearance="default" />
         <ProgressBar value={100} appearance="success" />
-        <div style={{ padding: 'var(--pad-x-lg)', background: 'var(--ds-background-brand-bold)', borderRadius: 'var(--radius-md)' }}>
+        <div style={{ alignSelf: 'stretch', padding: 'var(--pad-x-lg)', background: 'var(--ds-background-brand-bold)', borderRadius: 'var(--radius-md)' }}>
             <ProgressBar value={60} appearance="inverse" />
         </div>
     </div>

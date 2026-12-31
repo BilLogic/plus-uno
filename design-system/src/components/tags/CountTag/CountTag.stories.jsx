@@ -185,7 +185,7 @@ export const Ring = () => (
     <div style={row}>
         <span style={{ position: 'relative', display: 'inline-flex' }}>
             <Icon name="bell" size={16} />
-            <span style={{ position: 'absolute', top: 'calc(-1 * var(--pad-y-md))', right: '-10px' /* token gap: -10px */ }}>
+            <span style={{ position: 'absolute', insetBlockEnd: '50%', insetInlineStart: '60%' }}>
                 <CountTag value={3} isBold appearance="danger" hasRing label="3 notifications" />
             </span>
         </span>

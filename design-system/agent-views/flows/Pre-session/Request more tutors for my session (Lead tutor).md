@@ -23,7 +23,7 @@ As a lead tutor, I want to ask for more tutors in Slack so that my session has e
 
 3. Press Send to Slack. The button now counts the spots as tutors fill them; press it to ask for more.
    - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
-   - **State:** `RequestSent`
+   - **State:** `RequestSentCounting`
    - **Parts:** Roster section (Lead tutor)
 
 4. A tutor who takes a spot shows in Roster and first in Assignments, with nobody yet.

@@ -130,7 +130,10 @@ Open it from a button, link or icon the person presses. Never open one on its ow
 
 **Checked:** Review
 
-Take the width that Widths by task, above, gives for the job. A column width grows with the screen; a fixed number does not.
+Take the width that Widths by task, above, gives for the job. A wider one leaves empty space around a short question. A step grows with the screen; a fixed number keeps one size on every screen.
+
+Do: A confirm at 6-col: the title, one line and two buttons.
+Don't: The same confirm at 10-col, with empty width around one line.
 
 ### Let a title longer than the Modal wrap. {#let-a-title-longer-than-the-modal-wrap}
 

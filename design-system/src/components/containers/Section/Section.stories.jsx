@@ -324,7 +324,8 @@ export const SearchInHeader = {
             await userEvent.type(field(), 'ma');
             const count = canvas.getByRole('status');
             await waitFor(() => expect(count).toHaveTextContent('2 of 6 students'));
-            expect(canvas.getAllByRole('listitem')).toHaveLength(2);
+            // The header row and the two matches.
+            expect(canvas.getAllByRole('row')).toHaveLength(3);
         });
 
         await step('Esc clears and keeps the field open; a second Esc closes it', async () => {

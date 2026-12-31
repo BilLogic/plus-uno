@@ -225,9 +225,11 @@
     &--justified {
         flex-wrap: nowrap;
 
+        // Equal shares of the row, so the label cap of a hugging tab is lifted.
         .plus-tab {
             flex: 1 1 0;
             min-width: 0;
+            max-width: none;
         }
     }
 }

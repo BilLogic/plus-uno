@@ -542,7 +542,17 @@ Open it from a button, link or icon the person presses. Never open one on its ow
 
 <RuleTag kind="review" />
 
-Take the width that Widths by task, above, gives for the job. A column width grows with the screen; a fixed number does not.
+Take the width that Widths by task, above, gives for the job. A wider one leaves empty space around a short question. A step grows with the screen; a fixed number keeps one size on every screen.
+
+<DoDontPair
+    stacked="the width step only reads with the dialog large enough to read"
+    doExample={<DialogWidthMatchesContent />}
+    doCode={CODE.DialogWidthMatchesContent}
+    doCaption="A confirm at 6-col: the title, one line and two buttons."
+    dontExample={<DialogWidthTooWide />}
+    dontCode={CODE.DialogWidthTooWide}
+    dontCaption="The same confirm at 10-col, with empty width around one line."
+/>
 
 ### Let a title longer than the Modal wrap.
 

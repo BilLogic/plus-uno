@@ -27,7 +27,7 @@ const EDIT_STAGE = 420; // docs-literal
 const EDIT_SCREEN = 560; // docs-literal
 
 /** The stand-in screen the two Modal examples are drawn on. Docs geometry, px. */
-const SCREEN = { width: 1024, height: 320 }; // docs-literal
+const SCREEN = { width: 1024, height: 420 }; // docs-literal
 
 /** The stand-in screen a Modal's Blanket is drawn on, scaled to the example's card. */
 const OnScreen = ({ children, height = SCREEN.height }) => (

@@ -14,7 +14,7 @@ As a tutor, I want to call off a session under 12 hours before it starts so that
 
 1. Open More actions (⋯) on a session starting within 12 hours and choose Call off this session.
    - **Screen:** Toolkit/Sessions/Overview
-   - **State:** `CallOffMenu`
+   - **State:** `CallOffLateMenu`
    - **Parts:** Sessions table, Call-off modal
 
 2. In the "Can't make it?" modal, read the "Starts in under 12 hours" warning ("Sam R. records Excused or Unexcused."), choose a Reason, and submit (Call off session or Ask for a swap).

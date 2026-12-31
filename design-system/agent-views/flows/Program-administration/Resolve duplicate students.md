@@ -29,7 +29,7 @@ As a supervisor, I want to compare two records before I combine them so that one
 
 4. Undo, on the Flag or under Recently decided, brings both records back as they were.
    - **Screen:** Admin/Students/Overview
-   - **State:** `NothingToDecide`
+   - **State:** `DuplicateCombined`
    - **Parts:** Requests table
 
 ## Done when

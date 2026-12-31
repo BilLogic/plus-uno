@@ -563,7 +563,14 @@ export const ReviewEscalated = {
         await expect(args.onDecideFlag).toHaveBeenLastCalledWith(expect.objectContaining({ area: 'Communication & conduct' }), expect.objectContaining({ escalation: expect.objectContaining({ about: 'Lucas Ferreira', priority: 'High', owner: ME }) }));
         await expect(await canvas.findByRole('heading', { level: 2, name: 'Flag 2 of 3' })).toBeInTheDocument();
         await press(canvasElement, 'button', 'Previous flag');
-        await expect(await canvas.findByRole('button', { name: 'Change decision' })).toBeInTheDocument();
+        const change = await canvas.findByRole('button', { name: 'Change decision' });
+        await expect(change).toBeInTheDocument();
+        // The decision is below the fold; the screen scrolls to it once the card has stopped growing.
+        await settleAnimations(canvasElement);
+        change.scrollIntoView({ block: 'center' });
+        // Resting the pointer on the Flag holds its countdown, so its Undo stays with the story.
+        const flag = canvas.queryByText('Lucas’s flag was escalated')?.closest('.plus-flag');
+        if (flag) await userEvent.hover(flag);
     },
 };
 

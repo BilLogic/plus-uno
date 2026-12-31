@@ -24,7 +24,7 @@ As a supervisor, I want to filter my To do list and settle call-offs, weekly cha
 
 3. Each row is one line ending in a word. Decide opens the call-off Panel on Home, with the same Flag and Undo as in Sessions; Remind sends on Slack at once; Prep, See and Review lead to screens that are not built yet. A double press on a word acts once.
    - **Screen:** Home/Overview
-   - **State:** `SupervisorFilter`
+   - **State:** `Supervisor`
    - **Parts:** To do section (Supervisor)
 
 ## Done when

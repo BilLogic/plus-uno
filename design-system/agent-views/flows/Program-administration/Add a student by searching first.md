@@ -29,7 +29,7 @@ As a supervisor, I want to look for a student before I add them so that nobody e
 
 4. The student shows in All students, with a Flag and Undo. If it did not save, the form stays open with what you entered.
    - **Screen:** Admin/Students/Overview
-   - **State:** `AllStudents`
+   - **State:** `StudentAdded`
    - **Parts:** Roster table
 
 ## Done when

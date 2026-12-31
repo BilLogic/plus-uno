@@ -10,7 +10,7 @@ Also asked as: spreadsheet, bulk entry, paste a roster, editable cells.
 
 **Source:** `design-system/src/components/text-and-data-display/CellGrid/CellGrid.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/CellGrid/CellGrid.stories.jsx` — InUse, Typing, ReadOnly, Disabled, Interactive
+**Stories:** `design-system/src/components/text-and-data-display/CellGrid/CellGrid.stories.jsx` — InUse, Typing, Unlabeled, ReadOnly, Disabled, Interactive
 
 **Storybook page:** `design-system/src/components/text-and-data-display/CellGrid/CellGrid.mdx`
 
@@ -58,8 +58,9 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `D
 
 1. **Column headers.** Name what each column holds.
 2. **Row headers.** Name each row, when `rowLabels` is given.
-3. **Cell.** One value of text.
-4. **Range.** The selected rectangle of cells.
+3. **Corner.** `cornerLabel` names the row headers. Without it the cell is empty.
+4. **Cell.** One value of text.
+5. **Range.** The selected rectangle of cells.
 
 ### Keyboard
 
@@ -80,6 +81,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `D
 | Part | Token |
 | --- | --- |
 | Cell | `--control-md`, `--pad-x-md`, `--pad-y-sm`, `--border-width-default`, `--ds-border`, `--body-default`, `--ds-text` |
+| Disabled | `--ds-text-disabled` |
 | Selected cell | `--ds-background-selected` |
 | Focus and editing | `--focus-ring-width`, `--border-width-selected`, `--ds-border-focused` |
 
@@ -96,6 +98,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `D
 | `label` | string (required) | — | Accessible name of the grid. |
 | `columns` | arrayOf (required) | — | The columns, left to right. |
 | `rowLabels` | arrayOf | `EMPTY` | One name per row, shown as the row header. |
+| `cornerLabel` | string | — | Heading over the row names. Without it the corner is an empty cell. Needs `rowLabels`. |
 | `value` | arrayOf | — | Controlled cells: one array per row, with one string per column. |
 | `defaultValue` | arrayOf | — | First cells when uncontrolled. Defaults to an empty row per row label. |
 | `onValueChange` | func | — | Called with `(value, details)` when cells are typed, pasted or cleared. |
@@ -111,7 +114,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-md` · `--ds-background-selected` · `--ds-border` · `--ds-border-focused` · `--ds-surface` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--pad-x-md` · `--pad-y-sm` · `--type-weight-semibold`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-md` · `--ds-background-selected` · `--ds-border` · `--ds-border-focused` · `--ds-surface` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--pad-x-md` · `--pad-y-sm` · `--type-weight-semibold`
 
 From `design-system/src/components/text-and-data-display/CellGrid/CellGrid.scss`. Override these through the token layer, never with a literal.
 

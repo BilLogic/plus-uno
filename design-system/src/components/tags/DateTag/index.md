@@ -12,7 +12,7 @@ Also asked as: date pill.
 
 **Source:** `design-system/src/components/tags/DateTag/DateTag.jsx`
 
-**Stories:** `design-system/src/components/tags/DateTag/DateTag.stories.jsx` — Overview, Styles, Truncation, NeverAButton, UnknownAppearanceFallsBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled, WithCalendar, CalendarRest, CalendarHovered, CalendarPressed, CalendarFocused, CalendarOpen, CalendarLoading, CalendarDisabled, CalendarKeyboard, CalendarAccessibleName
+**Stories:** `design-system/src/components/tags/DateTag/DateTag.stories.jsx` — Overview, Styles, Truncation, NeverAButton, UnknownAppearanceFallsBack, Interactive, Rest, Hovered, Pressed, Focused, Disabled, WithCalendar, CalendarRest, CalendarHovered, CalendarPressed, CalendarFocused, CalendarOpen, CalendarShownOpen, CalendarLoading, CalendarDisabled, CalendarKeyboard, CalendarAccessibleName
 
 **Storybook page:** `design-system/src/components/tags/DateTag/DateTag.mdx`
 

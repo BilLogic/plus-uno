@@ -20,6 +20,7 @@ import {
     CheckboxGroup,
     ChoiceGrid,
     CloseButton,
+    CommandMenu,
     COLOR_PRESETS,
     ColorPicker,
     DateInput,
@@ -27,7 +28,6 @@ import {
     DateTimePicker,
     DropdownMenu,
     DynamicTable,
-    Field,
     FileItem,
     FileUpload,
     FilterButton,
@@ -58,6 +58,7 @@ import {
     ProgressTracker,
     PromptInput,
     PromptStarters,
+    PresenceSlot,
     Radio,
     RadioGroup,
     Range,
@@ -101,12 +102,51 @@ import {
 } from '@/components';
 import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
 import { OverlayContainer } from '@/lib/overlay';
-import OptionRow from '@/lib/menu/OptionRow';
 import { MOTION_SCENES } from './motion-library-scenes.jsx';
+import LiveSubject, { opensOnPress } from './motion-library-live.jsx';
 import { BEAT, springFor } from '@/storybook-docs/illustrations/motion.jsx';
 import { typeStyle } from './lib/type-style.js';
+import { ContainedLayer } from './motion-library-scenes.jsx';
 
 const NOOP = () => {};
+
+/** Whether an event's moving part is on screen at this step: an exit runs the other way. */
+const shownAt = (step, isExit) => (step === 'landing') !== Boolean(isExit);
+
+/**
+ * Takes the real InlineEdit inside it through a refused save: opens it, empties
+ * it and confirms, so the component's own `validate` draws its own error. Inert
+ * while it does, so no focus or scroll is taken from the reader.
+ */
+const RefusedSave = ({ refused, children }) => {
+    const ref = useRef(null);
+    useEffect(() => {
+        const root = ref.current;
+        if (!refused || !root) return undefined;
+        const press = (selector) => root.querySelector(selector)?.click();
+        const steps = [
+            () => press('.plus-inline-edit__read'),
+            () => {
+                const input = root.querySelector('input');
+                if (!input) return;
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '');
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            },
+            () => press('button[aria-label="Confirm"]'),
+            () => { root.inert = false; },
+        ];
+        root.inert = true;
+        const timers = steps.map((run, index) => setTimeout(run, (index + 1) * 50));
+        return () => {
+            timers.forEach(clearTimeout);
+            root.inert = false;
+        };
+    }, [refused]);
+    // The confirm and cancel buttons hang under the field, so a refused save keeps room for them.
+    return <div ref={ref} style={{ width: '100%', paddingBlockEnd: refused ? 'var(--stack-2xl)' : 0 }}>{children}</div>;
+};
+
+RefusedSave.propTypes = { refused: PropTypes.bool.isRequired, children: PropTypes.node };
 
 const CALENDAR_BASE_MONTH = '2026-11';
 const CALENDAR_NEXT_MONTH = '2026-12';
@@ -218,11 +258,13 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
-    Banner: () => (
+    Banner: ({ step, isExit }) => (
         <div style={{ width: '100%' }}>
-            <Banner appearance="warning">
-                Practice environment resets tonight at 11:00 PM EST.
-            </Banner>
+            <PresenceSlot show={!isExit || step !== 'landing'}>
+                <Banner appearance="warning">
+                    Practice environment resets tonight at 11:00 PM EST.
+                </Banner>
+            </PresenceSlot>
         </div>
     ),
 
@@ -248,15 +290,19 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </Button>
     ),
 
-    Calendar: ({ step }) => (
-        <Calendar
-            month={step === 'landing' ? CALENDAR_NEXT_MONTH : CALENDAR_BASE_MONTH}
-            value="2026-11-16"
-            size={24}
-            onMonthChange={NOOP}
-            onValueChange={NOOP}
-        />
-    ),
+    Calendar: ({ step, event }) => {
+        // Only a month change turns the page; the selected day is always in the month shown.
+        const turned = event?.event === 'change' && step === 'landing';
+        return (
+            <Calendar
+                month={turned ? CALENDAR_NEXT_MONTH : CALENDAR_BASE_MONTH}
+                value={turned ? '2026-12-14' : '2026-11-16'}
+                size={24}
+                onMonthChange={NOOP}
+                onValueChange={NOOP}
+            />
+        );
+    },
 
     Canvas: () => (
         <div style={{ width: '100%' }}>
@@ -266,12 +312,12 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     Carousel: ({ step }) => (
         <div style={{ width: '100%' }}>
             <Carousel
-                key={step}
                 aria-label="Lesson steps"
                 autoplay={false}
                 peek={false}
                 aspectRatio={16 / 7}
-                defaultPage={step === 'landing' ? 2 : 1}
+                page={step === 'landing' ? 2 : 1}
+                onPageChange={NOOP}
                 slides={[
                     { media: 'Warm-up check', title: 'Step 1', description: 'Number lines' },
                     { media: 'Guided practice', title: 'Step 2', description: 'Equivalent fractions' },
@@ -391,9 +437,13 @@ export const COMPONENT_SUBJECTS = Object.freeze({
 
     Field: ({ step }) => (
         <div style={{ width: '100%' }}>
-            <Field label="Session date" errorMessage="Pick a date" invalid={step === 'landing'}>
-                <input type="date" className="plus-field__input" />
-            </Field>
+            <DateInput
+                label="Session date"
+                locale="en-US"
+                defaultValue="2026-11-02"
+                invalid={step === 'landing'}
+                errorMessage="Pick a date"
+            />
         </div>
     ),
 
@@ -443,7 +493,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         />
     ),
 
-    Flag: ({ event }) => (
+    Flag: ({ event, step, isExit }) => (
         <div style={{ width: '100%' }}>
             <Flag
                 title={event?.event === 'failed' ? "Notes didn't save" : 'Session saved'}
@@ -454,7 +504,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                             ? 'success'
                             : 'information'
                 }
-                open
+                open={!isExit || step !== 'landing'}
                 autohide={false}
                 sound={false}
                 onOpenChange={NOOP}
@@ -490,48 +540,69 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         />
     ),
 
-    InlineEdit: ({ step }) => (
-        <div style={{ width: '100%' }}>
-            <InlineEdit
-                label="Session goal"
-                spacing="compact"
-                defaultValue={step === 'landing' ? 'Equivalent fractions' : 'Number lines'}
-                readView={() => (
-                    <span>{step === 'landing' ? 'Equivalent fractions' : 'Number lines'}</span>
-                )}
-                editView={({ value, onChange, id }) => (
-                    <TextField id={id} value={value ?? ''} onChange={onChange} spacing="compact" />
-                )}
-                onConfirm={NOOP}
-            />
-        </div>
-    ),
+    InlineEdit: ({ step, event }) => {
+        const refused = event?.event === 'rejected';
+        const goal = !refused && step === 'landing' ? 'Equivalent fractions' : 'Number lines';
+        return (
+            <RefusedSave refused={refused && step === 'landing'}>
+                <InlineEdit
+                    key={`${event?.event}-${step}`}
+                    label="Session goal"
+                    spacing="compact"
+                    defaultValue={goal}
+                    readView={() => <span>{goal}</span>}
+                    editView={({ validation, validationMessage, value, onChange, id }) => (
+                        <TextField
+                            id={id}
+                            value={value ?? ''}
+                            onChange={onChange}
+                            spacing="compact"
+                            invalid={validation === 'invalid'}
+                            errorMessage={validationMessage}
+                        />
+                    )}
+                    validate={(value) => (value.trim() ? undefined : 'Enter a session goal.')}
+                    onConfirm={NOOP}
+                />
+            </RefusedSave>
+        );
+    },
 
-    InlineEditableTextfield: ({ step }) => (
-        <div style={{ width: '100%' }}>
-            <InlineEditableTextfield
-                label="Student nickname"
-                spacing="compact"
-                value={step === 'landing' ? 'Maya L.' : 'Maya'}
-                placeholder="Enter nickname"
-                onConfirm={NOOP}
-            />
-        </div>
-    ),
+    InlineEditableTextfield: ({ step, event }) => {
+        const refused = event?.event === 'rejected';
+        return (
+            <RefusedSave refused={refused && step === 'landing'}>
+                <InlineEditableTextfield
+                    key={`${event?.event}-${step}`}
+                    label="Student nickname"
+                    spacing="compact"
+                    value={!refused && step === 'landing' ? 'Maya L.' : 'Maya'}
+                    placeholder="Enter nickname"
+                    validate={(value) => (value.trim() ? undefined : 'Enter a nickname.')}
+                    onConfirm={NOOP}
+                />
+            </RefusedSave>
+        );
+    },
 
     ImageCropper: () => (
         <ImageCropper label="Lesson banner" src={lessonBanner} />
     ),
 
-    InlineMessage: () => (
-        <InlineMessage
-            appearance="info"
-            label="Grading rubric info"
-            title="Mastery check"
-            secondaryText="4 of 5 problems required"
-        >
-            Students can retry missed items once.
-        </InlineMessage>
+    InlineMessage: ({ step, isExit }) => (
+        <ContainedLayer style={{ minHeight: 'var(--field-width-sm)', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
+            <InlineMessage
+                appearance="info"
+                label="Grading rubric info"
+                title="Mastery check"
+                secondaryText="4 of 5 required"
+                placement="bottom"
+                open={shownAt(step, isExit)}
+                onOpenChange={NOOP}
+            >
+                Retries allowed once.
+            </InlineMessage>
+        </ContainedLayer>
     ),
 
     Link: () => (
@@ -616,53 +687,36 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         />
     ),
 
-    CommandMenu: () => (
-        <div
-            style={{
-                width: '100%',
-                padding: 'var(--pad-x-sm)',
-                borderRadius: 'var(--modal-radius)',
-                background: 'var(--ds-surface-overlay)',
-                boxShadow: 'var(--ds-shadow-overlay)',
-            }}
-        >
-            <SearchField label="Search actions and pages" placeholder="Search actions and pages" />
-            <div role="listbox" aria-label="Actions" style={{ paddingTop: 'var(--stack-sm)' }}>
-                <OptionRow label="Start goal check-in" highlighted />
-                <OptionRow label="Sessions" />
-            </div>
+    CommandMenu: ({ step, isExit }) => (
+        <div style={{ width: '100%', minHeight: 'var(--field-width-xs)' }}>
+            <CommandMenu
+                inline="static"
+                open={shownAt(step, isExit)}
+                onOpenChange={NOOP}
+                placeholder="Search actions"
+                actions={[
+                    { value: 'check-in', label: 'Start goal check-in', icon: 'bullseye' },
+                    { value: 'sessions', label: 'Sessions', icon: 'calendar' },
+                ]}
+                onAction={NOOP}
+            />
         </div>
     ),
 
-    Popup: () => (
-        <div
-            style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 'var(--stack-lg)',
-            }}
-        >
+    Popup: ({ step, isExit }) => (
+        // The popup is drawn in the card's own layer, so the preview keeps room for it under the trigger.
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', width: '100%', minHeight: 'var(--field-width-xs)' }}>
             <Popup
                 trigger={<Button spacing="compact" onClick={NOOP}>Session details</Button>}
                 title="Room 204"
-                open={false}
+                placement="bottom"
+                open={shownAt(step, isExit)}
+                onOpenChange={NOOP}
+                rootClose={false}
+                initialFocus={false}
             >
                 Bring fraction tiles.
             </Popup>
-            <div
-                className="plus-popup"
-                style={{
-                    padding: 'var(--card-pad)',
-                    borderRadius: 'var(--radius-lg)',
-                    background: 'var(--ds-surface-overlay)',
-                    boxShadow: 'var(--ds-shadow-overlay)',
-                    ...typeStyle('body-sm'),
-                    color: 'var(--ds-text)',
-                }}
-            >
-                Room 204 · Bring fraction tiles.
-            </div>
         </div>
     ),
 
@@ -808,17 +862,19 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
-    SectionMessage: () => (
+    SectionMessage: ({ step, isExit }) => (
         <div style={{ width: '100%' }}>
-            <SectionMessage
-                appearance="info"
-                title="Session moved to Thursday"
-                headingLevel={4}
-                actions={[]}
-                dismissible={false}
-            >
-                Updated on both tutor and family calendars.
-            </SectionMessage>
+            <PresenceSlot show={!isExit || step !== 'landing'}>
+                <SectionMessage
+                    appearance="info"
+                    title="Session moved to Thursday"
+                    headingLevel={4}
+                    actions={[]}
+                    dismissible={false}
+                >
+                    Updated on both tutor and family calendars.
+                </SectionMessage>
+            </PresenceSlot>
         </div>
     ),
 
@@ -891,12 +947,14 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </div>
     ),
 
-    Suggestion: ({ step }) => (
-        <Suggestion
-            label={step === 'landing' ? 'Common denominators' : 'Number line model'}
-            type="insert"
-            onAccept={NOOP}
-        />
+    Suggestion: ({ step, isExit }) => (
+        <PresenceSlot show={!isExit || step !== 'landing'}>
+            <Suggestion
+                label={!isExit && step === 'landing' ? 'Common denominators' : 'Number line model'}
+                type="insert"
+                onAccept={NOOP}
+            />
+        </PresenceSlot>
     ),
 
     DynamicTable: ({ step }) => (
@@ -918,7 +976,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
 
     // The real control applies its choice to the page, so the preview draws its segments alone.
     SwipeList: () => (
-        <SwipeList label="Inbox" items={[{ id: 'a', label: 'Ana asked for help' }]} endActions={[{ id: 'archive', label: 'Archive' }]} onAction={NOOP} />
+        <div style={{ width: '100%' }}>
+            <SwipeList label="Inbox" items={[{ id: 'a', label: 'Ana asked for help', description: 'Fractions, 2 minutes ago' }]} endActions={[{ id: 'archive', label: 'Archive' }]} onAction={NOOP} />
+        </div>
     ),
     ThemeControl: () => (
         <SegmentedControl label="Color mode" value="light" onValueChange={NOOP} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'auto', label: 'System' }]} />
@@ -936,6 +996,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
             step={15}
             format={(minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`}
             tracks={[{ id: 'a', label: 'Room A' }]}
+            ticks={[480, 600, 720]}
             value={[{ id: 'math', track: 'a', start: 540, end: 630, label: 'Math' }]}
             selected={step === 'landing' ? 'math' : null}
             onSelectionChange={NOOP}
@@ -1102,19 +1163,10 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         </ToggleGroup>
     ),
 
-    Tooltip: () => (
-        <div
-            style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 'var(--stack-lg)',
-            }}
-        >
-            <div className="plus-tooltip">
-                Copy session link
-            </div>
-            <Tooltip text="Copy session link" placement="top" open={false}>
+    Tooltip: ({ step, isExit }) => (
+        // Room above the trigger for the tip, which is drawn in the card's own layer.
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', width: '100%', minHeight: 'var(--field-width-xs)' }}>
+            <Tooltip text="Copy session link" placement="top" open={shownAt(step, isExit)}>
                 <IconButton
                     icon="link"
                     label="Copy session link"
@@ -1187,6 +1239,11 @@ const SETTLED_STYLE = Object.freeze({
     y: 0,
 });
 
+/** Rows whose real component animates its own open and close, so the card adds nothing. */
+const MOVES_ITSELF = new Set(['CommandMenu', 'InlineMessage', 'Popup', 'Tooltip']);
+/** Rows that take their own part away on an exit. */
+const LEAVES_ITSELF = new Set(['Banner', 'Carousel', 'Flag', 'SectionMessage', 'Suggestion']);
+
 /**
  * Computes the starting and landing styles for a component card's event
  * transition, driven by that event's registry tokens. Every transition settles
@@ -1195,6 +1252,8 @@ const SETTLED_STYLE = Object.freeze({
 const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
     // A scene moves its own parts; the whole picture stays still.
     if (isScene) return SETTLED_STYLE;
+    // So does a component that opens or leaves with its own motion.
+    if (MOVES_ITSELF.has(rowName) || (LEAVES_ITSELF.has(rowName) && /^(exit|dismiss)$/.test(event?.event ?? ''))) return SETTLED_STYLE;
     if (isReduced || step === 'landing') {
         if (!isReduced && event?.transition === 'Call attention' && /shake/i.test(event?.note ?? '')) {
             return {
@@ -1254,7 +1313,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Expand and collapse': {
             return {
-                opacity: 0.35,
+                opacity: 1,
                 scale: 1,
                 scaleY: 0.88,
                 x: 0,
@@ -1264,7 +1323,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Call attention': {
             return {
-                opacity: /shake/i.test(event?.note ?? '') ? 1 : 0.35,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: 0,
@@ -1274,7 +1333,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Load content': {
             return {
-                opacity: 0.3,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: 0,
@@ -1284,7 +1343,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Swap content in place': {
             return {
-                opacity: 0.25,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: 0,
@@ -1297,7 +1356,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
         case 'Drill into and climb back out':
         case 'Dock and undock a panel': {
             return {
-                opacity: 0.35,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: isExit ? -18 : 18,
@@ -1307,7 +1366,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
 
         case 'Scroll to a spot on the page': {
             return {
-                opacity: 0.4,
+                opacity: 1,
                 scale: 1,
                 scaleY: 1,
                 x: 0,
@@ -1318,7 +1377,7 @@ const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
         case 'Update a value or state':
         default: {
             return {
-                opacity: 0.45,
+                opacity: 1,
                 scale: 0.99,
                 scaleY: 1,
                 x: 0,
@@ -1356,6 +1415,20 @@ export const MotionComponentStage = ({
     const [progress, setProgress] = useState(() => (isReduced && replayKey === 0 ? 1 : 0));
 
     const sceneId = `${row.tier}-${row.name}-${event?.event ?? 'default'}`;
+
+    // The stage keeps the tallest height it has needed, so a repeat never moves the page.
+    const [floor, setFloor] = useState({ key: '', height: 0 });
+    useEffect(() => {
+        const el = stageRef.current;
+        if (!el || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(() => {
+            const key = `${sceneId}:${el.offsetWidth}`;
+            const height = el.offsetHeight;
+            setFloor((prior) => (prior.key === key && prior.height >= height ? prior : { key, height }));
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [sceneId]);
 
     useEffect(() => {
         if (!playOnInView) {
@@ -1406,11 +1479,12 @@ export const MotionComponentStage = ({
         const spec = motionSpecForToken(primaryToken, mode, fastForward);
         const speed = Math.max(0.25, fastForward || 1);
 
-        // Hold initial state for a short lead beat so the start-to-landing
-        // change is visible, then drive the transition on the event's token.
+        // Hold the start state long enough to read it, then drive the transition on the
+        // event's token. A load holds longer: the wait is the state being shown.
+        const lead = event?.transition === 'Load content' ? BEAT * 2 : BEAT * 0.5;
         preControls = animate(0, 1, {
             ease: 'linear',
-            duration: (BEAT * 0.2) / speed,
+            duration: lead / speed,
             onComplete: () => {
                 if (cancelled) return;
                 setStep('landing');
@@ -1456,7 +1530,7 @@ export const MotionComponentStage = ({
         step === 'start' &&
         !isReduced;
 
-    const frameStyle = stylesForEvent(row.name, event, step, isReduced, isScene);
+    const frameStyle = stylesForEvent(row.name, event, step, isReduced, isScene || opensOnPress(row));
     const roundedProgress = Math.round(progress * 100) / 100;
 
     return (
@@ -1472,14 +1546,20 @@ export const MotionComponentStage = ({
             data-landing={JSON.stringify({ [sceneId]: { progress: 1 } })}
             style={{
                 position: 'relative',
-                minHeight: 168,
+                minHeight: Math.max(
+                    168,
+                    floor.key.startsWith(`${sceneId}:`) ? floor.height : 0,
+                    opensOnPress(row) ? 360 : 0,
+                ),
+                boxSizing: 'border-box',
                 padding: 'calc(var(--card-pad) * 2)',
                 borderRadius: 'var(--card-radius)',
                 background: 'var(--ds-surface-sunken)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                overflow: 'hidden',
+                // Room, and no clipping, for the menu or picker a press opens.
+                overflow: opensOnPress(row) ? 'visible' : 'hidden',
             }}
         >
             <div
@@ -1516,17 +1596,19 @@ export const MotionComponentStage = ({
                                         <Skeleton preset="paragraph" lines={2} />
                                     </div>
                                 ) : (
-                                    renderSubject({
-                                        row,
-                                        event,
-                                        step,
-                                        progress,
-                                        isExit,
-                                        reduced: isReduced,
-                                        mode,
-                                        container: overlayRoot,
-                                        spec: isReduced ? { duration: 0 } : motionTransition,
-                                    })
+                                    <LiveSubject resetKey={`${event?.event}:${step}:${replayKey}`}>
+                                        {renderSubject({
+                                            row,
+                                            event,
+                                            step,
+                                            progress,
+                                            isExit,
+                                            reduced: isReduced,
+                                            mode,
+                                            container: overlayRoot,
+                                            spec: isReduced ? { duration: 0 } : motionTransition,
+                                        })}
+                                    </LiveSubject>
                                 )}
                             </motion.div>
                         </OverlayContainer>

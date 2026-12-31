@@ -571,7 +571,7 @@ export const TheFocusRingDontFigure = () => (
 
 export const FiveWeeksOfDoFigure = () => (
     <>
-    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--inline-md)', height: 'var(--card-min-width-sm)' }}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--inline-md)', inlineSize: '100%', height: 'var(--card-min-width-sm)' }}>
         {[40, 55, 48, 70, 62].map((h, i) => <span key={i} style={{ flex: 1, height: `${h}%`, borderRadius: 'var(--radius-sm)', background: 'var(--chart-brand)' }} />)}
     </div>
     </>
@@ -579,7 +579,7 @@ export const FiveWeeksOfDoFigure = () => (
 
 export const ARainbowOnDontFigure = () => (
     <>
-    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--inline-md)', height: 'var(--card-min-width-sm)' }}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--inline-md)', inlineSize: '100%', height: 'var(--card-min-width-sm)' }}>
         {[40, 55, 48, 70, 62].map((h, i) => <span key={i} style={{ flex: 1, height: `${h}%`, borderRadius: 'var(--radius-sm)', background: `var(--chart-categorical-${i + 1})` }} />)}
     </div>
     </>

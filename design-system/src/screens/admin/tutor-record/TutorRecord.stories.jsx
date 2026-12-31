@@ -65,6 +65,18 @@ export const Record = {
     },
 };
 
+/** More actions open on the record. Make lead tutor and Move to another supervisor are out of the first build. */
+export const RecordMenu = {
+    name: 'Record: More actions',
+    args: Record.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: /More actions/i }));
+        const body = within(canvasElement.ownerDocument.body);
+        await expect(await body.findByRole('menuitem', { name: 'Move to another supervisor' })).toHaveAttribute('aria-disabled', 'true');
+    },
+};
+
 /** On a phone, the summary card and the profile stack, so no fact is cut. */
 export const TestFitsPhone = {
     name: 'Test: fits a phone',

@@ -279,9 +279,9 @@ IconBefore.play = async ({ canvasElement }) => {
  * tooltip reachable by pointer and by keyboard. A Status that fits is not a tab
  * stop.
  */
-export const Overflow = () => (
+export const Overflow = (args, { viewMode }) => (
     <div style={row}>
-        <Button>Before</Button>
+        {viewMode !== 'docs' && <Button>Before</Button>}
         <StatusTag appearance="info" data-testid="short">In progress</StatusTag>
         <StatusTag appearance="info" data-testid="long">
             Waiting on the district data export before the next session
@@ -361,13 +361,14 @@ NarrowContainer.play = async ({ canvasElement }) => {
  * as its text. An `onClick`, a `role` or a `tabIndex` passed to it is dropped
  * with a development warning; `role="button"` never reaches the DOM.
  */
-export const NeverAButton = () => {
-    const [mounted, setMounted] = useState(false);
+export const NeverAButton = (args, { viewMode }) => {
+    // The docs page shows the tag at once; tests press the button, to catch the warning.
+    const [mounted, setMounted] = useState(viewMode === 'docs');
     const [clicks, setClicks] = useState(0);
     return (
         <div style={row}>
-            <Button onClick={() => setMounted(true)}>Mount a Status with onClick</Button>
-            <span data-testid="clicks">{clicks}</span>
+            {viewMode !== 'docs' && <Button onClick={() => setMounted(true)}>Mount a Status with onClick</Button>}
+            {viewMode !== 'docs' && <span data-testid="clicks">{clicks}</span>}
             {mounted && (
                 <StatusTag
                     appearance="success"
@@ -696,6 +697,13 @@ MenuOpen.play = async ({ canvasElement }) => {
         await waitFor(() => expect(doc.queryAllByRole('menu')).toHaveLength(0));
     });
 };
+
+/** The docs picture of the open menu. Docs pages do not run `play`, so `defaultOpen` shows it. */
+export const MenuShownOpen = () => (
+    <div style={{ minBlockSize: '220px' /* demo frame: room for the menu */ }}>
+        <StatusTag appearance="success" menu={menuRows()} aria-label="Attendance, Ana Ruiz: Present" defaultOpen>Present</StatusTag>
+    </div>
+);
 
 /** Picking a row closes the menu and the tag shows the pick. */
 export const MenuPick = () => {

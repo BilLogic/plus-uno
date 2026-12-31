@@ -14,7 +14,7 @@ As a supervisor, I want to move a tutor to another supervisor from their record 
 
 1. Open a tutor record and open More actions, where Move to another supervisor appears in the menu. This action is disabled and out of the first build, so nothing opens yet.
    - **Screen:** Admin/Tutors/Detail
-   - **State:** `Record`
+   - **State:** `RecordMenu`
    - **Parts:** none
 
 ## Done when

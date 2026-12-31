@@ -34,7 +34,9 @@
         // The root keeps its room; the levels after it give way first.
         &:first-child {
             flex: none;
-            max-width: 40%;
+            // The floor matters where the trail hugs its own text: 40% of that
+            // would clip a short root with the whole row still free.
+            max-width: max(40%, var(--label-max-width));
         }
 
         // Alone, it has the row to itself.

@@ -139,7 +139,7 @@ export const REMOVE_A_TUTOR = {
             number: 1,
             text: 'On the Tutor record, open More actions and choose Remove from PLUS.',
             screen: 'Admin/Tutors/Detail',
-            state: 'Record',
+            state: 'RecordMenu',
             parts: [],
         },
         {
@@ -233,7 +233,7 @@ export const MAKE_A_TUTOR_A_LEAD_TUTOR = {
             number: 1,
             text: 'Open a tutor record and open More actions, where Make lead tutor appears in the menu. This action is disabled and out of the first build, so nothing opens yet.',
             screen: 'Admin/Tutors/Detail',
-            state: 'Record',
+            state: 'RecordMenu',
             parts: [],
         },
     ],
@@ -255,7 +255,7 @@ export const MOVE_A_TUTOR_TO_ANOTHER_SUPERVISOR = {
             number: 1,
             text: 'Open a tutor record and open More actions, where Move to another supervisor appears in the menu. This action is disabled and out of the first build, so nothing opens yet.',
             screen: 'Admin/Tutors/Detail',
-            state: 'Record',
+            state: 'RecordMenu',
             parts: [],
         },
     ],
@@ -297,6 +297,7 @@ export const READ_MY_UPDATES_IN_THE_INBOX = {
     steps: [
         {
             number: 1,
+            title: 'Open the inbox',
             text: 'Select the bell beside the account name in the Sidebar to slide the panel open over Home without reflowing the page.',
             screen: 'Home/Overview',
             state: 'TutorInbox',
@@ -304,6 +305,7 @@ export const READ_MY_UPDATES_IN_THE_INBOX = {
         },
         {
             number: 2,
+            title: 'Read your updates',
             text: 'Switch between Unread and All, select an update row to jump to where it lives, select Mark all as read, or open Notification settings.',
             screen: 'Home/Overview',
             state: 'TutorInbox',
@@ -311,6 +313,7 @@ export const READ_MY_UPDATES_IN_THE_INBOX = {
         },
         {
             number: 3,
+            title: 'Close the panel',
             text: 'Close the panel using the close button, Escape, or a click outside.',
             screen: 'Home/Overview',
             state: 'TutorInbox',
@@ -334,6 +337,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
     steps: [
         {
             number: 1,
+            title: 'Log in to Home',
             text: 'Log in with Google, landing on Home.',
             screen: 'Home/Overview',
             state: 'Tutor',
@@ -341,6 +345,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 2,
+            title: 'Switch to Reflections',
             text: 'Switch to Reflections via the Sidebar.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
@@ -348,6 +353,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 3,
+            title: 'Open a reflection',
             text: 'Open a reflection row from the list.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
@@ -355,6 +361,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 4,
+            title: 'Go to Students',
             text: 'Step forward from Session information to Students in the reflection form.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'Students',
@@ -362,6 +369,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 5,
+            title: 'Back to Session information',
             text: 'Step back to Session information.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'SessionInformation',
@@ -369,6 +377,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 6,
+            title: 'Save and exit',
             text: 'Leave by Save and exit, restoring focus to the opener row.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
@@ -376,6 +385,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 7,
+            title: 'Switch to Lessons',
             text: 'Switch to Lessons via the Sidebar.',
             screen: 'Training/Lessons/Overview',
             state: 'Lessons',
@@ -383,6 +393,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 8,
+            title: 'Open a lesson',
             text: 'Open an assigned lesson card from the catalog.',
             screen: 'Training/Lessons/Detail',
             state: 'Lesson',
@@ -390,6 +401,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 9,
+            title: 'Step through lesson',
             text: 'Step through the lesson section.',
             screen: 'Training/Lessons/Detail',
             state: 'Lesson',
@@ -397,6 +409,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 10,
+            title: 'Return to Lessons',
             text: 'Climb back to the Lessons catalog via Save and exit.',
             screen: 'Training/Lessons/Overview',
             state: 'Lessons',
@@ -404,6 +417,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 11,
+            title: 'Try an unbuilt row',
             text: 'Click an unbuilt Sidebar row (Onboarding does nothing).',
             screen: 'Home/Overview',
             state: 'Tutor',
@@ -411,6 +425,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 12,
+            title: 'Go back Home',
             text: 'Go back to Home via the Sidebar.',
             screen: 'Home/Overview',
             state: 'Tutor',
@@ -418,6 +433,7 @@ export const MOVE_BETWEEN_AREAS_OF_THE_APP = {
         },
         {
             number: 13,
+            title: 'Log out',
             text: 'Log out via the account menu, returning to Log in.',
             screen: 'Home/Overview',
             state: 'TutorMenu',
@@ -564,13 +580,15 @@ export const UPDATE_ROSTERS_FROM_THE_SCHOOL_SYSTEM = {
     steps: [
         {
             number: 1,
+            title: "Select the school's row",
             text: 'In Roster requests, select the school’s row. The update has changed nothing yet. A newer update from the same school takes the place of one that waits.',
             screen: 'Admin/Students/Overview',
-            state: 'RosterRequests',
+            state: 'SchoolUpdateRow',
             parts: ['Requests table'],
         },
         {
             number: 2,
+            title: 'Review the changes',
             text: 'Read who joins, moves and leaves, and clear anything you want to leave out. A change that goes against one you approved starts left out. One that agrees with a tutor’s request says it approves that too.',
             screen: 'Admin/Students/Overview',
             state: 'SchoolUpdate',
@@ -578,6 +596,7 @@ export const UPDATE_ROSTERS_FROM_THE_SCHOOL_SYSTEM = {
         },
         {
             number: 3,
+            title: 'Match same students',
             text: 'If someone who joins may be in PLUS already, say if they are the same student. It asks before it applies.',
             screen: 'Admin/Students/Overview',
             state: 'SchoolUpdate',
@@ -585,6 +604,7 @@ export const UPDATE_ROSTERS_FROM_THE_SCHOOL_SYSTEM = {
         },
         {
             number: 4,
+            title: 'Check a broken file',
             text: 'If the update takes off more than one in five students, it warns that the file may be broken and everyone who leaves starts left out. Check with the school, or select Skip update.',
             screen: 'Admin/Students/Overview',
             state: 'SchoolUpdateThatLooksBroken',
@@ -592,9 +612,10 @@ export const UPDATE_ROSTERS_FROM_THE_SCHOOL_SYSTEM = {
         },
         {
             number: 5,
+            title: 'Apply the update',
             text: 'Select Apply. All of it lands as one decision, and one Undo puts back every record it changed.',
             screen: 'Admin/Students/Overview',
-            state: 'NothingToDecide',
+            state: 'SchoolUpdateApplied',
             parts: ['Requests table'],
         },
     ],
@@ -638,7 +659,7 @@ export const RESOLVE_DUPLICATE_STUDENTS = {
             number: 4,
             text: 'Undo, on the Flag or under Recently decided, brings both records back as they were.',
             screen: 'Admin/Students/Overview',
-            state: 'NothingToDecide',
+            state: 'DuplicateCombined',
             parts: ['Requests table'],
         },
     ],
@@ -682,7 +703,7 @@ export const ADD_A_STUDENT_BY_SEARCHING_FIRST = {
             number: 4,
             text: 'The student shows in All students, with a Flag and Undo. If it did not save, the form stays open with what you entered.',
             screen: 'Admin/Students/Overview',
-            state: 'AllStudents',
+            state: 'StudentAdded',
             parts: ['Roster table'],
         },
     ],

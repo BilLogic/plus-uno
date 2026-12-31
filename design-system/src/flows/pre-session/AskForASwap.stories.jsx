@@ -54,8 +54,8 @@ export const AskForASwap = {
         const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
             'screens-toolkit-sessions-overview--call-off-menu',
-            'screens-toolkit-sessions-overview--call-off-form',
-            'screens-toolkit-sessions-overview--call-off-sent',
+            'screens-toolkit-sessions-overview--swap-form',
+            'screens-toolkit-sessions-overview--swap-sent',
         ]);
 
         // Done when text
