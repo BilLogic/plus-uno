@@ -23895,6 +23895,7 @@
         "CreatedAgainWithPlainText",
         "CreatedAgainAfterARename",
         "EscapeInAModal",
+        "TabOutOfARowStaysInAModal",
         "NoTidyingWithoutHandlers",
         "OptionMenu",
         "Reordering",

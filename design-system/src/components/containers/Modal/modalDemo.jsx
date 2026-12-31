@@ -195,7 +195,8 @@ const PageBehind = () => (
  * closes the confirm and hands focus back to the Panel's trigger.
  *
  * Until the Panel's button opens it, the confirm on load is a picture: a real one
- * would hold focus, and a reader tabbing down the page could not get past it.
+ * would hold focus, and a reader tabbing down the page could not get past it. A
+ * picture hears no key, so the example closes it on Escape once focus is in it.
  */
 export const ConfirmOverPanel = () => {
     const [open, setOpen] = useState(true);
@@ -233,7 +234,11 @@ export const ConfirmOverPanel = () => {
                     </PanelContainer>
                 </div>
                 {open && !asked && (
-                    <div style={{ position: 'absolute', inset: 0 }}>
+                    <div
+                        role="presentation"
+                        style={{ position: 'absolute', inset: 0 }}
+                        onKeyDown={(event) => { if (event.key === 'Escape') close(); }}
+                    >
                         <Modal {...confirm} inline="static" screenWidth="100%" screenHeight="100%">
                             {question}
                         </Modal>

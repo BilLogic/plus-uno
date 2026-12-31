@@ -950,6 +950,18 @@ export const TabLeavesAListBesideTheField = {
             await waitFor(() => expect(body.getByRole('button', { name: stop })).toHaveFocus());
         }
         await expectGone(() => listIn(body), 'from a row');
+
+        // What was typed is still there after the same way out.
+        const entry = within(canvasElement).getByRole('combobox', { name: 'Topics' });
+        await userEvent.click(entry);
+        await userEvent.keyboard('Dec');
+        await body.findByRole('button', { name: 'Options for Decision recall' });
+        for (const stop of ['Options for Decision recall', 'After topics']) {
+            await pressKey('Tab');
+            await waitFor(() => expect(body.getByRole('button', { name: stop })).toHaveFocus());
+        }
+        await expectGone(() => listIn(body), 'from a row, with text typed');
+        await expect(entry).toHaveValue('Dec');
     },
 };
 
@@ -1413,6 +1425,24 @@ export const EscapeInAModal = {
             await userEvent.keyboard('{Escape}');
             await waitFor(() => expect(body.queryByRole('dialog', { name: 'Topics' }), `the Modal, from ${from}`).not.toBeInTheDocument());
         }
+    },
+};
+
+/** Tab from a row's last button stays in the Modal: from its last field it comes round to Close. */
+export const TabOutOfARowStaysInAModal = {
+    tags: ['!dev'],
+    render: () => <InModal />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const body = bodyOf(canvasElement);
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Edit topics' }));
+        await userEvent.click(await body.findByRole('combobox', { name: 'Topics' }));
+        const listbox = await body.findByRole('listbox', { name: 'Topics options' });
+        await userEvent.hover(within(listbox).getByRole('option', { name: 'Decision recall' }));
+        (await body.findByRole('button', { name: 'Options for Decision recall' })).focus();
+        await pressKey('Tab');
+        await waitFor(() => expect(body.getByRole('button', { name: 'Close' })).toHaveFocus());
+        await expectGone(() => listIn(body), 'from a row in a Modal');
     },
 };
 

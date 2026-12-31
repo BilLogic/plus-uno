@@ -114,8 +114,8 @@ ModalTitle.play = async ({ canvasElement }) => {
 export const PopupTitle = () => (
     <Popup
         title="Session notes"
-        triggerType="manual"
-        open
+        defaultOpen
+        initialFocus={false}
         placement="right"
         trigger={<Button>Notes</Button>}
     >
