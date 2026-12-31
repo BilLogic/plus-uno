@@ -863,7 +863,8 @@ export const TypeSteps = {
 const ANATOMY_PARTS = [
     { selector: '.plus-modal-blanket', label: 'Blanket', side: 'end', at: 'start', holds: true },
     { selector: '.plus-dialog-header', label: 'Header', at: 'start' },
-    { selector: '.plus-dialog-body', label: 'Body', at: 'middle' },
+    // The content, not `.plus-dialog-body`: the scroll area reaches the panel's edges, so its outline would double them.
+    { selector: '.plus-dialog-content', label: 'Body', at: 'middle' },
     { selector: '[data-probe="footer"]', label: 'Footer', at: 'end' },
 ];
 

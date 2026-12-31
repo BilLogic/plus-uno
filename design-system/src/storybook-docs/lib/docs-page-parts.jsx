@@ -425,6 +425,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
     }, [parts]);
     const figure = (
         <figure
+            data-anatomy-figure=""
             role={live ? undefined : 'img'}
             aria-label={`${title}: ${parts.map((p, i) => `${i + 1}, ${p.label}`).join('; ')}`}
             className="not-prose"
