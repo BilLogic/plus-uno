@@ -4,7 +4,7 @@
 
 ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press rule). `type="confirm"` gives it an alert dialog's role and rules. It opens in the browser's top layer. One Modal is open at a time (`useOverlaySlot`), so an agent's question about a control in it is a step inside it (`useStep`). `inline` keeps it where it is in the page: it covers its nearest positioned ancestor and works as any Modal does inside it, with what is behind it out of reach and the page around it still usable. `inline="static"` draws a picture of a Modal in flow, for docs and stories: it takes no focus and hears no key.
 
-A window over a dimmed page that holds one task. People finish or close it before they go on. Also called a dialog.
+A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a confirmation dialog.
 
 Also asked as: confirm, confirmation dialog, destructive confirm, popup window, alert dialog.
 
@@ -160,23 +160,11 @@ Don't: Don't ask for a decision without a footer button.
 
 ## Accessibility
 
-- The title names the Modal and is its h1, so a Section inside starts at h2. A Modal with a custom header needs its own name.
-- On open, focus moves to the first control, usually Close. Focus stays inside, and the page behind stops scrolling.
-- Escape, Close and a press on the Blanket close it. Focus then returns to what opened it.
-- From a keyboard, people close the Modal from inside it; pressing the Blanket is a pointer shortcut.
-- The Blanket has no role. The panel takes the `dialog` role, or `alertdialog` in a confirm.
-- A screen reader reads a confirm's title, description and body as it opens.
-- Escape and Close cancel a confirm.
-- A confirm starts focus on the secondary button, so Enter never presses the action.
-- In a custom footer with exactly one button beside the action, a confirm starts focus on that button.
-- When a confirm has no such safe button, or it is disabled, focus starts on Close.
-- A Modal with a fixed width keeps it on a narrower screen, and the Blanket scrolls.
+- Give every Modal a title, which is its h1. Start a Section inside at h2, and name a Modal that has a custom header.
+- Make the safe choice the secondary button. A confirm starts focus there, so Enter never presses the action.
 - Draw a secondary that loses something, such as "Leave without saving", in Danger. Focus then starts on Close.
-- When an open Modal turns into a confirm, the title is announced and focus moves to the safe choice.
-- A Modal with its own step view leaves that view first on Close or Escape. Close names the view, as in "Close check-in".
-- A double press never opens and then closes a Modal, or presses the page behind one it closed. A held key types nothing in it.
-- A blocked submit moves focus to the first missing field. Its label and message are read once, and the body scrolls to show both.
-- A type-the-name confirm keeps its Danger button disabled until the name matches. The caption says why.
+- In a type-the-name confirm, say in the caption why the Danger button is disabled.
+- Use a column width. A fixed width does not shrink on a narrow screen, so the Blanket scrolls.
 
 | Key | Result |
 | --- | --- |
@@ -186,11 +174,7 @@ Don't: Don't ask for a decision without a footer button.
 
 ### Dialog accessibility
 
-- **The close button is named `Close`.** Its icon is hidden from screen readers.
-- **The title is an h1 and names the dialog.** The description describes it. A Dialog with no title needs a name of its own.
-- **People can scroll the body from a keyboard.** Tab reaches its controls, and arrow keys scroll. A body with no control takes focus itself.
-- **Mark a loading body as busy,** so screen readers hear that it is loading.
-- **A bare Dialog has no Blanket, focus trap or Escape.** Use Modal over a page.
+Give a Dialog with no title a name of its own.
 
 ## Related
 
@@ -264,7 +248,7 @@ A width is a number of screen grid columns plus the Modal's pad. It grows with t
 | Pressed | The close button takes the subtle pressed step. |
 | Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
-| Loading | The body shows the content's own loading state. |
+| Loading | Skeleton bars stand in for the body, shaped like the content where possible. |
 
 ## Slots
 
@@ -287,6 +271,21 @@ import { Button, Modal } from '@/components';
 | `height` | `hug` (default) grows with the content up to the screen's cap. `fill` sits at that cap. |
 | `inline` · `screenWidth` · `screenHeight` | `true` keeps a working Modal inside its nearest positioned ancestor. Focus starts on the first control; put `data-autofocus` on a field to start there, never on a button that sends, shares or removes. `static` draws a picture for docs and stories, sized by `screenWidth` and `screenHeight`. It takes no focus and hears no key, so never ship it on a screen. |
 | `type` | Set `confirm` on every Modal whose buttons answer the question in its title. The page's Types are layouts, not values of this prop. To confirm something about an open Modal, switch its `type` to `confirm` and swap its title, body and footer; content you keep in place keeps what was typed. In development, a Danger `primaryButton` with no `type` logs a warning: pass `default` when it does not answer the title. |
+
+### Keyboard and screen reader behavior
+
+- **Focus.** It moves to the first control on open, usually Close, and stays inside. The page behind stops scrolling.
+- **Closing.** Escape, Close and a Blanket press close the Modal, and focus returns to what opened it. From a keyboard, people close it from inside.
+- **Roles.** The panel is a `dialog`, or an `alertdialog` in a confirm. The Blanket has no role.
+- **Confirm.** A screen reader reads its title, description and body as it opens. Escape and Close cancel it.
+- **Confirm focus.** A custom footer with one button beside the action starts focus on it. With no safe button, or a disabled one, focus starts on Close.
+- **Changing type.** When an open Modal turns into a confirm, the title is announced and focus moves to the safe choice.
+- **Step views.** Close or Escape leaves a step view first. Close names the view, as in "Close check-in".
+- **Repeat presses.** A double press never opens then closes a Modal, or presses the page behind it. A held key types nothing in it.
+- **Blocked submit.** Focus moves to the first missing field. Its label and message are read once, and the body scrolls to show both.
+- **Dialog.** The close button is named `Close`, with its icon hidden. The description describes the dialog.
+- **Scrolling body.** Tab reaches its controls and arrow keys scroll. A body with no control takes focus itself.
+- **Busy body.** `loading` sets `aria-busy`. Set it yourself on a skeleton you draw in `body`.
 
 ## Sizes
 

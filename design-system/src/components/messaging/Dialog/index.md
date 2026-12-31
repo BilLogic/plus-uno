@@ -45,11 +45,7 @@ Don't: Don't ask for a decision without a footer button.
 
 ## Accessibility
 
-- **The close button is named `Close`.** Its icon is hidden from screen readers.
-- **The title is an h1 and names the dialog.** The description describes it. A Dialog with no title needs a name of its own.
-- **People can scroll the body from a keyboard.** Tab reaches its controls, and arrow keys scroll. A body with no control takes focus itself.
-- **Mark a loading body as busy,** so screen readers hear that it is loading.
-- **A bare Dialog has no Blanket, focus trap or Escape.** Use Modal over a page.
+Give a Dialog with no title a name of its own.
 
 ## Related
 
@@ -70,7 +66,7 @@ Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 | Pressed | The close button takes the subtle pressed step. |
 | Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
-| Loading | The body shows the content's own loading state. |
+| Loading | Skeleton bars stand in for the body, shaped like the content where possible. |
 
 ## Props
 

@@ -82,7 +82,7 @@ import * as LeaveSlotModalScreenStories from '../../../screens/toolkit/sessions/
     page="components-containers-modal"
     eyebrow="Container"
     title="Modal"
-    purpose="A window over a dimmed page that holds one task. People finish or close it before they go on. Also called a dialog."
+    purpose="A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a confirmation dialog."
 />
 
 <DocsTabs of={ModalStories}>
@@ -215,7 +215,9 @@ For which tier to pick and what to write, see <DocsLink id="patterns-common-acti
 
 One button sits on the right. With two, the secondary goes left and the Primary right. Use at most three filled buttons, plus one leading side action.
 
-For words and order, see <DocsLink id="patterns-common-actions">Common actions</DocsLink>. For every layout and when buttons stack, see <DocsLink id="components-buttons-footer-actions">Footer actions</DocsLink>.
+When a label does not fit, two buttons stack full width, with the Primary at the bottom. Three put the first on its own row, and a leading action takes a row above them all.
+
+For words and order, see <DocsLink id="patterns-common-actions">Common actions</DocsLink>. For every layout, see <DocsLink id="components-buttons-footer-actions">Footer actions</DocsLink>.
 
 <ComponentExample of={ModalStories.FooterOne} title="One button" description="Use for a single acknowledgement." />
 
@@ -317,6 +319,8 @@ The panel inside the Modal, shown here without a Blanket.
 
 <ComponentExample of={DialogStories.Tabs} title="Tabs" description="Use for two to five views of one thing." />
 
+<ComponentExample of={DialogStories.Loading} title="Loading without a content skeleton" description="The content is loading and has no skeleton of its own." />
+
 ### Dialog interactive playground
 
 <DocsInteractivePlayground
@@ -370,6 +374,21 @@ import { Button, Modal } from '@/components';
 <tr><td><code>type</code></td><td>Set <code>confirm</code> on every Modal whose buttons answer the question in its title. The page's Types are layouts, not values of this prop. To confirm something about an open Modal, switch its <code>type</code> to <code>confirm</code> and swap its title, body and footer; content you keep in place keeps what was typed. In development, a Danger <code>primaryButton</code> with no <code>type</code> logs a warning: pass <code>default</code> when it does not answer the title.</td></tr>
 </tbody>
 </DocsTable>
+
+### Keyboard and screen reader behavior
+
+- **Focus.** It moves to the first control on open, usually Close, and stays inside. The page behind stops scrolling.
+- **Closing.** Escape, Close and a Blanket press close the Modal, and focus returns to what opened it. From a keyboard, people close it from inside.
+- **Roles.** The panel is a `dialog`, or an `alertdialog` in a confirm. The Blanket has no role.
+- **Confirm.** A screen reader reads its title, description and body as it opens. Escape and Close cancel it.
+- **Confirm focus.** A custom footer with one button beside the action starts focus on it. With no safe button, or a disabled one, focus starts on Close.
+- **Changing type.** When an open Modal turns into a confirm, the title is announced and focus moves to the safe choice.
+- **Step views.** Close or Escape leaves a step view first. Close names the view, as in "Close check-in".
+- **Repeat presses.** A double press never opens then closes a Modal, or presses the page behind it. A held key types nothing in it.
+- **Blocked submit.** Focus moves to the first missing field. Its label and message are read once, and the body scrolls to show both.
+- **Dialog.** The close button is named `Close`, with its icon hidden. The description describes the dialog.
+- **Scrolling body.** Tab reaches its controls and arrow keys scroll. A body with no control takes focus itself.
+- **Busy body.** `loading` sets `aria-busy`. Set it yourself on a skeleton you draw in `body`.
 
 </div>
 
@@ -468,7 +487,7 @@ Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">
 <tr><td>Pressed</td><td>The close button takes the subtle pressed step.</td></tr>
 <tr><td>Focused</td><td>The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content.</td></tr>
 <tr><td>Disabled</td><td>The dialog has no disabled state; disable a footer button instead.</td></tr>
-<tr><td>Loading</td><td>The body shows the content's own loading state.</td></tr>
+<tr><td>Loading</td><td>Skeleton bars stand in for the body, shaped like the content where possible.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -619,23 +638,11 @@ Pass at least one button for any decision. With none, the Dialog draws no footer
 
 ## Accessibility
 
-- The title names the Modal and is its h1, so a Section inside starts at h2. A Modal with a custom header needs its own name.
-- On open, focus moves to the first control, usually Close. Focus stays inside, and the page behind stops scrolling.
-- Escape, Close and a press on the Blanket close it. Focus then returns to what opened it.
-- From a keyboard, people close the Modal from inside it; pressing the Blanket is a pointer shortcut.
-- The Blanket has no role. The panel takes the `dialog` role, or `alertdialog` in a confirm.
-- A screen reader reads a confirm's title, description and body as it opens.
-- Escape and Close cancel a confirm.
-- A confirm starts focus on the secondary button, so Enter never presses the action.
-- In a custom footer with exactly one button beside the action, a confirm starts focus on that button.
-- When a confirm has no such safe button, or it is disabled, focus starts on Close.
-- A Modal with a fixed width keeps it on a narrower screen, and the Blanket scrolls.
+- Give every Modal a title, which is its h1. Start a Section inside at h2, and name a Modal that has a custom header.
+- Make the safe choice the secondary button. A confirm starts focus there, so Enter never presses the action.
 - Draw a secondary that loses something, such as "Leave without saving", in Danger. Focus then starts on Close.
-- When an open Modal turns into a confirm, the title is announced and focus moves to the safe choice.
-- A Modal with its own step view leaves that view first on Close or Escape. Close names the view, as in "Close check-in".
-- A double press never opens and then closes a Modal, or presses the page behind one it closed. A held key types nothing in it.
-- A blocked submit moves focus to the first missing field. Its label and message are read once, and the body scrolls to show both.
-- A type-the-name confirm keeps its Danger button disabled until the name matches. The caption says why.
+- In a type-the-name confirm, say in the caption why the Danger button is disabled.
+- Use a column width. A fixed width does not shrink on a narrow screen, so the Blanket scrolls.
 
 <DocsTable>
 <thead>
@@ -650,11 +657,7 @@ Pass at least one button for any decision. With none, the Dialog draws no footer
 
 ### Dialog accessibility
 
-- **The close button is named `Close`.** Its icon is hidden from screen readers.
-- **The title is an h1 and names the dialog.** The description describes it. A Dialog with no title needs a name of its own.
-- **People can scroll the body from a keyboard.** Tab reaches its controls, and arrow keys scroll. A body with no control takes focus itself.
-- **Mark a loading body as busy,** so screen readers hear that it is loading.
-- **A bare Dialog has no Blanket, focus trap or Escape.** Use <DocsLink id="components-containers-modal">Modal</DocsLink> over a page.
+Give a Dialog with no title a name of its own.
 
 </div>
 

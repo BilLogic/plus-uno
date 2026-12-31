@@ -294,6 +294,28 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 <ComponentExample of={DynamicTableStories.Default} title="Default" description="The table keeps its own sort and page." />
 
+### Dynamic table selection and bulk bar
+
+<ComponentExample of={DynamicTableStories.Selection} title="Selection" description="Selected rows turn the head row into a bar with the count and actions." />
+
+### Dynamic table body states
+
+<ComponentExample of={DynamicTableStories.States} title="Empty, no results, loading, error and refreshing" description="The table has no rows to show, or is fetching them." />
+
+### Dynamic table widths
+
+<ComponentExample of={DynamicTableStories.Widths} title="Column widths" description="A narrow table scrolls sideways instead of squeezing its columns." />
+
+<ComponentExample of={DynamicTableStories.ResizableColumns} title="Resizable columns" description="People drag a column’s edge, or use the arrow keys, to resize it." />
+
+<ComponentExample of={DynamicTableStories.StickyHeaderAndFrozenColumn} title="Sticky header and frozen column" description="The head row and first column stay in view while the table scrolls." />
+
+<ComponentExample of={DynamicTableStories.LastColumnStaysOnAPhone} title="Frozen last column" description="Under 768 wide, the row’s action stays in view; narrow the window to see it." />
+
+### Dynamic table hidden column header
+
+<ComponentExample of={DynamicTableStories.HiddenColumnHeader} title="Hidden column header" description="Use only when the cells say what the column holds, such as row actions." />
+
 ### Hover, press and focus
 
 - **Hovered.** A sortable heading fills lightly and shows its arrow.
@@ -822,6 +844,8 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 
 <RuleTag kind="review" />
 
+Nest at most three levels.
+
 <DoDontPair
     doExample={<TreeHierarchy />}
     doCode={CODE.TreeHierarchy}
@@ -966,7 +990,6 @@ On rows with links or buttons, let only the chevron open them.
 <tr><td>Use a dash for an empty cell.</td><td>Leave a cell blank or write “N/A”.</td></tr>
 <tr><td>Write the footer as a range: “1–3 of 3”.</td><td>Write “Showing results”.</td></tr>
 <tr><td>Name each node for what it holds: “Linear equations”.</td><td>Repeat the parent’s name in every child.</td></tr>
-<tr><td>Keep nesting to three levels.</td><td>Nest deeper than three levels.</td></tr>
 <tr><td>Put a total in its own column, and a number of children beside the parent’s name.</td><td>Put counts in the node name.</td></tr>
 </tbody>
 </DocsTable>

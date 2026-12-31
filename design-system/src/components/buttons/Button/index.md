@@ -98,7 +98,7 @@ In modal and panel footers, pass the primary action to `FooterActions` last, so 
 
 - Put an action that declines or postpones ("Not now", "Skip", "Keep editing") in the left half, as a default button.
 - Keep the leading place for one side action, such as "Delete" or "Save and exit". It draws as text with no fill, even a destructive one.
-- In a footer `400` px wide or less, a lone action spans the full width.
+- In a footer `400` px wide or less, a lone action with no leading action spans the full width.
 
 ### Shorten a label that would be clipped. {#shorten-a-label-that-would-be-clipped}
 

@@ -100,6 +100,8 @@ Don't: A Static table turns hundreds of students into one long scroll.
 
 **Checked:** Review
 
+Nest at most three levels.
+
 Do: Nest students under classes, and classes under schools, keeping every column.
 Don't: Extra detail rows strip classes and students of their columns.
 
@@ -544,7 +546,6 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 | Use a dash for an empty cell. | Leave a cell blank or write “N/A”. |
 | Write the footer as a range: “1–3 of 3”. | Write “Showing results”. |
 | Name each node for what it holds: “Linear equations”. | Repeat the parent’s name in every child. |
-| Keep nesting to three levels. | Nest deeper than three levels. |
 | Put a total in its own column, and a number of children beside the parent’s name. | Put counts in the node name. |
 
 ## Props
