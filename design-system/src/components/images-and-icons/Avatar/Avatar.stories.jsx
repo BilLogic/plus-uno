@@ -67,10 +67,11 @@ export const Initials = () => (
         <Labeled caption="One word"><span data-testid="initials-one"><Avatar name="Plato" /></span></Labeled>
         <Labeled caption="At 16, one letter"><span data-testid="initials-small"><Avatar name="Jane Park" size={16} /></span></Labeled>
         <Labeled caption="Set by hand"><span data-testid="initials-override"><Avatar name="Jane Park" initials="AI" /></span></Labeled>
+        <Labeled caption="Set by hand at 16"><span data-testid="initials-override-small"><Avatar name="Jane Park" initials="AI" size={16} /></span></Labeled>
     </div>
 );
 
-/** Initials are the first and last words' first letters; a 16 or 20 keeps one. */
+/** Initials are the first and last words' first letters; a 16 keeps one, even set by hand. */
 Initials.play = async ({ canvasElement }) => {
     const text = (id) => within(canvasElement).getByTestId(id).textContent;
     await expect(text('initials-two')).toBe('JP');
@@ -79,6 +80,7 @@ Initials.play = async ({ canvasElement }) => {
     await expect(text('initials-small')).toBe('J');
     await expect(text('initials-override')).toBe('AI');
     await expect(initialsOf('  ')).toBe('');
+    await expect(text('initials-override-small')).toBe('A');
 };
 
 /* ---------------------------------------------------------------- sizes */
@@ -326,6 +328,15 @@ Status.play = async ({ canvasElement }) => {
             await expect(el).toHaveAccessibleName(`Jane Park, ${status}`);
         }
     });
+};
+
+export const StatusAt16 = () => <Avatar size={16} name="Jane Park" status="online" data-testid="status-16" />;
+StatusAt16.tags = ['!dev', '!autodocs'];
+/** A 16 has no room for the dot, and still says the status. */
+StatusAt16.play = async ({ canvasElement }) => {
+    const el = within(canvasElement).getByTestId('status-16');
+    await expect(el.querySelector('[data-status]')).toBeNull();
+    await expect(el).toHaveAccessibleName('Jane Park, online');
 };
 
 /* ---------------------------------------------------------------- naming */

@@ -1550,7 +1550,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Overrides the initials taken from `name`.",
+          "description": "Overrides the initials taken from `name`. A 16 shows the first letter only.",
           "deprecated": null
         },
         {
@@ -1631,7 +1631,7 @@
             "busy",
             "offline"
           ],
-          "description": "A presence dot at the bottom right. It is said in the accessible name.",
+          "description": "A presence dot at the bottom right. It is said in the accessible name. A 16 draws no dot.",
           "deprecated": null
         },
         {
@@ -1664,6 +1664,7 @@
         "IconWidths",
         "Colors",
         "Status",
+        "StatusAt16",
         "Naming",
         "Interactive",
         "Rest",
@@ -3555,6 +3556,15 @@
           "deprecated": null
         },
         {
+          "name": "cornerLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Heading over the row names. Without it the corner is an empty cell. Needs `rowLabels`.",
+          "deprecated": null
+        },
+        {
           "name": "value",
           "type": "arrayOf",
           "required": false,
@@ -3612,6 +3622,7 @@
       "stories": [
         "InUse",
         "Typing",
+        "Unlabeled",
         "ReadOnly",
         "Disabled",
         "Interactive"
@@ -3627,6 +3638,7 @@
         "--ds-border-focused",
         "--ds-surface",
         "--ds-text",
+        "--ds-text-disabled",
         "--ds-text-subtle",
         "--focus-ring-width",
         "--pad-x-md",

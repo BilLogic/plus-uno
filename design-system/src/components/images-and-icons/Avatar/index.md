@@ -14,7 +14,7 @@ Also asked as: user photo, initials, profile image, user picture, tutor photo, s
 
 **Source:** `design-system/src/components/images-and-icons/Avatar/Avatar.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/Avatar/Avatar.stories.jsx` — Initials, Sizes, DefaultSize, Types, TypeSetByHand, Shapes, Fallbacks, IconWidths, Colors, Status, Naming, Interactive, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/images-and-icons/Avatar/Avatar.stories.jsx` — Initials, Sizes, DefaultSize, Types, TypeSetByHand, Shapes, Fallbacks, IconWidths, Colors, Status, StatusAt16, Naming, Interactive, Rest, Hovered, Pressed, Focused, Disabled
 
 **Storybook page:** `design-system/src/components/images-and-icons/Avatar/Avatar.mdx`
 
@@ -68,7 +68,7 @@ Don't: Green and yellow read as online and away.
 Use the dot in a list a person scans for who is around. Leave it off a byline or a comment, where presence is not the question.
 
 Do: The dot in a list that is scanned for who is around.
-Don't: A dot on a tiny byline, where presence is not the question.
+Don't: A dot on a byline, where presence is not the question.
 
 ## Accessibility
 
@@ -130,13 +130,13 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 |------|------|---------|-------------|
 | `src` | string | — | The picture's URL. While it loads, and if it is missing or fails, the initials show. |
 | `name` | string | — | The person's, agent's or team's name. Gives the initials (an agent has none) and, unless `label` is set, the accessible name. |
-| `initials` | string | — | Overrides the initials taken from `name`. |
+| `initials` | string | — | Overrides the initials taken from `name`. A 16 shows the first letter only. |
 | `icon` | string or node | — | The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to the type's own: `user`, `robot` or `user-group`. |
 | `type` | enum | `'person'` | Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal. |
 | `size` | enum | `32` | 16 to 40 follow the Media sizes; 96 and 128 are for profiles. |
 | `shape` | enum | — | Overrides the type's shape. Leave it out for a person, an agent or a team. |
 | `color` | enum | — | Overrides the type's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team. |
-| `status` | enum | — | A presence dot at the bottom right. It is said in the accessible name. |
+| `status` | enum | — | A presence dot at the bottom right. It is said in the accessible name. A 16 draws no dot. |
 | `label` | string | — | The accessible name when it should differ from `name`. Without a name or a label the avatar is decorative and hidden. |
 | `className` | string | `''` | Extra class names added to the avatar element beside the component's own. |
 

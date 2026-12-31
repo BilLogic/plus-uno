@@ -22229,9 +22229,6 @@
     font-weight: var(--type-weight-semibold);
     color: var(--ds-text-subtle);
   }
-  .plus-cell-grid__table .plus-cell-grid__corner {
-    border: 0;
-  }
   .plus-cell-grid__table td[tabindex] {
     cursor: cell;
     user-select: none;
@@ -22248,6 +22245,11 @@
   }
   .plus-cell-grid__table td[data-selected] {
     background-color: var(--ds-background-selected);
+  }
+  .plus-cell-grid__table[aria-disabled=true] th,
+  .plus-cell-grid__table[aria-disabled=true] td {
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
   }
   .plus-cell-grid__input {
     position: absolute;

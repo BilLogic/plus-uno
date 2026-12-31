@@ -2717,7 +2717,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "Overrides the initials taken from `name`.",
+					"description": "Overrides the initials taken from `name`. A 16 shows the first letter only.",
 					"deprecated": null
 				},
 				{
@@ -2798,7 +2798,7 @@
 						"busy",
 						"offline"
 					],
-					"description": "A presence dot at the bottom right. It is said in the accessible name.",
+					"description": "A presence dot at the bottom right. It is said in the accessible name. A 16 draws no dot.",
 					"deprecated": null
 				},
 				{
@@ -2842,7 +2842,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/images-and-icons/Avatar/Avatar.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/images-and-icons/Avatar/Avatar.stories.jsx` — Initials, Sizes, DefaultSize, Types, TypeSetByHand, Shapes, Fallbacks, IconWidths, Colors, Status, Naming, Interactive, Rest, Hovered, Pressed, Focused, Disabled\n",
+					"**Stories:** `design-system/src/components/images-and-icons/Avatar/Avatar.stories.jsx` — Initials, Sizes, DefaultSize, Types, TypeSetByHand, Shapes, Fallbacks, IconWidths, Colors, Status, StatusAt16, Naming, Interactive, Rest, Hovered, Pressed, Focused, Disabled\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/images-and-icons/Avatar/Avatar.mdx`\n",
 					"\n",
@@ -2896,7 +2896,7 @@
 					"Use the dot in a list a person scans for who is around. Leave it off a byline or a comment, where presence is not the question.\n",
 					"\n",
 					"Do: The dot in a list that is scanned for who is around.\n",
-					"Don't: A dot on a tiny byline, where presence is not the question.\n",
+					"Don't: A dot on a byline, where presence is not the question.\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -2958,13 +2958,13 @@
 					"|------|------|---------|-------------|\n",
 					"| `src` | string | — | The picture's URL. While it loads, and if it is missing or fails, the initials show. |\n",
 					"| `name` | string | — | The person's, agent's or team's name. Gives the initials (an agent has none) and, unless `label` is set, the accessible name. |\n",
-					"| `initials` | string | — | Overrides the initials taken from `name`. |\n",
+					"| `initials` | string | — | Overrides the initials taken from `name`. A 16 shows the first letter only. |\n",
 					"| `icon` | string or node | — | The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to the type's own: `user`, `robot` or `user-group`. |\n",
 					"| `type` | enum | `'person'` | Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal. |\n",
 					"| `size` | enum | `32` | 16 to 40 follow the Media sizes; 96 and 128 are for profiles. |\n",
 					"| `shape` | enum | — | Overrides the type's shape. Leave it out for a person, an agent or a team. |\n",
 					"| `color` | enum | — | Overrides the type's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team. |\n",
-					"| `status` | enum | — | A presence dot at the bottom right. It is said in the accessible name. |\n",
+					"| `status` | enum | — | A presence dot at the bottom right. It is said in the accessible name. A 16 draws no dot. |\n",
 					"| `label` | string | — | The accessible name when it should differ from `name`. Without a name or a label the avatar is decorative and hidden. |\n",
 					"| `className` | string | `''` | Extra class names added to the avatar element beside the component's own. |\n",
 					"\n",
@@ -3057,7 +3057,7 @@
 						"Use the dot in a list a person scans for who is around. Leave it off a byline or a comment, where presence is not the question.\n",
 						"\n",
 						"Do: The dot in a list that is scanned for who is around.\n",
-						"Don't: A dot on a tiny byline, where presence is not the question."
+						"Don't: A dot on a byline, where presence is not the question."
 					]
 				},
 				"related": {
@@ -6880,6 +6880,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "cornerLabel",
+					"type": "string",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Heading over the row names. Without it the corner is an empty cell. Needs `rowLabels`.",
+					"deprecated": null
+				},
+				{
 					"name": "value",
 					"type": "arrayOf",
 					"required": false,
@@ -6952,7 +6961,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/text-and-data-display/CellGrid/CellGrid.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/text-and-data-display/CellGrid/CellGrid.stories.jsx` — InUse, Typing, ReadOnly, Disabled, Interactive\n",
+					"**Stories:** `design-system/src/components/text-and-data-display/CellGrid/CellGrid.stories.jsx` — InUse, Typing, Unlabeled, ReadOnly, Disabled, Interactive\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/text-and-data-display/CellGrid/CellGrid.mdx`\n",
 					"\n",
@@ -7000,8 +7009,9 @@
 					"\n",
 					"1. **Column headers.** Name what each column holds.\n",
 					"2. **Row headers.** Name each row, when `rowLabels` is given.\n",
-					"3. **Cell.** One value of text.\n",
-					"4. **Range.** The selected rectangle of cells.\n",
+					"3. **Corner.** `cornerLabel` names the row headers. Without it the cell is empty.\n",
+					"4. **Cell.** One value of text.\n",
+					"5. **Range.** The selected rectangle of cells.\n",
 					"\n",
 					"### Keyboard\n",
 					"\n",
@@ -7022,6 +7032,7 @@
 					"| Part | Token |\n",
 					"| --- | --- |\n",
 					"| Cell | `--control-md`, `--pad-x-md`, `--pad-y-sm`, `--border-width-default`, `--ds-border`, `--body-default`, `--ds-text` |\n",
+					"| Disabled | `--ds-text-disabled` |\n",
 					"| Selected cell | `--ds-background-selected` |\n",
 					"| Focus and editing | `--focus-ring-width`, `--border-width-selected`, `--ds-border-focused` |\n",
 					"\n",
@@ -7032,6 +7043,7 @@
 					"| `label` | string (required) | — | Accessible name of the grid. |\n",
 					"| `columns` | arrayOf (required) | — | The columns, left to right. |\n",
 					"| `rowLabels` | arrayOf | `EMPTY` | One name per row, shown as the row header. |\n",
+					"| `cornerLabel` | string | — | Heading over the row names. Without it the corner is an empty cell. Needs `rowLabels`. |\n",
 					"| `value` | arrayOf | — | Controlled cells: one array per row, with one string per column. |\n",
 					"| `defaultValue` | arrayOf | — | First cells when uncontrolled. Defaults to an empty row per row label. |\n",
 					"| `onValueChange` | func | — | Called with `(value, details)` when cells are typed, pasted or cleared. |\n",
@@ -7047,7 +7059,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-md` · `--ds-background-selected` · `--ds-border` · `--ds-border-focused` · `--ds-surface` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--pad-x-md` · `--pad-y-sm` · `--type-weight-semibold`\n",
+					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-md` · `--ds-background-selected` · `--ds-border` · `--ds-border-focused` · `--ds-surface` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--pad-x-md` · `--pad-y-sm` · `--type-weight-semibold`\n",
 					"\n",
 					"From `design-system/src/components/text-and-data-display/CellGrid/CellGrid.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
