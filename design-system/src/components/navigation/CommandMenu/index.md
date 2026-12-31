@@ -142,6 +142,13 @@ Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sideb
 | `label` | string | `'Command menu'` | Accessible name for the command menu dialog. |
 | `placeholder` | string | `'Search actions and pages'` | Placeholder text and accessible name for the search field. |
 | `className` | string | `''` | Extra class name added to the modal surface. |
+| `inline` | enum | — | The Modal's `inline`: `'static'` draws the menu in the page, taking no focus, for a demo or a preview. |
+
+## Variants
+
+**`inline`** — `static`
+
+The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
 ## Behavior
 

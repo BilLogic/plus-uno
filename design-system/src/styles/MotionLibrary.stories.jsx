@@ -475,20 +475,24 @@ const shownCards = (canvasElement) => [
     ...canvasElement.querySelectorAll('[data-swap-incoming] [data-motion-card]'),
 ];
 
+/** The library's own filter menu. A card's FilterMenu demo draws one too, inside the card. */
+const libraryFilterMenu = (doc) =>
+    [...doc.querySelectorAll('.plus-filter-menu')].find((menu) => !menu.closest('[data-motion-card-subject]')) ?? null;
+
 const openFilterMenu = async (canvasElement) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: /^Filters/ });
     await userEvent.click(trigger);
     const doc = canvasElement.ownerDocument;
-    await waitFor(() => expect(doc.querySelector('.plus-filter-menu')).not.toBeNull());
-    const menu = doc.querySelector('.plus-filter-menu');
+    await waitFor(() => expect(libraryFilterMenu(doc)).not.toBeNull());
+    const menu = libraryFilterMenu(doc);
     await waitFor(() => expect(menu.contains(doc.activeElement)).toBe(true));
     return menu;
 };
 
 const closeFilterMenuViaApply = async (canvasElement, menu) => {
     await userEvent.click(within(menu).getByRole('button', { name: 'Apply' }));
-    await waitFor(() => expect(canvasElement.ownerDocument.querySelector('.plus-filter-menu')).toBeNull());
+    await waitFor(() => expect(libraryFilterMenu(canvasElement.ownerDocument)).toBeNull());
     await waitSwapSettled(canvasElement);
 };
 

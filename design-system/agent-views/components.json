@@ -5217,6 +5217,17 @@
           "values": null,
           "description": "Extra class name added to the modal surface.",
           "deprecated": null
+        },
+        {
+          "name": "inline",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "static"
+          ],
+          "description": "The Modal's `inline`: `'static'` draws the menu in the page, taking no focus, for a demo or a preview.",
+          "deprecated": null
         }
       ],
       "stories": [

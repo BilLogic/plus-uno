@@ -500,9 +500,8 @@ const PATTERN_SCENES = {
             return (
                 <ContainedLayer style={{ ...BELOW, minHeight: 'var(--field-width-sm)' }}>
                     <FilterMenu
-                        label="Filters"
+                        label="Session filters"
                         layout="stacked"
-                        width="auto"
                         categories={[{ id: 'status', label: 'Status', options: ['Upcoming', 'Completed'] }]}
                         value={{ status: ['Upcoming'] }}
                         open={present(event, step)}
@@ -690,7 +689,7 @@ const PATTERN_SCENES = {
             />
         </Column>
     ),
-    Search: (props) => <SearchScene {...props} />,
+    Search: (props) => <SearchScene event={props.event} step={props.step} spec={props.spec} />,
 };
 
 const SearchScene = ({ event, step, spec }) => {
@@ -830,7 +829,7 @@ const APP_SCENES = {
         const closing = isExit(event);
         return <MiniApp sidebarDocked={closing ? !landed(step) : landed(step)}><SessionPage /></MiniApp>;
     },
-    Spotlight: (props) => <SpotlightScene {...props} />,
+    Spotlight: (props) => <SpotlightScene event={props.event} step={props.step} />,
     Preferences: ({ step }) => (
         <Column gap={landed(step) ? 'var(--stack-sm)' : 'var(--stack-lg)'}>
             <Button onClick={NOOP}>{landed(step) ? 'Compact rows: on' : 'Compact rows: off'}</Button>
