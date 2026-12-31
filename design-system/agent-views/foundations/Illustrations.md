@@ -51,7 +51,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | `no-matches` | A search or filter found nothing. | Admin, Research and Toolkit tables (160) and Clip library (240). |
 | `first-sign-in` | A tutor signs in for the first time and waits for a first session. | Home and Reflections, for a new tutor (240). |
 | `what-a-goal-is` | What a goal is, before a student has any. | A studentu2019s Goals tab (160). |
-| `module-complete` | An onboarding module is done. | Held for a redraw: its stairs stop dead at the frame edge. Module done shows the module cover. |
+| `module-complete` | An onboarding module is done. | Onboarding, Module done (240). |
 | `no-access` | A page, link or account the person cannot open. | An expired roster link (240). |
 | `demo-supervisor` | The Supervisor choice. Always shown beside `demo-tutor`. | Try a demo (160). |
 | `demo-tutor` | The Tutor choice. Always shown beside `demo-supervisor`. | Try a demo (160). |
@@ -115,6 +115,10 @@ Check in this order. A failure in an earlier row is not fixed by polish in a lat
 | Ship size | It reads by its outline, in Light and Dark. | It needs zooming. In Dark, dark hair nearly disappears into the blob. |
 
 Error and empty screens want calm before wit. A sheet of thumbnails hides most flaws, so every drawing is opened on its own.
+
+### The bar, in pairs
+
+Each Don't is a real draft that was turned down or replaced. Give a new drawing, or the prompt that makes it, the Do beside it as the reference.
 
 ## Usage
 
