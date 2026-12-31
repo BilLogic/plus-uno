@@ -8,7 +8,6 @@ import noStudentsYetScene from '@/assets/images/illustrations/scenes/no-students
 import noStudentsYetObjectScene from '@/assets/images/illustrations/scenes/no-students-yet-object.webp';
 import firstSignInScene from '@/assets/images/illustrations/scenes/first-sign-in.webp';
 import moduleCompleteScene from '@/assets/images/illustrations/scenes/module-complete.webp';
-import certifiedScene from '@/assets/images/illustrations/scenes/certified.webp';
 import noAccessScene from '@/assets/images/illustrations/scenes/no-access.webp';
 import noMatchesScene from '@/assets/images/illustrations/scenes/no-matches.webp';
 import whatAGoalIsScene from '@/assets/images/illustrations/scenes/what-a-goal-is.webp';
@@ -32,7 +31,6 @@ export const ILLUSTRATION_SIZES = [160, 240];
 const SCENES = {
     'first-sign-in': firstSignInScene,
     'module-complete': moduleCompleteScene,
-    certified: certifiedScene,
     'no-access': noAccessScene,
     'no-matches': noMatchesScene,
     'what-a-goal-is': whatAGoalIsScene,

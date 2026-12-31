@@ -19,7 +19,7 @@ Also asked as: mascot.
 ## Usage
 
 Use `Illustration` with `scene` on a full view a person meets once (an empty or
-error state) or in one card or notice that names a single
+error state), an empty table or list, or one card or notice that names a single
 moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so
 small slots take an icon. In an empty state, the header and action do the work;
 the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on Illustrations.

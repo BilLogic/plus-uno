@@ -91,7 +91,7 @@ const RosterCheckForm = ({ roster, students = [], supervisor, status = 'ready', 
         return (
             <div data-testid="roster-check-form">
                 <EmptyState
-                    icon="link-slash"
+                    image={<Illustration scene="no-access" size={240} />}
                     header="This link no longer works"
                     description={`Links to a roster stop working after 14 days, to keep students’ names private. Ask ${supervisor} for a new one.`}
                 />

@@ -2,7 +2,7 @@
 
 # Illustrations
 
-Drawn moments of online tutoring for the views a person meets once.
+Drawn moments of online tutoring: what there is, and how to make and judge it.
 
 **Kind:** Foundation
 
@@ -10,27 +10,51 @@ Drawn moments of online tutoring for the views a person meets once.
 
 ## Overview
 
-PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Diagram kit. Decide first that an illustration is needed.
+PLUS illustrations are scenes: a tutor and a student in an online session, or the objects of one, drawn with a bold ink line in a few flat colors. A scene goes where there is room for it: a full view a person meets once, an empty table or list, or one card or notice that names a single moment. A slot too small for a scene (under 160) takes an icon, or nothing. See Illustration for props, sizes and code. A low-fidelity illustration of the UI uses basic shapes in mostly gray, never a real screenshot; see the Diagram kit. Decide first that an illustration is needed.
+
+The set is five kinds of drawing, all by one hand:
+
+| Kind | What it is for | How many |
+| --- | --- | --- |
+| Scenes | A view or card that names one moment. | 11 |
+| Lesson banners | The top of a lesson card. | 24 |
+| Onboarding covers | An onboarding module. | 10 |
+| Certificate frames | The drawn border of a certificate. | 3 |
+| Badges | A milestone a tutor earns. | 11 |
+
+## Style
+
+What makes a drawing look like PLUS. A new one that misses any of these reads as borrowed.
+
+| Part | Standard |
+| --- | --- |
+| Line | A bold, even, warm-brown ink line, about `#392119`. Never black, never thin. |
+| Color | Flat and matte with a paper grain. No gloss or gradients. A redraw keeps the colors of the art beside it. |
+| People | The existing tutors and students: the same proportions, dot eyes and hands. A new set of characters is not PLUS, however polished. |
+| Expression | The body acts: lean, reach, crouch, hold, haul. The face stays calm. |
+| Idea | One huge, near, everyday object carries it, and works as it would in life. |
+| Words | None. The app writes names, titles and dates over the art as text. |
+
+A reference from another product is borrowed for its decisions (what carries the meaning, how it reads small, what a second look adds), not for its styling.
 
 ## Scenes
 
 Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. The paper outside a drawing is transparent. The empty and error scenes also have a soft shape behind them, which takes `--ds-surface-sunken` and so follows Dark. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. `add-students` is an alias: the same art under the name of the moment it serves.
 
-| Scene | When to use | Size | Where used |
-| --- | --- | --- | --- |
-| `couldnt-load` | A view or panel failed to load. | 160 or 240 | Clip library, Lesson, Lessons and Onboarding module error states; Flags, Tutors and session Student tables, Tutor record, Feedback and Reflections. |
-| `no-students-yet` | Nothing here yet, and students are on the way. | 240 | EmptyState example. |
-| `no-students-yet-object` | The same moment as objects. | 160 | Not placed yet. |
-| `add-students` | Alias of `no-students-yet-object`: a tutor has no students yet. | 160 | Home Students card, empty. |
-| `all-caught-up` | Everything is done for now. | 240 | Lessons caught up, Flags table empty. |
-| `first-sign-in` | A tutor signs in for the first time and waits for a first session. | 240 | Home, waiting for the first session card; Reflections, a new tutor. |
-| `module-complete` | An onboarding module is done. | 240 | Not placed yet. |
-| `certified` | Onboarding is done and the tutor is certified. | 160 | Not placed: the certificate is drawn on its own frame. |
-| `no-access` | A page or account the person cannot open. | 160 | Not placed yet. A message bar stays text only. |
-| `no-matches` | A search or filter found nothing. | 160 or 240 | Tutors, Approvals, Flags, Sessions and Students tables; Clip library. |
-| `what-a-goal-is` | What a goal is, before a student has any. | 160 | Student modal, Goals tab. |
-| `demo-supervisor` | The Supervisor choice: three supervisors with a roster of their tutors. Always shown beside `demo-tutor`. | 160 | Try a demo, Supervisor tile. |
-| `demo-tutor` | The Tutor choice: three tutors with a student on a laptop. Always shown beside `demo-supervisor`. | 160 | Try a demo, Tutor tile. |
+| Scene | When to use | Where used, and at what size |
+| --- | --- | --- |
+| `couldnt-load` | A view or panel failed to load. | The shared load-error view (240, or 160 compact) and Recording review (240). |
+| `no-students-yet` | Nothing here yet, and students are on the way. | Admin Students roster, empty (160). |
+| `no-students-yet-object` | The same moment as objects. | Used under its alias, `add-students`. |
+| `add-students` | Alias of `no-students-yet-object`: a tutor has no students yet. | Home Students card, empty (160). |
+| `all-caught-up` | Everything is done for now. | Flags and Lessons (240). Highlights, Coach review, Follow-ups, Escalations, Requests, roster check, Spot checks and Reports (160). |
+| `no-matches` | A search or filter found nothing. | Admin, Research and Toolkit tables (160) and Clip library (240). |
+| `first-sign-in` | A tutor signs in for the first time and waits for a first session. | Home and Reflections, for a new tutor (240). |
+| `what-a-goal-is` | What a goal is, before a student has any. | A studentu2019s Goals tab (160). |
+| `module-complete` | An onboarding module is done. | Held for a redraw: its stairs stop dead at the frame edge. Module done shows the module cover. |
+| `no-access` | A page, link or account the person cannot open. | An expired roster link (240). |
+| `demo-supervisor` | The Supervisor choice. Always shown beside `demo-tutor`. | Try a demo (160). |
+| `demo-tutor` | The Tutor choice. Always shown beside `demo-supervisor`. | Try a demo (160). |
 
 ### Empty and error states
 
@@ -46,30 +70,64 @@ Each Training lesson has one 16:9 banner, shown at the top of its card on Lesson
 
 Each onboarding module has one 16:9 cover, `design-system/src/assets/images/onboarding/banners/<module-id>.webp`, shown as the row thumbnail on Onboarding and at the top of the module page.
 
-## Drawing a new one
+## Certificates and badges
 
-New art has to sit beside the best of what is here. In this order:
+Two kinds of award. A certificate is a document a tutor can share. A badge marks a moment and stays in the app.
 
-1. **Start from the idea.** Name one thing the picture says beyond its title, and sketch it roughly before finishing anything.
-2. **One huge, near object carries it.** The tinted glasses, the wobbly desk leg, the question-mark periscope. Make sure the object works the way it would in life: the paper sits under the leg, the periscope looks over the wall.
-3. **The body does the acting and the face stays calm.** Lean, reach, crouch, hold.
-4. **Use the same people and the same hand.** Attach an existing drawing as the color and texture reference for every new picture: bold even warm-brown ink (about `#392119`), flat grainy color, dot eyes. Long edit chains without one drift darker, flatter and more saturated.
-5. **Check it at full size, then at the size the app uses it.** Look for a second right hand, a hand that joins no arm, a limb or prop cut by the frame, a pale or pink edge around a shape, and stray marks. A sheet of thumbnails hides all of these.
-6. **Read it small, by its outline.** Error and empty screens want calm before wit.
+### Certificate frames
 
-Keep the drawing you replace until the new one is approved. The art for earned awards follows these rules too.
+A frame is a drawn border on cream paper with an empty middle, 3:2 at 1536 × 1024. The app writes the words over it: the name is the largest line, then what the tutor became. The paper stays cream in Dark. The lead frame is drawn and waits for a finished lead state in the app.
+
+### Badges
+
+Each badge is a transparent drawing, 288 × 288, on a soft shield drawn in code. A shield tint means a skill area; the six moments belong to no area and share the neutral one. A badge not yet earned shows in pale gray. Air Traffic is hidden until earned, since only lead tutors can lead a session.
+
+A badge draws an alter ego for the moment, never the behavior itself: Short Notice (toast in the mouth, hoodie half on) says stepping in, where a tutor at a laptop says nothing. It should pay off on a second look with a small, kind joke. No confetti, sparkles, laurels or numbers.
+
+## Making one
+
+| Kind | File | Format |
+| --- | --- | --- |
+| Scene | `assets/images/illustrations/scenes/&lt;scene&gt;.webp` | Transparent webp, 800 × 800; empty and error scenes 800 × 706. |
+| Lesson banner | `assets/images/lessons/banners/&lt;lesson-id&gt;.webp` | 1200 × 676, with its own background. |
+| Onboarding cover | `assets/images/onboarding/banners/&lt;module-id&gt;.webp` | 1600 × 900, with its own background. |
+| Certificate frame | `assets/images/certificates/frame-&lt;name&gt;.webp` | 1536 × 1024, empty middle. |
+| Badge | `assets/images/certificates/badges/&lt;id&gt;.webp` | Transparent webp, 288 × 288, no shield. |
+
+1. **Start from the idea.** Name one thing the picture says beyond its title. Draw rough sketches of several ideas and choose before finishing any.
+2. **Finish one at a time,** with an existing drawing attached as the color and texture reference. Long chains of edits without one drift darker, flatter and more saturated.
+3. **Redraw from the source** when a drawing has rims or banding. Do not trace it or edit paths by hand.
+4. **Judge it** by the checks below, at full size and at the size it ships.
+5. **Show it beside the approved art** and get the design lead's yes before it merges. Keep the drawing it replaces until then.
+
+## Judging one
+
+Check in this order. A failure in an earlier row is not fixed by polish in a later one.
+
+| Check | Passes when | Turned down when |
+| --- | --- | --- |
+| Idea | The picture says something the title does not. | It shows the behavior literally, or is cute without saying anything. |
+| Composition | One object is huge and near, with a tight, bold crop and its own outline. | Small figures and small props share the space equally. |
+| Improvement | A redraw is clearly better than the original. | It is only different. A setup that already read well is kept. |
+| Brand | Line, color, grain and people match the set. | Colors or texture drift, or the characters are a new or generic cast. |
+| Craft | Every object has a reason and behaves as it would in life. | There is a stray prop, such as paper that comes from nowhere. |
+| Full size | Hands, limbs and edges are whole. | A second right hand, a hand joining no arm, a limb or prop cut by accident, a pale or pink rim, white patches or stray marks. |
+| Ship size | It reads by its outline, in Light and Dark. | It needs zooming. In Dark, dark hair nearly disappears into the blob. |
+
+Error and empty screens want calm before wit. A sheet of thumbnails hides most flaws, so every drawing is opened on its own.
 
 ## Usage
 
 | Where | Illustration | Guidance |
 | --- | --- | --- |
 | Full-view empty or error state | Yes | One scene above the message, at 240. |
+| A table or list with nothing to show | Yes | No matches, all caught up, nothing yet or failed to load, at 160 (240 when it is the whole page). |
 | Empty state on a card that repeats | No | An icon, or nothing: a picture on every card turns into noise. |
 | Lesson cover | No | A lesson has its own banner, not a scene. |
 | One card or notice that names a single moment | Yes | The scene for that moment, at 160 or 240, in that one card. |
 | A choice met once, with two large tiles | Yes | A pair drawn as one set, at 160, such as Supervisor and Tutor on Try a demo. The label carries the meaning: on a phone the tile shrinks the picture. |
 | Other choice tiles and small slots | No | An icon, or nothing: below 160 a scene stops reading. |
-| Tables, forms and toolbars | No | Working surfaces. Use icons or copy instead. |
+| Inside rows, forms and toolbars | No | Working surfaces. Use icons or copy instead. |
 | Inline errors and buttons | No | These need words, not mood. Use a Banner. |
 
 - Use the `Illustration` component; never detach or recolor its parts.
