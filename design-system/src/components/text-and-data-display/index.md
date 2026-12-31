@@ -70,7 +70,7 @@ authored half, counted rather than assumed.
 | [Accordion](Accordion/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Canvas](Canvas/index.md) | 9 | ✅ | ✕ | ✅ |
 | [Carousel](Carousel/index.md) | 13 | ✅ | ✅ | ✅ |
-| [CellGrid](CellGrid/index.md) | 9 | ✅ | ✕ | ✅ |
+| [CellGrid](CellGrid/index.md) | 10 | ✅ | ✕ | ✅ |
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |
 | [DynamicTable](DynamicTable/index.md) | 42 | ✅ | ✅ | ✅ |

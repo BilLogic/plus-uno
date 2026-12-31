@@ -21,10 +21,6 @@
     color: var(--ds-text-subtle);
   }
 
-  .plus-cell-grid__corner {
-    border: 0;
-  }
-
   td[tabindex] {
     cursor: cell;
     // A drag paints a range, never a text selection.
@@ -37,6 +33,14 @@
 
   td[data-selected] {
     background-color: var(--ds-background-selected);
+  }
+}
+
+.plus-cell-grid__table[aria-disabled='true'] {
+  th,
+  td {
+    color: var(--ds-text-disabled);
+    cursor: not-allowed;
   }
 }
 

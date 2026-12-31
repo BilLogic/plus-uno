@@ -60,8 +60,11 @@ export const Avatar = ({
     ...rest
 }) => {
     const look = AVATAR_TYPE_LOOKS[type] ?? AVATAR_TYPE_LOOKS.person;
-    // An agent is a robot, not letters. Too small to read two letters: the 16 avatar keeps one.
-    const letters = initials ?? (type === 'agent' ? '' : initialsOf(name, size <= 20 ? 1 : 2));
+    // An agent is a robot, not letters. Two letters don't fit in a 16, so it keeps one,
+    // whether they come from the name or are set by hand. A status dot would cover that
+    // letter, so a 16 draws none; the status is still said in its name.
+    const given = initials ?? (type === 'agent' ? '' : initialsOf(name));
+    const letters = size === 16 ? (Array.from(given)[0] ?? '') : given;
 
     // Decorative beside a name; one image with a name when it stands alone. The
     // status is said in the name too, since a dot's color says nothing to a
@@ -86,7 +89,7 @@ export const Avatar = ({
             <AvatarFallback className={letters ? 'plus-avatar__initials' : 'plus-avatar__icon'}>
                 {letters || renderIcon(icon ?? look.icon)}
             </AvatarFallback>
-            {status && <span className={`plus-avatar__status plus-avatar__status--${status}`} data-status={status} />}
+            {status && size !== 16 && <span className={`plus-avatar__status plus-avatar__status--${status}`} data-status={status} />}
         </AvatarRoot>
     );
 };
@@ -96,7 +99,7 @@ Avatar.propTypes = {
     src: PropTypes.string,
     /** The person's, agent's or team's name. Gives the initials (an agent has none) and, unless `label` is set, the accessible name. */
     name: PropTypes.string,
-    /** Overrides the initials taken from `name`. */
+    /** Overrides the initials taken from `name`. A 16 shows the first letter only. */
     initials: PropTypes.string,
     /** The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to the type's own: `user`, `robot` or `user-group`. */
     icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
@@ -108,7 +111,7 @@ Avatar.propTypes = {
     shape: PropTypes.oneOf(AVATAR_SHAPES),
     /** Overrides the type's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team. */
     color: PropTypes.oneOf(AVATAR_COLORS),
-    /** A presence dot at the bottom right. It is said in the accessible name. */
+    /** A presence dot at the bottom right. It is said in the accessible name. A 16 draws no dot. */
     status: PropTypes.oneOf(AVATAR_STATUSES),
     /** The accessible name when it should differ from `name`. Without a name or a label the avatar is decorative and hidden. */
     label: PropTypes.string,

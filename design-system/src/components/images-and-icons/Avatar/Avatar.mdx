@@ -84,7 +84,7 @@ folds the rest into a `+n`.
 
 ## Initials, icons and pictures
 
-<ComponentExample of={AvatarStories.Initials} title="Initials" description={<>Initials are the first letters of the first and last words of the name. A 16 keeps one. An agent shows a robot instead.</>} />
+<ComponentExample of={AvatarStories.Initials} title="Initials" description={<>Initials are the first letters of the first and last words of the name. A 16 keeps one, even set by hand. An agent shows a robot instead.</>} />
 
 <ComponentExample of={AvatarStories.Fallbacks} title="Fallbacks" description={<>The picture shows once it loads. While it loads, or when it fails, the initials show, then the icon. An agent has a robot, and an avatar with no name its type's icon.</>} />
 
@@ -108,7 +108,7 @@ folds the rest into a `+n`.
 
 ## Presence
 
-<ComponentExample of={AvatarStories.Status} title="Status" description={<>A dot a quarter of the avatar's size and never under 6 px, at the bottom right. The status is also said in the avatar's accessible name.</>} />
+<ComponentExample of={AvatarStories.Status} title="Status" description={<>A dot a quarter of the avatar's size and never under 6 px, at the bottom right. A 16 draws no dot. The status is also said in the avatar's accessible name.</>} />
 
 </div>
 
@@ -256,8 +256,8 @@ Use the dot in a list a person scans for who is around. Leave it off a byline or
 <DoDontPair
     doExample={<FigureRow><Avatar name="Jane Park" status="online" /><span>Jane Park</span></FigureRow>}
     doCaption="The dot in a list that is scanned for who is around."
-    dontExample={<FigureRow><Avatar name="Jane Park" status="online" size={16} /></FigureRow>}
-    dontCaption="A dot on a tiny byline, where presence is not the question."
+    dontExample={<FigureRow><Avatar name="Jane Park" status="online" size={24} /><span>Edited by Jane Park</span></FigureRow>}
+    dontCaption="A dot on a byline, where presence is not the question."
 />
 
 </div>

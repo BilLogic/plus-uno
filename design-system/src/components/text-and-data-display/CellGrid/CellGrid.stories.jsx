@@ -14,7 +14,7 @@ const cells = [
     ['Cy', 'Cy', 'Di'],
     ['', 'Di', 'Ben'],
 ];
-const roster = { label: 'Tutors by room', columns, rowLabels, defaultValue: cells };
+const roster = { label: 'Tutors by room', columns, rowLabels, cornerLabel: 'Room', defaultValue: cells };
 
 export default {
     title: 'Components/Text and data display/Cell grid',
@@ -26,6 +26,7 @@ export default {
     argTypes: {
         columns: { control: false },
         rowLabels: { control: false },
+        cornerLabel: { control: 'text' },
         value: { control: false },
         defaultValue: { control: false },
         onValueChange: { control: false },
@@ -61,9 +62,28 @@ Typing.play = async ({ canvasElement }) => {
     await expect(document.activeElement).toHaveTextContent('Cy');
 };
 
+export const Unlabeled = () => <CellGrid {...roster} cornerLabel={undefined} />;
+Unlabeled.tags = ['!dev', '!autodocs'];
+/** Without a corner label the corner is still a cell, with the same border as the rest. */
+Unlabeled.play = async ({ canvasElement }) => {
+    const corner = canvasElement.querySelector('thead td');
+    await expect(corner).toBeEmptyDOMElement();
+    await expect(getComputedStyle(corner).borderTopStyle).toBe('solid');
+};
+
 export const ReadOnly = () => <CellGrid {...roster} readOnly />;
 
 export const Disabled = () => <CellGrid {...roster} disabled />;
+Disabled.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cell = canvas.getAllByRole('gridcell')[0];
+    const probe = canvasElement.appendChild(document.createElement('span'));
+    probe.style.color = 'var(--ds-text-disabled)';
+    for (const el of [cell, canvas.getByRole('rowheader', { name: 'Room A' }), canvas.getByRole('columnheader', { name: 'Room' })]) {
+        await expect(getComputedStyle(el).color).toBe(getComputedStyle(probe).color);
+    }
+    probe.remove();
+};
 
 export const Interactive = (args) => <CellGrid {...roster} {...args} />;
 Interactive.args = { label: 'Tutors by room', readOnly: false, disabled: false };
