@@ -10,6 +10,6 @@ Look up every container's, pattern's and component's enter, exit and change moti
 
 ## Gallery
 
-Search by name, filter by tier, transition, token family or sound (Sound · When to play), and switch event tabs or press replay on any card to watch its motion again.
+Search by name, filter by tier, transition, token family or sound (Sound · When to play), and switch event tabs on any card. Cards on screen repeat until you pause them, and component demos respond to your clicks.
 
 ## Related
