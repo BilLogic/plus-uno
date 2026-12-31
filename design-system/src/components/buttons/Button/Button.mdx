@@ -11,6 +11,7 @@ import {
     DoDontPair,
     FigureRow,
     ResourcesBlock,
+    FigureStack,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
@@ -371,7 +372,7 @@ When someone presses an action that is not ready, move focus to the first field 
 Disable a button only while it, or the action beside it, is sending, or when the reason is self-evident. For example, Danger stays disabled until the typed name matches. Leave out actions a role can never take. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
-    doExample={<div><Button appearance="primary" text="Save notes" /><p>Complete the session notes to continue.</p></div>}
+    doExample={<FigureStack gap="sm" align="center"><Button appearance="primary" text="Save notes" /><p>Complete the session notes to continue.</p></FigureStack>}
     doCaption="Keep the button enabled and show the reason as text when pressed."
     dontExample={<Button appearance="primary" text="Save notes" disabled />}
     dontCaption="Don't disable a submit button; it gives no direction."
