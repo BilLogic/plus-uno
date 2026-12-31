@@ -213,11 +213,11 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 ## Types
 
-<ComponentExample of={TableStories.StaticKind} title="Static table" description="Pick when people only read the rows. The footer sits under them." />
+<ComponentExample of={TableStories.StaticKind} title="Static table" description="Rows with a footer under them." />
 
-<ComponentExample of={TableStories.DynamicKind} title="Dynamic table" description="Pick when people sort, page or act on the rows." />
+<ComponentExample of={TableStories.DynamicKind} title="Dynamic table" description="Sortable headings, a pager and row controls." />
 
-<ComponentExample of={TableStories.TreeKind} title="Tree table" description="Pick when rows nest under a parent." />
+<ComponentExample of={TableStories.TreeKind} title="Tree table" description="Rows that open to show their children." />
 
 </div>
 
@@ -398,6 +398,15 @@ Every other prop, such as `title` or `actions`, goes to the Section.
 
 - **Names.** Name a Dynamic or Tree table with `label`, or a Dynamic table with `caption`. `label` on `Table` names only the empty state box.
 - **Title column.** Set `titleColumn` on a Static table. Other tables use the first column.
+
+### Static table code
+
+```jsx
+<StaticTable
+    headers={['Session date', 'Student', { text: 'Amount', align: 'number' }]}
+    rows={[['Nov 2', 'Ava Thompson', '$40.00']]}
+/>
+```
 
 ### Row action code
 
@@ -615,18 +624,23 @@ Use a table, or data grid, to compare records across the same columns, with sort
 
 ### Type guidance
 
-Choose by what people do with the rows. Stop at the first yes.
+Choose by what people do with the rows. Check in this order, and stop at the first that fits.
 
-<DocsTable>
-<thead>
-<tr><th>Question</th><th>Type</th></tr>
-</thead>
-<tbody>
-<tr><td>Do any rows nest under others? Nesting wins, even if people also act on rows.</td><td>Tree table</td></tr>
-<tr><td>Do people sort, filter, select, page or use row actions?</td><td>Dynamic table</td></tr>
-<tr><td>Do people only read it?</td><td>Static table</td></tr>
-</tbody>
-</DocsTable>
+#### Tree table usage
+
+Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
+
+#### Dynamic table usage
+
+Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
+
+Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
+
+When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
+
+#### Static table usage
+
+Use a Static table for a grid people only read, such as a record, a summary or a rate card.
 
 Put search, filters and actions in the Section header.
 
@@ -652,29 +666,13 @@ Plain is the default, and suits a table that spans its Section.
 For when a row opens and what its word says, see <a target="_top" href="./?path=/docs/patterns-common-actions--docs#open-the-row-ask-in-one-word">Common actions › Open the row, ask in one word</a>. In a Dynamic table:
 
 - **Open the row.** Pressing anywhere on a row follows the link in its first cell.
-- **Ask for one thing.** Show one word in the last cell when the person has something to do. A tooltip can explain it.
-- **Hold the rest.** Put other actions in a menu at the row’s end. Beside a menu, the word’s box narrows from 80 to 64 wide.
+- **Ask for one thing.** When a row has something to do, its last cell shows one word, such as “Report”. A tooltip can explain it.
+- **Hold the rest.** Put other actions in a menu at the row’s end. The word and the menu can share a row.
 - **In a list.** A list row takes the same link and word.
 
 <ComponentExample of={TableStories.RowActions} title="A word, a menu, or nothing" description="Use a word only where the person has something to do." />
 
 <ComponentExample of={TableStories.RowsInAList} title="The same rows in a list" description="Pick a list when the rows don’t need columns." />
-
-### Static table usage
-
-Use a Static table for a grid people only read, such as a record, a summary or a rate card.
-
-### Dynamic table usage
-
-Use a Dynamic table for sessions or records that people sort, filter, search, select or page through.
-
-Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
-
-When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
-
-### Tree table usage
-
-Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions.
 
 </div>
 
@@ -742,8 +740,6 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 </tbody>
 </DocsTable>
 
-The Code tab of `Table` lists this table's token names.
-
 ### Dynamic table parts
 
 1. **Head cell.** A label with an optional type icon. A sortable one holds a button across the whole cell.
@@ -772,8 +768,6 @@ The Code tab of `Table` lists this table's token names.
 </tbody>
 </DocsTable>
 
-The Code tab of `Table` lists this table's token names.
-
 ### Tree table parts
 
 1. **Head cell.** A text label.
@@ -796,8 +790,6 @@ The Code tab of `Table` lists this table's token names.
 <tr><td>Disabled</td><td>No disabled rows.</td></tr>
 </tbody>
 </DocsTable>
-
-The Code tab of `Table` lists this table's token names.
 
 </div>
 
@@ -1030,7 +1022,7 @@ On rows with links or buttons, let only the chevron open them.
 - **Selection.** Checkboxes are named “Select row N” and “Select all rows”, which shows mixed. A status announces the count once, from the first selection.
 - **Range by pointer.** Shift + press on a checkbox selects a range.
 - **Resize handles.** Each is a separator named like “Resize Student” that reports its width with `aria-valuenow`. Changes are announced: “Student column, 240 wide.”
-- **Wide columns.** A column that starts over `960` px keeps its width. Widening does nothing; a narrowing step can be undone. The label minimum applies to starting widths too.
+- **Wide columns.** People can’t widen a column past `960` px. One that starts wider keeps its width until they narrow it, and they can undo that step. A starting width too narrow for the label grows to fit it.
 
 ### Tree table accessibility
 
@@ -1070,6 +1062,10 @@ Right and Left swap in right-to-left layouts.
 - `StatusTag`: use when a cell shows a record’s condition.
 - `CountTag`: use when a cell shows a count.
 - `Facts`: use when showing the labels and values of one record.
+- <DocsLink id="patterns-filtering">Filtering</DocsLink>: use when people narrow the rows.
+- <DocsLink id="patterns-states-empty">Empty</DocsLink>: use when there is nothing to show.
+- <DocsLink id="patterns-states-loading">Loading</DocsLink>: use when rows are still on the way.
+- <DocsLink id="patterns-states-overflow">Overflow</DocsLink>: use when text or columns don’t fit.
 
 </div>
 

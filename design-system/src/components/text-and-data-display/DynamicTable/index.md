@@ -20,7 +20,7 @@ Also asked as: data table, interactive table.
 
 ## Usage
 
-Use a Dynamic table for sessions or records that people sort, filter, search, select or page through.
+Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
 
 Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
 
@@ -89,7 +89,7 @@ Don't: Don’t load thousands of rows to page them on screen.
 - **Selection.** Checkboxes are named “Select row N” and “Select all rows”, which shows mixed. A status announces the count once, from the first selection.
 - **Range by pointer.** Shift + press on a checkbox selects a range.
 - **Resize handles.** Each is a separator named like “Resize Student” that reports its width with `aria-valuenow`. Changes are announced: “Student column, 240 wide.”
-- **Wide columns.** A column that starts over `960` px keeps its width. Widening does nothing; a narrowing step can be undone. The label minimum applies to starting widths too.
+- **Wide columns.** People can’t widen a column past `960` px. One that starts wider keeps its width until they narrow it, and they can undo that step. A starting width too narrow for the label grows to fit it.
 
 ## Related
 
@@ -117,8 +117,6 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Focused | The sort button shows a ring inside the cell, with no fill. |
 | Disabled | No disabled rows. A disabled group also disables sorting and selection. |
 | Rows selected | The head row becomes the bulk bar; selected rows are filled. |
-
-The Code tab of `Table` lists this table's token names.
 
 ## Props
 

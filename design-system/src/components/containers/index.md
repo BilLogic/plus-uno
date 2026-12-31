@@ -22,7 +22,6 @@ authored half, counted rather than assumed.
   - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
   - For a long or sectioned task, use `Frame` with a multi-step task. A one-screen task stays a Modal.
   - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner. A `Flag` reports what already happened, such as a save, and needs no reply.
-  - For the panel alone with no modal behavior, use `Dialog`.
 - **[Page](Page/index.md)** — Use Page for the content of every default Frame. It carries the page header, the one h1, and the Sections under it. The default type caps the grid at 1232; full width is for a page that fills the window, such as chat, a board or a wide table; reading caps it at 864 for text people read through. A page about progress, such as Onboarding, opens on the one thing to do next, with its Primary.
   - For one task that takes the whole window, use `Frame`.
   - For a region of the page with its own heading, use `Section`.

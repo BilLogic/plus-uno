@@ -26,6 +26,8 @@ Also asked as: confirm, confirmation dialog, destructive confirm, popup window, 
 
 Use a Modal when the next step has to happen before anything else can. Examples are a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
 
+Use `Dialog` instead only to draw the panel in docs or a mockup, with no modal behavior.
+
 | Type | Use when | Footer |
 | --- | --- | --- |
 | Passive | Something to read, with nothing to decide | None; Close only |
@@ -56,6 +58,41 @@ When an AI agent needs your approval, only one question is on screen at a time.
 - A question takes a press only after  seconds on screen, so a double press never answers two.
 - After the answer, the content ignores presses for the same time. Typing still goes through.
 
+### Dialog
+
+#### Dialog usage
+
+Use `Dialog` as the panel inside the Modal, or to draw that panel in docs and mockups. It has no Blanket or modal behavior, so never place a bare `Dialog` over a page; use `Modal`. It takes the same widths as the Modal.
+
+#### Dialog parts
+
+1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
+2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
+3. **Footer.** Appears only when a button or `footer` is given and `showBottomButtons` is on, its default. `FooterActions` divides the width inside container padding into four equal tracks. `primaryButton` and `secondaryButton` make a 50/50 pair, and a lone `primaryButton` takes the right half. Pass `footer` for three actions or a leading action, such as a Danger side action or a link.
+4. **Dividers.** Optional rules under the header and over the footer.
+
+The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge and `--modal-shadow` (`--ds-shadow-blocking`) at every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`. Its height hugs the content up to the screen's height; `height="fill"` sits at that height.
+
+##### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Drawn inline, with the title naming the dialog. |
+| Hovered | The close button takes the subtle hovered step. |
+| Pressed | The close button takes the subtle pressed step. |
+| Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
+| Disabled | The dialog has no disabled state; disable a footer button instead. |
+| Loading | Skeleton bars stand in for the body, shaped like the content where possible. The body sets `aria-busy`. |
+
+#### Dialog accessibility
+
+Give a Dialog with no title a name of its own, with `ariaLabel`.
+
+- The close button is always named `Close`, with its icon hidden. `showCloseButton={false}` removes it.
+- The title is the h1 and names the dialog, so the panel reads as its own page. The `description` describes it.
+- Tab reaches the controls in a long body, and arrow keys scroll it. A body with no control takes focus itself.
+- `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
+
 ## Motion
 
 Modal reads these motion tokens and no literal duration or curve.
@@ -73,7 +110,6 @@ Modal reads these motion tokens and no literal duration or curve.
 - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
 - For a long or sectioned task, use `Frame` with a multi-step task. A one-screen task stays a Modal.
 - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner. A `Flag` reports what already happened, such as a save, and needs no reply.
-- For the panel alone with no modal behavior, use `Dialog`.
 
 ## Best practices
 
@@ -269,39 +305,6 @@ import { Button, Modal } from '@/components';
 ### Standalone Dialog
 
 `Dialog` from `@/components` draws the panel in the page flow, for docs and mockups. It takes no `open` prop and adds no portal or scroll lock. Close only calls `onClose`.
-
-#### Dialog usage
-
-Use `Dialog` as the panel inside the Modal, or to draw that panel in docs and mockups. It has no Blanket or modal behavior, so never place a bare `Dialog` over a page; use `Modal`. It takes the same widths as the Modal.
-
-#### Dialog parts
-
-1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
-2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
-3. **Footer.** Appears only when a button or `footer` is given and `showBottomButtons` is on, its default. `FooterActions` divides the width inside container padding into four equal tracks. `primaryButton` and `secondaryButton` make a 50/50 pair, and a lone `primaryButton` takes the right half. Pass `footer` for three actions or a leading action, such as a Danger side action or a link.
-4. **Dividers.** Optional rules under the header and over the footer.
-
-The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge and `--modal-shadow` (`--ds-shadow-blocking`) at every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`. Its height hugs the content up to the screen's height; `height="fill"` sits at that height.
-
-##### States
-
-| State | What changes |
-| --- | --- |
-| Rest | Drawn inline, with the title naming the dialog. |
-| Hovered | The close button takes the subtle hovered step. |
-| Pressed | The close button takes the subtle pressed step. |
-| Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
-| Disabled | The dialog has no disabled state; disable a footer button instead. |
-| Loading | Skeleton bars stand in for the body, shaped like the content where possible. The body sets `aria-busy`. |
-
-#### Dialog accessibility
-
-Give a Dialog with no title a name of its own, with `ariaLabel`.
-
-- The close button is always named `Close`, with its icon hidden. `showCloseButton={false}` removes it.
-- The title is the h1 and names the dialog, so the panel reads as its own page. The `description` describes it.
-- Tab reaches the controls in a long body, and arrow keys scroll it. A body with no control takes focus itself.
-- `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
 
 ## Sizes
 

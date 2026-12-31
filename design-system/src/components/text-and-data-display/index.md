@@ -26,7 +26,7 @@ authored half, counted rather than assumed.
   - For several lines of code or a snippet with line numbers, use `CodeBlock`.
 - **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence, a config file.
   - For a name or short phrase inside a sentence, use `Code`.
-- **[DynamicTable](DynamicTable/index.md)** — Use a Dynamic table for sessions or records that people sort, filter, search, select or page through.
+- **[DynamicTable](DynamicTable/index.md)** — Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
 - **[Facts](Facts/index.md)** — Use `Facts` to show a few facts about one thing, such as a school's name and the date it was created, when the reader only needs to read them.
   - For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
   - For facts about many things in rows, use `Table`.
@@ -59,7 +59,7 @@ authored half, counted rather than assumed.
   - For items that each have columns of data, use `TreeTable`.
   - For expandable sections of content, use `Accordion`.
   - For one path chosen one column per level, use `Cascader`.
-- **[TreeTable](TreeTable/index.md)** — Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions.
+- **[TreeTable](TreeTable/index.md)** — Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
 - **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
   - For dated events in chronological order, use `Timeline`.
   - For nested rows with several columns of data, use `TreeTable`.

@@ -18,6 +18,8 @@ Also asked as: basic table.
 
 Use a Static table for a grid people only read, such as a record, a summary or a rate card.
 
+Put search, filters and actions in the Section header.
+
 ## Best practices
 
 ### Right-align numbers. {#right-align-numbers}
@@ -69,8 +71,6 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Focused | Rows don’t take Tab focus. |
 | Disabled | Faint text, no pointer events, `aria-disabled`. |
 | Invalid | A cell with `state: 'error'` uses the danger color. |
-
-The Code tab of `Table` lists this table's token names.
 
 ## Props
 

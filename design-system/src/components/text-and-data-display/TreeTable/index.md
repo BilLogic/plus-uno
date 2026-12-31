@@ -18,7 +18,7 @@ Also asked as: table tree, nested table.
 
 ## Usage
 
-Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions.
+Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
 
 ## Motion
 
@@ -89,8 +89,6 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Focused | A ring shows inside the row, with no fill. |
 | Expanded, collapsed, loading | The chevron points down or right, or becomes a spinner. |
 | Disabled | No disabled rows. |
-
-The Code tab of `Table` lists this table's token names.
 
 ## Props
 

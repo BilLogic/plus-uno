@@ -28,13 +28,23 @@ Use a table, or data grid, to compare records across the same columns, with sort
 
 ### Type guidance
 
-Choose by what people do with the rows. Stop at the first yes.
+Choose by what people do with the rows. Check in this order, and stop at the first that fits.
 
-| Question | Type |
-| --- | --- |
-| Do any rows nest under others? Nesting wins, even if people also act on rows. | Tree table |
-| Do people sort, filter, select, page or use row actions? | Dynamic table |
-| Do people only read it? | Static table |
+#### Tree table usage
+
+Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
+
+#### Dynamic table usage
+
+Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
+
+Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
+
+When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
+
+#### Static table usage
+
+Use a Static table for a grid people only read, such as a record, a summary or a rate card.
 
 Put search, filters and actions in the Section header.
 
@@ -55,25 +65,9 @@ Plain is the default, and suits a table that spans its Section.
 For when a row opens and what its word says, see Common actions › Open the row, ask in one word. In a Dynamic table:
 
 - **Open the row.** Pressing anywhere on a row follows the link in its first cell.
-- **Ask for one thing.** Show one word in the last cell when the person has something to do. A tooltip can explain it.
-- **Hold the rest.** Put other actions in a menu at the row’s end. Beside a menu, the word’s box narrows from 80 to 64 wide.
+- **Ask for one thing.** When a row has something to do, its last cell shows one word, such as “Report”. A tooltip can explain it.
+- **Hold the rest.** Put other actions in a menu at the row’s end. The word and the menu can share a row.
 - **In a list.** A list row takes the same link and word.
-
-### Static table usage
-
-Use a Static table for a grid people only read, such as a record, a summary or a rate card.
-
-### Dynamic table usage
-
-Use a Dynamic table for sessions or records that people sort, filter, search, select or page through.
-
-Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
-
-When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
-
-### Tree table usage
-
-Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions.
 
 ## Motion
 
@@ -232,7 +226,7 @@ Don't: Don’t add a row press where the row holds a link.
 - **Selection.** Checkboxes are named “Select row N” and “Select all rows”, which shows mixed. A status announces the count once, from the first selection.
 - **Range by pointer.** Shift + press on a checkbox selects a range.
 - **Resize handles.** Each is a separator named like “Resize Student” that reports its width with `aria-valuenow`. Changes are announced: “Student column, 240 wide.”
-- **Wide columns.** A column that starts over `960` px keeps its width. Widening does nothing; a narrowing step can be undone. The label minimum applies to starting widths too.
+- **Wide columns.** People can’t widen a column past `960` px. One that starts wider keeps its width until they narrow it, and they can undo that step. A starting width too narrow for the label grows to fit it.
 
 ### Tree table accessibility
 
@@ -263,6 +257,10 @@ Right and Left swap in right-to-left layouts.
 - `StatusTag`: use when a cell shows a record’s condition.
 - `CountTag`: use when a cell shows a count.
 - `Facts`: use when showing the labels and values of one record.
+- Filtering: use when people narrow the rows.
+- Empty: use when there is nothing to show.
+- Loading: use when rows are still on the way.
+- Overflow: use when text or columns don’t fit.
 
 Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
 
@@ -307,8 +305,6 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 | Disabled | Faint text, no pointer events, `aria-disabled`. |
 | Invalid | A cell with `state: 'error'` uses the danger color. |
 
-The Code tab of `Table` lists this table's token names.
-
 ### Dynamic table parts
 
 1. **Head cell.** A label with an optional type icon. A sortable one holds a button across the whole cell.
@@ -332,8 +328,6 @@ The Code tab of `Table` lists this table's token names.
 | Disabled | No disabled rows. A disabled group also disables sorting and selection. |
 | Rows selected | The head row becomes the bulk bar; selected rows are filled. |
 
-The Code tab of `Table` lists this table's token names.
-
 ### Tree table parts
 
 1. **Head cell.** A text label.
@@ -351,8 +345,6 @@ The Code tab of `Table` lists this table's token names.
 | Focused | A ring shows inside the row, with no fill. |
 | Expanded, collapsed, loading | The chevron points down or right, or becomes a spinner. |
 | Disabled | No disabled rows. |
-
-The Code tab of `Table` lists this table's token names.
 
 ## Slots
 
@@ -373,6 +365,15 @@ Every other prop, such as `title` or `actions`, goes to the Section.
 
 - **Names.** Name a Dynamic or Tree table with `label`, or a Dynamic table with `caption`. `label` on `Table` names only the empty state box.
 - **Title column.** Set `titleColumn` on a Static table. Other tables use the first column.
+
+### Static table code
+
+```jsx
+<StaticTable
+    headers={['Session date', 'Student', { text: 'Amount', align: 'number' }]}
+    rows={[['Nov 2', 'Ava Thompson', '$40.00']]}
+/>
+```
 
 ### Row action code
 
