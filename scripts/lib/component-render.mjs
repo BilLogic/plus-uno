@@ -54,7 +54,7 @@ export const SECTION_TITLES = {
 export const SECTION_ALIASES = { examples: 'practices' };
 
 /** The authored sections a page's Usage tab holds beside the spine, rendered after it in this order. */
-const BESIDE_SPINE = ['Anatomy', 'Width behavior', 'Widths', 'Placement', 'Composition', 'Key states', 'Parts', 'Slots', 'Sizes', 'Content guidelines'];
+const BESIDE_SPINE = ['Anatomy', 'Width behavior', 'Widths', 'Placement', 'Destructive tiers', 'Footers', 'Stacking', 'In-page Modal', 'Composition', 'Key states', 'Parts', 'Slots', 'Sizes', 'Content guidelines'];
 /** A container page's type grid sections: `Types`, or a named kind such as `Header types`. */
 const TYPE_SECTION = /^(?:[A-Z][a-z]+ )?types$/i;
 

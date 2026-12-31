@@ -24,6 +24,9 @@ Also asked as: cta, submit.
 
 Use `Button` for an action on the current page, such as submitting a form, marking attendance or closing a dialog.
 
+Do: Use one primary button, with a default button beside it.
+Don't: Don't put two primary buttons in one area; they compete.
+
 ### Appearance guidance
 
 | Appearance | When to use |
@@ -60,9 +63,6 @@ Button reads these motion tokens and no literal duration or curve.
 ## Best practices
 
 ### Use one primary action per area. {#use-one-primary-action-per-area}
-
-Do: Use one primary button, with a default button beside it.
-Don't: Don't put two primary buttons in one area; they compete.
 
 ### Use one AI button per region. {#use-one-ai-button-per-region}
 

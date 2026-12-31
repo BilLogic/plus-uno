@@ -151,6 +151,16 @@ pair wins, and the choices below settle the rest.
 - A heading is a short noun phrase. A rule heading is a command of eight words or fewer.
 - A Do or Don't caption is one sentence of about 15 words, and it instructs.
 
+### What each tab holds
+
+A draft standard, awaiting approval. Component pages only. Base and Material have no Code tab or snippet, so Code and demos follow Atlassian and Carbon.
+
+- **Above the tabs.** At most two lines where a component is easy to confuse: "Use it when…" and "Use something else when…", with links.
+- **Examples.** One demo per variant or state, each with one "Use it for…" sentence. Every variant and size is named here, so someone checking properties needs no other tab.
+- **Code.** The import and one snippet of the common case that can be copied as it is, then props, then keyboard and screen reader behavior. No usage advice.
+- **Usage.** A do and don't picture pair near the top, then when and when not, rules, content and accessibility. A rule's text does not repeat its captions. Fold material most readers skip.
+- **Harness.** The same words as the other tabs, generated. A rule written on any tab reaches the agent file; a fact is never only in a picture.
+
 ## The structure benchmark: Atlassian
 
 atlassian.design is the structure benchmark for every Figma and Storybook docs

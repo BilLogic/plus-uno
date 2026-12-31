@@ -112,23 +112,23 @@ A button triggers an action. Its label tells people what happens next.
 
 ## Appearance
 
-<ComponentExample of={ButtonStories.Default} title="Default" />
+<ComponentExample of={ButtonStories.Default} title="Default" description="The second action beside a Primary, and most standalone actions." />
 
-<ComponentExample of={ButtonStories.Primary} title="Primary" />
+<ComponentExample of={ButtonStories.Primary} title="Primary" description="The main action, one per page or area." />
 
-<ComponentExample of={ButtonStories.Subtle} title="Subtle" />
+<ComponentExample of={ButtonStories.Subtle} title="Subtle" description="Low-weight actions in headers and toolbars." />
 
-<ComponentExample of={ButtonStories.Warning} title="Warning" />
+<ComponentExample of={ButtonStories.Warning} title="Warning" description="A change with a cost that is not a delete." />
 
-<ComponentExample of={ButtonStories.Danger} title="Danger" />
+<ComponentExample of={ButtonStories.Danger} title="Danger" description="The final confirmation of a delete." />
 
-<ComponentExample of={ButtonStories.Link} title="Link" />
+<ComponentExample of={ButtonStories.Link} title="Link" description="An action that leaves the page." />
 
-<ComponentExample of={ButtonStories.DangerLink} title="Danger link" />
+<ComponentExample of={ButtonStories.DangerLink} title="Danger link" description="A footer’s leading destructive action." />
 
-<ComponentExample of={ButtonStories.Discovery} title="Discovery" />
+<ComponentExample of={ButtonStories.Discovery} title="Discovery" description="An invitation to a new experience." />
 
-<ComponentExample of={ButtonStories.Ai} title="AI" />
+<ComponentExample of={ButtonStories.Ai} title="AI" description="The main action that calls AI." />
 
 </div>
 
@@ -147,7 +147,7 @@ A button triggers an action. Its label tells people what happens next.
 
 <ComponentExample of={ButtonStories.Spacious} title="Spacious" description="Use it in modal and panel footers." />
 
-<ComponentExample of={ButtonStories.Icons} title="Icons" />
+<ComponentExample of={ButtonStories.Icons} title="Icons" description="Put an icon before or after the label." />
 
 <ComponentExample of={ButtonStories.WithCount} title="Count" description={<>A <code>CountTag</code> after the label counts the items the action covers, using the inverse count on a filled button.</>} />
 
@@ -209,6 +209,13 @@ A button triggers an action. Its label tells people what happens next.
 ## Usage
 
 Use `Button` for an action on the current page, such as submitting a form, marking attendance or closing a dialog.
+
+<DoDontPair
+    doExample={<FigureRow><Button text="View schedule" /><Button appearance="primary" text="Book session" /></FigureRow>}
+    doCaption="Use one primary button, with a default button beside it."
+    dontExample={<FigureRow><Button appearance="primary" text="View schedule" /><Button appearance="primary" text="Book session" /></FigureRow>}
+    dontCaption="Don't put two primary buttons in one area; they compete."
+/>
 
 ### Appearance guidance
 
@@ -305,13 +312,6 @@ Most buttons need no icon. Add one only when its meaning is established, such as
 ## Best practices
 
 ### Use one primary action per area.
-
-<DoDontPair
-    doExample={<FigureRow><Button text="View schedule" /><Button appearance="primary" text="Book session" /></FigureRow>}
-    doCaption="Use one primary button, with a default button beside it."
-    dontExample={<FigureRow><Button appearance="primary" text="View schedule" /><Button appearance="primary" text="Book session" /></FigureRow>}
-    dontCaption="Don't put two primary buttons in one area; they compete."
-/>
 
 ### Use one AI button per region.
 

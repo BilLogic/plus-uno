@@ -6,6 +6,10 @@ ui-sdk's Dialog (portal, focus trap, Escape, scroll lock, and the blanket-press 
 
 A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a dialog or confirmation dialog.
 
+**Use it when** the next step has to happen before anything else can.
+
+**Use something else when** people can go on without answering: a Panel to read or edit beside the page, a Flag to report what happened. See [Alternatives](#alternatives).
+
 Also asked as: confirm, confirmation dialog, destructive confirm, popup window, alert dialog.
 
 **Import:** `import { Modal } from '@/components';`
@@ -24,9 +28,12 @@ Also asked as: confirm, confirmation dialog, destructive confirm, popup window, 
 
 ## Usage
 
-Use a Modal when the next step has to happen before anything else can. Examples are a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
+Use a Modal for a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
 
 Use `Dialog` instead only to draw the panel in docs or a mockup, with no modal behavior.
+
+Do: Use 6-col for a confirm with one line and two buttons.
+Don't: Don't use 10-col for a one-line confirm, which leaves the width empty.
 
 | Type | Use when | Footer |
 | --- | --- | --- |
@@ -123,10 +130,7 @@ Open it from a button, link or icon the person presses. Never open one on its ow
 
 **Checked:** Review
 
-Take the width that Widths by task, above, gives for the job. A wider one leaves empty space around a short question. A column width grows with the screen; a fixed number does not.
-
-Do: Use 6-col for a confirm with one line and two buttons.
-Don't: Don't use 10-col for a one-line confirm, which leaves the width empty.
+Take the width that Widths by task, above, gives for the job. A column width grows with the screen; a fixed number does not.
 
 ### Let a title longer than the Modal wrap. {#let-a-title-longer-than-the-modal-wrap}
 
@@ -138,7 +142,7 @@ A long title takes more lines and never ends in an ellipsis. The Close button st
 
 **Checked:** Automatic
 
-Show one Modal and one Blanket at a time. Put a second confirmation inside the same Modal, as a step. Warn in the body and put the action in Danger. A second Modal stays closed, and its `onOpenChange` is called.
+Warn in the body and put the action in Danger. A second Modal stays closed, and its `onOpenChange` is called.
 
 Do: Confirm inside the open Modal, with a message and its own buttons.
 Don't: Don't open a second Modal, which dims the first behind another Blanket.
@@ -147,7 +151,7 @@ Don't: Don't open a second Modal, which dims the first behind another Blanket.
 
 **Checked:** Automatic
 
-The Modal can be as tall as the screen less `--blanket-pad-y` above and below. Past that, the body scrolls and the header and footer stay in place. Keep actions out of the body. A missing-field error shows on the field, and the body scrolls to it. A rejected submit shows its message at the top of the body.
+The Modal can be as tall as the screen less `--blanket-pad-y` above and below. Past that, the body scrolls. A missing-field error shows on the field, and the body scrolls to it. A rejected submit shows its message at the top of the body.
 
 Do: Let a long body scroll and keep the buttons pinned in the footer.
 Don't: Don't put a button in the body, where it scrolls out of reach.
@@ -156,7 +160,7 @@ Don't: Don't put a button in the body, where it scrolls out of reach.
 
 **Checked:** Review
 
-Tabs hold two to five views that open in any order and share one footer that saves them all. For views in order, use Steps.
+Tabs hold two to five views that open in any order and share one footer that saves them all.
 
 Do: Use Steps, with Back and Next, for views people take in order.
 Don't: Don't number tabs as steps; tabs open in any order and offer no Back.
@@ -176,7 +180,7 @@ Don't: Don't remove Close from a dialog people only read.
 
 **Checked:** Review
 
-Dividers show that the header and footer stay in place. A short body reads better without them.
+Dividers show that the header and footer stay in place.
 
 Do: Add dividers around a body that scrolls.
 Don't: Don't add dividers when the body does not scroll.
@@ -254,6 +258,28 @@ A width is a number of screen grid columns plus the Modal's pad. It grows with t
 
 A Modal is as tall as its content, up to the screen’s limit. It can also stay at that limit.
 
+## Destructive tiers
+
+For which tier to pick and what to write, see Common actions.
+
+## Footers
+
+One button sits on the right. With two, the secondary goes left and the Primary right. Use at most three filled buttons, plus one leading side action.
+
+When a label does not fit, two buttons stack full width, with the Primary at the bottom. Three put the first on its own row, and a leading action takes a row above them all.
+
+For words and order, see Common actions. For every layout, see Footer actions.
+
+## Stacking
+
+Only one Modal is open at a time. A confirm can open over a Panel, a Popup or a multi-step task, with its own Blanket.
+
+## In-page Modal
+
+A Modal usually covers the whole screen. An in-page Modal covers one part of it, and the rest of the page stays usable. Focus stays inside, Escape closes it, and focus returns to what opened it.
+
+Never open an in-page Modal on another Modal, or two in one part of the page.
+
 ## Key states
 
 - **Long title.** A title runs past one line.
@@ -269,7 +295,20 @@ A Modal is as tall as its content, up to the screen’s limit. It can also stay 
 ## Slots
 
 ```jsx
-import { Button, Modal } from '@/components';
+import { Modal } from '@/components';
+
+const [open, setOpen] = useState(false);
+
+<Modal
+    open={open}
+    onOpenChange={setOpen}
+    type="confirm"
+    width="6-col"
+    title="Delete this session?"
+    body="This cannot be undone."
+    secondaryButton={{ text: 'Keep session', onClick: () => setOpen(false) }}
+    primaryButton={{ text: 'Delete session', appearance: 'danger', onClick: deleteSession }}
+/>
 ```
 
 `Modal` places `Dialog` on the Blanket. The Blanket comes with `Modal` and is not exported on its own. ui-sdk's `dialog` gives it the portal, focus trap, Escape, scroll lock and focus return. A confirm takes the `alertdialog` role on the same panel, so an open Modal can become one and keep its content.

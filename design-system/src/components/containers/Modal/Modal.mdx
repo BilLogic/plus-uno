@@ -84,6 +84,10 @@ import * as LeaveSlotModalScreenStories from '../../../screens/toolkit/sessions/
     purpose="A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a dialog or confirmation dialog."
 />
 
+**Use it when** the next step has to happen before anything else can.
+
+**Use something else when** people can go on without answering: a <DocsLink id="components-containers-panel">Panel</DocsLink> to read or edit beside the page, a <DocsLink id="components-messaging-flag">Flag</DocsLink> to report what happened. See [Alternatives](#alternatives).
+
 <DocsTabs of={ModalStories}>
 
 <DocsTab tab="examples">
@@ -325,7 +329,20 @@ Never open an in-page Modal on another Modal, or two in one part of the page.
 ## Slots
 
 ```jsx
-import { Button, Modal } from '@/components';
+import { Modal } from '@/components';
+
+const [open, setOpen] = useState(false);
+
+<Modal
+    open={open}
+    onOpenChange={setOpen}
+    type="confirm"
+    width="6-col"
+    title="Delete this session?"
+    body="This cannot be undone."
+    secondaryButton={{ text: 'Keep session', onClick: () => setOpen(false) }}
+    primaryButton={{ text: 'Delete session', appearance: 'danger', onClick: deleteSession }}
+/>
 ```
 
 `Modal` places `Dialog` on the Blanket. The Blanket comes with `Modal` and is not exported on its own. ui-sdk's `dialog` gives it the portal, focus trap, Escape, scroll lock and focus return. A confirm takes the `alertdialog` role on the same panel, so an open Modal can become one and keep its content.
@@ -383,9 +400,18 @@ import { Button, Modal } from '@/components';
 
 ## Usage
 
-Use a Modal when the next step has to happen before anything else can. Examples are a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
+Use a Modal for a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
 
 Use `Dialog` instead only to draw the panel in docs or a mockup, with no modal behavior.
+
+<DoDontPair
+    doExample={<DialogWidthMatchesContent />}
+    doCode={CODE.DialogWidthMatchesContent}
+    doCaption="Use 6-col for a confirm with one line and two buttons."
+    dontExample={<DialogWidthTooWide />}
+    dontCode={CODE.DialogWidthTooWide}
+    dontCaption="Don't use 10-col for a one-line confirm, which leaves the width empty."
+/>
 
 <DocsTable>
 <thead>
@@ -417,6 +443,9 @@ There are {DIALOG_WIDTHS.length} widths. The default is `6-col`.
 
 A confirm asked inside an open Modal keeps that Modal's width.
 
+<details>
+<summary>Questions from an AI agent</summary>
+
 ### Agent questions
 
 When an AI agent needs your approval, only one question is on screen at a time.
@@ -426,6 +455,11 @@ When an AI agent needs your approval, only one question is on screen at a time.
 - Nothing else opens until the person answers. Only a Flag still shows.
 - A question takes a press only after 0.7 seconds on screen, so a double press never answers two.
 - After the answer, the content ignores presses for the same time. Typing still goes through.
+
+</details>
+
+<details>
+<summary>Dialog, the panel on its own</summary>
 
 ### Dialog
 
@@ -467,6 +501,8 @@ Give a Dialog with no title a name of its own, with `ariaLabel`.
 - Tab reaches the controls in a long body, and arrow keys scroll it. A body with no control takes focus itself.
 - `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
 
+</details>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -495,16 +531,7 @@ Open it from a button, link or icon the person presses. Never open one on its ow
 
 <RuleTag kind="review" />
 
-Take the width that Widths by task, above, gives for the job. A wider one leaves empty space around a short question. A column width grows with the screen; a fixed number does not.
-
-<DoDontPair
-    doExample={<DialogWidthMatchesContent />}
-    doCode={CODE.DialogWidthMatchesContent}
-    doCaption="Use 6-col for a confirm with one line and two buttons."
-    dontExample={<DialogWidthTooWide />}
-    dontCode={CODE.DialogWidthTooWide}
-    dontCaption="Don't use 10-col for a one-line confirm, which leaves the width empty."
-/>
+Take the width that Widths by task, above, gives for the job. A column width grows with the screen; a fixed number does not.
 
 ### Let a title longer than the Modal wrap.
 
@@ -514,7 +541,7 @@ A long title takes more lines and never ends in an ellipsis. The Close button st
 
 <RuleTag kind="automatic" />
 
-Show one Modal and one Blanket at a time. Put a second confirmation inside the same Modal, as a step. Warn in the body and put the action in Danger. A second Modal stays closed, and its `onOpenChange` is called.
+Warn in the body and put the action in Danger. A second Modal stays closed, and its `onOpenChange` is called.
 
 <DoDontPair
     doExample={<ConfirmsInside />}
@@ -531,7 +558,7 @@ Show one Modal and one Blanket at a time. Put a second confirmation inside the s
 
 <RuleTag kind="automatic" />
 
-The Modal can be as tall as the screen less `--blanket-pad-y` above and below. Past that, the body scrolls and the header and footer stay in place. Keep actions out of the body. A missing-field error shows on the field, and the body scrolls to it. A rejected submit shows its message at the top of the body.
+The Modal can be as tall as the screen less `--blanket-pad-y` above and below. Past that, the body scrolls. A missing-field error shows on the field, and the body scrolls to it. A rejected submit shows its message at the top of the body.
 
 <DoDontPair
     doExample={<FooterPinnedModal />}
@@ -548,7 +575,7 @@ The Modal can be as tall as the screen less `--blanket-pad-y` above and below. P
 
 <RuleTag kind="review" />
 
-Tabs hold two to five views that open in any order and share one footer that saves them all. For views in order, use Steps.
+Tabs hold two to five views that open in any order and share one footer that saves them all.
 
 <DoDontPair
     doExample={<StepsFooterModal />}
@@ -578,7 +605,7 @@ Remove Close only when the person has to answer from the footer.
 
 ### Add dividers when the Dialog body scrolls.
 
-Dividers show that the header and footer stay in place. A short body reads better without them.
+Dividers show that the header and footer stay in place.
 
 <DoDontPair
     doExample={<DialogDividersScrolling />}

@@ -16,7 +16,7 @@ authored half, counted rather than assumed.
   - For a bare fill and elevation, use `Page`.
   - For a region inside the content, use `Section`.
   - For a short task that keeps the page in view behind it, use `Modal`. A multi-step task runs in the Sidebar's inner mode.
-- **[Modal](Modal/index.md)** — Use a Modal when the next step has to happen before anything else can. Examples are a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
+- **[Modal](Modal/index.md)** — Use a Modal for a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
   - For a row's details or filters or a short edit beside the page, use `Panel`, floating. Under 768 wide it covers the page.
   - For a menu or a list or a short aside on a control, use `Popup`. It holds no form and closes on a press outside.
   - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.

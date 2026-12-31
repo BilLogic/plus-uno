@@ -31,7 +31,7 @@ Don't: Don't remove Close from a dialog people only read.
 
 ### Add dividers when the Dialog body scrolls. {#add-dividers-when-the-dialog-body-scrolls}
 
-Dividers show that the header and footer stay in place. A short body reads better without them.
+Dividers show that the header and footer stay in place.
 
 Do: Add dividers around a body that scrolls.
 Don't: Don't add dividers when the body does not scroll.

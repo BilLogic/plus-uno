@@ -26,6 +26,9 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 Use a table, or data grid, to compare records across the same columns, with sorting and paging when the list needs them. Place it in a Section, spanning its full width. See Section with a table.
 
+Do: Span the Section, directly under its header.
+Don't: Don’t add a frame or card, which breaks alignment with the header.
+
 ### Type guidance
 
 Choose by what people do with the rows. Stop at the first yes.
@@ -95,9 +98,6 @@ Table reads these motion tokens and no literal duration or curve.
 ### Put a plain table in a Section. {#put-a-plain-table-in-a-section}
 
 **Checked:** Review
-
-Do: Span the Section, directly under its header.
-Don't: Don’t add a frame or card, which breaks alignment with the header.
 
 ### Use a Dynamic table to act on rows. {#use-a-dynamic-table-to-act-on-rows}
 

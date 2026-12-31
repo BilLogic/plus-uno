@@ -491,6 +491,9 @@ function elementText(el) {
       return `\n\n## ${valueText(attrs.title)}\n\n${sectionBody(el)}\n\n`;
     case 'FoundationSubsection':
       return `\n\n### ${valueText(attrs.title)}\n\n${sectionBody(el)}\n\n`;
+    // The label of a folded block on the page; the headings inside say the same in the agent file.
+    case 'summary':
+      return '';
     case 'FoundationHero':
       return attrs.summary ? block(valueText(attrs.summary)) : '';
     case 'DocsLanding':
