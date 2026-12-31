@@ -103,6 +103,7 @@ import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp'
 import { OverlayContainer } from '@/lib/overlay';
 import OptionRow from '@/lib/menu/OptionRow';
 import { MOTION_SCENES } from './motion-library-scenes.jsx';
+import LiveSubject from './motion-library-live.jsx';
 import { BEAT, springFor } from '@/storybook-docs/illustrations/motion.jsx';
 import { typeStyle } from './lib/type-style.js';
 
@@ -1406,11 +1407,12 @@ export const MotionComponentStage = ({
         const spec = motionSpecForToken(primaryToken, mode, fastForward);
         const speed = Math.max(0.25, fastForward || 1);
 
-        // Hold initial state for a short lead beat so the start-to-landing
-        // change is visible, then drive the transition on the event's token.
+        // Hold the start state long enough to read it, then drive the transition on the
+        // event's token. A load holds longer: the wait is the state being shown.
+        const lead = event?.transition === 'Load content' ? BEAT * 2 : BEAT * 0.5;
         preControls = animate(0, 1, {
             ease: 'linear',
-            duration: (BEAT * 0.2) / speed,
+            duration: lead / speed,
             onComplete: () => {
                 if (cancelled) return;
                 setStep('landing');
@@ -1516,17 +1518,19 @@ export const MotionComponentStage = ({
                                         <Skeleton preset="paragraph" lines={2} />
                                     </div>
                                 ) : (
-                                    renderSubject({
-                                        row,
-                                        event,
-                                        step,
-                                        progress,
-                                        isExit,
-                                        reduced: isReduced,
-                                        mode,
-                                        container: overlayRoot,
-                                        spec: isReduced ? { duration: 0 } : motionTransition,
-                                    })
+                                    <LiveSubject resetKey={`${event?.event}:${step}:${replayKey}`}>
+                                        {renderSubject({
+                                            row,
+                                            event,
+                                            step,
+                                            progress,
+                                            isExit,
+                                            reduced: isReduced,
+                                            mode,
+                                            container: overlayRoot,
+                                            spec: isReduced ? { duration: 0 } : motionTransition,
+                                        })}
+                                    </LiveSubject>
                                 )}
                             </motion.div>
                         </OverlayContainer>

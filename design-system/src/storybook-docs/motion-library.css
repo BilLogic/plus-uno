@@ -15,3 +15,6 @@
 
 /* A text slide sits in the middle of its card, clear of the edge. */
 [data-motion-card-subject] .plus-carousel-content { display: grid; place-items: center; block-size: 100%; }
+
+/* Speed and pause stay in reach while the gallery scrolls. */
+.sb-ds-motion-bar { position: sticky; inset-block-start: 0; z-index: 2; padding-block: var(--stack-sm); background: var(--ds-surface); }

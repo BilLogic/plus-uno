@@ -8,6 +8,7 @@ import {
     IconButton,
     Link,
     SearchField,
+    SegmentedControl,
     Tabs,
     Tag,
     Card,
@@ -21,7 +22,9 @@ import {
     filterMotionLibrary,
 } from '../../../scripts/lib/tokens/motion-docs.mjs';
 import { motionLibraryOf } from '../../../scripts/lib/tokens/motion-library.mjs';
-import { MotionDemo } from './illustrations/motion.jsx';
+import { BEAT, MotionDemo, SPEEDS, SPEED_LABELS } from './illustrations/motion.jsx';
+import { useMotionReduced } from '@/lib/motionPreference';
+import useAutoRepeat from './motion-library-repeat.js';
 import {
     COMPONENT_SUBJECTS,
     MOTION_SCENES,
@@ -256,8 +259,8 @@ export { COMPONENT_SUBJECTS, MOTION_SCENES, renderComponentSubject };
 /**
  * One animated card in the Motion · Library gallery.
  *
- * Plays the selected event's transition drawing once when scrolled into view,
- * holds at the landing, and replays on demand. `subject` (a node or render
+ * Plays the selected event's transition when scrolled into view and, with
+ * `autoRepeat`, again after a rest for as long as it is on screen, until paused. `subject` (a node or render
  * function `(row, event, { replayKey, reduced, mode }) => node`) defaults to
  * `renderComponentSubject` so every row renders real PLUS components; a row
  * with neither a component nor a scene falls back to the kit drawing.
@@ -269,6 +272,9 @@ export const MotionLibraryCard = ({
     reduced,
     fastForward = 1,
     playOnInView = true,
+    autoRepeat = false,
+    speed = 1,
+    allPaused = false,
 }) => {
     const titleId = useId();
     const events = row.events ?? [];
@@ -278,6 +284,12 @@ export const MotionLibraryCard = ({
             : (events[0]?.event ?? '');
     const [selectedKey, setSelectedKey] = useState(initialKey);
     const [replayKey, setReplayKey] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const subjectRef = useRef(null);
+    const prefersReduced = useMotionReduced();
+    const isReduced = reduced ?? prefersReduced;
+    // Under reduced motion nothing repeats: the card waits for its Play button.
+    const repeats = autoRepeat && !isReduced;
 
     const activeEvent = events.find((e) => e.event === selectedKey) ?? events[0];
     const mode = modeForEvent(activeEvent);
@@ -285,6 +297,13 @@ export const MotionLibraryCard = ({
         () => (activeEvent ? [sceneForEvent(row, activeEvent)] : []),
         [row, activeEvent],
     );
+
+    const rate = fastForward * speed;
+    useAutoRepeat(subjectRef, {
+        enabled: repeats && !paused && !allPaused && Boolean(activeEvent),
+        rest: (BEAT * 3000) / rate,
+        onRepeat: () => setReplayKey((n) => n + 1),
+    });
 
     if (!activeEvent) return null;
 
@@ -299,7 +318,7 @@ export const MotionLibraryCard = ({
 
     const customSubject =
         typeof subject === 'function'
-            ? subject(row, activeEvent, { replayKey, reduced, mode, fastForward, playOnInView })
+            ? subject(row, activeEvent, { replayKey, reduced, mode, fastForward: rate, playOnInView })
             : subject;
 
     return (
@@ -321,6 +340,21 @@ export const MotionLibraryCard = ({
                     </div>
                     <div className="plus-container-card-actions">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                            {repeats && (
+                                <IconButton
+                                    icon={paused || allPaused ? 'play' : 'pause'}
+                                    appearance="subtle"
+                                    spacing="compact"
+                                    label={
+                                        paused || allPaused
+                                            ? `Repeat ${row.name} motion`
+                                            : `Pause ${row.name} motion`
+                                    }
+                                    disabled={allPaused}
+                                    data-motion-pause
+                                    onClick={() => setPaused((p) => !p)}
+                                />
+                            )}
                             <IconButton
                                 icon={reduced ? 'play' : 'rotate-right'}
                                 appearance="subtle"
@@ -358,7 +392,7 @@ export const MotionLibraryCard = ({
                     ))}
                 </Tabs>
 
-                <div data-motion-card-subject>
+                <div ref={subjectRef} data-motion-card-subject>
                     {customSubject ?? (
                         <MotionDemo
                             scenes={scenes}
@@ -368,7 +402,7 @@ export const MotionLibraryCard = ({
                             replayKey={replayKey}
                             controls={false}
                             reduced={reduced}
-                            fastForward={fastForward}
+                            fastForward={rate}
                         />
                     )}
                 </div>
@@ -449,6 +483,9 @@ MotionLibraryCard.propTypes = {
     reduced: PropTypes.bool,
     fastForward: PropTypes.number,
     playOnInView: PropTypes.bool,
+    autoRepeat: PropTypes.bool,
+    speed: PropTypes.number,
+    allPaused: PropTypes.bool,
 };
 
 const BLANK_FILTERS = Object.freeze({
@@ -554,7 +591,12 @@ export const MotionLibrary = ({
     reduced,
     fastForward = 1,
     playOnInView = true,
+    autoRepeat = true,
 }) => {
+    const [speed, setSpeed] = useState(1);
+    const [allPaused, setAllPaused] = useState(false);
+    const prefersReduced = useMotionReduced();
+    const repeats = autoRepeat && !(reduced ?? prefersReduced);
     const baseRows = useMemo(() => rowsProp ?? motionLibraryOf(), [rowsProp]);
     const [query, setQuery] = useState('');
     const [appliedFilters, setAppliedFilters] = useState(BLANK_FILTERS);
@@ -647,6 +689,9 @@ export const MotionLibrary = ({
                     reduced={reduced}
                     fastForward={fastForward}
                     playOnInView={playOnInView}
+                    autoRepeat={autoRepeat}
+                    speed={speed}
+                    allPaused={allPaused}
                 />
             )}
         />
@@ -717,6 +762,7 @@ export const MotionLibrary = ({
         >
             <div
                 data-motion-library-bar
+                className="sb-ds-motion-bar"
                 style={{
                     display: 'flex',
                     flexWrap: 'wrap',
@@ -750,6 +796,22 @@ export const MotionLibrary = ({
                             onClick={handleResetAll}
                         />
                     )}
+                    <SegmentedControl
+                        label="Playback speed"
+                        spacing="compact"
+                        value={String(speed)}
+                        onValueChange={(value) => setSpeed(Number(value))}
+                        options={SPEEDS.map((s, i) => ({ value: String(s), label: SPEED_LABELS[i] }))}
+                    />
+                    {repeats && (
+                        <Button
+                            text={allPaused ? 'Play all' : 'Pause all'}
+                            iconBefore={allPaused ? 'play' : 'pause'}
+                            appearance="default"
+                            spacing="compact"
+                            onClick={() => setAllPaused((p) => !p)}
+                        />
+                    )}
                     <SearchField
                         placeholder="Search by name"
                         spacing="compact"
@@ -779,6 +841,7 @@ MotionLibrary.propTypes = {
     reduced: PropTypes.bool,
     fastForward: PropTypes.number,
     playOnInView: PropTypes.bool,
+    autoRepeat: PropTypes.bool,
 };
 
 export default MotionLibrary;
