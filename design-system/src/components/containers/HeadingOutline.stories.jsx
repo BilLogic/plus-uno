@@ -112,15 +112,18 @@ ModalTitle.play = async ({ canvasElement }) => {
 
 /** A popup's title is 14. */
 export const PopupTitle = () => (
-    <Popup
-        title="Session notes"
-        triggerType="manual"
-        open
-        placement="right"
-        trigger={<Button>Notes</Button>}
-    >
-        Shared with the student.
-    </Popup>
+    // Room for the layer's shadow: the popup hangs beside its trigger and is taller than it.
+    <div style={{ padding: 'var(--section-stack-lg) var(--pad-x-lg)' }}>
+        <Popup
+            title="Session notes"
+            triggerType="manual"
+            open
+            placement="right"
+            trigger={<Button>Notes</Button>}
+        >
+            Shared with the student.
+        </Popup>
+    </div>
 );
 
 PopupTitle.play = async ({ canvasElement }) => {

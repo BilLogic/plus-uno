@@ -1330,3 +1330,8 @@ html[data-color-mode="dark"] .docs-story {
 .sbdocs .sb-ds-fit-center .plus-container-card {
     margin-inline: auto;
 }
+
+/* A Dialog shown on its own sits in the middle of its canvas, as it does on a Blanket. */
+.sbdocs .docs-story .plus-dialog {
+    margin-inline: auto;
+}

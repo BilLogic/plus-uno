@@ -144,8 +144,8 @@ export const Anatomy = {
             width={1024}
             title="A table with its parts numbered"
             parts={[
-                { selector: 'thead', label: 'Head row', at: 'start' },
-                { selector: 'tbody', label: 'Rows', at: 'middle' },
+                { selector: 'thead', label: 'Head row', at: 'start', outset: -4 },
+                { selector: 'tbody', label: 'Rows', at: 'middle', outset: -4 },
                 { selector: '.plus-table-footer', label: 'Footer', at: 'end' },
             ]}
         >

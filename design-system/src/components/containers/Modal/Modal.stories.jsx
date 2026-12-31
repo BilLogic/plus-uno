@@ -862,10 +862,10 @@ export const TypeSteps = {
 
 const ANATOMY_PARTS = [
     { selector: '.plus-modal-blanket', label: 'Blanket', side: 'end', at: 'start', holds: true },
-    { selector: '.plus-dialog-header', label: 'Header', at: 'start' },
+    { selector: '.plus-dialog-header', label: 'Header', at: 'start', outset: 6 },
     // The content, not `.plus-dialog-body`: the scroll area reaches the panel's edges, so its outline would double them.
-    { selector: '.plus-dialog-content', label: 'Body', at: 'middle' },
-    { selector: '[data-probe="footer"]', label: 'Footer', at: 'end' },
+    { selector: '.plus-dialog-content', label: 'Body', at: 'middle', outset: 6, widthOf: '.plus-dialog-header' },
+    { selector: '[data-probe="footer"]', label: 'Footer', at: 'end', outset: 6 },
 ];
 
 export const AnatomyActive = {
@@ -1369,7 +1369,7 @@ export const BlanketInline = {
 
 export const BlanketPads = {
     render: () => (
-        <div style={{ position: 'relative', width: 768, maxWidth: '100%' }}>
+        <div style={{ position: 'relative', width: 768, maxWidth: '100%', marginInline: 'auto' }}>
             <Modal inline="static" open screenWidth={768} screenHeight={520} width="6-col" title="Move session" onOpenChange={() => {}} footer={footerWithAction('Move session')}>
                 {bodyCopy}
             </Modal>

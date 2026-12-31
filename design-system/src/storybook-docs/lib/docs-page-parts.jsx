@@ -168,7 +168,7 @@ TypeCard.propTypes = {
  * @param {object} props
  * @param {number} [props.width]  the stage width the story lays out at when scaled
  * @param {boolean} [props.live=false]  render at full size without inert scaling so controls remain interactive
- * @param {{selector: string, label: string, side?: 'start'|'top'|'end', at?: 'start'|'middle'|'end'}[]} props.parts
+ * @param {{selector: string, label: string, side?: 'start'|'top'|'end', at?: 'start'|'middle'|'end', outset?: number, widthOf?: string}[]} props.parts
  *   each part's CSS selector inside the story, in Parts-list order, and its
  *   name for the figure's accessible description. `side` picks the gutter
  *   (start by default; top puts the marker above the part with a short vertical
@@ -179,6 +179,7 @@ const MARKER = 24; // docs-literal: the marker's own size, --control-sm, in px f
 const ELBOW = 8; // docs-literal: how far outside a part's edge an elbow leader drops, px for the layout math
 const COLUMN_RISE = 6; // docs-literal: how far a column marker rides above the table's top edge, px for the layout math
 const GUTTER = 'var(--control-lg)';
+const OUTLINE_ROOM = 'var(--section-stack-sm)'; // room above and below the picture for an outline drawn outside its part
 
 /**
  * Each marker's place, in Parts-list order. Top markers sit above their part,
@@ -395,7 +396,10 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                         ...texts.filter((t) => !el.contains(t.holder)).map((t) => t.g),
                     ];
                     const l = local(g);
-                    return { rect: { top: l.top, left: l.left, width: l.right - l.left, height: l.bottom - l.top }, blockers };
+                    // The outline: the part's box, `outset` px clear of it, taking its sides from `widthOf` when parts should share one width.
+                    const sides = part.widthOf ? local(root.querySelector(part.widthOf).getBoundingClientRect()) : l;
+                    const out = part.outset ?? 0;
+                    return { rect: { top: l.top - out, left: sides.left - out, width: sides.right - sides.left + 2 * out, height: l.bottom - l.top + 2 * out }, blockers };
                 });
                 return { part, candidates, head: headOf(found[i]) };
             });
@@ -434,7 +438,9 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                 position: 'relative',
                 ...(scrollable && width ? { inlineSize: `calc(${width}px + 2 * ${GUTTER})`, boxSizing: 'border-box' } : undefined),
                 paddingInline: GUTTER,
-                paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top' || m?.markerTop < 0) ? GUTTER : 0,
+                // An outline draws just outside its part: room for it at the figure's own edges, which a scroll box would cut.
+                paddingBlockEnd: OUTLINE_ROOM,
+                paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top' || m?.markerTop < 0) ? GUTTER : OUTLINE_ROOM,
             }}
         >
             <div ref={holdBox} style={{ position: 'relative' }}>
