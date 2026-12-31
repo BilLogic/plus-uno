@@ -42,64 +42,6 @@ Don't: Don't use 10-col for a one-line confirm, which leaves the width empty.
 | Acknowledge | One thing to read and accept | One button, on the right half |
 | Steps | A short ordered sequence | Back and Next, split evenly |
 
-### Widths by task
-
-There are 4 widths. The default is `6-col`.
-
-| Width | Use for | Width in px on a 768 / 1024 / 1280 screen |
-| --- | --- | --- |
-| 4-col | A one-line notice with one button, such as "Report sent". An AI agent's question opens here too. | 269 · 355 · 440 |
-| 6-col | A confirm, or a short question. | 392 · 520 · 648 |
-| 8-col | A short form. | 515 · 685 · 856 |
-| 10-col | A table, an editor or steps. | 637 · 851 · 1064 |
-
-A confirm asked inside an open Modal keeps that Modal's width.
-
-### Agent questions
-
-When an AI agent needs your approval, only one question is on screen at a time.
-
-- In an open Modal, the question replaces the content. The answer brings the content back, with focus on the button the question was about.
-- With no Modal open, the question is a confirm of its own.
-- Nothing else opens until the person answers. Only a Flag still shows.
-- A question takes a press only after 0.7 seconds on screen, so a double press never answers two.
-- After the answer, the content ignores presses for the same time. Typing still goes through.
-
-### Dialog
-
-#### Dialog usage
-
-Use `Dialog` as the panel inside the Modal, or to draw that panel in docs and mockups. It has no Blanket or modal behavior, so never place a bare `Dialog` over a page; use `Modal`. It takes the same widths as the Modal.
-
-#### Dialog parts
-
-1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
-2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
-3. **Footer.** Appears only when a button or `footer` is given and `showBottomButtons` is on, its default. `FooterActions` divides the width inside container padding into four equal tracks. `primaryButton` and `secondaryButton` make a 50/50 pair, and a lone `primaryButton` takes the right half. Pass `footer` for three actions or a leading action, such as a Danger side action or a link.
-4. **Dividers.** Optional rules under the header and over the footer.
-
-The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge and `--modal-shadow` (`--ds-shadow-blocking`) at every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`. Its height hugs the content up to the screen's height; `height="fill"` sits at that height.
-
-##### States
-
-| State | What changes |
-| --- | --- |
-| Rest | Drawn inline, with the title naming the dialog. |
-| Hovered | The close button takes the subtle hovered step. |
-| Pressed | The close button takes the subtle pressed step. |
-| Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
-| Disabled | The dialog has no disabled state; disable a footer button instead. |
-| Loading | Skeleton bars stand in for the body, shaped like the content where possible. The body sets `aria-busy`. |
-
-#### Dialog accessibility
-
-Give a Dialog with no title a name of its own, with `ariaLabel`.
-
-- The close button is always named `Close`, with its icon hidden. `showCloseButton={false}` removes it.
-- The title is the h1 and names the dialog, so the panel reads as its own page. The `description` describes it.
-- Tab reaches the controls in a long body, and arrow keys scroll it. A body with no control takes focus itself.
-- `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
-
 ## Motion
 
 Modal reads these motion tokens and no literal duration or curve.
@@ -286,6 +228,64 @@ An Active Modal at the 8-col width with a short form shows every part.
 2. **Header.** The title and the Close button, level with the title's first line. Tabs, if any, sit under the title.
 3. **Body.** Text, a list, fields or a table.
 4. **Footer** (optional). The buttons.
+
+## Widths by task
+
+There are 4 widths. The default is `6-col`.
+
+| Width | Use for | Width in px on a 768 / 1024 / 1280 screen |
+| --- | --- | --- |
+| 4-col | A one-line notice with one button, such as "Report sent". An AI agent's question opens here too. | 269 · 355 · 440 |
+| 6-col | A confirm, or a short question. | 392 · 520 · 648 |
+| 8-col | A short form. | 515 · 685 · 856 |
+| 10-col | A table, an editor or steps. | 637 · 851 · 1064 |
+
+A confirm asked inside an open Modal keeps that Modal's width.
+
+## Agent questions
+
+When an AI agent needs your approval, only one question is on screen at a time.
+
+- In an open Modal, the question replaces the content. The answer brings the content back, with focus on the button the question was about.
+- With no Modal open, the question is a confirm of its own.
+- Nothing else opens until the person answers. Only a Flag still shows.
+- A question takes a press only after 0.7 seconds on screen, so a double press never answers two.
+- After the answer, the content ignores presses for the same time. Typing still goes through.
+
+## Dialog
+
+### Dialog usage
+
+Use `Dialog` as the panel inside the Modal, or to draw that panel in docs and mockups. It has no Blanket or modal behavior, so never place a bare `Dialog` over a page; use `Modal`. It takes the same widths as the Modal.
+
+### Dialog parts
+
+1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
+2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
+3. **Footer.** Appears only when a button or `footer` is given and `showBottomButtons` is on, its default. `FooterActions` divides the width inside container padding into four equal tracks. `primaryButton` and `secondaryButton` make a 50/50 pair, and a lone `primaryButton` takes the right half. Pass `footer` for three actions or a leading action, such as a Danger side action or a link.
+4. **Dividers.** Optional rules under the header and over the footer.
+
+The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge and `--modal-shadow` (`--ds-shadow-blocking`) at every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`. Its height hugs the content up to the screen's height; `height="fill"` sits at that height.
+
+#### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Drawn inline, with the title naming the dialog. |
+| Hovered | The close button takes the subtle hovered step. |
+| Pressed | The close button takes the subtle pressed step. |
+| Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
+| Disabled | The dialog has no disabled state; disable a footer button instead. |
+| Loading | Skeleton bars stand in for the body, shaped like the content where possible. The body sets `aria-busy`. |
+
+### Dialog accessibility
+
+Give a Dialog with no title a name of its own, with `ariaLabel`.
+
+- The close button is always named `Close`, with its icon hidden. `showCloseButton={false}` removes it.
+- The title is the h1 and names the dialog, so the panel reads as its own page. The `description` describes it.
+- Tab reaches the controls in a long body, and arrow keys scroll it. A body with no control takes focus itself.
+- `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
 
 ## Slots
 

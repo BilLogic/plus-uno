@@ -421,7 +421,27 @@ When people can go on without answering, it is not a Modal: see [Alternatives](#
 </tbody>
 </DocsTable>
 
-### Widths by task
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+An Active Modal at the 8-col width with a short form shows every part.
+
+<ComponentExample of={ModalStories.AnatomyActive} />
+
+1. **Blanket.** The dimmed layer that covers the screen and centers the Modal.
+2. **Header.** The title and the Close button, level with the title's first line. Tabs, if any, sit under the title.
+3. **Body.** Text, a list, fields or a table.
+4. **Footer** (optional). The buttons.
+
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Widths by task
 
 There are {DIALOG_WIDTHS.length} widths. The default is `6-col`.
 
@@ -438,11 +458,14 @@ There are {DIALOG_WIDTHS.length} widths. The default is `6-col`.
 </DocsTable>
 
 A confirm asked inside an open Modal keeps that Modal's width.
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Agent questions
 
 <details>
 <summary>Agent questions: how an AI approval shows in a Modal</summary>
-
-### Agent questions
 
 When an AI agent needs your approval, only one question is on screen at a time.
 
@@ -453,17 +476,20 @@ When an AI agent needs your approval, only one question is on screen at a time.
 - After the answer, the content ignores presses for the same time. Typing still goes through.
 
 </details>
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Dialog
 
 <details>
 <summary>Dialog, the panel on its own: parts, states and accessibility</summary>
 
-### Dialog
-
-#### Dialog usage
+### Dialog usage
 
 Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">Modal</DocsLink>, or to draw that panel in docs and mockups. It has no Blanket or modal behavior, so never place a bare `Dialog` over a page; use `Modal`. It takes the same widths as the Modal.
 
-#### Dialog parts
+### Dialog parts
 
 1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
 2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
@@ -472,7 +498,7 @@ Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">
 
 The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge and `--modal-shadow` (`--ds-shadow-blocking`) at every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`. Its height hugs the content up to the screen's height; `height="fill"` sits at that height.
 
-##### States
+#### States
 
 <DocsTable>
 <thead>
@@ -488,7 +514,7 @@ The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge
 </tbody>
 </DocsTable>
 
-#### Dialog accessibility
+### Dialog accessibility
 
 Give a Dialog with no title a name of its own, with `ariaLabel`.
 
@@ -498,21 +524,6 @@ Give a Dialog with no title a name of its own, with `ariaLabel`.
 - `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
 
 </details>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-An Active Modal at the 8-col width with a short form shows every part.
-
-<ComponentExample of={ModalStories.AnatomyActive} />
-
-1. **Blanket.** The dimmed layer that covers the screen and centers the Modal.
-2. **Header.** The title and the Close button, level with the title's first line. Tabs, if any, sit under the title.
-3. **Body.** Text, a list, fields or a table.
-4. **Footer** (optional). The buttons.
 
 </div>
 

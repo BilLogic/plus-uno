@@ -41,15 +41,6 @@ Choose by what people do with the rows. Stop at the first yes.
 
 For striping, lines, frame and row size, see Appearance, and Rows and cells, on the Examples tab.
 
-### Rows that open and row actions
-
-For when a row opens and what its word says, see Common actions › Open the row, ask in one word. In a Dynamic table:
-
-- **Open the row.** Pressing anywhere on a row follows the link in its first cell.
-- **Ask for one thing.** When a row has something to do, its last cell shows one word, such as “Report”. A tooltip can explain it.
-- **Hold the rest.** Put other actions in a menu at the row’s end. The word and the menu can share a row.
-- **In a list.** A list row takes the same link and word.
-
 ## Motion
 
 Table reads these motion tokens and no literal duration or curve.
@@ -331,6 +322,15 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 | Expanded, collapsed, loading | The chevron points down or right, or becomes a spinner. |
 | Disabled | No disabled rows. |
 
+## Rows that open and row actions
+
+For when a row opens and what its word says, see Common actions › Open the row, ask in one word. In a Dynamic table:
+
+- **Open the row.** Pressing anywhere on a row follows the link in its first cell.
+- **Ask for one thing.** When a row has something to do, its last cell shows one word, such as “Report”. A tooltip can explain it.
+- **Hold the rest.** Put other actions in a menu at the row’s end. The word and the menu can share a row.
+- **In a list.** A list row takes the same link and word.
+
 ## Slots
 
 ```jsx
@@ -588,8 +588,8 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 - **Children that did not load** (Hierarchy). A failed load says so and offers Try again.
 - **Expand on a row press** (Hierarchy). Open a row with a press anywhere. Use only on rows without controls.
 - **Keyboard** (Hierarchy). One Tab stop, then arrow keys move, open and close rows.
-- **A word, a menu, or nothing** (Usage). Use a word only where the person has something to do.
-- **The same rows in a list** (Usage). Pick a list when the rows don’t need columns.
+- **A word, a menu, or nothing** (Rows that open and row actions). Use a word only where the person has something to do.
+- **The same rows in a list** (Rows that open and row actions). Pick a list when the rows don’t need columns.
 
 ## Props
 
