@@ -1,0 +1,87 @@
+/* Layout of the Flows overview: the list beside the picked Flow, above it when the page is narrow. */
+.flows-overview {
+    container-type: inline-size;
+    color: var(--ds-text);
+}
+
+.flows-overview p {
+    margin: 0;
+}
+
+/*
+ * This page only: no "On this page" rail. The tabs and the list already say where you are, and the screen needs
+ * the width to be readable.
+ */
+.sbdocs-wrapper:has(.flows-overview) > .sbdocs-toc--custom {
+    display: none;
+}
+
+.sbdocs-wrapper:has(.flows-overview) .sbdocs-content {
+    max-width: 100%;
+}
+
+.flows-overview__meta {
+    color: var(--ds-text-subtle);
+}
+
+.flows-overview .flows-overview__summary {
+    margin-block: var(--stack-md) var(--stack-lg);
+}
+
+.flows-overview__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+    align-items: start;
+    gap: var(--stack-lg);
+}
+
+.flows-overview__list,
+.flows-overview__view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-md);
+    min-inline-size: 0;
+}
+
+/* The page scrolls, so the list shows every Flow of its phase, and each name in full. */
+.flows-overview__list .plus-list-box {
+    max-height: none;
+}
+
+.flows-overview__list .plus-option-row-label {
+    white-space: normal;
+}
+
+.flows-overview__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--stack-sm);
+}
+
+.flows-overview__header .flows-overview__meta {
+    flex-basis: 100%;
+}
+
+.flows-overview__steps.plus-toggle-group {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--stack-sm);
+}
+
+@container (max-width: 640px) {
+    .flows-overview__split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Stacked, a long list would push the view far down, so it scrolls in place. */
+    .flows-overview__list .plus-list-box {
+        max-height: var(--dropdown-menu-max-height);
+    }
+}
+
+/* Six fixed phase names: show each whole. The strip scrolls when they do not fit. */
+.flows-overview .plus-tab {
+    max-width: none;
+}
