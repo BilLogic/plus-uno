@@ -39,7 +39,7 @@ export const AddTutors = {
         await expect(shown).toEqual([
             'screens-admin-tutors-overview--my-tutors',
             'screens-admin-tutors-overview--add-one-tutor',
-            'screens-admin-tutors-overview--done',
+            'screens-admin-tutors-overview--added-one-tutor',
         ]);
         await expect(canvas.getByText(doneWhenLine(ADD_TUTORS.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-overview--docs');

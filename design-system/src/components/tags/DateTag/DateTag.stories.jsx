@@ -454,6 +454,13 @@ CalendarOpen.play = async ({ canvasElement }) => {
     });
 };
 
+/** The docs picture of the open Calendar. Docs pages do not run `play`, so `defaultOpen` shows it. */
+export const CalendarShownOpen = () => (
+    <div style={{ minBlockSize: '420px' /* demo frame: room for the calendar */ }}>
+        <DateTag menu={<PickCalendar date="2026-12-04" />} aria-label="Due date: Due Dec 4" defaultOpen>Due Dec 4</DateTag>
+    </div>
+);
+
 /** Loading: the content hides but keeps its width; one spinner, 12 on default and 16 on spacious, sits centered. */
 export const CalendarLoading = () => (
     <div style={grid}>

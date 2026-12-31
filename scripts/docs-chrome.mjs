@@ -13,6 +13,8 @@
  * the judgment is the part worth testing.
  */
 
+import { COMPONENT } from '../.storybook/fence-docs-styles.js';
+
 /** Sub-pixel slack. Layout widths are fractional; 1px of it is not a defect. */
 const EPSILON = 1;
 
@@ -52,6 +54,7 @@ const MAX_MEASURE = 80;
  * @property {number} bodyClient documentElement.clientWidth
  * @property {Canvas[]} canvases
  * @property {Table[]} tables
+ * @property {string[]} [leaks] component elements Storybook's docs styles reach
  */
 
 /**
@@ -77,6 +80,15 @@ export function chromeFailures(pages) {
         `${where}: the docs body scrolls horizontally — scrollWidth ${p.bodyScroll} ` +
           `vs clientWidth ${p.bodyClient}. Something inside is wider than its column and ` +
           `is not scrolling on its own.`,
+      );
+    }
+
+    // A component on a docs page takes none of Storybook's own element styles:
+    // they striped tables and resized badges (.storybook/fence-docs-styles.js).
+    if (p.leaks?.length) {
+      failures.push(
+        `${where}: Storybook's docs styles reach ${p.leaks.length} element(s) inside a component, ` +
+          `such as ${p.leaks.slice(0, 3).join(', ')}.`,
       );
     }
 
@@ -159,6 +171,19 @@ export function chromeFailures(pages) {
  */
 export function measureScript(page) {
   return `(() => {
+    // Storybook's own docs-page rules that still reach inside a component.
+    const rules = [];
+    const walk = (list) => {
+      for (const r of list) {
+        if (r.cssRules && !r.selectorText) walk(r.cssRules);
+        else if (r.selectorText?.includes('.sb-unstyled') && /css-/.test(r.selectorText)) rules.push(r.selectorText);
+      }
+    };
+    for (const s of document.styleSheets) { try { walk(s.cssRules); } catch {} }
+    const C = ${JSON.stringify(COMPONENT)};
+    const leaks = [...document.querySelectorAll('.sbdocs-content *')]
+      .filter((e) => e.closest(C) && !e.closest('.sb-unstyled') && rules.some((r) => e.matches(r)))
+      .map((e) => e.tagName.toLowerCase() + '.' + (e.classList[0] || e.parentElement.classList[0] || ''));
     const g = (e) => getComputedStyle(e);
     const label = (el, fallback) => {
       let p = el.closest('.sb-docs-demo') || el;
@@ -181,6 +206,8 @@ export function measureScript(page) {
     // The selector here is deliberately the same population the CSS rule claims.
     const prose = [...document.querySelectorAll('.sbdocs-content p, .sbdocs-content li')]
       .filter((e) => !e.closest('.docs-story'))
+      // Text a component owns is styled by the component, not by the page.
+      .filter((e) => !e.parentElement.closest(${JSON.stringify(COMPONENT)}))
       .filter((e) => e.textContent.trim().length > 40)
       .filter((e) => e.className === '')
       .map((e, i) => {
@@ -233,6 +260,7 @@ export function measureScript(page) {
       canvases,
       tables,
       prose,
+      leaks,
       nonProductFonts,
       tokens: {
         fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--type-family-body').trim(),

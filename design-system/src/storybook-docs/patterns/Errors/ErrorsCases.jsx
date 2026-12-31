@@ -16,7 +16,7 @@ import examplesSource from './ErrorsExamples.jsx?raw';
 export const CODE = showCode(examplesSource, ['MessageOnField', 'BorderAndTooltip', 'FailureInSlot', 'FailureInModal']);
 
 /** The stand-in screen the Modal example is drawn on. Docs geometry, px. */
-const SCREEN = { width: 1024, height: 300 }; // docs-literal
+const SCREEN = { width: 1024, height: 440 }; // docs-literal
 
 /**
  * Do: the message sits right under the invalid field, in words that say what

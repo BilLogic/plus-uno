@@ -18,6 +18,22 @@ const STORY_FINISHED = 'storyFinished';
 
 const storyChannel = (iframe) => iframe?.contentWindow?.__STORYBOOK_ADDONS_CHANNEL__;
 
+/** Frames focus is being taken back from. */
+const takingBack = new WeakSet();
+
+/**
+ * A menu closes when focus leaves it, so taking focus back would change the
+ * state the picture is there to show. This keeps the story's own window from
+ * hearing that it lost focus. Call it as the frame loads: it has to listen
+ * before the story does.
+ */
+const keepPicture = (iframe) => {
+    const mute = (event) => {
+        if (takingBack.has(iframe)) event.stopImmediatePropagation();
+    };
+    ['blur', 'focusout'].forEach((type) => iframe.contentWindow?.addEventListener(type, mute, true));
+};
+
 /**
  * `inert` stops clicks, but a story can still focus itself, and typing would
  * then go into the picture. Returns focus to the page once that story has
@@ -29,8 +45,10 @@ const returnFocus = (picture, previous, finished) => {
     if (frame?.tagName !== 'IFRAME' || !picture?.contains(frame)) return;
     const channel = storyChannel(frame);
     if (channel && !finished && !channel.last(STORY_FINISHED)) return;
+    takingBack.add(frame);
     frame.blur();
     window.focus();
+    takingBack.delete(frame);
     if (previous?.isConnected) previous.focus({ preventScroll: true });
 };
 
@@ -192,6 +210,7 @@ export const ScaledScreenFrame = ({ storyId, label, href, linkText }) => {
                     title={label}
                     onLoad={({ currentTarget }) => {
                         setLoaded(true);
+                        if (href) keepPicture(currentTarget);
                         if (turnRef.current?.storyId === storyId) {
                             turnRef.current.attachLoad(currentTarget);
                         }

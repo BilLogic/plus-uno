@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Sessions: what is open to the tutor and their own schedule on one page. Open to you lists the fill-ins and weekly slots that fit the tutor's week, with a count, a pager and one action per row: Take session on a fill-in, Sign up on a weekly slot. The page and its open Modals follow the lists as they change: a slot that fills says so, and a session the school cancels can no longer be called off.
 
-**Summary:** main container `Frame`; 26 states; 6 parts.
+**Summary:** main container `Frame`; 30 states; 6 parts.
 
 **Source:** `design-system/src/flows/toolkit/sessions/`
 
 ## States
 
-OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignUpSmallOverlap, SignUpBlockedByOverlap, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, LeaveSlotMenu, LeaveSlotForm, LeaveSlotSent, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarCalledOff, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen
+OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignUpSmallOverlap, SignUpBlockedByOverlap, SignedUp, EarlierUploadStopped, CallOffMenu, CallOffLateMenu, CallOffForm, CallOffLate, CallOffSent, SwapForm, SwapSent, CallOffWithdraw, LeaveSlotMenu, LeaveSlotForm, LeaveSlotSent, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarCalledOff, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen
 
 ## Parts
 

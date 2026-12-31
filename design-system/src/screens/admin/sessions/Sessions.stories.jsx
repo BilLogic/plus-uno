@@ -202,6 +202,18 @@ export const DecideInThePanel = {
     },
 };
 
+/** A weekly slot change open in the Panel, Diego Alvarez's, decided with Approve or Decline. */
+export const DecideAWeeklyChange = {
+    name: 'Decide a weekly change in the Panel',
+    args: { defaultSelectedId: 'diego-alvarez' },
+    play: async ({ canvasElement }) => {
+        const panel = within(await panelOf(canvasElement));
+        await expect(panel.getByRole('heading', { name: 'Diego Alvarez · weekly change' })).toBeInTheDocument();
+        await expect(panel.getByRole('radio', { name: 'Approve' })).toBeInTheDocument();
+        await expect(panel.getByRole('radio', { name: 'Decline' })).toBeInTheDocument();
+    },
+};
+
 /** Board 1.2: Nothing to decide, the toolbar kept. */
 export const NothingToDecide = {
     name: 'Nothing to decide',

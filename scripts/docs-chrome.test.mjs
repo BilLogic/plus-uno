@@ -510,3 +510,9 @@ test('hiddenDocsFailures: names a docs page with no dev tag, and leaves stories 
 test('hiddenDocsFailures: an index with no docs fails rather than passing silently', () => {
   assert.equal(hiddenDocsFailures([]).length, 1);
 });
+
+test('a component Storybook restyles is reported', () => {
+  const f = chromeFailures([page({ leaks: ['td.plus-table-cell'] })]);
+  assert.equal(f.length, 1);
+  assert.match(f[0], /inside a component/);
+});

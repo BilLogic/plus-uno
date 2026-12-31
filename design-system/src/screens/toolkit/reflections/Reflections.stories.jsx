@@ -328,6 +328,16 @@ export const Owed = {
     },
 };
 
+/** A missed session's row, further down All reflections, offering Explain. */
+export const OwedMissedSession = {
+    name: 'Reflections: a missed session',
+    play: async ({ canvasElement }) => {
+        const explain = await within(canvasElement).findByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        // The row is below the fold; the screen scrolls to it.
+        explain.scrollIntoView({ block: 'center' });
+    },
+};
+
 /** On a phone, nothing scrolls sideways, and the card's Write reflection and each row's button are in view. */
 export const TestFitsPhone = {
     name: 'Test: fits a phone',

@@ -178,7 +178,7 @@ Use `container` and let the container set the width, so one image works from pho
 <DoDontPair
     doExample={<FigureStack width="narrow"><Image src={sessionSummaryLight} alt="" /></FigureStack>}
     doCaption="Container, so the container sets the width."
-    dontExample={<FigureStack width="narrow"><Image src={sessionSummaryLight} alt="" fit="natural" /></FigureStack>}
+    dontExample={<FigureStack width="narrow"><div><Image src={sessionSummaryLight} alt="" fit="natural" /></div></FigureStack>}
     dontCaption="Natural in a narrow container: the picture overflows it."
 />
 

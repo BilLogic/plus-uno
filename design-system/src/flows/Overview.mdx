@@ -1,7 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import {
     FoundationHero,
-    FoundationContents,
     FoundationSection,
 } from '@/storybook-docs/foundation-page.jsx';
 import { DocsTable } from '@/storybook-docs/ds-docs-layout.jsx';
@@ -12,22 +11,14 @@ import FlowsOverview from './FlowsOverview.jsx';
 <FoundationHero
     kind="Flows"
     title="Flows"
-    summary="A Flow is one user goal walked from start to finish across the app's Screens, filed under the phase of the tutor's journey it belongs to and the blueprint scenario it serves."
+    summary="A Flow is one user goal, walked from start to finish."
 />
-
-<FoundationContents />
-
-<FoundationSection title="When, not where">
-
-Two questions sort the app's docs. When in the tutor's journey does it happen? That is the phase, and it groups Flows. Where in the app does it live? That is the area, and it groups [Screens](?path=/docs/screens-overview--docs). A phase's Flows sit in folders by blueprint scenario, and a Flow's page names the path of the scenario it follows. One Screen can serve Flows in several phases: the Lesson screen serves a required lesson in Onboarding and a later lesson in Post-session.
-
-</FoundationSection>
 
 <FlowsOverview />
 
 <FoundationSection title="Reading a Flow">
 
-A Flow is named for the goal, as the person would say it: "Call off a session". A Flow only one role does carries that role in brackets. Each page is one kind:
+A Flow is named for the goal, as the person would say it: "Call off a session". If only one role does it, the name says the role in brackets. Each Flow is one of three kinds.
 
 <DocsTable>
 <thead>
@@ -35,9 +26,11 @@ A Flow is named for the goal, as the person would say it: "Call off a session". 
 </thead>
 <tbody>
 <tr><td>Happy path</td><td>The main route.</td></tr>
-<tr><td>Variant</td><td>An equally normal route, chosen by a condition.</td></tr>
-<tr><td>Exception</td><td>A rule or a failure diverting the route, and the way out of it.</td></tr>
+<tr><td>Variant</td><td>Another normal route, chosen by a condition.</td></tr>
+<tr><td>Exception</td><td>A rule or failure changes the route. The Flow shows the way out.</td></tr>
 </tbody>
 </DocsTable>
+
+Flows are grouped by phase: when they happen in the tutor's journey. [Screens](?path=/docs/screens-overview--docs) are grouped by area: where they are in the app. One Screen can serve Flows in several phases.
 
 </FoundationSection>

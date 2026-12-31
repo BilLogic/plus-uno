@@ -29,6 +29,7 @@ const CellGrid = ({
     label,
     columns,
     rowLabels = EMPTY,
+    cornerLabel,
     value,
     defaultValue,
     onValueChange,
@@ -170,7 +171,7 @@ const CellGrid = ({
             <>
                 <thead>
                     <tr>
-                        {hasRowLabels && <td className="plus-cell-grid__corner" aria-hidden="true" />}
+                        {hasRowLabels && (cornerLabel ? <th scope="col">{cornerLabel}</th> : <td aria-hidden="true" />)}
                         {columns.map((column) => <th key={column.key} scope="col">{column.label}</th>)}
                     </tr>
                 </thead>
@@ -246,6 +247,8 @@ CellGrid.propTypes = {
     })).isRequired,
     /** One name per row, shown as the row header. */
     rowLabels: PropTypes.arrayOf(PropTypes.string),
+    /** Heading over the row names. Without it the corner is an empty cell. Needs `rowLabels`. */
+    cornerLabel: PropTypes.string,
     /** Controlled cells: one array per row, with one string per column. */
     value: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)),
     /** First cells when uncontrolled. Defaults to an empty row per row label. */

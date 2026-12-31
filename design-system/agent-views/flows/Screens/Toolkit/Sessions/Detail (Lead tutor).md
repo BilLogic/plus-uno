@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Session view (Lead tutor): one session as the tutor who leads it sees it, from setting up Zoom to Reflect. Roster and Assignments come before the students: who is here, and who works with whom.
 
-**Summary:** main container `Frame`; 31 states; 6 parts.
+**Summary:** main container `Frame`; 32 states; 6 parts.
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
 ## States
 
-GetReady, SessionInfo, RosterBefore, Roster, RosterTutorAbsent, AddTutor, TutorAdded, RosterLoading, RosterFailed, AssignmentsBefore, Assignments, CopyAssignments, CopyRefused, AboveTheSchoolsNumber, EditAssignments, NeedATutor, Reassigned, NoOneToReassign, FillInArrived, GiveStudents, TwoLeads, StudentAdded, Peak, SaveFailed, RequestTutors, RequestSent, RequestFailed, RequestMessageEdited, WorkNoStudents, WorkWithStudents, WholeFlow
+GetReady, SessionInfo, RosterBefore, Roster, RosterTutorAbsent, AddTutor, TutorAdded, RosterLoading, RosterFailed, AssignmentsBefore, Assignments, CopyAssignments, CopyRefused, AboveTheSchoolsNumber, EditAssignments, NeedATutor, Reassigned, NoOneToReassign, FillInArrived, GiveStudents, TwoLeads, StudentAdded, Peak, SaveFailed, RequestTutors, RequestSent, RequestSentCounting, RequestFailed, RequestMessageEdited, WorkNoStudents, WorkWithStudents, WholeFlow
 
 ## Parts
 

@@ -88,6 +88,25 @@ describe('ScaledScreenFrame', () => {
         await waitFor(() => expect(document.activeElement).toBe(button));
     });
 
+    it('does not let the story hear the focus it loses, so an open menu stays open', async () => {
+        const { button, iframe } = renderBesideButton({ href: SCREEN_HREF });
+        fireEvent.load(iframe);
+        const heard = vi.fn();
+        iframe.contentWindow.addEventListener('focusout', heard, true);
+        /* jsdom sends the frame's window no focus events, so blur() sends the one a browser would. */
+        const lose = () => iframe.contentWindow.dispatchEvent(new Event('focusout'));
+        vi.spyOn(iframe, 'blur').mockImplementation(lose);
+        iframe.focus(); // loading handed focus back; the story takes it again
+
+        fireEvent(window, new Event('blur'));
+        await waitFor(() => expect(document.activeElement).toBe(button));
+        expect(iframe.blur).toHaveBeenCalled();
+        expect(heard).not.toHaveBeenCalled();
+
+        lose();
+        expect(heard).toHaveBeenCalledTimes(1);
+    });
+
     it('leaves focus alone until the story has finished playing', async () => {
         const { button, iframe } = renderBesideButton({ href: SCREEN_HREF });
         let finished;

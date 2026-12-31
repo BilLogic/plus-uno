@@ -8,13 +8,13 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Tutors: a supervisor's roster of tutors, listed by last name.
 
-**Summary:** main container `Frame`; 25 states; 0 parts.
+**Summary:** main container `Frame`; 26 states; 0 parts.
 
 **Source:** `design-system/src/flows/admin/tutors/`
 
 ## States
 
-MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, BulkSelection, EmailsCopied, EmailsNotCopied, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, AddOneTutor, FieldErrors, DuplicateEmail, AddDidntWork, ChooseACSV, ReadingTheFile, RowsNeedAttention, Done
+MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, BulkSelection, EmailsCopied, EmailsNotCopied, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, AddOneTutor, FieldErrors, DuplicateEmail, AddDidntWork, ChooseACSV, ReadingTheFile, RowsNeedAttention, Done, AddedOneTutor
 
 ## Parts
 

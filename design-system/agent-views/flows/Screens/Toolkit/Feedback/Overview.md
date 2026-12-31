@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Feedback: the tutor's two-week wrap. The streak names on-time reflections and says "ended with" for an earlier period; Doing well has words, no bar, and the Sidebar's Feedback count goes down as AI items are rated.
 
-**Summary:** main container `Frame`; 6 states; 2 parts.
+**Summary:** main container `Frame`; 7 states; 2 parts.
 
 **Source:** `design-system/src/flows/toolkit/feedback/`
 
 ## States
 
-Current, Earlier, NewTutor, NoRecordings, Loading, LoadError
+Current, ItemOpen, Earlier, NewTutor, NoRecordings, Loading, LoadError
 
 ## Parts
 

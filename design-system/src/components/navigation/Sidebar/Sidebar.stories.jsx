@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 
-import { Breadcrumb, Button, Frame } from '@/components';
+import { Breadcrumb, Button, Frame, VisuallyHidden } from '@/components';
 import Sidebar, {
     createOpenTabsStore,
     OpenTabsProvider,
@@ -1067,7 +1067,7 @@ const InnerSession = ({ startInner = true, ...args }) => {
     const tabs = { sessions: SESSION_TABS.slice(0, 2) };
     return (
         <Box height={520}>
-            <div data-page="session" style={{ position: 'absolute', insetBlockStart: 0, insetInlineEnd: 0 }}>Session page</div>
+            <div data-page="session" style={{ position: 'absolute', insetBlockStart: 0, insetInlineEnd: 0 }}><VisuallyHidden>Session page</VisuallyHidden></div>
             <Sidebar
                 groups={groups('tutor')}
                 account={TUTOR}

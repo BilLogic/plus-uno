@@ -21,10 +21,10 @@ export const kindColorOf = (kind) => {
 };
 
 /** Looks up a Screen entry by qualified key first, falling back to its plain display name. */
-const lookupScreen = (map, screenKey) => map?.[screenKey] ?? map?.[displayScreenName(screenKey)];
+export const lookupScreen = (map, screenKey) => map?.[screenKey] ?? map?.[displayScreenName(screenKey)];
 
 /** The heading already says "Done when", so the line under it starts with what happens. */
-export const doneWhenLine = (text = '') => text.replace(/^Done when\s+(\w)/, (_, first) => first.toUpperCase());
+export const doneWhenLine = (text = '') => text.replace(/^Done when\s+(.)/, (_, first) => first.toUpperCase());
 
 /**
  * Flow documentation page component.
@@ -271,6 +271,7 @@ FlowPage.propTypes = {
         steps: PropTypes.arrayOf(
             PropTypes.shape({
                 number: PropTypes.number,
+                title: PropTypes.string,
                 text: PropTypes.string.isRequired,
                 screen: PropTypes.string.isRequired,
                 state: PropTypes.string.isRequired,

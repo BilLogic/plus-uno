@@ -9,6 +9,7 @@ import {
     DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
+    ExampleSwitch,
     FigureRow,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
@@ -100,11 +101,15 @@ A button triggers an action and lets people know what happens next.
 
 ## In use
 
+<ExampleSwitch>
+
 <ComponentExample of={FlagDecisionScreenStories.Decided} title="Review a flag" description="Primary moves the work on, default changes what is saved, and the subtle arrows only step between flags." />
 
-<ComponentExample of={CancelSessionModalScreenStories.Form} title="Cancel a session" fit="dialog" description="Danger is for the act that removes something. Keep session, the way out, stays default." />
+<ComponentExample of={CancelSessionModalScreenStories.Form} title="Cancel session" fit="dialog" description="Danger is for the act that removes something. Keep session, the way out, stays default." />
 
 <ComponentExample of={CallOffModalScreenStories.LateCallOff} title="Ask for a swap" fit="dialog" description="The same layout asks for help instead of removing anything, so its action is primary." />
+
+</ExampleSwitch>
 
 </div>
 
