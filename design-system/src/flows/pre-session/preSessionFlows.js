@@ -116,6 +116,7 @@ export const ASK_FOR_A_SWAP = {
     steps: [
         {
             number: 1,
+            title: 'Swap: the row menu',
             text: 'Open More actions (⋯) on a scheduled session, on its row or its Calendar block, and choose Ask for a swap.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffMenu',
