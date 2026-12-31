@@ -16,7 +16,7 @@ The set is five kinds of drawing, all by one hand:
 
 | Kind | What it is for | How many |
 | --- | --- | --- |
-| Scenes | A view or card that names one moment. | 12 |
+| Scenes | A view or card that names one moment. | 11 |
 | Lesson banners | The top of a lesson card. | 24 |
 | Onboarding covers | An onboarding module. | 10 |
 | Certificate frames | The drawn border of a certificate. | 3 |
@@ -55,7 +55,6 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | `no-access` | A page, link or account the person cannot open. | An expired roster link (240). |
 | `demo-supervisor` | The Supervisor choice. Always shown beside `demo-tutor`. | Try a demo (160). |
 | `demo-tutor` | The Tutor choice. Always shown beside `demo-supervisor`. | Try a demo (160). |
-| `certified` | Onboarding is done and the tutor is certified. | Held. The certificate frame marks that moment today. |
 
 ### Empty and error states
 
