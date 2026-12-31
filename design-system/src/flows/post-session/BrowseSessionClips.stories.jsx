@@ -6,6 +6,7 @@ import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
 import * as clipsStates from '@/screens/training/clips/Clips.stories.jsx';
 import { CLIPS_PART_LINKS } from '@/screens/training/clips/clipsScreen.js';
 import { BROWSE_SESSION_CLIPS, CLIPS_STATES_PREFIX } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -48,7 +49,7 @@ export const BrowseSessionClips = {
             'screens-training-clips-overview--filtered',
         ]);
 
-        await expect(canvas.getByText(BROWSE_SESSION_CLIPS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(BROWSE_SESSION_CLIPS.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Clips' })).toHaveAttribute('href', './?path=/docs/screens-training-clips-overview--docs');
     },
 };

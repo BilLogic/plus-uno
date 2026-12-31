@@ -6,6 +6,7 @@ import * as sessionViewStates from '@/screens/admin/session-view/SessionView.sto
 import { SESSION_VIEW_DOCS_ID, SESSION_VIEW_PART_LINKS, SESSION_VIEW_STATES_PREFIX } from '@/screens/admin/session-view/sessionViewScreen.js';
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
 import { WATCH_A_SESSION_AS_IT_RUNS } from './inSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -44,6 +45,6 @@ export const WatchASessionAsItRuns = {
             'screens-admin-sessions-detail--assignments',
             'screens-admin-sessions-detail--reflect',
         ]);
-        await expect(canvas.getByText(WATCH_A_SESSION_AS_IT_RUNS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(WATCH_A_SESSION_AS_IT_RUNS.doneWhen))).toBeInTheDocument();
     },
 };

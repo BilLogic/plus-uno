@@ -23,7 +23,7 @@ Figma holds them in `color / semantics` (modes Light, Dark, Light IC and Dark IC
 
 Primitives hold raw ramps and stay hidden; bind only semantic tokens. Names read from general to specific: property, role, emphasis, state. In Figma, parts join with slashes (`color/background/danger/bold/hovered`); in CSS, drop `color` and join with dashes behind `--ds-` (`--ds-background-danger-bold-hovered`).
 
-| Part | In `color/background/danger/bold/hovered` | Values | What it says |
+| Part | In the example | Values | What it says |
 | --- | --- | --- | --- |
 | color | Namespace | `color` | Dropped in CSS. Surface and shadow tokens start with elevation. |
 | background | Property | `text` · `icon` · `border` · `background` · `link` · `surface` · `shadow` · `blanket` · `skeleton` · `interaction` · `chart` | What the color paints. |
@@ -83,7 +83,7 @@ A surface lifts by shadow, never by a different gray. Surface levels and shadows
 
 ## States
 
-Hover and press step along the token's own ladder. Focus is always a ring, never a fill (Border). AI color tokens live on AI UI › Color.
+Hover and press step along the token's own ladder. Focus is always a ring, never a fill (Border). AI color tokens live on AI UI › Look.
 
 Each ladder reads left to right: default, hovered, pressed. Focus never changes the fill.
 

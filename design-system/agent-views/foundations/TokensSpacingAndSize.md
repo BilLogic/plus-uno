@@ -10,6 +10,11 @@ Space, radius, stroke and size steps, from the raw scale to what a page, a card 
 
 ## Overview
 
-Every gap, pad, radius and size is a step on one scale. Global tokens are shared steps; Components holds what a container (Frame, Page, Section, Card, Table, Blanket, Modal, Popup) or single component needs.
+Every gap, pad, radius and size is a step on one scale.
+
+- **Primitives:** the Space, Radius, Stroke, Size, Width and Height scales, numbered by rem × 100: 050 is 0.5rem, 8px.
+- **Semantics:** Global tokens are shared steps; Components holds what a container (Frame, Page, Section, Card, Table, Blanket, Modal, Popup) or single component needs. Wider breakpoints override a token; the value shown is the one the page resolves now.
+
+Every spacing and size token, with its description and value, is in the Library, filtered to this collection.
 
 ## Related

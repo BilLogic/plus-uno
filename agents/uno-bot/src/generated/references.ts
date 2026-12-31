@@ -1127,7 +1127,7 @@ A color token that names the state it paints, such as \`--ds-background-brand-bo
 _Avoid_: "state layer", "08/12/16"
 
 **Elevation**:
-Six levels, lowest first: Sunken, Default, Raised, Overlay, Blocking and Overflow; a surface and its shadow travel together, while Overflow is shadow only. Layer tokens name z-index, not elevation; \`design-system/src/styles/ElevationOverview.mdx\` opens the Elevation folder.
+Six levels, lowest first: Sunken, Default, Raised, Overlay, Blocking and Overflow; a surface and its shadow travel together, while Overflow is shadow only. Layer tokens name z-index, not elevation; \`design-system/src/styles/ElevationUsage.mdx\` opens the Elevation folder.
 _Avoid_: "surface" for a layout box
 
 **Radius**:
@@ -1203,13 +1203,13 @@ The transition that marks a value or state changing in place, such as a count, a
 _Avoid_: "flash"
 
 **Call attention**:
-The transition that draws the eye to something the person did not ask for: a shake for an error, a pulse for new content.
+The transition that draws the eye to something the person did not ask for: a highlight on a field that needs fixing, a pulse for new content.
 _Avoid_: "alert animation"
 
 ### Design system: sound
 
 **Sound switch**:
-The single persisted setting that turns all sound off, on by default and independent of reduced motion; device volume still applies. \`design-system/src/styles/SoundSettings.mdx\` owns the setting.
+The single persisted setting that turns all sound off, on by default and independent of reduced motion; device volume still applies. \`design-system/src/styles/SoundWhenToPlay.mdx\` owns the setting.
 
 **Always silent**:
 Moments that carry no sound: Banners, field errors, blocked submits, empty states and load failures, AI generation, saves, live counts, navigation, search and filtering; also revisions, goal updates, copying, strikes, Tutor Coach flags, TIP/PIP, escalations and any concern a student can hear. \`design-system/src/styles/SoundWhenToPlay.mdx\` and its generated table own the list.

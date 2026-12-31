@@ -38,6 +38,9 @@ const effectiveOpacity = (el, svg) => {
 
 /** How many painted shapes of a tile's drawing read at MIN_OPACITY or more right now. */
 const visibleContent = (tile) => {
+  const real = tile.querySelector('[data-real-scene]');
+  // The tile's own fade is not counted, as for a drawing, whose <svg> carries it.
+  if (real) return real.getBoundingClientRect().height && real.textContent.trim() ? 1 : 0;
   const svg = tile.querySelector('svg');
   return [...svg.querySelectorAll('rect, path, circle, ellipse, line, polygon, polyline')].filter((el) => {
     if (el.closest('[data-trail]')) return false;

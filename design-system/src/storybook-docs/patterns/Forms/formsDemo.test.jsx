@@ -1,8 +1,6 @@
-import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import { SettingsPage } from './formsDemo.jsx';
 
 vi.mock('@storybook/addon-docs/blocks', () => import('@/storybook-docs/lib/addon-docs-blocks-mock.jsx'));
@@ -49,8 +47,3 @@ describe('SettingsPage (Forms › Settings page)', () => {
     });
 });
 
-describe('Forms live cases and TypeCard links', () => {
-    it('links every TypeCard anchor to a unique ComponentExample heading id in Forms.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Forms.mdx'), 4);
-    });
-});

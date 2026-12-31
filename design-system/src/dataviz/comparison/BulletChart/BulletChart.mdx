@@ -31,7 +31,7 @@ Compares each metric's value against its target as a horizontal bar and tick.
 
 ## When to use
 
-Use `BulletChart` when each metric has a goal on a 0 to 100 scale, such as
+Use `BulletChart` when each metric has a goal on a shared scale, such as
 weekly session completion rate, program attendance or a SMART competency
 benchmark. Stacking metrics lets readers scan for bars that fall short of their
 ticks.
@@ -40,8 +40,7 @@ For values without a target, use `BarChart`. For one headline value against a
 target on a dial, use `GaugeChart`. For progress toward a target over time, use
 `LineChart`.
 
-Every metric must be a percentage or a score out of 100 because the scale is
-fixed at 0 to 100.
+Metrics share one scale, 0 to 100 by default; set `max` for other units.
 
 </div>
 
@@ -117,8 +116,16 @@ Bands are off by default. Pass `bands` to draw the danger, warning and success r
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={250} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Goals didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No goals set" description="Progress appears once a target is set." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Goals didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No goals set"
+            description="Progress appears once a target is set." />
+    )
     : <BulletChart categories={categories} data={data} height={250} />}
 ```
 

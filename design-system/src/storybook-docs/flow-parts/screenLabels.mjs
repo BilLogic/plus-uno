@@ -18,6 +18,7 @@ export const SCREEN_LABELS = {
     'Training/Onboarding/Detail': 'Module',
     'Toolkit/Sessions/Overview': 'Sessions',
     'Toolkit/Sessions/Detail': 'Session view',
+    'Toolkit/Sessions/Detail (Lead tutor)': 'Session view (Lead tutor)',
     'Toolkit/Reflections/Overview': 'Reflections',
     'Toolkit/Reflections/Detail': 'Reflection',
     'Toolkit/Reflections/No-show': 'No-show',
@@ -27,6 +28,9 @@ export const SCREEN_LABELS = {
     'Admin/Tutors/Overview': 'Tutors',
     'Admin/Tutors/Detail': 'Tutor record',
     'Admin/Sessions/Overview': 'Sessions',
+    'Admin/Sessions/Detail': 'Session',
+    'Admin/Students/Overview': 'Students',
+    'Research/AI accuracy/Overview': 'AI accuracy',
     'Admin/Coaching/Overview': 'Coaching',
 };
 

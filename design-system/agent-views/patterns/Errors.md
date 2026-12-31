@@ -10,30 +10,7 @@ Where a failure shows and what it says: the place follows what failed, and the m
 
 ## By what failed
 
-Give each failure one home near its cause. Key cases shows the two submit failures: blocked and rejected.
-
-- **A field.** The error on the field, after blur. It clears once the rule is met: Forms.
-- **A view that could not load.** The error in the empty-state slot, with Try again. The header rows stay.
-- **No access.** The same slot, saying who can help. No action the person cannot take.
-- **A background job.** A danger Flag that stays, with Try again.
-- **The whole page.** A danger Banner for a condition that applies to everything on the page, for as long as it holds.
-- **A menu's options.** An "Options didn't load" row with Retry, in the menu itself.
-
-## Key cases
-
-- **Blocked submit.** Missing fields keep the Modal open, and the first comes into view with focus on it. Fill Student and Site, then click Save session to clear them.
-
-- **Rejected submit.** A server refusal sits in a danger SectionMessage above the fields. Edit and click Save session to retry.
-
-- **A Section that could not load.** Click Try again or switch view tabs; the rest of the page stays live.
-
-- **No access.**
-
-- **A failed save in the background.** Click Try again on the Flag to finish the save.
-
-- **The whole page.**
-
-- **A menu's options.** Click Retry in the menu to load the options.
+Give each failure one home near its cause.
 
 ## Usage
 
@@ -90,7 +67,7 @@ Errors reads these motion tokens and no literal duration or curve.
 | --- | --- | --- | --- |
 | appear | Call attention | `--ds-motion-appearance-fast` | Once; the message carries the meaning. |
 | field | Add or remove an item | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A field error makes room on spatial.fast, then fades in on appearance.fast; it reverses once fixed. |
-| blocked | Call attention | `--ds-motion-spatial-fast` | A blocked submit shakes once, a spring per Physics; never in Reduced mode. |
+| blocked | Update a value or state | `--ds-motion-spatial-fast` · `--ds-motion-appearance-fast` | A blocked submit marks each field and moves focus to the first; each message makes room, then fades in. Nothing moves sideways. |
 
 ## Best practices
 

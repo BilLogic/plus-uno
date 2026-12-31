@@ -413,6 +413,9 @@ function scanTopics(root) {
         if (sub === 'physics') map.motion = rel;
         else map[sub] ??= rel;
       }
+      // Sound and Elevation have no overview page: the page that opens each section answers its topic.
+      if (dir === 'foundations' && kebab === 'sound-when-to-play') map.sound = rel;
+      if (dir === 'foundations' && kebab === 'elevation-usage') map.elevation = rel;
     }
   }
   for (const sub of CONTAINER_COMPONENTS) {

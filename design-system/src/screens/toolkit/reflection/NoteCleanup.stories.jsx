@@ -16,7 +16,7 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
-    'Every change can be decided on its own inline, with no separate summary line below the field. (Bill 16 Nov)',
+    'Every change can be decided on its own inline, with no separate summary line below the field.',
 ];
 
 const sampleNote = 'iris quiet in wrd probs. paper?? got all 3 rt i think. needs more w/ 2 step';

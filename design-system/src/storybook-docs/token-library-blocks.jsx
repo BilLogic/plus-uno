@@ -10,8 +10,9 @@ import { typeStyle } from './lib/type-style.js';
 
 /**
  * Foundations ▸ Tokens ▸ Library: one searchable list of every token. Rows come
- * from the same collections as the collection pages (`docs-tokens.js`), so a
- * token added to the source shows here with no edit. A color role carries its
+ * from the generated token table (`docs-tokens.js`), so a token added to the
+ * source shows here with no edit. Each collection page links here with
+ * `&collection=<name>`, which sets the Collection filter. A color role carries its
  * light and dark value in the token table; every other row has one value.
  */
 
@@ -88,11 +89,28 @@ const copyText = async (text) => {
     }
 };
 
+/**
+ * The collection a `?collection=<name>` in the address asks for. Storybook keeps the
+ * manager's address in the parent window, so that is read first: a link followed inside
+ * the docs does not reload the preview frame.
+ */
+const collectionFromAddress = () => {
+    const searches = [];
+    try {
+        searches.push(window.parent.location.search);
+    } catch {
+        // A cross-origin parent cannot be read; the frame's own address still can.
+    }
+    searches.push(window.location.search);
+    const asked = searches.map((s) => new URLSearchParams(s).get('collection')).find(Boolean);
+    return COLLECTIONS.includes(asked) ? asked : ALL;
+};
+
 /** The Library: search with an exact-match Switch, three filters, a live count and results by collection. */
 export const TokenLibrary = () => {
     const [query, setQuery] = useState('');
     const [exact, setExact] = useState(false);
-    const [collection, setCollection] = useState(ALL);
+    const [collection, setCollection] = useState(collectionFromAddress);
     const [tier, setTier] = useState(ALL);
     const [scope, setScope] = useState(ALL);
     const [copied, setCopied] = useState({ text: '', n: 0 });

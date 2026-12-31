@@ -4,7 +4,7 @@ import BeforeYouStartPage from '@/flows/login/BeforeYouStartPage.jsx';
 import { LOGIN_USER } from '@/flows/login/fixtures.js';
 
 /**
- * Flows › Login › Before you start: the agreement step a tutor sees at first login.
+ * Login › Before you start: the agreement step a tutor sees at first login.
  * Covers the one required box, its validation, and the saving states.
  */
 export default {

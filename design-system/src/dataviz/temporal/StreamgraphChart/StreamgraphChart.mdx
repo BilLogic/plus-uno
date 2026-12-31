@@ -97,8 +97,16 @@ defaults to 400, and `sort` defaults to `false` to preserve chronological order.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment didn't load.</SectionMessage>
-    : series.length === 0 ? <EmptyState spacing="compact" header="No enrollment yet" description="Subjects appear once students enroll." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Enrollment didn't load.
+        </SectionMessage>
+    )
+    : series.length === 0 ? (
+        <EmptyState spacing="compact" header="No enrollment yet"
+            description="Subjects appear once students enroll." />
+    )
     : <StreamgraphChart categories={categories} series={series} />}
 ```
 

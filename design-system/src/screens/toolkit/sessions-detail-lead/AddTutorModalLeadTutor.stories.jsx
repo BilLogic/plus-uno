@@ -79,7 +79,8 @@ export const PartPageStory = {
     name: 'Add tutor modal (Lead tutor)',
     render: renderPage,
     play: async ({ canvasElement }) => {
-        const live = canvasElement.querySelector('section[aria-labelledby="heading-the-part"]');
+        // The part opens on its first state; the anatomy draws the default the numbers describe.
+        const live = canvasElement.querySelector('section[aria-labelledby="heading-anatomy"]');
         for (const { label, selector } of ANATOMY.filter((a) => !a.description.startsWith(OTHER_STATES))) {
             await expect(live.querySelector(selector), `anatomy "${label}" resolves`).not.toBeNull();
         }

@@ -1,14 +1,12 @@
-import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import { BorderAndTooltipCase, CODE, FailureInModal, FailureInSlot, MessageOnFieldCase } from './ErrorsCases.jsx';
 import { MessageOnField } from './ErrorsExamples.jsx';
 
 vi.mock('@storybook/addon-docs/blocks', () => import('@/storybook-docs/lib/addon-docs-blocks-mock.jsx'));
 
-describe('Errors live cases and TypeCard links', () => {
+describe('Errors live cases', () => {
     it('MessageOnField stays quiet on render, shows its message after blur with a bad value, and clears once fixed', async () => {
         const user = userEvent.setup();
         render(<MessageOnField />);
@@ -59,9 +57,5 @@ describe('Errors live cases and TypeCard links', () => {
         expect(CODE.FailureInModal).toContain('<Modal');
         expect(CODE.MessageOnField).toContain('isValidEmail');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);
-    });
-
-    it('links every TypeCard anchor to a ComponentExample heading id in Errors.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Errors.mdx'), 6);
     });
 });

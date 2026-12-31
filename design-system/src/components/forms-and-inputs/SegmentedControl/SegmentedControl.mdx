@@ -34,6 +34,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as TranscriptScreenStories from '../../../screens/admin/coaching/Transcript.stories.jsx';
+
 <Meta of={SegmentedControlStories} tags={['dev']} />
 
 <Title />
@@ -49,6 +51,14 @@ A segmented control switches how the same content is shown, such as Table or Car
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={TranscriptScreenStories.Default} title="All or flagged" description="Switches what the same transcript shows, in place." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

@@ -9,6 +9,7 @@ import {
 import { CLEAN_FADE_GAP_MS, planSwapInPlace } from '@/lib/swapMotion';
 import { PAINT } from './paint.js';
 import { CardBox, Flag, Frame, PageHeader, Popup, Rect, Row, Section, SkeletonBar } from './primitives.jsx';
+import { RealFade } from './motion-real.jsx';
 import { Pointer, SequenceStrip } from './primitives-motion.jsx';
 import { ReflowScreen } from './compositions.jsx';
 import { pair } from './motion.jsx';
@@ -262,20 +263,7 @@ const fadeScene = ({ id, title, caption, cross }) => ({
   initial: { a: 1, b: 0, gap: 0 },
   landing: { a: 0, b: 1, gap: cross ? 0 : CLEAN_FADE_GAP_MS },
   arrows: [],
-  draw: ({ a, b }) => (
-    <>
-      <Frame x={8} y={6} w={144} h={88} />
-      <PageHeader x={16} y={24} w={128} />
-      <g opacity={a}>
-        <Section x={16} y={44} w={128} h={42} rows={2} />
-      </g>
-      <g opacity={b}>
-        {[0, 1, 2].map((i) => (
-          <Row key={i} x={16} y={44 + i * 14} w={128} />
-        ))}
-      </g>
-    </>
-  ),
+  real: ({ a, b }) => <RealFade a={a} b={b} />,
   play: async (ctx) => {
     const swapPlan = planSwapInPlace();
     const fadeOut = ctx.spring('a', 0, swapPlan.outToken);

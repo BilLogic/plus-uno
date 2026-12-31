@@ -40,14 +40,10 @@ const HistogramChart = ({
             alignTicks: false,
             opposite: true
         }],
-        yAxis: [{
+        yAxis: {
             ...chartTheme.yAxis,
             title: { ...chartTheme.yAxis.title, text: 'Count' }
-        }, {
-            ...chartTheme.yAxis,
-            title: { ...chartTheme.yAxis.title, text: 'Probability' },
-            opposite: true
-        }],
+        },
         plotOptions: {
             histogram: {
                 accessibility: {

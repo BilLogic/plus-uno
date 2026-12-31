@@ -1,9 +1,7 @@
-import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
     BreadcrumbCase, CODE, OneTabSystemCase, OpenItemsDoCase, OpenItemsDontCase, TwoTabSystemsCase,
 } from './NavigationCases.jsx';
@@ -66,9 +64,5 @@ describe('Navigation live cases and links', () => {
         render(<TwoTabSystemsCase />);
         expect(screen.getAllByRole('tab')).toHaveLength(4);
         expect(CODE.OneTabSystem).toContain('<PopupSelect');
-    });
-
-    it('links every TypeCard anchor to a unique ComponentExample heading id in Navigation.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Navigation.mdx'), 4);
     });
 });

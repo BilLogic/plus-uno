@@ -124,7 +124,7 @@ export const Rulings = {
     await expect(scene(TRANSITION_DEMOS.dock, 'dock-docked').landing).toMatchObject({ p: 1, c: 1 });
     await expect(scene(TRANSITION_DEMOS.dock, 'dock-floating').landing).toMatchObject({ x: 0 });
     await expect(scene(TRANSITION_DEMOS.dock, 'dock-floating').landing).not.toHaveProperty('p');
-    // Call attention plays once and ends unmarked; the shake is only the blocked Modal's.
+    // Call attention plays once and ends unmarked; nothing shakes.
     await expect(scene(TRANSITION_DEMOS.attention, 'attention-once').landing).toMatchObject({ h: 0, seen: 1 });
     await expect(scene(TRANSITION_DEMOS.errModal, 'err-modal-do').landing).toMatchObject({ h: 1, m: 1 });
     await expect(scene(TRANSITION_DEMOS.errModal, 'err-modal-do').landing).not.toHaveProperty('shook');

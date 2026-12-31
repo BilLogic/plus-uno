@@ -508,14 +508,14 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/foundations-elevation--docs" }
-  to = "/storybook/?path=/docs/foundations-visual-elevation-overview--docs"
+  to = "/storybook/?path=/docs/foundations-visual-elevation-usage--docs"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/foundations-visual-elevation--docs" }
-  to = "/storybook/?path=/docs/foundations-visual-elevation-overview--docs"
+  to = "/storybook/?path=/docs/foundations-visual-elevation-usage--docs"
   status = 301
   force = true
 
@@ -628,7 +628,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/foundations-sound-overview--docs" }
-  to = "/storybook/?path=/docs/foundations-expression-sound-overview--docs"
+  to = "/storybook/?path=/docs/foundations-expression-sound-when-to-play--docs"
   status = 301
   force = true
 
@@ -649,14 +649,14 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/foundations-sound-with-motion--docs" }
-  to = "/storybook/?path=/docs/foundations-expression-sound-with-motion--docs"
+  to = "/storybook/?path=/docs/foundations-expression-sound-sounds--docs#foundation-with-motion"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/foundations-sound-settings-and-accessibility--docs" }
-  to = "/storybook/?path=/docs/foundations-expression-sound-settings-and-accessibility--docs"
+  to = "/storybook/?path=/docs/foundations-expression-sound-when-to-play--docs#foundation-settings-and-accessibility"
   status = 301
   force = true
 
@@ -9066,21 +9066,21 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/tech-stack-font-awesome--docs" }
-  to = "/storybook/?path=/docs/get-started-develop-font-awesome--docs"
+  to = "/storybook/?path=/docs/get-started-develop-tech-stack--docs#foundation-font-awesome"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/tech-stack-highcharts--docs" }
-  to = "/storybook/?path=/docs/get-started-develop-highcharts--docs"
+  to = "/storybook/?path=/docs/get-started-develop-tech-stack--docs#foundation-highcharts"
   status = 301
   force = true
 
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/tech-stack-motion--docs" }
-  to = "/storybook/?path=/docs/get-started-develop-motion--docs"
+  to = "/storybook/?path=/docs/get-started-develop-tech-stack--docs#foundation-motion"
   status = 301
   force = true
 
@@ -9160,6 +9160,105 @@
   from = "/storybook/"
   query = { path = "/docs/components-forms-and-inputs-form--docs" }
   to = "/storybook/?path=/docs/components-forms-and-inputs-label-and-caption--docs"
+  status = 301
+  force = true
+
+# On 2026-12-30 the thin and duplicate docs pages were merged: each old id lands where its content went.
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/get-started-design--docs" }
+  to = "/storybook/?path=/docs/get-started-about--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/get-started-develop-font-awesome--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-tech-stack--docs#foundation-font-awesome"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/get-started-develop-highcharts--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-tech-stack--docs#foundation-highcharts"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/get-started-develop-motion--docs" }
+  to = "/storybook/?path=/docs/get-started-develop-tech-stack--docs#foundation-motion"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/foundations-expression-sound-overview--docs" }
+  to = "/storybook/?path=/docs/foundations-expression-sound-when-to-play--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/foundations-expression-sound-with-motion--docs" }
+  to = "/storybook/?path=/docs/foundations-expression-sound-sounds--docs#foundation-with-motion"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/foundations-expression-sound-settings-and-accessibility--docs" }
+  to = "/storybook/?path=/docs/foundations-expression-sound-when-to-play--docs#foundation-settings-and-accessibility"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/foundations-visual-elevation-overview--docs" }
+  to = "/storybook/?path=/docs/foundations-visual-elevation-usage--docs"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/foundations-visual-elevation-accessibility--docs" }
+  to = "/storybook/?path=/docs/foundations-accessibility--docs#foundation-contrast"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-foundations-color--docs" }
+  to = "/storybook/?path=/docs/ai-ui-foundations-look--docs#foundation-color"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-foundations-elevation--docs" }
+  to = "/storybook/?path=/docs/ai-ui-foundations-look--docs#foundation-elevation"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-foundations-motion--docs" }
+  to = "/storybook/?path=/docs/ai-ui-foundations-look--docs#foundation-motion"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-components-button--docs" }
+  to = "/storybook/?path=/docs/components-buttons-button--docs&tab=plus-usage#keep-one-ai-button-to-a-region-for-an-action-that-calls-the-ai"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/storybook/"
+  query = { path = "/docs/ai-ui-components-skills-tag--docs" }
+  to = "/storybook/?path=/docs/ai-ui-components-prompt-input--docs#skills-tag"
   status = 301
   force = true
 

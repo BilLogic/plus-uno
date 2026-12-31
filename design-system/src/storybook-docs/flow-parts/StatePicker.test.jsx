@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest';
-import { groupAndLabel, buildGroupedOptions } from './StatePicker.jsx';
+import React from 'react';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, it, expect } from 'vitest';
+import { StatePicker, groupAndLabel, buildGroupedOptions } from './StatePicker.jsx';
 import { getScreenStoryId } from './ScreenPage.jsx';
 
 describe('groupAndLabel', () => {
@@ -90,5 +93,31 @@ describe('Storybook CSF story IDs', () => {
         const prefix = 'screens-toolkit-sessions-overview';
         const id = getScreenStoryId(prefix, 'ScheduleCalendar');
         expect(id).toBe('screens-toolkit-sessions-overview--schedule-calendar');
+    });
+});
+
+describe('a linked state', () => {
+    const start = window.location.href;
+    afterEach(() => {
+        cleanup();
+        window.history.replaceState(null, '', start);
+    });
+    const stories = { First: { name: 'First state' }, Second: { name: 'Second state' } };
+    const draw = () => render(<StatePicker stories={stories} stateKeys={['First', 'Second']} renderFrame={(story) => <p>{`Showing ${story.name}`}</p>} />);
+
+    it('opens on the state a docs address names, and writes the one picked', async () => {
+        window.history.replaceState(null, '', '/iframe.html?viewMode=docs&state=Second');
+        draw();
+        expect(screen.getByText('Showing Second state')).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('combobox', { name: 'State' }));
+        await userEvent.click(await within(document.body).findByRole('option', { name: 'First state' }));
+        expect(new URLSearchParams(window.location.search).get('state')).toBe('First');
+    });
+
+    it('leaves the address alone outside a docs page', () => {
+        window.history.replaceState(null, '', '/iframe.html?viewMode=story&state=Second');
+        draw();
+        expect(screen.getByText('Showing First state')).toBeInTheDocument();
     });
 });

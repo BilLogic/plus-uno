@@ -8,7 +8,7 @@ Four shadows, in layer order. The higher ones are stronger on purpose, so a floa
 | --- | --- | --- |
 | `--ds-shadow-raised` | Page · Raised | The primary card, a grabbed control |
 | `--ds-shadow-overflow` | Layer 2 · Navigation | A sticky header or column once content scrolls under it |
-| `--ds-shadow-overlay` | Layer 3 · Non-blocking overlay | Popups, Flag, floating Sidebar and Panel, a hovered clickable Card, a dragged Card |
+| `--ds-shadow-overlay` | Layer 3 · Non-blocking overlay | Popups, Flag, floating Sidebar and Panel, a hovered raised Card, a dragged Card |
 | `--ds-shadow-blocking` | Layer 4 · Blocking overlay | The Modal, on the Blanket |
 
 **Kind:** Foundation

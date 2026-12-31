@@ -130,7 +130,7 @@ export const StatusTag = ({
 
     if (isMenu) {
         if (!rest['aria-label']) {
-            warn('A Status tag with a `menu` needs an `aria-label` naming the field and the record: "Attendance, Hermione Granger: Present".');
+            warn('A Status tag with a `menu` needs an `aria-label` naming the field and the record: "Attendance, Ana Ruiz: Present".');
         }
         const cap = typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth;
         const trigger = (
@@ -238,7 +238,7 @@ StatusTag.propTypes = {
     trailingMetricAppearance: PropTypes.oneOf(COUNT_TAG_APPEARANCES),
     /** The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. */
     maxWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    /** The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: "Attendance, Hermione Granger: Present". */
+    /** The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: "Attendance, Ana Ruiz: Present". */
     menu: PropTypes.node,
     /** Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. */
     open: PropTypes.bool,

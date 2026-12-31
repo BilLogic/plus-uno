@@ -93,12 +93,12 @@ describe('answerDocsQuery', () => {
 describe('findPage and resolvePageLinks', () => {
     const entries = [
         { title: 'Foundations/Visual/Color', name: 'Color', id: 'foundations-visual-color--docs', type: 'docs' },
-        { title: 'AI UI/Foundations/Color', name: 'Color', id: 'ai-ui-foundations-color--docs', type: 'docs' },
+        { title: 'AI UI/Foundations/Look', name: 'Look', id: 'ai-ui-foundations-look--docs', type: 'docs' },
         { title: 'Components/Buttons/Button', name: 'Button', id: 'button--docs', type: 'docs' },
         { title: 'Tag', name: 'Tag', id: null, type: null },
     ];
     it('matches the exact title first, then a title ending in it, then a name', () => {
-        expect(findPage('AI UI/Foundations/Color', entries).id).toBe('ai-ui-foundations-color--docs');
+        expect(findPage('AI UI/Foundations/Look', entries).id).toBe('ai-ui-foundations-look--docs');
         expect(findPage('forms and inputs/button/button', entries).id).toBe('button--docs');
         expect(findPage('Button', entries).id).toBe('button--docs');
     });

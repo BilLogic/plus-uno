@@ -3,10 +3,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 
 import * as EmptyStories from './Empty.stories.jsx';
-import { STAGE, SMALL_STAGE, TYPE_STAGE } from './emptyDemo.jsx';
 import { CODE, BareStringCase, HeaderOverNothingCase, ReplacedTableCase, WhatBelongsHereCase } from './EmptyCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -40,12 +38,15 @@ import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 Choose among four situations to set the wording and available action. See <a target="_top" href="./?path=/docs/components-messaging-empty-state--docs">Empty state</a> for props.
 
-<TypeGrid>
-<TypeCard of={EmptyStories.TypeFirstUse} to="#first-use" title="First use" stage={TYPE_STAGE}>Nothing has been added yet. Say what will appear and give the one action that adds it, if this person can.</TypeCard>
-<TypeCard of={EmptyStories.TypeNoMatches} to="#no-matches-in-a-table" title="No matches" stage={TYPE_STAGE}>A search or filter matched nothing. Name what is active and offer "Reset filters".</TypeCard>
-<TypeCard of={EmptyStories.TypeAllDone} to="#all-done" title="All done" stage={TYPE_STAGE}>The person finished everything. Say so, and when more arrives. No action.</TypeCard>
-<TypeCard of={EmptyStories.TypeCantShow} to="#a-load-failure" title="Can't show" stage={TYPE_STAGE}>The data could not load, or this person has no access. Say why and give a way forward: Try again, or who can help.</TypeCard>
-</TypeGrid>
+<ComponentExample of={EmptyStories.TypeFirstUse} title="First use" description="Nothing has been added yet. Say what will appear and give the one action that adds it, if this person can. Click Add students to fill the group." />
+
+<ComponentExample of={EmptyStories.KeyNoMatchesInTable} title="No matches in a table" description="A search or filter matched nothing. Name what is active and offer &quot;Reset filters&quot;. The empty state replaces the whole table: no column headers, no footer. Click Reset filters or switch view tabs to bring back the rows." />
+
+<ComponentExample of={EmptyStories.TypeAllDone} title="All done" description="The person finished everything. Say so, and when more arrives. No action." />
+
+<ComponentExample of={EmptyStories.KeyLoadFailure} title="A load failure" description="The data could not load. Say why and give a way forward. Click Try again or switch view tabs to retry loading." />
+
+<ComponentExample of={EmptyStories.TypeNoAccess} title="No access" description="This person has no access. Say why, and who can help." />
 
 </div>
 
@@ -55,34 +56,17 @@ Choose among four situations to set the wording and available action. See <a tar
 
 The place sets the spacing. The alignment and the words stay the same.
 
-<TypeGrid>
-<TypeCard of={EmptyStories.PlaceFullPage} to="#a-full-page" title="A full page" stage={STAGE}>The block and its text are centered on the page, the picture above the text.</TypeCard>
-<TypeCard of={EmptyStories.PlaceTable} to="#no-matches-in-a-table" title="In a table" stage={STAGE}>The empty state replaces the whole table: no column headers, no footer. The block and its text are centered.</TypeCard>
-<TypeCard of={EmptyStories.PlaceCard} to="#in-a-card" title="In a card" stage={SMALL_STAGE}>Compact: a smaller picture and heading, the block and its text centered in the card. Several cards at once drop their pictures and use Subtle actions.</TypeCard>
-<TypeCard of={EmptyStories.PlacePanel} to="#in-a-panel" title="In a Panel" stage={SMALL_STAGE}>The Details Panel when its record was removed: the block at the top of the body, with a way back.</TypeCard>
-</TypeGrid>
+<ComponentExample of={EmptyStories.PlaceFullPage} title="A full page" description="The block and its text are centered on the page, the picture above the text. Click Add students to populate the page." />
+
+<ComponentExample of={EmptyStories.PlaceCard} title="In a card" description="Compact: a smaller picture and heading, centered in the card. Several cards at once drop their pictures and use Subtle actions." />
+
+<ComponentExample of={EmptyStories.PlacePanel} title="In a Panel" description="The Details Panel when its record was removed: the block at the top of the body, with a way back. Click Back to sessions to return to the table." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Key cases
-
-<ComponentExample of={EmptyStories.TypeFirstUse} title="First use" description="Click Add students to fill the group." />
-
-<ComponentExample of={EmptyStories.TypeAllDone} title="All done" />
-
-<ComponentExample of={EmptyStories.PlaceFullPage} title="A full page" description="Click Add students to populate the page." />
-
-<ComponentExample of={EmptyStories.PlaceCard} title="In a card" />
-
-<ComponentExample of={EmptyStories.PlacePanel} title="In a Panel" description="Click Back to sessions to return to the table." />
-
-<ComponentExample of={EmptyStories.KeyNoMatchesInTable} title="No matches in a table" description="Click Reset filters or switch view tabs to bring back the rows." />
-
-<ComponentExample of={EmptyStories.KeyLoadFailure} title="A load failure" description="Click Try again or switch view tabs to retry loading." />
-
-<ComponentExample of={EmptyStories.TypeNoAccess} title="No access" />
 
 <ComponentExample of={EmptyStories.KeyEmptyBoxNothingYet} title="Empty box: nothing yet" description="Sunken, card-rounded box with a default button repeating the title row's primary action." />
 

@@ -35,7 +35,6 @@ const renderPage = () => (
     <PartPage
         figmaNode="16882:362879"
         part="ExperimentsTable"
-        statePicker
         flow="Research"
         component={Staged}
         stories={stories}

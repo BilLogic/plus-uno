@@ -19,7 +19,7 @@ export const Anatomy = {
             dismissible={false}
             actions={[{ text: 'See schedule', href: '#schedule' }]}
         >
-            School B has a late start. Sessions begin at 10:30 AM ET.
+            School B has a late start. Sessions begin at 10:30 AM.
         </SectionMessage>
     ),
     play: async ({ canvas }) => {

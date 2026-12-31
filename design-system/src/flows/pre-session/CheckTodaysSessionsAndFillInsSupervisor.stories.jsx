@@ -6,6 +6,7 @@ import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import { HOME_DOCS_ID, HOME_PART_LINKS, HOME_STATES_PREFIX } from '@/screens/home/home/homeScreen.js';
 import { CHECK_TODAYS_SESSIONS_AND_FILL_INS } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -50,7 +51,7 @@ export const CheckTodaysSessionsAndFillInsSupervisor = {
         ]);
 
         // 3. Done when text
-        await expect(canvas.getByText(CHECK_TODAYS_SESSIONS_AND_FILL_INS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(CHECK_TODAYS_SESSIONS_AND_FILL_INS.doneWhen))).toBeInTheDocument();
 
         // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });

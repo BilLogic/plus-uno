@@ -15,7 +15,7 @@ export default {
 export const ContrastPairings = {
     render: () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-            <ModeCompare>
+            <ModeCompare title="Text on fills">
                 {() => (
                     <Card
                         title="Algebra B · Lincoln Middle"

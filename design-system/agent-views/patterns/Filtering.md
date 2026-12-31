@@ -12,12 +12,6 @@ How a person narrows a collection, with filters in the Section's header in one o
 
 Choose a tier by the number of categories and the length of their lists. See Best practices for when to move filters into a menu.
 
-- **1 · Quick filters.** One to three categories, each a short list: a "Field: value" trigger per category opening its own list, applied as you pick.
-- **2a · Menu, one category.** The Filter icon button opens one list, applied as you pick. No footer.
-- **2b · Menu, side by side.** Two or three categories with short lists in columns, with Clear and Apply at the end.
-- **2c · Menu, stacked.** Four or more categories, or long lists, stacked, with Clear and Apply at the end.
-- **3 · Filter side.** Filtering is the main job: a side at the Section's start, "Reset filters" at its top and a count beside each category. The Section draws its own `side` at the end, so the example sets this one inside the Section's body.
-
 ## What is on
 
 The control that holds a filter shows it: the FilterButton's count, or the Filter icon button's own count on the selected fill. No row of tags under the header.

@@ -12,14 +12,9 @@ A value someone could change but this person cannot right now. It stays in the t
 
 Choose how to show a value by who can change it and what prevents editing.
 
-- **Read-only.** Someone can change it; this person cannot right now. Neutral fill, full contrast, the reason in the caption.
-- **Plain text.** Nobody ever changes it here. It is a label and a value, not a field.
-
 The third case is Disabled: the value waits on something fixable on this screen. It is faded and out of the tab order, and it is never swapped with read-only.
 
 ## Key cases
-
-- **A read-only field.** Neutral fill, full contrast, no hover change. It is in the tab order, the value can be selected and copied, and the caption says why. Tab into the field to select and copy the value.
 
 - **A Select and a date.** Select hides its angle and DatePicker its calendar button; the value reads as text on the neutral fill.
 
@@ -28,8 +23,6 @@ The third case is Disabled: the value waits on something fixable on this screen.
 - **A whole form someone else owns.** A tutor reads a session the supervisor set: the title is the page's h1 and the fields sit straight on the Page, every one read-only, one caption on the group, no Save.
 
 - **A long value.** A read-only value is shown whole. A TextArea grows with its text to 10 lines; for a longer value, set its rows to show all of it.
-
-- **Plain text.** Static details sit in a definition list inside a details Section, with no input border or tab stop.
 
 ## Usage
 

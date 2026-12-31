@@ -1,9 +1,7 @@
-import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
     CODE,
     CountOnIconCase,
@@ -72,10 +70,6 @@ describe('Filtering live cases and links', () => {
 
         await user.click(screen.getByRole('button', { name: /^Filters/ }));
         expect(await screen.findByRole('checkbox', { name: 'Grade 7' })).toBeInTheDocument();
-    });
-
-    it('links every TypeCard anchor to a unique ComponentExample heading id in Filtering.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Filtering.mdx'), 5);
     });
 
     it('prints each pair\'s own source, as a consumer writes it', () => {

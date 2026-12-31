@@ -91,10 +91,6 @@ export const Content = () => {
     return (
         <div style={ratingCol}>
             <section>
-                <span style={{ display: 'block', marginBottom: 'var(--stack-md)', ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>BASELINE RATING</span>
-                <p className="body-default" style={{ marginBottom: 'var(--stack-lg)', color: 'var(--ds-text-subtle)' }}>
-                    Labeled comments-style rating with a required indicator.
-                </p>
                 <Rating
                     id="rating-content"
                     label="How was the session?"

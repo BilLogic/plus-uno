@@ -62,6 +62,11 @@ Focus tells the user the field accepts input. The field draws its own focus ring
 Do: The placeholder hints at what can be asked.
 Don't: The placeholder describes the control.
 
+### Name the action on a skills tag. {#name-the-action-on-a-skills-tag}
+
+Do: One tag that names the action, with its icon.
+Don't: Purple tags that name no action.
+
 ### Give each file its own `id`. {#give-each-file-its-own-id}
 
 Two pasted pictures are often both "image.png". Without an `id` they are told apart by their order.
@@ -113,13 +118,23 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 ## Parts
 
 1. **Attachments** (optional). Staged files as File item rows, inside the field above the text.
-2. **Skills tag** (optional). The one picked AI skill, as a removable tag.
+2. **Skills tag** (optional). The one picked AI skill, as a removable tag (below).
 3. **Text area.** Grows from one line to five, then scrolls. Named by `label`.
 4. **Tools** (optional). At the toolbar's start: the start slot, attach and Skills.
 5. **Actions** (optional). Extra controls beside the send button.
 6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
 7. **Skill list** (while open). Icon, name and description, `--stack-lg` above the composer. It closes when nothing matches. It scrolls past 256, or sooner when the screen has less room. The `@` list has the same rows and offset, and the icon is optional there.
 8. **Refusal** (after files are turned away that the drag could not tell were wrong). Below the field. Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
+
+### Skills tag
+
+An AI skill is a named, exact action the AI can run, picked by a person in the composer. The skills tag is not a component of its own: it is a Tag used this way. PLUS ships no AI skill yet, so the names here are examples.
+
+1. **Icon.** The skill's own icon, at 12, in front of the name.
+2. **Name.** The action, worded as what it does.
+3. **Remove.** Only in the composer, where Remove or Backspace at the very start of the text takes the tag off. A sent message's tag shows above the text, read-only.
+
+In the composer the tag sits above the text, one per message. Typing "/" at the start of a word, or pressing Skills, opens the list; picking a skill adds the tag and removes what was typed after "/". The tag stays neutral. It takes a color only once PLUS groups its skills, and then the color names the group, never the status of a run.
 
 ### States
 
@@ -171,7 +186,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | `startSlot` | node | — | An extra control at the start of the toolbar. |
 | `attachments` | arrayOf | `NO_ITEMS` | Staged files, as `FileItem` props, shown above the text. Only `status="done"` files send. |
 | `onAddFiles` | func | — | Called with the files and how they came in: `drop`, `paste` or `pick`. Adds the attach button. |
-| `accept` | string or arrayOf | — | File types to take, such as `['.pdf']` or `'image/ '`. A file of another type is turned away, however it arrives, and named under the field. |
+| `accept` | string or arrayOf | — | File types to take, such as `['.pdf']` or `'image/*'`. A file of another type is turned away, however it arrives, and named under the field. |
 | `maxFiles` | number | — | The most files a message takes, counting `attachments`. |
 | `skills` | arrayOf | `NO_ITEMS` | AI skills a person can pick. With none there is no Skills button and no `/` list. |
 | `history` | arrayOf | `NO_ITEMS` | Earlier messages, oldest first. ArrowUp on the first line brings the last one back; ArrowDown past the newest returns the draft. |

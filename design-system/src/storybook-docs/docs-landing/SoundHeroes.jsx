@@ -1,8 +1,8 @@
 import React from "react";
 import { PAINT, HAIRLINE } from "../illustrations/paint.js";
 import { CardBox, Rect, SkeletonBar } from "../illustrations/primitives.jsx";
-import { Waveform, SpringTrail } from "../illustrations/shapes.jsx";
-import { chime, doubleChime, spring, swell, tap } from "../illustrations/shapes-geometry.js";
+import { Waveform } from "../illustrations/shapes.jsx";
+import { chime, doubleChime, swell, tap } from "../illustrations/shapes-geometry.js";
 import { HeroDrawing } from "./HeroDrawing.jsx";
 
 /**
@@ -18,18 +18,6 @@ const PlayButton = ({ cx, cy, on }) => (
     <circle cx={cx} cy={cy} r={9} fill={on ? PAINT.accent : PAINT.cardSurface} stroke={on ? undefined : PAINT.illustrationEdge} style={HAIRLINE} />
     <path d={`M${cx - 2.5} ${cy - 4} L${cx + 4} ${cy} L${cx - 2.5} ${cy + 4} Z`} fill={on ? PAINT.buttonPrimaryText : PAINT.annotation} />
   </g>
-);
-
-/** Three sounds as three waveforms: a tap, a chime, a swell. The chime is ringed. */
-export const OverviewHero = () => (
-  <HeroDrawing>
-    <CardBox x={-65} y={15} w={130} h={130} />
-    <Waveform x={-52} y={15} w={108} h={130} n={24} envelope={tap} tone={PAINT.annotation} />
-    <CardBox x={85} y={5} w={130} h={150} accent />
-    <Waveform x={98} y={5} w={108} h={150} n={24} envelope={doubleChime} accent />
-    <CardBox x={235} y={15} w={130} h={130} />
-    <Waveform x={248} y={15} w={108} h={130} n={24} envelope={swell} tone={PAINT.annotation} />
-  </HeroDrawing>
 );
 
 /** A run of events along one line; only three of them make a sound. */
@@ -71,45 +59,6 @@ export const WhenToPlayHero = () => (
   </HeroDrawing>
 );
 
-/** Two stacked tracks: the shape's motion above, the sound below, one tick where it lands. */
-export const WithMotionHero = () => {
-  const L = -60;
-  const R = 360;
-  const n = 12;
-  const step = 0.075;
-  const advance = 33;
-  const still = 14;
-  const landIndex = Array.from({ length: n }, (_, i) => i).find((i) => spring(i * step) >= 1);
-  const land = L + still / 2 + landIndex * advance;
-  const soundY = 122;
-  const waveW = R - land;
-  return (
-    <HeroDrawing>
-      <CardBox x={-80} y={-4} w={460} h={168} />
-      {Array.from({ length: 41 }, (_, k) => {
-        const x = L + ((R - L) * k) / 40;
-        return <line key={k} x1={x} x2={x} y1={k % 8 === 0 ? 3 : 6} y2={11} stroke={k % 8 === 0 ? PAINT.annotation : PAINT.axis} style={HAIRLINE} />;
-      })}
-      <line x1={-72} x2={372} y1={83} y2={83} stroke={PAINT.axis} style={HAIRLINE} />
-      {/* track heads: a shape for motion, bars for sound */}
-      <Rect x={-72} y={42} w={6} h={6} fill={PAINT.annotation} corner="shape" />
-      <Rect x={-72} y={119} w={1.5} h={6} fill={PAINT.annotation} corner="full" />
-      <Rect x={-69} y={117} w={1.5} h={10} fill={PAINT.annotation} corner="full" />
-      <SpringTrail x={L} y={0} w={R - L} h={75} n={n} still={still} step={step} advance={advance} accent accentAll />
-      <line x1={L} x2={land} y1={soundY} y2={soundY} stroke={PAINT.axis} style={HAIRLINE} />
-      <Waveform x={land} y={soundY - 30} w={waveW} h={60} n={Math.floor(waveW / 4.5)} envelope={chime} accent />
-      {/* the sync tick through both tracks */}
-      <Rect x={land - 0.5} y={2} w={1} h={156} fill={PAINT.accent} />
-      <Rect x={land - 3.5} y={0} w={7} h={8} fill={PAINT.accent} corner="shape" />
-      {/* 25.25 is the trail's dashed target row: top 11 (y + still/2 + 4) plus a quarter of the 57-unit run */}
-      <g data-sync="">
-        <circle cx={land} cy={25.25} r={3} fill={PAINT.cardSurface} stroke={PAINT.accent} style={HAIRLINE} />
-        <circle cx={land} cy={soundY} r={3} fill={PAINT.cardSurface} stroke={PAINT.accent} style={HAIRLINE} />
-      </g>
-    </HeroDrawing>
-  );
-};
-
 /** The library as a list: play, waveform, name; one sound playing. */
 export const SoundsHero = () => {
   const x = -20;
@@ -140,22 +89,3 @@ export const SoundsHero = () => {
     </HeroDrawing>
   );
 };
-
-/** Sound turned off and the volume down: the person decides. */
-export const SettingsHero = () => (
-  <HeroDrawing>
-    <CardBox x={0} y={15} w={300} h={130} />
-    <SkeletonBar x={20} y={36} w={80} h={6} heading />
-    <SkeletonBar x={20} y={47} w={120} h={4} />
-    <g data-switch="off">
-      <Rect x={220} y={34} w={48} h={24} fill={PAINT.placeholderText} corner="full" />
-      <circle cx={235} cy={46} r={9} fill={PAINT.cardSurface} stroke={PAINT.illustrationEdge} style={HAIRLINE} />
-    </g>
-    <Rect x={20} y={90} w={200} h={4} fill={PAINT.placeholderText} corner="full" />
-    <Rect x={20} y={90} w={60} h={4} fill={PAINT.accent} corner="full" />
-    <circle cx={80} cy={92} r={8} fill={PAINT.cardSurface} stroke={PAINT.accent} style={HAIRLINE} />
-    <g opacity={0.5}>
-      <Waveform x={230} y={79.5} w={54} h={25} n={12} envelope={swell} tone={PAINT.annotation} />
-    </g>
-  </HeroDrawing>
-);

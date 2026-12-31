@@ -7,7 +7,8 @@ import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inline-xl)', alignItems: 'center' };
-const title = (name) => name.charAt(0).toUpperCase() + name.slice(1);
+const LABELS = { ai: 'AI' };
+const title = (name) => LABELS[name] ?? (name.charAt(0).toUpperCase() + name.slice(1)).replace('-', ' ');
 
 export default {
     title: 'Components/Buttons/Link button',

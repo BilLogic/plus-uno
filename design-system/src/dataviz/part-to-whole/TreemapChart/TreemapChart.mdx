@@ -20,7 +20,7 @@ Splits a rectangle into labeled tiles sized by each part's share of the total.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>Two five-part treemaps, each tile a categorical color and labeled with its name.</>}>
+<DocsCanvasShell attachSourceBelow description={<>A five-part treemap in categorical colors, and a seven-part one on a single hue.</>}>
     <Canvas of={TreemapChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -104,8 +104,16 @@ least by default; pass `sort={false}` to preserve input order.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Tutoring hours didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No hours yet" description="Hours appear after a session is logged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Tutoring hours didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No hours yet"
+            description="Hours appear after a session is logged." />
+    )
     : <TreemapChart data={data} />}
 ```
 

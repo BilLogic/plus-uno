@@ -87,7 +87,7 @@ export const SpeedSlowsThePlayback = {
 /** The two ends of the dial, as a Popup opening. */
 export const StiffAndSoft = story(PLAYGROUND_DEMOS.extremes);
 
-/** The blocked Save shakes once and comes to rest. */
+/** A stiff spring kicked sideways comes to rest. No component shakes. */
 export const TheShake = story(PLAYGROUND_DEMOS.shake);
 
 /** The three Productive speeds, each on its own job. */

@@ -60,8 +60,10 @@ const Swatch = ({ token, kind = 'background', on }) => {
     );
 };
 
+const SWATCH_TITLES = { text: 'Text', icon: 'Icons', border: 'Borders', background: 'Backgrounds', surface: 'Surfaces' };
+
 const Swatches = ({ tokens, kind, on }) => (
-    <ModeCompare>
+    <ModeCompare title={SWATCH_TITLES[kind]}>
         <div style={grid()}>
             {tokens.map((t) => <Swatch key={t} token={t} kind={kind} on={on} />)}
         </div>
@@ -80,7 +82,7 @@ const action = {
 
 /** The interface a tutor sees, drawn in both modes from the same tokens. */
 export const Overview = () => (
-    <ModeCompare>
+    <ModeCompare title="A session card">
         <div
             style={{
                 display: 'flex',
@@ -93,7 +95,7 @@ export const Overview = () => (
             }}
         >
             <span style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>Session with Maya</span>
-            <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>Tuesday, June 3 · 11:00 am</span>
+            <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>Tuesday, June 3 · 11:00 AM</span>
             <span style={{ display: 'inline-flex', gap: 'var(--inline-md)', flexWrap: 'wrap' }}>
                 <span style={{ ...typeStyle('body-sm'), padding: '0 var(--pad-x-xs)', borderRadius: 'var(--radius-md)', background: 'var(--ds-background-success)', color: 'var(--ds-text-success)' }}>Confirmed</span>
                 <span style={{ ...typeStyle('body-sm'), padding: '0 var(--pad-x-xs)', borderRadius: 'var(--radius-md)', background: 'var(--ds-background-warning)', color: 'var(--ds-text-warning)' }}>Reflection due</span>
@@ -134,7 +136,7 @@ const STATUSES = ['danger', 'warning', 'success', 'information', 'discovery'];
 
 /** Each status role at its four emphasis levels, each with its partner text. */
 export const StatusRoles = () => (
-    <ModeCompare>
+    <ModeCompare title="Status roles">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
             {STATUSES.map((role) => (
                 <div key={role} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -170,7 +172,7 @@ const SMART = [
 
 /** The five SMART subjects: tag fill, illustration body, bold fill, text and edge. */
 export const SmartSubjects = () => (
-    <ModeCompare>
+    <ModeCompare title="SMART subjects">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
             {SMART.map(([key, title]) => (
                 <div key={key} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'var(--inline-md)', alignItems: 'center' }}>
@@ -231,7 +233,7 @@ const MeasuredPair = ({ fg, bg, bar }) => {
 };
 
 export const PartnerPairs = () => (
-    <ModeCompare>
+    <ModeCompare title="Partner pairs">
         <div style={grid()}>
             {PAIRS.map((p) => <MeasuredPair key={p.fg + p.bg} {...p} />)}
         </div>

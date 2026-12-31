@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as tutorsStates from '@/screens/admin/tutors/Tutors.stories.jsx';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { EXPORT_THE_TUTOR_LIST, TUTORS_STATES_PREFIX } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -39,7 +40,7 @@ export const ExportTheTutorList = {
             'screens-admin-tutors-overview--export-this-list',
             'screens-admin-tutors-overview--export-selected-rows',
         ]);
-        await expect(canvas.getByText(EXPORT_THE_TUTOR_LIST.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(EXPORT_THE_TUTOR_LIST.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-overview--docs');
     },
 };

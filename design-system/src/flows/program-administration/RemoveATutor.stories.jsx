@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as tutorRecordStates from '@/screens/admin/tutor-record/TutorRecord.stories.jsx';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
 import { REMOVE_A_TUTOR, TUTOR_RECORD_STATES_PREFIX } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -39,7 +40,7 @@ export const RemoveATutor = {
             'screens-admin-tutors-detail--record',
             'screens-admin-tutors-detail--remove-tutor',
         ]);
-        await expect(canvas.getByText(REMOVE_A_TUTOR.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(REMOVE_A_TUTOR.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutor record' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-detail--docs');
     },
 };

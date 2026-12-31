@@ -1,7 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { AiMessage, PromptInput, PromptStarters, Card } from '@/components';
+import { AiMessage, Card } from '@/components';
+import { ModeTable } from './ModeTable.jsx';
 import * as ModeStories from './AiModeDemos.stories.jsx';
-import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
+import { ComponentExample, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
 
 <Meta title="AI UI/You ask the AI" />
@@ -20,84 +21,23 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 
 </FoundationSection>
 
-<FoundationSection title="What it is">
+<FoundationSection title="When to use it">
 
-In this mode the person asks and the AI answers. It is a chat about the current page, so it knows which session, student or report the person is looking at. It is one of four modes, and the only one the person starts with their own words. For the other three, see <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
+Use this mode when the person has a question about the page they are on and no screen answers it. It is the one mode the person starts, in their own words. Don't use it to deliver something the AI has already decided to say: put that in the mode that fits.
 
 This page says when to use it. The component pages say how it works.
 
-</FoundationSection>
-
-<FoundationSection title="Built from">
-
-- <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>: the whole surface, in a popup, the <DocsLink id="components-containers-panel">Panel</DocsLink> or full screen.
-- <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>: one reply, with its thinking and streaming states.
-- <DocsLink id="ai-ui-components-ai-message-ai-sources">AI sources</DocsLink>: the records a reply read.
-- <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>: thumbs up and down on a reply.
-- <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink>: where the person writes.
-- <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>: first prompts to pick from.
-
-</FoundationSection>
-
-<FoundationSection title="When to use it">
-
-Use this mode when the person has a question and no screen answers it. Don't use it to deliver something the AI has already decided to say. Put that in the mode that fits:
-
-<DocsTable>
-<thead>
-<tr><th>The AI is doing this</th><th>Use</th></tr>
-</thead>
-<tbody>
-<tr><td>Waiting for the person's question</td><td>You ask the AI</td></tr>
-<tr><td>Writing a question for the person to answer</td><td><DocsLink id="ai-ui-ai-asks-a-question">AI asks a question</DocsLink></td></tr>
-<tr><td>Offering a flag or follow-up for a supervisor to decide</td><td><DocsLink id="ai-ui-ai-suggests-you-decide">AI suggests, you decide</DocsLink></td></tr>
-<tr><td>Adding items to a list beside people's items</td><td><DocsLink id="ai-ui-ai-and-people-write-together">AI and people write together</DocsLink></td></tr>
-</tbody>
-</DocsTable>
-
-</FoundationSection>
-
-<FoundationSection title="Where it lives">
-
-The chat opens as a popup from the floating button. It can move to the <DocsLink id="components-containers-panel">Panel</DocsLink> on the Frame's right edge, so the page stays in view, or to full screen. A popup suits a short question and full screen suits a long one. See <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink> for the three modes and how the chat remembers its place.
-
-</FoundationSection>
-
-<FoundationSection title="An empty chat">
-
-A new chat shows a few Prompt starters above the Prompt input. They are prompts, not answers: picking one puts its text in the field, and the person can edit it first.
-
-<PromptStarters
-    label="Ways to start"
-    starters={[
-        { id: 'summary', label: 'Summarize this session' },
-        { id: 'next', label: 'What should I focus on next?' },
-    ]}
-/>
-
-</FoundationSection>
-
-<FoundationSection title="A reply">
-
-Every reply is an AI message marked with the AI icon. A reply that read records lists them as AI sources, and every reply offers AI feedback. The fallibility line sits once under the Prompt input, never on each message.
-
-<AiMessage
-    text="Leo got stuck on the second problem and moved on after a hint about inverse operations."
-    sources={[{ title: 'Session notes, Oct 24', href: '#session-1024', type: 'Session' }]}
-    onFeedback={() => {}}
-/>
-
-<PromptInput label="Ask about this session" placeholder="Ask about this session" onSubmit={() => {}} />
+<ModeTable current="ai-ui-you-ask-the-ai" />
 
 </FoundationSection>
 
 <FoundationSection title="Rules">
 
 - **The person starts it.** The AI doesn't open the chat or send the first message.
-- **One identity.** A plain "I", no name and no face. See <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>.
-- **Show what it read.** A reply built on records lists them.
-- **Say it can be wrong once.** The line sits under the input.
-- **Keep its words plain.** See <DocsLink id="ai-ui-foundations-voice-and-tone">Voice and tone</DocsLink>.
+- **It is about the current page,** so it knows which session, student or report the person is looking at.
+- **Fit the surface to the question.** A popup suits a short question and full screen suits a long one. The <DocsLink id="components-containers-panel">Panel</DocsLink> keeps the page in view.
+
+The <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink> hold for every mode: identity, sources, feedback and the fallibility line.
 
 </FoundationSection>
 
@@ -124,13 +64,13 @@ Every reply is an AI message marked with the AI icon. A reply that read records 
 
 </FoundationSection>
 
-<FoundationSection title="Related">
+<FoundationSection title="Parts">
 
-- <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
-- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
-- <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>
-- <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink>
-- <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>
-- <DocsLink id="components-containers-panel">Panel</DocsLink>
+- <DocsLink id="ai-ui-components-ai-chat">AI chat</DocsLink>: the whole surface, in a popup, the Panel or full screen, and how it remembers its place.
+- <DocsLink id="ai-ui-components-ai-message-ai-message">AI message</DocsLink>: one reply, with its thinking and streaming states.
+- <DocsLink id="ai-ui-components-ai-message-ai-sources">AI sources</DocsLink>: the records a reply read.
+- <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink>: thumbs up and down on a reply.
+- <DocsLink id="ai-ui-components-prompt-input">Prompt input</DocsLink>: where the person writes.
+- <DocsLink id="ai-ui-components-prompt-starters">Prompt starters</DocsLink>: first prompts to pick from in an empty chat.
 
 </FoundationSection>

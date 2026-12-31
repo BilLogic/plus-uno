@@ -6,6 +6,7 @@ import * as aiAccuracyStates from '@/screens/research/ai-accuracy/AiAccuracy.sto
 import { AI_ACCURACY_DOCS_ID, AI_ACCURACY_PART_LINKS, AI_ACCURACY_STATES_PREFIX } from '@/screens/research/ai-accuracy/aiAccuracyScreen.js';
 import AiAccuracyPage from '@/flows/research/ai-accuracy/AiAccuracyPage.jsx';
 import { READ_RESEARCH_RESULTS } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -38,6 +39,6 @@ export const ReadResearchResults = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Read research results' })).toBeInTheDocument();
         const shown = READ_RESEARCH_RESULTS.steps.map(({ number }) => canvas.getByTestId(`step-row-${number}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown.every((id) => id?.startsWith(`${AI_ACCURACY_STATES_PREFIX}--`))).toBe(true);
-        await expect(canvas.getByText(READ_RESEARCH_RESULTS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(READ_RESEARCH_RESULTS.doneWhen))).toBeInTheDocument();
     },
 };

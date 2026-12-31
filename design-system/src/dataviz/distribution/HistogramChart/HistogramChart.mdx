@@ -21,7 +21,7 @@ where values cluster and how far they spread.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>Forty-eight student test scores, binned to show where most of the class landed.</>}>
+<DocsCanvasShell attachSourceBelow description={<>Fifty student test scores, binned to show where most of the class landed.</>}>
     <Canvas of={HistogramChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -98,8 +98,16 @@ set both `yAxisLabel` and `xAxisLabel` to the measured unit (for example,
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="Scores appear after a session is logged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Scores didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No scores yet"
+            description="Scores appear after a session is logged." />
+    )
     : <HistogramChart data={data} xAxisLabel="Score" yAxisLabel="Score" />}
 ```
 

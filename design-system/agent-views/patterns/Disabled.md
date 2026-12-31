@@ -12,16 +12,7 @@ When a control cannot be used yet, or by this person: actions stay enabled and e
 
 Try these options in order; disable only when the earlier options do not fit.
 
-- **Enabled, and it explains.** An action stays pressable and says what is missing when pressed. It disables only while sending.
-- **Disabled with a visible reason.** A field or option that waits on a prerequisite the person can fix here. The reason is the caption or the option's description line.
-- **Read-only.** Content people must read but cannot change. It has its own pattern.
-- **Hidden.** What this role can never use is left out, not dimmed. The one exception is the Toolkit, locked during onboarding and never hidden.
-
 ## Key cases
-
-- **Enabled, and it explains.** Pressing Save session marks what is missing rather than disabling the button. Enter a student's name and click Save session to save, or Cancel to reset.
-
-- **A field that waits on another.** Group waits on School. The caption says &quot;Choose a school first&quot;; the field takes its disabled colors and leaves the tab order, and the caption stays at full contrast. Pick a school to enable Group.
 
 - **An option that cannot apply.** The option's description line carries the reason. The rest of the list is live.
 
@@ -30,10 +21,6 @@ Try these options in order; disable only when the earlier options do not fit.
 - **Self-evident.** The Danger button until the name matches: the field's caption already says what it waits for.
 
 - **Sending.** The button that sends swaps its label for a spinner, and Cancel takes no press until the save ends.
-
-- **Read-only.** Neutral fill at full contrast, in the tab order so the time can be selected and copied.
-
-- **Hidden.** Open More to see only the actions a tutor can take.
 
 - **Locked, not hidden.** The Toolkit in the Sidebar during onboarding: its title shows a lock, a line under it says what unlocks it, and its rows show, faded.
 

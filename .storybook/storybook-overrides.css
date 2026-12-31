@@ -374,12 +374,12 @@ html {
    do and don't cards: a component paints its own link ink (Link's inverse and
    subtle appearances, Link button's filled appearances), and this rule's
    !important overrode it, turning every link a story renders link-colored. */
-.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *)),
+.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *, .plus-btn)),
 a.sbdocs-a {
     color: var(--ds-link) !important;
 }
 
-.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *)):hover {
+.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *, .plus-btn)):hover {
     color: var(--ds-link-pressed) !important;
 }
 
@@ -1248,3 +1248,44 @@ html[data-color-mode="dark"] .docs-story {
   color: var(--ds-icon-subtle);
 }
 
+
+/*
+ * A small anatomy figure marks its own stage `.docs-story` (for the page outline), so the attached-canvas card
+ * rules above reach into it and draw a card with no bottom edge. A stage marked bare takes no card.
+ */
+.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root figure .docs-story > [data-anatomy-bare]:first-child {
+    background: transparent !important;
+    border: 0 !important;
+}
+
+/* A product story shown on a component page (ComponentExample fit="dialog"): the dialog sits over
+   grey page blocks, and the box is only as tall as the dialog needs. */
+.sbdocs .sb-ds-fit-dialog [style*='min-height'] {
+    min-height: 0 !important;
+}
+
+.sbdocs .sb-ds-fit-dialog .plus-modal-blanket-inline {
+    --plus-overlay-screen-height: auto;
+    --plus-overlay-max-height: 100dvh;
+    --block: linear-gradient(var(--ds-background-neutral), var(--ds-background-neutral));
+
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-block: calc(2 * var(--card-pad));
+    border-radius: var(--radius-md);
+    background:
+        linear-gradient(var(--ds-blanket), var(--ds-blanket)),
+        var(--block) left var(--card-pad) top var(--card-pad) / 16% calc(100% - 2 * var(--card-pad)) no-repeat,
+        var(--block) left 32% top var(--card-pad) / 30% 8% no-repeat,
+        var(--block) right var(--card-pad) top 24% / 77% 18% no-repeat,
+        var(--block) right var(--card-pad) top 48% / 77% 18% no-repeat,
+        var(--block) right var(--card-pad) top 72% / 77% 18% no-repeat,
+        var(--ds-surface);
+}
+
+.sbdocs .sb-ds-fit-center .plus-container-card {
+    margin-inline: auto;
+}

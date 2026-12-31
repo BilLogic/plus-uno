@@ -26,13 +26,6 @@ One question picks the footer: what does it finish? An action that leaves looks 
 
 The place sets the alignment: a page form's buttons start under the fields; a layer's end where the eye does.
 
-- **In a Modal.** Four tracks: Discard left, Primary right, no Cancel.
-- **In a Modal, with a side action.** A danger link leads; a secondary and the Primary fill tracks 3 and 4.
-- **In a multi-step task.** Save and exit at the left edge with the link look; Back and Next in the right half.
-- **In a page form.** Left-aligned under the fields, Primary first.
-- **In a card.** A link for one action that leaves; a compact pair otherwise.
-- **In a Popup.** Clear (Subtle) and Apply (Default), compact, at the end.
-
 ## Small actions
 
 - **Reset.** Reset clears choices without applying them; Clear empties one field. They are never merged.
@@ -46,10 +39,6 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 ## Destructive tiers
 
 Three tiers, picked by whether the change can be undone. No danger-outline combinations.
-
-- **Active.** Reversible change: Discard and a Primary action.
-- **Active with Danger.** A delete: Danger in place of Primary.
-- **Danger, type the name.** Irreversible delete: Danger enables once the typed name matches.
 
 ## Acting on many rows
 

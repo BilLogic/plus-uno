@@ -97,8 +97,16 @@ default (`sort`); pass `sort={false}` to preserve input order.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Feedback didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No feedback yet" description="Words appear after students rate a session." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Feedback didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No feedback yet"
+            description="Words appear after students rate a session." />
+    )
     : <WordCloud data={data} />}
 ```
 

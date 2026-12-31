@@ -72,9 +72,9 @@ Every foundation page follows the same shape:
 A foundation with a page to itself keeps its accessibility rules in an Accessibility section, just before Related. A foundation split over several pages keeps them in one place:
 
 - **Content:** [Messages](?path=/docs/foundations-brand-content-messages--docs#foundation-accessibility), for what is read aloud and when.
-- **Elevation:** its [Accessibility](?path=/docs/foundations-visual-elevation-accessibility--docs) page.
+- **Elevation:** [material settings](?path=/docs/foundations-visual-elevation-material--docs#foundation-reduced-transparency-and-forced-colors).
 - **Motion:** [Reduced motion](?path=/docs/foundations-expression-motion-physics--docs#foundation-reduced-motion) in Physics.
-- **Sound:** [Settings and accessibility](?path=/docs/foundations-expression-sound-settings-and-accessibility--docs).
+- **Sound:** [Settings and accessibility](?path=/docs/foundations-expression-sound-when-to-play--docs#foundation-settings-and-accessibility).
 - **Tokens:** none of their own. A token follows the rules of the foundation it belongs to.
 
 The [Accessibility](?path=/docs/foundations-accessibility--docs) page is itself the rules that apply to every screen.

@@ -12,11 +12,6 @@ What happens when text or a list is longer than its room: titles wrap, cells tru
 
 Pick by what the text is. Wrap when it must be read whole; truncate when the room is fixed and the full text can be reached; fold a list; page a table.
 
-- **Wrap.** Titles, labels, errors and notifications take more lines. They never end in an ellipsis.
-- **Truncate with a Tooltip.** A cell ends in an ellipsis on one line. Its full text opens on hover and focus, only while it is clipped.
-- **Fold a list.** A Tag group keeps one line and folds the rest behind +n. For other lists, "Show n more" and "Show less" are built from a Button and `useShowMore`; no component carries them.
-- **Page a table.** A table pages instead of growing. A Dynamic table draws its own pager; a Static table takes a Pagination in its footer.
-
 ## Key cases
 
 Two cases carry more than the one-line rule.

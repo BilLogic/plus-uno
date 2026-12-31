@@ -11,7 +11,7 @@ export const ANATOMY = [
     { label: 'Title', selector: '.plus-dialog-title', component: 'Heading (as="h3")', description: 'Says the reflection is in', side: 'start', at: 'middle' },
     { label: 'Body', selector: '.plus-dialog-body', component: 'Page-specific', description: 'Body copy using --ds-text-subtle; what to know next, with the escalation first if there is one', side: 'start', at: 'middle' },
     { label: 'Edit reflection', selector: '.plus-footer-actions button:first-child', component: 'Button, default', description: 'Closes the modal and returns to the form', side: 'end', at: 'middle' },
-    { label: 'Back to Sessions / Reflections', selector: '.plus-footer-actions button:last-child', component: 'Button, primary', description: 'Returns to where the tutor came from', side: 'end', at: 'middle' },
+    { label: 'Back to sessions / reflections', selector: '.plus-footer-actions button:last-child', component: 'Button, primary', description: 'Returns to where the tutor came from', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
@@ -35,7 +35,7 @@ const defaultProps = {
             },
         },
     },
-    leaveLabel: 'Back to Sessions',
+    leaveLabel: 'Back to sessions',
     onEdit: fn(),
     onLeave: fn(),
 };
@@ -91,7 +91,7 @@ export const Submitted = {
     args: {
         session: REFLECTION_SESSION,
         flowAnswers: {},
-        leaveLabel: 'Back to Sessions',
+        leaveLabel: 'Back to sessions',
         onEdit: fn(),
         onLeave: fn(),
     },
@@ -114,7 +114,7 @@ export const WithAnEscalation = {
                 },
             },
         },
-        leaveLabel: 'Back to Sessions',
+        leaveLabel: 'Back to sessions',
         onEdit: fn(),
         onLeave: fn(),
     },
@@ -131,7 +131,7 @@ export const FromReflections = {
     args: {
         session: REFLECTION_SESSION,
         flowAnswers: {},
-        leaveLabel: 'Back to Reflections',
+        leaveLabel: 'Back to reflections',
         onEdit: fn(),
         onLeave: fn(),
     },

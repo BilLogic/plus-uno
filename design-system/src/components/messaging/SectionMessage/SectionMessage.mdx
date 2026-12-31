@@ -30,6 +30,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as LoginCardScreenStories from '../../../screens/login/log-in/LoginCard.stories.jsx';
+
 <Meta of={SectionMessageStories} tags={['dev']} />
 
 <Title />
@@ -46,6 +48,14 @@ dismissed, with an optional title, a leading icon and up to two actions.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={LoginCardScreenStories.LoginFailed} title="A sign-in that failed" fit="center" description="A warning inside the card, next to the buttons that try again." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -99,11 +109,11 @@ dismissed, with an optional title, a leading icon and up to two actions.
 
 <ComponentExample of={SectionMessageStories.Rest} title="Rest" description="The warning ground, with the leading icon in the warning icon token." />
 
-<ComponentExample of={SectionMessageStories.Hovered} title="Hovered" description="The message does not react; Dismiss takes the subtle hovered step." />
+### Hover, press and focus
 
-<ComponentExample of={SectionMessageStories.Pressed} title="Pressed" description="Dismiss takes the subtle pressed step." />
-
-<ComponentExample of={SectionMessageStories.Focused} title="Focused" description="Dismiss and each action show the focus ring." />
+- **Hovered.** The message does not react; Dismiss takes the subtle hovered step.
+- **Pressed.** Dismiss takes the subtle pressed step.
+- **Focused.** Dismiss and each action show the focus ring.
 
 </div>
 

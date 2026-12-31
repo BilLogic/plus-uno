@@ -47,7 +47,6 @@ Framed.propTypes = LeaveSlotModal.propTypes;
 const renderPage = () => (
     <PartPage
         figmaNode="16881:284563"
-        statePicker
         part="LeaveSlotModal"
         flow="Toolkit"
         component={Framed}

@@ -78,7 +78,6 @@ export const Form = {
         answers: EMPTY_NO_SHOW_ANSWERS,
         gaps: [],
         sent: false,
-        showHeader: false,
     },
     render: (args) => <NoShowModal {...args} />,
 };
@@ -92,7 +91,6 @@ export const ReasonOpen = {
         answers: EMPTY_NO_SHOW_ANSWERS,
         gaps: [],
         sent: false,
-        showHeader: false,
         reasonOpen: true,
     },
     render: (args) => <NoShowModal {...args} />,
@@ -111,7 +109,6 @@ export const Other = {
         },
         gaps: [],
         sent: false,
-        showHeader: false,
     },
     render: (args) => <NoShowModal {...args} />,
 };
@@ -125,7 +122,6 @@ export const Error = {
         answers: EMPTY_NO_SHOW_ANSWERS,
         gaps: [REASON_ID],
         sent: false,
-        showHeader: false,
     },
     render: (args) => <NoShowModal {...args} />,
 };
@@ -139,7 +135,6 @@ export const Sent = {
         answers: { reason: 'Schedule conflict', other: '', notes: '' },
         gaps: [],
         sent: true,
-        showHeader: false,
     },
     render: (args) => (
         <div style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 1.5)' }}>

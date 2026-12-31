@@ -7,6 +7,7 @@ import * as clipStates from '@/screens/training/clip/ClipPlayer.stories.jsx';
 import * as clipsStates from '@/screens/training/clips/Clips.stories.jsx';
 import { CLIPS_PART_LINKS } from '@/screens/training/clips/clipsScreen.js';
 import { CLIP_STATES_PREFIX, CLIPS_STATES_PREFIX, SAVE_A_CLIP_FOR_LATER } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -49,7 +50,7 @@ export const SaveAClipForLater = {
             'screens-training-clips-overview--saved-empty',
         ]);
 
-        await expect(canvas.getByText(SAVE_A_CLIP_FOR_LATER.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(SAVE_A_CLIP_FOR_LATER.doneWhen))).toBeInTheDocument();
         await expect(within(canvas.getByTestId('step-row-2')).getByRole('link', { name: 'Open the Clips screen' })).toHaveAttribute('href', './?path=/docs/screens-training-clips-overview--docs');
     },
 };

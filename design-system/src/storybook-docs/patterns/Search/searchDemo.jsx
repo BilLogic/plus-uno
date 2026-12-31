@@ -171,7 +171,7 @@ export const BodySearch = ({ initialQuery = '', scoped = false }) => {
 };
 
 const PEOPLE = STUDENTS.map(([name, grade], index) => ({ value: `s${index}`, label: name, description: grade }));
-const SESSIONS = [{ value: 'x1', label: 'Lincoln Middle, Tuesday 4pm' }, { value: 'x2', label: 'Roosevelt K-8, Thursday 5pm' }];
+const SESSIONS = [{ value: 'x1', label: 'Lincoln Middle, Tuesday 4:00 PM' }, { value: 'x2', label: 'Roosevelt K-8, Thursday 5:00 PM' }];
 
 /** The panel's groups for a text: students by name, sessions by subject. */
 export const groupsFor = (text) => {

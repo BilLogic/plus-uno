@@ -122,7 +122,7 @@ export const ASK_FOR_ACCESS_WHEN_I_HAVE_NO_INVITATION = {
     name: 'Ask for access when I have no invitation',
     figmaNode: '16400:16845',
     story: 'As a visitor whose Google account has no invitation, I want to see why I cannot log in and how to contact support so that I can ask for access.',
-    role: 'Tutor',
+    role: 'Visitor',
     kind: 'Exception',
     scenario: 'Employment & Access',
     path: null,

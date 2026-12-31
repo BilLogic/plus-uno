@@ -4,7 +4,6 @@ import {
     FoundationSection,
     FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
-import { TokenCollection } from '@/storybook-docs/token-collection-blocks.jsx';
 
 <Meta title="Foundations/Tokens/Motion" />
 
@@ -18,22 +17,21 @@ import { TokenCollection } from '@/storybook-docs/token-collection-blocks.jsx';
 
 <FoundationSection title="Overview">
 
-All motion in PLUS is a spring ([Physics](?path=/docs/foundations-expression-motion-physics--docs)). A primitive is a stiffness and damping pair; a semantic token names the job, such as a fast spatial move or an appearance fade, and aliases one primitive.
+All motion in PLUS is a spring ([Physics](?path=/docs/foundations-expression-motion-physics--docs), which tables each spring's stiffness, damping and times).
+
+- **Primitives:** a stiffness and damping pair, each with its settle duration.
+- **Semantics:** the motion tokens a component binds, by job (spatial, appearance, exit, loop and linear), each aliasing one primitive.
+
+Every motion token, with its description and value, is in the <a href="?path=/docs/foundations-tokens-library--docs&collection=motion">Library, filtered to this collection</a>.
 
 </FoundationSection>
-
-<TokenCollection
-    collection="motion"
-    primitives={<p>The spring primitives, each with its settle duration.</p>}
-    semantics={<p>The motion tokens a component binds, by job: spatial, appearance, exit, loop and linear.</p>}
-/>
 
 <FoundationSection title="Related">
 
 <FoundationRelated
     items={[
         { title: 'Motion', description: 'Principles, physics and transitions.', href: '?path=/docs/foundations-expression-motion-principles--docs' },
-        { title: 'Sound', description: 'Cues that pair with motion.', href: '?path=/docs/foundations-expression-sound-overview--docs' },
+        { title: 'Sound', description: 'Cues that pair with motion.', href: '?path=/docs/foundations-expression-sound-when-to-play--docs' },
     ]}
 />
 

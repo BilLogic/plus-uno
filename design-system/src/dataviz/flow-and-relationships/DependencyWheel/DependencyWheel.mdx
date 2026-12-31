@@ -98,8 +98,16 @@ names and `weight` sets chord width.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={500} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Competency links didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No competency links yet" description="Links appear once session notes are tagged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Competency links didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No competency links yet"
+            description="Links appear once session notes are tagged." />
+    )
     : <DependencyWheel data={data} />}
 ```
 

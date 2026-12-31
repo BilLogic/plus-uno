@@ -1,13 +1,10 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import {
-    AiIcon,
-    Button,
-    FeedbackRating,
     InlineMessage,
     ProvenanceIndicator,
     Card,
-    Section,
 } from '@/components';
+import { ModeTable } from './ModeTable.jsx';
 import * as ModeStories from './AiModeDemos.stories.jsx';
 import { ComponentExample, DocsTable, DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
@@ -28,55 +25,23 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 
 </FoundationSection>
 
-<FoundationSection title="What it is">
+<FoundationSection title="When to use it">
 
-In this mode the AI and people write into the same list. Tutor Feedback is the main case: a two-week wrap where some items come from the AI and some from a supervisor. The tutor reads one review, not two.
+Use this mode when the AI and people write into the same list. Tutor Feedback is the main case: a two-week wrap where some items come from the AI and some from a supervisor. The tutor reads one review, not two.
 
-Each item says who suggested it, so the tutor knows where the advice came from and can rate it or respond. For the other three modes, see <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>.
-
-</FoundationSection>
-
-<FoundationSection title="Built from">
-
-- <DocsLink id="components-containers-section">Section</DocsLink>: one topic and its items.
-- <DocsLink id="components-containers-card">Card</DocsLink>: one item.
-- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>: who suggested it, and whether a supervisor approved or edited it.
-- <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>: the tutor's rating.
-- <DocsLink id="components-buttons-button">Button</DocsLink>: respond.
-- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: the Home coach line.
+<ModeTable current="ai-ui-ai-and-people-write-together" />
 
 </FoundationSection>
 
-<FoundationSection title="One list, grouped by topic">
+<FoundationSection title="Rules">
 
-Mix AI and supervisor items by topic. Don't split the page into an AI section and a supervisor section: the tutor cares about the subject, not the author. Under each topic, the marks tell the sources apart.
+- **One list.** AI and supervisor items mix by topic, in one item format. Don't split the page by author: the tutor cares about the subject.
+- **Always marked.** Every item says who suggested it, and keeps saying so after it is read, rated or acted on. A supervisor's approval or edit adds a note and never hides that the AI wrote it.
+- **A comment is not a mark.** A supervisor comment on an AI item shows as a note under the item. It never replaces the mark.
+- **Any item can be rated and answered,** whoever suggested it. This is how bad advice gets corrected. Rating uses the <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>, and a response is a Button that opens a place to write.
+- **Same mark everywhere.** The Home coach line is one sentence with the AI icon, linking to the current Feedback wrap, and a lesson that Training suggests carries the mark Feedback uses, so the tutor can trace each back to its review.
 
-Items from a supervisor use the same item structure as AI items, so the tutor reads one format.
-
-<Section title="Asking questions">
-    <FigureStack gap="sm">
-        <Card
-            surface="default"
-            title="Ask students to explain their steps"
-            description="Leo answered four questions with one word. Ask him how he got there."
-        >
-            <ProvenanceIndicator source="ai" decision="approved" />
-        </Card>
-        <Card
-            surface="default"
-            title="Wait longer after a question"
-            description="You moved on after two seconds. Count to five before you rephrase."
-        >
-            <ProvenanceIndicator source="supervisor" />
-        </Card>
-    </FigureStack>
-</Section>
-
-</FoundationSection>
-
-<FoundationSection title="Who suggested it">
-
-Four marks cover every item. Pick the one that is true, and keep it after the item is read, rated or acted on.
+Four marks cover every item. Pick the one that is true.
 
 <DocsTable>
 <thead>
@@ -90,55 +55,6 @@ Four marks cover every item. Pick the one that is true, and keep it after the it
 </tbody>
 </DocsTable>
 
-A supervisor comment on an AI item shows as a note under the item. It never replaces the mark.
-
-<FigureRow gap="sm" justify="start">
-    <ProvenanceIndicator source="ai" decision="edited" />
-</FigureRow>
-
-</FoundationSection>
-
-<FoundationSection title="Rate and respond">
-
-The tutor can rate any item and respond to it, whoever suggested it. This is how bad advice gets corrected. Rating uses the <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>: Helpful, Not helpful or Inaccurate, with an optional follow-up for the last two. A response is a Button that opens a place to write.
-
-<Card
-    surface="default"
-    title="Ask students to explain their steps"
-    description="Leo answered four questions with one word. Ask him how he got there."
-    footer={
-        <FigureRow gap="sm" justify="between">
-            <FeedbackRating />
-            <Button text="Respond" />
-        </FigureRow>
-    }
->
-    <ProvenanceIndicator source="ai" decision="approved" />
-</Card>
-
-</FoundationSection>
-
-<FoundationSection title="The same mark elsewhere">
-
-The Home coach line and a lesson that Training suggests carry the same mark, so the tutor can trace each back to the review that produced it.
-
-The Home line is one sentence with the AI icon, linking to the current Feedback wrap.
-
-<FigureRow gap="sm" justify="start">
-    <AiIcon name="suggest" label="AI coach" />
-    <Button appearance="link" text="Your coach has 3 new items from this review" />
-</FigureRow>
-
-A Training lesson says where it came from.
-
-<Card
-    surface="default"
-    title="Asking open questions"
-    description="From your November review."
->
-    <ProvenanceIndicator source="ai" />
-</Card>
-
 </FoundationSection>
 
 <FoundationSection title="Visibility">
@@ -151,16 +67,6 @@ Who can see what opens on a press, in an `InlineMessage`, so it works on touch t
         Fellow tutors and supervisors can read notes. Written reflections are visible to the tutor, their supervisor and the AI.
     </InlineMessage>
 </FigureRow>
-
-</FoundationSection>
-
-<FoundationSection title="Rules">
-
-- **One list.** AI and supervisor items mix by topic, in one format.
-- **Always marked.** Every item says who suggested it, and keeps saying so after a supervisor approves or edits it.
-- **Approved or edited, never erased.** A supervisor's decision adds a note and doesn't hide that the AI wrote it.
-- **Any item can be rated and answered.** The tutor's rating and response work the same on both sources.
-- **Same mark everywhere.** The Home line and Training use the mark Feedback uses.
 
 </FoundationSection>
 
@@ -195,23 +101,15 @@ Who can see what opens on a press, in an `InlineMessage`, so it works on touch t
     dontCaption="Split by author, so the tutor reads two reviews."
 />
 
-<DoDontPair
-    doExample={<ProvenanceIndicator source="ai" decision="edited" />}
-    doCaption="An edit adds a note and keeps the AI origin."
-    dontExample={<ProvenanceIndicator source="supervisor" />}
-    dontCaption="An edited AI item relabeled as the supervisor's own."
-/>
-
 </FoundationSection>
 
-<FoundationSection title="Related">
+<FoundationSection title="Parts">
 
-- <DocsLink id="ai-ui-about-ai-ui">About AI UI</DocsLink>
-- <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>
-- <DocsLink id="ai-ui-ai-suggests-you-decide">AI suggests, you decide</DocsLink>
-- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>
-- <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>
-- <DocsLink id="components-containers-section">Section</DocsLink>
-- <DocsLink id="patterns-indicators">Indicators</DocsLink>
+- <DocsLink id="components-containers-section">Section</DocsLink>: one topic and its items.
+- <DocsLink id="components-containers-card">Card</DocsLink>: one item.
+- <DocsLink id="ai-ui-components-provenance-indicator">Provenance indicator</DocsLink>: who suggested it, and whether a supervisor approved or edited it.
+- <DocsLink id="ai-ui-components-feedback-rating">Feedback rating</DocsLink>: the tutor's rating.
+- <DocsLink id="components-buttons-button">Button</DocsLink>: respond.
+- <DocsLink id="ai-ui-components-icon">AI icon</DocsLink>: the Home coach line.
 
 </FoundationSection>

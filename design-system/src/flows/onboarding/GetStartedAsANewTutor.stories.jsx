@@ -6,6 +6,7 @@ import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import { HOME_DOCS_ID, HOME_PART_LINKS, HOME_STATES_PREFIX } from '@/screens/home/home/homeScreen.js';
 import { GET_STARTED_AS_A_NEW_TUTOR } from './onboardingFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -52,7 +53,7 @@ export const GetStartedAsANewTutor = {
         ]);
 
         // 3. Done when text
-        await expect(canvas.getByText(GET_STARTED_AS_A_NEW_TUTOR.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(GET_STARTED_AS_A_NEW_TUTOR.doneWhen))).toBeInTheDocument();
 
         // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });

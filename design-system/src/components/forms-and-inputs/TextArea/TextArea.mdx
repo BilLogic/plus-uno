@@ -23,6 +23,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as NoShowModalScreenStories from '../../../screens/toolkit/no-show/NoShowModal.stories.jsx';
+
 <Meta of={TextAreaStories} tags={['dev']} />
 
 <Title />
@@ -38,6 +40,14 @@ A text area lets a person enter plain multi-line text.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={NoShowModalScreenStories.Form} title="Report a missed session" description="The note is optional and says so, under the one required choice." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -61,8 +71,6 @@ A text area lets a person enter plain multi-line text.
 
 <ComponentExample of={TextAreaStories.SpacingDefault} title="Default" description="The default spacing draws the corners 10." />
 
-<ComponentExample of={TextAreaStories.SpacingCompact} title="Compact" description="Compact spacing draws the corners 10. A compact text area is taller than 40." />
-
 </div>
 
 <div className="sb-ds-doc-section">
@@ -79,10 +87,6 @@ A text area lets a person enter plain multi-line text.
 
 <ComponentExample of={TextAreaStories.Rest} title="Rest" description="The input fill and edge." />
 
-<ComponentExample of={TextAreaStories.Hovered} title="Hovered" description="The edge turns the focused color." />
-
-<ComponentExample of={TextAreaStories.Focused} title="Focused" description="The focus ring around the box." />
-
 <ComponentExample of={TextAreaStories.Filled} title="Filled" description="The value in the field's text color." />
 
 <ComponentExample of={TextAreaStories.Success} title="Success" description="successMessage draws the success edge with its message." />
@@ -94,6 +98,11 @@ A text area lets a person enter plain multi-line text.
 <ComponentExample of={TextAreaStories.FieldReadOnly} title="Read-only" description="The read-only fill; the value can be read, selected and copied." />
 
 <ComponentExample of={TextAreaStories.FieldDisabled} title="Disabled" description="The whole field takes its disabled colors and leaves the tab order." />
+
+### Hover, press and focus
+
+- **Hovered.** The edge turns the focused color.
+- **Focused.** The focus ring around the box.
 
 </div>
 

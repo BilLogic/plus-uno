@@ -4,7 +4,6 @@ import {
     FoundationSection,
     FoundationRelated,
 } from '@/storybook-docs/foundation-page.jsx';
-import { TokenCollection } from '@/storybook-docs/token-collection-blocks.jsx';
 
 <Meta title="Foundations/Tokens/Typography" />
 
@@ -20,13 +19,12 @@ import { TokenCollection } from '@/storybook-docs/token-collection-blocks.jsx';
 
 A text style bundles family, weight, size, line height and tracking into one token ([Typography](?path=/docs/foundations-visual-typography--docs)). Features bind a text style, never a size on its own.
 
-</FoundationSection>
+- **Primitives:** font sizes and line heights in rem steps, plus the families, weights and tracking values the text styles read.
+- **Semantics:** Heading, Body, Metric, Label and Code text styles, each a complete `font` value with a `-tracking` companion beside it. They are global: no component has a type token of its own.
 
-<TokenCollection
-    collection="typography"
-    primitives={<p>Font sizes and line heights in rem steps, plus the families, weights and tracking values the text styles read.</p>}
-    semantics={<p>Heading, Body, Metric, Label and Code text styles, each a complete `font` value with a `-tracking` companion beside it. They are global: no component has a type token of its own.</p>}
-/>
+Every type token, with its description and value, is in the <a href="?path=/docs/foundations-tokens-library--docs&collection=typography">Library, filtered to this collection</a>.
+
+</FoundationSection>
 
 <FoundationSection title="Related">
 

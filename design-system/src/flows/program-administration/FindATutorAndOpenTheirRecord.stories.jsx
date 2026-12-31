@@ -10,6 +10,7 @@ import {
     TUTORS_STATES_PREFIX,
     TUTOR_RECORD_STATES_PREFIX,
 } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -50,7 +51,7 @@ export const FindATutorAndOpenTheirRecord = {
             'screens-admin-tutors-overview--my-tutors',
             'screens-admin-tutors-detail--record',
         ]);
-        await expect(canvas.getByText(FIND_A_TUTOR_AND_OPEN_THEIR_RECORD.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(FIND_A_TUTOR_AND_OPEN_THEIR_RECORD.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-overview--docs');
         await expect(within(canvas.getByTestId('step-row-2')).getByRole('link', { name: 'Open the Tutor record screen' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-detail--docs');
     },

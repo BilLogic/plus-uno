@@ -10,6 +10,7 @@ import {
     LESSONS_STATES_PREFIX,
     REVIEW_A_LESSON_I_FINISHED,
 } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -57,7 +58,7 @@ export const ReviewALessonIFinished = {
             'screens-training-lessons-detail--done-lesson-reopened',
         ]);
 
-        await expect(canvas.getByText(REVIEW_A_LESSON_I_FINISHED.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(REVIEW_A_LESSON_I_FINISHED.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Lessons' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-overview--docs');
         await expect(within(rows[1]).getByRole('link', { name: 'Open the Lesson screen' })).toHaveAttribute('href', './?path=/docs/screens-training-lessons-detail--docs');
     },

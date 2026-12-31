@@ -21,7 +21,7 @@ spread at each point.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>A twelve-month band from each month's low to its high.</>}>
+<DocsCanvasShell attachSourceBelow description={<>A twelve-week band from each week's lowest score to its highest.</>}>
     <Canvas of={AreaRangeChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -95,8 +95,16 @@ no `categories` prop, index periods numerically and name the unit in
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Score ranges didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="Ranges appear after a week of sessions is logged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Score ranges didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No scores yet"
+            description="Ranges appear after a week of sessions is logged." />
+    )
     : <AreaRangeChart data={data} yAxisLabel="Session score (%)" />}
 ```
 

@@ -97,8 +97,16 @@ names and `weight` sets arc thickness.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Subject links didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No subject links yet" description="Links appear once students take more than one subject." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Subject links didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No subject links yet"
+            description="Links appear once students take more than one subject." />
+    )
     : <ArcDiagram data={data} />}
 ```
 

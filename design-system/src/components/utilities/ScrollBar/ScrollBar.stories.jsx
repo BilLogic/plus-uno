@@ -161,7 +161,6 @@ export const Layout = () => (
 
 export const Content = () => (
     <div style={{ width: '100%', maxWidth: '600px' /* token gap: 600px */ }}>
-        <DemoLabel>USE CASE EXAMPLE</DemoLabel>
         <p className="body-sm" style={{ marginBottom: 'var(--stack-xl)' }}>
             A list panel with its scrollbar hidden until used.
         </p>

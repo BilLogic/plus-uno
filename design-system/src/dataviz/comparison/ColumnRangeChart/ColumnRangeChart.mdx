@@ -105,8 +105,16 @@ required) in `categories` order. Categories sort from most to least by span
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Availability didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No availability set" description="Hours appear once a tutor sets their availability." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Availability didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No availability set"
+            description="Hours appear once a tutor sets their availability." />
+    )
     : <ColumnRangeChart categories={categories} data={data} yAxisLabel="Hour" />}
 ```
 

@@ -202,7 +202,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 | `trailingMetric` | number or string | — | A small count at the end of the tag, a 16 Count tag nested inside it. Hidden at 0. |
 | `trailingMetricAppearance` | enum | — | The Count tag's appearance. Defaults to the Status tag's own. |
 | `maxWidth` | number or string | `200` | The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |
-| `menu` | node | — | The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: "Attendance, Hermione Granger: Present". |
+| `menu` | node | — | The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: "Attendance, Ana Ruiz: Present". |
 | `open` | bool | — | Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. |
 | `defaultOpen` | bool | — | Whether an uncontrolled menu starts open. |
 | `onOpenChange` | func | — | Called with the next open state when the menu opens or closes. |

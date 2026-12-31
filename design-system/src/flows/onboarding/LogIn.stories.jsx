@@ -10,6 +10,7 @@ import {
     LOGIN_SCREEN_LINKS,
     ONBOARDING_STATES_PREFIXES,
 } from './onboardingFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -52,7 +53,7 @@ export const LogIn = {
             'screens-login-overview--clever-pending',
         ]);
 
-        await expect(canvas.getByText(LOG_IN.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(LOG_IN.doneWhen))).toBeInTheDocument();
 
         const screenLink = canvas.getByRole('link', { name: 'Log in' });
         await expect(screenLink).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');

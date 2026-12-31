@@ -79,14 +79,10 @@ One change on its own opens a question instead. So does an action that can't be 
 - **Only “Allow” says yes.** Don't allow, Close, Escape and 5 minutes without an answer all refuse.
 - **An agent can't answer it.** It can neither read the question nor press its buttons.
 
-## Visibility
-
-Who can see what, and how to say it: AI and people write together › Visibility.
-
 ## Alternatives
 
 - For a proposed value in a field, such as a focus area, use `Suggestion`.
-- For items from the AI and from supervisors in one list, with no decision to make, see AI and people write together.
+- For items from the AI and from supervisors in one list, with no decision to make, see AI and people write together. Its Visibility section says who can see what.
 - For a label that only says how something is, with no choice attached, use Indicators.
 
 ## Content guidelines
@@ -97,7 +93,6 @@ Who can see what, and how to say it: AI and people write together › Visibility
 | Notes: "Supervisor approved", "Supervisor edited". | "Approved", "Changed". |
 | Outcome of a dismissed flag: "Not a violation". | "Rejected", "Ignored". |
 | Reason in one plain line. | A paragraph, or a score. |
-| Choices: "Accept", "Edit", "Dismiss". | "Approve", "Swap", "Skip". |
 
 For how the reason is worded, see Voice and tone.
 
@@ -112,7 +107,7 @@ For how the reason is worded, see Voice and tone.
 ## Related
 
 - About AI UI: the four modes side by side.
-- AI interaction guidelines (`AiInteractionGuidelines.mdx`): the proposal and provenance rules, and what an agent may change while someone writes.
+- AI interaction guidelines: the proposal and provenance rules, and what an agent may change while someone writes.
 - Provenance indicator: use for who suggested an item.
 - Evidence block: use for what a suggestion rests on.
 - AI note cleanup: use for tidying a note's wording.
@@ -141,16 +136,10 @@ On every item a supervisor decides. Accept takes the suggestion as written, and 
 
 **Checked:** Review
 
-An accepted item still says the AI suggested it, with a note that a supervisor approved it. The note adds to the source and never replaces it.
+An accepted item still says the AI suggested it, with the note "Supervisor approved". An edited one adds "Supervisor edited", and Cancel leaves it as it was. A note adds to the source and never replaces it.
 
 Do: Accepted: the source stays, and a note says a supervisor approved it.
 Don't: Accepted: the source is gone, so the item reads as a person's own.
-
-### Add a note when a supervisor edits. {#add-a-note-when-a-supervisor-edits}
-
-**Checked:** Review
-
-An edit opens the suggestion for changing, then keeps its source and adds "Supervisor edited". Cancel leaves it as it was.
 
 ### Record a dismissed AI flag as Not a violation. {#record-a-dismissed-ai-flag-as-not-a-violation}
 

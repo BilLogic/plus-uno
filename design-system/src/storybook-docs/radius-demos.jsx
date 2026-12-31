@@ -175,8 +175,8 @@ const STEPS = [
     { token: '--radius-control-sm', role: '24 high controls, default buttons' },
     { token: '--radius-lg', role: '32 high controls, the smallest nested visual' },
     { token: '--radius-control-lg', role: '40 high fields' },
-    { token: '--radius-xl', role: 'Popup, compact Card, Table' },
-    { token: '--radius-xxl', role: 'Section, Modal, Card' },
+    { token: '--radius-xl', role: 'Popup, Table' },
+    { token: '--radius-xxl', role: 'Modal, Card' },
     { token: '--radius-full', role: 'Pills' },
 ];
 

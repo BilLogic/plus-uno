@@ -19,6 +19,7 @@ import { AiIcon, EvidenceBlock, StatusTag } from '@/components';
 import { BarChart, chartPalette } from '@/dataviz';
 import { ComponentExample, DocsTable, DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
+import { ModeTable } from '../ModeTable.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 <Meta title="AI UI/AI suggests, you decide" tags={['manifest']} />
@@ -42,6 +43,8 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 <FoundationSection title="Usage">
 
 Use this mode when the AI offers something and a person decides whether it becomes real. Supervisors meet it in Admin › Coaching: a flag, a Highlights candidate, a Feedback follow-up, a Debrief talking point or a suggested action. Anyone writing a note meets it as <a target="_top" href="./?path=/docs/ai-ui-ai-suggests-you-decide--docs#foundation-tidy-up-a-note">Tidy up</a>.
+
+<ModeTable current="ai-ui-ai-suggests-you-decide" />
 
 A suggestion to a supervisor answers four questions, always in this order, so a supervisor can work down a queue.
 
@@ -164,16 +167,10 @@ One change on its own opens a question instead. So does an action that can't be 
 
 </FoundationSection>
 
-<FoundationSection title="Visibility">
-
-Who can see what, and how to say it: <DocsLink id="ai-ui-ai-and-people-write-together">AI and people write together</DocsLink> › Visibility.
-
-</FoundationSection>
-
 <FoundationSection title="Alternatives">
 
 - For a proposed value in a field, such as a focus area, use `Suggestion`.
-- For items from the AI and from supervisors in one list, with no decision to make, see <a target="_top" href="./?path=/docs/ai-ui-ai-and-people-write-together--docs">AI and people write together</a>.
+- For items from the AI and from supervisors in one list, with no decision to make, see <a target="_top" href="./?path=/docs/ai-ui-ai-and-people-write-together--docs">AI and people write together</a>. Its Visibility section says who can see what.
 - For a label that only says how something is, with no choice attached, use <a target="_top" href="./?path=/docs/patterns-indicators--docs">Indicators</a>.
 
 </FoundationSection>
@@ -190,7 +187,7 @@ On every item a supervisor decides. Accept takes the suggestion as written, and 
 
 <RuleTag kind="review" />
 
-An accepted item still says the AI suggested it, with a note that a supervisor approved it. The note adds to the source and never replaces it.
+An accepted item still says the AI suggested it, with the note "Supervisor approved". An edited one adds "Supervisor edited", and Cancel leaves it as it was. A note adds to the source and never replaces it.
 
 <DoDontPair
     doExample={<SourceKeptCase />}
@@ -200,12 +197,6 @@ An accepted item still says the AI suggested it, with a note that a supervisor a
     dontCode={CODE.SourceLost}
     dontCaption="Accepted: the source is gone, so the item reads as a person's own."
 />
-
-### Add a note when a supervisor edits.
-
-<RuleTag kind="review" />
-
-An edit opens the suggestion for changing, then keeps its source and adds "Supervisor edited". Cancel leaves it as it was.
 
 ### Record a dismissed AI flag as Not a violation.
 
@@ -262,7 +253,6 @@ The AI picks from the catalog and gives a one-line reason. It never invents an i
 <tr><td>Notes: "Supervisor approved", "Supervisor edited".</td><td>"Approved", "Changed".</td></tr>
 <tr><td>Outcome of a dismissed flag: "Not a violation".</td><td>"Rejected", "Ignored".</td></tr>
 <tr><td>Reason in one plain line.</td><td>A paragraph, or a score.</td></tr>
-<tr><td>Choices: "Accept", "Edit", "Dismiss".</td><td>"Approve", "Swap", "Skip".</td></tr>
 </tbody>
 </DocsTable>
 
@@ -289,7 +279,7 @@ For how the reason is worded, see <a target="_top" href="./?path=/docs/ai-ui-fou
 <FoundationSection title="Related">
 
 - <a target="_top" href="./?path=/docs/ai-ui-about-ai-ui--docs">About AI UI</a>: the four modes side by side.
-- <a target="_top" href="./?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a> (`AiInteractionGuidelines.mdx`): the proposal and provenance rules, and what an agent may change while someone writes.
+- <a target="_top" href="./?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a>: the proposal and provenance rules, and what an agent may change while someone writes.
 - <a target="_top" href="./?path=/docs/ai-ui-components-provenance-indicator--docs">Provenance indicator</a>: use for who suggested an item.
 - <a target="_top" href="./?path=/docs/ai-ui-components-evidence-block--docs">Evidence block</a>: use for what a suggestion rests on.
 - <a target="_top" href="./?path=/docs/ai-ui-components-ai-note-cleanup--docs">AI note cleanup</a>: use for tidying a note's wording.

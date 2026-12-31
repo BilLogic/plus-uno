@@ -10,13 +10,13 @@ The shared parts and rules for drawing the diagrams on these docs pages.
 
 ## Fidelity
 
-Pick each example's fidelity by what the lesson depends on. Remove every word in your head: if the lesson still holds, draw it blocked out.
+Show the real component by default, for appearance, states, behavior, usage, wording and do/don't pairs, with believable content. Draw an illustration only for what a screen cannot show: one isolated property, a measurement, curve, grid, layer or relationship, followed by a real example where the idea appears in product UI. In a mixed figure keep the subject real and reduce surroundings to grey blocks.
 
-| Fidelity | When the lesson is | How to draw it |
+| Fidelity | When the lesson is | How to show it |
 | --- | --- | --- |
 | Concrete | A component’s look, states, behavior or wording (anatomy, states, content do and don’t, interactions). | Render a live story with real content, not a diagram. |
 | Real subject | One element inside a screen (which action is primary, a label, or one piece’s placement). | Draw that element with real words; keep the surrounding context blocked out. |
-| Blocked out | Structure across screens (layout options, which surface opens, alignment, phases, or variants side by side). | Use no words inside the figure; draw buttons as flat strips and put explanations in the caption. |
+| Blocked out | Something a screen cannot show: one isolated property, a measurement, a curve, grid, layer or relationship. | Use no words inside the figure; draw buttons as flat strips and put explanations in the caption. |
 
 Motion follows the same split: a component's own motion is a live story, a principle (easing, choreography, stagger) animates blocked-out shapes, and one element moving inside a screen animates the real subject over a blocked-out context.
 

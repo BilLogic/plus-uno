@@ -33,6 +33,8 @@ import {
     CODE,
 } from './SectionCases.jsx';
 
+import * as TutorGroupsSectionScreenStories from '../../../screens/admin/session-view/TutorGroupsSection.stories.jsx';
+
 <Meta of={SectionStories} tags={['dev']} />
 
 <DocsLanding
@@ -60,6 +62,14 @@ import {
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={TutorGroupsSectionScreenStories.Assigned} title="Who works with whom" description="One heading and a line of context over the cards that belong to it." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -419,7 +429,7 @@ A padded box with a fill is a Card. A Section takes no fill and no pad, so a par
 
 A subsection is an h3. A Section that already has views holds subsections without them.
 
-The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow <DocsLink id="foundations-visual-elevation-overview">Elevation</DocsLink>.
+The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow <DocsLink id="foundations-visual-elevation-usage">Elevation</DocsLink>.
 
 ### Put nothing between the Section header and a table's head row.
 

@@ -6,6 +6,7 @@ import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import SupervisorHomePage from '@/flows/home/SupervisorHomePage.jsx';
 import { HOME_DOCS_ID, HOME_PART_LINKS, HOME_STATES_PREFIX } from '@/screens/home/home/homeScreen.js';
 import { DECIDE_WHETHER_A_NO_SHOW_IS_EXCUSED } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -41,6 +42,6 @@ export const DecideWhetherANoShowIsExcused = {
             'screens-home-overview--supervisor',
             'screens-home-overview--supervisor-missed-session',
         ]);
-        await expect(canvas.getByText(DECIDE_WHETHER_A_NO_SHOW_IS_EXCUSED.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(DECIDE_WHETHER_A_NO_SHOW_IS_EXCUSED.doneWhen))).toBeInTheDocument();
     },
 };

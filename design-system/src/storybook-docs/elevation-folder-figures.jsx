@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ExampleFrame } from './example-frame.jsx';
 import { Button } from '@/components';
 import { settleMsOf, springBack } from '@/lib/damping';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
@@ -50,26 +51,11 @@ const useReducedMotion = () => {
  * styled strictly on `--ds-*` and card tokens so both Default (`--ds-surface`)
  * and Sunken (`--ds-surface-sunken`) read clearly inside it in light and dark.
  */
-export const ElevationPanel = React.forwardRef(({ children, style, ...rest }, ref) => (
-    <div
-        ref={ref}
-        data-elevation-panel=""
-        data-docs-stage=""
-        style={{
-            position: 'relative',
-            boxSizing: 'border-box',
-            width: '100%',
-            padding: 'var(--card-pad)',
-            borderRadius: 'var(--card-radius)',
-            background: 'var(--ds-background-neutral)',
-            color: 'var(--ds-text)',
-            ...typeStyle('body-default'),
-            ...style,
-        }}
-        {...rest}
-    >
+export const ElevationPanel = React.forwardRef(({ children, ...rest }, ref) => (
+    // The figure keeps its tinted ground: shadows and rings do not read on white.
+    <ExampleFrame ref={ref} data-elevation-panel="" bodyStyle={{ background: 'var(--ds-background-neutral)', borderRadius: 'inherit' }} {...rest}>
         {children}
-    </div>
+    </ExampleFrame>
 ));
 ElevationPanel.displayName = 'ElevationPanel';
 

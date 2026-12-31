@@ -93,7 +93,7 @@ largest value. The chart's `height` prop sets its pixel height (default 200).
 
 ## Color and accessibility
 
-- **Caller-assigned color.** `color` is required on every item. Use `BRAND` (`--chart-brand`) for one measure across categories, or `toneByRank` on one sequential hue (strongest step on rank 0) for ordered groups such as grades.
+- **Caller-assigned color.** `color` is optional; it defaults to `--chart-brand`. Use `BRAND` (`--chart-brand`) for one measure across categories, or `toneByRank` on one sequential hue (strongest step on rank 0) for ordered groups such as grades.
 - **Fill height carries the value.** The chart reads without hue; never use color alone to flag a column as good or bad.
 - **Hover-only numbers.** With no axis or data labels, exact values appear only in the tooltip. State key numbers in surrounding text or use `BarChart`.
 - **Name what is measured.** Explain single-letter category labels in nearby text, and name the chart in its surrounding Section or Card header.
@@ -108,8 +108,16 @@ largest value. The chart's `height` prop sets its pixel height (default 200).
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={200} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Attendance didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No attendance yet" description="Attendance appears after a session is logged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Attendance didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No attendance yet"
+            description="Attendance appears after a session is logged." />
+    )
     : <SmartBarChart data={data} />}
 ```
 

@@ -6,6 +6,7 @@ import * as coachingStates from '@/screens/admin/coaching/Coaching.stories.jsx';
 import { COACHING_PART_LINKS } from '@/screens/admin/coaching/coachingScreen.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
 import { COACHING_STATES_PREFIX, REVIEW_FLAGGED_RECORDINGS } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -42,7 +43,7 @@ export const ReviewFlaggedRecordings = {
             'screens-admin-coaching-overview--review',
             'screens-admin-coaching-overview--review-escalated',
         ]);
-        await expect(canvas.getByText(REVIEW_FLAGGED_RECORDINGS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(REVIEW_FLAGGED_RECORDINGS.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Coaching' })).toHaveAttribute('href', './?path=/docs/screens-admin-coaching-overview--docs');
     },
 };

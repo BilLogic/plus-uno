@@ -3,8 +3,9 @@ import { DocsLanding } from '@/storybook-docs/docs-landing/DocsLanding.jsx';
 import {
     FoundationSection,
     FoundationRelated,
+    DocsLink,
 } from '@/storybook-docs/foundation-page.jsx';
-import { SilentTable, SoundRegistryTable } from '@/storybook-docs/sound-docs.jsx';
+import { SilentTable, SoundPlayers, SoundRegistryTable, SoundSwitch } from '@/storybook-docs/sound-docs.jsx';
 
 <Meta title="Foundations/Expression/Sound/When to play" tags={['manifest']} />
 
@@ -12,9 +13,23 @@ import { SilentTable, SoundRegistryTable } from '@/storybook-docs/sound-docs.jsx
     page="foundations-expression-sound-when-to-play"
     eyebrow="Foundation · Sound"
     title="When to play"
-    purpose="The registry names every moment that plays. Everything else is silent."
+    purpose="Sound marks the few moments worth hearing. The registry names every one; everything else is silent."
     section="foundations-sound"
 />
+
+<FoundationSection title="Overview">
+
+A sound plays where a moment matters and a tutor may be looking elsewhere: a Flag arriving, a step done, a sign-up confirmed. Every sound is synthesized in the browser from one material, a dry abacus bead, so there are no audio files.
+
+</FoundationSection>
+
+<FoundationSection title="The nine sounds">
+
+Press one to hear it. The switch is the same setting the app reads; <DocsLink id="foundations-expression-sound-sounds">Sounds</DocsLink> adds the three AI feedback sounds.
+
+<SoundPlayers />
+
+</FoundationSection>
 
 <FoundationSection title="Rules">
 
@@ -44,11 +59,23 @@ These moments are silent too, and have no registry row of their own:
 
 </FoundationSection>
 
+<FoundationSection title="Settings and accessibility">
+
+<SoundSwitch />
+
+- One setting turns every sound off. It is on by default and kept across visits. Nothing is opt-in, and reduced motion does not mute sound. Sound follows the device's volume.
+- Every sound pairs with an on-screen change that says the same thing: a Flag, a step checked, a message. Sound is never the only signal, so turning it off loses nothing.
+- A sound a student can hear is good news only. A concern never plays while a student can hear, and a shared moment, such as a goal reached, plays for both.
+
+</FoundationSection>
+
 <FoundationSection title="Related">
 
 <FoundationRelated
     items={[
-        { title: 'With motion', description: 'When in its motion a sound starts.', href: '?path=/docs/foundations-expression-sound-with-motion--docs' },
+        { title: 'Sounds', description: 'The sound sheet, and when in its motion a sound starts.', href: '?path=/docs/foundations-expression-sound-sounds--docs' },
+        { title: 'Accessibility', description: 'Reduced motion and the rules that cut across foundations.', href: '?path=/docs/foundations-accessibility--docs' },
+        { title: 'Flag', description: 'The first component that plays a sound.', href: '?path=/docs/components-messaging-flag--docs' },
     ]}
 />
 

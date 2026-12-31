@@ -5,6 +5,7 @@ import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import * as tutorsStates from '@/screens/admin/tutors/Tutors.stories.jsx';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { EMAIL_TUTORS, TUTORS_STATES_PREFIX } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -40,7 +41,7 @@ export const EmailTutors = {
             'screens-admin-tutors-overview--emails-copied',
             'screens-admin-tutors-overview--emails-not-copied',
         ]);
-        await expect(canvas.getByText(EMAIL_TUTORS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(EMAIL_TUTORS.doneWhen))).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Tutors' })).toHaveAttribute('href', './?path=/docs/screens-admin-tutors-overview--docs');
     },
 };

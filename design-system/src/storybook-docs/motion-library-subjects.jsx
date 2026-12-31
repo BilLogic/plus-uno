@@ -102,6 +102,7 @@ import {
 import lessonBanner from '@/assets/images/lessons/banners/generating-trust.webp';
 import { OverlayContainer } from '@/lib/overlay';
 import OptionRow from '@/lib/menu/OptionRow';
+import { MOTION_SCENES } from './motion-library-scenes.jsx';
 import { BEAT, springFor } from '@/storybook-docs/illustrations/motion.jsx';
 import { typeStyle } from './lib/type-style.js';
 
@@ -141,18 +142,6 @@ const CARD_FILTER_CATEGORIES = [
     { id: 'status', label: 'Status', options: ['Upcoming', 'Completed'] },
     { id: 'grade', label: 'Grade', options: ['Grade 6', 'Grade 7'] },
 ];
-
-/**
- * Component-tier rows that cannot render standalone inside a gallery card
- * (full-frame app shell context or popovers that steal page focus on open)
- * and therefore fall back to their transition's kit drawing.
- */
-export const COMPONENT_SUBJECT_FALLBACKS = Object.freeze({
-    Preferences: 'Draws nothing of its own: it puts saved choices on the part of the page inside it.',
-    AiChat: 'Chat surface requires the Frame shell, its Panel area and the shared AiChat provider to open as a Popup.',
-    Sidebar: 'Full-app navigation rail requires the Frame shell layout and shared open-tabs store.',
-    Spotlight: 'Coachmark popover requires a page target and steals focus onto its dismiss control when opened.',
-});
 
 /**
  * Subject map keyed by component-tier registry row name. Every entry renders
@@ -210,7 +199,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                         icon: 'bullseye',
                         label: 'Student goals',
                         status: 'Reading goals',
-                        lines: [{ text: 'Compare fractions with unlike denominators.' }],
+                        lines: [{ text: 'Compare fractions' }],
                     },
                 ]}
             />
@@ -270,7 +259,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     Canvas: () => (
-        <Canvas label="Student journey" nodes={[{ id: 'join', label: 'Signs up', x: 8, y: 8 }]} onNodesChange={NOOP} />
+        <div style={{ width: '100%' }}>
+            <Canvas label="Student journey" nodes={[{ id: 'join', label: 'Signs up', x: 8, y: 8 }]} onNodesChange={NOOP} />
+        </div>
     ),
     Carousel: ({ step }) => (
         <div style={{ width: '100%' }}>
@@ -409,7 +400,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     FileItem: ({ event, progress }) => (
         <div style={{ width: '100%' }}>
             <FileItem
-                name="fraction-practice.pdf"
+                name="fractions.pdf"
                 meta="1.4 MB"
                 status={event?.event === 'progress' ? 'uploading' : 'done'}
                 progress={event?.event === 'progress' ? Math.round(20 + progress * 80) : undefined}
@@ -423,7 +414,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         <div style={{ width: '100%' }}>
             <FileUpload label="Worksheet upload" buttonText="Attach worksheet">
                 <FileItem
-                    name="exit-ticket.pdf"
+                    name="ticket.pdf"
                     meta="840 KB"
                     status={event?.event === 'progress' ? 'uploading' : 'done'}
                     progress={event?.event === 'progress' ? Math.round(25 + progress * 75) : undefined}
@@ -572,7 +563,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     NavigationMenu: ({ event, step }) => (
-        <div style={{ width: '100%' }}>
+        // The open panel drops below the bar, so the preview keeps room for all of it.
+        <div style={{ width: '100%', minHeight: 'var(--field-width-xs)' }}>
             <NavigationMenu
                 label="Main"
                 items={[
@@ -754,7 +746,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
         <PromptStarters
             label="Suggested prompts"
             starters={[
-                { id: 'warmup', label: 'Create a 5-minute warm-up', text: 'Create a 5-minute warm-up' },
+                { id: 'warmup', label: 'Plan a warm-up', text: 'Plan a warm-up' },
                 { id: 'recap', label: 'Summarize session notes', text: 'Summarize session notes' },
             ]}
             onSelect={NOOP}
@@ -892,9 +884,9 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     SplitView: () => (
         <div style={{ width: '100%', height: 'var(--field-width-xs)' }}>
             <SplitView>
-                <SplitViewPane defaultSize={60} minSize={30}>Session notes</SplitViewPane>
+                <SplitViewPane defaultSize={60} minSize={30}><div style={{ padding: 'var(--stack-md)' }}>Session notes</div></SplitViewPane>
                 <SplitViewHandle label="Resize transcript" />
-                <SplitViewPane minSize={20}>Transcript</SplitViewPane>
+                <SplitViewPane minSize={20}><div style={{ padding: 'var(--stack-md)' }}>Transcript</div></SplitViewPane>
             </SplitView>
         </div>
     ),
@@ -908,7 +900,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     DynamicTable: ({ step }) => (
-        <div style={{ width: '100%' }}>
+        // docs-literal: lifts the page minimum width inside a card; no token is a zero width
+        <div style={{ width: '100%', '--content-min-width': '0px' }}>
             <DynamicTable
                 label="Session roster"
                 head={{ cells: [{ key: 'student', content: 'Student' }, { key: 'status', content: 'Status' }] }}
@@ -935,18 +928,20 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     TimeTracks: ({ step }) => (
+        <div style={{ width: '100%' }}>
         <TimeTracks
             label="Today's sessions"
             min={480}
-            max={1020}
+            max={720}
             step={15}
             format={(minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`}
             tracks={[{ id: 'a', label: 'Room A' }]}
-            value={[{ id: 'math', track: 'a', start: 540, end: 630, label: 'Grade 7 math' }]}
+            value={[{ id: 'math', track: 'a', start: 540, end: 630, label: 'Math' }]}
             selected={step === 'landing' ? 'math' : null}
             onSelectionChange={NOOP}
             readOnly
         />
+        </div>
     ),
 
     Toolbar: () => (
@@ -1002,7 +997,8 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     TreeTable: ({ step }) => (
-        <div style={{ width: '100%' }}>
+        // docs-literal: lifts the page minimum width inside a card; no token is a zero width
+        <div style={{ width: '100%', '--content-min-width': '0px' }}>
             <TreeTable
                 label="School roster"
                 head={{ cells: [{ key: 'name', content: 'Name' }, { key: 'type', content: 'Type' }] }}
@@ -1196,7 +1192,9 @@ const SETTLED_STYLE = Object.freeze({
  * transition, driven by that event's registry tokens. Every transition settles
  * at full contrast (`opacity: 1`) so the component is legible at rest.
  */
-const stylesForEvent = (rowName, event, step, isReduced) => {
+const stylesForEvent = (rowName, event, step, isReduced, isScene) => {
+    // A scene moves its own parts; the whole picture stays still.
+    if (isScene) return SETTLED_STYLE;
     if (isReduced || step === 'landing') {
         if (!isReduced && event?.transition === 'Call attention' && /shake/i.test(event?.note ?? '')) {
             return {
@@ -1340,6 +1338,7 @@ export const MotionComponentStage = ({
     row,
     event,
     renderSubject,
+    isScene = false,
     mode = 'productive',
     reduced,
     replayKey = 0,
@@ -1445,6 +1444,7 @@ export const MotionComponentStage = ({
     const isExit =
         event?.event === 'exit' || event?.event === 'dismiss' || event?.event === 'floating-exit';
     const showSkeletonLead =
+        !isScene &&
         event?.transition === 'Load content' &&
         row.name !== 'Skeleton' &&
         row.name !== 'Spinner' &&
@@ -1456,7 +1456,7 @@ export const MotionComponentStage = ({
         step === 'start' &&
         !isReduced;
 
-    const frameStyle = stylesForEvent(row.name, event, step, isReduced);
+    const frameStyle = stylesForEvent(row.name, event, step, isReduced, isScene);
     const roundedProgress = Math.round(progress * 100) / 100;
 
     return (
@@ -1499,6 +1499,7 @@ export const MotionComponentStage = ({
                     <HeadingContextProvider value={4}>
                         <OverlayContainer container={overlayRoot} boundary={overlayRoot}>
                             <motion.div
+                                inert={isScene}
                                 data-motion-component-subject={row.name}
                                 animate={frameStyle}
                                 transition={motionTransition}
@@ -1524,6 +1525,7 @@ export const MotionComponentStage = ({
                                         reduced: isReduced,
                                         mode,
                                         container: overlayRoot,
+                                        spec: isReduced ? { duration: 0 } : motionTransition,
                                     })
                                 )}
                             </motion.div>
@@ -1539,6 +1541,7 @@ MotionComponentStage.propTypes = {
     row: PropTypes.object.isRequired,
     event: PropTypes.object,
     renderSubject: PropTypes.func.isRequired,
+    isScene: PropTypes.bool,
     mode: PropTypes.oneOf(['productive', 'expressive']),
     reduced: PropTypes.bool,
     replayKey: PropTypes.number,
@@ -1547,27 +1550,26 @@ MotionComponentStage.propTypes = {
 };
 
 /**
- * Default subject resolver for `MotionLibraryCard`: renders a `MotionComponentStage`
- * for every component-tier row in `COMPONENT_SUBJECTS`, and returns `null` for
- * container/pattern rows or explicit `COMPONENT_SUBJECT_FALLBACKS` rows so they
- * keep their transition kit drawing.
+ * Default subject resolver for `MotionLibraryCard`: a `MotionComponentStage`
+ * holding the row's scene (containers, patterns and the components that need the
+ * app around them) or its component, and `null` for a row with neither.
  */
 export const renderComponentSubject = (
     row,
     event,
     { replayKey = 0, reduced, mode = 'productive', fastForward = 1, playOnInView = true } = {},
 ) => {
-    if (!row || row.tier !== 'component') return null;
-    if (Object.prototype.hasOwnProperty.call(COMPONENT_SUBJECT_FALLBACKS, row.name)) {
-        return null;
-    }
-    const renderFn = COMPONENT_SUBJECTS[row.name];
+    if (!row) return null;
+    const scene = MOTION_SCENES[`${row.tier}:${row.name}`];
+    const component = row.tier === 'component' ? COMPONENT_SUBJECTS[row.name] : undefined;
+    const renderFn = scene ?? component;
     if (!renderFn) return null;
     return (
         <MotionComponentStage
             row={row}
             event={event}
             renderSubject={renderFn}
+            isScene={Boolean(scene)}
             mode={mode}
             reduced={reduced}
             replayKey={replayKey}
@@ -1576,3 +1578,5 @@ export const renderComponentSubject = (
         />
     );
 };
+
+export { MOTION_SCENES };

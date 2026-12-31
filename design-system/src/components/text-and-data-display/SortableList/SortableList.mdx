@@ -51,21 +51,9 @@ A list people put in order by dragging or from the keyboard.
 
 <div className="sb-ds-doc-section">
 
-## In use
-
-<ComponentExample of={SortableListStories.InUse} title="The order of a tutor's lessons" description="Numbered, removable lessons that a tutor can put in order by dragging or from the keyboard." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## States
+## State
 
 <ComponentExample of={SortableListStories.Rest} title="Rest" description="Rows sit flush with no gap, with a visible drag handle at the start of every row." />
-
-<ComponentExample of={SortableListStories.Hovered} title="Hovered" description="An enabled row fills with the subtle neutral hover color." />
-
-<ComponentExample of={SortableListStories.Focused} title="Focused" description="The focus ring draws inside the 24px handle box only, never around the row." />
 
 <ComponentExample of={SortableListStories.Disabled} title="Disabled" description="Disabled rows and disabled lists switch text and icons to disabled tokens with no hover fill." />
 
@@ -73,13 +61,26 @@ A list people put in order by dragging or from the keyboard.
 
 <ComponentExample of={SortableListStories.KeyboardMoving} title="Keyboard moving" description="Keyboard moving shifts the row live to its new position with the hover fill and updated numbers." />
 
+### Hover, press and focus
+
+- **Hovered.** An enabled row fills with the subtle neutral hover color.
+- **Focused.** The focus ring draws inside the 24px handle box only, never around the row.
+
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Long text
+## Overflow
 
 <ComponentExample of={SortableListStories.LongText} title="Wrapping in a narrow column" description="Long labels wrap inside the row and grow the row height without horizontal overflow. The handle, number and remove button stay on the first line." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={SortableListStories.InUse} title="The order of a tutor's lessons" description="Numbered, removable lessons that a tutor can put in order by dragging or from the keyboard." />
 
 </div>
 

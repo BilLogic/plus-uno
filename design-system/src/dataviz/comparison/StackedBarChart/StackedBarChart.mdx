@@ -90,8 +90,7 @@ indexes across columns form a series.
 ```
 
 Keep `height` and `value` equal unless the printed label intentionally uses a
-different unit; the chart does not verify that they match. `yLabels` is accepted
-but unused.
+different unit; the chart does not verify that they match.
 
 </div>
 
@@ -146,8 +145,16 @@ its date. Words the card leaves out, such as what one count stands for, go in
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={300} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Sessions didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No sessions yet" description="Sessions appear after one is logged." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Sessions didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No sessions yet"
+            description="Sessions appear after one is logged." />
+    )
     : <StackedBarChart dates={dates} data={data} height={300} />}
 ```
 

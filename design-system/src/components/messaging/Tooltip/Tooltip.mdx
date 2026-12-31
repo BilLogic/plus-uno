@@ -23,6 +23,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as AttendanceStripScreenStories from '../../../screens/admin/tutor-record/AttendanceStrip.stories.jsx';
+
 <Meta of={TooltipStories} tags={['dev']} />
 
 <Title />
@@ -38,6 +40,14 @@ A short label on a control whose purpose is not obvious from what you can see.
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={AttendanceStripScreenStories.Default} title="Ten weeks of attendance" description="The bars stay small. Point at them to read how many were missed or excused." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

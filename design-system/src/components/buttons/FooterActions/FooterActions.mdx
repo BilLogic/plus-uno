@@ -5,7 +5,6 @@ import { Button, FooterActions } from '@/components';
 import * as FooterActionsStories from './FooterActions.stories.jsx';
 import {
     ComponentExample,
-    DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
     FigureRow,
@@ -134,17 +133,6 @@ When any label needs more than its place, the whole footer stacks, however many 
 <ComponentExample of={FooterActionsStories.StackedWithLeading} title="Three or two buttons and a side action" description="The side action takes its own row at the left edge. Three buttons put the first at full width and the last two in halves; two buttons take halves." />
 
 <ComponentExample of={FooterActionsStories.Overflow} title="Labels longer than half" description="The last two buttons also stack at full width when either label needs more than its half: the secondary on top, the primary at the bottom. A label longer than the whole footer ends in an ellipsis." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Interactive playground
-
-<DocsInteractivePlayground
-    of={FooterActionsStories.Interactive}
-    description="Inspect the 4-track footer layout."
-/>
 
 </div>
 

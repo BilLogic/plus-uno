@@ -17,7 +17,7 @@ export default {
     parameters: {
         docs: {
             description: {
-                component: 'Accordion component for organizing content into collapsible sections.'
+                component: 'A stack of headings that open to show what is under them.'
             }
         }
     },

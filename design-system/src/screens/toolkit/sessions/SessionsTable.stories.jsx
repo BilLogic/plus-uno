@@ -56,7 +56,6 @@ const DEFAULT_PROPS = {
 const renderPage = () => (
     <PartPage
         figmaNode="16341:46204"
-        statePicker
         part="SessionsTable"
         flow="Toolkit"
         component={SessionsTable}

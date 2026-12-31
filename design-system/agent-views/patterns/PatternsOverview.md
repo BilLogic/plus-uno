@@ -53,7 +53,7 @@ Start from what is happening on the page. Each row names the pattern that answer
 
 ## Which state is it?
 
-The six states told apart by what the view is doing. A filled dot means the pattern is built for it.
+The six states told apart by what the view is doing. A filled square means the pattern is built for it.
 
 | The view… | Empty | Loading | Errors | Overflow | Disabled | Read-only |
 | --- | --- | --- | --- | --- | --- | --- |

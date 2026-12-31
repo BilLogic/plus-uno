@@ -70,7 +70,8 @@ export const PartPageStory = {
     name: 'Checklist row',
     render: renderPage,
     play: async ({ canvasElement }) => {
-        const live = canvasElement.querySelector(`section[aria-labelledby="heading-the-part"] ${ROW}`);
+        // The part opens on its first state; the anatomy draws the default the numbers describe.
+        const live = canvasElement.querySelector(`section[aria-labelledby="heading-anatomy"] ${ROW}`);
         await expect(live).not.toBeNull();
         await expect(within(live).getByRole('checkbox', { name: RECORD.text })).toHaveAccessibleDescription(RECORD.sub);
     },

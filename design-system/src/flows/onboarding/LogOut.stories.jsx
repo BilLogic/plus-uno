@@ -12,6 +12,7 @@ import {
     LOGIN_SCREEN_LINKS,
     ONBOARDING_STATES_PREFIXES,
 } from './onboardingFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const allScreenStories = { ...homeStates, ...logInStates };
 
@@ -58,7 +59,7 @@ export const LogOut = {
             'screens-login-overview--logged-out',
         ]);
 
-        await expect(canvas.getByText(LOG_OUT.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(LOG_OUT.doneWhen))).toBeInTheDocument();
         await expect(within(step3).getByRole('link', { name: 'Open the Log in screen' })).toHaveAttribute('href', './?path=/docs/screens-login-overview--docs');
     },
 };

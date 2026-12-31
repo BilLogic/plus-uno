@@ -1,8 +1,6 @@
-import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
     BareStringCase,
     CODE,
@@ -53,10 +51,6 @@ describe('Empty live cases and TypeCard links', () => {
         expect(CODE.ReplacedTable).toContain('const rowsOf');
         expect(CODE.HeaderOverNothing).toContain('<StaticTable');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);
-    });
-
-    it('links every TypeCard anchor to a ComponentExample heading id in Empty.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'Empty.mdx'), 8);
     });
 
     it('renders the three EmptyTableBoxCase variants inside .plus-table-shell-empty', async () => {

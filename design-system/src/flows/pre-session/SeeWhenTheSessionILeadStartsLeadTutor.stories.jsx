@@ -6,6 +6,7 @@ import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import { HOME_DOCS_ID, HOME_PART_LINKS, HOME_STATES_PREFIX } from '@/screens/home/home/homeScreen.js';
 import { SEE_WHEN_THE_SESSION_I_LEAD_STARTS } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -53,7 +54,7 @@ export const SeeWhenTheSessionILeadStartsLeadTutor = {
         ]);
 
         // 3. Done when text
-        await expect(canvas.getByText(SEE_WHEN_THE_SESSION_I_LEAD_STARTS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(SEE_WHEN_THE_SESSION_I_LEAD_STARTS.doneWhen))).toBeInTheDocument();
 
         // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });

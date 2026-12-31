@@ -1,6 +1,6 @@
 import { expect, within } from 'storybook/test';
 
-import { displayScreenName } from './FlowPage.jsx';
+import { displayScreenName, doneWhenLine } from './FlowPage.jsx';
 import { getScreenStoryId } from './ScreenPage.jsx';
 import { TOOLKIT_SCREEN_LINKS, TOOLKIT_STATES_PREFIXES } from './toolkitScreens.js';
 
@@ -34,7 +34,7 @@ export const assertFlowPage = async (canvasElement, flow, { screenLinks = TOOLKI
         await expect(canvas.getByTestId('flow-not-built')).toHaveTextContent(flow.notBuilt);
     }
 
-    await expect(canvas.getByText(flow.doneWhen)).toBeInTheDocument();
+    await expect(canvas.getByText(doneWhenLine(flow.doneWhen))).toBeInTheDocument();
 
     if (flow.walk) {
         await expect(canvas.getByRole('heading', { level: 2, name: 'Play the walk' })).toBeInTheDocument();

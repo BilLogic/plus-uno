@@ -27,6 +27,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as ClipCommentsScreenStories from '../../../screens/training/clip/ClipComments.stories.jsx';
+
 <Meta of={CommentStories} tags={['dev']} />
 
 <Title />
@@ -42,6 +44,14 @@ A comment is one entry in a threaded discussion: who wrote it, when, and what th
 />
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## In use
+
+<ComponentExample of={ClipCommentsScreenStories.Thread} title="Comments on a clip" description="Each comment carries the moment it is about, and a count of who agreed." />
+
+</div>
 
 <div className="sb-ds-doc-section">
 

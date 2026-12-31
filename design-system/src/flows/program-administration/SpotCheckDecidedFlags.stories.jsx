@@ -6,6 +6,7 @@ import * as aiAccuracyStates from '@/screens/research/ai-accuracy/AiAccuracy.sto
 import { AI_ACCURACY_DOCS_ID, AI_ACCURACY_PART_LINKS, AI_ACCURACY_STATES_PREFIX } from '@/screens/research/ai-accuracy/aiAccuracyScreen.js';
 import AiAccuracyPage from '@/flows/research/ai-accuracy/AiAccuracyPage.jsx';
 import { SPOT_CHECK_DECIDED_FLAGS } from './programAdministrationFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -38,6 +39,6 @@ export const SpotCheckDecidedFlags = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Spot-check decided flags' })).toBeInTheDocument();
         const shown = SPOT_CHECK_DECIDED_FLAGS.steps.map(({ number }) => canvas.getByTestId(`step-row-${number}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown.every((id) => id?.startsWith(`${AI_ACCURACY_STATES_PREFIX}--`))).toBe(true);
-        await expect(canvas.getByText(SPOT_CHECK_DECIDED_FLAGS.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(SPOT_CHECK_DECIDED_FLAGS.doneWhen))).toBeInTheDocument();
     },
 };

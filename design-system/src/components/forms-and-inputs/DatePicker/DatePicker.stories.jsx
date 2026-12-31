@@ -196,7 +196,7 @@ export const PickRange = () => {
 
     return (
         <div style={{ paddingBottom: '304px' /* demo frame */, maxWidth: 'var(--field-width-lg)' }}>
-            <p className="heading-xxs" style={{ marginBottom: 'var(--stack-xl)' }}>Select a Date Range</p>
+            <p className="heading-xxs" style={{ marginBottom: 'var(--stack-xl)' }}>Select a date range</p>
             <p className="body-default" style={{ color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-xl)' }}>
                 Click a first day, then a last day. The days between are marked.
             </p>

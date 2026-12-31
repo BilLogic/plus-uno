@@ -26,14 +26,14 @@ const renderColor = (props = {}) =>
 const before = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe('DocsLanding', () => {
-    it('labels a links row "Tokens" when the page passes no label', () => {
+    it('labels a links row "Contents" when the page passes no label', () => {
         renderColor({ links: { items: TOKENS_LINKS.items } });
-        expect(screen.getByRole('navigation', { name: 'Tokens' })).toBeTruthy();
+        expect(screen.getByRole('navigation', { name: 'Contents' })).toBeTruthy();
     });
 
     it('leaves a sibling row (one item current) unlabeled', () => {
         renderColor({ links: { items: [{ title: 'Color', current: true }, { title: 'Type', href: '#t' }] } });
-        expect(screen.queryByRole('navigation', { name: 'Tokens' })).toBeNull();
+        expect(screen.queryByRole('navigation', { name: 'Contents' })).toBeNull();
     });
 
     it('renders eyebrow, one h1, purpose, links and hero, in that order', () => {
@@ -102,7 +102,7 @@ describe('DocsLanding', () => {
 
     it('leaves the links row out when a page has none', () => {
         renderColor({ links: undefined });
-        expect(screen.queryByRole('navigation')).toBeNull();
+        expect(screen.queryByRole('navigation', { name: 'Contents' })).toBeNull();
     });
 
     it('builds a section\'s tab strip from the registry and marks the page current', () => {

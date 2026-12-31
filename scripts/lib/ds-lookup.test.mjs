@@ -346,7 +346,8 @@ test('guide answers pattern, container and foundation topics and situation alias
     ['motion', 'design-system/agent-views/foundations/MotionPhysics.md'],
     ['transitions', 'design-system/agent-views/foundations/MotionTransitions.md'],
     ['choreography', 'design-system/agent-views/foundations/MotionChoreography.md'],
-    ['sound', 'design-system/agent-views/foundations/SoundOverview.md'],
+    ['sound', 'design-system/agent-views/foundations/SoundWhenToPlay.md'],
+    ['elevation', 'design-system/agent-views/foundations/ElevationUsage.md'],
   ];
   for (const [topic, expectedPath] of cases) {
     assert.equal(lookup.guide(topic).path, expectedPath, topic);

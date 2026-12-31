@@ -46,7 +46,6 @@ const DEFAULT_PROPS = {
 const renderPage = () => (
     <PartPage
         figmaNode="16393:56781"
-        statePicker
         part="ClipLibrarySection"
         flow="Training"
         component={ClipLibrarySection}
@@ -112,7 +111,7 @@ export const PartPageStory = {
             expect(anatomy.querySelector(p.selector), `${p.label}: its element exists`).not.toBeNull();
         });
         expect(anatomy.querySelector('.plus-section-row__count')).toBeNull();
-        const states = canvasElement.querySelector('section[aria-labelledby="heading-states"]');
+        const states = canvasElement.querySelector('section[aria-labelledby="heading-the-part"]');
         const statesCanvas = within(states);
         const combobox = statesCanvas.getByRole('combobox');
         await userEvent.click(combobox);

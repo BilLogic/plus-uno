@@ -46,6 +46,8 @@ export const figmaMeta = {
   ]
 };
 
+import * as AddStudentModalScreenStories from '../../../screens/admin/students/AddStudentModal.stories.jsx';
+
 <Meta of={SearchFieldStories} tags={['dev']} />
 
 <Title />
@@ -66,6 +68,14 @@ what is searched. Also called autocomplete.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={AddStudentModalScreenStories.Search} title="Find before adding" fit="dialog" description="Searching comes first, so the same student is not added twice." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Content
 
 <ComponentExample of={SearchFieldStories.Overview} title="Rest" description="The placeholder names the scope. The label is hidden but still names the field." />
@@ -82,7 +92,9 @@ what is searched. Also called autocomplete.
 
 <ComponentExample of={SearchFieldStories.Basic} title="Basic" description="Runs onSearch on Enter and does nothing per keystroke; it never calls loadResults." />
 
-<ComponentExample of={SearchFieldStories.Focused} title="Focused" description="A panel opens under the field: recent searches on focus, matches grouped by type with counts while typing, a See all row, and an optional action row." />
+### Hover, press and focus
+
+- **Focused.** A panel opens under the field: recent searches on focus, matches grouped by type with counts while typing, a See all row, and an optional action row.
 
 </div>
 

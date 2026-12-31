@@ -1,8 +1,6 @@
-import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { importedFromComponents } from '@/storybook-docs/lib/printed-imports.js';
 import { describe, expect, it, vi } from 'vitest';
-import { expectTypeCardAnchors } from '@/storybook-docs/lib/type-card-anchors.jsx';
 import {
     CODE,
     FadedNoReasonCase,
@@ -49,9 +47,5 @@ describe('ReadOnly live cases and TypeCard links', () => {
         expect(CODE.PlainValue).toContain('<Facts items=');
         expect(CODE.PlainValue).not.toContain('<dl');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);
-    });
-
-    it('links every TypeCard anchor to a ComponentExample heading id in ReadOnly.mdx', () => {
-        expectTypeCardAnchors(join(__dirname, 'ReadOnly.mdx'), 2);
     });
 });

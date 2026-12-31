@@ -6,6 +6,7 @@ import * as homeStates from '@/screens/home/home/Home.stories.jsx';
 import HomePage from '@/flows/home/HomePage.jsx';
 import { HOME_DOCS_ID, HOME_PART_LINKS, HOME_STATES_PREFIX } from '@/screens/home/home/homeScreen.js';
 import { ACT_ON_MY_LATEST_NOTICE } from './preSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -50,7 +51,7 @@ export const ActOnMyLatestNotice = {
         ]);
 
         // 3. Done when text
-        await expect(canvas.getByText(ACT_ON_MY_LATEST_NOTICE.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(ACT_ON_MY_LATEST_NOTICE.doneWhen))).toBeInTheDocument();
 
         // 4. Screen link in "Starts from"
         const screenLink = canvas.getByRole('link', { name: 'Home' });

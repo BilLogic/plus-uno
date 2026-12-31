@@ -20,7 +20,7 @@ Plots records on two axes and sizes each bubble by a third measure.
 
 ## Overview
 
-<DocsCanvasShell attachSourceBelow description={<>Two charts: a market comparison sized by headcount, and study hours against test score sized by assignments completed.</>}>
+<DocsCanvasShell attachSourceBelow description={<>Study hours against test score, sized by sessions completed: two classes, then one group.</>}>
     <Canvas of={BubbleChartStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
@@ -102,8 +102,16 @@ defaults to 400. Omit `color` to assign one automatically.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Tutor stats didn't load.</SectionMessage>
-    : data.length === 0 ? <EmptyState spacing="compact" header="No tutor stats yet" description="Stats appear after a tutor's first week of sessions." />
+    : error ? (
+        <SectionMessage appearance="danger" dismissible={false}
+            actions={[{ text: 'Retry', onClick: retry }]}>
+            Tutor stats didn't load.
+        </SectionMessage>
+    )
+    : data.length === 0 ? (
+        <EmptyState spacing="compact" header="No tutor stats yet"
+            description="Stats appear after a tutor's first week of sessions." />
+    )
     : <BubbleChart data={data} xAxisLabel="Sessions per week" yAxisLabel="Average rating" zAxisLabel="Students" />}
 ```
 

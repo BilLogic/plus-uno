@@ -46,7 +46,6 @@ const renderPage = () => (
     <PartPage
         figmaNode="16879:113585"
         part="CancelSessionModal"
-        statePicker
         flow="Admin"
         component={Framed}
         stories={stories}

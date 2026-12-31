@@ -40,7 +40,7 @@ The voice stays; the volume moves with the moment.
 | Tutor, admin and scheduling | Professional, neutral | Your October payout has been processed. |
 | Lead tutor | Direct, specific | Two reflections are due before Friday's check-in. |
 | Student | Plain, encouraging, no jargon | You finished two-step equations. |
-| School or family | Respectful, plain, no team terms | Sessions start at 10:30 AM ET on Monday. |
+| School or family | Respectful, plain, no team terms | Sessions start at 10:30 AM on Monday. |
 
 Word choices follow [language.md](language.md); message structure follows
 [messages.md](messages.md).

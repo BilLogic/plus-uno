@@ -40,7 +40,6 @@ const renderPage = (context) => (
     <PartPage
         figmaNode="16393:25587"
         part="TodayCardLeadTutor"
-        statePicker
         flow="Home"
         component={TodayCardLeadTutor}
         stories={stories}

@@ -10,6 +10,7 @@ import {
     LESSONS_STATES_PREFIX,
     TAKE_A_LESSON,
 } from './postSessionFlows.js';
+import { doneWhenLine } from '@/storybook-docs/flow-parts/FlowPage.jsx';
 
 const renderFlowDocs = () => (
     <FlowPage
@@ -61,7 +62,7 @@ export const TakeALesson = {
             'screens-training-lessons-overview--lesson-complete',
         ]);
 
-        await expect(canvas.getByText(TAKE_A_LESSON.doneWhen)).toBeInTheDocument();
+        await expect(canvas.getByText(doneWhenLine(TAKE_A_LESSON.doneWhen))).toBeInTheDocument();
 
         const walkSection = canvas.getByRole('heading', { level: 2, name: 'Play the walk' }).closest('section');
         await expect(walkSection.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id')).toBe(
