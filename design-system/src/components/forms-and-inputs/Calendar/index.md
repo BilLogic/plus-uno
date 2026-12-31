@@ -139,6 +139,20 @@ Same group: `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Name the choice by its role: "Session date". | "Calendar" or "Pick a date". |
 | Write dates in full where text names them: "October 21, 2026". | All-numeric dates that read differently by locale: "10/11/12". |
 
+## Examples
+
+- **24** (Size). The smallest day cell, used inside Date picker popups.
+- **32** (Size). The default day cell for inline calendars.
+- **40** (Size). The largest day cell for inline calendars.
+- **Weeks the month spans** (Behavior). Four to six rows, never an empty trailing week; cells outside the month stay empty.
+- **Pick a day** (Behavior). Pressing a day picks it and marks it with aria-selected.
+- **Turn months** (Behavior). Previous month and Next month move the grid with a slide; month and onMonthChange hold which month shows when the caller wants to.
+- **Several days** (Behavior). mode=multiple toggles each day on a press and reports a sorted list.
+- **A start and an end** (Behavior). mode=range reports once both ends are chosen; a day before the start ends the range with the two days in order.
+- **Selected** (State). The picked day takes the selected bold fill.
+- **Range** (State). A range's ends are picked days, and the days between take the neutral selection.
+- **Disabled** (State). Days before min or after max are disabled and take no focus.
+
 ## Props
 
 | Prop | Type | Default | Description |

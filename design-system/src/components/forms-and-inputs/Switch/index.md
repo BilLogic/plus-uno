@@ -131,6 +131,19 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Keep the label to a few words. | A sentence that explains the setting. Put the explanation in a `SettingRow` description. |
 | Write the label so it reads right in both positions. | "Enable" or "Disable" in the label, which the position already says. |
 
+## Examples
+
+- **Label** (Content). The label names the setting and stays the same in both positions.
+- **Short and long labels** (Content). Name the setting in a few words. A long label wraps beside the track, which stays on its first line.
+- **Sizes** (Size). 16 is the default for pages with many switches. 20 calls attention to one setting.
+- **Off** (State). The neutral bold track with the thumb at the start.
+- **On** (State). The selected bold track with the thumb at the end.
+- **Loading** (State). A change is being saved. A spinner shows, input is ignored and the switch sets aria-busy.
+- **Read-only** (State). Focusable, full contrast, and the setting does not change.
+- **Disabled with a reason** (State). The reason is visible text beside the switch, never a tooltip.
+- **Disabled** (State). The disabled fill in both positions, with an `--ds-icon-disabled` thumb. The switch leaves the tab order.
+- **Wrap** (Overflow). A label longer than its line takes more lines beside the switch, which keeps its size and stays on the first line.
+
 ## Props
 
 | Prop | Type | Default | Description |

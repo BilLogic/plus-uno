@@ -135,6 +135,20 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Start with a verb and name the scope: "Search students". | "Search…" or "Type here". |
 | Use sentence case. | Title case: "Search Students". |
 
+## Examples
+
+- **Rest** (Content). The placeholder names the scope. The label is hidden but still names the field.
+- **Active** (Content). The text is reported on every keystroke; the caller filters its rows.
+- **Scopes** (Content). An optional scope filter before the field. All is first and selected; each scope can carry a count.
+- **Basic** (Mode). Runs onSearch on Enter and does nothing per keystroke; it never calls loadResults.
+- **Default and compact** (Spacing). Default draws 40; compact draws 32, for bars.
+- **Collapsed** (State). An icon button with a tooltip. It grows into the field, and collapses when left empty.
+- **Filled** (State). A clear button empties the field and keeps focus.
+- **Loading** (State). A spinner takes the search icon's place, so the field never jumps.
+- **Async** (State). loadResults is asked after a short pause in typing; the answer goes to onResults.
+- **Disabled** (State). A change of color, not of opacity.
+- **Truncate** (Overflow). A query longer than the field stays on one line; the clear action keeps its place at the end.
+
 ## Props
 
 | Prop | Type | Default | Description |

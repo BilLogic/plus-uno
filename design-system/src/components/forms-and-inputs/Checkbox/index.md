@@ -168,6 +168,25 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Say what to do in an error: "Select an option". | "Required" or "Invalid". |
 | Put extra detail in the description: "Sent the evening before." | Stretch the label into a sentence. |
 
+## Examples
+
+- **Label** (Content). A long label wraps inside its row. A minority marker follows the label in plain text.
+- **Description** (Content). Text under the label that describes the choice. It is read after the name.
+- **Card** (Content). The choice drawn as a bordered row, for choices that need more room.
+- **Soft** (Content). `appearance=&quot;soft&quot;` draws a neutral row without a visible checkbox box; selection shows the selected fill, 1px selected border, and trailing check.
+- **Choice tiles** (Tile appearance). `appearance=&quot;tile&quot;` draws a 224px pictured tile with the Checkbox at its top end.
+- **Unselected** (State). The resting box.
+- **Selected** (State). The selected bold fill with a check.
+- **Mixed** (State). A dash, for a parent of partly selected children. Display only.
+- **Required** (State). Draws the marker and requires the box natively.
+- **Invalid** (State). A danger edge on the unselected box. A selected box keeps its fill.
+- **Read-only** (State). Focusable, full contrast, and the answer does not change.
+- **Disabled** (State). The disabled fill. The box leaves the tab order.
+- **Disabled with a reason** (State). The description says what to do first and stays at full contrast.
+- **Select all** (Grouped checkboxes). A parent box shows the mixed state while some, not all, children are selected.
+- **Checkbox group** (Grouped checkboxes). Checkboxes inside a Fieldset with a legend, for picking any number of answers.
+- **Wrap** (Overflow). A label longer than its line takes more lines beside the box, which keeps its size.
+
 ## Props
 
 | Prop | Type | Default | Description |

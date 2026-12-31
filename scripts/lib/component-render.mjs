@@ -116,6 +116,18 @@ function propsTable(rows) {
 }
 
 /**
+ * The Examples tab's captions, one line each. `In use` shows product screens and
+ * picks nothing; a section the file already carries whole is not said twice.
+ */
+function examplesSection(page) {
+  const said = new Set(['in use', ...BESIDE_SPINE.map((t) => t.toLowerCase())]);
+  const lines = (page?.examples ?? [])
+    .filter((e) => !said.has(String(e.section).toLowerCase()) && !TYPE_SECTION.test(String(e.section)))
+    .map((e) => `- **${e.title}** (${e.section}). ${e.description}`);
+  return lines.length ? `## Examples\n\n${lines.join('\n')}\n\n` : '';
+}
+
+/**
  * The authored Usage tab, from the page model, in the Usage spine's order
  * (`design-system/guidelines/documentation-ia.md` § The Usage spine): Usage,
  * Alternatives, Best practices, Accessibility, Related; then Parts (with its
@@ -150,6 +162,7 @@ function usageTab(page, relatedFacts, motion) {
   // A container page's type grids (`## Types`, `## Header types`) lead the beside-spine sections: the family before its parts.
   for (const s of page?.sections ?? []) if (TYPE_SECTION.test(s.title)) section(s.title);
   for (const title of BESIDE_SPINE) section(title);
+  d += examplesSection(page);
   return d;
 }
 

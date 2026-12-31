@@ -122,6 +122,17 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Write short, clear item labels that stand on their own. | Repeat the parent name inside every child label. |
 | Put a plain count in the end slot. | Pack icons, badges, and actions into one row end. |
 
+## Examples
+
+- **Nested** (Size and layout). Each deeper level steps inward without guide lines.
+- **With checkboxes** (Behavior). Checking a group checks the enabled items inside it. A group shows a dash when only some of its items are checked.
+- **Selected** (State). The whole row takes the selected fill.
+- **Rest and hover** (State). Rows sit flush on the surface and tint on hover.
+- **Disabled** (State). A disabled row stays reachable by keyboard and ignores activation.
+- **Loading items** (State). A branch with unloaded children shows a spinner and loading message until its items arrive.
+- **Failed to load** (State). A failed load shows a short message and a button to try again.
+- **Long text** (Overflow). Long labels stay inside the tree width and never scroll sideways.
+
 ## Props
 
 | Prop | Type | Default | Description |

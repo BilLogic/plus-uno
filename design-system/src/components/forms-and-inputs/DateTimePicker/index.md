@@ -150,6 +150,18 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Keep the placeholders as formats: a date pattern and __ : __. | Instructions in the placeholders. |
 | Name the other person in the time-zone caption: "the student". | A time with no name: "also 1:00 PM". |
 
+## Examples
+
+- **Default** (Content). A labeled group: a date field and a time field, each its own control.
+- **With a value** (Content). Both halves filled. The time zone is named under the time.
+- **Time zones** (Content). The caption names the viewer's zone. When the other person is elsewhere, it adds their time too.
+- **Compact** (Size). Compact spacing draws both fields at 32. Default draws 40.
+- **Invalid** (State). Both fields take the danger edge, with one message under the pair.
+- **Valid** (State). Both fields take the success edge, with one message under the pair.
+- **Read-only** (State). Shows a moment the person may read but not change.
+- **Disabled** (State). A moment that does not apply right now.
+- **Truncate** (Overflow). In a narrow field the date and the time keep one line each and the field stays inside its slot.
+
 ## Props
 
 | Prop | Type | Default | Description |

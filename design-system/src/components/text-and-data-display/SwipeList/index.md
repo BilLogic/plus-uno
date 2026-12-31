@@ -75,6 +75,11 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Second line | `--body-sm`, `--ds-text-subtle` |
 | Behind the row | `--ds-background-neutral-subtle-hovered`, `--inline-md` |
 
+## Examples
+
+- **Actions showing** (State). One row is open at a time.
+- **Disabled** (State). No row opens.
+
 ## Props
 
 | Prop | Type | Default | Description |

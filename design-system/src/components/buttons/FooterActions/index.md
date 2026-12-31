@@ -142,6 +142,11 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Name the secondary action for what it does: "Discard", "Save draft", "Archive instead". | Add a generic "Cancel" button beside the corner close button. |
 | Keep labels to two or three words so they fit a single track without stacking. | Write sentence-length button labels in a 4-track footer. |
 
+## Examples
+
+- **Three or two buttons and a side action** (Overflow). The side action takes its own row at the left edge. Three buttons put the first at full width and the last two in halves; two buttons take halves.
+- **Labels longer than half** (Overflow). The last two buttons also stack at full width when either label needs more than its half: the secondary on top, the primary at the bottom. A label longer than the whole footer ends in an ellipsis.
+
 ## Props
 
 | Prop | Type | Default | Description |

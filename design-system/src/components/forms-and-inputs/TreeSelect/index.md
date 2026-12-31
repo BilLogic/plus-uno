@@ -144,6 +144,17 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Say what to do in an error: "Pick a topic". | "Required" or "Invalid". |
 | Use the same label form at every level. | Mix a category name with a full sentence. |
 
+## Examples
+
+- **Default** (Size and layout). The default spacing draws the field 40 high.
+- **Compact** (Size and layout). Compact spacing draws the field 32 high.
+- **Single select** (Behavior). Clicking any node selects it and closes the panel.
+- **Multi select** (Behavior). Checking a parent cascades to its children, and a partly checked branch shows an indeterminate mark.
+- **Rest** (State). The input fill and edge.
+- **Invalid** (State). The danger edge and icon with the message under the field.
+- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
+- **Truncate** (Overflow). A chosen value longer than the field keeps one line and ends in an ellipsis.
+
 ## Props
 
 | Prop | Type | Default | Description |

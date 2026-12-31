@@ -66,6 +66,15 @@ The logomark's glows and fills use fixed `--ds-logo-*` brand tokens (`Logo.scss`
 | Let the logo say the name once: use `wordmark` when the word belongs beside the mark. | PLUS typed in a font beside the mark. |
 | Name a home link for where it goes: "PLUS home". | A home link named "Logo" or "Image". |
 
+## Examples
+
+- **Sizes** (Size). The mark at 16, 20, 24, 32, 48, 64 and 96. From 24 down, a small-size drawing keeps the plus open.
+- **Sizes in dark mode** (Size). The same sizes on the dark ground, where the glows are drawn stronger.
+- **Lockup in dark mode** (Lockup). The lockup on the dark ground.
+- **Appearances** (Appearance). Each appearance at 48, mark and lockup, on the ground it is drawn for.
+- **Light and dark** (Appearance). The appearances that follow the color mode, side by side.
+- **Clear space** (Construction). Half the mark's height on every side of the lockup.
+
 ## Props
 
 | Prop | Type | Default | Description |

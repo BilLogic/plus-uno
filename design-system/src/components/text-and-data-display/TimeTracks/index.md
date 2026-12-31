@@ -100,6 +100,15 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Block while dragged | `--ds-shadow-overlay` |
 | Focus ring | `--focus-ring-width`, `--ds-border-focused` |
 
+## Examples
+
+- **Fills and outlines** (Appearance). Six fills, each also with a dashed border for something not settled yet.
+- **Vertical** (Size and layout). Time runs down the page and tracks sit side by side.
+- **Overlapping blocks, compact** (Size and layout). Blocks that overlap stack in lanes. Compact draws thin bars for an overview.
+- **Plan a day** (Behavior). Drag a block to move it, drag an edge to resize it, drag empty track to draw one.
+- **Tooltips** (Behavior). A block's tooltip says more on hover and focus.
+- **Disabled** (State). Nothing can be moved, resized, added or removed.
+
 ## Props
 
 | Prop | Type | Default | Description |

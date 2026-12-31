@@ -144,6 +144,18 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Show the period with every time: "2:30 PM". | A bare "2:30" that could be either half of the day. |
 | Use sentence case in labels and messages. | Title case: "Reminder Time". |
 
+## Examples
+
+- **Default** (Content). An empty field. Opening it shows the day's times, every half hour.
+- **With a value** (Content). A chosen time, shown as it reads in the list: 2:30 PM.
+- **Pick a time** (Content). Typing filters the list: 9:30 finds 9:30 AM and 9:30 PM. Enter or leaving the field saves the time that was typed, even one that is not in the list, such as 1405. Text that is not a time stays in the field, with a message that says how to fix it.
+- **A 24-hour value** (Content). A 24-hour value shows in 12-hour form.
+- **Compact** (Size). Compact spacing draws 32, for dense forms. Default draws 40.
+- **Invalid** (State). A danger edge and icon. Pair it with a message that says what time is expected.
+- **Read-only** (State). Shows a time the person may read but not change.
+- **Disabled** (State). A time that does not apply right now.
+- **Truncate** (Overflow). A time is short and never wraps; in a narrow slot the field keeps one line and stays inside its well.
+
 ## Props
 
 | Prop | Type | Default | Description |

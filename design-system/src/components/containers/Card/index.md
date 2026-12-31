@@ -167,6 +167,41 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 | Keep the description to one line that adds something, such as "Lincoln Middle · Thu 4:00 PM". | A description that repeats the title. |
 | Name a footer action for what it does: "Save note", "View session". | "OK" or "Submit". |
 
+## Examples
+
+- **Minimum width 224** (Size and layout). `--card-min-width-sm`, for one number or one line.
+- **Minimum width 304** (Size and layout). `--card-min-width-md`, for a short list or a few lines.
+- **Minimum width 480** (Size and layout). `--card-min-width-lg`, for a summary with several parts.
+- **Cards in a row** (Size and layout). Six cards at the 304 minimum width at each content width: 2, 2 and 3 to a row.
+- **Image 16:9** (Size and layout). The default `imageRatio`. The image runs edge to edge across the top, outside the pad, and the card radius clips it.
+- **Image 4:3** (Size and layout). `imageRatio="4:3"`.
+- **Image 1:1** (Size and layout). `imageRatio="1:1"`.
+- **Height follows the width** (Size and layout). Each ratio at three card widths: the image height is the width times the ratio, rounded to a multiple of 4.
+- **Overflow** (Size and layout). Wrap: a title longer than the card takes more lines and never ends in an ellipsis; the actions keep their place at the end of the row. On a screen under 768, actions that leave the title less than 160 drop under it.
+- **Image on top** (Image placement). The default, for a grid or a narrow card. The image takes its ratio height.
+- **Image start** (Image placement). A picture leads a wide announcement, taking one third of the card.
+- **Image end** (Image placement). The text leads, with the picture at the end.
+- **Half at the start** (Image placement). Give a finished moment equal space for its picture and words. The title uses Heading md.
+- **Half at the end** (Image placement). The text leads a finished moment with an equal image split.
+- **Below 480** (Image placement). Narrow cards return to an image on top, including on wide pages.
+- **Header and body** (Behavior). The common case: a title and a description over the body.
+- **Body only** (Behavior). No header, for a body that carries its own title, such as a metric tile. A stat label above the metric uses `label-eyebrow`.
+- **Actions and footer** (Behavior). Actions at the end of the header row, and a footer `--card-stack-lg` under the body: a link for one action that leaves, a compact pair for two.
+- **Custom header** (Behavior). `header` replaces the title, the description and the actions, for tabs or a toolbar.
+- **Every slot** (Behavior). Image, header with actions, body and footer.
+- **One shell, three jobs** (Behavior). A metric tile, a progress display and a session summary: only the slot content changes.
+- **Sunken** (Surface). `surface="sunken"` (default): `--ds-surface-sunken`, flat, for grouping static content.
+- **Default** (Surface). `surface="default"`: `--ds-surface` with a 1px `--ds-border`, flat, for cards on the Frame, on Sunken or colored areas, or dense with rows.
+- **Raised** (Surface). `surface="raised"`: `--ds-surface-raised` with `--ds-shadow-raised`, for the one primary card per view.
+- **Rest** (State). A card defaults to the flat sunken surface.
+- **Clickable** (State). With `onClick`, a sunken or default card lifts to Raised on hover in place and settles to the raised shadow while pressed. A press on a component with a control inside it, or in a layer opened from it, never runs the card's `onClick`. Hover it.
+- **Dragging** (State). `dragging` puts the card on the overlay pair while it moves.
+- **Forced colors** (State). Every card carries a 1px border (transparent on sunken and raised) so forced colors draw its edge.
+- **Loading** (State). Skeleton bars at the text line heights, in a card kept at its final size.
+- **Checklist: card on Home** (Checklist). Optional setup steps in a dismissible Card on Home: the title sits at the start, '2 of 5 done' and a 96-wide Progress bar sit beside the 32 dismiss Icon button so the bar's start edge lands on the 128 action column, open steps keep their order on top, and done steps move below with centered Completed text. Finish every step to shrink it to one line.
+- **Checklist: card in a page** (Checklist). Required training or compliance steps in a persistent Card inside a page Section: the Progress bar fills the full 128 action column, and completing every step keeps the card on screen with all five steps ticked.
+- **Checklist: compact in the sidebar** (Checklist). At the foot of the Sidebar, a compact Card shows the count, the Progress bar and the next open step from any page; pressing it opens the full checklist.
+
 ## Props
 
 | Prop | Type | Default | Description |

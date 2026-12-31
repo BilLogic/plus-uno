@@ -241,7 +241,7 @@ the generated `index.md` renders the same sentences for agents with rule ids
 added. Five `##` sections carry it, in this order:
 
 1. **Usage:** what the component is for, led by its glossary term: "Use `Modal` when the next step has to happen before anything else can."
-2. **Alternatives:** one route per bullet, each naming a component the components index lists: "For a short notice, use `Flag`." A route names the component to reach for instead.
+2. **Alternatives:** one route per bullet, or one row of a `When you need` and `Use` table, each naming a component the components index lists: "For a short notice, use `Flag`." A route names the component to reach for instead.
 3. **Best practices:** one rule per `###` heading, written as one sentence of glossary term, condition and rule. The heading's slug is the rule id (`### Give the Modal footer a button.` is `give-the-modal-footer-a-button`). The body under it explains the rule, and each picture there has its rule sentence. A number in a rule comes from a code constant imported into the page, or names that constant in backticks.
 4. **Accessibility:** keyboard, focus and naming, as the component behaves today.
 5. **Related:** one bullet per neighbor, each with its "use when": "`SectionMessage`: use when the message stays in the page."

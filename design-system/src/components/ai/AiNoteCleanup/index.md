@@ -97,6 +97,13 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `AiSourc
 | "maya" to "Maya", "wrd probs." to "word problems." | Add praise, advice or a claim the person did not write. |
 | Make each change small enough to judge on its own. | Rewrite the whole note as one change. |
 
+## Examples
+
+- **Empty note** (Appearance). Marked optional, with no Tidy up.
+- **Working** (Appearance). The field is locked under a Generative border while the current step is named.
+- **Review** (Appearance). Each change is tinted in place, with the count, Undo all and Keep all.
+- **Tidy, then decide** (Behavior). Press Tidy up, then hover a change, or press Enter on it, to Keep or Undo it. Play again starts over.
+
 ## Props
 
 | Prop | Type | Default | Description |

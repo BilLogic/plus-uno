@@ -124,6 +124,19 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 | Name an agent by its job: "Study bot". | A generic "Bot" or "AI". |
 | Write a `label` that says who or what it is. | "Avatar" or "Profile picture", which says nothing about whom. |
 
+## Examples
+
+- **Sizes** (Overview). Six sizes. 16 to 40 are the Media sizes; 96 and 128 are for profiles, where the icon is half the avatar's width and the letters a third.
+- **Initials** (Initials, icons and pictures). Initials are the first letters of the first and last words of the name. A 16 keeps one. An agent shows a robot instead.
+- **Fallbacks** (Initials, icons and pictures). The picture shows once it loads. While it loads, or when it fails, the initials show, then the icon. An agent has a robot, and an avatar with no name its type's icon.
+- **Types** (Type, shape and color). `type` sets the shape and color together: a person is round and blue, an agent square and purple with a robot, a team square and teal. A person, agent or team `Tag` has the same look.
+- **Set by hand** (Type, shape and color). A `shape`, `color`, `initials` or `icon` of its own wins over the type's.
+- **Shapes** (Type, shape and color). A square takes a quarter of its size as its radius, up to `--radius-xxl`.
+- **Colors** (Type, shape and color). Seven of the Tag colors, as categories and never a status.
+- **Status** (Presence). A dot a quarter of the avatar's size and never under 6 px, at the bottom right. The status is also said in the avatar's accessible name.
+- **Rest** (State). The only state.
+- **Disabled** (State). Never dimmed.
+
 ## Props
 
 | Prop | Type | Default | Description |

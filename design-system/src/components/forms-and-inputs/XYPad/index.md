@@ -68,6 +68,11 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Thumb | `--control-sm`, `--ds-background-selected-bold`, `--border-width-selected` |
 | Values | `--body-sm`, `--ds-text-subtle` |
 
+## Examples
+
+- **A set value** (State). The numbers show under the square.
+- **Disabled** (State). The point cannot move.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -165,6 +165,21 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 | Keep the surrounding words, such as column headers, on screen. | Skeleton a heading the person already knows. |
 | Name the loading region once, in the live region around it. | Give each placeholder its own label. |
 
+## Examples
+
+- **Rect** (Appearance). The default shape, sized by `width` and `height`, with `radius` as a token name.
+- **Circle** (Appearance). For avatars and round counts, 32 unless given a size.
+- **Text** (Appearance). A 16-tall bar that can repeat as `lines`.
+- **Label presets** (Appearance). Each preset beside the label it stands in for, with the label's height and corners and a stand-in width.
+- **Shape presets** (Appearance). `preset="rect"`, `"circle"` and `"text"` draw what `shape` does and resize the same way.
+- **Lines** (Size and layout). `lines` repeats the text bar 8 apart with a shorter last line; `preset="paragraph"` is three lines.
+- **Tag group** (Size and layout). `preset="tag-group"` is three tag shapes at the TagGroup gap, for a tag group that loads on its own.
+- **Loading table** (Size and layout). The region carries `aria-busy` with a status beside it; **Finish loading** shows the students arriving.
+- **Loading card** (Size and layout). A loading card; **Finish loading** shows the content arriving.
+- **Preset wins over shape** (Behavior). A preset sets shape, height and corners together and wins over `shape` and `lines`, with a warning in development.
+- **Shimmer** (Behavior). On by default; `isShimmering={false}` is a flat fill.
+- **Rest** (State). A status label placeholder with the shimmer.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -713,6 +713,39 @@ function linesOf(text) {
   return text.split(/\n\s*\n/).map(inline).filter((p) => p && !/^(#|\|)/.test(p));
 }
 
+/**
+ * The Alternatives section's routes. A two-column table headed `When you need`
+ * and `Use` reads as the same lines the list form gives: `For <need>, use <name>.`
+ */
+function routeLinesOf(text) {
+  const rows = String(text ?? '').split('\n').filter((l) => l.startsWith('|')).map((l) => l.slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim()));
+  if (rows[0]?.[0] !== 'When you need' || rows[0]?.[1] !== 'Use') return linesOf(text);
+  return rows.slice(2).map(([need, use]) => `For ${need.charAt(0).toLowerCase()}${need.slice(1)}, use ${use}.`);
+}
+
+/**
+ * Each captioned live example on the page, `{section, title, description}`, in
+ * page order. The demos themselves do not travel to an agent; what each caption
+ * says about picking that option does.
+ */
+function examplesOf(src) {
+  const out = [];
+  let section = null;
+  let at = 0;
+  for (const m of String(src).matchAll(/^## +(.+?)\s*$|<ComponentExample\b/gm)) {
+    if (m[1]) section = m[1];
+    else if (m.index >= at) {
+      const el = readElement(src, m.index);
+      at = el.end;
+      const attrs = attrsOf(el.attrs);
+      const title = valueText(attrs.title);
+      const description = inline(valueText(attrs.description));
+      if (title && description) out.push({ section, title, description });
+    }
+  }
+  return out;
+}
+
 /** A heading's slug: lowercase words joined by hyphens. */
 export const slugOf = (title) =>
   title
@@ -799,9 +832,10 @@ export function readDocsPage(source, { kind, root, file } = {}) {
     title: src.match(/<(?:FoundationHero|DocsLanding)\b[^>]*?\btitle=["']([^"']*)["']/s)?.[1] ?? src.match(/<Title>([^<]+)<\/Title>/)?.[1].trim() ?? heads.find((h) => h.level === 1)?.title ?? null,
     intro: before.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => p && !p.startsWith('#')).join('\n\n'),
     sections,
-    alternatives: linesOf(sectionNamed(sections, 'Alternatives')?.text).map((text) => ({ text, routesTo: routeOf(text) })),
+    alternatives: routeLinesOf(sectionNamed(sections, 'Alternatives')?.text).map((text) => ({ text, routesTo: routeOf(text) })),
     rules: (best?.subsections ?? []).map((r) => ({ id: slugOf(r.title), sentence: r.title, text: r.text, tag: tags[slugOf(r.title)] ?? null })),
     related: linesOf(sectionNamed(sections, 'Related')?.text),
+    examples: examplesOf(src),
     aliases: aliasesOf(src),
     figmaMeta: figmaMetaOf(src),
     foldedFigmaMeta: foldedFigmaMetaOf(src),
@@ -871,6 +905,7 @@ export function foldedViewOf(page, name) {
     title: view.prefix,
     sections: [own('Usage', 'usage'), own('Parts', 'parts'), best, own('Accessibility', 'accessibility')].filter(Boolean),
     alternatives: [],
+    examples: [],
     rules,
     related: [],
     intro: '',

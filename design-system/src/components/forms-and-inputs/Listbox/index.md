@@ -75,6 +75,14 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Invalid | Danger border and the reason under the list. |
 | Disabled | Disabled colors and out of the tab order. |
 
+## Examples
+
+- **Groups** (Content). Headings over related rows, with descriptions and a disabled row.
+- **Right to left** (Size and layout). Rows mirror.
+- **One choice** (Behavior). The selection follows the arrow keys.
+- **Several choices** (Behavior). Checkboxes; Space toggles and Shift picks a run.
+- **States** (State). Invalid, read only, disabled and empty.
+
 ## Props
 
 | Prop | Type | Default | Description |

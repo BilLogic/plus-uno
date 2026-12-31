@@ -51,7 +51,7 @@ Button reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For navigation to another page or site in the look of a button, use `LinkButton`.
+- For going to another page or site in the look of a button, use `LinkButton`.
 - For an action shown as an icon with no visible label, use `IconButton`.
 - For a primary action joined to a menu of related variations, use `SplitButton`.
 - For a menu of actions behind one trigger, use `DropdownMenu`.
@@ -126,13 +126,12 @@ Same group: `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` �
 
 ## Parts
 
-1. **Container.** Soft gray on `default`, clear on `subtle`, `link` and `danger-link`, and a bold color on the rest. It has no visible border at rest. `shouldFitContainer` stretches it to its parent's width.
-2. **Icon before** (optional). A Font Awesome Free glyph. The `ai` appearance always shows its sparkle here.
-3. **Label.** One line, centered. It ends in an ellipsis when it does not fit.
-4. **Icon after** (optional). A Font Awesome Free glyph, such as a chevron, or a `CountTag`.
-5. **Spinner** (loading only). Takes the place of the label and icons, in the label color.
+1. **Container.** Its fill shows the appearance. No border at rest.
+2. **Icon before** (optional). The `ai` appearance always shows its sparkle here.
+3. **Label.** One line. It ends in an ellipsis when it does not fit.
+4. **Icon after** (optional). A chevron or a `CountTag`.
 
-Most buttons need no icon. Add one only when its meaning is established, such as `plus` for add.
+While loading, a spinner takes the place of 2 to 4. Most buttons need no icon. Add one only when its meaning is established, such as `plus` for add.
 
 ### States
 
@@ -180,6 +179,29 @@ import { Button } from '@/components';
 | Keep the label short, with no punctuation: "Save notes". | Full sentences: "Save the notes for this session." |
 | Start with a verb and name what is acted on: "Confirm session time". | Vague labels such as "OK", "Yes" or "Submit". |
 | Use the same words as the heading and related text in view. | Different words for the same action within one view. |
+
+## Examples
+
+- **Default** (Appearance). The second action beside a Primary, and most standalone actions.
+- **Primary** (Appearance). The main action, one per page or area.
+- **Subtle** (Appearance). Low-weight actions in headers and toolbars, and Cancel on a page form.
+- **Warning** (Appearance). A change with a cost that is not a delete.
+- **Danger** (Appearance). The final confirmation of a delete that cannot be undone.
+- **Link** (Appearance). An action that leaves the page.
+- **Danger link** (Appearance). A footer’s leading destructive action.
+- **Discovery** (Appearance). An invitation to a new experience.
+- **AI** (Appearance). The main action that calls AI.
+- **Compact** (Size and layout). Use it in tight places, such as inline toolbars and card headers.
+- **Spacious** (Size and layout). Use it in modal and panel footers.
+- **Icons** (Size and layout). Put an icon before or after the label.
+- **Count** (Size and layout). A `CountTag` after the label counts the items the action covers, using the inverse count on a filled button.
+- **Fit container** (Size and layout). Use it when the button should span its container, with the label centered.
+- **Truncation** (Size and layout). A label that does not fit ends in an ellipsis, while the height and icons stay.
+- **Selected** (State). A default or subtle button stays on, such as a chosen view.
+- **Explains on press** (State). The action is not ready, so a press says what is missing.
+- **Disabled** (State). Use it while this action or the one beside it is sending, or when the reason is self-evident.
+- **Selected and disabled** (State). An edge still shows which option is on, here Month and Goals.
+- **Loading** (State). The action is sending, so the button takes no second press.
 
 ## Props
 

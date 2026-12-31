@@ -100,6 +100,14 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Dy
 | Highlight the lines the text is about. | Highlight most of the block. |
 | Give each block a `label` when a page has several. | Leave several blocks with the same name. |
 
+## Examples
+
+- **Separate highlights** (Highlighted lines). An array marks separate runs: `[1, 3, 4]` is line 1, then lines 3 and 4.
+- **Scrolls long lines** (Long lines). By default long lines scroll sideways in a region a keyboard can focus. `label` names it for screen readers.
+- **Wraps long lines** (Long lines). With `wrap`, lines fold inside the box and nothing scrolls.
+- **Rest** (State). The code surface and ink, with a highlighted line on the highlight fill.
+- **Wrap is not focusable** (State). A wrapping block has nothing to scroll, so it is not in the tab order.
+
 ## Props
 
 | Prop | Type | Default | Description |

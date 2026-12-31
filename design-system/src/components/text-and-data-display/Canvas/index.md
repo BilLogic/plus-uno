@@ -78,6 +78,10 @@ Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · 
 | Line | `--ds-border-bold`, `--ds-border-selected`, `--border-width-selected` |
 | Picking a target | `--ds-background-selected` |
 
+## Examples
+
+- **Read only** (State). Pan and zoom, with nothing to change.
+
 ## Props
 
 | Prop | Type | Default | Description |

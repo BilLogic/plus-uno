@@ -94,6 +94,12 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `ImageCropp
 | Describe what the image shows: "Two tutors reviewing a lesson plan". | "Image of" or a file name. |
 | Leave `alt` empty when the image only decorates. | A caption copied into `alt` beside the same text. |
 
+## Examples
+
+- **Fit** (Overview). `natural` keeps the image's natural size; `container` scales it to fill its container.
+- **Dark variant** (Dark mode). `srcDark` renders a second image that shows when the app's color mode is dark, or when it is auto and the system is dark. CSS picks which one shows, so there is no re-render and no flash.
+- **Rest** (State). An image is a picture, not a control, so rest is its one state.
+
 ## Props
 
 | Prop | Type | Default | Description |

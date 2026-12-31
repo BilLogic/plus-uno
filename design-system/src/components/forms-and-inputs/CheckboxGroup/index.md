@@ -124,6 +124,34 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 | Keep tile descriptions to one short caption line. | Repeat the label in the description or write a full paragraph. |
 | Say how to fix the error: "Select at least one subject." | "Required" or "Invalid". |
 
+## Examples
+
+- **Stacked** (Layout). A legend over a stacked set of checkboxes, reporting an array of selected values.
+- **Orientation** (Layout). `stacked` (default) or `inline`. Side-by-side choices sit `--inline-xl` apart, twice the gap between a box and its label.
+- **Descriptions and card** (Content). Each option can carry a `description` under its label, plain or in `card` appearance.
+- **Option tooltip** (Content). An option's `tooltip` is one line of help about it. It belongs to the option's checkbox, so keyboard focus opens it and a screen reader reads it with the option, and it opens over the label, which a mouse can hover too. A touch on the label still selects the option.
+- **Reveal** (Content). An option's `reveal` content shows while that option is selected.
+- **Soft options** (Soft appearance). `appearance=&quot;soft&quot;` draws neutral option rows without a visible checkbox box; selection is carried by the selected fill, 1px selected border, and trailing check.
+- **Soft rest** (Soft appearance). Neutral fill, no edge, no check.
+- **Soft selected** (Soft appearance). Selected fill, 1px selected edge, and the trailing check.
+- **Soft invalid** (Soft appearance). One group error under the rows, with every unselected row edged in danger.
+- **Soft invalid, selected** (Soft appearance). A selected row keeps its fill and check but takes the danger edge.
+- **Soft read-only** (Soft appearance). Selected answers and checks stay visible, no hover, still focusable, and the answers are locked.
+- **Soft disabled** (Soft appearance). Disabled fill and edge on every row, the check in the disabled icon color, and out of the tab order.
+- **Choice tiles** (Tile appearance). `appearance=&quot;tile&quot;` lays out 224px pictured tiles inline and wrapping, with a Checkbox at each tile's top end.
+- **Tile rest** (Tile appearance). Surface fill, default border, centered label and description.
+- **Tile selected** (Tile appearance). Selected fill, 2px selected border, and the top-end Checkbox checked.
+- **Tile invalid** (Tile appearance). One group error under the tiles, with unselected tiles edged in danger.
+- **Tile read-only** (Tile appearance). Full contrast, focusable, neutral fill on unselected tiles, and not changeable.
+- **Tile disabled** (Tile appearance). Disabled fill and border across every tile.
+- **Unselected** (State). No option is selected at the start unless `defaultValue` names one.
+- **Selected** (State). Any number of options can hold the selected bold fill.
+- **Required** (State). Marks the legend when at least one choice is needed.
+- **Invalid** (State). `error` renders one message for the group and marks unselected boxes invalid.
+- **Read-only** (State). Focusable, full contrast, and the answers do not change.
+- **Disabled** (State). `disabled` on the group overrides every option's own.
+- **Wrap** (Overflow). A legend and options longer than their line take more lines; the group stays inside its well.
+
 ## Props
 
 | Prop | Type | Default | Description |

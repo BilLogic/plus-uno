@@ -144,6 +144,17 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Offer only the buttons the content needs. | Every button by default. |
 | Use sentence case and no end punctuation on the label. | Title case, or a period after the label. |
 
+## Examples
+
+- **Default** (Toolbar). The default toolbar over an empty writing area with a placeholder.
+- **Full** (Toolbar). `toolbarPreset` set to `full` shows every formatting button, in the same flat toolbar as the compact preset.
+- **Compact spacing** (Toolbar). `spacing` set to `compact` tightens the writing area's padding.
+- **Empty** (State). The placeholder shows until something is typed.
+- **Filled** (State). The writing area holds formatted content.
+- **Read-only** (State). The content shows at full contrast on the neutral fill and cannot be edited. The toolbar is inactive.
+- **Disabled** (State). The box, content and toolbar take their disabled colors and leave the tab order.
+- **Grow** (Overflow). Text longer than the writing area wraps and grows the area by whole lines; the toolbar wraps instead of scrolling.
+
 ## Props
 
 | Prop | Type | Default | Description |

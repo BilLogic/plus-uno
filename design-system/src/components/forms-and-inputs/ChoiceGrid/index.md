@@ -148,6 +148,18 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 | Phrase the question above the grid so every row answers it. | A different question in each row. |
 | Keep column headers short and the same length. | A header the person cannot read at a glance. |
 
+## Examples
+
+- **Radio** (Selection type). One selected column per row.
+- **Radio and checkbox** (Selection type). Radio allows one answer per row; checkbox allows several.
+- **Rows** (Layout). Several rows against the same column headers.
+- **Size** (Layout). `size` sets the option-label font (12, 14 or 16) and the control width that goes with it (10, 12 or 12). Unset keeps the default.
+- **Unselected** (State). The resting cells.
+- **Selected** (State). The chosen cell holds the selected bold fill.
+- **Read-only** (State). The answers show and stay in the tab order, and clicking a cell changes nothing.
+- **Disabled** (State). The whole grid takes the disabled fill. Cells leave the tab order.
+- **Wrap** (Overflow). A row label longer than its column takes more lines, and the grid stays inside its well.
+
 ## Props
 
 | Prop | Type | Default | Description |

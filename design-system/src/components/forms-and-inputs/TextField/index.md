@@ -199,6 +199,32 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Keep helper text to one short line. | Paragraphs in the caption. Link to help instead. |
 | Put the unit in an affix: "kg". | The unit in the label or the value. |
 
+## Examples
+
+- **Standard** (Appearance). A labeled field with a placeholder and an element after the control, built on the one box behind every text-like input.
+- **Subtle** (Appearance). Plain text until hovered or edited; it saves on blur or Enter, Esc cancels, and a failed save stays open as invalid.
+- **Default** (Size and layout). The default spacing draws the field 40 high with 10 corners.
+- **Compact** (Size and layout). Compact spacing draws the field 32 high with 8 corners.
+- **All parts** (Size and layout). A label row, the box with its before, control and after slots, and a caption with a count.
+- **Element before** (Size and layout). An icon before the control.
+- **Text affix** (Size and layout). A string in a slot is a text affix.
+- **Button inside** (Size and layout). A Button in a slot is 32 in the 40 field and 24 in the 32 field, 4 from the edge. Its radius is the field radius minus that 4, which is why buttons are 6 and 4 and do not follow height ÷ 4.
+- **Number** (Behavior). With type number the steppers sit after the control, minus before plus, named for the field they change. They move along multiples of step, counted from min or 0.
+- **Empty number** (Behavior). An empty field stays empty, and stepping from it starts at 0 or the nearest bound.
+- **Clamp on blur** (Behavior). A typed value outside min and max is brought inside when the field loses focus, and rounded to step. Set step to 0.1 or 0.5 to allow decimals.
+- **Search** (Behavior). The magnifier goes in the before slot, with a visually hidden label.
+- **Autofill** (Behavior). autoComplete reaches the input, for the browser and password managers.
+- **Rest** (State). The input fill and edge.
+- **Filled** (State). The value in the field's text color.
+- **Helper text** (State). Standing help in the caption.
+- **Success** (State). successMessage draws the success edge with its message.
+- **Warning** (State). A warning accepts the value: it is described, not announced, and does not set aria-invalid.
+- **Invalid** (State). The danger edge and icon with the message under the field.
+- **Error and count** (State). An error and a count share the caption, and neither replaces the other.
+- **Read-only** (State). The read-only fill; the value can be read, selected and copied.
+- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
+- **Truncate** (Overflow). A value longer than the field stays on one line and ends in an ellipsis; focusing the field reaches the rest.
+
 ## Props
 
 | Prop | Type | Default | Description |

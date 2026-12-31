@@ -118,6 +118,16 @@ A comment has no hover, pressed, focus or disabled state of its own. The actions
 | State who can see a restricted comment: "Visible to staff only". | A lock icon with no words. |
 | Name the action in the saving text: "Saving your reply…". | A bare "Loading". |
 
+## Examples
+
+- **Default** (Content). An avatar, author, time and content, with actions below.
+- **Edited** (Content). The edited marker follows the time when the comment changed after it was posted.
+- **Restricted** (Content). Who can see the comment, stated as text in the header.
+- **Nested replies** (Content). Replies sit below the comment, indented. A heading inside one takes the level `headingLevel` sets.
+- **Saving** (State). isSaving hides the actions and shows the saving text in their place.
+- **Highlighted** (State). Marks a comment, for linking directly to one in a thread.
+- **Wrap** (Overflow). A long author name and a long note take more lines inside the comment.
+
 ## Props
 
 | Prop | Type | Default | Description |

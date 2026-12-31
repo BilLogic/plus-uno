@@ -137,6 +137,17 @@ Same group: `Calendar` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Say what to do in an error: "Pick a location". | "Required" or "Invalid". |
 | Label the field with the whole path's subject: "Location". | A label for just the first level. |
 
+## Examples
+
+- **Default** (Size and layout). The default spacing draws the field 40 high.
+- **Compact** (Size and layout). Compact spacing draws the field 32 high, for dense forms and tables.
+- **Build a path** (Behavior). Opening an empty field builds the path column by column.
+- **Chosen path** (Behavior). A chosen path shows in the field, and opening reveals the columns up to its level.
+- **Rest** (State). The input fill and edge.
+- **Invalid** (State). The danger edge and icon with the message under the field.
+- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
+- **Truncate** (Overflow). A chosen path longer than the field keeps one line and ends in an ellipsis.
+
 ## Props
 
 | Prop | Type | Default | Description |

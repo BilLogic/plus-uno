@@ -583,6 +583,39 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 | Name each node for what it holds: “Linear equations”. | Repeat the parent’s name in every child. |
 | Put a total in its own column, and a number of children beside the parent’s name. | Put counts in the node name. |
 
+## Examples
+
+- **Striped** (Appearance). Use when people need help reading across a row.
+- **Bordered** (Appearance). Use when you want a frame and lines between columns.
+- **Framed and lines** (Appearance). Use a frame beside other content or in a modal.
+- **Default rows** (Rows and cells). The default row size is 40, with a title column.
+- **Sizes** (Rows and cells). Pick the row size by how much each row holds.
+- **Cells** (Rows and cells). A cell can add a second line or a leading element, or show loading or an error.
+- **Head cells** (Rows and cells). A heading can carry a type icon, align three ways or truncate.
+- **Hidden column header** (Rows and cells). Use only when the cells say what the column holds, such as row actions.
+- **Summary row** (Rows and cells). Close the table with one calculation per column.
+- **Empty: nothing yet** (States). A box replaces the table and footer, with the same action as the title row.
+- **Empty: hidden by filter** (States). The title and filters stay, so people can reset the filters.
+- **Empty: nothing to create** (States). When people have nothing to create, show only the title and one line.
+- **Empty, no results, loading, error and refreshing** (States). Each one says why rows are missing or changing.
+- **Row states** (States). Mark a row as highlighted, selected or disabled.
+- **Rows at rest** (States). A parent has a chevron; a row without children keeps the space.
+- **Sorting and paging** (Sorting, selection and paging). The table keeps its own sort and page.
+- **Selection** (Sorting, selection and paging). Selected rows turn the head row into a bar with the count and actions.
+- **Column widths** (Widths and scrolling). A narrow table scrolls sideways instead of squeezing its columns.
+- **Resizable columns** (Widths and scrolling). People drag a column’s edge, or use the arrow keys, to resize it.
+- **Sticky header and frozen column** (Widths and scrolling). The head row and first column stay in view while the table scrolls.
+- **Frozen last column** (Widths and scrolling). Under 768 wide, the row’s action stays in view; narrow the window to see it.
+- **Overflow: cells truncate** (Widths and scrolling). Long cell text ends in an ellipsis, with the full text in a Tooltip.
+- **Overflow: header stays on one line** (Widths and scrolling). A long heading widens its column, and the table scrolls sideways.
+- **Levels** (Hierarchy). Each level indents one step and keeps every column.
+- **Loading children** (Hierarchy). Load a row’s children the first time it opens.
+- **Children that did not load** (Hierarchy). A failed load says so and offers Try again.
+- **Expand on a row press** (Hierarchy). Open a row with a press anywhere. Use only on rows without controls.
+- **Keyboard** (Hierarchy). One Tab stop, then arrow keys move, open and close rows.
+- **A word, a menu, or nothing** (Usage). Use a word only where the person has something to do.
+- **The same rows in a list** (Usage). Pick a list when the rows don’t need columns.
+
 ## Props
 
 | Prop | Type | Default | Description |

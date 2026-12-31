@@ -132,6 +132,15 @@ A link button has no disabled or loading state.
 | Use sentence case, short and without punctuation. | Title case, or a full sentence. |
 | Match the words of the surrounding UI. | Different words for the same destination in one view. |
 
+## Examples
+
+- **Default** (Appearance and layout). Navigates, and looks like a button.
+- **Appearance** (Appearance and layout). The same appearances as Button.
+- **Spacing** (Appearance and layout). Default draws 32; compact draws 24.
+- **Icons** (Appearance and layout). An icon before, after, or on both sides of the label.
+- **Selected** (State). Draws the selected role fill and sets aria-current.
+- **Truncate** (Overflow). A label longer than its room ends in an ellipsis inside the link button.
+
 ## Props
 
 | Prop | Type | Default | Description |

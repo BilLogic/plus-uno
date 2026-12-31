@@ -194,6 +194,11 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 | Name steps with one noun each: "Student", "Schedule", "Review". | A sentence for a step. |
 | Keep Back and Next named for what they do. | Icon buttons with no name. |
 
+## Examples
+
+- **Five steps, in the inner sidebar** (Multi-step task). The steps are the rows. Done steps tick and stay pressable; steps past your answers are off. Save and exit sits at the left edge with the link look; Back and Next sit in the right half of the footer, as FooterActions' filled buttons.
+- **Leaving** (Multi-step task). Save and exit keeps the answers and leaves. Back in the inner sidebar returns to the main Sidebar.
+
 ## Props
 
 | Prop | Type | Default | Description |

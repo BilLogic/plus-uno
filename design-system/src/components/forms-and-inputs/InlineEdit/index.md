@@ -159,6 +159,24 @@ The edit view takes the field's own tokens: see Text field.
 | Give an empty value a placeholder that says what to add: "Add a nickname". | Leave an empty read view blank, with nothing to press. |
 | Say why a value was refused: "Enter a name." | "Invalid" or "Error". |
 
+## Examples
+
+- **Default** (Size and layout). The read view is drawn on the field's own box, 40 high, so the text does not move when the editor opens.
+- **Compact** (Size and layout). `spacing="compact"` draws both views 32 high.
+- **Overflow: read view** (Size and layout). Truncate: the read view keeps one line and ends in an ellipsis; its full text opens in a Tooltip on hover and focus, only while it is clipped.
+- **Overflow: edit view** (Size and layout). The edit view is the Text field: one line, no Tooltip, and focus reaches the whole value.
+- **Buttons over the page** (Size and layout). The buttons hang under the field over whatever follows it, so showing them does not push the page down.
+- **Edit and confirm** (Behavior). Press the name to edit it; Enter or the check confirms, and Escape or the cross cancels.
+- **Leaving confirms** (Behavior). Leaving the field confirms, as Enter does, and focus goes where the person sent it.
+- **Keep open on blur** (Behavior). keepEditViewOpenOnBlur makes leaving do nothing, so only Enter and the check confirm.
+- **Without buttons** (Behavior). hideActionButtons leaves the buttons off; Enter, Escape and leaving still work.
+- **Starts open** (Behavior). startWithEditViewOpen opens in the field with the caret in it.
+- **Another edit view** (Behavior). InlineEdit takes any edit view as a function, given the value, an onChange and the validation to show.
+- **Escape with a list open** (Behavior). One Escape closes the list. The next one cancels the edit.
+- **Placeholder** (State). With no text the read view shows the placeholder in the subtlest text color, so there is still something to press.
+- **Refused value** (State). validate returns a message to refuse a value; the field stays open, marked invalid, and typing clears it.
+- **Failed confirm** (State). An onConfirm that throws or rejects shows its message the same way and keeps what was typed.
+
 ## Props
 
 | Prop | Type | Default | Description |

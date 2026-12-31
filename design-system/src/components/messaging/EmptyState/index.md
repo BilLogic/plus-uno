@@ -146,6 +146,18 @@ Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationIt
 | For a failure, say what happened in plain words and offer Try again. | Show an error code or "Something went wrong" with no next step. |
 | For no access, give the reason and who can help. | Offer an action the person is not allowed to take. |
 
+## Examples
+
+- **Illustration** (Appearance). An Illustration in the image slot, with a primary and a secondary action.
+- **Icon** (Appearance). With no image, a Font Awesome Free icon stands in.
+- **Default** (Size and layout). For a view or panel.
+- **Compact** (Size and layout). For a table body or a card, with a smaller picture.
+- **In a table** (Size and layout). Passed to DynamicTable's emptyView (or the Table container's emptyState), it replaces the whole table with no header row or footer.
+- **Load failure** (Errors). Content that fails to load says what happened and offers Try again.
+- **No access** (Errors). The plain reason and who can help, with no action to retry.
+- **Error in a table** (Errors). Only loading and error states keep the table's header row; empty and no-results states replace the whole table.
+- **Rest** (State). The header and description visible, the icon hidden from assistive technology.
+
 ## Props
 
 | Prop | Type | Default | Description |

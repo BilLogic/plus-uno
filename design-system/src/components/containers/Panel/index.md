@@ -308,6 +308,10 @@ From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a 
 | Keep the disclaimer to one line. | Put instructions in the footer that belong in the body. |
 | Name the footer's actions: "Discard" and "Save". | "OK" and "Done". |
 
+## Examples
+
+- **Drawer** (As a drawer). PanelDrawer slides a Panel in from an edge of the window over a Blanket. Focus stays in it until it closes. With snapPoints a top or bottom sheet rests at set heights, and the handle steps between them with a press or the arrow keys.
+
 ## Props
 
 | Prop | Type | Default | Description |

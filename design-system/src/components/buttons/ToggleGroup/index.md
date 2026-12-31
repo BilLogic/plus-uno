@@ -86,6 +86,13 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Name the group for what the toggles set: "Text format". | A generic name such as "Options". |
 | Make the labels parallel: "Too easy", "About right", "Too hard". | A mix of words and phrases of different kinds. |
 
+## Examples
+
+- **One at a time** (Selection). Pressing another toggle lifts the first. Pressing the same one again leaves none pressed.
+- **Several at once** (Selection). Set multiple and each toggle keeps its own state.
+- **Disabled** (State). Every toggle takes the disabled look and ignores a press. The pressed one keeps an edge. They stay in the tab order, so a person can still read them.
+- **Wrap** (Overflow). Toggles that do not fit one row take the next.
+
 ## Props
 
 | Prop | Type | Default | Description |

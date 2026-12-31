@@ -224,6 +224,35 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | Give a × a name that says the value: "Remove Science". | Leave every × named "Remove". |
 | Keep one wording for one category across the product. | Rename the same category per screen. |
 
+## Examples
+
+- **Colors** (Appearance). Ten colors, the accent families, with gray the default; a color is a category, never a status, so there is no `success` or `danger`.
+- **Swatch and leading icon** (Appearance). A plain tag leads with nothing. `swatchBefore` adds a 10 color square, in the tag's color for `true` or in a background color token; `elemBefore` adds an icon. Use the swatch when color is how a reader finds the tag, such as a chart legend, and an icon only when it means something, such as a skill area, a date or AI.
+- **Leading icon** (Appearance). The icon is 12 in the tag's own color and sits where a person's avatar would, so the words of both start in the same place.
+- **Swatch takes a token** (Appearance). `swatchBefore` refuses a raw CSS color, with a warning in development, and keeps the tag's own color.
+- **Person, agent and team** (Appearance). A person, an agent or a team leads with a 16 avatar, in the shape and color its type has in Avatar: round and blue, square and purple with a robot, square and teal.
+- **The same look as Avatar** (Appearance). Each type beside its Avatar, then selectable, selected, removable, saving, disabled, with an icon and with a long name. The avatar has an even 1 around it in all of them.
+- **Avatar fallback** (Appearance). With no `avatar`, or one that is loading or fails, one letter stands in the same 16 box, or a robot for an agent, so the tag does not move.
+- **Elevated** (Appearance). `isElevated` lifts a read-only or link tag onto a photo, a thumbnail or a video, on the overlay surface with its shadow and no border.
+- **Elevated avatar types** (Appearance). A person, agent or team tag takes the same ground, and its avatar keeps its own fill.
+- **Colored material** (Appearance). `material` (`bold` or `subtle`) with `materialColor` (brand, success, warning, danger, information or discovery) gives a read-only tag a colored fill and the material edge over a picture. A removable or selectable tag ignores it. See Material.
+- **Overflow** (Size and layout). Truncate: every tag caps at 180 wide, or narrower in a narrower container; a clipped label ellipsizes and its full text is a tooltip on hover and focus.
+- **Read-only, removable, selectable and link** (Behavior). Every kind is 20 tall and outlined, with neutral text and the color on the border.
+- **Kinds on every type** (Behavior). Removable, selectable, link with a separate ×, saving and disabled all work on every type.
+- **Selectable** (Behavior). A tag with `isSelected`, true or false, is a toggle that publishes `aria-pressed`; selected is a full-color border and a fill.
+- **Answer choices** (Behavior). Each option is a selectable tag, toggled with Space, Enter or a click, with the caller holding which are on.
+- **Count on a selectable tag** (Behavior). `trailingMetric` adds a neutral Count tag to a selectable tag, such as a filter's result count; on any other tag it is ignored.
+- **Removable** (Behavior). The × is named from the label, so a row of tags does not expose a row of identical controls.
+- **Link with remove** (Behavior). A link with `isRemovable` is two targets: the text is the link, the × its sibling, and the tab order is link, then ×.
+- **Elevated only for read-only and link** (Behavior). A removable or selectable tag ignores `isElevated` and keeps its outline, with a warning in development.
+- **Saving** (Behavior). A spinner takes the place of an avatar, an icon, or a swatch with no icon beside it, so a tag that leads with one keeps its width; a tag with none gains the spinner's own box. The × waits for the save.
+- **Disabled by the field** (Behavior). Disabled comes from the field through `TagContext`: a neutral fill, no ×, and nothing to focus.
+- **Disabled on its own** (Behavior). `disabled` disables one tag with no field around it.
+- **State layers** (State). States use the accent's own steps: hovered the subtlest, pressed the subtlest pressed, selected the subtler; on a removable tag only the × reacts.
+- **Elevated disabled** (State). An elevated tag keeps its solid ground and shadow when disabled; only the label, the swatch, the icon and the avatar turn disabled.
+- **Rest** (State). Outlined only, with the hue on the border and neutral text.
+- **Disabled** (State). The disabled ground and words, no ×, out of the tab order.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -137,13 +137,6 @@ A button triggers an action. Its label tells people what happens next.
 
 ## Size and layout
 
-<ComponentExample of={ButtonStories.Anatomy} title="Anatomy" description="A label, with an optional icon on either side." />
-
-1. Container
-2. Icon before
-3. Label
-4. Icon after
-
 <ComponentExample of={ButtonStories.Compact} title="Compact" description="Use it in tight places, such as inline toolbars and card headers." />
 
 <ComponentExample of={ButtonStories.Spacious} title="Spacious" description="Use it in modal and panel footers." />
@@ -268,14 +261,21 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 
 ## Alternatives
 
-- For navigation to another page or site in the look of a button, use `LinkButton`.
-- For an action shown as an icon with no visible label, use `IconButton`.
-- For a primary action joined to a menu of related variations, use `SplitButton`.
-- For a menu of actions behind one trigger, use `DropdownMenu`.
-- For a setting people turn on and off in place, use `Toggle`.
-- For toggles that answer one question together, use `ToggleGroup`.
-- For closing a modal or message with ×, use `CloseButton`.
-- For opening or toggling a filter, use `FilterButton`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Going to another page or site in the look of a button</td><td><code>LinkButton</code></td></tr>
+<tr><td>An action shown as an icon with no visible label</td><td><code>IconButton</code></td></tr>
+<tr><td>A primary action joined to a menu of related variations</td><td><code>SplitButton</code></td></tr>
+<tr><td>A menu of actions behind one trigger</td><td><code>DropdownMenu</code></td></tr>
+<tr><td>A setting people turn on and off in place</td><td><code>Toggle</code></td></tr>
+<tr><td>Toggles that answer one question together</td><td><code>ToggleGroup</code></td></tr>
+<tr><td>Closing a modal or message with ×</td><td><code>CloseButton</code></td></tr>
+<tr><td>Opening or toggling a filter</td><td><code>FilterButton</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -283,13 +283,14 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 
 ## Parts
 
-1. **Container.** Soft gray on `default`, clear on `subtle`, `link` and `danger-link`, and a bold color on the rest. It has no visible border at rest. `shouldFitContainer` stretches it to its parent's width.
-2. **Icon before** (optional). A Font Awesome Free glyph. The `ai` appearance always shows its sparkle here.
-3. **Label.** One line, centered. It ends in an ellipsis when it does not fit.
-4. **Icon after** (optional). A Font Awesome Free glyph, such as a chevron, or a `CountTag`.
-5. **Spinner** (loading only). Takes the place of the label and icons, in the label color.
+<ComponentExample of={ButtonStories.Anatomy} title="Anatomy" />
 
-Most buttons need no icon. Add one only when its meaning is established, such as `plus` for add.
+1. **Container.** Its fill shows the appearance. No border at rest.
+2. **Icon before** (optional). The `ai` appearance always shows its sparkle here.
+3. **Label.** One line. It ends in an ellipsis when it does not fit.
+4. **Icon after** (optional). A chevron or a `CountTag`.
+
+While loading, a spinner takes the place of 2 to 4. Most buttons need no icon. Add one only when its meaning is established, such as `plus` for add.
 
 <details>
 <summary>States and tokens</summary>

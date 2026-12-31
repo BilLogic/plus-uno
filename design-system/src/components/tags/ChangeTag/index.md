@@ -124,6 +124,18 @@ Same group: `CompetencyTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` �
 | Pass the raw signed number: `value={-12}` with `format="percent"`. | Pass a formatted string such as "-12%". |
 | Use `null` when there is nothing to compare. | Pass 0 for a missing comparison: 0 means no change. |
 
+## Examples
+
+- **Direction and tone** (Appearance). The sign of `value` sets the caret; `goodDirection` sets the tone. Sessions held going up is success, no-shows going up is danger, hours tutored stays neutral.
+- **Formats** (Appearance). A count, a percent or points. The caret says the direction, so there is no plus or minus.
+- **No change and no data** (Appearance). Zero is a dash in the box. `null` says "No data" with no box, so a missing number can't be read as no change.
+- **Custom icon** (Appearance). Pass `iconBefore` to replace the caret. The value then shows its plus or minus, since another icon may not say up or down. No change keeps its dash.
+- **Tones** (Size and layout). Every tone, 16 tall. The comparison sits after the box, outside its fill.
+- **Caret and number** (Size and layout). The caret is about as wide as a digit and level with the number, with about the same space at both ends. A number with no % has a little more after it.
+- **A new value** (Behavior). A new value fades in while the box's color moves to its new tone. Reduced motion makes both instant.
+- **Rest** (State). The only state: a filled box with a caret and a value.
+- **Disabled** (State). Never dimmed.
+
 ## Props
 
 | Prop | Type | Default | Description |

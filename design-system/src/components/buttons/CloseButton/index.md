@@ -113,6 +113,12 @@ Same group: `Button` · `ButtonGroup` · `DropdownMenu` · `FilterButton` · `Fo
 | Use "Close" for a surface people can reopen and "Dismiss" for a message they are done with. | The same word for both, or "Cancel", which names a different action. |
 | Use sentence case. | Title case or all capitals. |
 
+## Examples
+
+- **Default** (Layout). The dismiss control for a surface that closes as a whole.
+- **Spacing** (Layout). Default draws 32; compact draws 24.
+- **Appearance** (Tone). Default for neutral surfaces; inverse for the declared colored and dark grounds.
+
 ## Props
 
 | Prop | Type | Default | Description |

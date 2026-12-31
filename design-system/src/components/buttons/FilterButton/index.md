@@ -142,6 +142,18 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Foo
 | Show the count as a bare number, only once a filter is applied: "Status 2". | "Status (2 selected)", or a "0" when nothing is applied. |
 | Keep the name to one or two words. | A name long enough to end in an ellipsis. |
 
+## Examples
+
+- **Default** (Content). A filter's name with an angle.
+- **Label** (Content). The field and its value, "Status: Upcoming": the field in subtle text, the value in ink. Use it when the button names a field and shows what it is set to.
+- **Metric** (Content). The count of applied values, shown only once something is applied.
+- **Appearance** (Appearance and size). Default and subtle.
+- **Spacing** (Appearance and size). Default draws 32; compact draws 24.
+- **Selected** (State). The filter is on. Sets aria-pressed, unless the button opens a menu.
+- **Disabled** (State). A change of color, not of opacity.
+- **Loading** (State). A spinner replaces the label while the button is busy.
+- **Truncate** (Overflow). A chosen value longer than the button ends in an ellipsis; the name and the count keep their places and the full text opens in a Tooltip.
+
 ## Props
 
 | Prop | Type | Default | Description |

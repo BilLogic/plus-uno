@@ -140,6 +140,15 @@ The selected fill is the bold brand step because an item is a small filled contr
 | Keep the comments caption to one short line. | A paragraph under the row. |
 | Pair the rating with a comment box when you need the reason. | Ask for the reason in the label. |
 
+## Examples
+
+- **Label** (Content). A labeled comments-style rating.
+- **Comments and numeric** (Variant). `comments` puts one caption under the row; `numeric` puts 1 to 5 above each item.
+- **Unrated** (State). No item is chosen. The row rests on the neutral fill.
+- **Rated** (State). Every item up to the score takes the brand selected fill, with an inverse icon.
+- **Required** (State). Draws the marker on the label.
+- **Disabled** (State). The disabled fill and icon. The items stay announced and leave the tab order.
+
 ## Props
 
 | Prop | Type | Default | Description |

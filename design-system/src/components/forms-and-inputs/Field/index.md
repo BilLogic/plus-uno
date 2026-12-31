@@ -69,6 +69,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 2. **Control.** The one child.
 3. **Caption** (optional). Help, a warning, a confirmation or an error.
 
+## Examples
+
+- **Help, error, warning, success and disabled** (State). The same captions every PLUS field draws.
+
 ## Props
 
 | Prop | Type | Default | Description |

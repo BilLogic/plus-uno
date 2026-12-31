@@ -93,6 +93,12 @@ Below 520px wide (measured from the trail's container), the trail and preview st
 | Say what is happening in `status`: "Reading a past transcript". | "Processing". |
 | Keep a finding to one plain line, about what the source shows. | A verdict on the person. |
 
+## Examples
+
+- **Reading** (Appearance). The first source is current. Its preview marks the line that mattered and says what it showed.
+- **Recording** (Appearance). A recording shows its clip with the marked span behind the waveform and the marked time centered under it.
+- **Narrow screens** (Appearance). Below 520px wide, the trail and preview stack into one column with `--stack-lg` between them.
+
 ## Props
 
 | Prop | Type | Default | Description |

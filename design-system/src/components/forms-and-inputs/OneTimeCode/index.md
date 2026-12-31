@@ -134,6 +134,16 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Use a short label like "Code". | Repeat "Enter your 6-digit verification code" in the label when the heading already says so. |
 | Tell people where the code was sent and how to get a new one. | Clear the boxes on an error so they have to retype every digit. |
 
+## Examples
+
+- **Four digits** (Size and layout). Any length other than six sits in one even row with no dash.
+- **Narrow space** (Size and layout). Boxes shrink evenly inside tight containers without overflowing.
+- **Empty** (State). At rest with six boxes split by a dash.
+- **Full** (State). Every box holds one digit.
+- **Checking** (State). Keeps the digits visible and focused while waiting for the server.
+- **Invalid** (State). Danger border and message when the code is wrong or incomplete.
+- **Disabled** (State). Boxes in the disabled colors, which ignore typing and do not submit.
+
 ## Props
 
 | Prop | Type | Default | Description |
