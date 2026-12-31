@@ -937,8 +937,6 @@ export const Overflow = {
                 name="rg-overflow"
                 legend={LONG_SENTENCE}
                 options={[{ value: 'long', label: LONG_TOPIC }, { value: 'short', label: 'Fractions' }]}
-                value={null}
-                onValueChange={() => {}}
             />
         </div>
     ),

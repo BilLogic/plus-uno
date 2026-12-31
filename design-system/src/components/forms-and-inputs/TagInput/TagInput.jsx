@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
 import { announce, isComposing } from '@ui-sdk/core';
 import { Combobox, ComboboxChip, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
@@ -827,12 +828,17 @@ const TagInput = ({
     };
 
     /**
-     * Tab from the row's last button goes on to what follows the field. The list is at the end of
-     * the page, so focus goes back to the entry first, and the browser moves on from there.
+     * Tab from the row's last button goes on to what follows the field. Focus goes back to the
+     * entry first, and the browser moves on from there. The list closes before it does: in a Modal
+     * or a docs example it sits right after the field, and Tab would walk back into it.
      */
     const tabOut = () => {
         isFocusReturning.current = true;
         inputRef.current?.focus();
+        flushSync(() => {
+            setFilter('');
+            setOpen(false);
+        });
     };
 
     const rowActions = (hasMenu || canReorder) ? (val) => {

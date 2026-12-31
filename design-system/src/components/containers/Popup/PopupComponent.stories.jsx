@@ -316,7 +316,7 @@ export const Open = {
     },
 };
 
-/** Where the popup opens, one story per side. It stays open so the page can show it. */
+/** Where the popup opens, one story per side. It starts open so the page can show it. */
 const OpenPopup = ({ placement = 'top', width, title, children = 'Ran 45 minutes over.' }) => (
     <div style={{ padding: 'calc(var(--pad-x-lg) * 16) calc(var(--pad-x-lg) * 4)', display: 'flex', justifyContent: 'center' }}>
         <Popup
@@ -324,8 +324,8 @@ const OpenPopup = ({ placement = 'top', width, title, children = 'Ran 45 minutes
             title={title}
             placement={placement}
             width={width}
-            triggerType="manual"
-            open
+            defaultOpen
+            initialFocus={false}
         >
             {children}
         </Popup>
@@ -387,8 +387,8 @@ export const WidthColumns = {
                     title="Filters"
                     placement="bottom"
                     width={width}
-                    triggerType="manual"
-                    open
+                    defaultOpen
+                    initialFocus={false}
                 >
                     Subject, grade and tutor.
                 </Popup>

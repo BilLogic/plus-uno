@@ -18,6 +18,7 @@ import { Illustration } from '@/storybook-docs/illustrations/Illustration.jsx';
 import { Screen, Section } from '@/storybook-docs/illustrations/primitives.jsx';
 import { LONG_TUTOR, LONG_TOPIC, LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { expectOnTextEdge } from '../../_internal/linePlays';
+import { Closable } from '@/storybook-docs/lib/try-it.jsx';
 
 export default {
     title: 'Components/Messaging/Flag',
@@ -83,9 +84,13 @@ export default {
 
 export const Overview = () => (
     <FlagGroup style={{ padding: 'var(--card-pad)' }} containerPosition="static">
-        <Flag title="Notes copied" timestamp="Just now" autohide={false}>
-            The session notes are on your clipboard.
-        </Flag>
+        <Closable>
+            {(close) => (
+                <Flag title="Notes copied" timestamp="Just now" autohide={false} onOpenChange={(open) => !open && close()}>
+                    The session notes are on your clipboard.
+                </Flag>
+            )}
+        </Closable>
     </FlagGroup>
 );
 Overview.parameters = {
@@ -99,9 +104,21 @@ const appearanceStory = (appearance, title, message, props = {}) => {
     const bold = appearance !== 'normal';
     const story = () => (
         <FlagGroup containerPosition="static">
-            <Flag appearance={appearance} title={title} timestamp="Just now" autohide={false} defaultExpanded={bold} {...props}>
-                {message}
-            </Flag>
+            <Closable>
+                {(close) => (
+                    <Flag
+                        appearance={appearance}
+                        title={title}
+                        timestamp="Just now"
+                        autohide={false}
+                        defaultExpanded={bold}
+                        onOpenChange={(open) => !open && close()}
+                        actions={props.actions?.map((action) => ({ ...action, onClick: close }))}
+                    >
+                        {message}
+                    </Flag>
+                )}
+            </Closable>
         </FlagGroup>
     );
     story.play = async ({ canvasElement }) => {
@@ -128,9 +145,13 @@ ErrorAppearance.storyName = 'Error';
  */
 export const BackgroundFailure = () => (
     <FlagGroup containerPosition="static">
-        <Flag appearance="error" defaultExpanded title="Notes didn't sync" timestamp="Just now" actions={[{ text: 'Try again' }]}>
-            Your latest changes are saved on this device only.
-        </Flag>
+        <Closable>
+            {(close) => (
+                <Flag appearance="error" defaultExpanded title="Notes didn't sync" timestamp="Just now" actions={[{ text: 'Try again', onClick: close }]}>
+                    Your latest changes are saved on this device only.
+                </Flag>
+            )}
+        </Closable>
     </FlagGroup>
 );
 BackgroundFailure.play = async ({ canvasElement }) => {
@@ -418,9 +439,13 @@ UnknownAppearance.play = async ({ canvasElement }) => {
 /* ------------------------------------------------------------------- states */
 
 const StateFlag = ({ actions }) => (
-    <Flag title="Plan saved" timestamp="Just now" autohide={false} actions={actions}>
-        Your session plan is saved for Monday.
-    </Flag>
+    <Closable>
+        {(close) => (
+            <Flag title="Plan saved" timestamp="Just now" autohide={false} actions={actions} onOpenChange={(open) => !open && close()}>
+                Your session plan is saved for Monday.
+            </Flag>
+        )}
+    </Closable>
 );
 const flagRoot = (canvasElement) => canvasElement.querySelector('.plus-flag');
 const dismissOf = (canvasElement) => within(canvasElement).getByRole('button', { name: 'Dismiss flag' });
@@ -745,9 +770,13 @@ export const MotionQueueStackReduced = {
 export const Overflow = () => (
     <div style={{ width: '360px' /* demo frame */ }}>
         <FlagGroup containerPosition="static">
-            <Flag title={`${LONG_TUTOR} moved ${LONG_TOPIC}`} timestamp="Just now" autohide={false}>
-                {LONG_SENTENCE}
-            </Flag>
+            <Closable>
+                {(close) => (
+                    <Flag title={`${LONG_TUTOR} moved ${LONG_TOPIC}`} timestamp="Just now" autohide={false} onOpenChange={(open) => !open && close()}>
+                        {LONG_SENTENCE}
+                    </Flag>
+                )}
+            </Closable>
         </FlagGroup>
     </div>
 );

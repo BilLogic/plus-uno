@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { expect, within } from 'storybook/test';
 
-import { CountTag, IconButton } from '@/components';
+import { Button, CountTag, IconButton } from '@/components';
 import SidebarTab from './SidebarTab';
 
 /**
@@ -75,10 +75,17 @@ export const WithCount = {
     },
 };
 
+/** A tab that its "Close tab" control closes, with a button that brings it back. */
+const ClosingTab = (args) => {
+    const [open, setOpen] = useState(true);
+    if (!open) return <Button appearance="link" spacing="compact" text="Reopen tab" onClick={() => setOpen(true)} />;
+    return <SidebarTab {...args} actionsOnHover={<IconButton appearance="subtle" spacing="compact" icon="xmark" label="Close tab" onClick={() => setOpen(false)} />} />;
+};
+
 /** Controls shown on hover and focus, beside the row rather than inside it. */
 export const WithActions = {
     args: { text: 'Mon 4:00 PM · Lin', iconBefore: 'calendar', onClick: () => {} },
-    render: (args) => <SidebarTab {...args} actionsOnHover={<IconButton appearance="subtle" spacing="compact" icon="xmark" label="Close tab" />} />,
+    render: (args) => <ClosingTab {...args} />,
 };
 
 /** `href` makes the row a link; `external` opens it in a new tab and says so. */

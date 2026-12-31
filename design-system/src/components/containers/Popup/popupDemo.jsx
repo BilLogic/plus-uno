@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Avatar, Button, ButtonItem, DropdownMenu, DropdownMenuSection, FilterMenu, Icon, IconButton, LinkItem, Popup, PopupSelect, initialsOf } from '@/components';
 
 /**
- * The Popup container's examples: the real PLUS parts, each layer held open in a
+ * The Popup container's examples: the real PLUS parts, each layer open on load in a
  * stage that reserves its room. A layer mounts inside its stage (its
  * `container`), so a picture scales and clips with the stage and the page
  * around it never gains a floating box.
@@ -62,8 +62,6 @@ export const PopupStage = ({ height, side = 'start', align = 'start', children }
     );
 };
 
-const noop = () => {};
-
 /** The shortest list of rows a menu holds; the verb leads each label. */
 export const MenuRows = () => (
     <>
@@ -76,7 +74,7 @@ export const MenuRows = () => (
 
 /** Menu: actions from a More button at the end of a bar, applied on pick. */
 export const Menu = ({ mount, rows, ...props }) => (
-    <DropdownMenu open onOpenChange={noop} container={mount} placement="bottom-end" trigger={<IconButton icon="ellipsis" label="More" />} {...props}>
+    <DropdownMenu defaultOpen container={mount} placement="bottom-end" trigger={<IconButton icon="ellipsis" label="More" />} {...props}>
         {rows ?? <MenuRows />}
     </DropdownMenu>
 );
@@ -84,8 +82,7 @@ export const Menu = ({ mount, rows, ...props }) => (
 /** Select list: one category, picked as you go. */
 export const SelectList = ({ mount, ...props }) => (
     <PopupSelect
-        open
-        onOpenChange={noop}
+        defaultOpen
         container={mount}
         label="Status"
         defaultValue="Upcoming"
@@ -109,14 +106,13 @@ export const STACKED = [
 
 /** Filter menu: categories held until Apply, off the Filter icon at the end of the bar. */
 export const FilterMenuLayer = ({ mount, categories = SIDE_BY_SIDE, defaultValue, ...props }) => (
-    <FilterMenu open onOpenChange={noop} container={mount} categories={categories} defaultValue={defaultValue} {...props} />
+    <FilterMenu defaultOpen container={mount} categories={categories} defaultValue={defaultValue} {...props} />
 );
 
 /** Profile menu: who is signed in, then links and Log out. */
 export const ProfileMenu = ({ mount, ...props }) => (
     <DropdownMenu
-        open
-        onOpenChange={noop}
+        defaultOpen
         container={mount}
         placement="bottom-start"
         spacing="compact"
@@ -134,8 +130,7 @@ export const ProfileMenu = ({ mount, ...props }) => (
 /** Content: a short explanation at 4-col, the cap. */
 export const Content = ({ mount, width = '4-col', ...props }) => (
     <Popup
-        open
-        triggerType="manual"
+        defaultOpen
         container={mount}
         width={width}
         placement="bottom-start"

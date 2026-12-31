@@ -23882,6 +23882,7 @@
         "DragDropsWherePointerIs",
         "DragHandleRemovedMidDrag",
         "TabLeavesAnOpenList",
+        "TabLeavesAListBesideTheField",
         "PressOutsideCloses",
         "ComingBackOpensTheList",
         "HeldBackspaceKeepsTheTags",

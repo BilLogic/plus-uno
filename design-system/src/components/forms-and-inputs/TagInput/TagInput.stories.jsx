@@ -7,6 +7,7 @@ import { holdFor } from '../_internal/heldKeyPlay';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid } from '../_internal/fieldStatePlays';
 import { heard, listen } from '@/lib/heard';
 import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { OverlayContainer } from '@/lib/overlay';
 import TagInput from './TagInput';
 import { MANY_TAGS, expectNoSilentClip, expectInsideWell, expectNoBlankLine } from '../../_internal/overflowPlays';
 
@@ -918,6 +919,37 @@ export const TabLeavesAnOpenList = {
         }
         await expectGone(() => listIn(body), 'from a row');
         await expect(body.getByRole('button', { name: 'After topics' })).toHaveFocus();
+    },
+};
+
+/** Portals the list into a box right after the field, as a docs example and a Modal do. */
+const ListByTheField = ({ children }) => {
+    const [node, setNode] = useState(null);
+    return (
+        <div ref={setNode} style={{ position: 'relative' }}>
+            <OverlayContainer container={node}>{children}</OverlayContainer>
+        </div>
+    );
+};
+
+/** Tab leaves the field from a row's last button when the list sits next in the page, instead of walking back into it. */
+export const TabLeavesAListBesideTheField = {
+    tags: ['!dev'],
+    render: () => (
+        <div style={stack}>
+            <ListByTheField><Tidy /></ListByTheField>
+            <Button>After topics</Button>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const body = bodyOf(canvasElement);
+        await openMenuButton(canvasElement, 'Decision recall');
+        for (const stop of ['Reorder Decision recall', 'Options for Decision recall', 'After topics']) {
+            await pressKey('Tab');
+            await waitFor(() => expect(body.getByRole('button', { name: stop })).toHaveFocus());
+        }
+        await expectGone(() => listIn(body), 'from a row');
     },
 };
 

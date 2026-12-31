@@ -12,6 +12,7 @@ import Avatar from '../../images-and-icons/Avatar';
 import { AVATAR_TYPE_LOOKS } from '@/lib/avatarTypes';
 import Tag, { AVATAR_TAG_TYPES, TAG_COLORS, TagContext } from './Tag';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
+import { TryIt } from '@/storybook-docs/lib/try-it.jsx';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectFocusRing as expectRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -151,25 +152,27 @@ LeadingSwatchAndIcon.play = async ({ canvasElement }) => {
 export const LeadingIcon = () => {
     const icon = { color: 'blue', elemBefore: <Icon name="calendar" /> };
     return (
-        <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
-            <div style={row}>
-                {TAG_COLORS.map((color) => <Tag key={color} color={color} elemBefore={icon.elemBefore} data-testid={`icon-${color}`}>{color}</Tag>)}
+        <TryIt>
+            <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
+                <div style={row}>
+                    {TAG_COLORS.map((color) => <Tag key={color} color={color} elemBefore={icon.elemBefore} data-testid={`icon-${color}`}>{color}</Tag>)}
+                </div>
+                <div style={row}>
+                    <Tag {...icon} swatchBefore data-testid="with-swatch">Fall term</Tag>
+                    <Tag {...icon} isSelected={false} data-testid="selectable">Fall term</Tag>
+                    <Tag {...icon} isSelected data-testid="selected">Fall term</Tag>
+                    <Tag {...icon} isRemovable data-testid="removable">Fall term</Tag>
+                    <Tag {...icon} href="#fall" isRemovable data-testid="link">Fall term</Tag>
+                    <Tag {...icon} isElevated data-testid="elevated">Fall term</Tag>
+                    <Tag {...icon} disabled data-testid="disabled">Fall term</Tag>
+                    <Tag {...icon} material="bold" data-testid="material">Fall term</Tag>
+                    <Tag {...icon} data-testid="rest">Fall term</Tag>
+                    <Tag {...icon} isLoading data-testid="saving">Fall term</Tag>
+                    <Tag type="team" data-testid="team">Fall term</Tag>
+                    <Tag isRemovable data-testid="plain-removable">Fall term</Tag>
+                </div>
             </div>
-            <div style={row}>
-                <Tag {...icon} swatchBefore data-testid="with-swatch">Fall term</Tag>
-                <Tag {...icon} isSelected={false} data-testid="selectable">Fall term</Tag>
-                <Tag {...icon} isSelected data-testid="selected">Fall term</Tag>
-                <Tag {...icon} isRemovable data-testid="removable">Fall term</Tag>
-                <Tag {...icon} href="#fall" isRemovable data-testid="link">Fall term</Tag>
-                <Tag {...icon} isElevated data-testid="elevated">Fall term</Tag>
-                <Tag {...icon} disabled data-testid="disabled">Fall term</Tag>
-                <Tag {...icon} material="bold" data-testid="material">Fall term</Tag>
-                <Tag {...icon} data-testid="rest">Fall term</Tag>
-                <Tag {...icon} isLoading data-testid="saving">Fall term</Tag>
-                <Tag type="team" data-testid="team">Fall term</Tag>
-                <Tag isRemovable data-testid="plain-removable">Fall term</Tag>
-            </div>
-        </div>
+        </TryIt>
     );
 };
 
@@ -255,15 +258,17 @@ export const SwatchRefusesRawColor = {
 const NEW_COLORS = ['orange', 'lime', 'brown'];
 
 export const NewColorsContrast = () => (
-    <div style={row}>
-        {NEW_COLORS.map((color) => (
-            <React.Fragment key={color}>
-                <Tag isSelected={false} color={color} data-testid={`${color}-tag`}>{color}</Tag>
-                <Tag color={color} isSelected data-testid={`${color}-selected`}>{`${color} selected`}</Tag>
-                <Tag type="team" color={color} data-testid={`${color}-team`}>{`${color} team`}</Tag>
-            </React.Fragment>
-        ))}
-    </div>
+    <TryIt>
+        <div style={row}>
+            {NEW_COLORS.map((color) => (
+                <React.Fragment key={color}>
+                    <Tag isSelected={false} color={color} data-testid={`${color}-tag`}>{color}</Tag>
+                    <Tag color={color} isSelected data-testid={`${color}-selected`}>{`${color} selected`}</Tag>
+                    <Tag type="team" color={color} data-testid={`${color}-team`}>{`${color} team`}</Tag>
+                </React.Fragment>
+            ))}
+        </div>
+    </TryIt>
 );
 
 /**
@@ -295,15 +300,17 @@ NewColorsContrast.play = async ({ canvasElement }) => {
 
 /** The four behaviors, and the states that change a tag's contents. */
 export const Behaviors = () => (
-    <div style={row}>
-        <Tag color="blue" data-testid="read-only">Read only</Tag>
-        <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
-        <Tag isSelected={false} color="blue" data-testid="selectable">Selectable</Tag>
-        <Tag color="blue" isSelected trailingMetric={12} data-testid="selected">Selected</Tag>
-        <Tag color="blue" href="#tag" data-testid="link">Link</Tag>
-        <Tag color="blue" href="#tag" isRemovable onAfterRemoveAction={() => {}} data-testid="split">Link with remove</Tag>
-        <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} isLoading data-testid="saving">Lincoln Middle</Tag>
-    </div>
+    <TryIt>
+        <div style={row}>
+            <Tag color="blue" data-testid="read-only">Read only</Tag>
+            <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
+            <Tag isSelected={false} color="blue" data-testid="selectable">Selectable</Tag>
+            <Tag color="blue" isSelected trailingMetric={12} data-testid="selected">Selected</Tag>
+            <Tag color="blue" href="#tag" data-testid="link">Link</Tag>
+            <Tag color="blue" href="#tag" isRemovable onAfterRemoveAction={() => {}} data-testid="split">Link with remove</Tag>
+            <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} isLoading data-testid="saving">Lincoln Middle</Tag>
+        </div>
+    </TryIt>
 );
 
 /** One size: every behavior and state is 20 tall, the count and the × included. */
@@ -345,15 +352,17 @@ const gapsOf = (tag) => {
  * teal for a team. With no `avatar`, one letter stands in, or the agent's robot.
  */
 export const Types = () => (
-    <div style={row}>
-        <Tag color="blue" data-testid="plain">Lincoln Middle</Tag>
-        <Tag type="person" isRemovable onAfterRemoveAction={() => {}} data-testid="person">Rosa Chen</Tag>
-        <Tag type="agent" isRemovable onAfterRemoveAction={() => {}} data-testid="agent">Grading bot</Tag>
-        <Tag type="team" isRemovable onAfterRemoveAction={() => {}} data-testid="team">Math team</Tag>
-        <Tag type="person" avatar={PHOTO} data-testid="person-photo">Kai Brooks</Tag>
-        <Tag type="agent" avatar={PHOTO} data-testid="agent-photo">Tutor bot</Tag>
-        <Tag type="team" avatar={PHOTO} data-testid="team-photo">Science team</Tag>
-    </div>
+    <TryIt>
+        <div style={row}>
+            <Tag color="blue" data-testid="plain">Lincoln Middle</Tag>
+            <Tag type="person" isRemovable onAfterRemoveAction={() => {}} data-testid="person">Rosa Chen</Tag>
+            <Tag type="agent" isRemovable onAfterRemoveAction={() => {}} data-testid="agent">Grading bot</Tag>
+            <Tag type="team" isRemovable onAfterRemoveAction={() => {}} data-testid="team">Math team</Tag>
+            <Tag type="person" avatar={PHOTO} data-testid="person-photo">Kai Brooks</Tag>
+            <Tag type="agent" avatar={PHOTO} data-testid="agent-photo">Tutor bot</Tag>
+            <Tag type="team" avatar={PHOTO} data-testid="team-photo">Science team</Tag>
+        </div>
+    </TryIt>
 );
 
 /**
@@ -417,21 +426,23 @@ Types.play = async ({ canvasElement }) => {
 
 /** Each type at rest in the states a tag has, beside the Avatar it matches. */
 export const TypesMatchAvatar = () => (
-    <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
-        {AVATAR_TAG_TYPES.map((type) => (
-            <div key={type} style={row}>
-                <Avatar type={type} size={24} name="Rosa Chen" data-testid={`${type}-avatar`} />
-                <Tag type={type} data-testid={`${type}-rest`}>Rosa Chen</Tag>
-                <Tag type={type} isSelected={false} data-testid={`${type}-selectable`}>Rosa Chen</Tag>
-                <Tag type={type} isSelected data-testid={`${type}-selected`}>Rosa Chen</Tag>
-                <Tag type={type} isRemovable data-testid={`${type}-removable`}>Rosa Chen</Tag>
-                <Tag type={type} isLoading data-testid={`${type}-saving`}>Rosa Chen</Tag>
-                <Tag type={type} disabled data-testid={`${type}-disabled`}>Rosa Chen</Tag>
-                <Tag type={type} avatar={<Icon name={AVATAR_TYPE_LOOKS[type].icon} />} data-testid={`${type}-icon`}>Rosa Chen</Tag>
-                <Tag type={type} maxWidth={80} data-testid={`${type}-long`}>Rosa Chen-Montgomery</Tag>
-            </div>
-        ))}
-    </div>
+    <TryIt>
+        <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
+            {AVATAR_TAG_TYPES.map((type) => (
+                <div key={type} style={row}>
+                    <Avatar type={type} size={24} name="Rosa Chen" data-testid={`${type}-avatar`} />
+                    <Tag type={type} data-testid={`${type}-rest`}>Rosa Chen</Tag>
+                    <Tag type={type} isSelected={false} data-testid={`${type}-selectable`}>Rosa Chen</Tag>
+                    <Tag type={type} isSelected data-testid={`${type}-selected`}>Rosa Chen</Tag>
+                    <Tag type={type} isRemovable data-testid={`${type}-removable`}>Rosa Chen</Tag>
+                    <Tag type={type} isLoading data-testid={`${type}-saving`}>Rosa Chen</Tag>
+                    <Tag type={type} disabled data-testid={`${type}-disabled`}>Rosa Chen</Tag>
+                    <Tag type={type} avatar={<Icon name={AVATAR_TYPE_LOOKS[type].icon} />} data-testid={`${type}-icon`}>Rosa Chen</Tag>
+                    <Tag type={type} maxWidth={80} data-testid={`${type}-long`}>Rosa Chen-Montgomery</Tag>
+                </div>
+            ))}
+        </div>
+    </TryIt>
 );
 
 /**
@@ -527,26 +538,28 @@ export const TypeBehaviors = {
             const [on, setOn] = useState(false);
             const [saving, setSaving] = useState(false);
             return (
-                <div style={row} data-testid={`${type}-row`}>
-                    <Tag type={type} isRemovable onAfterRemoveAction={() => onRemoveSpy(type)} isLoading={saving} data-testid={`${type}-removable`}>{label}</Tag>
-                    <Tag type={type}  isSelected={on} onClick={() => setOn((v) => !v)} data-testid={`${type}-selectable`}>{`${label} filter`}</Tag>
-                    <Tag
-                        type={type}
-                        href={`#${type}`}
-                        onClick={(e) => {
-                            e.preventDefault();
-                            onFollowSpy(type);
-                        }}
-                        isRemovable onAfterRemoveAction={() => {}}
-                        data-testid={`${type}-link`}
-                    >
-                        {`${label} page`}
-                    </Tag>
-                    <Button onClick={() => setSaving((v) => !v)}>{`Save ${type}`}</Button>
-                    <TagContext.Provider value={{ disabled: true }}>
-                        <Tag type={type} isRemovable onAfterRemoveAction={() => {}} data-testid={`${type}-disabled`}>{`${label} locked`}</Tag>
-                    </TagContext.Provider>
-                </div>
+                <TryIt>
+                    <div style={row} data-testid={`${type}-row`}>
+                        <Tag type={type} isRemovable onAfterRemoveAction={() => onRemoveSpy(type)} isLoading={saving} data-testid={`${type}-removable`}>{label}</Tag>
+                        <Tag type={type}  isSelected={on} onClick={() => setOn((v) => !v)} data-testid={`${type}-selectable`}>{`${label} filter`}</Tag>
+                        <Tag
+                            type={type}
+                            href={`#${type}`}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                onFollowSpy(type);
+                            }}
+                            isRemovable onAfterRemoveAction={() => {}}
+                            data-testid={`${type}-link`}
+                        >
+                            {`${label} page`}
+                        </Tag>
+                        <Button onClick={() => setSaving((v) => !v)}>{`Save ${type}`}</Button>
+                        <TagContext.Provider value={{ disabled: true }}>
+                            <Tag type={type} isRemovable onAfterRemoveAction={() => {}} data-testid={`${type}-disabled`}>{`${label} locked`}</Tag>
+                        </TagContext.Provider>
+                    </div>
+                </TryIt>
             );
         };
         return (
@@ -836,14 +849,16 @@ Selecting.play = async ({ canvasElement }) => {
 
 /** The accent's own steps, in place of a brightness filter. */
 export const StateLayers = () => (
-    <div style={row}>
-        <Tag isSelected={false} color="blue">Unselected</Tag>
-        <Tag color="blue" isSelected>Selected</Tag>
-        <Tag color="gray" isSelected>Gray selected</Tag>
-        <Tag color="green" href="#tag">Link</Tag>
-        <Tag color="green" href="#tag" isRemovable onAfterRemoveAction={() => {}} data-testid="split">Split link</Tag>
-        <Tag isRemovable color="purple" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
-    </div>
+    <TryIt>
+        <div style={row}>
+            <Tag isSelected={false} color="blue">Unselected</Tag>
+            <Tag color="blue" isSelected>Selected</Tag>
+            <Tag color="gray" isSelected>Gray selected</Tag>
+            <Tag color="green" href="#tag">Link</Tag>
+            <Tag color="green" href="#tag" isRemovable onAfterRemoveAction={() => {}} data-testid="split">Split link</Tag>
+            <Tag isRemovable color="purple" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
+        </div>
+    </TryIt>
 );
 
 /**
@@ -1048,17 +1063,19 @@ export const LinkWithRemove = {
     render: ({ onRemoveSpy, onFollowSpy }, { viewMode }) => (
         <div style={row}>
             {viewMode !== 'docs' && <Button>Before</Button>}
-            <Tag
-                color="purple"
-                href="#algebra"
-                onClick={(e) => {
-                    e.preventDefault();
-                    onFollowSpy();
-                }}
-                isRemovable onAfterRemoveAction={onRemoveSpy}
-            >
-                Lincoln Middle
-            </Tag>
+            <TryIt>
+                <Tag
+                    color="purple"
+                    href="#algebra"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        onFollowSpy();
+                    }}
+                    isRemovable onAfterRemoveAction={onRemoveSpy}
+                >
+                    Lincoln Middle
+                </Tag>
+            </TryIt>
         </div>
     ),
     play: async ({ canvasElement, args }) => {
@@ -1090,17 +1107,19 @@ export const LinkWithRemove = {
  * selectable one is a disabled button.
  */
 export const DisabledInField = (args, { viewMode }) => (
-    <div style={row}>
-        {viewMode !== 'docs' && <Button>Before</Button>}
-        <TagContext.Provider value={{ disabled: true }}>
-            <Tag color="blue" data-testid="read-only">Read only</Tag>
-            <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
-            <Tag isSelected={false} color="blue" data-testid="selectable">Selectable</Tag>
-            <Tag color="blue" isSelected data-testid="selected">Selected</Tag>
-            <Tag color="blue" href="#tag" data-testid="link">Link</Tag>
-        </TagContext.Provider>
-        {viewMode !== 'docs' && <Button>After</Button>}
-    </div>
+    <TryIt>
+        <div style={row}>
+            {viewMode !== 'docs' && <Button>Before</Button>}
+            <TagContext.Provider value={{ disabled: true }}>
+                <Tag color="blue" data-testid="read-only">Read only</Tag>
+                <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
+                <Tag isSelected={false} color="blue" data-testid="selectable">Selectable</Tag>
+                <Tag color="blue" isSelected data-testid="selected">Selected</Tag>
+                <Tag color="blue" href="#tag" data-testid="link">Link</Tag>
+            </TagContext.Provider>
+            {viewMode !== 'docs' && <Button>After</Button>}
+        </div>
+    </TryIt>
 );
 
 DisabledInField.play = async ({ canvasElement }) => {
@@ -1153,13 +1172,15 @@ export const CountOnSelectable = {
         // The docs page shows the tags at once; tests press the button, to catch the warning.
         const [mounted, setMounted] = useState(viewMode === 'docs');
         return (
-            <div style={row}>
-                <Tag isSelected={false} color="green" trailingMetric={12}>Science</Tag>
-                {viewMode !== 'docs' && <Button onClick={() => setMounted(true)}>Mount a removable with a count</Button>}
-                {mounted && (
-                    <Tag isRemovable color="green" trailingMetric={34} onAfterRemoveAction={() => {}}>History</Tag>
-                )}
-            </div>
+            <TryIt>
+                <div style={row}>
+                    <Tag isSelected={false} color="green" trailingMetric={12}>Science</Tag>
+                    {viewMode !== 'docs' && <Button onClick={() => setMounted(true)}>Mount a removable with a count</Button>}
+                    {mounted && (
+                        <Tag isRemovable color="green" trailingMetric={34} onAfterRemoveAction={() => {}}>History</Tag>
+                    )}
+                </div>
+            </TryIt>
         );
     },
     play: async ({ canvasElement }) => {
@@ -1194,26 +1215,28 @@ export const Saving = {
         const Row = () => {
             const [saving, setSaving] = useState(false);
             return (
-                <div style={row}>
-                    <span data-testid="removable-wrap">
-                        <Tag isRemovable color="yellow" swatchBefore isLoading={saving} onAfterRemoveAction={onRemoveSpy} data-testid="removable">Roosevelt K-8</Tag>
-                    </span>
-                    <Tag isSelected={false} color="yellow" isLoading={saving} onClick={onToggleSpy}>Statistics</Tag>
-                    <Tag
-                        color="yellow"
-                        href="#calculus"
-                        isLoading={saving}
-                        onClick={(e) => {
-                            e.preventDefault();
-                            onFollowSpy();
-                        }}
-                    >
-                        Riverside Academy
-                    </Tag>
-                    <Button onClick={() => setSaving((v) => !v)}>
-                        {saving ? 'Done' : 'Save'}
-                    </Button>
-                </div>
+                <TryIt>
+                    <div style={row}>
+                        <span data-testid="removable-wrap">
+                            <Tag isRemovable color="yellow" swatchBefore isLoading={saving} onAfterRemoveAction={onRemoveSpy} data-testid="removable">Roosevelt K-8</Tag>
+                        </span>
+                        <Tag isSelected={false} color="yellow" isLoading={saving} onClick={onToggleSpy}>Statistics</Tag>
+                        <Tag
+                            color="yellow"
+                            href="#calculus"
+                            isLoading={saving}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                onFollowSpy();
+                            }}
+                        >
+                            Riverside Academy
+                        </Tag>
+                        <Button onClick={() => setSaving((v) => !v)}>
+                            {saving ? 'Done' : 'Save'}
+                        </Button>
+                    </div>
+                </TryIt>
             );
         };
         return <Row />;
@@ -1269,11 +1292,13 @@ export const Saving = {
  * gets no tooltip and no extra tab stop.
  */
 export const Overflow = () => (
-    <div style={row}>
-        <Tag color="blue">Social-Emotional Learning and Advocacy for Every Student</Tag>
-        <Tag isSelected={false} color="blue">Mastering Content Across Every Grade Band</Tag>
-        <Tag color="blue">Short</Tag>
-    </div>
+    <TryIt>
+        <div style={row}>
+            <Tag color="blue">Social-Emotional Learning and Advocacy for Every Student</Tag>
+            <Tag isSelected={false} color="blue">Mastering Content Across Every Grade Band</Tag>
+            <Tag color="blue">Short</Tag>
+        </div>
+    </TryIt>
 );
 
 Overflow.play = async ({ canvasElement }) => {
@@ -1368,22 +1393,24 @@ const expectFocusRing = async (host, measured, what, shadow = surfaceGap(host), 
  * picture. A person, agent or team tag takes the same ground.
  */
 export const OnImages = () => (
-    <div style={thumbnail}>
-        <div style={picture} aria-hidden="true" />
-        <div style={onPicture}>
-            <Tag color="blue" swatchBefore isElevated data-testid="read-only">Lincoln Middle</Tag>
-            <Tag color="green" isElevated>Advocacy</Tag>
-            <Tag color="gray" href="#video" isElevated>Video</Tag>
-            <Tag type="person" color="blue" isElevated data-testid="person">Rosa Chen</Tag>
-            <Tag color="magenta" href="#lesson" isElevated>Open lesson</Tag>
-            <Tag color="teal" href="#unit" isElevated isRemovable onAfterRemoveAction={() => {}} data-testid="split">
-                Unit 3
-            </Tag>
-            <TagContext.Provider value={{ disabled: true }}>
-                <Tag color="yellow" isElevated data-testid="disabled">Archived</Tag>
-            </TagContext.Provider>
+    <TryIt>
+        <div style={thumbnail}>
+            <div style={picture} aria-hidden="true" />
+            <div style={onPicture}>
+                <Tag color="blue" swatchBefore isElevated data-testid="read-only">Lincoln Middle</Tag>
+                <Tag color="green" isElevated>Advocacy</Tag>
+                <Tag color="gray" href="#video" isElevated>Video</Tag>
+                <Tag type="person" color="blue" isElevated data-testid="person">Rosa Chen</Tag>
+                <Tag color="magenta" href="#lesson" isElevated>Open lesson</Tag>
+                <Tag color="teal" href="#unit" isElevated isRemovable onAfterRemoveAction={() => {}} data-testid="split">
+                    Unit 3
+                </Tag>
+                <TagContext.Provider value={{ disabled: true }}>
+                    <Tag color="yellow" isElevated data-testid="disabled">Archived</Tag>
+                </TagContext.Provider>
+            </div>
         </div>
-    </div>
+    </TryIt>
 );
 
 /**
@@ -1392,14 +1419,16 @@ export const OnImages = () => (
  * ignores it.
  */
 export const ColoredMaterial = () => (
-    <div style={thumbnail}>
-        <div style={picture} aria-hidden="true" />
-        <div style={onPicture}>
-            <Tag material="bold" materialColor="brand" data-testid="bold">Lincoln Middle</Tag>
-            <Tag material="subtle" materialColor="success" data-testid="subtle">Advocacy</Tag>
-            <Tag material="bold" materialColor="danger" isRemovable onAfterRemoveAction={() => {}} data-testid="removable">Unit 3</Tag>
+    <TryIt>
+        <div style={thumbnail}>
+            <div style={picture} aria-hidden="true" />
+            <div style={onPicture}>
+                <Tag material="bold" materialColor="brand" data-testid="bold">Lincoln Middle</Tag>
+                <Tag material="subtle" materialColor="success" data-testid="subtle">Advocacy</Tag>
+                <Tag material="bold" materialColor="danger" isRemovable onAfterRemoveAction={() => {}} data-testid="removable">Unit 3</Tag>
+            </div>
         </div>
-    </div>
+    </TryIt>
 );
 
 ColoredMaterial.play = async ({ canvasElement }) => {
@@ -1715,17 +1744,19 @@ export const ElevatedOnlyReadOnlyAndLink = {
         // The docs page shows the tags at once; tests press the button, to catch the warning.
         const [mounted, setMounted] = useState(viewMode === 'docs');
         return (
-            <div style={row}>
-                {viewMode !== 'docs' && <Button onClick={() => setMounted(true)}>Mount elevated editable tags</Button>}
-                {mounted && (
-                    <>
-                        <Tag isRemovable color="purple" isElevated onAfterRemoveAction={() => {}} data-testid="removable">
-                            Roosevelt K-8
-                        </Tag>
-                        <Tag isSelected={false} color="purple" isElevated>Fractions</Tag>
-                    </>
-                )}
-            </div>
+            <TryIt>
+                <div style={row}>
+                    {viewMode !== 'docs' && <Button onClick={() => setMounted(true)}>Mount elevated editable tags</Button>}
+                    {mounted && (
+                        <>
+                            <Tag isRemovable color="purple" isElevated onAfterRemoveAction={() => {}} data-testid="removable">
+                                Roosevelt K-8
+                            </Tag>
+                            <Tag isSelected={false} color="purple" isElevated>Fractions</Tag>
+                        </>
+                    )}
+                </div>
+            </TryIt>
         );
     },
     play: async ({ canvasElement }) => {
@@ -1834,7 +1865,7 @@ Interactive.args = {
 
 /** Rest: a selectable tag is outlined only, its hue on the border. */
 export const Rest = {
-    render: () => <Tag isSelected={false} color="blue">Science</Tag>,
+    render: () => <TryIt><Tag isSelected={false} color="blue">Science</Tag></TryIt>,
     play: async ({ canvasElement }) => {
         const tag = within(canvasElement).getByRole('button', { name: 'Science', pressed: false });
         await expect(getComputedStyle(tag).backgroundColor, 'outlined only').toBe(CLEAR);
@@ -1860,7 +1891,7 @@ export const Hovered = {
 
 /** Pressed: the accent's subtlest pressed step. */
 export const Pressed = {
-    render: () => <Tag isSelected={false} color="blue">Science</Tag>,
+    render: () => <TryIt><Tag isSelected={false} color="blue">Science</Tag></TryIt>,
     play: async ({ canvasElement }) => {
         const tag = within(canvasElement).getByRole('button', { name: 'Science' });
         await expectGroundUnder(canvasElement, tag, ':active', '--ds-background-accent-blue-subtlest-pressed', 'selectable');
