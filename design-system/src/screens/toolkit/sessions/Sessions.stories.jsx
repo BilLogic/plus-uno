@@ -931,6 +931,22 @@ export const CallOffMenu = {
 };
 
 /**
+ * Call off: the row menu at short notice. Today's session at Lincoln Middle
+ * starts in under 12 hours, and its More actions offers Call off this session.
+ */
+export const CallOffLateMenu = {
+    name: 'Call off: the row menu at short notice',
+    args: { now: CALL_OFF_ARGS.now },
+    play: async ({ canvasElement }) => {
+        const more = 'More actions, Lincoln Middle, Thu, Nov 19';
+        const trigger = await moreButton(canvasElement, more);
+        // The row is below the fold; the screen scrolls to it, then opens its menu.
+        trigger.scrollIntoView({ block: 'center' });
+        await expect(await openMenu(canvasElement, more)).toContain('Call off this session');
+    },
+};
+
+/**
  * Call off: the form. Call off this session opens one 8-column Modal, "Can’t
  * make it?", on Monday's session at Westview K-8, more than 12 hours out:
  * Ask for a swap or Call off (chosen from the menu), each with one line on
@@ -1142,6 +1158,8 @@ export const LeaveSlotSent = {
         await expect(tipTagOf(asked[0], 'Leave requested'))
             .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 PM. You stay on every session until Sam R. approves it.');
         await waitFor(() => expect(canvas.getByRole('button', { name: MORE_TUESDAY })).toHaveFocus());
+        // The rows are below the fold; the screen scrolls to them.
+        asked[1].scrollIntoView({ block: 'center' });
         await userEvent.hover(await flagOf(canvas, LEAVE_SENT));
     },
 };

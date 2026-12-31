@@ -994,6 +994,8 @@ export const CertificateEarned = {
         await expect(linkedIn).toHaveClass('plus-btn--primary');
         await expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus();
         await expect(dialog.querySelectorAll('.plus-btn--primary')).toHaveLength(1);
+        // The link sits under the certificate; the Modal's body scrolls to it.
+        within(dialog).getByRole('button', { name: 'Copy link' }).scrollIntoView({ block: 'nearest' });
     },
 };
 

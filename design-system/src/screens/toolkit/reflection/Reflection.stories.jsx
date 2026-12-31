@@ -6,7 +6,7 @@ import { expectRingDrawn } from "@/storybook-docs/lib/button-states.js";
 import { isCut } from "@/storybook-docs/lib/cut-text.js";
 import { withTestViewport } from "@/storybook-docs/lib/test-viewport.js";
 import { pickOption } from "@/flows/toolkit/choices.play.js";
-import { REFLECTION_SESSION } from "@/flows/toolkit/fixtures.js";
+import { REFLECTION_SESSION, WORKING_RECORDED } from "@/flows/toolkit/fixtures.js";
 import ReflectionFlow from "@/flows/toolkit/reflection/ReflectionFlow.jsx";
 import { SUBMITTED_REFLECTION_ANSWERS } from "@/flows/toolkit/reflection/ReflectionFlow.fixtures.js";
 import { renderReflection } from "@/flows/toolkit/reflection/renderReflection.jsx";
@@ -143,6 +143,27 @@ const showRecording = (canvas) => recordingField(canvas).scrollIntoView({ block:
 export const SessionInformation = {
     args: { initialScreen: "session-information" },
      name: 'Add recording' 
+};
+
+/** Step 1 as Work with students hands it over: what was marked is filled in, and Wren, not marked, is blank. */
+export const SessionInformationCarried = {
+    name: 'Add recording, attendance carried over',
+    args: {
+        initialScreen: 'session-information',
+        initialAnswers: startFrom((seeded) => ({
+            ...seeded,
+            attendance: Object.fromEntries(REFLECTION_SESSION.students.map(({ id }) => [
+                id,
+                WORKING_RECORDED[id] ?? { attendance: null, engagement: null },
+            ])),
+        })),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Session information');
+        await expect(canvas.getByText('2 present · 1 late · 1 absent')).toBeInTheDocument();
+        await expect(canvas.getByRole('combobox', { name: 'Attendance for Wren Haddad' })).not.toHaveTextContent(/Present|Late|Absent/);
+    },
 };
 
 /** On a phone, every step's name shows whole; from 768 up the steps share one row. */
@@ -586,6 +607,8 @@ export const StudentsErrorsConcernDescription = {
         const what = iris.getByRole('textbox', { name: 'What happened?' });
         await expect(what).toBeInvalid();
         await expect(iris.getByText('Say what happened so Sam R. can follow up.')).toBeInTheDocument();
+        // The field is below the fold; the screen scrolls to it.
+        what.scrollIntoView({ block: 'center' });
     },
 };
 

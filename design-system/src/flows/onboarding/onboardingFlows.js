@@ -47,9 +47,9 @@ export const LOG_IN = {
         {
             number: 2,
             text: 'Returning tutors who previously accepted agreements and school administrators using Clever skip Before you start and land directly on Home.',
-            screen: 'Login/Overview',
-            state: 'CleverPending',
-            parts: ['Login card'],
+            screen: 'Home/Overview',
+            state: 'Tutor',
+            parts: [],
         },
     ],
     doneWhen: 'Done when the user lands on Home (or Home as a supervisor for a school admin).',
@@ -84,8 +84,8 @@ export const ACCEPT_THE_TUTOR_AGREEMENTS = {
         {
             number: 3,
             text: 'Saves the acceptance and lands on Home.',
-            screen: 'Login/Before you start',
-            state: 'Saving',
+            screen: 'Home/Overview',
+            state: 'Tutor',
             parts: [],
         },
     ],

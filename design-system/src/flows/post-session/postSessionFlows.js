@@ -328,7 +328,7 @@ export const EXPLAIN_WHY_I_MISSED_A_SESSION = {
             number: 1,
             text: 'In Reflections, click Explain on a missed-session row.',
             screen: 'Toolkit/Reflections/Overview',
-            state: 'Owed',
+            state: 'OwedMissedSession',
             parts: ['Reflections table'],
         },
         {
@@ -504,7 +504,7 @@ export const RATE_AN_AI_FEEDBACK_ITEM = {
             number: 1,
             text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag and the Sidebar Feedback count goes down. A rating or comment you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
-            state: 'Current',
+            state: 'ItemOpen',
             parts: ['Feedback item'],
         },
     ],

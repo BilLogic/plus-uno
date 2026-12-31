@@ -14,7 +14,7 @@ As a tutor, I want to explain why I missed a session from Reflections so that th
 
 1. In Reflections, click Explain on a missed-session row.
    - **Screen:** Toolkit/Reflections/Overview
-   - **State:** `Owed`
+   - **State:** `OwedMissedSession`
    - **Parts:** Reflections table
 
 2. On Missed session, open Reason and choose from Illness, Family emergency, Job conflict, Transportation, Academic commitment, Signed up by mistake, or Other.

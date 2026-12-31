@@ -470,6 +470,20 @@ export const RequestSent = {
     },
 };
 
+/** Sent, with its Flag closed: the button that counts the spots shows. */
+export const RequestSentCounting = {
+    name: 'Request tutors: counting spots',
+    args: { initialStage: 'roster', lead: led(LEAD_SESSION_ABSENT) },
+    play: async (context) => {
+        await RequestSent.play(context);
+        const canvas = within(context.canvasElement);
+        const flag = canvas.getByText('Tutors requested').closest('.plus-flag');
+        await userEvent.click(within(flag).getByRole('button', { name: /^Dismiss/ }));
+        await waitFor(() => expect(canvas.queryByText('Tutors requested')).toBeNull(), { timeout: 3000 });
+        await expect(canvas.getByRole('button', { name: '0 / 1 spots filled' })).toBeVisible();
+    },
+};
+
 /** Slack didn't take it: no spots are open, and every answer is kept. */
 export const RequestFailed = {
     name: 'Request tutors: did not send',

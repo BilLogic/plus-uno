@@ -30,6 +30,8 @@ Tutor, TutorNotice, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, Lock
 ## Flows
 
 - [Join my session on time](../../In-session/Join my session on time.md) — Happy path; 1 step
+- [Log in](../../Onboarding/Log in.md) — Happy path; 2 steps
+- [Accept the tutor agreements](../../Onboarding/Accept the tutor agreements.md) — Happy path; 3 steps
 - [Log out](../../Onboarding/Log out.md) — Happy path; 3 steps
 - [Get started as a new tutor](../../Onboarding/Get started as a new tutor.md) — Happy path; 3 steps
 - [Finish onboarding to unlock sign-up](../../Onboarding/Finish onboarding to unlock sign-up.md) — Exception; 2 steps

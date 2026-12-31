@@ -288,7 +288,7 @@ export const CALL_OFF_A_SESSION_AT_SHORT_NOTICE = {
             number: 1,
             text: 'Open More actions (⋯) on a session starting within 12 hours and choose Call off this session.',
             screen: 'Toolkit/Sessions/Overview',
-            state: 'CallOffMenu',
+            state: 'CallOffLateMenu',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
@@ -732,7 +732,7 @@ export const REQUEST_MORE_TUTORS_FOR_MY_SESSION = {
             number: 3,
             text: "Press Send to Slack. The button now counts the spots as tutors fill them; press it to ask for more.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
-            state: 'RequestSent',
+            state: 'RequestSentCounting',
             parts: ['Roster section (Lead tutor)'],
         },
         {

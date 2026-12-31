@@ -21,6 +21,7 @@ import { alpha, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { pressKey, pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
+import { NOTE_SAVED_FOR_MS } from '@/flows/toolkit/session/StudentModal.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flows/toolkit/session/studentRowsTesting.js';
 
 /**
@@ -279,6 +280,21 @@ export const SessionSwitcherOtherDay = {
         await expect(options.map((o) => o.textContent)).toContain('Wed Nov 18 3:30 PM · Ms. Whitaker');
         await expect(teacherFault(switcher), 'the button').toBeNull();
         await expect(options.map(teacherFault).filter(Boolean), 'the rows').toEqual([]);
+    },
+};
+
+/** Another of today's sessions picked in the switcher: it opens where the tutor left it, here on Get ready. */
+export const SessionSwitched = {
+    name: 'Session switcher: another session opened',
+    args: { initialStage: 'work-with-students' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: '2:15 PM · Mr. Okafor' }));
+        await pageTitle(canvas, 'Get ready');
+        await waitFor(() => expect(page(canvasElement).queryByRole('menu')).toBeNull());
+        await expect(within(nav(canvas)).getByRole('button', { name: 'Switch session: 2:15 PM · Mr. Okafor' })).toBeInTheDocument();
     },
 };
 
@@ -565,9 +581,17 @@ export const StudentPopupSaved = {
     args: POPUP_ARGS,
     play: async ({ args, canvasElement }) => {
         const dialog = await openPopup(canvasElement, 'Iris Calloway');
-        await userEvent.type(noteOf(dialog), 'Quiet during word problems.');
-        await expect(await within(dialog).findByText('Saved', {}, { timeout: 3000 })).toBeInTheDocument();
-        await expect(args.onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Quiet during word problems.');
+        // "Saved" leaves after a moment: the story drops that one timer, so the screen stays on it.
+        const { setTimeout: wait } = window;
+        window.setTimeout = (run, ms, ...rest) => (ms === NOTE_SAVED_FOR_MS ? 0 : wait.call(window, run, ms, ...rest));
+        try {
+            await userEvent.type(noteOf(dialog), 'Quiet during word problems.');
+            const saved = await within(dialog).findByText('Saved', {}, { timeout: 3000 });
+            await expect(args.onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Quiet during word problems.');
+            saved.scrollIntoView({ block: 'nearest' });
+        } finally {
+            window.setTimeout = wait;
+        }
     },
 };
 

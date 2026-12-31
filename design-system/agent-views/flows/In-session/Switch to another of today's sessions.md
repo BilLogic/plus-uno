@@ -18,7 +18,7 @@ As a tutor, I want to switch sessions from the session switcher in the Sidebar s
 
 2. Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu. From a reflection, a report or a missed session, it opens here too, and the form keeps your answers.
    - **Screen:** Toolkit/Sessions/Detail
-   - **State:** `GetReady`
+   - **State:** `SessionSwitched`
    - **Parts:** Checklist row
 
 ## Done when
