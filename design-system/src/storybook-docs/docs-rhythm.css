@@ -491,8 +491,9 @@
     .plus-accordion,
     .plus-page-header,
     .plus-empty-state,
-    .plus-progress-bar,
-    .plus-range,
+    .plus-progressbar,
+    .plus-form-range-wrapper,
+    .plus-footer-actions,
     .plus-file-upload,
     .plus-prompt-input,
     .plus-rich-text-editor,
@@ -506,11 +507,16 @@
     .plus-tree-table,
     table,
     [style*="display: grid"],
-    :has(.plus-container-section, .plus-container-card, .plus-table-shell, .plus-banner, .plus-section-message, .plus-progress-bar, .plus-range, table)
+    :has(.plus-container-section, .plus-container-card, .plus-table-shell, .plus-banner, .plus-section-message, .plus-progressbar, .plus-form-range-wrapper, .plus-footer-actions, table)
 ) {
     align-self: stretch;
 }
 
+
+/* A bar on a figure's ground takes the ground's width; on its own it has none. */
+.sbdocs .sb-ds-figure-ground > .plus-progressbar {
+    flex: 1 1 auto;
+}
 
 /* A reply drawn as bare text, for the AI chat Don't: no AI icon, no message frame. */
 .sb-ds-plain-reply {
@@ -530,25 +536,6 @@
 
 .sb-ds-modal-stack > .plus-modal-blanket-inline {
     grid-area: 1 / 1;
-}
-
-/*
- * A Flag group shown inside a docs picture. The group the page prints is the
- * consumer's default (fixed to the screen); on the page it is placed in its
- * stage instead, at the same top-end corner.
- */
-.sb-ds-flag-stage {
-    position: relative;
-}
-
-.sb-ds-flag-stage .plus-flag-container[data-container-position] {
-    position: absolute;
-    inset-inline: 0;
-    align-items: flex-end;
-}
-
-.sb-ds-flag-stage .plus-flag {
-    max-inline-size: 100%;
 }
 
 /*
@@ -593,4 +580,26 @@
 .sb-ds-centered-row {
     display: flex;
     justify-content: center;
+}
+
+/*
+ * A palette row with many swatches (the eight categorical chart colors) leaves
+ * each caption little width: smaller type and a gap keep two captions apart.
+ */
+.sbdocs .sb-docs-scroll div:has(> :nth-child(6) > div > span) > div {
+    box-sizing: border-box;
+    padding-inline: var(--inline-sm);
+}
+
+.sbdocs .sb-docs-scroll div:has(> :nth-child(6) > div > span) span {
+    font-size: 0.625rem; /* docs-literal: a swatch caption at eight across */
+}
+
+/*
+ * A popup stage places its trigger along a row (start or end). The docs canvas
+ * rule for a story's first child would stack it in a column, so this one has to
+ * outrank it: without it the layer hangs off the stage's left edge.
+ */
+.sbdocs .sbdocs-preview .docs-story [data-popup-stage][data-popup-stage][data-popup-stage] {
+    flex-direction: row !important;
 }

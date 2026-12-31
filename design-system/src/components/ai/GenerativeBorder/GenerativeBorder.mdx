@@ -220,7 +220,7 @@ Set `isActive` to false when generation ends.
 <DoDontPair
     doExample={<GenerativeBorder isActive><FigureBox tone="raised">Drafting the session summary…</FigureBox></GenerativeBorder>}
     doCaption="One ring around the content being generated."
-    dontExample={<GenerativeBorder isActive><FigureStack><GenerativeBorder isActive><FigureBox tone="raised">Drafting the session summary…</FigureBox></GenerativeBorder></FigureStack></GenerativeBorder>}
+    dontExample={<GenerativeBorder isActive><FigureBox tone="raised"><GenerativeBorder isActive><FigureBox tone="raised">Drafting the session summary…</FigureBox></GenerativeBorder></FigureBox></GenerativeBorder>}
     dontCaption="Two rings nested around the same content."
 />
 

@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { COMPONENT } from '../.storybook/fence-docs-styles.js';
 
 const require = createRequire(import.meta.url);
 const sass = require('sass');
@@ -70,7 +71,7 @@ const docsCss = fs.readFileSync(path.join(ROOT, '.storybook/storybook-overrides.
 const docsRoot = require('postcss').parse(docsCss);
 // Headings inside example content keep their component's own type.
 const EXAMPLES = ['.docs-story', '.sb-ds-dodont-card', '.sb-ds-figure-row', '.sb-ds-figure-stack', '.sb-ds-figure-box'];
-const FENCE = `:not(:where(${EXAMPLES.map((name) => `${name} *`).join(', ')}, aside *))`;
+const FENCE = `:not(:where(${EXAMPLES.map((name) => `${name} *`).join(', ')}, aside *, ${COMPONENT} *))`;
 for (const [level, size] of Object.entries(LEVEL_SIZES)) {
   test(`docs ${level} shares the product heading style`, () => {
     const selector = `.sbdocs ${level}:not([style])${FENCE}`;

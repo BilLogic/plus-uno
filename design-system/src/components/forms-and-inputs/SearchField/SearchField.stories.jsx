@@ -131,7 +131,7 @@ export const Loading = {
 };
 
 export const Async = {
-    render: () => {
+    render: (args, { viewMode }) => {
         const [summary, setSummary] = useState('');
         const [calls, setCalls] = useState(0);
         return (
@@ -145,8 +145,8 @@ export const Async = {
                     }}
                     onResults={({ total }) => setSummary(`${total} found`)}
                 />
-                <output data-testid="summary">{summary}</output>
-                <output data-testid="calls">{calls}</output>
+                {viewMode !== 'docs' && <output data-testid="summary">{summary}</output>}
+                {viewMode !== 'docs' && <output data-testid="calls">{calls}</output>}
             </div>
         );
     },
@@ -164,10 +164,10 @@ export const Async = {
 };
 
 export const Collapsible = {
-    render: () => (
+    render: (args, { viewMode }) => (
         <div style={stack}>
             <SearchField placeholder="Search students" isCollapsible />
-            <Button>After</Button>
+            {viewMode !== 'docs' && <Button>After</Button>}
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -193,12 +193,12 @@ export const Collapsible = {
 };
 
 export const Scopes = {
-    render: () => {
+    render: (args, { viewMode }) => {
         const [scope, setScope] = useState('all');
         return (
             <div style={stack}>
                 <SearchField placeholder="Search students" scopes={SCOPES} scope={scope} onScopeChange={setScope} />
-                <output data-testid="scope">{scope}</output>
+                {viewMode !== 'docs' && <output data-testid="scope">{scope}</output>}
             </div>
         );
     },
@@ -235,7 +235,7 @@ const loadSpy = fn(async () => ({ results: [], total: 0 }));
 
 /** Basic runs the search on Enter and does no work per keystroke. */
 export const Basic = {
-    render: () => {
+    render: (args, { viewMode }) => {
         const [searched, setSearched] = useState([]);
         const [keys, setKeys] = useState(0);
         return (
@@ -247,8 +247,8 @@ export const Basic = {
                     onValueChange={() => setKeys((n) => n + 1)}
                     onSearch={(text) => setSearched((list) => [...list, text])}
                 />
-                <output data-testid="searched">{searched.join('|')}</output>
-                <output data-testid="keys">{keys}</output>
+                {viewMode !== 'docs' && <output data-testid="searched">{searched.join('|')}</output>}
+                {viewMode !== 'docs' && <output data-testid="keys">{keys}</output>}
             </div>
         );
     },

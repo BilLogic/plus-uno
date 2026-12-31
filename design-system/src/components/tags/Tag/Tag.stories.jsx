@@ -225,11 +225,12 @@ LeadingIcon.play = async ({ canvasElement }) => {
  * warning in development, and the swatch keeps the tag's own color.
  */
 export const SwatchRefusesRawColor = {
-    render: () => {
-        const [mounted, setMounted] = useState(false);
+    render: (args, { viewMode }) => {
+        // The docs page shows the tags at once; tests press the button, to catch the warning.
+        const [mounted, setMounted] = useState(viewMode === 'docs');
         return (
             <div style={row}>
-                <Button onClick={() => setMounted(true)}>Mount the tag</Button>
+                {viewMode !== 'docs' && <Button onClick={() => setMounted(true)}>Mount the tag</Button>}
                 {mounted && <Tag color="green" swatchBefore="#ff0000" data-testid="raw">Legend</Tag>}
             </div>
         );
@@ -1044,9 +1045,9 @@ FocusRing.play = async ({ canvasElement }) => {
  */
 export const LinkWithRemove = {
     args: { onRemoveSpy: fn(), onFollowSpy: fn() },
-    render: ({ onRemoveSpy, onFollowSpy }) => (
+    render: ({ onRemoveSpy, onFollowSpy }, { viewMode }) => (
         <div style={row}>
-            <Button>Before</Button>
+            {viewMode !== 'docs' && <Button>Before</Button>}
             <Tag
                 color="purple"
                 href="#algebra"
@@ -1088,9 +1089,9 @@ export const LinkWithRemove = {
  * is a span carries `aria-disabled`, so it reads as an inactive component; a
  * selectable one is a disabled button.
  */
-export const DisabledInField = () => (
+export const DisabledInField = (args, { viewMode }) => (
     <div style={row}>
-        <Button>Before</Button>
+        {viewMode !== 'docs' && <Button>Before</Button>}
         <TagContext.Provider value={{ disabled: true }}>
             <Tag color="blue" data-testid="read-only">Read only</Tag>
             <Tag isRemovable color="blue" onAfterRemoveAction={() => {}} data-testid="removable">Removable</Tag>
@@ -1098,7 +1099,7 @@ export const DisabledInField = () => (
             <Tag color="blue" isSelected data-testid="selected">Selected</Tag>
             <Tag color="blue" href="#tag" data-testid="link">Link</Tag>
         </TagContext.Provider>
-        <Button>After</Button>
+        {viewMode !== 'docs' && <Button>After</Button>}
     </div>
 );
 
@@ -1148,12 +1149,13 @@ DisabledInField.play = async ({ canvasElement }) => {
  * other behavior it is ignored, and development says so.
  */
 export const CountOnSelectable = {
-    render: () => {
-        const [mounted, setMounted] = useState(false);
+    render: (args, { viewMode }) => {
+        // The docs page shows the tags at once; tests press the button, to catch the warning.
+        const [mounted, setMounted] = useState(viewMode === 'docs');
         return (
             <div style={row}>
                 <Tag isSelected={false} color="green" trailingMetric={12}>Science</Tag>
-                <Button onClick={() => setMounted(true)}>Mount a removable with a count</Button>
+                {viewMode !== 'docs' && <Button onClick={() => setMounted(true)}>Mount a removable with a count</Button>}
                 {mounted && (
                     <Tag isRemovable color="green" trailingMetric={34} onAfterRemoveAction={() => {}}>History</Tag>
                 )}
@@ -1709,11 +1711,12 @@ ElevatedRemoveFocus.play = async ({ canvasElement }) => {
  * says so: the tag keeps its outline and gains no shadow.
  */
 export const ElevatedOnlyReadOnlyAndLink = {
-    render: () => {
-        const [mounted, setMounted] = useState(false);
+    render: (args, { viewMode }) => {
+        // The docs page shows the tags at once; tests press the button, to catch the warning.
+        const [mounted, setMounted] = useState(viewMode === 'docs');
         return (
             <div style={row}>
-                <Button onClick={() => setMounted(true)}>Mount elevated editable tags</Button>
+                {viewMode !== 'docs' && <Button onClick={() => setMounted(true)}>Mount elevated editable tags</Button>}
                 {mounted && (
                     <>
                         <Tag isRemovable color="purple" isElevated onAfterRemoveAction={() => {}} data-testid="removable">

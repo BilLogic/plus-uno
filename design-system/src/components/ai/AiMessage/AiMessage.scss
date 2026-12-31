@@ -179,8 +179,14 @@
 .plus-ai-feedback {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--inline-md);
     margin-block-start: var(--stack-sm);
+
+    // The two thumbs stay side by side; in a narrow column the thanks wraps under them.
+    > .plus-toggle-group {
+        flex: none;
+    }
 
     &__thanks {
         font: var(--body-sm);

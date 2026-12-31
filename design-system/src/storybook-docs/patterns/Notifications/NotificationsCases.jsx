@@ -181,20 +181,20 @@ export const TierSectionCase = () => {
 /** The Show code for each do and don't example, read from `NotificationsExamples.jsx`. */
 export const CODE = showCode(examplesSource, ['FlagDo', 'FlagDont', 'BannerDo', 'BannerDont']);
 
-/** Holds a Flag group inside the picture instead of the screen: `.sb-ds-flag-stage` turns its fixed layer into one placed in the stage. */
-const FlagStage = ({ children }) => (
-    <div className="sb-ds-flag-stage" style={{ boxSizing: 'border-box', inlineSize: '100%', minBlockSize: 'calc(var(--control-lg) * 4)' }}>{children}</div>
+/**
+ * Draws a printed Flag example in its picture. The printed group is the
+ * consumer's default (fixed to the screen); here it sits in flow, as the cases
+ * above do, with each Flag held on screen. Both are staging, never printed.
+ */
+const staged = (example) => (
+    <TopRight>{holdFlagsOpen(example.props.children)}</TopRight>
 );
 
 /** Do: a passing notice, one line of next step, held at the top right of the picture. */
-export const FlagDo = () => (
-    <FlagStage>{holdFlagsOpen(Example.FlagDo())}</FlagStage>
-);
+export const FlagDo = () => staged(Example.FlagDo());
 
 /** Don't: a decision in a Flag, which is gone before it is answered. */
-export const FlagDont = () => (
-    <FlagStage>{holdFlagsOpen(Example.FlagDont())}</FlagStage>
-);
+export const FlagDont = () => staged(Example.FlagDont());
 
 /** Do: one Banner, one line, at the tier it concerns. */
 export const BannerDo = () => <div style={pad}><Example.BannerDo /></div>;

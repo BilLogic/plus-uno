@@ -33,6 +33,9 @@ const trackListFor = (count, { hasLeading }) => {
 /** Layout rounds a width to 1/64, so a label that exactly fits can measure a hair over. */
 const ROUNDING = 0.02;
 
+/** A footer this wide or narrower gives a lone action the full width. */
+const NARROW_WIDTH = 400;
+
 /**
  * Stacks the footer when an action needs more than its place in the one-row
  * layout, and puts it back in one row when every action fits. CSS cannot ask
@@ -47,6 +50,7 @@ const stackToFit = (footer) => {
     const { blockSize } = footer.style;
     footer.style.blockSize = getComputedStyle(footer).blockSize;
     footer.removeAttribute('data-stacked');
+    footer.toggleAttribute('data-narrow', footer.getBoundingClientRect().width <= NARROW_WIDTH);
     const places = widths();
     footer.setAttribute('data-measuring', '');
     const needs = widths();
@@ -90,8 +94,8 @@ const useStackToFit = (ref) => {
  * `shouldFitContainer`, unless it sets its own spacing: the Frame footer of a
  * multi-step task passes `spacing="default"` (32). A leading action hugs the left edge without taking a
  * filled track and is always drawn as a link (`link`, or `danger-link` for a
- * destructive one), and containers up to 400 wide split a single
- * action across the full width via `@container (max-width: 400px)`. If a
+ * destructive one), and footers up to 400 wide give a single action the full
+ * width. If a
  * label needs more room, actions stack: the leading action on its
  * own row at the start, then the filled ones at full width, the last two
  * sharing a row in halves when both labels fit there.

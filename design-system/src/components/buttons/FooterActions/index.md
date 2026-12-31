@@ -2,7 +2,7 @@
 
 # FooterActions
 
-FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's footer. Divides the footer into 4 equal tracks separated by `--inline-md`. Every filled action button is cloned at `spacing="spacious"` (48) with `shouldFitContainer`, unless it sets its own spacing: the Frame footer of a multi-step task passes `spacing="default"` (32). A leading action hugs the left edge without taking a filled track and is always drawn as a link (`link`, or `danger-link` for a destructive one), and containers up to 400 wide split a single action across the full width via `@container (max-width: 400px)`. If a label needs more room, actions stack: the leading action on its own row at the start, then the filled ones at full width, the last two sharing a row in halves when both labels fit there.
+FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's footer. Divides the footer into 4 equal tracks separated by `--inline-md`. Every filled action button is cloned at `spacing="spacious"` (48) with `shouldFitContainer`, unless it sets its own spacing: the Frame footer of a multi-step task passes `spacing="default"` (32). A leading action hugs the left edge without taking a filled track and is always drawn as a link (`link`, or `danger-link` for a destructive one), and footers up to 400 wide give a single action the full width. If a label needs more room, actions stack: the leading action on its own row at the start, then the filled ones at full width, the last two sharing a row in halves when both labels fit there.
 
 **Import:** `import { FooterActions } from '@/components';`
 
@@ -23,7 +23,7 @@ Use `FooterActions` inside Modal, Panel (`PanelFooter`) and the multi-step task 
 What the footer finishes picks its layout, and this component is the answer for a Modal, a Panel and a multi-step task only. A form on a page, a Card and a Popup keep buttons that hug their labels; see the footer rule on Common actions. An action that leaves is a link and an action that does something is a button, so the leading slot is always a `link` or a `danger-link`, and Cancel never appears here.
 
 1. **Four equal tracks.** `FooterActions` divides the width inside container padding into four equal tracks separated by `--inline-md`; every filled track button is cloned with `spacing="spacious"` (`48` high) and `shouldFitContainer`.
-2. **One action.** Sits in the right half (tracks `3` and `4`). A single action fills the full width (all four tracks) only when the footer itself is `400` px wide or less (`@container (max-width: 400px)`) and there is no leading action.
+2. **One action.** Sits in the right half (tracks `3` and `4`). A single action fills the full width (all four tracks) only when the footer itself is `400` px wide or less (it then carries `data-narrow`) and there is no leading action.
 3. **Two actions.** Split `50/50` across tracks `1`–`2` and `3`–`4`: secondary on the left in the `default` soft neutral fill (`--ds-background-neutral`), `primary` on the right. When either label needs more than its half, they stack at full width with the secondary on top and the `primary` at the bottom.
 4. **Three actions.** Take one quarter each in tracks `2`, `3` and `4`; only the rightmost is `primary`. When a label needs more than its quarter, the first takes a full row and the last two share the next in halves.
 5. **Leading action.** The leading slot holds only a side action that is not one of the footer's two outcomes: a destructive action such as "Delete", or a `link` that leaves the task, such as "Save and exit". It is always drawn as text with no fill: a `danger` action there becomes a `danger-link`, and any other leading action a `link`. It hugs the left content edge when it is the first child (of two or more) or is passed as `leadingAction`. It is never "Not now", "Cancel" or "Back". An action that declines or postpones ("Not now", "Skip", "Keep editing", "Save for later") is a `default` secondary in the left half, beside the primary. Filled actions sit in tracks `3`–`4` (one filled), `3` and `4` (two filled), or `2`, `3` and `4` (three filled, clamping the leading action to track `1`).
@@ -111,7 +111,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Parts
 
-1. **Grid container.** Four equal tracks separated by `--inline-md`, with `container-type: inline-size` so footers `400` px wide or narrower adapt automatically. `FooterActions` measures the labels and stacks the row when one does not fit.
+1. **Grid container.** Four equal tracks separated by `--inline-md`, and footers `400` px wide or narrower adapt automatically. `FooterActions` measures its own width and the labels and stacks the row when one does not fit.
 2. **Leading action** (`leadingAction`, or the first child of two or more when it is a `danger` action or a link). A side action, never one of the two outcomes. Hugs the left content edge and never stretches across a filled track.
 3. **Filled actions.** One to three `Button` children cloned at `spacing="spacious"` (`48`) with `shouldFitContainer`.
 
@@ -120,7 +120,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | State | What changes |
 | --- | --- |
 | Wide (over 400 px) | 1 filled button takes tracks 3–4; 2 split tracks 1–2 and 3–4; 3 take tracks 2, 3 and 4. |
-| Narrow (400 px and below) | Measured on the footer itself by `@container (max-width: 400px)`: a single action with no leading action spans all 4 tracks. |
+| Narrow (400 px and below) | Measured on the footer itself, which carries `data-narrow`: a single action with no leading action spans all 4 tracks. |
 | Stacked, a label needs more than its place | The leading action takes its own row at the left edge. Three filled buttons put the first at full width and the last two in halves; two take halves; one takes the full width. |
 | Stacked, a label needs more than its half | The last two filled buttons take the full width each: the secondary on top, the primary at the bottom. |
 | Leading action | Hugs its label on the left edge when passed as `leadingAction` or placed as the first child of two or more, while filled actions take the rightmost tracks. |

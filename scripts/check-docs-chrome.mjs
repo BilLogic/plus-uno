@@ -71,6 +71,8 @@ const PAGES = [
   // so without this the typography assertions would run over a sample of three
   // and report green having barely looked. This one carries 33.
   'foundations-accessibility--docs',
+  // Components drawn in the page itself, outside a story canvas, tables included.
+  'foundations-expression-motion-library--docs',
 ];
 
 /**

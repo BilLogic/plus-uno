@@ -26,7 +26,7 @@ body,
 /*
  * Headers in MDX prose only.
  * Do NOT let these reach inside a story canvas — that is what
- * `:not(:where(.docs-story *, .sb-ds-dodont-card *))` is fencing off, and it is the same lesson the
+ * `:not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *))` is fencing off, and it is the same lesson the
  * body-text rules below already learned. A do and don't card holds live
  * components, so it is fenced the same way as a canvas.
  *
@@ -80,7 +80,7 @@ body,
  * that also beat the inline style, which is how a specimen title once took the
  * 28px size on its block's 20px line.
  */
-.sbdocs h1:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)),
+.sbdocs h1:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)),
 .sbdocs-title {
     font: var(--heading-xxl) !important;
     letter-spacing: var(--heading-xxl-tracking) !important;
@@ -93,46 +93,46 @@ body,
  * alone does not separate two groups, and a heading's own size and the space
  * above it already open the section.
  */
-.sbdocs h1:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)),
-.sbdocs h2:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)),
-.sbdocs h3:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
+.sbdocs h1:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)),
+.sbdocs h2:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)),
+.sbdocs h3:not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     border-bottom: 0 !important;
     padding-bottom: 0 !important;
 }
 
-.sbdocs h2:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
+.sbdocs h2:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--heading-lg) !important;
     letter-spacing: var(--heading-lg-tracking) !important;
     color: var(--ds-text) !important;
 }
 
-.sbdocs h3:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
+.sbdocs h3:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--heading-md) !important;
     letter-spacing: var(--heading-md-tracking) !important;
     color: var(--ds-text) !important;
 }
 
-.sbdocs h4:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
+.sbdocs h4:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--heading-sm) !important;
     letter-spacing: var(--heading-sm-tracking) !important;
     color: var(--ds-text) !important;
 }
 
 /* FoundationSubsection h3 renders at --heading-md, so an h4 nested inside it steps down to --heading-sm. */
-.sbdocs .sb-docs-subsection h4:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
+.sbdocs .sb-docs-subsection h4:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--heading-sm) !important;
     letter-spacing: var(--heading-sm-tracking) !important;
     color: var(--ds-text) !important;
     margin: 0 !important;
 }
 
-.sbdocs h5:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
+.sbdocs h5:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--heading-xs) !important;
     letter-spacing: var(--heading-xs-tracking) !important;
     color: var(--ds-text) !important;
 }
 
-.sbdocs h6:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *)) {
+.sbdocs h6:not([style]):not(:where(.docs-story *, .sb-ds-dodont-card *, .sb-ds-figure-row *, .sb-ds-figure-stack *, .sb-ds-figure-box *, aside *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--heading-xxs) !important;
     letter-spacing: var(--heading-xxs-tracking) !important;
     color: var(--ds-text) !important;
@@ -173,8 +173,8 @@ body,
  * the map does not class is an element this rule already catches. A second
  * mechanism that alters no pixel is a second authority for one job.
  */
-.sbdocs .sbdocs-content p:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *)),
-.sbdocs .sbdocs-content li:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *)) {
+.sbdocs .sbdocs-content p:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)),
+.sbdocs .sbdocs-content li:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--body-lg);
     letter-spacing: var(--body-lg-tracking);
     color: var(--ds-text);
@@ -185,21 +185,21 @@ body,
     font: inherit;
 }
 
-.sbdocs .sbdocs-content table:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *)) {
+.sbdocs .sbdocs-content table:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text);
     border-collapse: collapse;
 }
 
-.sbdocs .sbdocs-content table:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *)) th {
+.sbdocs .sbdocs-content table:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) th {
     /* A head cell takes the app's table head style, Heading/xxsmall. */
     font: var(--heading-xxs);
     letter-spacing: var(--heading-xxs-tracking);
     color: var(--ds-text);
 }
 
-.sbdocs .sbdocs-content table:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *)) td {
+.sbdocs .sbdocs-content table:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) td {
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text);
@@ -221,8 +221,8 @@ body,
  * The cap goes on the LIST rather than on each item, so a wrapped item and its
  * marker stay in one column.
  */
-.sbdocs .sbdocs-content ul:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *)),
-.sbdocs .sbdocs-content ol:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *)) {
+.sbdocs .sbdocs-content ul:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)),
+.sbdocs .sbdocs-content ol:not([class]):not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     max-width: 55ch;
 }
 
@@ -244,8 +244,8 @@ body,
  * for the AI palette.
  */
 /* `!important` overrides Prism/SyntaxHighlighter inline and Emotion font-family rules on code tokens. */
-.sbdocs code:not(:where(.docs-story *, .sb-ds-dodont-card *)),
-.sbdocs pre:not(:where(.docs-story *, .sb-ds-dodont-card *)) {
+.sbdocs code:not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)),
+.sbdocs pre:not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font-family: var(--type-family-code) !important;
 }
 
@@ -263,14 +263,14 @@ body,
 
 /* A code block scrolls inside its own box instead of widening the page. */
 .sbdocs .docblock-source,
-.sbdocs pre:not(:where(.docs-story *, .sb-ds-dodont-card *)) {
+.sbdocs pre:not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     font: var(--code-default);
     max-width: 100%;
     overflow-x: auto;
 }
 
 .sbdocs .docblock-source button,
-.sbdocs pre:not(:where(.docs-story *, .sb-ds-dodont-card *)) button {
+.sbdocs pre:not(:where(.docs-story *, .sb-ds-dodont-card *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) button {
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     font-weight: var(--type-weight-medium);
@@ -281,7 +281,7 @@ body,
 }
 
 /* Inline code is set apart by its fill; Storybook's border around it adds a second edge. */
-.sbdocs :not(pre) > code:not(:where(.docs-story *)) {
+.sbdocs :not(pre) > code:not(:where(.docs-story *, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)) {
     border: 0 !important;
     /* A long path breaks where it must, so prose never widens the page. */
     overflow-wrap: anywhere;
@@ -374,12 +374,12 @@ html {
    do and don't cards: a component paints its own link ink (Link's inverse and
    subtle appearances, Link button's filled appearances), and this rule's
    !important overrode it, turning every link a story renders link-colored. */
-.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *, .plus-btn)),
+.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *, .plus-btn, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)),
 a.sbdocs-a {
     color: var(--ds-link) !important;
 }
 
-.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *, .plus-btn)):hover {
+.sbdocs a:not(:where(.docs-story *, .sb-unstyled *, .sb-ds-dodont-card *, .plus-btn, [class*="plus-"]:not(.sb-ds-docs-tabs, .sb-ds-docs-tabs__panel) *)):hover {
     color: var(--ds-link-pressed) !important;
 }
 
@@ -984,6 +984,52 @@ a.sbdocs-a {
     position: relative;
     overflow-x: auto;
     max-inline-size: 100%;
+}
+
+/*
+ * The harness file's Markdown tables, drawn as the other doc tables are
+ * (`.sb-ds-doc-table`): one frame, a line between rows, no cell outlines or
+ * stripes. `!important` outranks Storybook's own Markdown table rules.
+ */
+.sbdocs .sb-ds-agent-view__table {
+    margin-block: var(--stack-md);
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--card-radius);
+    background: var(--ds-surface);
+}
+
+.sbdocs .sb-ds-agent-view__table table {
+    width: 100%;
+    margin: 0 !important;
+    border-collapse: collapse;
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    color: var(--ds-text);
+}
+
+.sbdocs .sb-ds-agent-view__table table tr {
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.sbdocs .sb-ds-agent-view__table table th,
+.sbdocs .sb-ds-agent-view__table table td {
+    padding: var(--pad-y-lg) var(--pad-x-md) !important;
+    border: 0 !important;
+    border-bottom: var(--border-width-default) solid var(--ds-border) !important;
+    background: transparent !important;
+    text-align: left;
+    vertical-align: top;
+}
+
+.sbdocs .sb-ds-agent-view__table table th {
+    font: var(--heading-xxs);
+    letter-spacing: var(--heading-xxs-tracking);
+    white-space: nowrap;
+}
+
+.sbdocs .sb-ds-agent-view__table table tbody tr:last-child td {
+    border-bottom: 0 !important;
 }
 
 .sb-ds-agent-view__table:focus-visible {

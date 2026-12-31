@@ -5,6 +5,7 @@ import fs from 'fs';
 
 import { TOKEN_DIR } from '../design-system/src/lib/tokens-node.mjs';
 import { resolveManagerThemes } from '../scripts/lib/manager-theme.mjs';
+import { fenceDocsStyles } from './fence-docs-styles.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -121,6 +122,12 @@ const config = {
     config.optimizeDeps = config.optimizeDeps || {};
     config.optimizeDeps.rolldownOptions = config.optimizeDeps.rolldownOptions || {};
     config.optimizeDeps.rolldownOptions.moduleTypes = { '.js': 'jsx' };
+    // Keep Storybook's docs-page styles off components, in the build and in dev.
+    config.plugins.push(fenceDocsStyles());
+    config.optimizeDeps.rolldownOptions.plugins = [
+      ...[config.optimizeDeps.rolldownOptions.plugins || []].flat(),
+      fenceDocsStyles(),
+    ];
 
     // Ensure proper ES module handling
     config.optimizeDeps.include = config.optimizeDeps.include || [];

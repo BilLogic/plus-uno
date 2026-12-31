@@ -8,11 +8,11 @@
  * picture: the stage renders it `inert`, so nothing in it takes focus or adds a
  * second page landmark.
  */
-import React, { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { motion } from 'motion/react';
 import {
-    AiSourceTrail,
+    AiChat,
     Banner,
     Breadcrumb,
     Button,
@@ -22,12 +22,15 @@ import {
     EmptyState,
     EvidenceBlock,
     FilterButton,
+    FilterMenu,
     Flag,
     Frame,
     IconButton,
     Modal,
     NotificationItem,
     PageHeader,
+    Pagination,
+    Popup,
     PanelBody,
     PanelContainer,
     PanelFooter,
@@ -42,12 +45,16 @@ import {
     Sidebar,
     Skeleton,
     Spinner,
+    Spotlight,
+    SpotlightAction,
     StatusTag,
     Tabs,
     Tag,
     TextField,
     Tooltip,
+    useAiChat,
 } from '@/components';
+import { OverlayContainer } from '@/lib/overlay';
 import { typeStyle } from './lib/type-style.js';
 
 const NOOP = () => {};
@@ -100,7 +107,7 @@ Text.propTypes = { children: PropTypes.node };
 /** A two-column table fits a card, so its page minimum width is lifted. */
 const Roster = ({ rows = ROSTER, label = 'Session roster', columns = ['Student', 'Status'], selected }) => (
     // docs-literal: lifts the page minimum width inside a card; no token is a zero width
-    <div style={{ width: '100%', '--content-min-width': '0px', zoom: selected === undefined ? 1 : 0.8 }}>
+    <div style={{ width: '100%', '--content-min-width': '0px' }}>
     <DynamicTable
         label={label}
         {...(selected === undefined ? {} : { isSelectable: true, selectedRowKeys: selected, onSelectionChange: NOOP, bulkActions: [{ label: 'Message', onClick: NOOP }] })}
@@ -121,7 +128,7 @@ const APP = { width: 1024, height: 640 };
 /** True in a large Motion library tile: a dialog there is shown over the app. */
 export const RoomyContext = createContext(false);
 
-export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, activeTab = 'home', overlay, children }) => {
+export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, activeTab = 'home', activeId, tabs, overlay, children }) => {
     const ref = useRef(null);
     const [room, setRoom] = useState(0);
     useLayoutEffect(() => {
@@ -146,7 +153,7 @@ export const MiniApp = ({ sidebarDocked = true, panel, panelOpen = false, active
                         panelOpen={panelOpen}
                         onPanelOpenChange={NOOP}
                         panelStorageKey={null}
-                        sidebar={<Sidebar user="tutor" activeTabId={activeTab} account={ACCOUNT} storageKey={null} />}
+                        sidebar={<Sidebar user="tutor" activeTabId={activeTab} activeId={activeId} tabs={tabs} account={ACCOUNT} storageKey={null} />}
                     >
                         {children}
                     </Frame>
@@ -162,6 +169,8 @@ MiniApp.propTypes = {
     panel: PropTypes.node,
     panelOpen: PropTypes.bool,
     activeTab: PropTypes.string,
+    activeId: PropTypes.string,
+    tabs: PropTypes.object,
     children: PropTypes.node,
 };
 
@@ -173,14 +182,14 @@ const SessionPage = ({ title = 'Today’s sessions' }) => (
 );
 SessionPage.propTypes = { title: PropTypes.string };
 
-/** A 4-column dialog is wider than a card, so its picture is scaled down whole. */
 const SessionDialog = ({ title = 'Move this session?', children, primary = 'Move session' }) => (
-    <div style={{ zoom: useContext(RoomyContext) ? 1 : 0.6, display: 'flex', justifyContent: 'center', width: '100%' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
     <Modal
         inline="static"
         open
         type="active"
-        width="4-col"
+        // Its own width over the app, and the card's inside a card, where the 4-column step is cut.
+        width={useContext(RoomyContext) ? '4-col' : '100%'}
         title={title}
         secondaryButton={{ text: 'Cancel', onClick: NOOP }}
         primaryButton={{ text: primary, onClick: NOOP }}
@@ -204,27 +213,47 @@ const StudentPanel = () => (
     </PanelContainer>
 );
 
-const PopupSurface = ({ children }) => (
-    <div className="plus-popup" style={{ maxWidth: '100%', boxSizing: 'border-box', padding: 'var(--card-pad)', borderRadius: 'var(--radius-lg)', background: 'var(--ds-surface-overlay)', boxShadow: 'var(--ds-shadow-overlay)' }}>
-        {children}
-    </div>
-);
-PopupSurface.propTypes = { children: PropTypes.node };
-
-const SessionDetailsPopup = () => (
-    <PopupSurface>
-        <Text>Room 204 · 4:00 to 5:00 PM</Text>
-        <Text>Bring fraction tiles.</Text>
-    </PopupSurface>
-);
-
 const isExit = (event) => /(?:exit|close|cancel|dismiss|timeout|climb|shrink|undock|reset)$/.test(event?.event ?? '');
 /** Whether the moving part is on screen at this step. */
 const present = (event, step) => (isExit(event) ? !landed(step) : landed(step));
 
-const overlayScene = (node, from = { opacity: 0 }) => ({ event, step, spec }) => (
-    <Move show={present(event, step)} spec={spec} from={from} style={{ width: '100%' }}>{node}</Move>
+/**
+ * A layer of the card's own for a real overlay (Popup, Tooltip, FilterMenu, Spotlight) to open
+ * in, so it stays inside the preview. It sits in the same box as what opens it, and is inert in a
+ * scene, so opening takes no focus.
+ */
+export const ContainedLayer = ({ style, children }) => {
+    const [layer, setLayer] = useState(null);
+    return (
+        <div style={{ position: 'relative', ...style }}>
+            {layer ? <OverlayContainer container={layer}>{children}</OverlayContainer> : null}
+            {/* Over the whole box, so what opens is placed against it and not squeezed into a line. */}
+            <div ref={setLayer} inert={true} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
+        </div>
+    );
+};
+ContainedLayer.propTypes = { style: PropTypes.object, children: PropTypes.node };
+
+/** Room for a surface that opens below its control. */
+const BELOW = { display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', minHeight: 'var(--field-width-xs)' };
+
+/** The real Popup under its trigger, open while `open`. */
+const SessionPopup = ({ open, label = 'Session details', title, children }) => (
+    <ContainedLayer style={BELOW}>
+        <Popup
+            trigger={<Button onClick={NOOP} iconAfter="angle-down">{label}</Button>}
+            title={title}
+            placement="bottom"
+            open={open}
+            onOpenChange={NOOP}
+            rootClose={false}
+            initialFocus={false}
+        >
+            {children}
+        </Popup>
+    </ContainedLayer>
 );
+SessionPopup.propTypes = { open: PropTypes.bool.isRequired, label: PropTypes.string, title: PropTypes.string, children: PropTypes.node };
 
 /** A large tile shows the dialog where it opens: over the app. */
 const OverApp = ({ children }) => {
@@ -352,23 +381,30 @@ const CONTAINER_SCENES = {
             </Move>
         );
     },
-    Popup: ({ event, step, spec }) => (
-        <Column>
-            <Row><Button onClick={NOOP} iconAfter="angle-down">Session details</Button></Row>
-            <Row><Move show={present(event, step)} spec={spec}><SessionDetailsPopup /></Move></Row>
-        </Column>
+    Popup: ({ event, step }) => (
+        <SessionPopup open={present(event, step)} title="Room 204">
+            <Text>4:00 to 5:00 PM. Bring fraction tiles.</Text>
+        </SessionPopup>
     ),
     Section: ({ event, step, spec }) => {
         const name = event?.event;
         const on = landed(step);
+        const views = name === 'view-bar' ? (
+            <Tabs appearance="pill" aria-label="Students" value={on ? 'waiting' : 'all'} onValueChange={NOOP}>
+                <Tabs.Tab key="all" value="all">All</Tabs.Tab>
+                <Tabs.Tab key="waiting" value="waiting">Waiting</Tabs.Tab>
+            </Tabs>
+        ) : undefined;
+        const secondPage = on && (name === 'footer' || name === 'view-bar');
         return (
             <div style={{ width: '100%' }}>
                 <Section
                     title="Students"
-                    actions={name === 'view-bar' && on ? <Button onClick={NOOP}>Message 2 selected</Button> : <Button appearance="primary" onClick={NOOP}>Add student</Button>}
-                    footer={name === 'footer' ? <ProgressIndicator label="Pages" values={['1', '2', '3']} selectedIndex={on ? 1 : 0} /> : undefined}
+                    views={views}
+                    actions={<Button appearance="primary" onClick={NOOP}>Add student</Button>}
+                    footer={name === 'footer' ? <Pagination label="Student pages" page={on ? 2 : 1} pageCount={3} spacing="compact" onPageChange={NOOP} /> : undefined}
                 >
-                    {name === 'body' && !on ? <Skeleton preset="paragraph" lines={3} /> : <Roster rows={ROSTER.slice(0, 2)} />}
+                    {name === 'body' && !on ? <Skeleton preset="paragraph" lines={3} /> : <Roster rows={secondPage ? ROSTER.slice(1) : ROSTER.slice(0, 2)} />}
                     {name === 'detail' && (
                         <Move show={on} spec={spec} from={{ opacity: 0, y: -8 }}>
                             <Card><Text>Ava Thompson · 2 goals this week</Text></Card>
@@ -430,7 +466,7 @@ const PATTERN_SCENES = {
         const empty = <EmptyState spacing="compact" header="No notes yet" description="Notes from this session show here." />;
         if (filled) {
             return landed(step)
-                ? <Move show spec={spec}><Card><Text>Ava compared fractions on a number line.</Text></Card></Move>
+                ? <Move show spec={spec} style={{ width: '100%' }}><Card><Text>Ava compared fractions on a number line.</Text></Card></Move>
                 : empty;
         }
         return <Move show={landed(step)} spec={spec}>{empty}</Move>;
@@ -462,14 +498,17 @@ const PATTERN_SCENES = {
         const trigger = <FilterButton text="Status" trailingMetric={name.startsWith('count') && on ? (name === 'count-change' ? 2 : 1) : undefined} isSelected={name.startsWith('count') && on} onClick={NOOP} />;
         if (name === 'menu-open' || name === 'menu-close') {
             return (
-                <Column>
-                    <Row>{trigger}</Row>
-                    <Row>
-                        <Move show={present(event, step)} spec={spec}>
-                            <PopupSurface><Text>✓ Upcoming</Text><Text>Completed</Text></PopupSurface>
-                        </Move>
-                    </Row>
-                </Column>
+                <ContainedLayer style={{ ...BELOW, minHeight: 'var(--field-width-sm)' }}>
+                    <FilterMenu
+                        label="Session filters"
+                        layout="stacked"
+                        categories={[{ id: 'status', label: 'Status', options: ['Upcoming', 'Completed'] }]}
+                        value={{ status: ['Upcoming'] }}
+                        open={present(event, step)}
+                        onOpenChange={NOOP}
+                        onApply={NOOP}
+                    />
+                </ContainedLayer>
             );
         }
         if (name === 'search') {
@@ -555,31 +594,37 @@ const PATTERN_SCENES = {
         const name = event?.event;
         const on = landed(step);
         if (name === 'area' || name === 'open-item') {
+            const opened = name === 'open-item' && on;
+            const area = name === 'area' ? (on ? 'lessons' : 'home') : 'toolkit-students';
             return (
-                <MiniApp activeTab={name === 'area' && on ? 'training' : 'home'}>
+                <MiniApp
+                    activeTab={area}
+                    activeId={opened ? 'ava' : area}
+                    tabs={opened ? { 'toolkit-students': [{ id: 'ava', label: 'Ava Thompson' }] } : {}}
+                >
                     <Move key={step} show spec={spec}>
-                        <SessionPage title={name === 'area' ? (on ? 'Training' : 'Home') : (on ? 'Ava Thompson' : 'Students')} />
+                        <SessionPage title={name === 'area' ? (on ? 'Lessons' : 'Home') : (on ? 'Ava Thompson' : 'Students')} />
                     </Move>
                 </MiniApp>
             );
         }
         if (name === 'view' || name === 'swap') {
             return (
-                <MiniApp>
+                <MiniApp activeTab="sessions">
                 <Column gap="var(--stack-lg)">
                     <PageHeader title="Sessions" titleAs="div" />
                     <Tabs aria-label="Sessions" value={on ? 'past' : 'upcoming'} onValueChange={NOOP}>
                         <Tabs.Tab value="upcoming">Upcoming</Tabs.Tab>
                         <Tabs.Tab value="past">Past</Tabs.Tab>
                     </Tabs>
-                    <Move key={step} show spec={spec}><Roster rows={on ? [['Nov 9', 'Done'], ['Nov 16', 'Done']] : ROSTER.slice(0, 2)} /></Move>
+                    <Move key={step} show spec={spec}><Roster columns={on ? ['Date', 'Status'] : undefined} rows={on ? [['Nov 9', 'Done'], ['Nov 16', 'Done']] : ROSTER.slice(0, 2)} /></Move>
                 </Column>
                 </MiniApp>
             );
         }
         const deep = name === 'drill' ? on : !on;
         return (
-            <MiniApp>
+            <MiniApp activeTab="toolkit-students">
             <Column gap="var(--stack-lg)">
                 <Breadcrumb label="Student breadcrumb" items={deep ? [{ text: 'Students', onClick: NOOP }, { text: 'Ava Thompson', onClick: NOOP }] : [{ text: 'Students', onClick: NOOP }]} />
                 <Move key={step} show spec={spec} from={{ opacity: 0, x: name === 'drill' ? 24 : -24 }}>
@@ -614,27 +659,22 @@ const PATTERN_SCENES = {
         }
         return <Move show={on} spec={spec} from={{ opacity: 0, x: name === 'flag-dismiss' ? 0 : 32 }} style={{ width: '100%' }}>{flag('Session moved')}</Move>;
     },
-    Overflow: ({ event, step, spec }) => {
+    Overflow: ({ event, step }) => {
         if (event?.event === 'truncate') {
             return (
-                <Column>
-                    <Row><Move show={landed(step)} spec={spec}><div className="plus-tooltip">Fractions, ratios and proportional reasoning</div></Move></Row>
-                    <Row>
-                        <Tooltip text="Fractions, ratios and proportional reasoning" open={false}>
-                            <Tag maxWidth={120}>Fractions, ratios and proportional reasoning</Tag>
-                        </Tooltip>
-                    </Row>
-                </Column>
+                <ContainedLayer style={{ ...BELOW, justifyContent: 'flex-end' }}>
+                    <Tooltip text="Fractions, ratios and proportional reasoning" open={landed(step)}>
+                        <Tag maxWidth={120}>Fractions, ratios and proportional reasoning</Tag>
+                    </Tooltip>
+                </ContainedLayer>
             );
         }
         return (
             <Column>
-                <Row><Tag>Algebra</Tag><Tag>Ratios</Tag><Button appearance="subtle" onClick={NOOP}>+3</Button></Row>
-                <Row>
-                    <Move show={present(event, step)} spec={spec}>
-                        <PopupSurface><Text>Decimals</Text><Text>Percents</Text><Text>Geometry</Text></PopupSurface>
-                    </Move>
-                </Row>
+                <Row><Tag>Algebra</Tag><Tag>Ratios</Tag></Row>
+                <SessionPopup open={present(event, step)} label="+3" title="More topics">
+                    <Text>Decimals, percents and geometry</Text>
+                </SessionPopup>
             </Column>
         );
     },
@@ -649,55 +689,147 @@ const PATTERN_SCENES = {
             />
         </Column>
     ),
-    Search: ({ event, step, spec }) => {
-        const name = event?.event;
-        const on = landed(step);
-        const open = name === 'grow' ? on : name === 'shrink' ? !on : true;
-        const field = <SearchField label="Search students" placeholder="Search students" value={(name === 'narrow' && on) || name === 'panel' ? 'Ava' : ''} onValueChange={NOOP} />;
-        return (
-            <Column>
-                <Row justify="flex-end">
-                    {open
-                        ? <motion.div key="field" initial={{ width: 40 }} animate={{ width: '100%' }} transition={spec} style={{ overflow: 'hidden' }}>{field}</motion.div>
-                        : <IconButton icon="magnifying-glass" label="Search students" isTooltipDisabled onClick={NOOP} />}
-                </Row>
-                {name === 'narrow' && <Move key={step} show spec={spec}><Roster rows={on ? ROSTER.slice(0, 1) : ROSTER} /></Move>}
-                {name === 'panel' && <Move show={on} spec={spec}><PopupSurface><Text>Ava Thompson · Grade 6</Text><Text>Ava Ruiz · Grade 7</Text></PopupSurface></Move>}
-            </Column>
-        );
-    },
+    Search: (props) => <SearchScene event={props.event} step={props.step} spec={props.spec} />,
 };
+
+const SearchScene = ({ event, step, spec }) => {
+    const name = event?.event;
+    const on = landed(step);
+    const anchor = useRef(null);
+    const open = name === 'grow' ? on : name === 'shrink' ? !on : true;
+    const field = <SearchField label="Search students" placeholder="Search students" value={(name === 'narrow' && on) || name === 'panel' ? 'Ava' : ''} onValueChange={NOOP} />;
+    const row = (
+        <Row justify="flex-end">
+            {open
+                ? <motion.div key="field" initial={{ width: 40 }} animate={{ width: '100%' }} transition={spec} style={{ overflow: 'hidden' }}>{field}</motion.div>
+                : <IconButton icon="magnifying-glass" label="Search students" isTooltipDisabled onClick={NOOP} />}
+        </Row>
+    );
+    if (name === 'panel') {
+        return (
+            <ContainedLayer style={BELOW}>
+                <div ref={anchor} style={{ width: '100%' }}>{row}</div>
+                <Popup anchor={anchor} label="Matching students" placement="bottom" triggerType="manual" open={on} onOpenChange={NOOP} initialFocus={false}>
+                    <Text>Ava Thompson · Grade 6</Text>
+                    <Text>Ava Ruiz · Grade 7</Text>
+                </Popup>
+            </ContainedLayer>
+        );
+    }
+    return (
+        <Column>
+            {row}
+            {name === 'narrow' && <Move key={step} show spec={spec}><Roster rows={on ? ROSTER.slice(0, 1) : ROSTER} /></Move>}
+        </Column>
+    );
+};
+SearchScene.propTypes = { event: PropTypes.object, step: PropTypes.string, spec: PropTypes.object };
 
 /* Components that need the app around them --------------------------------- */
 
-const APP_SCENES = {
-    AiChat: ({ event, step, spec }) => {
-        const name = event?.event ?? '';
-        return (
-            <div style={{ width: '100%' }}>
-                <Move show={present(event, step) || !/enter|exit|open|close/.test(name)} spec={spec} from={{ opacity: 0 }}>
-                    <PopupSurface>
-                        <Column>
-                            <Text>Sparky · How can I help with this session?</Text>
-                            <AiSourceTrail read={landed(step) ? 1 : 0} sources={[{ key: 'notes', icon: 'file-lines', label: 'Past session notes', status: 'Reading past notes', lines: [{ text: 'Number lines', hit: true }] }]} />
-                        </Column>
-                    </PopupSurface>
-                </Move>
+/** Moves the real chat through its own context: open or closed, popup or docked. */
+const ChatDriver = ({ open, mode }) => {
+    const { dispatch } = useAiChat();
+    useEffect(() => {
+        dispatch({ type: 'setMode', mode });
+        dispatch({ type: open ? 'open' : 'close' });
+    }, [dispatch, open, mode]);
+    return null;
+};
+ChatDriver.propTypes = { open: PropTypes.bool.isRequired, mode: PropTypes.string.isRequired };
+
+/* The narrowest the chat's header holds its title beside its five controls. */
+const CHAT = { width: 320, height: 440 };
+
+/**
+ * The real AiChat, its popup alone, scaled whole to the width its tile has. The box holds the
+ * popup's fixed position, and the chat's size tokens are set to the box.
+ */
+const ChatApp = ({ open, mode }) => {
+    const ref = useRef(null);
+    const [room, setRoom] = useState(0);
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return undefined;
+        const measure = () => setRoom(el.clientWidth);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+    const scale = room ? Math.min(1, room / CHAT.width) : 0.7;
+    return (
+        <div ref={ref} style={{ display: 'flex', justifyContent: 'center', width: '100%', minWidth: 0 }}>
+            <div style={{ position: 'relative', flex: 'none', width: CHAT.width * scale, height: CHAT.height * scale }}>
+                <div
+                    style={{
+                        position: 'absolute',
+                        insetBlockStart: 0,
+                        insetInlineStart: 0,
+                        width: CHAT.width,
+                        height: CHAT.height,
+                        overflow: 'hidden',
+                        borderRadius: 'var(--radius-md)',
+                        transform: `scale(${scale})`,
+                        transformOrigin: 'top left',
+                        '--ai-chat-width': '100%',
+                        '--ai-chat-height': '100%',
+                        '--ai-chat-fab-size': '0px', // docs-literal: the card has no launcher
+                        '--page-pad': '0px', // docs-literal: the card has no page to pad
+                    }}
+                >
+                    <AiChat
+                        launcher={false}
+                        storageKey={null}
+                        title="Sparky"
+                        emptyText="How can I help with this session?"
+                        starters={[{ id: 'recap', label: 'Summarize session notes' }]}
+                        contentAs="div"
+                        panelStorageKey={null}
+                        style={{ height: '100%', minHeight: 0 }}
+                    >
+                        <SessionPage />
+                        <ChatDriver open={open} mode={mode} />
+                    </AiChat>
+                </div>
             </div>
-        );
+        </div>
+    );
+};
+ChatApp.propTypes = { open: PropTypes.bool.isRequired, mode: PropTypes.string.isRequired };
+
+const SpotlightScene = ({ event, step }) => {
+    const target = useRef(null);
+    return (
+        // The callout at a width the card holds.
+        <ContainedLayer style={{ ...BELOW, minHeight: 'var(--field-width-md)', '--spotlight-width': 'calc(var(--field-width-sm) * 1.3)' }}>
+            <span ref={target}><Button onClick={NOOP}>Students</Button></span>
+            <Spotlight
+                target={target}
+                placement="bottom"
+                headline="Your roster"
+                open={present(event, step)}
+                onOpenChange={NOOP}
+                primaryAction={<SpotlightAction appearance="primary" onClick={NOOP}>Got it</SpotlightAction>}
+            >
+                Open it before each session.
+            </Spotlight>
+        </ContainedLayer>
+    );
+};
+SpotlightScene.propTypes = { event: PropTypes.object, step: PropTypes.string };
+
+const APP_SCENES = {
+    AiChat: ({ event, step }) => {
+        const name = event?.event ?? '';
+        const open = /enter|exit/.test(name) ? present(event, step) : true;
+        return <ChatApp open={open} mode={name.startsWith('docked') ? 'panel' : 'popup'} />;
     },
     Sidebar: ({ step, event }) => {
         const closing = isExit(event);
         return <MiniApp sidebarDocked={closing ? !landed(step) : landed(step)}><SessionPage /></MiniApp>;
     },
-    Spotlight: overlayScene(
-        <PopupSurface>
-            <Column>
-                <Text>Your roster lives here. Open it before each session.</Text>
-                <Row justify="flex-end"><Button appearance="primary" onClick={NOOP}>Got it</Button></Row>
-            </Column>
-        </PopupSurface>,
-    ),
+    Spotlight: (props) => <SpotlightScene event={props.event} step={props.step} />,
     Preferences: ({ step }) => (
         <Column gap={landed(step) ? 'var(--stack-sm)' : 'var(--stack-lg)'}>
             <Button onClick={NOOP}>{landed(step) ? 'Compact rows: on' : 'Compact rows: off'}</Button>
