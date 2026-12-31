@@ -211,7 +211,7 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 <div className="sb-ds-doc-section">
 
-## Appearance
+## Types
 
 <ComponentExample of={TableStories.StaticKind} title="Static table" description="Pick when people only read the rows. The footer sits under them." />
 
@@ -223,25 +223,7 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 <div className="sb-ds-doc-section">
 
-## State
-
-<ComponentExample of={TableStories.EmptyState} title="Empty: nothing yet" description="A box replaces the table and footer, with the same action as the title row." />
-
-<ComponentExample of={TableStories.EmptyHiddenByFilter} title="Empty: hidden by filter" description="The title and filters stay, so people can reset the filters." />
-
-<ComponentExample of={TableStories.EmptyNothingToCreate} title="Empty: nothing to create" description="When people have nothing to create, show only the title and one line." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Static table
-
-### Static table overview
-
-<ComponentExample of={StaticTableStories.Overview} description="The default row size is 40, with a title column." />
-
-### Static table appearance
+## Appearance
 
 <ComponentExample of={StaticTableStories.Striped} title="Striped" description="Use when people need help reading across a row." />
 
@@ -249,59 +231,70 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 <ComponentExample of={StaticTableStories.FramedAndLines} title="Framed and lines" description="Use a frame beside other content or in a modal." />
 
-### Static table row size
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Rows and cells
+
+<ComponentExample of={StaticTableStories.Overview} title="Default rows" description="The default row size is 40, with a title column." />
 
 <ComponentExample of={StaticTableStories.Sizes} title="Sizes" description="Pick the row size by how much each row holds." />
 
-### Static table cells
+<ComponentExample of={StaticTableStories.Cells} title="Cells" description="A cell can add a second line or a leading element, or show loading or an error." />
 
-<ComponentExample of={StaticTableStories.Cells} description="A cell can add a second line or a leading element, or show loading or an error." />
+<ComponentExample of={StaticTableStories.HeadCells} title="Head cells" description="A heading can carry a type icon, align three ways or truncate." />
 
-### Static table head cells
+<ComponentExample of={DynamicTableStories.HiddenColumnHeader} title="Hidden column header" description="Use only when the cells say what the column holds, such as row actions." />
 
-<ComponentExample of={StaticTableStories.HeadCells} description="A heading can carry a type icon, align three ways or truncate." />
-
-<ComponentExample of={StaticTableStories.Overflow} title="Overflow: cells truncate" description="Long cell text ends in an ellipsis, with the full text in a Tooltip." />
-
-<ComponentExample of={StaticTableStories.OverflowOneLineHeader} title="Overflow: header stays on one line" description="A long heading widens its column, and the table scrolls sideways." />
-
-### Static table row states
-
-<ComponentExample of={StaticTableStories.RowStates} description="Mark a row as highlighted, selected or disabled." />
-
-### Static table summary
-
-<ComponentExample of={StaticTableStories.Summary} description="Close the table with one calculation per column." />
-
-### Hover, press and focus
-
-- **Hovered.** A resting row doesn't change. Highlighted and selected rows deepen their fill.
-- **Pressed.** A resting row doesn't change.
-- **Focused.** Tab skips rows.
-
-### Static table interactive playground
-
-<DocsInteractivePlayground of={StaticTableStories.Interactive} />
+<ComponentExample of={StaticTableStories.Summary} title="Summary row" description="Close the table with one calculation per column." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Dynamic table
+## States
 
-### Dynamic table overview
+<ComponentExample of={TableStories.EmptyState} title="Empty: nothing yet" description="A box replaces the table and footer, with the same action as the title row." />
 
-<ComponentExample of={DynamicTableStories.Default} title="Default" description="The table keeps its own sort and page." />
+<ComponentExample of={TableStories.EmptyHiddenByFilter} title="Empty: hidden by filter" description="The title and filters stay, so people can reset the filters." />
 
-### Dynamic table selection and bulk bar
-
-<ComponentExample of={DynamicTableStories.Selection} title="Selection" description="Selected rows turn the head row into a bar with the count and actions." />
-
-### Dynamic table body states
+<ComponentExample of={TableStories.EmptyNothingToCreate} title="Empty: nothing to create" description="When people have nothing to create, show only the title and one line." />
 
 <ComponentExample of={DynamicTableStories.States} title="Empty, no results, loading, error and refreshing" description="The table has no rows to show, or is fetching them." />
 
-### Dynamic table widths
+<ComponentExample of={StaticTableStories.RowStates} title="Row states" description="Mark a row as highlighted, selected or disabled." />
+
+<ComponentExample of={TreeTableStories.Rest} title="Rows at rest" description="A parent has a chevron; a row without children keeps the space." />
+
+### Hover, press and focus
+
+<DocsTable>
+<thead>
+<tr><th>Table</th><th>Hovered</th><th>Pressed</th><th>Focused</th></tr>
+</thead>
+<tbody>
+<tr><td>Static</td><td>A resting row doesn’t change. Highlighted and selected rows deepen their fill.</td><td>A resting row doesn’t change.</td><td>Tab skips rows.</td></tr>
+<tr><td>Dynamic</td><td>A sortable heading fills lightly and shows its arrow.</td><td>The fill deepens.</td><td>A ring appears inside the cell, with the arrow.</td></tr>
+<tr><td>Tree</td><td>The row fills lightly.</td><td>The fill deepens.</td><td>A ring appears inside the row.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Sorting, selection and paging
+
+<ComponentExample of={DynamicTableStories.Default} title="Sorting and paging" description="The table keeps its own sort and page." />
+
+<ComponentExample of={DynamicTableStories.Selection} title="Selection" description="Selected rows turn the head row into a bar with the count and actions." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Widths and scrolling
 
 <ComponentExample of={DynamicTableStories.Widths} title="Column widths" description="A narrow table scrolls sideways instead of squeezing its columns." />
 
@@ -311,65 +304,25 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 <ComponentExample of={DynamicTableStories.LastColumnStaysOnAPhone} title="Frozen last column" description="Under 768 wide, the row’s action stays in view; narrow the window to see it." />
 
-### Dynamic table hidden column header
+<ComponentExample of={StaticTableStories.Overflow} title="Overflow: cells truncate" description="Long cell text ends in an ellipsis, with the full text in a Tooltip." />
 
-<ComponentExample of={DynamicTableStories.HiddenColumnHeader} title="Hidden column header" description="Use only when the cells say what the column holds, such as row actions." />
-
-### Hover, press and focus
-
-- **Hovered.** A sortable heading fills lightly and shows its arrow.
-- **Pressed.** The fill deepens.
-- **Focused.** A ring appears inside the cell, with the arrow.
-
-### Dynamic table motion
-
-<MotionSection component="DynamicTable" />
-
-### Dynamic table interactive playground
-
-<DocsInteractivePlayground of={DynamicTableStories.Interactive} />
+<ComponentExample of={StaticTableStories.OverflowOneLineHeader} title="Overflow: header stays on one line" description="A long heading widens its column, and the table scrolls sideways." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Tree table
+## Hierarchy
 
-### Tree table overview
+<ComponentExample of={TreeTableStories.Overview} title="Levels" description="Each level indents one step and keeps every column." />
 
-<ComponentExample of={TreeTableStories.Overview} description="Each level indents one step and keeps every column." />
+<ComponentExample of={TreeTableStories.LoadingChildren} title="Loading children" description="Load a row’s children the first time it opens." />
 
-### Tree table loading children
+<ComponentExample of={TreeTableStories.LoadFails} title="Children that did not load" description="A failed load says so and offers Try again." />
 
-<ComponentExample of={TreeTableStories.LoadingChildren} description="Load a row’s children the first time it opens." />
+<ComponentExample of={TreeTableStories.ExpandOnRowPress} title="Expand on a row press" description="Open a row with a press anywhere. Use only on rows without controls." />
 
-### Tree table children that did not load
-
-<ComponentExample of={TreeTableStories.LoadFails} description="A failed load says so and offers Try again." />
-
-### Tree table keyboard
-
-<ComponentExample of={TreeTableStories.Keyboard} description="One Tab stop, then arrow keys move, open and close rows." />
-
-### Tree table expand on a row press
-
-<ComponentExample of={TreeTableStories.ExpandOnRowPress} description="Open a row with a press anywhere. Use only on rows without controls." />
-
-### Tree table state
-
-<ComponentExample of={TreeTableStories.Rest} title="Rest" description="A parent has a chevron; a row without children keeps the space." />
-
-### Hover, press and focus
-
-- **Focused.** A ring appears inside the row.
-
-### Tree table motion
-
-<MotionSection component="TreeTable" />
-
-### Tree table interactive playground
-
-<DocsInteractivePlayground of={TreeTableStories.Interactive} />
+<ComponentExample of={TreeTableStories.Keyboard} title="Keyboard" description="One Tab stop, then arrow keys move, open and close rows." />
 
 </div>
 
@@ -379,13 +332,35 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 <MotionSection component="Table" tier="container" />
 
+### Dynamic table motion
+
+<MotionSection component="DynamicTable" />
+
+### Tree table motion
+
+<MotionSection component="TreeTable" />
+
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Interactive playground
 
+### Table interactive playground
+
 <DocsInteractivePlayground of={TableStories.Interactive} />
+
+### Static table interactive playground
+
+<DocsInteractivePlayground of={StaticTableStories.Interactive} />
+
+### Dynamic table interactive playground
+
+<DocsInteractivePlayground of={DynamicTableStories.Interactive} />
+
+### Tree table interactive playground
+
+<DocsInteractivePlayground of={TreeTableStories.Interactive} />
 
 </div>
 

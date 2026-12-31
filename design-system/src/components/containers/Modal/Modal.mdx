@@ -144,6 +144,14 @@ An Active Modal at the 8-col width with a short form shows every part.
     <DsCanvasQuiet of={HeadingOutlineStories.ModalTitle} />
 </DocsCanvasShell>
 
+### Dialog
+
+The panel on the Blanket is the `Dialog`. Its header can carry more than a title.
+
+<ComponentExample of={DialogStories.HeaderOptions} title="Header options" description="Use when the header needs a description, extra icon actions or dividers." />
+
+<ComponentExample of={DialogStories.Tabs} title="Tabs" description="Use for two to five views of one thing." />
+
 ### Blanket
 
 A press on the Blanket closes the Modal, unless it is a confirm or set to stay open. With a menu or list open inside, the first press closes only that. Let the Blanket place the Modal, and never shift the panel.
@@ -173,6 +181,12 @@ A width is a number of screen grid columns plus the Modal's pad. It grows with t
 <ComponentExample of={ModalStories.WidthStrip} title="4 · 6 · 8 · 10-col" description="The screen grid columns each width covers at 1024." />
 
 <DocsInteractivePlayground of={ModalStories.ResponsiveWidth} description="Change the screen width to see each width grow." />
+
+### Height
+
+A Modal is as tall as its content, up to the screen’s limit. It can also stay at that limit.
+
+<ComponentExample of={DialogStories.HeightFill} title="Height fill" description="Use for settings, editors and record peeks that should not jump." />
 
 </div>
 
@@ -221,6 +235,8 @@ For words and order, see <DocsLink id="patterns-common-actions">Common actions</
 <ComponentExample of={ModalStories.KeyLongContent} title="Long content" description="The body is taller than the screen allows." />
 
 <ComponentExample of={ModalStories.KeyLoading} title="Loading" description={<>The content is on its way, so the body shows that content’s own <DocsLink id="patterns-states-loading">loading state</DocsLink>.</>} />
+
+<ComponentExample of={DialogStories.Loading} title="Loading without a content skeleton" description="The content is loading and has no skeleton of its own." />
 
 <ComponentExample of={ModalStories.KeyWithForm} title="With a form" description={<>Use when the task has fields; a blocked submit keeps the Modal open, as in <DocsLink id="patterns-forms">Forms</DocsLink>.</>} />
 
@@ -280,23 +296,11 @@ Never open an in-page Modal on another Modal, or two in one part of the page.
 
 <div className="sb-ds-doc-section">
 
-## Dialog
-
-The panel inside the Modal, shown here without a Blanket.
-
-<ComponentExample of={DialogStories.Overview} title="Panel alone" description="Use in a mockup or docs page, with no Blanket." />
-
-<ComponentExample of={DialogStories.HeightFill} title="Height fill" description="Use for settings, editors and record peeks that should not jump." />
-
-<ComponentExample of={DialogStories.HeaderOptions} title="Header options" description="Use when the header needs a description, extra icon actions or dividers." />
-
-<ComponentExample of={DialogStories.Tabs} title="Tabs" description="Use for two to five views of one thing." />
-
-<ComponentExample of={DialogStories.Loading} title="Loading without a content skeleton" description="The content is loading and has no skeleton of its own." />
+## Playground
 
 <DocsInteractivePlayground
     of={DialogStories.Interactive}
-    description="Change props in the table below."
+    description="Change the panel’s props in the table below."
 />
 
 </div>
@@ -357,9 +361,14 @@ import { Button, Modal } from '@/components';
 - **Step views.** Close or Escape leaves a step view first. Close names the view, as in "Close check-in".
 - **Repeat presses.** A double press never opens then closes a Modal, or presses the page behind it. A held key types nothing in it.
 - **Blocked submit.** Focus moves to the first missing field. Its label and message are read once, and the body scrolls to show both.
-- **Dialog.** The close button is named `Close`, with its icon hidden. The description describes the dialog.
 - **Scrolling body.** Tab reaches its controls and arrow keys scroll. A body with no control takes focus itself.
 - **Busy body.** `loading` sets `aria-busy`. Set it yourself on a skeleton you draw in `body`.
+
+### Standalone Dialog
+
+`Dialog` from `@/components` draws the panel in the page flow, for docs and mockups. It takes no `open` prop and adds no portal or scroll lock. Close only calls `onClose`.
+
+<ComponentExample of={DialogStories.Overview} title="Panel alone" description="Use in a mockup or docs page, with no Blanket." />
 
 </div>
 

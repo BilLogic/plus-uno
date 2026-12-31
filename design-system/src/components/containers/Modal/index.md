@@ -206,6 +206,10 @@ An Active Modal at the 8-col width with a short form shows every part.
 3. **Body.** Text, a list, fields or a table.
 4. **Footer** (optional). The buttons.
 
+### Dialog
+
+The panel on the Blanket is the `Dialog`. Its header can carry more than a title.
+
 ### Blanket
 
 A press on the Blanket closes the Modal, unless it is a confirm or set to stay open. With a menu or list open inside, the first press closes only that. Let the Blanket place the Modal, and never shift the panel.
@@ -223,6 +227,10 @@ Layers above the page stack like this:
 
 A width is a number of screen grid columns plus the Modal's pad. It grows with the screen until the grid reaches its cap, and the Sidebar never changes it. On a narrow screen or page area, the Modal stops at the Blanket's side pad.
 
+### Height
+
+A Modal is as tall as its content, up to the screen’s limit. It can also stay at that limit.
+
 ## Key states
 
 - **Long title.** A title runs past one line.
@@ -230,6 +238,8 @@ A width is a number of screen grid columns plus the Modal's pad. It grows with t
 - **Long content.** The body is taller than the screen allows.
 
 - **Loading.** The content is on its way, so the body shows that content’s own loading state.
+
+- **Loading without a content skeleton.** The content is loading and has no skeleton of its own.
 
 - **With a form.** Use when the task has fields; a blocked submit keeps the Modal open, as in Forms.
 
@@ -288,9 +298,12 @@ import { Button, Modal } from '@/components';
 - **Step views.** Close or Escape leaves a step view first. Close names the view, as in "Close check-in".
 - **Repeat presses.** A double press never opens then closes a Modal, or presses the page behind it. A held key types nothing in it.
 - **Blocked submit.** Focus moves to the first missing field. Its label and message are read once, and the body scrolls to show both.
-- **Dialog.** The close button is named `Close`, with its icon hidden. The description describes the dialog.
 - **Scrolling body.** Tab reaches its controls and arrow keys scroll. A body with no control takes focus itself.
 - **Busy body.** `loading` sets `aria-busy`. Set it yourself on a skeleton you draw in `body`.
+
+### Standalone Dialog
+
+`Dialog` from `@/components` draws the panel in the page flow, for docs and mockups. It takes no `open` prop and adds no portal or scroll lock. Close only calls `onClose`.
 
 ## Sizes
 
