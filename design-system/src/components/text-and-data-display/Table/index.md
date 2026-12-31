@@ -39,11 +39,11 @@ Choose by what people do with the rows. Stop at the first yes.
 | Can people act on the table: sort, filter, select, page, expand rows or use row actions? | Dynamic table |
 | Otherwise, people only read it. | Static table |
 
-#### Tree table usage
+### Tree table usage
 
 Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions. Nesting wins, even if people also act on rows.
 
-#### Dynamic table usage
+### Dynamic table usage
 
 Use a Dynamic table for sessions or records that people sort, filter, search, select or page through, or act on from the row.
 
@@ -51,7 +51,7 @@ Open it sorted by what people come to find, with the arrow showing. Put work tha
 
 When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
 
-#### Static table usage
+### Static table usage
 
 Use a Static table for a grid people only read, such as a record, a summary or a rate card.
 
@@ -98,6 +98,8 @@ Table reads these motion tokens and no literal duration or curve.
 ### Put a plain table in a Section. {#put-a-plain-table-in-a-section}
 
 **Checked:** Review
+
+The Section gives the table its title and a place for search, filters and actions.
 
 ### Use a Dynamic table to act on rows. {#use-a-dynamic-table-to-act-on-rows}
 

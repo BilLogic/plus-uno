@@ -64,6 +64,8 @@ Button reads these motion tokens and no literal duration or curve.
 
 ### Use one primary action per area. {#use-one-primary-action-per-area}
 
+Make every other action in that area default or subtle, so the next step is obvious.
+
 ### Use one AI button per region. {#use-one-ai-button-per-region}
 
 Give the `ai` appearance to the region's main action that calls AI, such as "Generate summary" on session notes. Keep its sparkle and give it a text label. Style every other AI action as default or subtle, with an AI Icon.
