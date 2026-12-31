@@ -94,7 +94,7 @@ export default {
         // CONTENT
         text: {
             control: 'text',
-            description: 'The label. Children work too.',
+            description: 'The label. `children` works too, and `text` wins if both are set.',
             table: { category: 'Content' }
         },
         iconBefore: {
@@ -126,7 +126,7 @@ export default {
         spacing: {
             control: 'inline-radio',
             options: BUTTON_SPACINGS,
-            description: 'Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers.',
+            description: 'Height and padding. `default` is 32 high, `compact` 24 for tight places, and `spacious` 48 for modal and panel footers.',
             table: { category: 'Design' }
         },
         shouldFitContainer: {
@@ -138,17 +138,17 @@ export default {
         // BEHAVIOR
         disabled: {
             control: 'boolean',
-            description: 'Prevents interaction. Avoid it; see Usage.',
+            description: 'Stops the button taking a press. Prefer leaving it enabled and explaining what is missing when pressed.',
             table: { category: 'Behavior' }
         },
         isSelected: {
             control: 'boolean',
-            description: 'Marks the button selected and sets `aria-pressed`.',
+            description: 'Marks the button selected and sets `aria-pressed`, or `aria-current` with `role="link"`.',
             table: { category: 'Behavior' }
         },
         isLoading: {
             control: 'boolean',
-            description: 'Shows a spinner in place of the label and blocks interaction.',
+            description: 'Shows a spinner in place of the label and takes no press.',
             table: { category: 'Behavior' }
         },
         href: {

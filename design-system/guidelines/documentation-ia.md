@@ -119,10 +119,40 @@ A Part reads like a component name: sentence case, `<subject> <kind>`, kind last
 
 A moved page keeps a redirect, as the tree's Foundations rule above sets out.
 
-## The benchmark: Atlassian
+## Writing
 
-atlassian.design is the benchmark for every Figma and Storybook docs page. Take
-Atlassian's structure, guidance, do and don'ts and wording, then adapt them to
+The text on a docs page is written for a person who is scanning. The references,
+in order: Uber Base and Material 3, then IBM Carbon and Atlassian. Use them for
+how to write; no page cites, links or names them. Where they differ, the first
+pair wins.
+
+**Sentences**
+- One idea each. Aim for 14 words; split anything over 25.
+- Tell the reader what to do with a verb first: "Use one primary button per area."
+- Describe the component in the present tense and active voice. The person using the product is "people" or the role ("the tutor"). No "we".
+- Give a reason only when the rule is not obvious, in one short clause.
+- No "simply", "easy", "just", or words that praise the component.
+
+**Words**
+- Say what a person sees before what the code calls it. A prop, token or class name appears only where the reader types it: Code, Parts and Tokens.
+- Explain a team term on first use or link it.
+- A literal value goes with its token, in Parts or Tokens, not in guidance.
+
+**Page**
+- Open with one or two sentences: what the thing is and what people do with it.
+- Say each fact once per page. Examples show and name; Usage holds the rule.
+- An example's description is one sentence, about 20 words, saying when to pick it. It does not describe what the picture already shows.
+- Three or more options compared by "use when" go in a table, not in prose.
+- Say when not to use it, and name what to use instead.
+- Accessibility lists keys in a table (Key, Result) when the component takes more than Tab, Enter and Space.
+- A heading is a short noun phrase. A rule heading is a command of eight words or fewer.
+- A Do or Don't caption is one sentence of about 15 words.
+
+## The structure benchmark: Atlassian
+
+atlassian.design is the structure benchmark for every Figma and Storybook docs
+page; wording follows [Writing](#writing). Take Atlassian's structure, guidance
+and do and don'ts, then adapt them to
 PLUS: the tutoring context, PLUS component names, our tokens. Read the
 benchmark silently — the page never cites atlassian.design, links to it, or
 names it.

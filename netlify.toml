@@ -9251,7 +9251,7 @@
 [[redirects]]
   from = "/storybook/"
   query = { path = "/docs/ai-ui-components-button--docs" }
-  to = "/storybook/?path=/docs/components-buttons-button--docs&tab=plus-usage#keep-one-ai-button-to-a-region-for-an-action-that-calls-the-ai"
+  to = "/storybook/?path=/docs/components-buttons-button--docs&tab=plus-usage#use-one-ai-button-per-region"
   status = 301
   force = true
 

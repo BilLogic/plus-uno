@@ -9,7 +9,7 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Button](Button/index.md)** — Use `Button` for an action on the current page: submit a form, mark attendance, close a dialog.
+- **[Button](Button/index.md)** — Use `Button` for an action on the current page, such as submitting a form, marking attendance or closing a dialog.
   - For navigation to another page or site in the look of a button, use `LinkButton`.
   - For an action shown as an icon with no visible label, use `IconButton`.
   - For a primary action joined to a menu of related variations, use `SplitButton`.

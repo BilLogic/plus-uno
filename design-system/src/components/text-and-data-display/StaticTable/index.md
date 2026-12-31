@@ -16,38 +16,37 @@ Also asked as: basic table.
 
 ## Usage
 
-Use `StaticTable` for a grid people only read: a record, a summary, a rate
-card.
+Use `StaticTable` for rows people only read, such as a record, a summary or a rate card.
 
 ## Best practices
 
 ### Right-align numbers. {#right-align-numbers}
 
-A column's heading and its cells share one alignment, numbers and row actions included.
+Align each heading with its cells, for numbers and row actions too.
 
-Do: Numbers align by their digits, so the amounts line up.
-Don't: Left-aligned numbers do not line up.
+Do: Right-align amounts so the digits line up.
+Don't: Left-aligned amounts are hard to compare.
 
 ### Name the record in one column. {#name-the-record-in-one-column}
 
-Do: `titleColumn` marks the one column that names the row.
-Don't: Emphasis on every cell, so nothing stands out.
+Emphasis shows which column names the row. Set `titleColumn` on a Static table; other tables use the first column.
 
-### Let a cell longer than its column end in an ellipsis with a Tooltip. {#let-a-cell-longer-than-its-column-end-in-an-ellipsis-with-a-tooltip}
-
-The Tooltip is on only while the cell is clipped, and the row keeps its height. A header stays on one line; see Dynamic table widths. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Do: Emphasize only the column that names the row.
+Don't: Emphasizing every cell makes nothing stand out.
 
 ### Keep a cell to one line. {#keep-a-cell-to-one-line}
 
-Do: Long text truncates with an ellipsis and shows in full in a tooltip.
-Don't: Every cell wrapped, so rows grow uneven.
+Long text ends in an ellipsis, and the Tooltip shows it only while clipped. Headings stay on one line too. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+Do: Truncate long text, with the full text in a Tooltip.
+Don't: Wrapping cells makes rows uneven.
 
 ## Accessibility
 
-- **It is a real table.** Headers are `th` in a `thead`, so a screen reader announces the column for each cell.
-- **Rows are not controls.** Nothing in a Static table takes focus; a table people interact with is a Dynamic table.
-- **State is not color alone.** A selected row sets `aria-selected`, a disabled row `aria-disabled`.
-- **Truncated text keeps its full value.** A cell that ends in an ellipsis shows the whole text in a tooltip.
+- **Real table.** Screen readers announce each cell’s column.
+- **Rows aren’t controls.** Use a Dynamic table when people act on rows.
+- **State.** Selected rows set `aria-selected`; disabled rows set `aria-disabled`.
+- **Truncation.** A clipped text cell takes focus and shows its full text in a Tooltip.
 
 ## Related
 
@@ -55,21 +54,21 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Parts
 
-1. **Head cell.** A label with an optional type icon.
-2. **Row.** Cells in a band; rest, highlighted, selected or disabled.
-3. **Cell.** Text, a number, an icon or any node, with optional secondary text and an `elemBefore` slot.
-4. **Summary row.** One calculation per column, muted, with no rule under it.
+1. **Head cell.** A text label from `headers`.
+2. **Row.** Cells that rest, highlight, select or disable.
+3. **Cell.** Text, a number, an icon or any node, with optional second line and `elemBefore`.
+4. **Summary row.** One muted calculation per column, with no line under it.
 
 #### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Clear row; a striped table shades alternate rows. |
-| Hovered | Not applicable; a Static table never hovers. |
-| Pressed | Not applicable; a Static table never presses. |
-| Focused | Not applicable; a row is not a control. |
-| Disabled | Disabled ink, no pointer events, `aria-disabled`. |
-| Invalid | A cell with `state: 'error'` takes the danger ink. |
+| Rest | No fill. A striped table shades alternate rows. |
+| Hovered | Only highlighted and selected rows change. |
+| Pressed | Resting and highlighted rows don’t change. |
+| Focused | Rows don’t take Tab focus. |
+| Disabled | Faint text, no pointer events, `aria-disabled`. |
+| Invalid | A cell with `state: 'error'` uses the danger color. |
 
 #### Tokens
 

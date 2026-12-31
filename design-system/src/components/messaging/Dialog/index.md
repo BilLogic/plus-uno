@@ -18,61 +18,38 @@ Also asked as: dialog panel, dialog layout.
 
 ## Usage
 
-Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/components`, and never place a bare `Dialog` over the page. It takes the same `width` steps as the Modal.
-
-The footer runs on `FooterActions`: pass `primaryButton` and `secondaryButton`
-as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
-pass `footer` with `<FooterActions>` for three actions or a leading action
-(a `danger` side action or a link).
-
-`Dialog` draws the solid `--ds-surface-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
-
-The height hugs its content up to the screen's height;
-`height="fill"` sits at that height.
+Use `Dialog` as the panel inside the Modal, or to draw that panel in docs and mockups. It has no Blanket or modal behavior, so never place a bare `Dialog` over a page; use `Modal`. It takes the same widths as the Modal.
 
 ## Best practices
 
-### Keep Close on a Dialog unless the person has to answer it. {#keep-close-on-a-dialog-unless-the-person-has-to-answer-it}
+### Keep Close on an informational Dialog. {#keep-close-on-an-informational-dialog}
 
-An informational `Dialog` keeps its close button; `showCloseButton={false}` is
-for a decision that has to be answered from the footer.
+Remove Close only when the person has to answer from the footer.
 
 Do: Close stays on an informational dialog.
 Don't: No way out of an informational dialog.
 
-### Add `dividers` when the Dialog body scrolls. {#add-dividers-when-the-dialog-body-scrolls}
+### Add dividers when the Dialog body scrolls. {#add-dividers-when-the-dialog-body-scrolls}
 
-The rules mark where the header and footer stay put while the body scrolls; a
-short body reads cleaner without them.
+Dividers show that the header and footer stay in place. A short body reads better without them.
 
 Do: Dividers around a scrolling body.
 Don't: Dividers around a short body.
 
 ### Give the Dialog footer a button. {#give-the-dialog-footer-a-button}
 
-`showBottomButtons` defaults to true, and the footer renders only when
-`primaryButton`, `secondaryButton` or `footer` is given; describe the actions as
-objects and the component renders the `FooterActions` pair.
+Pass at least one button for any decision. With none, the Dialog draws no footer.
 
-Do: A confirm dialog passes primaryButton for its decision.
+Do: A confirm dialog with a button for its decision.
 Don't: A confirm dialog with no footer action.
 
 ## Accessibility
 
-- **The close button is labeled `Close`**, hard-coded. Its icon is
-  `aria-hidden`. `showCloseButton={false}` removes it.
-- **The title is the dialog's h1 and its accessible name**, through
-  `aria-labelledby`: the panel reads as its own page. The `description`
-  describes it, through `aria-describedby`. A `Dialog` with no title takes
-  `ariaLabel`.
-- **A keyboard can scroll the body.** Once the content runs past the cap, Tab
-  goes to the controls in the body and the arrow keys scroll from there. A body
-  with no control is a tab stop itself.
-- **Loading is announced as busy.** `loading` sets `aria-busy` on the body while
-  the skeleton bars stand in for it.
-- **`Dialog` has no Blanket, focus trap or Escape handling.** Use
-  Modal for live blocking dialogs over
-  the page.
+- **The close button is named `Close`.** Its icon is hidden from screen readers.
+- **The title is an h1 and names the dialog.** The description describes it. A Dialog with no title needs a name of its own.
+- **People can scroll the body from a keyboard.** Tab reaches its controls, and arrow keys scroll. A body with no control takes focus itself.
+- **Loading is announced as busy** while skeleton bars stand in for the body.
+- **A bare Dialog has no Blanket, focus trap or Escape.** Use Modal over a page.
 
 ## Related
 
@@ -85,14 +62,11 @@ Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 3. **Footer.** Appears only when a button or `footer` is given: `FooterActions` divides the width inside container padding into four equal tracks.
 4. **Dividers.** Optional rules under the header and over the footer.
 
-The tokens each part draws are read from `Dialog.scss` and listed under Tokens
-touched in the Harness tab.
-
 #### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Drawn inline with the title naming the dialog. |
+| Rest | The title names the dialog. |
 | Hovered | The close button takes the subtle hovered step. |
 | Pressed | The close button takes the subtle pressed step. |
 | Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |

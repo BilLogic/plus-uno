@@ -20,13 +20,11 @@ Also asked as: data table, interactive table.
 
 ## Usage
 
-Use `DynamicTable` for a table of sessions or records where people act on the
-data: sort a column, filter or search the rows, select some for a bulk action,
-or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
+Use `DynamicTable` when people act on sessions or records. They can sort, select rows for a bulk action, or move through pages.
 
-It opens sorted, with the arrow showing, by what people come to find: a list of work by what needs action first, a list of people by name.
+Open the table sorted by what people come to find. Put work that needs action first, and list people by name.
 
-`head` is one object with `cells`, never a list of columns:
+`head` is one object with `cells`, not a list of columns. Put the main text column first.
 
 ```jsx
 <DynamicTable
@@ -49,6 +47,41 @@ It opens sorted, with the arrow showing, by what people come to find: a list of 
 />
 ```
 
+The table keeps its own sort and page until you pass `sortKey`, `sortOrder` or `page`.
+
+#### Selection
+
+With `isSelectable`, the head row becomes a bulk bar while rows are selected. It shows the count and up to three `bulkActions`, with the rest in a menu.
+
+- **Clearing.** People clear with the checkboxes. With `canSelectAllRows`, a table that pages its own rows also offers “Select all N”, then “Clear selection”.
+- **Filtered rows.** A selected row that a search or filter hides stays selected, but isn’t counted until it returns. The bar closes when no selected row is left in the table.
+- **Actions.** A table that owns its selection reports only rows it still has. If you pass `selectedRowKeys`, you get every key back. Act only on rows in your list, and drop deleted records.
+- **Server pages.** With `totalRows`, every selected key counts. Remove deleted records from `selectedRowKeys` yourself. Clearing “Select all rows” clears every page, even after a page fails to load.
+- **Loading.** While all rows load, the bar stays and its actions wait.
+- **Large pages.** Over 100 rows, checkboxes skip their fade so selecting stays fast.
+
+#### Body states
+
+| State | What people see |
+| --- | --- |
+| `empty`, `no results` | `EmptyState` in place of the whole table, pager included. |
+| `loading`, `error` | The head row, with one message row under it. |
+| `refreshing` | Faded rows under a spinner. |
+
+`isLoading` and empty `rows` pick the state for you. Set `state` for `no results` or `error`.
+
+#### Column widths
+
+Columns with a set `width` keep it. When space runs out, the table scrolls sideways. A column without one keeps a minimum width, or its own `minWidth`.
+
+Headings stay on one line, so keep them short. For a long name, add `shortLabel`: the full name stays in the Tooltip and for screen readers. A fixed or resized column truncates its heading, and people can’t drag it narrower.
+
+With `isResizable` on a head cell, people drag its edge or use arrow keys. Other columns hold still, and the last takes the room left. `onColumnWidthsChange` reports each width in px except the last. Pass `columnWidths` to own them.
+
+`stickyHeader` pins the head row while rows scroll, and needs `maxHeight`.
+
+To keep a column in view, set `isFrozen` for the first or `isEndFrozen` for the last. `isEndFrozen` works only under 768, where the first column then scrolls.
+
 ## Motion
 
 DynamicTable reads these motion tokens and no literal duration or curve.
@@ -60,44 +93,61 @@ DynamicTable reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
+### Keep a cell to one line. {#keep-a-cell-to-one-line}
+
+Long text ends in an ellipsis, and the Tooltip shows it only while clipped. Headings stay on one line too. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+Do: Truncate long text, with the full text in a Tooltip.
+Don't: Wrapping cells makes rows uneven.
+
 ### Give a column a sortable key. {#give-a-column-a-sortable-key}
 
-A date needs a key that sorts, such as `20261024`, and its readable text as `content`.
+Give each date a `key` that sorts, such as `20261024`, and readable text as `content`.
 
-Do: A key per cell sorts chronologically rather than alphabetically.
-Don't: No key, so the formatted strings sort alphabetically instead.
+Do: A sort key puts dates in time order.
+Don't: Without one, date text sorts alphabetically.
 
 ### Say what an empty table is for. {#say-what-an-empty-table-is-for}
 
-`empty` and `no results` replace the whole table (header row, footer and pagination included) with `EmptyState`. Word the message with `emptyView`.
+Set the message with `emptyView`, or `noResultsView` when filters match nothing.
 
-Do: A message that says what is missing and what happens next.
-Don't: No data, with no hint of why.
+Do: Say what is missing and what happens next.
+Don't: “No data” doesn’t say why.
 
-### Page a long list, and truncate each cell. {#page-a-long-list-and-truncate-each-cell}
+### Page a long list. {#page-a-long-list}
 
-The table shows one page and never grows with the list. A cell longer than its column ends in an ellipsis with a Tooltip while it is clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Set `rowsPerPage`, so the table shows one page instead of growing with the list.
 
-### Page on the server when the list is long. {#page-on-the-server-when-the-list-is-long}
+### Page very long lists on the server. {#page-very-long-lists-on-the-server}
 
-With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the footer counts against the total.
+Pass only the current page as `rows`, with the full count as `totalRows`.
 
-Do: One page of rows, counted against the total.
-Don't: The whole list loaded to page on the screen, when it is thousands of rows.
+Do: Load one page and count it against the total.
+Don't: Loading thousands of rows just to page them on screen.
 
 ## Accessibility
 
-- **A row that opens is one link.** Its name is a real link: Tab reaches it once, Enter opens it, and it opens in a new tab like any link. The row adds no role or tab stop of its own.
-- **A press on a control is not a press on the row.** A checkbox, a word, a menu or a tag that opens a tip never opens the row too, and neither does selecting its text. A middle click opens a new tab from the name.
-- **A word is heard as a sentence.** `RowAction` takes the sentence as `label`, with the word in it, and its press area is at least `24` by `24`.
-- **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
-- **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.
-- **A scroll region is reachable.** While the rows overflow it, sideways or past `maxHeight`, it is a region named by the table's label. Tab goes to the controls in it and the arrow keys scroll from there; a region with no control is a tab stop itself. A table that fits takes neither.
-- **The arrow is decorative.** The sort state is in `aria-sort`, so color and the arrow never carry it alone.
-- **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
-- **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
-- **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
-- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). The label limit holds for the width a column starts with too. A column that starts wider than 960 px keeps its width: the widening key leaves it, and the narrowing key takes one step, which the widening key gives back. Each change is announced, like "Student column, 240 wide."
+| Key | Result |
+| --- | --- |
+| Tab | Reaches sort buttons, row links, “Select all rows” and the row checkboxes (one stop). |
+| Enter on a row name | Opens the row. |
+| Up, Down, Home, End on a row checkbox | Moves between row checkboxes. |
+| Space | Selects or clears the row. |
+| Shift + Up or Down | Selects a range. |
+| Ctrl or Cmd + A on a row checkbox | Selects every row on the page. |
+| Arrows on a resize handle | Resizes by `8` px (`COLUMN_STEP`). |
+| Shift + arrows, Page Up or Down | Resizes by `40` px (`COLUMN_LARGE_STEP`). |
+| Home, End on a resize handle | Narrowest or widest: the label’s width, at least `64` px, up to `960` px. |
+
+- **Row links.** Each is a real link, so it opens in a new tab too. The row adds no role or Tab stop.
+- **Controls.** Pressing a checkbox, word, menu or tag tip, or selecting text, never opens the row.
+- **Row words.** `RowAction` reads `label` as a full sentence containing the word. Its target is at least `24` by `24`.
+- **Sorting.** Headings set `aria-sort`, so the arrow is never the only cue.
+- **Hidden headings.** `isLabelHidden` keeps the heading for screen readers, and a sortable one stays usable.
+- **Bulk bar focus.** If focus was on a sort button or in the bulk bar when they swap, it moves to “Select all rows”, unless a row takes it.
+- **Selection.** Checkboxes are named “Select row N” and “Select all rows”, which shows mixed. A status announces the count.
+- **Resize handles.** Each is a separator named like “Resize Student” that reports its width. Changes are announced: “Student column, 240 wide.”
+- **Wide columns.** A column that starts over `960` px stays that wide until narrowed.
 
 ## Related
 
@@ -105,26 +155,26 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Parts
 
-1. **Head cell.** A label with an optional type icon; a sortable one holds a button across the whole cell.
-2. **Sort arrow.** `12` tall; hidden until hover or focus, kept once sorted. An unsorted column shows both directions; a sorted one shows the arrow for its direction, centered on the name. It follows the name, and comes before it in a number column, so the name lines up with its cells either way.
-3. **Row.** Cells in a band, with hover and selected grounds.
-4. **Footer.** States the range on a table that pages.
-5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
-6. **Checkbox column.** With `isSelectable`: as wide as the row is tall, select-all in the head.
-7. **Bulk bar.** While rows are selected, the head row itself: select-all in its cell, then the count and `bulkActions` in one cell across the columns. The labels cross-fade in place and the row keeps its height.
-8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways. With `isEndFrozen`, on a screen under 768 the last column is the frozen one, with its divider while more columns lie under it.
-9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
+1. **Head cell.** A label with an optional type icon. A sortable one is a button across the whole cell.
+2. **Sort arrow.** `12` tall, hidden until hover or focus, then kept once sorted. It follows the name, or leads it in a number column.
+3. **Row.** Cells in a band.
+4. **Footer.** The range and pager, on a table that pages. Narrow screens drop the range.
+5. **Message row.** Shows loading and errors under the head row.
+6. **Checkbox column.** With `isSelectable`, as wide as a row is tall, with select-all on top.
+7. **Bulk bar.** The head row while rows are selected, at the same height.
+8. **Frozen column.** With `isFrozen`, the first column, plus the title column beside checkboxes, with a stronger divider while scrolled. With `isEndFrozen`, the last column under 768.
+9. **Resize handle.** With `isResizable`, on every column but the last. A line shows on hover, drag and focus.
 
 #### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Head cells clear; sorted columns keep their arrow. |
-| Hovered | A sortable head cell takes the subtle hovered ground and shows its arrow. |
-| Pressed | A sortable head cell takes the subtle pressed ground. |
-| Focused | The sort button shows the focus ring inset; focus is never a fill. |
-| Disabled | A row takes the disabled ink and ignores the pointer; there is no disabled sort. |
-| Rows selected | The head row becomes the bulk bar, at the same height; selected rows keep the selected ground. |
+| Rest | Head cells are clear. A sorted column keeps its arrow. |
+| Hovered | A sortable head cell fills lightly and shows its arrow. |
+| Pressed | A sortable head cell fills more strongly. |
+| Focused | The sort button shows a ring inside the cell, with no fill. |
+| Disabled | No disabled rows. A disabled group also disables sorting and selection. |
+| Rows selected | The head row becomes the bulk bar; selected rows are filled. |
 
 #### Tokens
 
@@ -135,11 +185,9 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Row name | `--ds-text`, underline offset `--inline-sm` |
 | Row word | `--ds-link`, `--table-row-action-width` wide, `--control-sm` high; its box is `--ds-background-neutral` while the row is pointed at, with `-hovered` and `-pressed` on the word itself |
 | Selected row | `--ds-background-selected` and its states |
-| Disabled row | `--ds-text-disabled` |
 | Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
 | Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
-| Footer slot (Table) | `--table-inline`, `--table-footer-height` |
-| Footer the shell draws (Dynamic/Tree) | `--stack-md` |
+| Footer gap | `--stack-md` |
 | Empty state box | `--table-empty-surface`, `--table-empty-radius` |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
 

@@ -26,7 +26,7 @@ authored half, counted rather than assumed.
   - For several lines of code or a snippet with line numbers, use `CodeBlock`.
 - **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence, a config file.
   - For a name or short phrase inside a sentence, use `Code`.
-- **[DynamicTable](DynamicTable/index.md)** — Use `DynamicTable` for a table of sessions or records where people act on the data: sort a column, filter or search the rows, select some for a bulk action, or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
+- **[DynamicTable](DynamicTable/index.md)** — Use `DynamicTable` when people act on sessions or records. They can sort, select rows for a bulk action, or move through pages.
 - **[Facts](Facts/index.md)** — Use `Facts` to show a few facts about one thing, such as a school's name and the date it was created, when the reader only needs to read them.
   - For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
   - For facts about many things in rows, use `Table`.
@@ -38,11 +38,11 @@ authored half, counted rather than assumed.
 - **[SortableTree](SortableTree/index.md)** — No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such as the sections of a handbook or the lessons in a course.
   - For a flat list people put in order, use `SortableList`.
   - For nested items people pick or check, use `Tree`.
-- **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for a grid people only read: a record, a summary, a rate card.
+- **[StaticTable](StaticTable/index.md)** — Use `StaticTable` for rows people only read, such as a record, a summary or a rate card.
 - **[SwipeList](SwipeList/index.md)** — No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
   - For actions that should always show, use `Table` or `DynamicTable`.
   - For a few actions on one item, use `DropdownMenu`.
-- **[Table](Table/index.md)** — A table sits in a Section and spans it: how the two fit together is on the Section page, under Section with a table. This page covers the table itself.
+- **[Table](Table/index.md)** — Use a table to compare records across the same columns. Place it in a Section, spanning its full width. See Section with a table.
   - For a few objects people scan one by one, use `Card`.
   - For the labels and values of one record, use `Facts`.
   - For rows people put in order by dragging, use `SortableList`.
@@ -59,7 +59,7 @@ authored half, counted rather than assumed.
   - For items that each have columns of data, use `TreeTable`.
   - For expandable sections of content, use `Accordion`.
   - For one path chosen one column per level, use `Cascader`.
-- **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels: a curriculum of units and lessons, a folder of sessions.
+- **[TreeTable](TreeTable/index.md)** — Use `TreeTable` for records that nest up to three levels, such as units and lessons.
 - **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
   - For dated events in chronological order, use `Timeline`.
   - For nested rows with several columns of data, use `TreeTable`.

@@ -8,7 +8,7 @@ Also asked as: enable disable, on/off setting.
 
 **Import:** `import { Switch } from '@/components';`
 
-**Used in:** Page (`ds guide page`); Section (`ds guide section`)
+**Used in:** Modal (`ds guide modal`); Page (`ds guide page`); Section (`ds guide section`)
 
 **Governed by:** Filtering (`ds guide filtering`); Forms (`ds guide forms`); Navigation (`ds guide navigation`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`); Search (`ds guide search`)
 
