@@ -308,17 +308,20 @@ const preview = {
       </ColorModes>
     ),
     (Story, context) => {
-      // Docs-only: keep floating overlays inside their own example canvas, and
-      // disable pointer interaction on static component examples so scroll stays
-      // stable. Canvas / Interactive / Overview stay fully usable.
+      // Docs-only: keep floating overlays inside their own example canvas. A
+      // component example takes clicks, but its links and forms go nowhere and
+      // it takes no focus on load. One that still cannot be tried safely sets
+      // parameters.docs.clickable: false, with the reason beside it.
       if (context.viewMode === 'docs') {
-        const staticComponentExample =
-          context.name !== 'Interactive' &&
-          context.name !== 'Overview' &&
-          context.title.startsWith('Components/');
+        const component = context.title.startsWith('Components/');
+        const componentExample =
+          component && context.name !== 'Interactive' && context.name !== 'Overview';
         return (
           <DocsOverlayBoundary
-            disablePointerEvents={staticComponentExample}
+            // Interactive and Overview were always clickable; they get the same guards.
+            example={component}
+            pageKeepsWheel={context.parameters?.docs?.pageKeepsWheel === true}
+            disablePointerEvents={componentExample && context.parameters?.docs?.clickable === false}
             fit={context.parameters?.docs?.fit !== false}
           >
             <Story />

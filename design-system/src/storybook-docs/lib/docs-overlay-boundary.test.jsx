@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { createPortal } from 'react-dom';
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import {
     Button,
     ButtonItem,
@@ -137,6 +138,90 @@ describe('DocsOverlayBoundary', () => {
                 delete HTMLElement.prototype.scrollWidth;
             }
         }
+    });
+});
+
+describe('a component example', () => {
+    it('takes clicks, and its links go nowhere', () => {
+        const onClick = vi.fn((event) => expect(event.defaultPrevented).toBe(false));
+        const { container } = render(
+            <DocsOverlayBoundary example>
+                <a href="/elsewhere" onClick={onClick}>Sessions</a>
+            </DocsOverlayBoundary>,
+        );
+        const boundary = container.querySelector('[data-docs-overlay-container]');
+        expect(boundary.style.pointerEvents).toBe('');
+        expect(boundary).toHaveAttribute('data-docs-example');
+        expect(fireEvent.click(boundary.querySelector('a'))).toBe(false);
+        expect(onClick).toHaveBeenCalled();
+    });
+
+    it('holds a link whose handler stops the press', () => {
+        const { container } = render(
+            <DocsOverlayBoundary example>
+                <a href="/elsewhere" onClick={(event) => event.stopPropagation()}>Sessions</a>
+            </DocsOverlayBoundary>,
+        );
+        const press = new MouseEvent('click', { bubbles: true, cancelable: true });
+        container.querySelector('a').dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+    });
+
+    it('sends no form, though a dialog form still closes its dialog', () => {
+        const { container } = render(
+            <DocsOverlayBoundary example>
+                <form action="/send" />
+                <form method="dialog" />
+            </DocsOverlayBoundary>,
+        );
+        const [sends, dialog] = container.querySelectorAll('form');
+        // fireEvent answers false when the press was prevented.
+        expect(fireEvent.submit(sends)).toBe(false);
+        expect(fireEvent.submit(dialog)).toBe(true);
+    });
+
+    it('holds a link in what it portals elsewhere', () => {
+        render(
+            <DocsOverlayBoundary example>
+                {createPortal(<a href="/elsewhere">Portaled</a>, document.body)}
+            </DocsOverlayBoundary>,
+        );
+        const press = new MouseEvent('click', { bubbles: true, cancelable: true });
+        [...document.querySelectorAll('a')].find((a) => a.textContent === 'Portaled').dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+    });
+
+    it('leaves the wheel to the page where the component would take it', () => {
+        const heard = vi.fn();
+        const Zooms = () => <div ref={(node) => node?.addEventListener('wheel', heard)}>Picture</div>;
+        const { getByText } = render(<DocsOverlayBoundary example pageKeepsWheel><Zooms /></DocsOverlayBoundary>);
+        fireEvent.wheel(getByText('Picture'));
+        expect(heard).not.toHaveBeenCalled();
+        fireEvent.wheel(getByText('Picture'), { ctrlKey: true });
+        expect(heard).toHaveBeenCalled();
+    });
+
+    it('grows for what opens below it, but not before the reader uses it', async () => {
+        const original = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function rect() {
+            const bottom = this.hasAttribute('data-side') ? 200 : 40;
+            return { top: 0, bottom, left: 0, right: 300, width: 300, height: bottom };
+        };
+        try {
+            const { container } = render(<DocsOverlayBoundary example fit={false}><div data-side="bottom">Menu</div></DocsOverlayBoundary>);
+            const host = container.querySelector('[data-docs-overlay-container]');
+            expect(host.style.minHeight).toBe('');
+            fireEvent.pointerDown(host);
+            await waitFor(() => expect(host.style.minHeight).toBe('160px'));
+            expect(host.style.width).toBe('');
+        } finally {
+            Element.prototype.getBoundingClientRect = original;
+        }
+    });
+
+    it('stays unclickable when its story opts out', () => {
+        const { container } = render(<DocsOverlayBoundary example disablePointerEvents><span /></DocsOverlayBoundary>);
+        expect(container.querySelector('[data-docs-overlay-container]').style.pointerEvents).toBe('none');
     });
 });
 
