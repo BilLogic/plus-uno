@@ -28,7 +28,13 @@ Use a table, or data grid, to compare records across the same columns, with sort
 
 ### Type guidance
 
-Choose by what people do with the rows. Check in this order, and stop at the first that fits.
+Choose by what people do with the rows. Stop at the first yes.
+
+| Question | Type |
+| --- | --- |
+| Does any row nest under another? Nesting wins, even when the table is interactive. | Tree table |
+| Can people act on the table: sort, filter, select, page, expand rows or use row actions? | Dynamic table |
+| Otherwise, people only read it. | Static table |
 
 #### Tree table usage
 
