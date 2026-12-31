@@ -589,7 +589,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     InlineMessage: ({ step, isExit }) => (
-        <ContainedLayer style={{ minHeight: 'var(--field-width-xs)', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
+        <ContainedLayer style={{ minHeight: 'var(--field-width-sm)', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
             <InlineMessage
                 appearance="info"
                 label="Grading rubric info"
@@ -692,6 +692,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
                 inline="static"
                 open={shownAt(step, isExit)}
                 onOpenChange={NOOP}
+                placeholder="Search actions"
                 actions={[
                     { value: 'check-in', label: 'Start goal check-in', icon: 'bullseye' },
                     { value: 'sessions', label: 'Sessions', icon: 'calendar' },
