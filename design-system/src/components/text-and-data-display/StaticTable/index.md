@@ -14,10 +14,6 @@ Also asked as: basic table.
 
 **Stories:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.stories.jsx` — Overview, Striped, Bordered, Sizes, FramedAndLines, Cells, RowStates, Summary, Static, HeadCells, Rest, Hovered, Pressed, Focused, Disabled, Invalid, Interactive, Overflow, OverflowOneLineHeader
 
-## Usage
-
-Use `StaticTable` for rows people only read, such as a record, a summary or a rate card.
-
 ## Best practices
 
 ### Right-align numbers. {#right-align-numbers}
@@ -29,7 +25,7 @@ Don't: Left-aligned amounts are hard to compare.
 
 ### Name the record in one column. {#name-the-record-in-one-column}
 
-Emphasis shows which column names the row. Set `titleColumn` on a Static table; other tables use the first column.
+Emphasis shows which column names the row. A Static table lets you choose it; other tables use the first column.
 
 Do: Emphasize only the column that names the row.
 Don't: Emphasizing every cell makes nothing stand out.
@@ -118,4 +114,6 @@ ui-sdk: `core`, `react/scroll-area`.
 
 - "Static table" node 20095:12263 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=no correctIncorrect=yes accessibility=yes -->
+
+> Authored guidance is partial: missing when to use.

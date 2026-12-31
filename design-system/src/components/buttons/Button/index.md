@@ -28,11 +28,11 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 
 | Appearance | When to use |
 | --- | --- |
-| Default | Most actions that are not the main one, including the secondary half of a footer. Example: "Reschedule session". |
+| Default | The second action beside a Primary, and most standalone actions. Example: "Reschedule session". |
 | Primary | The main action or a form submission, one per page or area. Example: "Book session". |
-| Subtle | Secondary actions in headers, toolbars and button groups. Example: "Learn more" in a toolbar. Do not use it to decline. |
-| Warning | Confirming a significant change or a possible loss of data, often in a modal. Example: "Remove from this week". |
-| Danger | The final confirmation of a destructive action that cannot be undone. Example: "Delete session recording". |
+| Subtle | Low-weight actions in headers and toolbars, and Cancel on a page form. Example: "Learn more". Declines such as "Not now" stay Default. |
+| Warning | A change with a cost that is not a delete, often confirmed in a modal. Example: "Remove from this week". |
+| Danger | The final confirmation of an action that destroys something. Example: "Delete session recording". |
 | Link | An action that leaves. Use `LinkButton` to open another page ("Open profile"), and `Button` to act first ("Save and exit"). |
 | Danger link | A footer's leading destructive action, such as "Delete" or "Discard". Use Danger for the final confirmation. |
 | Discovery | Inviting people into a new experience. Example: "Try the new schedule view". |
@@ -52,20 +52,24 @@ Button reads these motion tokens and no literal duration or curve.
 - For an action shown as an icon with no visible label, use `IconButton`.
 - For a primary action joined to a menu of related variations, use `SplitButton`.
 - For a menu of actions behind one trigger, use `DropdownMenu`.
+- For a setting people turn on and off in place, use `Toggle`.
+- For toggles that answer one question together, use `ToggleGroup`.
+- For closing a modal or message with ×, use `CloseButton`.
+- For opening or toggling a filter, use `FilterButton`.
 
 ## Best practices
 
 ### Use one primary action per area. {#use-one-primary-action-per-area}
 
-Do: One primary button, with the secondary action subtle beside it.
-Don't: Two primary buttons in one area compete for attention.
+Do: Use one primary button, with a default button beside it.
+Don't: Don't put two primary buttons in one area; they compete.
 
 ### Use one AI button per region. {#use-one-ai-button-per-region}
 
 Give the `ai` appearance to the region's main action that calls AI, such as "Generate summary" on session notes. Keep its sparkle and give it a text label. Style every other AI action as default or subtle, with an AI Icon.
 
-Do: One AI button for the region's main AI action, with the other actions subtle.
-Don't: A second AI button competes with the first, and saving notes does not call AI.
+Do: Give one AI button to the region's main AI action.
+Don't: Don't add a second AI button for an action that calls no AI.
 
 ### Pick the spacing for the surrounding space. {#pick-the-spacing-for-the-surrounding-space}
 
@@ -82,7 +86,7 @@ When someone presses an action that is not ready, move focus to the first field 
 Disable a button only while it, or the action beside it, is sending, or when the reason is self-evident. For example, Danger stays disabled until the typed name matches. Leave out actions a role can never take. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: Keep the button enabled and show the reason as text when pressed.
-Don't: A disabled submit button gives no direction, and keyboard users skip past it.
+Don't: Don't disable a submit button; it gives no direction.
 
 ### Align the primary button with its group. {#align-the-primary-button-with-its-group}
 
@@ -102,7 +106,7 @@ A long label ends in an ellipsis, and the button keeps its height and icons. A c
 
 ## Accessibility
 
-- **Action or navigation.** `Button` is a button to screen readers. Use `LinkButton` to go somewhere, so it is announced as a link.
+- **Action or navigation.** Screen readers announce `Button` as a button. To go somewhere, use `LinkButton`, which is announced as a link.
 - **Disabled.** A disabled button leaves the tab order unless `focusableWhenDisabled` is set. It takes no press and shows no tooltip. A disabled link sets `aria-disabled`.
 - **Icon only.** Use `IconButton`, which requires a `label`.
 - **Focus.** Keep the focus ring. It shows keyboard users where they are.

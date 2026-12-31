@@ -181,7 +181,7 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
     page="components-text-and-data-display-table"
     eyebrow="Component"
     title="Table"
-    purpose="How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state."
+    purpose="A table lists records in rows and columns, for people to read, act on or open."
     links={{
         label: 'Uses',
         items: [
@@ -190,8 +190,6 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
         ],
     }}
 />
-
-A table lists records in rows and columns, for people to read, act on or open. Pick `StaticTable`, `DynamicTable` or `TreeTable`.
 
 <DocsTabs of={TableStories}>
 
@@ -242,23 +240,23 @@ A table lists records in rows and columns, for people to read, act on or open. P
 
 ### Static table overview
 
-<ComponentExample of={StaticTableStories.Overview} description="Start here: the default 40 row size, with a title column." />
+<ComponentExample of={StaticTableStories.Overview} description="The default row size is 40, with a title column." />
 
 ### Static table appearance
 
-<ComponentExample of={StaticTableStories.Striped} title="Striped" description="Shade alternate rows to help people read across. Works with or without borders." />
+<ComponentExample of={StaticTableStories.Striped} title="Striped" description="Use when people need help reading across a row." />
 
-<ComponentExample of={StaticTableStories.Bordered} title="Bordered" description="Draw a line around every cell, shown at the 32 row size." />
+<ComponentExample of={StaticTableStories.Bordered} title="Bordered" description="Use when you want a frame and lines between columns." />
 
-<ComponentExample of={StaticTableStories.FramedAndLines} title="Framed and lines" description="Frame a table beside other content or in a modal. Add vertical lines to separate columns." />
+<ComponentExample of={StaticTableStories.FramedAndLines} title="Framed and lines" description="Use a frame beside other content or in a modal." />
 
 ### Static table row size
 
-<ComponentExample of={StaticTableStories.Sizes} title="Sizes" description="Pick 32, 40 or 48 by how much each row holds, not by screen width." />
+<ComponentExample of={StaticTableStories.Sizes} title="Sizes" description="Pick the row size by how much each row holds." />
 
 ### Static table cells
 
-<ComponentExample of={StaticTableStories.Cells} description="Every cell option, from a muted second line to error and loading." />
+<ComponentExample of={StaticTableStories.Cells} description="A cell can add a second line or a leading element, or show loading or an error." />
 
 ### Static table head cells
 
@@ -275,18 +273,6 @@ A table lists records in rows and columns, for people to read, act on or open. P
 ### Static table summary
 
 <ComponentExample of={StaticTableStories.Summary} description="Close the table with one calculation per column." />
-
-### Static table default
-
-<ComponentExample of={StaticTableStories.Static} title="Static" description="A fixed grid for reading, with resting and highlighted rows." />
-
-### Static table state
-
-<ComponentExample of={StaticTableStories.Rest} title="Rest" description="A resting row has no fill; a selected row does." />
-
-<ComponentExample of={StaticTableStories.Disabled} title="Disabled" description="A disabled row turns faint and ignores the pointer." />
-
-<ComponentExample of={StaticTableStories.Invalid} title="Invalid" description="An error cell shows its text in the danger color." />
 
 ### Hover, press and focus
 
@@ -307,58 +293,6 @@ A table lists records in rows and columns, for people to read, act on or open. P
 ### Dynamic table overview
 
 <ComponentExample of={DynamicTableStories.Default} title="Default" description="The table keeps its own sort and page." />
-
-### Dynamic table stateless
-
-<ComponentExample of={DynamicTableStories.Stateless} description="Pick when your page or server owns the sort and page." />
-
-### Dynamic table body states
-
-<ComponentExample of={DynamicTableStories.States} description="Empty, loading, refreshing and error states." />
-
-### Dynamic table empty state
-
-<ComponentExample of={DynamicTableStories.Empty} title="Empty" description="Nothing to show yet, or the filters were just cleared." />
-
-<ComponentExample of={DynamicTableStories.NoResults} title="No results" description="A search or filter matches nothing." />
-
-<ComponentExample of={DynamicTableStories.EmptyNothingYet} title="Empty box: nothing yet" description="Offer the same primary action as the title row." />
-
-<ComponentExample of={DynamicTableStories.EmptyHiddenByFilter} title="Empty box: hidden by filter" description="Keep the title and filters, so people can reset them." />
-
-<ComponentExample of={DynamicTableStories.EmptyNothingToCreate} title="Empty box: nothing to create" description="When people have nothing to create, show only the title and one line." />
-
-### Dynamic table selection and the bulk bar
-
-<ComponentExample of={DynamicTableStories.Selection} title="Selection" description="Select rows to act on several at once." />
-
-### Dynamic table sticky header and frozen column
-
-<ComponentExample of={DynamicTableStories.StickyHeaderAndFrozenColumn} description="Keep headings and the first column in view while people scroll." />
-
-### Dynamic table widths
-
-<ComponentExample of={DynamicTableStories.LastColumnStaysOnAPhone} title="Last column in view on a phone" description="Keep row actions in view on a phone. Narrow the window to try it." />
-
-<ComponentExample of={DynamicTableStories.Widths} description="Under 720, the table scrolls sideways instead of squeezing its columns." />
-
-<ComponentExample of={DynamicTableStories.ResizableColumns} title="Resizable columns" description="Let people drag a column wider, or resize it with the arrow keys." />
-
-<ComponentExample of={DynamicTableStories.Overflow} title="Overflow" description="Page a long list and truncate long cells." />
-
-### Dynamic table sortable head cells
-
-<ComponentExample of={DynamicTableStories.SortableHeadCells} description="Each press cycles through ascending, descending and no sort." />
-
-### Dynamic table hidden column header
-
-<ComponentExample of={DynamicTableStories.HiddenColumnHeader} description="Hide the heading of a column whose cells explain themselves, such as row actions." />
-
-### Dynamic table state
-
-<ComponentExample of={DynamicTableStories.Rest} title="Rest" description="The sort arrow stays hidden until hover or focus." />
-
-<ComponentExample of={DynamicTableStories.DisabledRow} title="Disabled row" description={<>A disabled row, drawn with <code>StaticTable</code>. <code>DynamicTable</code> has none.</>} />
 
 ### Hover, press and focus
 
@@ -430,14 +364,165 @@ A table lists records in rows and columns, for people to read, act on or open. P
 
 ## Interactive playground
 
-<DocsInteractivePlayground
-    of={TableStories.Interactive}
-    description={
-        <>
-            Change the props to see the table update.
-        </>
-    }
+<DocsInteractivePlayground of={TableStories.Interactive} />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Slots
+
+<DocsTable>
+<thead>
+<tr><th>Slot</th><th>What goes in it</th></tr>
+</thead>
+<tbody>
+<tr><td><code>children</code></td><td>The table itself. It wins over <code>kind</code>.</td></tr>
+<tr><td><code>footer</code></td><td>Range, page-size Select and Pagination, under a Static table.</td></tr>
+<tr><td><code>emptyState</code></td><td>Replaces a Static table and its footer when <code>empty</code> is true.</td></tr>
+<tr><td><code>title</code>, <code>actions</code>, <code>views</code>, <code>search</code>, <code>filters</code></td><td>The Section header above the table.</td></tr>
+</tbody>
+</DocsTable>
+
+### Table setup
+
+Pick `StaticTable`, `DynamicTable` or `TreeTable`. Pass `kind` and `tableProps`, or pass your own table as `children`.
+
+`<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`
+
+Every other prop, such as `title` or `actions`, goes to the Section.
+
+- **Names.** Name a Dynamic or Tree table with `label`, or a Dynamic table with `caption`. `label` on `Table` names only the empty state box.
+- **Title column.** Set `titleColumn` on a Static table. Other tables use the first column.
+
+### Row action code
+
+- **Open the row.** Give the row an `href`. Add `onOpen` to open it in place. Put an avatar in the first cell’s `elemBefore`.
+- **Ask for one thing.** Put a `RowAction` in the last cell. `word` is what people see, `label` is the full sentence and `tip` is the hint. Set the column’s `width` to `ROW_ACTION_WIDTH`.
+- **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. Set `width="narrow"` on the `RowAction`, and the column’s `width` to `ROW_ACTION_MENU_WIDTH`.
+- **In a list.** Use `ListRow` with a `RowLink` for the name and the same `RowAction`.
+
+```jsx
+<DynamicTable
+    label="Reflections"
+    head={{ cells: [{ key: 'date', content: 'Date' }, { key: 'status', content: 'Status' }, { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH }] }}
+    rows={[
+        {
+            key: 'nov-9',
+            href: '/reflections/nov-9',
+            onOpen: openReport,
+            cells: [
+                { content: 'Mon, Nov 9' },
+                { content: <StatusTag appearance="danger">Overdue</StatusTag> },
+                { content: <RowAction word="Report" label="Report what happened for Mon, Nov 9" onClick={openReport} /> },
+            ],
+        },
+    ]}
 />
+```
+
+### Dynamic table code
+
+`head` is one object with `cells`, not a list of columns.
+
+```jsx
+<DynamicTable
+    label="Sessions"
+    head={{
+        cells: [
+            { key: 'student', content: 'Student', isSortable: true },
+            { key: 'date', content: 'Date', isSortable: true },
+        ],
+    }}
+    rows={[
+        {
+            key: 'ava',
+            cells: [
+                { key: 'Ava Thompson', content: 'Ava Thompson' },
+                { key: 20261102, content: 'Nov 2' },
+            ],
+        },
+    ]}
+/>
+```
+
+The table keeps its own sort and page until you pass `sortKey`, `sortOrder` or `page`.
+
+- **Sort keys.** Give each date a `key` that sorts, such as `20261024`, and readable text as `content`.
+- **Empty messages.** Set `emptyView`, and `noResultsView` for filters that match nothing.
+- **Paging.** Set `rowsPerPage`. To page on the server, pass the current page as `rows` and the full count as `totalRows`.
+
+#### Body state props
+
+`isLoading` and empty `rows` pick the state for you. Set `state` for `no results` or `error`.
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What people see</th></tr>
+</thead>
+<tbody>
+<tr><td><code>empty</code>, <code>no results</code></td><td><code>EmptyState</code> in place of the whole table, pager included.</td></tr>
+<tr><td><code>loading</code>, <code>error</code></td><td>The head row, with one message row under it.</td></tr>
+<tr><td><code>refreshing</code></td><td>Faded rows under a spinner.</td></tr>
+</tbody>
+</DocsTable>
+
+#### Selection behavior
+
+Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulkActions`.
+
+- **Clearing.** People clear with the checkboxes. With `canSelectAllRows`, a table that pages its own rows also offers “Select all N”, then “Clear selection”.
+- **Filtered rows.** A selected row that a search or filter hides stays selected, but isn’t counted until it returns. The bar closes when no selected row is left in the table.
+- **Owned selection.** When the table owns its selection, it reports only rows it still has.
+- **Your selection.** When you pass `selectedRowKeys`, you get every key back. Act only on rows in your list, and drop deleted records.
+- **Server pages.** With `totalRows`, every selected key counts. Remove deleted records from `selectedRowKeys` yourself. Clearing “Select all rows” clears every page, even after a page fails to load.
+- **Loading.** While all rows load, the bar stays and its actions wait.
+- **Large pages.** Over 100 rows, checkboxes skip their fade so selecting stays fast.
+
+#### Column width code
+
+- **Set widths.** A column with a set `width` keeps it. When space runs out, the table scrolls sideways. A column without one keeps a minimum width, or its own `minWidth`.
+- **Long headings.** Add `shortLabel`: the full name stays in the Tooltip and for screen readers. A fixed or resized column truncates its heading, and people can’t drag it narrower.
+- **Resizing.** Set `isResizable` on a head cell. People drag its edge or use arrow keys. Other columns hold still, and the last takes the room left.
+- **Saved widths.** `onColumnWidthsChange` reports each width in px except the last. Pass `columnWidths` to own them.
+- **Sticky header.** `stickyHeader` pins the head row while rows scroll, and needs `maxHeight`.
+- **Frozen columns.** Set `isFrozen` for the first column or `isEndFrozen` for the last. `isEndFrozen` works only under 768, where the first column then scrolls.
+
+### Tree table code
+
+`head` is one object with `cells`, not a list of columns.
+
+```jsx
+<TreeTable
+    label="Schools"
+    head={{
+        cells: [
+            { key: 'name', content: 'Name' },
+            { key: 'students', content: 'Students', align: 'number' },
+        ],
+    }}
+    items={[
+        {
+            id: 'lincoln',
+            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
+        },
+    ]}
+/>
+```
+
+- **Late loading.** Use `hasChildren` with `loadChildren` to fetch a branch when it opens. Without `loadChildren`, the branch opens empty.
+- **Row press.** `shouldExpandOnClick` opens a row from a press anywhere. It ignores presses on links and buttons.
+- **Counts.** Use `count` for a row’s number of children.
+- **Typed values.** Closing a row removes its children from the page. Keep any value typed in a nested row in your own state.
+- **Retry.** After a failed load, closing and reopening the parent also tries again.
 
 </div>
 
@@ -470,144 +555,43 @@ Choose by what people do with the rows. Stop at the first yes.
 </tbody>
 </DocsTable>
 
-Put search, filters and actions in the Section header:
+Put search, filters and actions in the Section header.
 
-`<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`
+### Appearance
 
-Pass `kind` and `tableProps`, or pass your own table as `children`. Every other prop, such as `title` or `actions`, goes to the Section.
+Plain is the default, and suits a table that spans its Section.
+
+<DocsTable>
+<thead>
+<tr><th>Option</th><th>Use when</th><th>Tables</th></tr>
+</thead>
+<tbody>
+<tr><td>Striped rows</td><td>People need help reading across a row.</td><td>Static</td></tr>
+<tr><td>Vertical lines</td><td>Columns need clear separation.</td><td>Static, Dynamic</td></tr>
+<tr><td>Frame</td><td>The table sits beside other content or in a modal.</td><td>Static</td></tr>
+<tr><td>Bordered</td><td>You want both a frame and vertical lines.</td><td>Static</td></tr>
+<tr><td>Row size <code>32</code>, <code>40</code> or <code>48</code></td><td>Choose by how much each row holds, not by screen width. <code>40</code> is the default.</td><td>All</td></tr>
+</tbody>
+</DocsTable>
 
 ### Rows that open and row actions
 
-For when a row opens and what its word says, see <a target="_top" href="./?path=/docs/patterns-common-actions--docs#open-the-row-ask-in-one-word">Common actions › Open the row, ask in one word</a>. In a `DynamicTable`:
+For when a row opens and what its word says, see <a target="_top" href="./?path=/docs/patterns-common-actions--docs#open-the-row-ask-in-one-word">Common actions › Open the row, ask in one word</a>. In a Dynamic table:
 
-- **Open the row.** Give the row an `href`. Add `onOpen` to open it in place. The first cell becomes the row’s one link, and pressing anywhere on the row follows it. Put an avatar in that cell’s `elemBefore`.
-- **Ask for one thing.** Put a `RowAction` in the last cell. `word` is what people see, `label` is the full sentence, and `tip` explains it on hover and focus. Set the column’s `width` to `ROW_ACTION_WIDTH`, so the words line up.
-- **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. When rows have menus, set `width="narrow"` for a 64 word instead of 80. Set the column’s `width` to `ROW_ACTION_MENU_WIDTH`.
-- **In a list,** use `ListRow` with a `RowLink` for the name and the same `RowAction`.
-
-```jsx
-<DynamicTable
-    label="Reflections"
-    head={{ cells: [{ key: 'date', content: 'Date' }, { key: 'status', content: 'Status' }, { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH }] }}
-    rows={[
-        {
-            key: 'nov-9',
-            href: '/reflections/nov-9',
-            onOpen: openReport,
-            cells: [
-                { content: 'Mon, Nov 9' },
-                { content: <StatusTag appearance="danger">Overdue</StatusTag> },
-                { content: <RowAction word="Report" label="Report what happened for Mon, Nov 9" onClick={openReport} /> },
-            ],
-        },
-    ]}
-/>
-```
+- **Open the row.** Pressing anywhere on a row follows the link in its first cell.
+- **Ask for one thing.** Show one word in the last cell when the person has something to do. A tooltip can explain it.
+- **Hold the rest.** Put other actions in a menu at the row’s end. Beside a menu, the word’s box narrows from 80 to 64 wide.
+- **In a list.** A list row takes the same link and word.
 
 <ComponentExample of={TableStories.RowActions} title="A word, a menu, or nothing" description="Use a word only where the person has something to do." />
 
 <ComponentExample of={TableStories.RowsInAList} title="The same rows in a list" description="Pick a list when the rows don’t need columns." />
 
-### Static table usage
+### Sorting and bulk actions
 
-Use `StaticTable` for rows people only read, such as a record, a summary or a rate card.
+Open a Dynamic table sorted by what people come to find. Put work that needs action first, list people by name and put the main text column first.
 
-### Dynamic table usage
-
-Use `DynamicTable` when people act on sessions or records. They can sort, select rows for a bulk action, or move through pages.
-
-Open the table sorted by what people come to find. Put work that needs action first, and list people by name.
-
-`head` is one object with `cells`, not a list of columns. Put the main text column first.
-
-```jsx
-<DynamicTable
-    label="Sessions"
-    head={{
-        cells: [
-            { key: 'student', content: 'Student', isSortable: true },
-            { key: 'date', content: 'Date', isSortable: true },
-        ],
-    }}
-    rows={[
-        {
-            key: 'ava',
-            cells: [
-                { key: 'Ava Thompson', content: 'Ava Thompson' },
-                { key: 20261102, content: 'Nov 2' },
-            ],
-        },
-    ]}
-/>
-```
-
-The table keeps its own sort and page until you pass `sortKey`, `sortOrder` or `page`.
-
-#### Selection
-
-With `isSelectable`, the head row becomes a bulk bar while rows are selected. It shows the count and up to three `bulkActions`, with the rest in a menu.
-
-- **Clearing.** People clear with the checkboxes. With `canSelectAllRows`, a table that pages its own rows also offers “Select all N”, then “Clear selection”.
-- **Filtered rows.** A selected row that a search or filter hides stays selected, but isn’t counted until it returns. The bar closes when no selected row is left in the table.
-- **Actions.** A table that owns its selection reports only rows it still has. If you pass `selectedRowKeys`, you get every key back. Act only on rows in your list, and drop deleted records.
-- **Server pages.** With `totalRows`, every selected key counts. Remove deleted records from `selectedRowKeys` yourself. Clearing “Select all rows” clears every page, even after a page fails to load.
-- **Loading.** While all rows load, the bar stays and its actions wait.
-- **Large pages.** Over 100 rows, checkboxes skip their fade so selecting stays fast.
-
-#### Body states
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What people see</th></tr>
-</thead>
-<tbody>
-<tr><td><code>empty</code>, <code>no results</code></td><td><code>EmptyState</code> in place of the whole table, pager included.</td></tr>
-<tr><td><code>loading</code>, <code>error</code></td><td>The head row, with one message row under it.</td></tr>
-<tr><td><code>refreshing</code></td><td>Faded rows under a spinner.</td></tr>
-</tbody>
-</DocsTable>
-
-`isLoading` and empty `rows` pick the state for you. Set `state` for `no results` or `error`.
-
-#### Column widths
-
-Columns with a set `width` keep it. When space runs out, the table scrolls sideways. A column without one keeps a minimum width, or its own `minWidth`.
-
-Headings stay on one line, so keep them short. For a long name, add `shortLabel`: the full name stays in the Tooltip and for screen readers. A fixed or resized column truncates its heading, and people can’t drag it narrower.
-
-With `isResizable` on a head cell, people drag its edge or use arrow keys. Other columns hold still, and the last takes the room left. `onColumnWidthsChange` reports each width in px except the last. Pass `columnWidths` to own them.
-
-`stickyHeader` pins the head row while rows scroll, and needs `maxHeight`.
-
-To keep a column in view, set `isFrozen` for the first or `isEndFrozen` for the last. `isEndFrozen` works only under 768, where the first column then scrolls.
-
-### Tree table usage
-
-Use `TreeTable` for records that nest up to three levels, such as units and lessons.
-
-`head` is one object with `cells`, not a list of columns.
-
-```jsx
-<TreeTable
-    label="Schools"
-    head={{
-        cells: [
-            { key: 'name', content: 'Name' },
-            { key: 'students', content: 'Students', align: 'number' },
-        ],
-    }}
-    items={[
-        {
-            id: 'lincoln',
-            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
-        },
-    ]}
-/>
-```
-
-Closing a row removes its children from the page. Keep any value typed in a nested row in your own state.
-
-After a failed load, closing and reopening the parent also tries again.
+When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
 
 </div>
 
@@ -664,7 +648,7 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 <tr><td><code>--ds-text</code>, <code>--body-default</code></td><td><code>14/20</code></td><td>Body cells.</td></tr>
 <tr><td><code>--ds-text-subtle</code>, <code>--heading-xxs</code></td><td>color, type</td><td>Head cells; the color also fills message and empty-state text.</td></tr>
 <tr><td><code>--table-pad-x-cell</code>, <code>--table-pad-y-cell</code></td><td>length</td><td>Cell, message row and plain empty-box padding.</td></tr>
-<tr><td><code>--table-inline</code>, <code>--table-footer-height</code></td><td><code>8</code>, <code>48</code></td><td>Gap above and inside the footer slot, and footer height.</td></tr>
+<tr><td><code>--table-inline</code>, <code>--table-footer-height</code></td><td><code>8</code>, <code>48</code></td><td>Footer slot (Table): the gap between the table and the footer slot, the gap inside it and its height.</td></tr>
 <tr><td><code>--table-empty-surface</code>, <code>--table-empty-radius</code></td><td>color, <code>16</code></td><td>The sunken empty-state box.</td></tr>
 <tr><td><code>--ds-background-neutral-subtle-hovered</code>, <code>-pressed</code></td><td>color</td><td>Hovered and pressed rows.</td></tr>
 <tr><td><code>--ds-background-selected</code>, <code>-hovered</code>, <code>-pressed</code></td><td>color</td><td>Selected rows.</td></tr>
@@ -672,7 +656,7 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 <tr><td><code>--ds-utility-elevation-surface-current</code></td><td>color</td><td>Pinned cells, matching the surface behind.</td></tr>
 <tr><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code></td><td>focus ring</td><td>Focus rings.</td></tr>
 <tr><td><code>--row-height-lg</code></td><td><code>48</code></td><td>Minimum height of a Static table’s message row. Other tables use the row height.</td></tr>
-<tr><td><code>--stack-md</code>, <code>--stack-sm</code></td><td><code>8</code>, <code>4</code></td><td>Gap above a Dynamic or Tree footer, and inside the empty box.</td></tr>
+<tr><td><code>--stack-md</code>, <code>--stack-sm</code></td><td><code>8</code>, <code>4</code></td><td>Footer the shell draws (Dynamic/Tree): the gap above it. Also the gap inside the empty box.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -862,7 +846,7 @@ Align each heading with its cells, for numbers and row actions too.
 
 ### Name the record in one column.
 
-Emphasis shows which column names the row. Set `titleColumn` on a Static table; other tables use the first column.
+Emphasis shows which column names the row. A Static table lets you choose it; other tables use the first column.
 
 <DoDontPair
     doExample={<SingleTitleColumn />}
@@ -888,7 +872,7 @@ Long text ends in an ellipsis, and the Tooltip shows it only while clipped. Head
 
 ### Give a column a sortable key.
 
-Give each date a `key` that sorts, such as `20261024`, and readable text as `content`.
+Sort dates by their time order, not by the text people read.
 
 <DoDontPair
     doExample={<SortableKeyColumn />}
@@ -901,7 +885,7 @@ Give each date a `key` that sorts, such as `20261024`, and readable text as `con
 
 ### Say what an empty table is for.
 
-Set the message with `emptyView`, or `noResultsView` when filters match nothing.
+Write one message for no records and another for filters that match nothing.
 
 <DoDontPair
     doExample={<HelpfulEmptyTable />}
@@ -914,11 +898,11 @@ Set the message with `emptyView`, or `noResultsView` when filters match nothing.
 
 ### Page a long list.
 
-Set `rowsPerPage`, so the table shows one page instead of growing with the list.
+Show one page at a time, so the table doesn’t grow with the list.
 
 ### Page very long lists on the server.
 
-Pass only the current page as `rows`, with the full count as `totalRows`.
+Load one page at a time, and still show the full count.
 
 <DoDontPair
     doExample={<ServerPagedTable />}
@@ -945,15 +929,15 @@ Pass only the current page as `rows`, with the full count as `totalRows`.
 <DoDontPair
     doExample={<LazyLoadedTree />}
     doCode={CODE.LazyLoadedTree}
-    doCaption={<>Use <code>hasChildren</code> with <code>loadChildren</code> to fetch a branch when it opens.</>}
+    doCaption="Fetch a branch when its row first opens."
     dontExample={<MissingLoadChildren />}
     dontCode={CODE.MissingLoadChildren}
-    dontCaption={<>Without <code>loadChildren</code>, the branch opens empty.</>}
+    dontCaption="Don’t show a parent that opens to nothing."
 />
 
 ### Leave the row press for rows without controls.
 
-Keep the chevron alone on rows with links or buttons. `shouldExpandOnClick` ignores presses on them.
+On rows with links or buttons, let only the chevron open them.
 
 <DoDontPair
     doExample={<ExpandOnPlainRowPress />}
@@ -983,7 +967,7 @@ Keep the chevron alone on rows with links or buttons. `shouldExpandOnClick` igno
 <tr><td>Write the footer as a range: “1–3 of 3”.</td><td>Write “Showing results”.</td></tr>
 <tr><td>Name each node for what it holds: “Linear equations”.</td><td>Repeat the parent’s name in every child.</td></tr>
 <tr><td>Keep nesting to three levels.</td><td>Nest deeper than three levels.</td></tr>
-<tr><td>Put a total in its own column. Use <code>count</code> for a row’s number of children.</td><td>Put counts in the node name.</td></tr>
+<tr><td>Put a total in its own column, and a number of children beside the parent’s name.</td><td>Put counts in the node name.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -994,14 +978,13 @@ Keep the chevron alone on rows with links or buttons. `shouldExpandOnClick` igno
 ## Accessibility
 
 - **Headings.** Name every column. Head cells label columns; they aren’t page headings.
-- **Names.** Name a Dynamic or Tree table with `label`, or a Dynamic table with `caption`. `label` on `Table` names only the empty state box.
+- **Names.** Give every Dynamic and Tree table an accessible name.
 - **Controls.** Name icon-only controls, such as “Actions for Ava Thompson”.
-- **Selection.** It never relies on color alone: the box is checked and the head row counts the selection.
-- **Lost focus.** When the focused row is removed, focus moves to the next row’s name, or the previous one.
-- **Last row.** Focus moves to the empty state, or else the table’s scroll area.
-- **Focus stays off controls,** so a repeat press can’t remove a second row. See <a target="_top" href="./?path=/docs/foundations-accessibility--docs#foundation-focus">Accessibility</a>.
-- **Scrolling.** An overflowing area with no controls is a Tab stop. Dynamic and Tree tables also name it with their label, and keep the name while it holds focus after the last row goes.
-- **Empty.** The empty state leaves no table roles behind, and keeps the table’s name if it had one.
+- **Selection.** Color is never the only cue: the box is checked and the head row shows the count.
+- **Removed row.** When the focused row is removed, focus moves to the next row’s name, or the previous one. It never moves to that row’s buttons, so a repeat press can’t remove a second row. See <a target="_top" href="./?path=/docs/foundations-accessibility--docs#foundation-focus">Accessibility</a>.
+- **Last row removed.** When the last row is removed, focus moves to the empty state, or else to the table’s scroll area.
+- **Scrolling.** An overflowing table with no controls is a Tab stop. Dynamic and Tree tables name that stop, and keep the name while it has focus, even after the last row goes.
+- **Empty.** The empty state has no table roles, and keeps the table’s name if it had one.
 
 ### Static table accessibility
 
@@ -1031,9 +1014,9 @@ Keep the chevron alone on rows with links or buttons. `shouldExpandOnClick` igno
 
 - **Row links.** Each is a real link, so it opens in a new tab too. The row adds no role or Tab stop.
 - **Controls.** Pressing a checkbox, word, menu or tag tip, or selecting text, never opens the row.
-- **Row words.** `RowAction` reads `label` as a full sentence containing the word. Its target is at least `24` by `24`.
+- **Row words.** A screen reader reads a full sentence that contains the word. Its target is at least `24` by `24`.
 - **Sorting.** Headings set `aria-sort`, so the arrow is never the only cue.
-- **Hidden headings.** `isLabelHidden` keeps the heading for screen readers, and a sortable one stays usable.
+- **Hidden headings.** Screen readers still read a hidden heading, and a sortable one stays usable.
 - **Bulk bar focus.** If focus was on a sort button or in the bulk bar when they swap, it moves to “Select all rows”, unless a row takes it.
 - **Selection.** Checkboxes are named “Select row N” and “Select all rows”, which shows mixed. A status announces the count.
 - **Resize handles.** Each is a separator named like “Resize Student” that reports its width. Changes are announced: “Student column, 240 wide.”

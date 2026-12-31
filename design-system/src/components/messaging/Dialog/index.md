@@ -26,29 +26,29 @@ Use `Dialog` as the panel inside the Modal, or to draw that panel in docs and mo
 
 Remove Close only when the person has to answer from the footer.
 
-Do: Close stays on an informational dialog.
-Don't: No way out of an informational dialog.
+Do: Keep Close on a dialog people only read.
+Don't: Don't remove Close from a dialog people only read.
 
 ### Add dividers when the Dialog body scrolls. {#add-dividers-when-the-dialog-body-scrolls}
 
 Dividers show that the header and footer stay in place. A short body reads better without them.
 
-Do: Dividers around a scrolling body.
-Don't: Dividers around a short body.
+Do: Add dividers around a body that scrolls.
+Don't: Don't add dividers when the body does not scroll.
 
 ### Give the Dialog footer a button. {#give-the-dialog-footer-a-button}
 
 Pass at least one button for any decision. With none, the Dialog draws no footer.
 
-Do: A confirm dialog with a button for its decision.
-Don't: A confirm dialog with no footer action.
+Do: Give a decision dialog a button that makes the decision.
+Don't: Don't ask for a decision without a footer button.
 
 ## Accessibility
 
 - **The close button is named `Close`.** Its icon is hidden from screen readers.
 - **The title is an h1 and names the dialog.** The description describes it. A Dialog with no title needs a name of its own.
 - **People can scroll the body from a keyboard.** Tab reaches its controls, and arrow keys scroll. A body with no control takes focus itself.
-- **Loading is announced as busy** while skeleton bars stand in for the body.
+- **Mark a loading body as busy,** so screen readers hear that it is loading.
 - **A bare Dialog has no Blanket, focus trap or Escape.** Use Modal over a page.
 
 ## Related
@@ -66,12 +66,11 @@ Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 
 | State | What changes |
 | --- | --- |
-| Rest | The title names the dialog. |
 | Hovered | The close button takes the subtle hovered step. |
 | Pressed | The close button takes the subtle pressed step. |
 | Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
-| Loading | The body shows a skeleton and sets `aria-busy`. |
+| Loading | The body shows the content's own loading state. |
 
 ## Props
 

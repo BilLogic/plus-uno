@@ -18,70 +18,6 @@ Also asked as: data table, interactive table.
 
 **Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
-## Usage
-
-Use `DynamicTable` when people act on sessions or records. They can sort, select rows for a bulk action, or move through pages.
-
-Open the table sorted by what people come to find. Put work that needs action first, and list people by name.
-
-`head` is one object with `cells`, not a list of columns. Put the main text column first.
-
-```jsx
-<DynamicTable
-    label="Sessions"
-    head={{
-        cells: [
-            { key: 'student', content: 'Student', isSortable: true },
-            { key: 'date', content: 'Date', isSortable: true },
-        ],
-    }}
-    rows={[
-        {
-            key: 'ava',
-            cells: [
-                { key: 'Ava Thompson', content: 'Ava Thompson' },
-                { key: 20261102, content: 'Nov 2' },
-            ],
-        },
-    ]}
-/>
-```
-
-The table keeps its own sort and page until you pass `sortKey`, `sortOrder` or `page`.
-
-#### Selection
-
-With `isSelectable`, the head row becomes a bulk bar while rows are selected. It shows the count and up to three `bulkActions`, with the rest in a menu.
-
-- **Clearing.** People clear with the checkboxes. With `canSelectAllRows`, a table that pages its own rows also offers “Select all N”, then “Clear selection”.
-- **Filtered rows.** A selected row that a search or filter hides stays selected, but isn’t counted until it returns. The bar closes when no selected row is left in the table.
-- **Actions.** A table that owns its selection reports only rows it still has. If you pass `selectedRowKeys`, you get every key back. Act only on rows in your list, and drop deleted records.
-- **Server pages.** With `totalRows`, every selected key counts. Remove deleted records from `selectedRowKeys` yourself. Clearing “Select all rows” clears every page, even after a page fails to load.
-- **Loading.** While all rows load, the bar stays and its actions wait.
-- **Large pages.** Over 100 rows, checkboxes skip their fade so selecting stays fast.
-
-#### Body states
-
-| State | What people see |
-| --- | --- |
-| `empty`, `no results` | `EmptyState` in place of the whole table, pager included. |
-| `loading`, `error` | The head row, with one message row under it. |
-| `refreshing` | Faded rows under a spinner. |
-
-`isLoading` and empty `rows` pick the state for you. Set `state` for `no results` or `error`.
-
-#### Column widths
-
-Columns with a set `width` keep it. When space runs out, the table scrolls sideways. A column without one keeps a minimum width, or its own `minWidth`.
-
-Headings stay on one line, so keep them short. For a long name, add `shortLabel`: the full name stays in the Tooltip and for screen readers. A fixed or resized column truncates its heading, and people can’t drag it narrower.
-
-With `isResizable` on a head cell, people drag its edge or use arrow keys. Other columns hold still, and the last takes the room left. `onColumnWidthsChange` reports each width in px except the last. Pass `columnWidths` to own them.
-
-`stickyHeader` pins the head row while rows scroll, and needs `maxHeight`.
-
-To keep a column in view, set `isFrozen` for the first or `isEndFrozen` for the last. `isEndFrozen` works only under 768, where the first column then scrolls.
-
 ## Motion
 
 DynamicTable reads these motion tokens and no literal duration or curve.
@@ -102,25 +38,25 @@ Don't: Wrapping cells makes rows uneven.
 
 ### Give a column a sortable key. {#give-a-column-a-sortable-key}
 
-Give each date a `key` that sorts, such as `20261024`, and readable text as `content`.
+Sort dates by their time order, not by the text people read.
 
 Do: A sort key puts dates in time order.
 Don't: Without one, date text sorts alphabetically.
 
 ### Say what an empty table is for. {#say-what-an-empty-table-is-for}
 
-Set the message with `emptyView`, or `noResultsView` when filters match nothing.
+Write one message for no records and another for filters that match nothing.
 
 Do: Say what is missing and what happens next.
 Don't: “No data” doesn’t say why.
 
 ### Page a long list. {#page-a-long-list}
 
-Set `rowsPerPage`, so the table shows one page instead of growing with the list.
+Show one page at a time, so the table doesn’t grow with the list.
 
 ### Page very long lists on the server. {#page-very-long-lists-on-the-server}
 
-Pass only the current page as `rows`, with the full count as `totalRows`.
+Load one page at a time, and still show the full count.
 
 Do: Load one page and count it against the total.
 Don't: Loading thousands of rows just to page them on screen.
@@ -141,9 +77,9 @@ Don't: Loading thousands of rows just to page them on screen.
 
 - **Row links.** Each is a real link, so it opens in a new tab too. The row adds no role or Tab stop.
 - **Controls.** Pressing a checkbox, word, menu or tag tip, or selecting text, never opens the row.
-- **Row words.** `RowAction` reads `label` as a full sentence containing the word. Its target is at least `24` by `24`.
+- **Row words.** A screen reader reads a full sentence that contains the word. Its target is at least `24` by `24`.
 - **Sorting.** Headings set `aria-sort`, so the arrow is never the only cue.
-- **Hidden headings.** `isLabelHidden` keeps the heading for screen readers, and a sortable one stays usable.
+- **Hidden headings.** Screen readers still read a hidden heading, and a sortable one stays usable.
 - **Bulk bar focus.** If focus was on a sort button or in the bulk bar when they swap, it moves to “Select all rows”, unless a row takes it.
 - **Selection.** Checkboxes are named “Select row N” and “Select all rows”, which shows mixed. A status announces the count.
 - **Resize handles.** Each is a separator named like “Resize Student” that reports its width. Changes are announced: “Student column, 240 wide.”
@@ -260,4 +196,6 @@ Events: `onRowsPerPageChange`, `onPageChange`, `onSort`, `onSelectionChange`, `o
 
 - "Dynamic table" node 20095:14282 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=no correctIncorrect=yes accessibility=yes -->
+
+> Authored guidance is partial: missing when to use.

@@ -121,32 +121,35 @@ A moved page keeps a redirect, as the tree's Foundations rule above sets out.
 
 ## Writing
 
-The text on a docs page is written for a person who is scanning. The references,
+The text on a docs page is written for a designer who is new to the system and
+scanning for two things: which one to use, and what not to do. The references,
 in order: Uber Base and Material 3, then IBM Carbon and Atlassian. Use them for
 how to write; no page cites, links or names them. Where they differ, the first
-pair wins.
+pair wins, and the choices below settle the rest.
 
 **Sentences**
 - One idea each. Aim for 14 words; split anything over 25.
+- Every sentence makes sense on its own. State the condition ("When a row is removed, …"); never lean on "such", "still" or a bold label to carry it.
 - Tell the reader what to do with a verb first: "Use one primary button per area."
 - Describe the component in the present tense and active voice. The person using the product is "people" or the role ("the tutor"). No "we".
 - Give a reason only when the rule is not obvious, in one short clause.
 - No "simply", "easy", "just", or words that praise the component.
 
-**Words**
-- Say what a person sees before what the code calls it. A prop, token or class name appears only where the reader types it: Code, Parts and Tokens.
+**Who reads what**
+- Usage and Examples are for choosing and designing. Props, code, state shapes and developer behavior go in Code.
+- Say what a person sees before what the code calls it. Outside Code, Parts and Tokens, print a number as a number; keep its constant in the MDX expression, out of the text.
 - Explain a team term on first use or link it.
-- A literal value goes with its token, in Parts or Tokens, not in guidance.
 
 **Page**
 - Open with one or two sentences: what the thing is and what people do with it.
-- Say each fact once per page. Examples show and name; Usage holds the rule.
-- An example's description is one sentence, about 20 words, saying when to pick it. It does not describe what the picture already shows.
+- Say each fact once per page. One demo per variant or state.
+- Choosing between components that overlap takes a table, with a limit that decides it.
 - Three or more options compared by "use when" go in a table, not in prose.
 - Say when not to use it, and name what to use instead.
+- A variant's description says when to use it, a state's says when it happens, and each is one sentence. A demo with nothing to add has no description.
 - Accessibility lists keys in a table (Key, Result) when the component takes more than Tab, Enter and Space.
 - A heading is a short noun phrase. A rule heading is a command of eight words or fewer.
-- A Do or Don't caption is one sentence of about 15 words.
+- A Do or Don't caption is one sentence of about 15 words, and it instructs.
 
 ## The structure benchmark: Atlassian
 

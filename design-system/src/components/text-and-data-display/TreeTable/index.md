@@ -16,34 +16,6 @@ Also asked as: table tree, nested table.
 
 **Motion:** expand `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
-## Usage
-
-Use `TreeTable` for records that nest up to three levels, such as units and lessons.
-
-`head` is one object with `cells`, not a list of columns.
-
-```jsx
-<TreeTable
-    label="Schools"
-    head={{
-        cells: [
-            { key: 'name', content: 'Name' },
-            { key: 'students', content: 'Students', align: 'number' },
-        ],
-    }}
-    items={[
-        {
-            id: 'lincoln',
-            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
-        },
-    ]}
-/>
-```
-
-Closing a row removes its children from the page. Keep any value typed in a nested row in your own state.
-
-After a failed load, closing and reopening the parent also tries again.
-
 ## Motion
 
 TreeTable reads these motion tokens and no literal duration or curve.
@@ -61,12 +33,12 @@ Don't: Dropping a column leaves gaps down the table.
 
 ### Load children late for a long tree. {#load-children-late-for-a-long-tree}
 
-Do: Use `hasChildren` with `loadChildren` to fetch a branch when it opens.
-Don't: Without `loadChildren`, the branch opens empty.
+Do: Fetch a branch when its row first opens.
+Don't: Don’t show a parent that opens to nothing.
 
 ### Leave the row press for rows without controls. {#leave-the-row-press-for-rows-without-controls}
 
-Keep the chevron alone on rows with links or buttons. `shouldExpandOnClick` ignores presses on them.
+On rows with links or buttons, let only the chevron open them.
 
 Do: Open a plain text row with a press anywhere.
 Don't: A link in the row makes a press mean two things.
@@ -161,4 +133,6 @@ From `design-system/src/components/text-and-data-display/TreeTable/TreeTable.scs
 
 - "Tree table" node 20095:15470 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=no correctIncorrect=yes accessibility=yes -->
+
+> Authored guidance is partial: missing when to use.
