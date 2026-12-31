@@ -112,23 +112,23 @@ A button triggers an action. Its label tells people what happens next.
 
 ## Appearance
 
-<ComponentExample of={ButtonStories.Default} title="Default" description="Use it for the second action beside a Primary, and most standalone actions." />
+<ComponentExample of={ButtonStories.Default} title="Default" />
 
-<ComponentExample of={ButtonStories.Primary} title="Primary" description="Use it for the main action or a form submission." />
+<ComponentExample of={ButtonStories.Primary} title="Primary" />
 
-<ComponentExample of={ButtonStories.Subtle} title="Subtle" description="Use it for low-weight actions in headers and toolbars, and Cancel on a page form." />
+<ComponentExample of={ButtonStories.Subtle} title="Subtle" />
 
-<ComponentExample of={ButtonStories.Warning} title="Warning" description="Use it for a change with a cost that is not a delete." />
+<ComponentExample of={ButtonStories.Warning} title="Warning" />
 
-<ComponentExample of={ButtonStories.Danger} title="Danger" description="Use it to confirm an action that destroys something." />
+<ComponentExample of={ButtonStories.Danger} title="Danger" />
 
-<ComponentExample of={ButtonStories.Link} title="Link" description="Use it for an action that leaves, such as Save and exit or Open profile." />
+<ComponentExample of={ButtonStories.Link} title="Link" />
 
-<ComponentExample of={ButtonStories.DangerLink} title="Danger link" description="Use it for a footer's leading destructive action, such as Delete or Discard." />
+<ComponentExample of={ButtonStories.DangerLink} title="Danger link" />
 
-<ComponentExample of={ButtonStories.Discovery} title="Discovery" description="Use it to invite people into a new experience." />
+<ComponentExample of={ButtonStories.Discovery} title="Discovery" />
 
-<ComponentExample of={ButtonStories.Ai} title="AI" description="Use it for the main action that calls AI in a region." />
+<ComponentExample of={ButtonStories.Ai} title="AI" />
 
 </div>
 
@@ -169,7 +169,7 @@ A button triggers an action. Its label tells people what happens next.
 
 <ComponentExample of={ButtonStories.ExplainsOnPress} title="Explains on press" description="The action is not ready, so a press says what is missing." />
 
-<ComponentExample of={ButtonStories.Disabled} title="Disabled" description="The action, or the one beside it, is sending, or the reason is self-evident." />
+<ComponentExample of={ButtonStories.Disabled} title="Disabled" description="Use it while this action or the one beside it is sending, or when the reason is self-evident." />
 
 <ComponentExample of={ButtonStories.SelectedDisabled} title="Selected and disabled" description="An edge still shows which option is on, here Month and Goals." />
 
@@ -219,9 +219,9 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 <tbody>
 <tr><td>Default</td><td>The second action beside a Primary, and most standalone actions. Example: "Reschedule session".</td></tr>
 <tr><td>Primary</td><td>The main action or a form submission, one per page or area. Example: "Book session".</td></tr>
-<tr><td>Subtle</td><td>Low-weight actions in headers and toolbars, and Cancel on a page form. Example: "Learn more". Declines such as "Not now" stay Default.</td></tr>
+<tr><td>Subtle</td><td>Low-weight actions in headers, toolbars and button groups, and Cancel on a page form. Example: "Learn more". Declines such as "Not now" stay Default.</td></tr>
 <tr><td>Warning</td><td>A change with a cost that is not a delete, often confirmed in a modal. Example: "Remove from this week".</td></tr>
-<tr><td>Danger</td><td>The final confirmation of an action that destroys something. Example: "Delete session recording".</td></tr>
+<tr><td>Danger</td><td>The final confirmation of an action that destroys something and cannot be undone. Example: "Delete session recording".</td></tr>
 <tr><td>Link</td><td>An action that leaves. Use <code>LinkButton</code> to open another page ("Open profile"), and <code>Button</code> to act first ("Save and exit").</td></tr>
 <tr><td>Danger link</td><td>A footer's leading destructive action, such as "Delete" or "Discard". Use Danger for the final confirmation.</td></tr>
 <tr><td>Discovery</td><td>Inviting people into a new experience. Example: "Try the new schedule view".</td></tr>
@@ -265,12 +265,12 @@ Most buttons need no icon. Add one only when its meaning is established, such as
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Hovered</td><td>The fill changes to the appearance's hovered color. Link and danger link underline instead.</td></tr>
+<tr><td>Hovered</td><td>The fill changes to the appearance's hovered color. The label and icon keep their colors. Link and danger link underline instead.</td></tr>
 <tr><td>Pressed</td><td>The fill changes to the appearance's pressed color. Link and danger link darken the label instead.</td></tr>
 <tr><td>Focused</td><td>A ring appears just outside the edge, for keyboard focus only.</td></tr>
 <tr><td>Selected</td><td>A selected fill, edge, label and icon. Applies to default and subtle.</td></tr>
 <tr><td>Disabled</td><td>The colors turn muted, without fading. Subtle, link and danger link stay clear.</td></tr>
-<tr><td>Selected and disabled</td><td>Muted colors with a bold edge, on default and subtle.</td></tr>
+<tr><td>Selected and disabled</td><td>Muted colors with a bold edge. Default and subtle look the same.</td></tr>
 <tr><td>Loading</td><td>A spinner replaces the label and icons. The button keeps its fill and takes no press.</td></tr>
 </tbody>
 </DocsTable>
@@ -359,7 +359,7 @@ In modal and panel footers, pass the primary action to `FooterActions` last, so 
 
 ### Shorten a label that would be clipped.
 
-A long label ends in an ellipsis, and the button keeps its height and icons. A clipped button label has no tooltip, though screen readers still read all of it. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A long label ends in an ellipsis. The button keeps its height and icons, and stays inside its slot. A clipped button label has no tooltip, though screen readers still read all of it. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -389,7 +389,7 @@ A long label ends in an ellipsis, and the button keeps its height and icons. A c
 - **Disabled.** A disabled button leaves the tab order unless `focusableWhenDisabled` is set. It takes no press and shows no tooltip. A disabled link sets `aria-disabled`.
 - **Icon only.** Use `IconButton`, which requires a `label`.
 - **Focus.** Keep the focus ring. It shows keyboard users where they are.
-- **Loading.** The button keeps focus and its name, and is announced as busy and unavailable. An `onClick` that returns a promise does the same until it settles.
+- **Loading.** The button keeps focus and its name, and is announced as busy and unavailable. An `onClick` that returns a promise does the same until it settles, with or without <code>isSelected</code>.
 - **Selected.** `isSelected` sets `aria-pressed`, or `aria-current` with `role="link"`.
 - **One press, one action.** A held key presses once. A quick second press on the same button counts, so stepping and undo keep up.
 

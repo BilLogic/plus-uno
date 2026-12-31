@@ -98,25 +98,6 @@ import * as LeaveSlotModalScreenStories from '../../../screens/toolkit/sessions/
 
 <div className="sb-ds-doc-section">
 
-## Which component
-
-<DocsTable>
-<thead>
-<tr><th>Component</th><th>Use when</th><th>Limit</th></tr>
-</thead>
-<tbody>
-<tr><td><code>Modal</code></td><td>Something has to be read, decided or filled in before anything else.</td><td>One screen or a short sequence. A form in it is rare, critical and under five fields.</td></tr>
-<tr><td><DocsLink id="components-containers-panel">Panel</DocsLink></td><td>A quick look or short edit needs the page in view.</td><td>Under 768 wide it covers the page.</td></tr>
-<tr><td><DocsLink id="components-containers-popup">Popup</DocsLink></td><td>A menu, a list or a short aside hangs off a control.</td><td>No forms. It closes on a press outside.</td></tr>
-<tr><td><DocsLink id="components-containers-frame">Frame</DocsLink> multi-step task</td><td>A task is long, or has sections someone works through.</td><td>A one-screen task stays a Modal.</td></tr>
-<tr><td><DocsLink id="components-messaging-flag">Flag</DocsLink></td><td>Something has already happened, such as a save.</td><td>It needs no reply.</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
 ## In use
 
 <ComponentExample of={LeaveSlotModalScreenStories.LeaveForm} title="Leave a weekly slot" fit="dialog" description="A confirm modal states what would change before asking for a reason." />
@@ -283,7 +264,7 @@ Never open an in-page Modal on another Modal, or two in one part of the page.
 <tr><td><code>--modal-stack-sm</code>, <code>-md</code>, <code>-lg</code></td><td>8, 16, 24</td><td>Title to tabs; header, body and footer; groups of fields.</td></tr>
 <tr><td><code>--modal-body-min-height</code></td><td>80</td><td>The least the body draws.</td></tr>
 <tr><td><code>--heading-md</code></td><td>20/24</td><td>The title, at any heading level around the Modal.</td></tr>
-<tr><td><code>--ds-surface-overlay</code>, <code>--ds-border-material</code>, <code>--ds-shadow-blocking</code></td><td>pair</td><td>The solid fill, edge and elevation at every width: see <DocsLink id="foundations-visual-elevation-color">Elevation, Color</DocsLink>. The shadow is set through <code>--modal-shadow</code>. A <code>Select</code> list opened inside keeps <code>--ds-shadow-overlay</code>.</td></tr>
+<tr><td><code>--ds-surface-overlay</code>, <code>--ds-border-material</code>, <code>--ds-shadow-blocking</code></td><td>pair</td><td>The solid fill, edge and elevation at every width, on the one surface that lifts above a Blanket: see <DocsLink id="foundations-visual-elevation-color">Elevation, Color</DocsLink>. The shadow is set through <code>--modal-shadow</code>. A <code>Select</code> list opened inside keeps <code>--ds-shadow-overlay</code>.</td></tr>
 <tr><td><code>--ds-blanket</code></td><td>32% in Light, 60% in Dark</td><td>The Blanket's fill, under every Modal.</td></tr>
 <tr><td><code>--blanket-pad-x</code></td><td>16</td><td>The closest a Modal gets to the sides.</td></tr>
 <tr><td><code>--blanket-pad-y</code></td><td>64</td><td>The closest a Modal gets to the top and bottom. It drops to 24 on screens under 640 tall.</td></tr>
@@ -303,25 +284,15 @@ Never open an in-page Modal on another Modal, or two in one part of the page.
 
 The panel inside the Modal, shown here without a Blanket.
 
-<ComponentExample of={DialogStories.Overview} title="Panel alone" description="Use in a mockup or docs page that draws the panel in the page." />
-
-### Dialog height
-
-<ComponentExample of={DialogStories.HeightHug} title="Height hug" description="Use by default, so the panel is only as tall as its content." />
+<ComponentExample of={DialogStories.Overview} title="Panel alone" description="Use in a mockup or docs page, with no Blanket." />
 
 <ComponentExample of={DialogStories.HeightFill} title="Height fill" description="Use for settings, editors and record peeks that should not jump." />
 
-### Dialog behavior
-
 <ComponentExample of={DialogStories.HeaderOptions} title="Header options" description="Use when the header needs a description, extra icon actions or dividers." />
-
-<ComponentExample of={DialogStories.WithoutCloseButton} title="Without close button" description="Use only when the person has to answer from the footer." />
 
 <ComponentExample of={DialogStories.Tabs} title="Tabs" description="Use for two to five views of one thing." />
 
 <ComponentExample of={DialogStories.Loading} title="Loading without a content skeleton" description="The content is loading and has no skeleton of its own." />
-
-### Dialog interactive playground
 
 <DocsInteractivePlayground
     of={DialogStories.Interactive}
@@ -363,15 +334,15 @@ import { Button, Modal } from '@/components';
 <tbody>
 <tr><td><code>open</code></td><td>Whether the Modal is open. The parent owns it and sets it to false in <code>onOpenChange</code>.</td></tr>
 <tr><td><code>title</code> · <code>onOpenChange</code></td><td>The h1 and the Close icon button. <code>onOpenChange(false, details)</code> gives the <code>reason</code> and the <code>event</code>. Leave <code>open</code> as it is to keep the Modal open.</td></tr>
-<tr><td><code>width</code></td><td><code>4-col</code> · <code>6-col</code> · <code>8-col</code> · <code>10-col</code>.</td></tr>
+<tr><td><code>width</code></td><td><code>4-col</code> · <code>6-col</code> · <code>8-col</code> · <code>10-col</code>, the steps of <code>DIALOG_WIDTHS</code>. <code>DIALOG_WIDTH_PX</code> holds their pixel sizes.</td></tr>
 <tr><td><code>body</code></td><td>Text, a list, fields or a table. It scrolls past the cap.</td></tr>
-<tr><td><code>footer</code> or <code>primaryButton</code> · <code>secondaryButton</code></td><td>The footer's buttons. Pass the two objects for a pair, or <code>primaryButton</code> alone for one. Pass <code>footer</code> with <code>FooterActions</code> for three actions or a leading action. Leave all out for no footer. In a 4-col Modal, a single button fills the row.</td></tr>
+<tr><td><code>footer</code> or <code>primaryButton</code> · <code>secondaryButton</code></td><td>The footer's buttons. Pass the two objects for a 50/50 pair, or <code>primaryButton</code> alone for the right half. Pass <code>footer</code> with <code>FooterActions</code> for three actions or a leading action, such as a Danger side action or a link. Leave all out for no footer. In a 4-col Modal, a single button fills the row.</td></tr>
 <tr><td><code>blanket</code> · <code>keyboard</code></td><td>Whether a Blanket press or Escape closes the Modal. Both default to <code>true</code>; <code>false</code> or <code>blanket="static"</code> keeps it open. A confirm never closes on a Blanket press.</td></tr>
 <tr><td><code>tabs</code></td><td>Two to five views of one thing under the title.</td></tr>
 <tr><td><code>loading</code></td><td>Replaces the body with three generic skeleton bars and sets <code>aria-busy</code>. For a skeleton in the content's own shape, draw it in <code>body</code>.</td></tr>
 <tr><td><code>height</code></td><td><code>hug</code> (default) grows with the content up to the screen's cap. <code>fill</code> sits at that cap.</td></tr>
-<tr><td><code>inline</code> · <code>screenWidth</code> · <code>screenHeight</code></td><td><code>true</code> keeps a working Modal inside its nearest positioned ancestor. Focus starts on the first control; put <code>data-autofocus</code> on a field to start there, never on a button that sends, shares or removes. <code>static</code> draws a picture for docs and stories, sized by <code>screenWidth</code> and <code>screenHeight</code>. It takes no focus and hears no key, so never ship it on a screen.</td></tr>
-<tr><td><code>type</code></td><td>Set <code>confirm</code> on every Modal whose buttons answer the question in its title. The page's Types are layouts, not values of this prop. To confirm something about an open Modal, switch its <code>type</code> to <code>confirm</code> and swap its title, body and footer; content you keep in place keeps what was typed. In development, a Danger <code>primaryButton</code> with no <code>type</code> logs a warning: pass <code>default</code> when it does not answer the title.</td></tr>
+<tr><td><code>inline</code> · <code>screenWidth</code> · <code>screenHeight</code></td><td><code>true</code> keeps a working Modal inside its nearest positioned ancestor. Focus starts on the first control; put <code>data-autofocus</code> on a field to start there, never on a button that sends, shares or removes. <code>static</code> draws a picture for docs and stories, sized by <code>screenWidth</code> and <code>screenHeight</code>. It takes no focus and hears no key, so never ship it on a screen. The Inline type is a panel in the page flow with no Blanket, with header, body and footer on the screen grid.</td></tr>
+<tr><td><code>type</code></td><td>Set <code>confirm</code> on every Modal whose buttons answer the question in its title. The page's Types are layouts, not values of this prop; many Active ones are confirms. To confirm something about an open Modal, switch its <code>type</code> to <code>confirm</code> and swap its title, body and footer; content you keep in place keeps what was typed. In development, a Danger <code>primaryButton</code> with no <code>type</code> logs a warning: pass <code>default</code> when it does not answer the title.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -381,7 +352,7 @@ import { Button, Modal } from '@/components';
 - **Closing.** Escape, Close and a Blanket press close the Modal, and focus returns to what opened it. From a keyboard, people close it from inside.
 - **Roles.** The panel is a `dialog`, or an `alertdialog` in a confirm. The Blanket has no role.
 - **Confirm.** A screen reader reads its title, description and body as it opens. Escape and Close cancel it.
-- **Confirm focus.** A custom footer with one button beside the action starts focus on it. With no safe button, or a disabled one, focus starts on Close.
+- **Confirm focus.** It starts on `secondaryButton`, or on the one button in a custom footer that isn't drawn or marked as the action. With no safe button, a disabled one or more than one, it starts on Close. Enter never presses the action, but it does press the secondary.
 - **Changing type.** When an open Modal turns into a confirm, the title is announced and focus moves to the safe choice.
 - **Step views.** Close or Escape leaves a step view first. Close names the view, as in "Close check-in".
 - **Repeat presses.** A double press never opens then closes a Modal, or presses the page behind it. A held key types nothing in it.
@@ -404,7 +375,7 @@ import { Button, Modal } from '@/components';
 
 ## Usage
 
-Use a Modal when the next step has to happen before anything else can. Examples are a confirm, a rare critical task with fewer than five fields, or something to read first. A Panel that needs full attention becomes a Modal.
+Use a Modal when the next step has to happen before anything else can. Examples are a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
 
 <DocsTable>
 <thead>
@@ -413,8 +384,8 @@ Use a Modal when the next step has to happen before anything else can. Examples 
 <tbody>
 <tr><td>Passive</td><td>Something to read, with nothing to decide</td><td>None; Close only</td></tr>
 <tr><td>Active</td><td>A choice, a confirm or a short form</td><td>Secondary (such as Discard or Keep) and the action; no Cancel</td></tr>
-<tr><td>Acknowledge</td><td>One thing to read and accept</td><td>One button</td></tr>
-<tr><td>Steps</td><td>A short ordered sequence</td><td>Back and Next</td></tr>
+<tr><td>Acknowledge</td><td>One thing to read and accept</td><td>One button, on the right half</td></tr>
+<tr><td>Steps</td><td>A short ordered sequence</td><td>Back and Next, split evenly</td></tr>
 </tbody>
 </DocsTable>
 
@@ -456,11 +427,11 @@ Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">
 
 ## Alternatives
 
-- For filters or a short edit beside the page, use `Panel`.
-- For a small aside anchored to a control, use `Popup`.
+- For a row's details or filters or a short edit beside the page, use `Panel`, floating. Under 768 wide it covers the page.
+- For a menu or a list or a short aside on a control, use `Popup`. It holds no form and closes on a press outside.
 - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
-- For a long or sectioned task, use `Frame` with a multi-step task.
-- For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
+- For a long or sectioned task, use `Frame` with a multi-step task. A one-screen task stays a Modal.
+- For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner. A `Flag` reports what already happened, such as a save, and needs no reply.
 - For the panel alone with no modal behavior, use `Dialog`.
 
 </div>
@@ -473,8 +444,10 @@ Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">
 
 1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
 2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
-3. **Footer.** Appears only when a button or `footer` is given: `FooterActions` divides the width inside container padding into four equal tracks.
+3. **Footer.** Appears only when a button or `footer` is given and `showBottomButtons` is on, its default. `FooterActions` divides the width inside container padding into four equal tracks. `primaryButton` and `secondaryButton` make a 50/50 pair, and a lone `primaryButton` takes the right half. Pass `footer` for three actions or a leading action, such as a Danger side action or a link.
 4. **Dividers.** Optional rules under the header and over the footer.
+
+The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge and `--modal-shadow` (`--ds-shadow-blocking`) at every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`. Its height hugs the content up to the screen's height; `height="fill"` sits at that height.
 
 #### States
 
@@ -483,11 +456,12 @@ Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
+<tr><td>Rest</td><td>Drawn inline, with the title naming the dialog.</td></tr>
 <tr><td>Hovered</td><td>The close button takes the subtle hovered step.</td></tr>
 <tr><td>Pressed</td><td>The close button takes the subtle pressed step.</td></tr>
 <tr><td>Focused</td><td>The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content.</td></tr>
 <tr><td>Disabled</td><td>The dialog has no disabled state; disable a footer button instead.</td></tr>
-<tr><td>Loading</td><td>Skeleton bars stand in for the body, shaped like the content where possible.</td></tr>
+<tr><td>Loading</td><td>Skeleton bars stand in for the body, shaped like the content where possible. The body sets <code>aria-busy</code>.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -520,13 +494,13 @@ Take the width that Widths by task, above, gives for the job. A wider one leaves
 
 ### Let a title longer than the Modal wrap.
 
-A long title takes more lines and never ends in an ellipsis. The Close button stays level with its first line. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A long title takes more lines and never ends in an ellipsis. The Close button stays level with its first line, also when a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Never open a Modal on another Modal.
 
 <RuleTag kind="automatic" />
 
-Put a second confirmation inside the same Modal, as a step. Warn in the body and put the action in Danger. A second Modal stays closed, and its `onOpenChange` is called.
+Show one Modal and one Blanket at a time. Put a second confirmation inside the same Modal, as a step. Warn in the body and put the action in Danger. A second Modal stays closed, and its `onOpenChange` is called.
 
 <DoDontPair
     doExample={<ConfirmsInside />}
@@ -560,7 +534,7 @@ The Modal can be as tall as the screen less `--blanket-pad-y` above and below. P
 
 <RuleTag kind="review" />
 
-Tabs hold two to five views that open in any order and share one footer. For views in order, use Steps.
+Tabs hold two to five views that open in any order and share one footer that saves them all. For views in order, use Steps.
 
 <DoDontPair
     doExample={<StepsFooterModal />}
@@ -641,7 +615,7 @@ Pass at least one button for any decision. With none, the Dialog draws no footer
 - Give every Modal a title, which is its h1. Start a Section inside at h2, and name a Modal that has a custom header.
 - Make the safe choice the secondary button. A confirm starts focus there, so Enter never presses the action.
 - Draw a secondary that loses something, such as "Leave without saving", in Danger. Focus then starts on Close.
-- In a type-the-name confirm, say in the caption why the Danger button is disabled.
+- In a type-the-name confirm, say in the caption why the Danger button is disabled until the name matches.
 - Use a column width. A fixed width does not shrink on a narrow screen, so the Blanket scrolls.
 
 <DocsTable>
@@ -657,7 +631,12 @@ Pass at least one button for any decision. With none, the Dialog draws no footer
 
 ### Dialog accessibility
 
-Give a Dialog with no title a name of its own.
+Give a Dialog with no title a name of its own, with `ariaLabel`.
+
+- The close button is always named `Close`, with its icon hidden. `showCloseButton={false}` removes it.
+- The title is the h1 and names the dialog, so the panel reads as its own page. The `description` describes it.
+- Tab reaches the controls in a long body, and arrow keys scroll it. A body with no control takes focus itself.
+- `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
 
 </div>
 
@@ -666,10 +645,7 @@ Give a Dialog with no title a name of its own.
 ## Related
 
 - <DocsLink id="patterns-forms">Forms</DocsLink>: use when the Modal holds fields.
-- <DocsLink id="components-containers-panel">Panel</DocsLink>: use when the page must stay usable.
-- <DocsLink id="components-containers-popup">Popup</DocsLink>: use when the content is a menu or a short list.
-- <DocsLink id="patterns-overview">Patterns</DocsLink>: use when a rule spans Modals, such as <DocsLink id="patterns-common-actions">Common actions</DocsLink>, <DocsLink id="patterns-forms">Forms</DocsLink>, Errors or Loading.
-- `FooterActions`: use when the footer needs three actions or a leading action.
+- <DocsLink id="patterns-overview">Patterns</DocsLink>: use when a rule spans Modals, such as <DocsLink id="patterns-common-actions">Common actions</DocsLink>, Errors or Loading.
 
 </div>
 

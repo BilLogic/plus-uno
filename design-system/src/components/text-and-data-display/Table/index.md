@@ -59,11 +59,21 @@ For when a row opens and what its word says, see Common actions › Open the row
 - **Hold the rest.** Put other actions in a menu at the row’s end. Beside a menu, the word’s box narrows from 80 to 64 wide.
 - **In a list.** A list row takes the same link and word.
 
-### Sorting and bulk actions
+### Static table usage
 
-Open a Dynamic table sorted by what people come to find. Put work that needs action first, list people by name and put the main text column first.
+Use a Static table for a grid people only read, such as a record, a summary or a rate card.
+
+### Dynamic table usage
+
+Use a Dynamic table for sessions or records that people sort, filter, search, select or page through.
+
+Open it sorted by what people come to find, with the arrow showing. Put work that needs action first, list people by name and put the main text column first.
 
 When people select rows, the head row shows the count and up to three actions. The rest sit in a menu.
+
+### Tree table usage
+
+Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions.
 
 ## Motion
 
@@ -87,23 +97,21 @@ Table reads these motion tokens and no literal duration or curve.
 **Checked:** Review
 
 Do: Span the Section, directly under its header.
-Don't: A frame or card around the table breaks its alignment with the header.
+Don't: Don’t add a frame or card, which breaks alignment with the header.
 
 ### Use a Dynamic table to act on rows. {#use-a-dynamic-table-to-act-on-rows}
 
 **Checked:** Review
 
 Do: Give a roster sorting, selection, paging and bulk actions.
-Don't: A Static table turns hundreds of students into one long scroll.
+Don't: Don’t put hundreds of students in one long Static table.
 
 ### Use a Tree table for a hierarchy. {#use-a-tree-table-for-a-hierarchy}
 
 **Checked:** Review
 
-Nest at most three levels.
-
-Do: Nest students under classes, and classes under schools, keeping every column.
-Don't: Extra detail rows strip classes and students of their columns.
+Do: Nest students under classes, and classes under schools.
+Don't: Don’t fake nesting with detail rows that drop the columns.
 
 ### Right-align numbers. {#right-align-numbers}
 
@@ -112,7 +120,7 @@ Don't: Extra detail rows strip classes and students of their columns.
 Align each heading with its cells, for numbers and row actions too.
 
 Do: Right-align amounts so the digits line up.
-Don't: Left-aligned amounts are hard to compare.
+Don't: Don’t left-align amounts, which makes them hard to compare.
 
 ### Name the record in one column. {#name-the-record-in-one-column}
 
@@ -121,7 +129,7 @@ Don't: Left-aligned amounts are hard to compare.
 Emphasis shows which column names the row. A Static table lets you choose it; other tables use the first column.
 
 Do: Emphasize only the column that names the row.
-Don't: Emphasizing every cell makes nothing stand out.
+Don't: Don’t emphasize every cell, or nothing stands out.
 
 ### Keep a cell to one line. {#keep-a-cell-to-one-line}
 
@@ -130,7 +138,7 @@ Don't: Emphasizing every cell makes nothing stand out.
 Long text ends in an ellipsis, and the Tooltip shows it only while clipped. Headings stay on one line too. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 Do: Truncate long text, with the full text in a Tooltip.
-Don't: Wrapping cells makes rows uneven.
+Don't: Don’t wrap cells into rows of uneven height.
 
 ### Give a column a sortable key. {#give-a-column-a-sortable-key}
 
@@ -138,8 +146,8 @@ Don't: Wrapping cells makes rows uneven.
 
 Sort dates by their time order, not by the text people read.
 
-Do: A sort key puts dates in time order.
-Don't: Without one, date text sorts alphabetically.
+Do: Give each date a sort key, so dates sort by time.
+Don't: Don’t leave dates to sort alphabetically as text.
 
 ### Say what an empty table is for. {#say-what-an-empty-table-is-for}
 
@@ -148,29 +156,23 @@ Don't: Without one, date text sorts alphabetically.
 Write one message for no records and another for filters that match nothing.
 
 Do: Say what is missing and what happens next.
-Don't: “No data” doesn’t say why.
+Don't: Don’t write only “No data”, which doesn’t say why.
 
 ### Page a long list. {#page-a-long-list}
 
 **Checked:** Review
 
-Show one page at a time, so the table doesn’t grow with the list.
-
-### Page very long lists on the server. {#page-very-long-lists-on-the-server}
-
-**Checked:** Review
-
-Load one page at a time, and still show the full count.
+Show one page at a time, so the table doesn’t grow with the list. When the list runs to thousands of rows, page it on the server and keep the full count.
 
 Do: Load one page and count it against the total.
-Don't: Loading thousands of rows just to page them on screen.
+Don't: Don’t load thousands of rows to page them on screen.
 
 ### Keep every column at every level. {#keep-every-column-at-every-level}
 
 **Checked:** Review
 
 Do: Keep the same columns at each level.
-Don't: Dropping a column leaves gaps down the table.
+Don't: Don’t drop a column at a deeper level.
 
 ### Load children late for a long tree. {#load-children-late-for-a-long-tree}
 
@@ -186,22 +188,22 @@ Don't: Don’t show a parent that opens to nothing.
 On rows with links or buttons, let only the chevron open them.
 
 Do: Open a plain text row with a press anywhere.
-Don't: A link in the row makes a press mean two things.
+Don't: Don’t add a row press where the row holds a link.
 
 ## Accessibility
 
 - **Headings.** Name every column. Head cells label columns; they aren’t page headings.
 - **Names.** Give every Dynamic and Tree table an accessible name.
 - **Controls.** Name icon-only controls, such as “Actions for Ava Thompson”.
-- **Selection.** Color is never the only cue: the box is checked and the head row shows the count.
-- **Removed row.** When the focused row is removed, focus moves to the next row’s name, or the previous one. It never moves to that row’s buttons, so a repeat press can’t remove a second row. See Accessibility.
+- **Selection.** Color is never the only cue: the box is checked and the head row says “2 selected”.
+- **Removed row.** When the focused row is removed, focus moves to the next row’s name, or the previous one. It never moves to that row’s buttons, so a repeat press can’t remove a second row. The first button is one Tab away. See Accessibility.
 - **Last row removed.** When the last row is removed, focus moves to the empty state, or else to the table’s scroll area.
-- **Scrolling.** An overflowing table with no controls is a Tab stop. Dynamic and Tree tables name that stop, and keep the name while it has focus, even after the last row goes.
+- **Scrolling.** A table that overflows sideways or past `maxHeight`, with no controls, is a Tab stop. Dynamic and Tree tables name that stop, and keep the name while it has focus, even after the last row goes.
 - **Empty.** The empty state has no table roles, and keeps the table’s name if it had one.
 
 ### Static table accessibility
 
-- **Real table.** Screen readers announce each cell’s column.
+- **Real table.** Headings are `th` in a `thead`, so screen readers announce each cell’s column.
 - **Rows aren’t controls.** Use a Dynamic table when people act on rows.
 - **State.** Selected rows set `aria-selected`; disabled rows set `aria-disabled`.
 - **Truncation.** A clipped text cell takes focus and shows its full text in a Tooltip.
@@ -216,19 +218,21 @@ Don't: A link in the row makes a press mean two things.
 | Space | Selects or clears the row. |
 | Shift + Up or Down | Selects a range. |
 | Ctrl or Cmd + A on a row checkbox | Selects every row on the page. |
-| Arrows on a resize handle | Resizes by `8` px (`COLUMN_STEP`). |
-| Shift + arrows, Page Up or Down | Resizes by `40` px (`COLUMN_LARGE_STEP`). |
+| Arrows on a resize handle | Resizes by `8` px. |
+| Shift + arrows, Page Up or Down | Resizes by `40` px. |
 | Home, End on a resize handle | Narrowest or widest: the label’s width, at least `64` px, up to `960` px. |
 
-- **Row links.** Each is a real link, so it opens in a new tab too. The row adds no role or Tab stop.
+- **Row links.** Each is a real link, so a middle click opens it in a new tab. The row adds no role or Tab stop.
 - **Controls.** Pressing a checkbox, word, menu or tag tip, or selecting text, never opens the row.
 - **Row words.** A screen reader reads a full sentence that contains the word. Its target is at least `24` by `24`.
-- **Sorting.** Headings set `aria-sort`, so the arrow is never the only cue.
+- **Sorting.** A sortable heading is a real button, and each press asks for the next sort. It sets `aria-sort` to `none`, `ascending` or `descending`, so the arrow is never the only cue.
+- **Scrolling.** An overflowing table is a region named by its label. Arrow keys scroll it from its controls, or from the region if it has none. A table that fits adds neither.
 - **Hidden headings.** Screen readers still read a hidden heading, and a sortable one stays usable.
 - **Bulk bar focus.** If focus was on a sort button or in the bulk bar when they swap, it moves to “Select all rows”, unless a row takes it.
-- **Selection.** Checkboxes are named “Select row N” and “Select all rows”, which shows mixed. A status announces the count.
-- **Resize handles.** Each is a separator named like “Resize Student” that reports its width. Changes are announced: “Student column, 240 wide.”
-- **Wide columns.** A column that starts over `960` px stays that wide until narrowed.
+- **Selection.** Checkboxes are named “Select row N” and “Select all rows”, which shows mixed. A status announces the count once, from the first selection.
+- **Range by pointer.** Shift + press on a checkbox selects a range.
+- **Resize handles.** Each is a separator named like “Resize Student” that reports its width with `aria-valuenow`. Changes are announced: “Student column, 240 wide.”
+- **Wide columns.** A column that starts over `960` px keeps its width. Widening does nothing; a narrowing step can be undone. The label minimum applies to starting widths too.
 
 ### Tree table accessibility
 
@@ -245,8 +249,9 @@ Right and Left swap in right-to-left layouts.
 
 - **Lost focus.** If a whole row had focus when removed, the next row takes it.
 - **Treegrid.** Screen readers announce each row’s level, position and open state.
-- **Scrolling.** An overflowing table adds a Tab stop for the scroll area, since arrows open and close rows.
+- **Scrolling.** An overflowing table adds a named Tab stop for the scroll area, since arrows open and close rows.
 - **Chevron.** For pointers only; keyboard users use the arrows.
+- **Try again.** For pointers and touch; keyboard users press Right on the parent.
 - **Loading.** A loading parent is `aria-busy`.
 - **Failed load.** It is announced: “Roosevelt K-8 didn't load. Try again.” The parent is described by “Didn’t load.” while open.
 
@@ -277,31 +282,12 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 | State | What changes |
 | --- | --- |
 | Rest | No fill; the surface behind shows through. |
-| Hovered | A row that opens or takes a press fills lightly. A link underlines and a row word gets a box. |
+| Hovered | A row that opens or takes a press fills lightly. A link underlines and a row word gets a box. Other resting rows don’t change. |
 | Pressed | A row that opens or takes a press fills more strongly. |
 | Focused | A ring shows on the focused scroll area, control or row. |
 | Disabled | No table-wide state. Disable the controls, or one row in a Static table. |
 | Selected | The whole row takes the selected fill, with no edge stripe. |
 | Empty | The empty state replaces the table. |
-
-### Tokens
-
-| Token | Value | Used for |
-| --- | --- | --- |
-| `--ds-border`, `--border-width-default` | color, `1` | The line under each row. |
-| `--ds-border-bold` | color | The line under the head row. |
-| `--ds-text`, `--body-default` | `14/20` | Body cells. |
-| `--ds-text-subtle`, `--heading-xxs` | color, type | Head cells; the color also fills message and empty-state text. |
-| `--table-pad-x-cell`, `--table-pad-y-cell` | length | Cell, message row and plain empty-box padding. |
-| `--table-inline`, `--table-footer-height` | `8`, `48` | Footer slot (Table): the gap between the table and the footer slot, the gap inside it and its height. |
-| `--table-empty-surface`, `--table-empty-radius` | color, `16` | The sunken empty-state box. |
-| `--ds-background-neutral-subtle-hovered`, `-pressed` | color | Hovered and pressed rows. |
-| `--ds-background-selected`, `-hovered`, `-pressed` | color | Selected rows. |
-| `--ds-shadow-overflow` | shadow | A pinned edge with content scrolled under it. |
-| `--ds-utility-elevation-surface-current` | color | Pinned cells, matching the surface behind. |
-| `--ds-border-focused`, `--focus-ring-width` | focus ring | Focus rings. |
-| `--row-height-lg` | `48` | Minimum height of a Static table’s message row. Other tables use the row height. |
-| `--stack-md`, `--stack-sm` | `8`, `4` | Footer the shell draws (Dynamic/Tree): the gap above it. Also the gap inside the empty box. |
 
 ### Static table parts
 
@@ -321,29 +307,19 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 | Disabled | Faint text, no pointer events, `aria-disabled`. |
 | Invalid | A cell with `state: 'error'` uses the danger color. |
 
-#### Tokens
-
-| Part | Token |
-| --- | --- |
-| Selected row | `--ds-background-selected` |
-| Highlighted row | `--ds-background-warning-bold` washed |
-| Disabled ink | `--ds-text-disabled` |
-| Error ink | `--ds-text-danger` |
-| Hairlines | `--ds-border` |
-| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
-| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
+Token names for this table are listed under Slots, in the Code tab of `Table`.
 
 ### Dynamic table parts
 
-1. **Head cell.** A label with an optional type icon. A sortable one is a button across the whole cell.
-2. **Sort arrow.** `12` tall, hidden until hover or focus, then kept once sorted. It follows the name, or leads it in a number column.
+1. **Head cell.** A label with an optional type icon. A sortable one holds a button across the whole cell.
+2. **Sort arrow.** `12` tall, hidden until hover or focus, then kept once sorted. An unsorted column shows both directions; a sorted one shows one, centered on the name. It follows the name, or leads it in a number column, so names line up with cells.
 3. **Row.** Cells in a band.
 4. **Footer.** The range and pager, on a table that pages. Narrow screens drop the range.
-5. **Message row.** Shows loading and errors under the head row.
+5. **Message row.** Shows loading and errors across every column, under the head row. Empty and no results replace the whole table with `EmptyState`.
 6. **Checkbox column.** With `isSelectable`, as wide as a row is tall, with select-all on top.
-7. **Bulk bar.** The head row while rows are selected, at the same height.
-8. **Frozen column.** With `isFrozen`, the first column, plus the title column beside checkboxes, with a stronger divider while scrolled. With `isEndFrozen`, the last column under 768.
-9. **Resize handle.** With `isResizable`, on every column but the last. A line shows on hover, drag and focus.
+7. **Bulk bar.** The head row while rows are selected, at the same height. “Select all rows” stays put, beside the count and `bulkActions`. Labels cross-fade in place.
+8. **Frozen column.** With `isFrozen`, the first column, plus the title column beside checkboxes, opaque, with a stronger divider while scrolled. With `isEndFrozen`, the last column under 768, with a divider while columns lie under it.
+9. **Resize handle.** With `isResizable`, on every column but the last. It sits on the column’s end edge, as tall as the head cell. A line shows on hover, drag and focus.
 
 #### States
 
@@ -356,26 +332,13 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 | Disabled | No disabled rows. A disabled group also disables sorting and selection. |
 | Rows selected | The head row becomes the bulk bar; selected rows are filled. |
 
-#### Tokens
-
-| Part | Token |
-| --- | --- |
-| Head cell hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
-| Row hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
-| Row name | `--ds-text`, underline offset `--inline-sm` |
-| Row word | `--ds-link`, `--table-row-action-width` wide, `--control-sm` high; its box is `--ds-background-neutral` while the row is pointed at, with `-hovered` and `-pressed` on the word itself |
-| Selected row | `--ds-background-selected` and its states |
-| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
-| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
-| Footer gap | `--stack-md` |
-| Empty state box | `--table-empty-surface`, `--table-empty-radius` |
-| Ring | `--ds-border-focused`, `--focus-ring-width` |
+Token names for this table are listed under Slots, in the Code tab of `Table`.
 
 ### Tree table parts
 
 1. **Head cell.** A text label.
 2. **Chevron.** `12` tall in a `24` hit area, before a parent’s name. A spinner while children load.
-3. **Indent.** One `--table-indent` step per level.
+3. **Indent.** One `--table-indent` step per level, up to three levels.
 4. **Count.** Optional, beside a parent’s name.
 5. **Message row.** Under an open parent that is loading, failed or empty. A failed one offers Try again.
 
@@ -389,15 +352,7 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 | Expanded, collapsed, loading | The chevron points down or right, or becomes a spinner. |
 | Disabled | No disabled rows. |
 
-#### Tokens
-
-| Part | Token |
-| --- | --- |
-| Indent per level | `--table-indent` |
-| Chevron, hit area | `--icon-sm`, `--control-sm` |
-| Ring | `--ds-border-focused`, `--focus-ring-width` |
-| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
-| Hairlines | `--ds-border` |
+Token names for this table are listed under Slots, in the Code tab of `Table`.
 
 ## Slots
 
@@ -422,8 +377,8 @@ Every other prop, such as `title` or `actions`, goes to the Section.
 ### Row action code
 
 - **Open the row.** Give the row an `href`. Add `onOpen` to open it in place. Put an avatar in the first cell’s `elemBefore`.
-- **Ask for one thing.** Put a `RowAction` in the last cell. `word` is what people see, `label` is the full sentence and `tip` is the hint. Set the column’s `width` to `ROW_ACTION_WIDTH`.
-- **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. Set `width="narrow"` on the `RowAction`, and the column’s `width` to `ROW_ACTION_MENU_WIDTH`.
+- **Ask for one thing.** Put a `RowAction` in the last cell. `word` is what people see, `label` is the full sentence. `tip` says where the word leads or when it opens, on hover and focus. Set the column’s `width` to `ROW_ACTION_WIDTH`, so the words start in one place.
+- **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. The menu sits at the end of every row. Set `width="narrow"` on the `RowAction`, and the column’s `width` to `ROW_ACTION_MENU_WIDTH`.
 - **In a list.** Use `ListRow` with a `RowLink` for the name and the same `RowAction`.
 
 ```jsx
@@ -503,6 +458,7 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 - **Set widths.** A column with a set `width` keeps it. When space runs out, the table scrolls sideways. A column without one keeps a minimum width, or its own `minWidth`.
 - **Long headings.** Add `shortLabel`: the full name stays in the Tooltip and for screen readers. A fixed or resized column truncates its heading, and people can’t drag it narrower.
 - **Resizing.** Set `isResizable` on a head cell. People drag its edge or use arrow keys. Other columns hold still, and the last takes the room left.
+- **Resize limits.** Arrows step by `COLUMN_STEP`, and Shift or Page keys by `COLUMN_LARGE_STEP`. `MAX_COLUMN_WIDTH` caps a column.
 - **Saved widths.** `onColumnWidthsChange` reports each width in px except the last. Pass `columnWidths` to own them.
 - **Sticky header.** `stickyHeader` pins the head row while rows scroll, and needs `maxHeight`.
 - **Frozen columns.** Set `isFrozen` for the first column or `isEndFrozen` for the last. `isEndFrozen` works only under 768, where the first column then scrolls.
@@ -534,6 +490,62 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 - **Counts.** Use `count` for a row’s number of children.
 - **Typed values.** Closing a row removes its children from the page. Keep any value typed in a nested row in your own state.
 - **Retry.** After a failed load, closing and reopening the parent also tries again.
+
+### Table tokens
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `--ds-border`, `--border-width-default` | color, `1` | The line under each row. |
+| `--ds-border-bold` | color | The line under the head row. |
+| `--ds-text`, `--body-default` | `14/20` | Body cells. |
+| `--ds-text-subtle`, `--heading-xxs` | color, type | Head cells; the color also fills message and empty-state text. |
+| `--table-pad-x-cell`, `--table-pad-y-cell` | length | Cell, message row and plain empty-box padding. |
+| `--table-inline`, `--table-footer-height` | `8`, `48` | Footer slot (Table): the gap between the table and the footer slot, the gap inside it and its height. |
+| `--table-empty-surface`, `--table-empty-radius` | color, `16` | The sunken empty-state box. |
+| `--ds-background-neutral-subtle-hovered`, `-pressed` | color | Hovered and pressed rows. |
+| `--ds-background-selected`, `-hovered`, `-pressed` | color | Selected rows. |
+| `--ds-shadow-overflow` | shadow | A pinned edge with content scrolled under it. |
+| `--ds-utility-elevation-surface-current` | color | Pinned cells, matching the surface behind. |
+| `--ds-border-focused`, `--focus-ring-width` | focus ring | Focus rings. |
+| `--row-height-lg` | `48` | Minimum height of a Static table’s message row. Other tables use the row height. |
+| `--stack-md`, `--stack-sm` | `8`, `4` | Footer the shell draws (Dynamic/Tree): the gap above it. Also the gap inside the empty box. |
+
+### Static table tokens
+
+| Part | Token |
+| --- | --- |
+| Selected row | `--ds-background-selected` |
+| Highlighted row | `--ds-background-warning-bold` washed |
+| Disabled ink | `--ds-text-disabled` |
+| Error ink | `--ds-text-danger` |
+| Hairlines | `--ds-border` |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
+| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
+
+### Dynamic table tokens
+
+| Part | Token |
+| --- | --- |
+| Head cell hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Row hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Row name | `--ds-text`, underline offset `--inline-sm` |
+| Row word | `--ds-link`, `--table-row-action-width` wide, `--control-sm` high; its box is `--ds-background-neutral` while the row is pointed at, with `-hovered` and `-pressed` on the word itself |
+| Selected row | `--ds-background-selected` and its states |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
+| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
+| Footer gap | `--stack-md` |
+| Empty state box | `--table-empty-surface`, `--table-empty-radius` |
+| Ring | `--ds-border-focused`, `--focus-ring-width` |
+
+### Tree table tokens
+
+| Part | Token |
+| --- | --- |
+| Indent per level | `--table-indent` |
+| Chevron, hit area | `--icon-sm`, `--control-sm` |
+| Ring | `--ds-border-focused`, `--focus-ring-width` |
+| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
+| Hairlines | `--ds-border` |
 
 ## Content guidelines
 

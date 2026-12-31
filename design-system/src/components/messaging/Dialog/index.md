@@ -45,7 +45,12 @@ Don't: Don't ask for a decision without a footer button.
 
 ## Accessibility
 
-Give a Dialog with no title a name of its own.
+Give a Dialog with no title a name of its own, with `ariaLabel`.
+
+- The close button is always named `Close`, with its icon hidden. `showCloseButton={false}` removes it.
+- The title is the h1 and names the dialog, so the panel reads as its own page. The `description` describes it.
+- Tab reaches the controls in a long body, and arrow keys scroll it. A body with no control takes focus itself.
+- `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
 
 ## Related
 
@@ -55,18 +60,21 @@ Same group: `Banner` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 
 1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
 2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
-3. **Footer.** Appears only when a button or `footer` is given: `FooterActions` divides the width inside container padding into four equal tracks.
+3. **Footer.** Appears only when a button or `footer` is given and `showBottomButtons` is on, its default. `FooterActions` divides the width inside container padding into four equal tracks. `primaryButton` and `secondaryButton` make a 50/50 pair, and a lone `primaryButton` takes the right half. Pass `footer` for three actions or a leading action, such as a Danger side action or a link.
 4. **Dividers.** Optional rules under the header and over the footer.
+
+The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge and `--modal-shadow` (`--ds-shadow-blocking`) at every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`. Its height hugs the content up to the screen's height; `height="fill"` sits at that height.
 
 #### States
 
 | State | What changes |
 | --- | --- |
+| Rest | Drawn inline, with the title naming the dialog. |
 | Hovered | The close button takes the subtle hovered step. |
 | Pressed | The close button takes the subtle pressed step. |
 | Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
-| Loading | Skeleton bars stand in for the body, shaped like the content where possible. |
+| Loading | Skeleton bars stand in for the body, shaped like the content where possible. The body sets `aria-busy`. |
 
 ## Props
 

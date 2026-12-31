@@ -16,6 +16,10 @@ Also asked as: table tree, nested table.
 
 **Motion:** expand `spatial.fast` + `appearance.fast`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
+## Usage
+
+Use a Tree table for records that nest up to three levels, such as units and lessons or a folder of sessions.
+
 ## Motion
 
 TreeTable reads these motion tokens and no literal duration or curve.
@@ -29,7 +33,7 @@ TreeTable reads these motion tokens and no literal duration or curve.
 ### Keep every column at every level. {#keep-every-column-at-every-level}
 
 Do: Keep the same columns at each level.
-Don't: Dropping a column leaves gaps down the table.
+Don't: Don’t drop a column at a deeper level.
 
 ### Load children late for a long tree. {#load-children-late-for-a-long-tree}
 
@@ -41,7 +45,7 @@ Don't: Don’t show a parent that opens to nothing.
 On rows with links or buttons, let only the chevron open them.
 
 Do: Open a plain text row with a press anywhere.
-Don't: A link in the row makes a press mean two things.
+Don't: Don’t add a row press where the row holds a link.
 
 ## Accessibility
 
@@ -58,8 +62,9 @@ Right and Left swap in right-to-left layouts.
 
 - **Lost focus.** If a whole row had focus when removed, the next row takes it.
 - **Treegrid.** Screen readers announce each row’s level, position and open state.
-- **Scrolling.** An overflowing table adds a Tab stop for the scroll area, since arrows open and close rows.
+- **Scrolling.** An overflowing table adds a named Tab stop for the scroll area, since arrows open and close rows.
 - **Chevron.** For pointers only; keyboard users use the arrows.
+- **Try again.** For pointers and touch; keyboard users press Right on the parent.
 - **Loading.** A loading parent is `aria-busy`.
 - **Failed load.** It is announced: “Roosevelt K-8 didn't load. Try again.” The parent is described by “Didn’t load.” while open.
 
@@ -71,7 +76,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 1. **Head cell.** A text label.
 2. **Chevron.** `12` tall in a `24` hit area, before a parent’s name. A spinner while children load.
-3. **Indent.** One `--table-indent` step per level.
+3. **Indent.** One `--table-indent` step per level, up to three levels.
 4. **Count.** Optional, beside a parent’s name.
 5. **Message row.** Under an open parent that is loading, failed or empty. A failed one offers Try again.
 
@@ -85,15 +90,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Expanded, collapsed, loading | The chevron points down or right, or becomes a spinner. |
 | Disabled | No disabled rows. |
 
-#### Tokens
-
-| Part | Token |
-| --- | --- |
-| Indent per level | `--table-indent` |
-| Chevron, hit area | `--icon-sm`, `--control-sm` |
-| Ring | `--ds-border-focused`, `--focus-ring-width` |
-| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
-| Hairlines | `--ds-border` |
+Token names for this table are listed under Slots, in the Code tab of `Table`.
 
 ## Props
 
@@ -133,6 +130,4 @@ From `design-system/src/components/text-and-data-display/TreeTable/TreeTable.scs
 
 - "Tree table" node 20095:15470 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=no correctIncorrect=yes accessibility=yes -->
-
-> Authored guidance is partial: missing when to use.
+<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

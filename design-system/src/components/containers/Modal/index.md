@@ -24,14 +24,14 @@ Also asked as: confirm, confirmation dialog, destructive confirm, popup window, 
 
 ## Usage
 
-Use a Modal when the next step has to happen before anything else can. Examples are a confirm, a rare critical task with fewer than five fields, or something to read first. A Panel that needs full attention becomes a Modal.
+Use a Modal when the next step has to happen before anything else can. Examples are a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
 
 | Type | Use when | Footer |
 | --- | --- | --- |
 | Passive | Something to read, with nothing to decide | None; Close only |
 | Active | A choice, a confirm or a short form | Secondary (such as Discard or Keep) and the action; no Cancel |
-| Acknowledge | One thing to read and accept | One button |
-| Steps | A short ordered sequence | Back and Next |
+| Acknowledge | One thing to read and accept | One button, on the right half |
+| Steps | A short ordered sequence | Back and Next, split evenly |
 
 ### Widths by task
 
@@ -72,11 +72,11 @@ Modal reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For filters or a short edit beside the page, use `Panel`.
-- For a small aside anchored to a control, use `Popup`.
+- For a row's details or filters or a short edit beside the page, use `Panel`, floating. Under 768 wide it covers the page.
+- For a menu or a list or a short aside on a control, use `Popup`. It holds no form and closes on a press outside.
 - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
-- For a long or sectioned task, use `Frame` with a multi-step task.
-- For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
+- For a long or sectioned task, use `Frame` with a multi-step task. A one-screen task stays a Modal.
+- For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner. A `Flag` reports what already happened, such as a save, and needs no reply.
 - For the panel alone with no modal behavior, use `Dialog`.
 
 ## Best practices
@@ -100,13 +100,13 @@ Don't: Don't use 10-col for a one-line confirm, which leaves the width empty.
 
 **Checked:** Review
 
-A long title takes more lines and never ends in an ellipsis. The Close button stays level with its first line. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A long title takes more lines and never ends in an ellipsis. The Close button stays level with its first line, also when a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Never open a Modal on another Modal. {#never-open-a-modal-on-another-modal}
 
 **Checked:** Automatic
 
-Put a second confirmation inside the same Modal, as a step. Warn in the body and put the action in Danger. A second Modal stays closed, and its `onOpenChange` is called.
+Show one Modal and one Blanket at a time. Put a second confirmation inside the same Modal, as a step. Warn in the body and put the action in Danger. A second Modal stays closed, and its `onOpenChange` is called.
 
 Do: Confirm inside the open Modal, with a message and its own buttons.
 Don't: Don't open a second Modal, which dims the first behind another Blanket.
@@ -124,7 +124,7 @@ Don't: Don't put a button in the body, where it scrolls out of reach.
 
 **Checked:** Review
 
-Tabs hold two to five views that open in any order and share one footer. For views in order, use Steps.
+Tabs hold two to five views that open in any order and share one footer that saves them all. For views in order, use Steps.
 
 Do: Use Steps, with Back and Next, for views people take in order.
 Don't: Don't number tabs as steps; tabs open in any order and offer no Back.
@@ -163,7 +163,7 @@ Don't: Don't ask for a decision without a footer button.
 - Give every Modal a title, which is its h1. Start a Section inside at h2, and name a Modal that has a custom header.
 - Make the safe choice the secondary button. A confirm starts focus there, so Enter never presses the action.
 - Draw a secondary that loses something, such as "Leave without saving", in Danger. Focus then starts on Close.
-- In a type-the-name confirm, say in the caption why the Danger button is disabled.
+- In a type-the-name confirm, say in the caption why the Danger button is disabled until the name matches.
 - Use a column width. A fixed width does not shrink on a narrow screen, so the Blanket scrolls.
 
 | Key | Result |
@@ -174,15 +174,17 @@ Don't: Don't ask for a decision without a footer button.
 
 ### Dialog accessibility
 
-Give a Dialog with no title a name of its own.
+Give a Dialog with no title a name of its own, with `ariaLabel`.
+
+- The close button is always named `Close`, with its icon hidden. `showCloseButton={false}` removes it.
+- The title is the h1 and names the dialog, so the panel reads as its own page. The `description` describes it.
+- Tab reaches the controls in a long body, and arrow keys scroll it. A body with no control takes focus itself.
+- `Dialog` has no Blanket, focus trap or Escape handling. For a live blocking dialog, use `Modal`.
 
 ## Related
 
 - Forms: use when the Modal holds fields.
-- Panel: use when the page must stay usable.
-- Popup: use when the content is a menu or a short list.
-- Patterns: use when a rule spans Modals, such as Common actions, Forms, Errors or Loading.
-- `FooterActions`: use when the footer needs three actions or a leading action.
+- Patterns: use when a rule spans Modals, such as Common actions, Errors or Loading.
 
 Same group: `Card` · `Frame` · `Page` · `Panel` · `Popup` · `Section`
 
@@ -237,18 +239,21 @@ A width is a number of screen grid columns plus the Modal's pad. It grows with t
 
 1. **Header.** Title, optional description, header actions and the close button, or a custom `header` and optional `tabs`.
 2. **Body.** Text, tabs panel, or any content; scrolls when it overflows.
-3. **Footer.** Appears only when a button or `footer` is given: `FooterActions` divides the width inside container padding into four equal tracks.
+3. **Footer.** Appears only when a button or `footer` is given and `showBottomButtons` is on, its default. `FooterActions` divides the width inside container padding into four equal tracks. `primaryButton` and `secondaryButton` make a 50/50 pair, and a lone `primaryButton` takes the right half. Pass `footer` for three actions or a leading action, such as a Danger side action or a link.
 4. **Dividers.** Optional rules under the header and over the footer.
+
+The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge and `--modal-shadow` (`--ds-shadow-blocking`) at every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`. Its height hugs the content up to the screen's height; `height="fill"` sits at that height.
 
 #### States
 
 | State | What changes |
 | --- | --- |
+| Rest | Drawn inline, with the title naming the dialog. |
 | Hovered | The close button takes the subtle hovered step. |
 | Pressed | The close button takes the subtle pressed step. |
 | Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
-| Loading | Skeleton bars stand in for the body, shaped like the content where possible. |
+| Loading | Skeleton bars stand in for the body, shaped like the content where possible. The body sets `aria-busy`. |
 
 ## Slots
 
@@ -262,15 +267,15 @@ import { Button, Modal } from '@/components';
 | --- | --- |
 | `open` | Whether the Modal is open. The parent owns it and sets it to false in `onOpenChange`. |
 | `title` · `onOpenChange` | The h1 and the Close icon button. `onOpenChange(false, details)` gives the `reason` and the `event`. Leave `open` as it is to keep the Modal open. |
-| `width` | `4-col` · `6-col` · `8-col` · `10-col`. |
+| `width` | `4-col` · `6-col` · `8-col` · `10-col`, the steps of `DIALOG_WIDTHS`. `DIALOG_WIDTH_PX` holds their pixel sizes. |
 | `body` | Text, a list, fields or a table. It scrolls past the cap. |
-| `footer` or `primaryButton` · `secondaryButton` | The footer's buttons. Pass the two objects for a pair, or `primaryButton` alone for one. Pass `footer` with `FooterActions` for three actions or a leading action. Leave all out for no footer. In a 4-col Modal, a single button fills the row. |
+| `footer` or `primaryButton` · `secondaryButton` | The footer's buttons. Pass the two objects for a 50/50 pair, or `primaryButton` alone for the right half. Pass `footer` with `FooterActions` for three actions or a leading action, such as a Danger side action or a link. Leave all out for no footer. In a 4-col Modal, a single button fills the row. |
 | `blanket` · `keyboard` | Whether a Blanket press or Escape closes the Modal. Both default to `true`; `false` or `blanket="static"` keeps it open. A confirm never closes on a Blanket press. |
 | `tabs` | Two to five views of one thing under the title. |
 | `loading` | Replaces the body with three generic skeleton bars and sets `aria-busy`. For a skeleton in the content's own shape, draw it in `body`. |
 | `height` | `hug` (default) grows with the content up to the screen's cap. `fill` sits at that cap. |
-| `inline` · `screenWidth` · `screenHeight` | `true` keeps a working Modal inside its nearest positioned ancestor. Focus starts on the first control; put `data-autofocus` on a field to start there, never on a button that sends, shares or removes. `static` draws a picture for docs and stories, sized by `screenWidth` and `screenHeight`. It takes no focus and hears no key, so never ship it on a screen. |
-| `type` | Set `confirm` on every Modal whose buttons answer the question in its title. The page's Types are layouts, not values of this prop. To confirm something about an open Modal, switch its `type` to `confirm` and swap its title, body and footer; content you keep in place keeps what was typed. In development, a Danger `primaryButton` with no `type` logs a warning: pass `default` when it does not answer the title. |
+| `inline` · `screenWidth` · `screenHeight` | `true` keeps a working Modal inside its nearest positioned ancestor. Focus starts on the first control; put `data-autofocus` on a field to start there, never on a button that sends, shares or removes. `static` draws a picture for docs and stories, sized by `screenWidth` and `screenHeight`. It takes no focus and hears no key, so never ship it on a screen. The Inline type is a panel in the page flow with no Blanket, with header, body and footer on the screen grid. |
+| `type` | Set `confirm` on every Modal whose buttons answer the question in its title. The page's Types are layouts, not values of this prop; many Active ones are confirms. To confirm something about an open Modal, switch its `type` to `confirm` and swap its title, body and footer; content you keep in place keeps what was typed. In development, a Danger `primaryButton` with no `type` logs a warning: pass `default` when it does not answer the title. |
 
 ### Keyboard and screen reader behavior
 
@@ -278,7 +283,7 @@ import { Button, Modal } from '@/components';
 - **Closing.** Escape, Close and a Blanket press close the Modal, and focus returns to what opened it. From a keyboard, people close it from inside.
 - **Roles.** The panel is a `dialog`, or an `alertdialog` in a confirm. The Blanket has no role.
 - **Confirm.** A screen reader reads its title, description and body as it opens. Escape and Close cancel it.
-- **Confirm focus.** A custom footer with one button beside the action starts focus on it. With no safe button, or a disabled one, focus starts on Close.
+- **Confirm focus.** It starts on `secondaryButton`, or on the one button in a custom footer that isn't drawn or marked as the action. With no safe button, a disabled one or more than one, it starts on Close. Enter never presses the action, but it does press the secondary.
 - **Changing type.** When an open Modal turns into a confirm, the title is announced and focus moves to the safe choice.
 - **Step views.** Close or Escape leaves a step view first. Close names the view, as in "Close check-in".
 - **Repeat presses.** A double press never opens then closes a Modal, or presses the page behind it. A held key types nothing in it.
@@ -296,7 +301,7 @@ import { Button, Modal } from '@/components';
 | `--modal-stack-sm`, `-md`, `-lg` | 8, 16, 24 | Title to tabs; header, body and footer; groups of fields. |
 | `--modal-body-min-height` | 80 | The least the body draws. |
 | `--heading-md` | 20/24 | The title, at any heading level around the Modal. |
-| `--ds-surface-overlay`, `--ds-border-material`, `--ds-shadow-blocking` | pair | The solid fill, edge and elevation at every width: see Elevation, Color. The shadow is set through `--modal-shadow`. A `Select` list opened inside keeps `--ds-shadow-overlay`. |
+| `--ds-surface-overlay`, `--ds-border-material`, `--ds-shadow-blocking` | pair | The solid fill, edge and elevation at every width, on the one surface that lifts above a Blanket: see Elevation, Color. The shadow is set through `--modal-shadow`. A `Select` list opened inside keeps `--ds-shadow-overlay`. |
 | `--ds-blanket` | 32% in Light, 60% in Dark | The Blanket's fill, under every Modal. |
 | `--blanket-pad-x` | 16 | The closest a Modal gets to the sides. |
 | `--blanket-pad-y` | 64 | The closest a Modal gets to the top and bottom. It drops to 24 on screens under 640 tall. |

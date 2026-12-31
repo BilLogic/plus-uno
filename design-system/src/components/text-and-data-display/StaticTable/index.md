@@ -14,6 +14,10 @@ Also asked as: basic table.
 
 **Stories:** `design-system/src/components/text-and-data-display/StaticTable/StaticTable.stories.jsx` — Overview, Striped, Bordered, Sizes, FramedAndLines, Cells, RowStates, Summary, Static, HeadCells, Rest, Hovered, Pressed, Focused, Disabled, Invalid, Interactive, Overflow, OverflowOneLineHeader
 
+## Usage
+
+Use a Static table for a grid people only read, such as a record, a summary or a rate card.
+
 ## Best practices
 
 ### Right-align numbers. {#right-align-numbers}
@@ -21,25 +25,25 @@ Also asked as: basic table.
 Align each heading with its cells, for numbers and row actions too.
 
 Do: Right-align amounts so the digits line up.
-Don't: Left-aligned amounts are hard to compare.
+Don't: Don’t left-align amounts, which makes them hard to compare.
 
 ### Name the record in one column. {#name-the-record-in-one-column}
 
 Emphasis shows which column names the row. A Static table lets you choose it; other tables use the first column.
 
 Do: Emphasize only the column that names the row.
-Don't: Emphasizing every cell makes nothing stand out.
+Don't: Don’t emphasize every cell, or nothing stands out.
 
 ### Keep a cell to one line. {#keep-a-cell-to-one-line}
 
 Long text ends in an ellipsis, and the Tooltip shows it only while clipped. Headings stay on one line too. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 Do: Truncate long text, with the full text in a Tooltip.
-Don't: Wrapping cells makes rows uneven.
+Don't: Don’t wrap cells into rows of uneven height.
 
 ## Accessibility
 
-- **Real table.** Screen readers announce each cell’s column.
+- **Real table.** Headings are `th` in a `thead`, so screen readers announce each cell’s column.
 - **Rows aren’t controls.** Use a Dynamic table when people act on rows.
 - **State.** Selected rows set `aria-selected`; disabled rows set `aria-disabled`.
 - **Truncation.** A clipped text cell takes focus and shows its full text in a Tooltip.
@@ -66,17 +70,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Disabled | Faint text, no pointer events, `aria-disabled`. |
 | Invalid | A cell with `state: 'error'` uses the danger color. |
 
-#### Tokens
-
-| Part | Token |
-| --- | --- |
-| Selected row | `--ds-background-selected` |
-| Highlighted row | `--ds-background-warning-bold` washed |
-| Disabled ink | `--ds-text-disabled` |
-| Error ink | `--ds-text-danger` |
-| Hairlines | `--ds-border` |
-| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
-| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
+Token names for this table are listed under Slots, in the Code tab of `Table`.
 
 ## Props
 
@@ -114,6 +108,4 @@ ui-sdk: `core`, `react/scroll-area`.
 
 - "Static table" node 20095:12263 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=no correctIncorrect=yes accessibility=yes -->
-
-> Authored guidance is partial: missing when to use.
+<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->

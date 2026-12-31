@@ -30,9 +30,9 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 | --- | --- |
 | Default | The second action beside a Primary, and most standalone actions. Example: "Reschedule session". |
 | Primary | The main action or a form submission, one per page or area. Example: "Book session". |
-| Subtle | Low-weight actions in headers and toolbars, and Cancel on a page form. Example: "Learn more". Declines such as "Not now" stay Default. |
+| Subtle | Low-weight actions in headers, toolbars and button groups, and Cancel on a page form. Example: "Learn more". Declines such as "Not now" stay Default. |
 | Warning | A change with a cost that is not a delete, often confirmed in a modal. Example: "Remove from this week". |
-| Danger | The final confirmation of an action that destroys something. Example: "Delete session recording". |
+| Danger | The final confirmation of an action that destroys something and cannot be undone. Example: "Delete session recording". |
 | Link | An action that leaves. Use `LinkButton` to open another page ("Open profile"), and `Button` to act first ("Save and exit"). |
 | Danger link | A footer's leading destructive action, such as "Delete" or "Discard". Use Danger for the final confirmation. |
 | Discovery | Inviting people into a new experience. Example: "Try the new schedule view". |
@@ -102,7 +102,7 @@ In modal and panel footers, pass the primary action to `FooterActions` last, so 
 
 ### Shorten a label that would be clipped. {#shorten-a-label-that-would-be-clipped}
 
-A long label ends in an ellipsis, and the button keeps its height and icons. A clipped button label has no tooltip, though screen readers still read all of it. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A long label ends in an ellipsis. The button keeps its height and icons, and stays inside its slot. A clipped button label has no tooltip, though screen readers still read all of it. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -110,7 +110,7 @@ A long label ends in an ellipsis, and the button keeps its height and icons. A c
 - **Disabled.** A disabled button leaves the tab order unless `focusableWhenDisabled` is set. It takes no press and shows no tooltip. A disabled link sets `aria-disabled`.
 - **Icon only.** Use `IconButton`, which requires a `label`.
 - **Focus.** Keep the focus ring. It shows keyboard users where they are.
-- **Loading.** The button keeps focus and its name, and is announced as busy and unavailable. An `onClick` that returns a promise does the same until it settles.
+- **Loading.** The button keeps focus and its name, and is announced as busy and unavailable. An `onClick` that returns a promise does the same until it settles, with or without `isSelected`.
 - **Selected.** `isSelected` sets `aria-pressed`, or `aria-current` with `role="link"`.
 - **One press, one action.** A held key presses once. A quick second press on the same button counts, so stepping and undo keep up.
 
@@ -136,12 +136,12 @@ Most buttons need no icon. Add one only when its meaning is established, such as
 
 | State | What changes |
 | --- | --- |
-| Hovered | The fill changes to the appearance's hovered color. Link and danger link underline instead. |
+| Hovered | The fill changes to the appearance's hovered color. The label and icon keep their colors. Link and danger link underline instead. |
 | Pressed | The fill changes to the appearance's pressed color. Link and danger link darken the label instead. |
 | Focused | A ring appears just outside the edge, for keyboard focus only. |
 | Selected | A selected fill, edge, label and icon. Applies to default and subtle. |
 | Disabled | The colors turn muted, without fading. Subtle, link and danger link stay clear. |
-| Selected and disabled | Muted colors with a bold edge, on default and subtle. |
+| Selected and disabled | Muted colors with a bold edge. Default and subtle look the same. |
 | Loading | A spinner replaces the label and icons. The button keeps its fill and takes no press. |
 
 ### Tokens
