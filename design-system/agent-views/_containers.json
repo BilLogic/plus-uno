@@ -24,7 +24,7 @@
     {
       "group": "Data display",
       "name": "Table",
-      "use": "A data table lists records in rows and columns, for people to read, sort, page through or open."
+      "use": "A table lists records in rows and columns, for people to read, sort, page through or open."
     },
     {
       "group": "Overlays",

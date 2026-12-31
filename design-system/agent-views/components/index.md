@@ -94,7 +94,7 @@ A container holds and arranges other components: it owns the frame and leaves yo
 |   | [`Panel`](../../src/components/containers/Panel/Panel.mdx) | `import { Panel } from '@/components';` | A full-height layer with no Blanket. Two types: Details, a record on the right of the Page, and Notifications, the Inbox beside the Sidebar. |
 |   | [`Popup`](../../src/components/containers/Popup/Popup.mdx) | `import { Popup } from '@/components';` | A floating layer that hangs off its trigger and closes on an outside click. Six types: menu, profile menu, select list, content, filter menu and stacked filter menu. Also called a popover or a hover card. |
 
-[`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. A data table lists records in rows and columns, for people to read, sort, page through or open.
+[`Table`](../../src/components/text-and-data-display/Table/Table.mdx) (`import { Table } from '@/components';`) is a Data display component, not a container. A table lists records in rows and columns, for people to read, sort, page through or open.
 
 ## UI components (129)
 
