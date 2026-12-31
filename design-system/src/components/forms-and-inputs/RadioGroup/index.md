@@ -172,7 +172,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 - **Linear scale** (Content). `leadingText` and `trailingText` label the scale's ends, for a Likert-style question. The answers stay on one row, including on a phone, and the words at the ends wrap.
 - **Descriptions** (Content). Each option can carry a `description` under its label.
 - **Reveal** (Content). An option's `reveal` content shows only while that option is chosen.
-- **Soft options** (Soft appearance). `appearance=&quot;soft&quot;` draws neutral option rows without a visible radio dot; selection is carried by the selected fill, 1px selected border, and trailing check.
+- **Soft options** (Soft appearance). `appearance="soft"` draws neutral option rows without a visible radio dot; selection is carried by the selected fill, 1px selected border, and trailing check.
 - **Soft rest** (Soft appearance). Neutral fill, no edge, no check.
 - **Soft selected** (Soft appearance). Selected fill, 1px selected edge, and the trailing check.
 - **Soft invalid** (Soft appearance). One group error under the rows, with every unselected row edged in danger.
@@ -180,7 +180,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 - **Soft read-only** (Soft appearance). Selected answer and check stay visible, no hover, still focusable, and the answer is locked.
 - **Soft disabled** (Soft appearance). Disabled fill and edge on every row, the check in the disabled icon color, and out of the tab order.
 - **Soft choice flow** (Soft appearance). Soft single-select questions in the majority; the multi-select question keeps its visible checkboxes.
-- **Choice tiles** (Tile appearance). `appearance=&quot;tile&quot;` lays out 224px pictured tiles inline and wrapping; the chosen tile takes a 2px selected border and selected fill with no visible dot.
+- **Choice tiles** (Tile appearance). `appearance="tile"` lays out 224px pictured tiles inline and wrapping; the chosen tile takes a 2px selected border and selected fill with no visible dot.
 - **Tiles that fit the container** (Tile appearance). `shouldFitContainer` puts the tiles on one row at equal widths, filling the group. Use it for two choices in a narrow card.
 - **Tile rest** (Tile appearance). Surface fill, default border, centered label and description.
 - **Tile selected** (Tile appearance). Selected fill and 2px selected border, with no visible dot.

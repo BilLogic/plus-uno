@@ -72,6 +72,8 @@ Same group: `Preferences` · `ScrollBar` · `SplitView` · `VisuallyHidden`
 | Focused | Not a control; Tab skips it. |
 | Disabled | Not applicable; never dimmed. |
 
+## Setup
+
 ### Tokens
 
 | Part | Token |

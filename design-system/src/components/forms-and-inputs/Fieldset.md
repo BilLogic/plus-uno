@@ -117,7 +117,7 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 
 - **Default** (Content). A legend over a set of fields.
 - **Checkbox group** (Content). The same composition groups a set of checkboxes.
-- **Required** (State). Appends &quot;(required)&quot; in plain text when required fields are the minority; required announces the group to screen readers either way.
+- **Required** (State). Appends "(required)" in plain text when required fields are the minority; required announces the group to screen readers either way.
 - **Invalid** (State). One error message for the whole group, announced when it appears.
 - **Disabled** (State). Nothing in the group can be used, by a person or an agent. The rule: Disabled.
 

@@ -113,23 +113,23 @@ A button triggers an action. Its label tells people what happens next.
 
 ## Appearance
 
-<ComponentExample of={ButtonStories.Default} title="Default" description="The second action beside a Primary, and most standalone actions." />
+<ComponentExample of={ButtonStories.Default} title="Default" description="The second action beside a Primary, and most standalone actions. Declines such as &quot;Not now&quot; stay Default. Example: &quot;Reschedule session&quot;." />
 
-<ComponentExample of={ButtonStories.Primary} title="Primary" description="The main action, one per page or area." />
+<ComponentExample of={ButtonStories.Primary} title="Primary" description="The main action or a form submission, one per page or area. Example: &quot;Book session&quot;." />
 
-<ComponentExample of={ButtonStories.Subtle} title="Subtle" description="Low-weight actions in headers and toolbars, and Cancel on a page form." />
+<ComponentExample of={ButtonStories.Subtle} title="Subtle" description="Low-weight actions in headers, toolbars and button groups, and Cancel on a page form. Example: &quot;Learn more&quot;." />
 
-<ComponentExample of={ButtonStories.Warning} title="Warning" description="A change with a cost that is not a delete." />
+<ComponentExample of={ButtonStories.Warning} title="Warning" description="A change with a cost that is not a delete, often confirmed in a modal. Example: &quot;Remove from this week&quot;." />
 
-<ComponentExample of={ButtonStories.Danger} title="Danger" description="The final confirmation of a delete that cannot be undone." />
+<ComponentExample of={ButtonStories.Danger} title="Danger" description="The final confirmation of an action that destroys something and cannot be undone. Example: &quot;Delete session recording&quot;." />
 
-<ComponentExample of={ButtonStories.Link} title="Link" description="An action that leaves the page." />
+<ComponentExample of={ButtonStories.Link} title="Link" description="An action that leaves. Use LinkButton to open another page (&quot;Open profile&quot;), and Button to act first (&quot;Save and exit&quot;)." />
 
-<ComponentExample of={ButtonStories.DangerLink} title="Danger link" description="A footer’s leading destructive action." />
+<ComponentExample of={ButtonStories.DangerLink} title="Danger link" description="A footer’s leading destructive action, such as &quot;Delete&quot; or &quot;Discard&quot;. Use Danger for the final confirmation." />
 
-<ComponentExample of={ButtonStories.Discovery} title="Discovery" description="An invitation to a new experience." />
+<ComponentExample of={ButtonStories.Discovery} title="Discovery" description="Inviting people into a new experience. Example: &quot;Try the new schedule view&quot;." />
 
-<ComponentExample of={ButtonStories.Ai} title="AI" description="The main action that calls AI." />
+<ComponentExample of={ButtonStories.Ai} title="AI" description="The main action that calls AI in a region. Example: &quot;Generate summary&quot;." />
 
 </div>
 
@@ -208,6 +208,34 @@ import { Button } from '@/components';
 <Button appearance="primary" text="Book session" onClick={bookSession} />
 ```
 
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Fill: default, subtle</td><td><code>--ds-background-neutral</code> (default) and <code>--ds-background-neutral-subtle</code> (subtle), each with hovered and pressed steps. Neither draws an edge.</td></tr>
+<tr><td>Fill: primary, warning, danger, discovery</td><td><code>--ds-background-brand-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, <code>-discovery-bold</code>, each with hovered and pressed steps.</td></tr>
+<tr><td>Fill: AI</td><td><code>--ds-ai-background-bold</code>, with hovered and pressed steps.</td></tr>
+<tr><td>Fill: selected, disabled</td><td><code>--ds-background-selected</code> with hovered and pressed steps and a 1px <code>--ds-border-selected</code> edge; <code>--ds-background-disabled</code>, with a 1px <code>--ds-border-bold</code> edge while also selected.</td></tr>
+<tr><td>Label and icon</td><td><code>--ds-text</code> and <code>--ds-icon</code> (default); <code>--ds-text-subtle</code> and <code>--ds-icon-subtle</code> (subtle); <code>--ds-text-inverse</code> and <code>--ds-icon-inverse</code> (primary, danger, discovery, ai); <code>--ds-text-warning-inverse</code> and <code>--ds-icon-warning-inverse</code> (warning); the selected and disabled roles.</td></tr>
+<tr><td>Label and icon: link, danger link</td><td><code>--ds-link</code> and <code>--ds-icon-brand</code>, <code>--ds-link-pressed</code> when pressed; <code>--ds-text-danger</code> and <code>--ds-icon-danger</code>, <code>--ds-text-danger-bolder</code> when pressed.</td></tr>
+<tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
+<tr><td>Height</td><td>Default 32: <code>--control-md</code>. Compact 24: <code>--control-sm</code>. Spacious 48: <code>--control-xl</code>.</td></tr>
+<tr><td>Padding</td><td>Default 12: <code>--pad-x-md</code>. Compact 8: <code>--pad-x-sm</code>. Spacious 16: <code>--pad-x-lg</code>.</td></tr>
+<tr><td>Radius</td><td>Default 6: <code>--button-radius-default</code>. Compact 4: <code>--button-radius-compact</code>. Spacious 10: <code>--button-radius-spacious</code>.</td></tr>
+<tr><td>Icon-to-label gap</td><td>4: <code>--inline-sm</code>.</td></tr>
+<tr><td>Label</td><td>Body/default at the medium weight.</td></tr>
+<tr><td>Icon size</td><td>16: <code>--icon-md</code>, also the spinner. Chevrons and angles 12: <code>--icon-sm</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
 </div>
 
 </div>
@@ -231,29 +259,6 @@ Use `Button` for an action on the current page, such as submitting a form, marki
     dontCaption="Don't put two primary buttons in one area; they compete."
 />
 
-<details>
-<summary>When to use each appearance</summary>
-
-### Appearance guidance
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Default</td><td>The second action beside a Primary, and most standalone actions. Example: "Reschedule session".</td></tr>
-<tr><td>Primary</td><td>The main action or a form submission, one per page or area. Example: "Book session".</td></tr>
-<tr><td>Subtle</td><td>Low-weight actions in headers, toolbars and button groups, and Cancel on a page form. Example: "Learn more". Declines such as "Not now" stay Default.</td></tr>
-<tr><td>Warning</td><td>A change with a cost that is not a delete, often confirmed in a modal. Example: "Remove from this week".</td></tr>
-<tr><td>Danger</td><td>The final confirmation of an action that destroys something and cannot be undone. Example: "Delete session recording".</td></tr>
-<tr><td>Link</td><td>An action that leaves. Use <code>LinkButton</code> to open another page ("Open profile"), and <code>Button</code> to act first ("Save and exit").</td></tr>
-<tr><td>Danger link</td><td>A footer's leading destructive action, such as "Delete" or "Discard". Use Danger for the final confirmation.</td></tr>
-<tr><td>Discovery</td><td>Inviting people into a new experience. Example: "Try the new schedule view".</td></tr>
-<tr><td>AI</td><td>The main action that calls AI in a region. Example: "Generate summary".</td></tr>
-</tbody>
-</DocsTable>
-
-</details>
 
 </div>
 
@@ -293,7 +298,7 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 While loading, a spinner takes the place of 2 to 4. Most buttons need no icon. Add one only when its meaning is established, such as `plus` for add.
 
 <details>
-<summary>States and tokens</summary>
+<summary>States</summary>
 
 ### States
 
@@ -312,28 +317,6 @@ While loading, a spinner takes the place of 2 to 4. Most buttons need no icon. A
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Fill: default, subtle</td><td><code>--ds-background-neutral</code> (default) and <code>--ds-background-neutral-subtle</code> (subtle), each with hovered and pressed steps. Neither draws an edge.</td></tr>
-<tr><td>Fill: primary, warning, danger, discovery</td><td><code>--ds-background-brand-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, <code>-discovery-bold</code>, each with hovered and pressed steps.</td></tr>
-<tr><td>Fill: AI</td><td><code>--ds-ai-background-bold</code>, with hovered and pressed steps.</td></tr>
-<tr><td>Fill: selected, disabled</td><td><code>--ds-background-selected</code> with hovered and pressed steps and a 1px <code>--ds-border-selected</code> edge; <code>--ds-background-disabled</code>, with a 1px <code>--ds-border-bold</code> edge while also selected.</td></tr>
-<tr><td>Label and icon</td><td><code>--ds-text</code> and <code>--ds-icon</code> (default); <code>--ds-text-subtle</code> and <code>--ds-icon-subtle</code> (subtle); <code>--ds-text-inverse</code> and <code>--ds-icon-inverse</code> (primary, danger, discovery, ai); <code>--ds-text-warning-inverse</code> and <code>--ds-icon-warning-inverse</code> (warning); the selected and disabled roles.</td></tr>
-<tr><td>Label and icon: link, danger link</td><td><code>--ds-link</code> and <code>--ds-icon-brand</code>, <code>--ds-link-pressed</code> when pressed; <code>--ds-text-danger</code> and <code>--ds-icon-danger</code>, <code>--ds-text-danger-bolder</code> when pressed.</td></tr>
-<tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
-<tr><td>Height</td><td>Default 32: <code>--control-md</code>. Compact 24: <code>--control-sm</code>. Spacious 48: <code>--control-xl</code>.</td></tr>
-<tr><td>Padding</td><td>Default 12: <code>--pad-x-md</code>. Compact 8: <code>--pad-x-sm</code>. Spacious 16: <code>--pad-x-lg</code>.</td></tr>
-<tr><td>Radius</td><td>Default 6: <code>--button-radius-default</code>. Compact 4: <code>--button-radius-compact</code>. Spacious 10: <code>--button-radius-spacious</code>.</td></tr>
-<tr><td>Icon-to-label gap</td><td>4: <code>--inline-sm</code>.</td></tr>
-<tr><td>Label</td><td>Body/default at the medium weight.</td></tr>
-<tr><td>Icon size</td><td>16: <code>--icon-md</code>, also the spinner. Chevrons and angles 12: <code>--icon-sm</code>.</td></tr>
-</tbody>
-</DocsTable>
 
 </details>
 

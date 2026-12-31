@@ -1,5 +1,5 @@
 /**
- * The component and pattern docs pages' tab strip — Examples · Code · Usage · Harness,
+ * The component and pattern docs pages' tab strip — Examples · Usage · Code · Harness,
  * rendered INSIDE the page, below the title (ADR-025, ADR-040).
  *
  * WHY THIS IS NOT A STORYBOOK ADDON. It was, until #168's `types.TAB`

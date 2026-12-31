@@ -153,12 +153,12 @@ pair wins, and the choices below settle the rest.
 
 ### What each tab holds
 
-A draft standard, awaiting approval. Component pages only. Base and Material have no Code tab or snippet, so Code and demos follow Atlassian and Carbon.
+The four tabs and their order were agreed on 31 December 2026. Component pages only. Base and Material have no Code tab or snippet, so Code and demos follow Atlassian and Carbon.
 
 - **Above the tabs.** At most two lines where a component is easy to confuse: "Use it when…" and "Use something else when…", with links.
 - **Examples.** One demo per variant or state, each with one short sentence on when to use it ("Use X for Y"). Every variant and size is named here, so someone checking properties needs no other tab.
-- **Code.** The import and one snippet of the common case that can be copied as it is, then props, then keyboard and screen reader behavior, then tokens and other developer detail. No usage advice.
 - **Usage.** A do and don't picture pair near the top (a rule that lends its pair keeps a sentence), then when and when not, rules, anatomy, content and accessibility. A rule's text does not repeat its captions. Fold what most readers skip, such as state tables and agent behavior.
+- **Code.** The import and one snippet of the common case that can be copied as it is, then props, then keyboard and screen reader behavior, then tokens and other developer detail. No usage advice.
 - **Harness.** The same words as the other tabs, generated. A rule written on any tab reaches the agent file; a fact is never only in a picture.
 
 ## The structure benchmark: Atlassian
@@ -203,7 +203,7 @@ pair in `design-system/src/storybook-docs/foundation-blocks.jsx`.
 
 ## The four tabs
 
-A component page has four faces below its title — **Examples · Code · Usage ·
+A component page has four faces below its title — **Examples · Usage · Code ·
 Harness** — as tabs inside the page, not sidebar entries. Four entries per
 component would fragment the sidebar, which is the one place the tree above is
 spoken out loud.
@@ -211,8 +211,8 @@ spoken out loud.
 **The component page template.** Every component page has the same four faces, in this order:
 
 - **Examples:** one story per appearance, state and size, each as a `ComponentExample` (an h3 and a one-line description over the live canvas), then the interactive playground.
-- **Code:** generated. The import line (from the `@/components` barrel) and the props table, read from the component's generated file, so neither is authored. A container page adds its Slots table between them.
 - **Usage:** the Usage spine below, with parts (anatomy and tokens) and content guidelines after its Usage section.
+- **Code:** generated. The import line (from the `@/components` barrel) and the props table, read from the component's generated file, so neither is authored. A container page adds its Slots table between them.
 - **Harness:** generated. The component's generated file, byte for byte — what agents read, with a raw-text view, Copy, and a "Report a problem" link that opens a GitHub issue. Author nothing for it: the page and the source are its inputs.
 
 `Button/Button.mdx` is the reference page.
@@ -221,7 +221,7 @@ spoken out loud.
 `patterns/<Name>/<Name>.mdx`, has the same four faces, and its Harness shows
 the `design-system/agent-views/patterns/<Name>.md` the generator writes. A docs-only pattern page with no
 component of its own (Containers, Popups) has no generated file, so it shows
-Examples · Code · Usage. The flat reading pages directly under `patterns/` have no Usage spine and stay untabbed.
+Examples · Usage · Code. The flat reading pages directly under `patterns/` have no Usage spine and stay untabbed.
 
 **One generated file per component is the agent's whole answer.** Agents read
 `<Name>/index.md` (`<Name>.md` when filed flat), never the `.mdx`: one file per

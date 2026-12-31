@@ -739,7 +739,8 @@ function examplesOf(src) {
       at = el.end;
       const attrs = attrsOf(el.attrs);
       const title = valueText(attrs.title);
-      const description = inline(valueText(attrs.description));
+      // A JSX attribute spells a quote as an entity; an agent reads the character.
+      const description = inline(valueText(attrs.description)).replace(/&quot;/g, '"').replace(/&(apos|#39);/g, "'").replace(/&amp;/g, '&');
       if (title && description) out.push({ section, title, description });
     }
   }

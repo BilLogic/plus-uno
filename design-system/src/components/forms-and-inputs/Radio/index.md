@@ -152,8 +152,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 - **Options** (Content). Concise labels in a logical order, stacked. Radios that share a name form a group.
 - **Description and card** (Content). A description under the label, and the card appearance for options that need more room.
-- **Soft** (Content). `appearance=&quot;soft&quot;` draws a neutral row without a visible radio dot; selection shows the selected fill, 1px selected border, and trailing check.
-- **Choice tiles** (Tile appearance). `appearance=&quot;tile&quot;` draws a 224px pictured tile; the chosen tile takes a 2px selected border and selected fill with no visible dot.
+- **Soft** (Content). `appearance="soft"` draws a neutral row without a visible radio dot; selection shows the selected fill, 1px selected border, and trailing check.
+- **Choice tiles** (Tile appearance). `appearance="tile"` draws a 224px pictured tile; the chosen tile takes a 2px selected border and selected fill with no visible dot.
 - **Unselected** (State). The resting circle.
 - **Selected** (State). A ring and a dot in the selected color, with the surface between them.
 - **Required** (State). Draws the marker and requires an answer natively.

@@ -173,8 +173,8 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 - **Label** (Content). A long label wraps inside its row. A minority marker follows the label in plain text.
 - **Description** (Content). Text under the label that describes the choice. It is read after the name.
 - **Card** (Content). The choice drawn as a bordered row, for choices that need more room.
-- **Soft** (Content). `appearance=&quot;soft&quot;` draws a neutral row without a visible checkbox box; selection shows the selected fill, 1px selected border, and trailing check.
-- **Choice tiles** (Tile appearance). `appearance=&quot;tile&quot;` draws a 224px pictured tile with the Checkbox at its top end.
+- **Soft** (Content). `appearance="soft"` draws a neutral row without a visible checkbox box; selection shows the selected fill, 1px selected border, and trailing check.
+- **Choice tiles** (Tile appearance). `appearance="tile"` draws a 224px pictured tile with the Checkbox at its top end.
 - **Unselected** (State). The resting box.
 - **Selected** (State). The selected bold fill with a check.
 - **Mixed** (State). A dash, for a parent of partly selected children. Display only.

@@ -200,6 +200,8 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | Focused | Shows the focus ring around the tag, or on the edge of the ×; see Border. |
 | Disabled | Disabled ground and words, no ×, no link, no focus; a selected tag keeps a bold edge. |
 
+## Setup
+
 ### Tokens
 
 | Part | Token |

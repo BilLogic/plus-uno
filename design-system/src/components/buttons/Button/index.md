@@ -27,20 +27,6 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 Do: Use one primary button, with a default button beside it.
 Don't: Don't put two primary buttons in one area; they compete.
 
-### Appearance guidance
-
-| Appearance | When to use |
-| --- | --- |
-| Default | The second action beside a Primary, and most standalone actions. Example: "Reschedule session". |
-| Primary | The main action or a form submission, one per page or area. Example: "Book session". |
-| Subtle | Low-weight actions in headers, toolbars and button groups, and Cancel on a page form. Example: "Learn more". Declines such as "Not now" stay Default. |
-| Warning | A change with a cost that is not a delete, often confirmed in a modal. Example: "Remove from this week". |
-| Danger | The final confirmation of an action that destroys something and cannot be undone. Example: "Delete session recording". |
-| Link | An action that leaves. Use `LinkButton` to open another page ("Open profile"), and `Button` to act first ("Save and exit"). |
-| Danger link | A footer's leading destructive action, such as "Delete" or "Discard". Use Danger for the final confirmation. |
-| Discovery | Inviting people into a new experience. Example: "Try the new schedule view". |
-| AI | The main action that calls AI in a region. Example: "Generate summary". |
-
 ## Motion
 
 Button reads these motion tokens and no literal duration or curve.
@@ -145,6 +131,14 @@ While loading, a spinner takes the place of 2 to 4. Most buttons need no icon. A
 | Selected and disabled | Muted colors with a bold edge. Default and subtle look the same. |
 | Loading | A spinner replaces the label and icons. The button keeps its fill and takes no press. |
 
+## Setup
+
+```jsx
+import { Button } from '@/components';
+
+<Button appearance="primary" text="Book session" onClick={bookSession} />
+```
+
 ### Tokens
 
 | Part | Token |
@@ -163,14 +157,6 @@ While loading, a spinner takes the place of 2 to 4. Most buttons need no icon. A
 | Label | Body/default at the medium weight. |
 | Icon size | 16: `--icon-md`, also the spinner. Chevrons and angles 12: `--icon-sm`. |
 
-## Setup
-
-```jsx
-import { Button } from '@/components';
-
-<Button appearance="primary" text="Book session" onClick={bookSession} />
-```
-
 ## Content guidelines
 
 | Do | Don't |
@@ -182,15 +168,15 @@ import { Button } from '@/components';
 
 ## Examples
 
-- **Default** (Appearance). The second action beside a Primary, and most standalone actions.
-- **Primary** (Appearance). The main action, one per page or area.
-- **Subtle** (Appearance). Low-weight actions in headers and toolbars, and Cancel on a page form.
-- **Warning** (Appearance). A change with a cost that is not a delete.
-- **Danger** (Appearance). The final confirmation of a delete that cannot be undone.
-- **Link** (Appearance). An action that leaves the page.
-- **Danger link** (Appearance). A footer’s leading destructive action.
-- **Discovery** (Appearance). An invitation to a new experience.
-- **AI** (Appearance). The main action that calls AI.
+- **Default** (Appearance). The second action beside a Primary, and most standalone actions. Declines such as "Not now" stay Default. Example: "Reschedule session".
+- **Primary** (Appearance). The main action or a form submission, one per page or area. Example: "Book session".
+- **Subtle** (Appearance). Low-weight actions in headers, toolbars and button groups, and Cancel on a page form. Example: "Learn more".
+- **Warning** (Appearance). A change with a cost that is not a delete, often confirmed in a modal. Example: "Remove from this week".
+- **Danger** (Appearance). The final confirmation of an action that destroys something and cannot be undone. Example: "Delete session recording".
+- **Link** (Appearance). An action that leaves. Use LinkButton to open another page ("Open profile"), and Button to act first ("Save and exit").
+- **Danger link** (Appearance). A footer’s leading destructive action, such as "Delete" or "Discard". Use Danger for the final confirmation.
+- **Discovery** (Appearance). Inviting people into a new experience. Example: "Try the new schedule view".
+- **AI** (Appearance). The main action that calls AI in a region. Example: "Generate summary".
 - **Compact** (Size and layout). Use it in tight places, such as inline toolbars and card headers.
 - **Spacious** (Size and layout). Use it in modal and panel footers.
 - **Icons** (Size and layout). Put an icon before or after the label.

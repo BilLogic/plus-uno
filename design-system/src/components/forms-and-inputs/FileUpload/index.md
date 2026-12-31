@@ -146,7 +146,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 - **Drag-over** (State). Dragging files or a folder it takes over the drop zone draws the focus ring, on the resting fill.
 - **Drag-over, wrong type** (State). The whole drop zone looks turned off while a file it doesn't take is over it. Dropping it there does nothing.
 - **Wrong file** (State). A file refused after a drag that looked fine, for its size or a type the browser couldn't tell, is named, with what to choose. The message goes when the next file is accepted.
-- **Required** (State). A marker follows the label, and a screen reader hears &quot;Required&quot; in the button's description.
+- **Required** (State). A marker follows the label, and a screen reader hears "Required" in the button's description.
 - **Invalid** (State). A danger message under the field that says what to change.
 - **Valid** (State). A success message under the field, once a file is accepted.
 - **Read-only** (State). Shows the field and the `FileItem` rows already chosen, with no picker controls and no removal buttons.

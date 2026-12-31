@@ -116,7 +116,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 - **Grouped settings** (Content). Rows sit directly under a group heading and divide with a 1px line at `--setting-row-pad-y` vertical padding, with no card around each row.
 - **Switch** (Content). Pass a `Switch` with no `label` prop; the row's `label` names the switch through `aria-labelledby`.
-- **Compact Select** (Content). Use `spacing=&quot;compact&quot;` on `Select` when a setting picks from a short list of options.
+- **Compact Select** (Content). Use `spacing="compact"` on `Select` when a setting picks from a short list of options.
 - **Button with status** (Content). A connection row puts `StatusTag` in `status` beside the label and keeps `Button` alone in the end slot.
 - **Rest** (State). Strong body label over a subtle one-line description, with the control top-aligned at the end.
 - **Saving** (State). `isLoading` on `Switch` shows a spinner while a network save is in flight and blocks repeat presses.
