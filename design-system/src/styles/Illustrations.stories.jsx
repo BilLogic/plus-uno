@@ -11,7 +11,6 @@ import turnedDownInequity from './illustration-examples/inequity-turned-down.web
 import turnedDownFeedback from './illustration-examples/feedback-turned-down.webp';
 import turnedDownAsking from './illustration-examples/asking-turned-down.webp';
 import turnedDownBadges from './illustration-examples/badges-turned-down.webp';
-import cutModuleComplete from './illustration-examples/module-complete-cut.webp';
 import BadgeArt from '@/flows/training/certificates/BadgeArt.jsx';
 import { CERTIFICATE_FRAMES } from '@/flows/training/certificates/art.js';
 import { AREAS as BADGE_AREAS, tutoringMilestones } from '@/flows/training/certificates/milestones.js';
@@ -281,13 +280,6 @@ const PAIRS = [
         bad: <img src={turnedDownBadges} alt="" style={example} />,
         yes: 'The same cast and ink as the rest, with an alter ego for each moment.',
         no: 'A glossy new cast borrowed from another app, however polished.',
-    },
-    {
-        title: 'Whole inside the frame',
-        good: <Illustration scene="module-complete" size={240} style={{ maxInlineSize: '100%' }} />,
-        bad: <img src={cutModuleComplete} alt="" style={{ ...example, inlineSize: 240, maxInlineSize: '100%' }} />,
-        yes: 'Every step ends in its own outline, and the face is calm.',
-        no: 'Steps cut off on two sides, a wide grin and sparkles.',
     },
 ];
 

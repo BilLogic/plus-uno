@@ -31,7 +31,7 @@ What makes a drawing look like PLUS. A new one that misses any of these reads as
 | Line | A bold, even, warm-brown ink line, about `#392119`. Never black, never thin. |
 | Color | Flat and matte with a paper grain. No gloss or gradients. A redraw keeps the colors of the art beside it. |
 | People | The existing tutors and students: the same proportions, dot eyes and hands. A new set of characters is not PLUS, however polished. |
-| Expression | The body acts: lean, reach, crouch, hold, haul. The face stays calm. |
+| Expression | The body acts: lean, reach, crouch, hold, haul. The face stays calm where something went wrong, and may grin at a finish. |
 | Idea | One huge, near, everyday object carries it, and works as it would in life. |
 | Words | None. The app writes names, titles and dates over the art as text. |
 
@@ -111,7 +111,7 @@ Check in this order. A failure in an earlier row is not fixed by polish in a lat
 | Improvement | A redraw is clearly better than the original. | It is only different. A setup that already read well is kept. |
 | Brand | Line, color, grain and people match the set. | Colors or texture drift, or the characters are a new or generic cast. |
 | Craft | Every object has a reason and behaves as it would in life. | There is a stray prop, such as paper that comes from nowhere. |
-| Full size | Hands, limbs and edges are whole. | A second right hand, a hand joining no arm, a limb or prop cut by accident, a pale or pink rim, white patches or stray marks. |
+| Full size | Hands and limbs are whole, and a crop is there on purpose. | A second right hand, a hand joining no arm, a limb or prop cut by accident, a pale or pink rim, white patches or stray marks. |
 | Ship size | It reads by its outline, in Light and Dark. | It needs zooming. In Dark, dark hair nearly disappears into the blob. |
 
 Error and empty screens want calm before wit. A sheet of thumbnails hides most flaws, so every drawing is opened on its own.
