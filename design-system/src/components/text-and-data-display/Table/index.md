@@ -569,12 +569,12 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 - **Head cells** (Rows and cells). A heading can carry a type icon, align three ways or truncate.
 - **Hidden column header** (Rows and cells). Use only when the cells say what the column holds, such as row actions.
 - **Summary row** (Rows and cells). Close the table with one calculation per column.
-- **Empty: nothing yet** (States). A box replaces the table and footer, with the same action as the title row.
-- **Empty: hidden by filter** (States). The title and filters stay, so people can reset the filters.
-- **Empty: nothing to create** (States). When people have nothing to create, show only the title and one line.
-- **Empty, no results, loading, error and refreshing** (States). Each one says why rows are missing or changing.
-- **Row states** (States). Mark a row as highlighted, selected or disabled.
-- **Rows at rest** (States). A parent has a chevron; a row without children keeps the space.
+- **Empty: nothing yet** (State). A box replaces the table and footer, with the same action as the title row.
+- **Empty: hidden by filter** (State). The title and filters stay, so people can reset the filters.
+- **Empty: nothing to create** (State). When people have nothing to create, show only the title and one line.
+- **Empty, no results, loading, error and refreshing** (State). Each one says why rows are missing or changing.
+- **Row states** (State). Mark a row as highlighted, selected or disabled.
+- **Rows at rest** (State). A parent has a chevron; a row without children keeps the space.
 - **Sorting and paging** (Sorting, selection and paging). The table keeps its own sort and page.
 - **Selection** (Sorting, selection and paging). Selected rows turn the head row into a bar with the count and actions.
 - **Column widths** (Widths and scrolling). A narrow table scrolls sideways instead of squeezing its columns.
@@ -595,12 +595,12 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `kind` | enum | — | The kind of table to draw when no table is passed as `children` |
 | `tableProps` | object | — | Props for the table a `kind` draws: its head, rows, label and state |
 | `children` | node | — | The table itself, a `StaticTable`, `DynamicTable` or `TreeTable`; wins over `kind` |
 | `footer` | node | — | Footer slot under a Static table (range, page-size Select, Pagination); the Table draws no default. Not drawn around a Dynamic or Tree table, which has its own; hidden while the empty state shows |
 | `emptyState` | node | — | Empty-state slot: replaces a Static table and its footer when `empty` is true; a Dynamic or Tree table draws its own |
-| `empty` | bool | `false` | Replace the table with the `emptyState` slot; with `empty` and no `emptyState`, the table renders normally |
 | `label` | string | — | The table's accessible name, kept on the empty state box when the table is replaced |
 | `className` | string | `''` | Extra class names added to the table wrapper beside the component's own. |
 | `title` | node | — | The Section title above the table; passed to the Section |
@@ -613,10 +613,13 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 | `filters` | arrayOf | — | The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does |
 | `filterMenu` | node | — | One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section |
 | `count` | node | — | How many rows match, such as "12 sessions" or "3 of 12": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section |
-| `onClearAll` | func | — | Runs when "Reset filters" is pressed; the button shows once a filter is applied; passed to the Section |
 | `hasNoMatches` | bool | — | Hides the header's "Reset filters" while the empty state shows its own; passed to the Section |
 | `isTitleHidden` | bool | — | Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section |
 | `level` | enum | — | `page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section |
+| **State**: how it is now | | | |
+| `empty` | bool | `false` | Replace the table with the `emptyState` slot; with `empty` and no `emptyState`, the table renders normally |
+| **Events**: what changes it | | | |
+| `onClearAll` | func | — | Runs when "Reset filters" is pressed; the button shows once a filter is applied; passed to the Section |
 
 It also passes these on to `Section`, whose page describes them: `id` · `header` · `type` · `onOpenFilters` · `isLoading` · `layout` · `side` · `detail` · `detailTitle` · `detailDescription` · `detailFooter` · `detailOpen` · `defaultDetailOpen` · `onDetailOpenChange` · `spacing` · `named`
 

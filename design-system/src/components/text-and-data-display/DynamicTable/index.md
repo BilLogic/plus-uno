@@ -120,48 +120,51 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `head` | shape (required) | — | An object, not a list: `{ cells }`, one `{ key, content, isSortable, width, align, isLabelHidden }` cell per column. Write `head={{ cells: [...] }}` |
 | `rows` | arrayOf | `[]` | One `{ key, cells, onClick }` per row; each cell `{ key, content }` |
 | `caption` | node | — | A visible caption that names the table. |
 | `label` | string | — | The table's accessible name when there is no caption. |
-| `rowsPerPage` | number | — | Rows per page; leave it out and the table does not page. |
 | `rowsPerPageOptions` | arrayOf | — | Page sizes offered in the footer's "25 / page" Select; with `onRowsPerPageChange`. |
-| `onRowsPerPageChange` | func | — | Called with the chosen page size. |
 | `noun` | string | — | The table's noun in the footer range, "1–25 of 140 sessions". |
-| `page` | number | — | The current page, owned by the page (stateless). |
-| `defaultPage` | number | `1` | The first page when the table holds its own page. |
-| `onPageChange` | func | — | Called with the page the pager asks for. |
 | `totalRows` | number | — | The full count when `rows` is already one page, paged on a server. |
-| `sortKey` | string or number | — | The sorted column's key, owned by the page (stateless). |
-| `sortOrder` | enum | — | The sort direction, owned by the page. |
-| `defaultSortKey` | string or number | — | The column the table starts sorted by when it holds its own sort. |
-| `defaultSortOrder` | enum | `'ascending'` | The direction the table starts sorted in when it holds its own sort. |
-| `onSort` | func | — | Called with `{ key, sortOrder }` when a head cell asks for a sort. |
-| `isLoading` | bool | `false` | Rows are on their way: `loading` with no rows, `refreshing` over them. |
-| `state` | enum | — | Names the body's state outright. |
 | `emptyView` | node | — | The `EmptyState` (or heading text) rendered in place of the table for the `empty` state. |
 | `noResultsView` | node | — | The `EmptyState` (or heading text) rendered in place of the table for the `no results` state. |
 | `errorView` | node | — | The message for the `error` state. |
-| `highlightedRowIndex` | number or arrayOf | — | The index (across every page) of the row to highlight, or a list of them. |
 | `isFixedSize` | bool | `false` | Hold every column to its head cell's `width`. |
 | `verticalLines` | bool | `false` | Rules between the columns. |
 | `wrap` | bool | `false` | Every cell wraps instead of truncating. |
 | `size` | enum | `40` | Row height: 32, 40 or 48. |
 | `canSelectAllRows` | bool | `false` | Lets the bulk bar pick the rows on every page, not only the page shown. For a table that pages its own `rows`. |
 | `isSelectable` | bool | `false` | A checkbox column with select-all in the head. |
-| `selectedRowKeys` | arrayOf | — | The selected rows' keys, owned by the page. A key whose row is not in `rows` is kept and not counted; drop it when the record is gone. |
-| `defaultSelectedRowKeys` | arrayOf | `[]` | The rows selected at first when the table holds its own selection. |
-| `onSelectionChange` | func | — | Called with the selected keys when the selection changes: every key for a page that passes `selectedRowKeys`, only those in `rows` for a table that holds its own. |
 | `bulkActions` | arrayOf | `[]` | The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it. |
 | `stickyHeader` | bool | `false` | Pin the head row inside the table's own scroll region; needs `maxHeight`. |
 | `maxHeight` | number or string | — | Bound the scroll region's height (px or any CSS length). |
 | `isFrozen` | bool | `false` | Pin the first column (the title column too, beside the checkboxes). |
 | `isEndFrozen` | bool | `false` | On a screen under 768, pin the last column, so each row's action stays in view while the rest scrolls sideways. There the first column scrolls, `isFrozen` or not. |
-| `columnWidths` | objectOf | — | The widths of the resizable columns in px by column key, owned by the page. |
-| `defaultColumnWidths` | objectOf | `{}` | The widths at first when the table holds its own. |
-| `onColumnWidthsChange` | func | — | Called with a px width for every column but the last, and the change's `details` (`cancel()`, `reason`), when a column is resized. |
 | `className` | string | `''` | Extra class names added to the table's wrapper beside the component's own. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
+| `rowsPerPage` | number | — | Rows per page; leave it out and the table does not page. |
+| `page` | number | — | The current page, owned by the page (stateless). |
+| `defaultPage` | number | `1` | The first page when the table holds its own page. |
+| `sortKey` | string or number | — | The sorted column's key, owned by the page (stateless). |
+| `sortOrder` | enum | — | The sort direction, owned by the page. |
+| `defaultSortKey` | string or number | — | The column the table starts sorted by when it holds its own sort. |
+| `defaultSortOrder` | enum | `'ascending'` | The direction the table starts sorted in when it holds its own sort. |
+| `isLoading` | bool | `false` | Rows are on their way: `loading` with no rows, `refreshing` over them. |
+| `state` | enum | — | Names the body's state outright. |
+| `highlightedRowIndex` | number or arrayOf | — | The index (across every page) of the row to highlight, or a list of them. |
+| `selectedRowKeys` | arrayOf | — | The selected rows' keys, owned by the page. A key whose row is not in `rows` is kept and not counted; drop it when the record is gone. |
+| `defaultSelectedRowKeys` | arrayOf | `[]` | The rows selected at first when the table holds its own selection. |
+| `columnWidths` | objectOf | — | The widths of the resizable columns in px by column key, owned by the page. |
+| `defaultColumnWidths` | objectOf | `{}` | The widths at first when the table holds its own. |
+| **Events**: what changes it | | | |
+| `onRowsPerPageChange` | func | — | Called with the chosen page size. |
+| `onPageChange` | func | — | Called with the page the pager asks for. |
+| `onSort` | func | — | Called with `{ key, sortOrder }` when a head cell asks for a sort. |
+| `onSelectionChange` | func | — | Called with the selected keys when the selection changes: every key for a page that passes `selectedRowKeys`, only those in `rows` for a table that holds its own. |
+| `onColumnWidthsChange` | func | — | Called with a px width for every column but the last, and the change's `details` (`cancel()`, `reason`), when a column is resized. |
 
 ## Variants
 

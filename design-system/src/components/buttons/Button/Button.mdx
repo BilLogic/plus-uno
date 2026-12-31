@@ -178,6 +178,14 @@ A button triggers an action. Its label tells people what happens next.
 
 <div className="sb-ds-doc-section">
 
+## Events
+
+A press calls `onClick`. If it returns a promise, the button shows **Loading** until the promise settles.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Motion
 
 <MotionSection component="Button" />
@@ -269,31 +277,9 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 
 <div className="sb-ds-doc-section">
 
-## Alternatives
-
-<DocsTable>
-<thead>
-<tr><th>When you need</th><th>Use</th></tr>
-</thead>
-<tbody>
-<tr><td>Going to another page or site in the look of a button</td><td><code>LinkButton</code></td></tr>
-<tr><td>An action shown as an icon with no visible label</td><td><code>IconButton</code></td></tr>
-<tr><td>A primary action joined to a menu of related variations</td><td><code>SplitButton</code></td></tr>
-<tr><td>A menu of actions behind one trigger</td><td><code>DropdownMenu</code></td></tr>
-<tr><td>A setting people turn on and off in place</td><td><code>Toggle</code></td></tr>
-<tr><td>Toggles that answer one question together</td><td><code>ToggleGroup</code></td></tr>
-<tr><td>Closing a modal or message with ×</td><td><code>CloseButton</code></td></tr>
-<tr><td>Opening or toggling a filter</td><td><code>FilterButton</code></td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
 ## Parts
 
-<ComponentExample of={ButtonStories.Anatomy} title="Anatomy" />
+<ComponentExample of={ButtonStories.Anatomy} />
 
 1. **Container.** Its fill shows the appearance. No border at rest.
 2. **Icon before** (optional). The `ai` appearance always shows its sparkle here.
@@ -324,6 +310,28 @@ While loading, a spinner takes the place of 2 to 4. Most buttons need no icon. A
 
 
 </details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Going to another page or site in the look of a button</td><td><code>LinkButton</code></td></tr>
+<tr><td>An action shown as an icon with no visible label</td><td><code>IconButton</code></td></tr>
+<tr><td>A primary action joined to a menu of related variations</td><td><code>SplitButton</code></td></tr>
+<tr><td>A menu of actions behind one trigger</td><td><code>DropdownMenu</code></td></tr>
+<tr><td>A setting people turn on and off in place</td><td><code>Toggle</code></td></tr>
+<tr><td>Toggles that answer one question together</td><td><code>ToggleGroup</code></td></tr>
+<tr><td>Closing a modal or message with ×</td><td><code>CloseButton</code></td></tr>
+<tr><td>Opening or toggling a filter</td><td><code>FilterButton</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

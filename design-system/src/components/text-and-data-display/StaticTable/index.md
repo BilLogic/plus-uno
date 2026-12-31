@@ -89,6 +89,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `id` | string | — | The `id` of the `table` element. The wrapper takes `{id}-wrapper`. |
 | `headers` | arrayOf | — | Column headers — a string, or { text, width, align } for control over layout; align is text, number or icon |
 | `rows` | arrayOf | — | Row data — each row is an array of cells; a cell is a node or { content, align, emphasis, overflow, secondary, elemBefore, state, loading, colSpan, className } |

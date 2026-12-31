@@ -278,18 +278,6 @@ Layers above the page stack like this:
 
 ### Blanket motion
 
-## Key states
-
-- **Long title.** A title runs past one line.
-
-- **Long content.** The body is taller than the screen allows.
-
-- **Loading.** The content is on its way, so the body shows that content’s own loading state.
-
-- **Loading without a content skeleton.** The content is loading and has no skeleton of its own.
-
-- **With a form.** Use when the task has fields; a blocked submit keeps the Modal open, as in Forms.
-
 ## Parts
 
 An Active Modal at the 8-col width with a short form shows every part.
@@ -381,10 +369,19 @@ const [open, setOpen] = useState(false);
 | Name the action after the question, beside a real alternative: "Delete session", "Archive instead". | "OK", "Yes", "No" or "Cancel". |
 | On the last step, name Next after the outcome: "Schedule". | "Finish". |
 
+## Examples
+
+- **Long title** (State). A title runs past one line.
+- **Long content** (State). The body is taller than the screen allows.
+- **Loading** (State). The content is on its way, so the body shows that content’s own loading state.
+- **Loading without a content skeleton** (State). The content is loading and has no skeleton of its own.
+- **With a form** (State). Use when the task has fields; a blocked submit keeps the Modal open, as in Forms.
+
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `id` | string | — | The `id` attribute of the dialog panel. |
 | `type` | enum | — | Left out, the same as `default`. `confirm` for a Modal that asks one question and waits for its answer: an alert dialog that a press on the Blanket never closes, with focus starting on the secondary button, or on Close when the footer leaves the safe choice in doubt. Switch an open Modal to `confirm` to ask about the Modal itself: its panel stays, with what was typed in it. Not the page's Types, such as Passive and Active, which are layouts. |
 | `title` | node | — | The dialog's h1, and its accessible name. |
@@ -394,9 +391,6 @@ const [open, setOpen] = useState(false);
 | `headerActions` | node | — | Icon buttons in the header, before the close button. |
 | `showCloseButton` | bool | `true` | The header's close button. Off for a dialog that has to be answered. |
 | `tabs` | arrayOf | — | Tab group under the title (`{ key, label, content, disabled? }`). The body becomes the tab panel and shows the selected tab's `content`. |
-| `activeTab` | string or number | — | Selected tab's key when controlled; update from `onTabChange`. |
-| `defaultActiveTab` | string or number | — | Initial tab key when uncontrolled; defaults to the first enabled tab. |
-| `onTabChange` | func | — | Called with the key of the selected tab. |
 | `body` | string or node | — | The main content of the dialog. A string is drawn as body text; a node is drawn as given. `children` is rendered after it. |
 | `height` | enum | `'hug'` | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |
 | `showBottomButtons` | bool | `true` | Show the footer: `footer`, or the secondary and primary buttons. |
@@ -404,18 +398,23 @@ const [open, setOpen] = useState(false);
 | `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. |
 | `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way), `data-agent-confirm` and `ref` (the drawn button, to move focus to it). |
 | `dividers` | bool | `false` | A rule under the header and over the footer. |
-| `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |
-| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. |
 | `blanket` | enum | `true` | `true` (default): a press on the Blanket closes. `static` or `false`: the Blanket shows but refuses to close on a press. A `confirm` always refuses. |
 | `keyboard` | bool | `true` | Escape closes by default. `false` for a dialog that has to be answered. |
 | `inline` | enum | `false` | `true` keeps the Modal in its nearest positioned ancestor, which it covers: focus stays in it, Escape closes it, and what is behind it there is out of reach. `static` draws a picture of a Modal in flow for docs and stories, with no focus or keyboard behavior. |
 | `screenWidth` | number or string | — | Stand-in screen width when `inline` is set. In place, it is the container's. |
 | `screenHeight` | number or string | — | Stand-in screen height when `inline` is set. In place, it is the container's. |
-| `onOpenChange` | func | — | Called with `(open, details)` when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). `open` is `false`, and `details` holds the `reason` (`close-press`, `escape-key` or `outside-press`) and the `event`. Leave `open` as it is to keep the modal open. A second modal that is refused reports `refused`. |
 | `width` | enum or number or string | `'6-col'` | `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the modal pad. |
 | `className` | string | `''` | Extra class names added to the dialog panel. |
 | `style` | object | — | Inline styles for the dialog panel. |
 | `children` | node | — | More content rendered in the body after `body`. |
+| **State**: how it is now | | | |
+| `activeTab` | string or number | — | Selected tab's key when controlled; update from `onTabChange`. |
+| `defaultActiveTab` | string or number | — | Initial tab key when uncontrolled; defaults to the first enabled tab. |
+| `loading` | bool | `false` | Skeleton bars in place of the body while its content loads. |
+| `open` | bool | `false` | Whether the modal is open. Controlled by the parent: set it to false in `onOpenChange` to close. |
+| **Events**: what changes it | | | |
+| `onTabChange` | func | — | Called with the key of the selected tab. |
+| `onOpenChange` | func | — | Called with `(open, details)` when the modal asks to close: Close button, Escape (unless `keyboard` is false) or a press on the Blanket (unless `blanket` blocks it). `open` is `false`, and `details` holds the `reason` (`close-press`, `escape-key` or `outside-press`) and the `event`. Leave `open` as it is to keep the modal open. A second modal that is refused reports `refused`. |
 
 ## Variants
 

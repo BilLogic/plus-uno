@@ -7,6 +7,7 @@ import Table, { TABLE_KINDS } from './Table';
 import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { Button, ButtonItem, DropdownMenu, IconButton, ListRow, Modal, ROW_ACTION_MENU_WIDTH, RowAction, RowLink, StaticTable, StatusTag } from '@/components';
 import PlusEmptyState from '../../messaging/EmptyState';
+import { groupArgTypes } from '@/storybook-docs/lib/prop-groups.js';
 
 const MEMBERS = [
     { id: 'jordan', name: 'Jordan Blake', role: 'Tutor', status: 'Active', sessions: 12 },
@@ -87,7 +88,7 @@ export default {
     title: 'Components/Text and data display/Table',
     component: Table,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Table, {
         children: { table: { disable: true } },
         tableProps: { table: { disable: true } },
         footer: { table: { disable: true } },
@@ -97,15 +98,15 @@ export default {
         kind: {
             control: 'inline-radio',
             options: TABLE_KINDS,
-            table: { category: 'Design' },
+            table: { },
         },
         empty: {
             control: 'boolean',
-            table: { category: 'State' },
+            table: { },
         },
-        title: { control: 'text', table: { category: 'Design' } },
+        title: { control: 'text', table: { } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 /** A Static table: people only read it. The footer sits under the rows. */

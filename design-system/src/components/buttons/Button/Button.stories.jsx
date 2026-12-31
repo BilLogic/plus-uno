@@ -11,6 +11,7 @@ import Button, { BUTTON_APPEARANCES, BUTTON_SPACINGS } from './Button';
 import { CountTag, FooterActions, Icon, SectionMessage } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/storybook-docs/lib/prop-groups.js';
 const icons = {
     'none': null,
     'plus': 'plus',
@@ -88,14 +89,14 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Button, {
         children: { table: { disable: true } },
         onClick: { table: { disable: true } },
         // CONTENT
         text: {
             control: 'text',
             description: 'The label. `children` works too, and `text` wins if both are set.',
-            table: { category: 'Content' }
+            table: {}
         },
         iconBefore: {
             // The prop takes any glyph name or node; the options are example glyphs.
@@ -104,7 +105,7 @@ export default {
             options: Object.keys(icons),
             mapping: icons,
             description: 'A Font Awesome Free glyph name, or a node, before the label.',
-            table: { category: 'Content' }
+            table: {}
         },
         iconAfter: {
             // The prop takes any glyph name or node; the options are example glyphs.
@@ -113,7 +114,7 @@ export default {
             options: Object.keys(icons),
             mapping: icons,
             description: 'A Font Awesome Free glyph name, or a node, after the label.',
-            table: { category: 'Content' }
+            table: {}
         },
 
         // DESIGN
@@ -121,44 +122,44 @@ export default {
             control: 'select',
             options: BUTTON_APPEARANCES,
             description: 'The visual style.',
-            table: { category: 'Design' }
+            table: {}
         },
         spacing: {
             control: 'inline-radio',
             options: BUTTON_SPACINGS,
             description: 'Height and padding. `default` is 32 high, `compact` 24 for tight places, and `spacious` 48 for modal and panel footers.',
-            table: { category: 'Design' }
+            table: {}
         },
         shouldFitContainer: {
             control: 'boolean',
             description: 'Stretches the button to the width of its container, with the label centered.',
-            table: { category: 'Design' }
+            table: {}
         },
 
         // BEHAVIOR
         disabled: {
             control: 'boolean',
             description: 'Stops the button taking a press. Prefer leaving it enabled and explaining what is missing when pressed.',
-            table: { category: 'Behavior' }
+            table: {}
         },
         isSelected: {
             control: 'boolean',
             description: 'Marks the button selected and sets `aria-pressed`, or `aria-current` with `role="link"`.',
-            table: { category: 'Behavior' }
+            table: {}
         },
         isLoading: {
             control: 'boolean',
             description: 'Shows a spinner in place of the label and takes no press.',
-            table: { category: 'Behavior' }
+            table: {}
         },
         href: {
-            table: { disable: true, category: 'Behavior' }
+            table: { disable: true, }
         },
         target: {
-            table: { disable: true, category: 'Behavior' }
+            table: { disable: true, }
         },
         type: {
-            table: { disable: true, category: 'Behavior' }
+            table: { disable: true, }
         },
 
         // DEVELOPMENT
@@ -176,7 +177,7 @@ export default {
         as: {
             table: { disable: true, category: 'Development' }
         }
-    }
+    })
 };
 
 /**

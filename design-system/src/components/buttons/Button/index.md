@@ -193,6 +193,7 @@ import { Button } from '@/components';
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `text` | string | — | The label. `children` works too, and `text` wins if both are set. |
 | `children` | node | — | The label, used when `text` is not given. Omit both for an icon-only button. |
 | `title` | string | — | The `title` attribute, a native tooltip on hover. It is left off while the button is disabled or loading. |
@@ -200,11 +201,7 @@ import { Button } from '@/components';
 | `spacing` | enum | `'default'` | Height and padding. `default` is 32 high, `compact` 24 for tight places, and `spacious` 48 for modal and panel footers. |
 | `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |
-| `onClick` | func | — | Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |
-| `disabled` | bool | `false` | Stops the button taking a press. Prefer leaving it enabled and explaining what is missing when pressed. |
 | `focusableWhenDisabled` | bool | — | Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. |
-| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`, or `aria-current` with `role="link"`. |
-| `isLoading` | bool | `false` | Shows a spinner in place of the label and takes no press. |
 | `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |
 | `as` | elementType | — | Renders the button as this element or component instead, such as a router link. Without it the button is an anchor when `href`, `target` or `rel` is set, otherwise a `button`. |
 | `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |
@@ -216,6 +213,12 @@ import { Button } from '@/components';
 | `id` | string | — | The `id` attribute of the rendered element. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | `ref` | func or shape or any | — | The rendered element, for moving focus to this button: pass a ref instead of looking for it by class. |
+| **State**: how it is now | | | |
+| `disabled` | bool | `false` | Stops the button taking a press. Prefer leaving it enabled and explaining what is missing when pressed. |
+| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`, or `aria-current` with `role="link"`. |
+| `isLoading` | bool | `false` | Shows a spinner in place of the label and takes no press. |
+| **Events**: what changes it | | | |
+| `onClick` | func | — | Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |
 
 ## Variants
 

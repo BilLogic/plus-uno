@@ -20,6 +20,7 @@ import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '..
 import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './ModalCases.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/storybook-docs/lib/prop-groups.js';
 
 /** The stand-in screen the docs draw the overlay at: the Large mode, and a short page. */
 const SCREEN = { width: 1024, height: 520 };
@@ -72,7 +73,7 @@ export default {
     title: 'Components/Containers/Modal',
     component: Modal,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Modal, {
         children: { table: { disable: true } },
         style: { table: { disable: true } },
         onOpenChange: { table: { disable: true } },
@@ -81,19 +82,19 @@ export default {
         secondaryButton: { table: { disable: true } },
         title: {
             control: 'text',
-            table: { category: 'Slots' },
+            table: { },
         },
         width: {
             // The prop also takes a number or a CSS length; the options are the named widths.
             optionsUnchecked: true,
             control: 'inline-radio',
             options: MODAL_WIDTHS,
-            table: { category: 'Design' },
+            table: { },
         },
         height: {
             control: 'inline-radio',
             options: MODAL_HEIGHTS,
-            table: { category: 'Design' },
+            table: { },
         },
         id: {
             control: false,
@@ -103,7 +104,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 /** A 6-col, hug modal in its Blanket: the blanket, the pads and the modal centered. */
