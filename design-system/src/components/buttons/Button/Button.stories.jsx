@@ -686,8 +686,8 @@ AnchorHref.play = async ({ canvas }) => {
 };
 
 const ANATOMY_PARTS = [
-    { selector: '[data-testid="button-anatomy"]', label: 'Container', side: 'top', at: 'start', holds: true },
-    { selector: '[data-testid="button-anatomy"] .plus-btn-visual--before', label: 'Icon before', side: 'start', at: 'middle' },
+    { selector: '[data-testid="button-anatomy"]', label: 'Container', side: 'start', at: 'middle', holds: true },
+    { selector: '[data-testid="button-anatomy"] .plus-btn-visual--before', label: 'Icon before', side: 'top', at: 'middle' },
     { selector: '[data-testid="button-anatomy"] .plus-btn-text', label: 'Label', side: 'top', at: 'middle' },
     { selector: '[data-testid="button-anatomy"] .plus-btn-visual--after', label: 'Icon after', side: 'end', at: 'middle' },
 ];
