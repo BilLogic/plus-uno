@@ -185,10 +185,7 @@ export const LateCallOff = {
  */
 const OpenMenu = (props) => (
     <DocsOverlayBoundary containHeight>
-        {/* Room at the sides for the open menu's shadow. */}
-        <div style={{ paddingInline: 'var(--pad-x-lg)' }}>
-            <CallOffMenu row={MONDAY} defaultOpen {...props} />
-        </div>
+        <CallOffMenu row={MONDAY} defaultOpen {...props} />
     </DocsOverlayBoundary>
 );
 OpenMenu.propTypes = { isSent: PropTypes.bool };
