@@ -2213,7 +2213,7 @@ _Avoid_: "pill" as a name, "lozenge"
 
 **Count tag**:
 A label that shows a number.
-_Avoid_: "counter", "badge"
+_Avoid_: "counter", "badge" for a count
 
 **Tag**:
 A label a person can attach, filter by or remove: it names a category rather than a state. No color square unless `swatchBefore` opts in; `elemBefore` is its leading slot.
