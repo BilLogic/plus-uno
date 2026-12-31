@@ -307,7 +307,7 @@ export const MotionLibraryCard = ({
     const rate = fastForward * speed;
     useAutoRepeat(subjectRef, {
         enabled: repeats && !paused && Boolean(activeEvent),
-        rest: (BEAT * 3000) / rate,
+        rest: (BEAT * 5000) / rate,
         onRepeat: () => setReplayKey((n) => n + 1),
     });
 
