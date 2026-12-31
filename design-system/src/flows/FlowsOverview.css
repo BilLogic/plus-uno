@@ -43,15 +43,6 @@
     min-inline-size: 0;
 }
 
-/* The page scrolls, so the list shows every Flow of its phase, and each name in full. */
-.flows-overview__list .plus-list-box {
-    max-height: none;
-}
-
-.flows-overview__list .plus-option-row-label {
-    white-space: normal;
-}
-
 .flows-overview__header {
     display: flex;
     flex-wrap: wrap;
@@ -70,14 +61,16 @@
     gap: var(--stack-sm);
 }
 
+.flows-overview__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    max-inline-size: 80ch;
+}
+
 @container (max-width: 640px) {
     .flows-overview__split {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* Stacked, a long list would push the view far down, so it scrolls in place. */
-    .flows-overview__list .plus-list-box {
-        max-height: var(--dropdown-menu-max-height);
     }
 }
 

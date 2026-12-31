@@ -407,6 +407,7 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
     steps: [
         {
             number: 1,
+            title: 'Check next session',
             text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days. Anything taken, signed up for, or called off in Sessions shows here too; with two sessions today, the card moves on to the next when the first ends, and you can pick either on the timeline.',
             screen: 'Home/Overview',
             state: 'Tutor',
@@ -414,6 +415,7 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
         },
         {
             number: 2,
+            title: 'Review student group',
             text: 'Review the likely student group, notes, minutes, and skills against the goal, or select All students.',
             screen: 'Home/Overview',
             state: 'Tutor',
@@ -460,6 +462,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
     steps: [
         {
             number: 1,
+            title: 'Check session countdown',
             text: 'Open Home to check the countdown, school, teacher, You lead tag, day timeline, and Next 5 days.',
             screen: 'Home/Overview',
             state: 'Lead',
@@ -467,6 +470,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 2,
+            title: 'Retry loading sessions',
             text: 'If sessions fail to load, select Try again or get the Zoom link in Slack. The message stays until the sessions have loaded.',
             screen: 'Home/Overview',
             state: 'LeadError',
@@ -474,6 +478,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 3,
+            title: 'Review tutor roster',
             text: 'Review the Tutor roster seat count, likely students, and open To do items on Home.',
             screen: 'Home/Overview',
             state: 'Lead',
@@ -481,6 +486,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 4,
+            title: 'Join the session',
             text: 'Select Open session before the join window opens; 10 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Lead',
@@ -550,6 +556,7 @@ export const SETTLE_MY_TO_DO_LIST = {
     steps: [
         {
             number: 1,
+            title: 'Review due decisions',
             text: 'Review decisions and jobs in To do with their due dates and Unexcused this term counts.',
             screen: 'Home/Overview',
             state: 'Supervisor',
@@ -557,6 +564,7 @@ export const SETTLE_MY_TO_DO_LIST = {
         },
         {
             number: 2,
+            title: 'Filter by kind',
             text: 'Open the Kind filter to filter by All, Coaching, Training, Session management, or Tutors.',
             screen: 'Home/Overview',
             state: 'SupervisorFilter',
@@ -564,6 +572,7 @@ export const SETTLE_MY_TO_DO_LIST = {
         },
         {
             number: 3,
+            title: 'Act on a row',
             text: 'Each row is one line ending in a word. Decide opens the call-off Panel on Home, with the same Flag and Undo as in Sessions; Remind sends on Slack at once; Prep, See and Review lead to screens that are not built yet. A double press on a word acts once.',
             screen: 'Home/Overview',
             state: 'SupervisorFilter',

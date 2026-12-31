@@ -581,6 +581,7 @@ export const REASSIGN_STUDENTS_WHEN_A_TUTOR_IS_MISSING = {
     steps: [
         {
             number: 1,
+            title: 'Mark tutor absent',
             text: "In Roster, mark the tutor Absent. It says how many students need a tutor, and nobody moves yet.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
             state: 'RosterTutorAbsent',
@@ -588,6 +589,7 @@ export const REASSIGN_STUDENTS_WHEN_A_TUTOR_IS_MISSING = {
         },
         {
             number: 2,
+            title: 'Reassign the students',
             text: "Press Reassign. Each student goes to the tutor with the fewest students in the room, and Assignments opens with each moved student tagged. Undo puts them back.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
             state: 'Reassigned',
@@ -595,6 +597,7 @@ export const REASSIGN_STUDENTS_WHEN_A_TUTOR_IS_MISSING = {
         },
         {
             number: 3,
+            title: 'Tell the tutors',
             text: "Tell the tutors named in the message, in Zoom, that their lists changed. Copy assignments gives the new rooms; only moved students get another.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
             state: 'Reassigned',
@@ -602,6 +605,7 @@ export const REASSIGN_STUDENTS_WHEN_A_TUTOR_IS_MISSING = {
         },
         {
             number: 4,
+            title: 'Give a fill-in students',
             text: "If a fill-in tutor joins later, press Give students on their card and move students to them.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
             state: 'GiveStudents',

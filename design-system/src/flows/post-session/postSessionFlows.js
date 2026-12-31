@@ -25,6 +25,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
     steps: [
         {
             number: 1,
+            title: 'Read the top card',
             text: 'Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button. Before a first session there is no card: the page says "No reflections yet", when the first one is due, and links to the Help Center.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
@@ -32,6 +33,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 2,
+            title: 'Review past week',
             text: 'Review the Past week charts (Session ratings, Goal progress, and Needs support) built from submitted reflections.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
@@ -39,6 +41,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 3,
+            title: 'Scan all reflections',
             text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain where missed), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
@@ -46,6 +49,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 4,
+            title: "See you're caught up",
             text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" alone, with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Submitted',
@@ -427,6 +431,7 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
     steps: [
         {
             number: 1,
+            title: 'Open submitted reflection',
             text: 'In Reflections (with the Submitted pill or once caught up), click a submitted row to open the reflection read-only.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Submitted',
@@ -434,6 +439,7 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
         },
         {
             number: 2,
+            title: 'Select Edit reflection',
             text: 'Read the submitted Students answers as text with Saved and Edit reflection in the footer; clicking Edit reflection switches the step back to editable.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'StudentsView',
@@ -441,6 +447,7 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
         },
         {
             number: 3,
+            title: 'Save your changes',
             text: 'Change an answer and click Save changes, on whichever step the tracker has open; the changes are sent and the submitted view returns.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'StudentsView',
@@ -578,6 +585,7 @@ export const WORK_THROUGH_WHAT_I_OWE = {
     steps: [
         {
             number: 1,
+            title: 'Check open items',
             text: 'Check open items at the top of To do above items done this week, and use the All, To do and Done tabs to filter.',
             screen: 'Home/Overview',
             state: 'Tutor',
@@ -585,6 +593,7 @@ export const WORK_THROUGH_WHAT_I_OWE = {
         },
         {
             number: 2,
+            title: 'Start an open item',
             text: 'Select Write reflection or Start lesson on an open row, or Start lesson on the Certified Tutor row.',
             screen: 'Home/Overview',
             state: 'Tutor',

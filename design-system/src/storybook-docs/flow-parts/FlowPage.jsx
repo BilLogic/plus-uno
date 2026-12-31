@@ -271,6 +271,7 @@ FlowPage.propTypes = {
         steps: PropTypes.arrayOf(
             PropTypes.shape({
                 number: PropTypes.number,
+                title: PropTypes.string,
                 text: PropTypes.string.isRequired,
                 screen: PropTypes.string.isRequired,
                 state: PropTypes.string.isRequired,

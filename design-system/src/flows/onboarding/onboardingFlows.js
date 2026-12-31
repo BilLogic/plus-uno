@@ -235,6 +235,7 @@ export const LOG_OUT = {
     steps: [
         {
             number: 1,
+            title: 'Open account menu',
             text: 'Select the account row at the foot of the Sidebar to open the account menu.',
             screen: 'Home/Overview',
             state: 'TutorMenu',
@@ -242,6 +243,7 @@ export const LOG_OUT = {
         },
         {
             number: 2,
+            title: 'Choose Profile or Log out',
             text: 'Confirm your name and role in the header, then select Profile to open your profile or Log out to end the session.',
             screen: 'Home/Overview',
             state: 'TutorMenu',
@@ -249,6 +251,7 @@ export const LOG_OUT = {
         },
         {
             number: 3,
+            title: 'Return to Log in',
             text: 'Logging out returns to Log in.',
             screen: 'Login/Overview',
             state: 'LoggedOut',
