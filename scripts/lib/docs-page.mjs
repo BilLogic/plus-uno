@@ -816,6 +816,28 @@ export function sectionText(page, title) {
   return sectionNamed(page.sections, title)?.text ?? null;
 }
 
+/** The first heading titled `title` at any depth, with the text under it: `{level, text}`, or null. */
+function headingBlock(page, title) {
+  const lines = pageText(page).split('\n');
+  const heads = headingsOf(lines);
+  const at = heads.find((h) => h.title.toLowerCase() === title.toLowerCase());
+  if (!at) return null;
+  const end = heads.find((h) => h.line > at.line && h.level <= at.level)?.line ?? lines.length;
+  return { level: at.level, text: lines.slice(at.line + 1, end).join('\n').trim() };
+}
+
+/** The text without the headings in `titles` (lowercase) and what sits under each. */
+function withoutBlocks(text, titles) {
+  const lines = text.split('\n');
+  const heads = headingsOf(lines);
+  const drop = new Set();
+  for (const at of heads.filter((h) => titles.has(h.title.toLowerCase()))) {
+    const end = heads.find((h) => h.line > at.line && h.level <= at.level)?.line ?? lines.length;
+    for (let i = at.line; i < end; i++) drop.add(i);
+  }
+  return drop.size ? lines.filter((_, i) => !drop.has(i)).join('\n').trim() : text;
+}
+
 /**
  * A component whose docs page folded into another page reads that page through
  * its own `view`, so its doc and its rank are its own sections and not the
@@ -829,9 +851,13 @@ export function sectionText(page, title) {
 export function foldedViewOf(page, name) {
   const view = page.foldedFigmaMeta?.[name]?.view;
   if (!view) return page;
+  // The subsection may sit anywhere on the page, such as under the Code tab, so it reads as a `##` section wherever it is.
   const own = (title, suffix) => {
-    const sub = sectionNamed(page.sections, title)?.subsections.find((x) => x.title.toLowerCase() === `${view.prefix} ${suffix}`.toLowerCase());
-    return sub ? { title, level: sub.level - 1, text: sub.text, subsections: [] } : null;
+    const block = headingBlock(page, `${view.prefix} ${suffix}`);
+    if (!block) return null;
+    const shift = block.level - 3;
+    const text = shift > 0 ? block.text.replace(new RegExp(`^#{${shift}}(?=#{3,} )`, 'gm'), '') : block.text;
+    return { title, level: 2, text, subsections: [] };
   };
   const rules = page.rules.filter((r) => view.rules.includes(r.sentence));
   const best = rules.length
@@ -863,9 +889,10 @@ export function withoutFolded(page) {
   const foldedRules = new Set(folded.flatMap((v) => v.rules));
   const sections = page.sections.map((section) => {
     const subsections = section.subsections.filter((sub) => !ownTitles.has(sub.title.toLowerCase()) && !(section.title === 'Best practices' && foldedRules.has(sub.title)));
-    if (subsections.length === section.subsections.length) return section;
+    const trimmed = subsections.map((sub) => ({ ...sub, text: withoutBlocks(sub.text, ownTitles) }));
+    if (trimmed.length === section.subsections.length && trimmed.every((sub, i) => sub.text === section.subsections[i].text)) return section;
     const lead = section.text.split(/(?:^|\n)#{3,} /)[0];
-    return { ...section, subsections, text: [lead, ...subsections.map((sub) => `${'#'.repeat(sub.level)} ${sub.title}\n\n${sub.text}`)].join('\n\n').trim() };
+    return { ...section, subsections: trimmed, text: [lead, ...trimmed.map((sub) => `${'#'.repeat(sub.level)} ${sub.title}\n\n${sub.text}`)].join('\n\n').trim() };
   });
   return { ...page, sections, rules: page.rules.filter((r) => !foldedRules.has(r.sentence)) };
 }
