@@ -7,7 +7,6 @@ import * as ModalStories from './Modal.stories.jsx';
 import * as DialogStories from '../../messaging/Dialog/Dialog.stories.jsx';
 import * as HeadingOutlineStories from '../HeadingOutline.stories.jsx';
 import { DIALOG_WIDTHS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS } from '../../messaging/Dialog';
-import { READ_FIRST_MS } from '@/lib/readFirst';
 import { DocsCanvasShell, DsCanvasQuiet } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 import {
@@ -425,7 +424,7 @@ When an AI agent needs your approval, only one question is on screen at a time.
 - In an open Modal, the question replaces the content. The answer brings the content back, with focus on the button the question was about.
 - With no Modal open, the question is a confirm of its own.
 - Nothing else opens until the person answers. Only a Flag still shows.
-- A question takes a press only after {READ_FIRST_MS / 1000} seconds on screen, so a double press never answers two.
+- A question takes a press only after 0.7 seconds on screen, so a double press never answers two.
 - After the answer, the content ignores presses for the same time. Typing still goes through.
 
 ### Dialog

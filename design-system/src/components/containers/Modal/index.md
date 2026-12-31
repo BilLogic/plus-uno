@@ -55,7 +55,7 @@ When an AI agent needs your approval, only one question is on screen at a time.
 - In an open Modal, the question replaces the content. The answer brings the content back, with focus on the button the question was about.
 - With no Modal open, the question is a confirm of its own.
 - Nothing else opens until the person answers. Only a Flag still shows.
-- A question takes a press only after  seconds on screen, so a double press never answers two.
+- A question takes a press only after 0.7 seconds on screen, so a double press never answers two.
 - After the answer, the content ignores presses for the same time. Typing still goes through.
 
 ### Dialog
