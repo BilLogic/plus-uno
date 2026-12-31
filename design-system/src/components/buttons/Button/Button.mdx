@@ -200,6 +200,30 @@ A button triggers an action. Its label tells people what happens next.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Button } from '@/components';
+
+<Button appearance="primary" text="Book session" onClick={bookSession} />
+
+<Button text="Reschedule" iconBefore="calendar" onClick={reschedule} />
+
+<Button appearance="danger" text="Delete recording" isLoading={deleting} onClick={deleteRecording} />
+```
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -216,6 +240,9 @@ Use `Button` for an action on the current page, such as submitting a form, marki
     dontExample={<FigureRow><Button appearance="primary" text="View schedule" /><Button appearance="primary" text="Book session" /></FigureRow>}
     dontCaption="Don't put two primary buttons in one area; they compete."
 />
+
+<details>
+<summary>When to use each appearance</summary>
 
 ### Appearance guidance
 
@@ -235,6 +262,8 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 <tr><td>AI</td><td>The main action that calls AI in a region. Example: "Generate summary".</td></tr>
 </tbody>
 </DocsTable>
+
+</details>
 
 </div>
 
@@ -264,6 +293,9 @@ Use `Button` for an action on the current page, such as submitting a form, marki
 5. **Spinner** (loading only). Takes the place of the label and icons, in the label color.
 
 Most buttons need no icon. Add one only when its meaning is established, such as `plus` for add.
+
+<details>
+<summary>States and tokens</summary>
 
 ### States
 
@@ -304,6 +336,8 @@ Most buttons need no icon. Add one only when its meaning is established, such as
 <tr><td>Icon size</td><td>16: <code>--icon-md</code>, also the spinner. Chevrons and angles 12: <code>--icon-sm</code>.</td></tr>
 </tbody>
 </DocsTable>
+
+</details>
 
 </div>
 

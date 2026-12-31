@@ -164,6 +164,18 @@ Most buttons need no icon. Add one only when its meaning is established, such as
 | Label | Body/default at the medium weight. |
 | Icon size | 16: `--icon-md`, also the spinner. Chevrons and angles 12: `--icon-sm`. |
 
+## Setup
+
+```jsx
+import { Button } from '@/components';
+
+<Button appearance="primary" text="Book session" onClick={bookSession} />
+
+<Button text="Reschedule" iconBefore="calendar" onClick={reschedule} />
+
+<Button appearance="danger" text="Delete recording" isLoading={deleting} onClick={deleteRecording} />
+```
+
 ## Content guidelines
 
 | Do | Don't |

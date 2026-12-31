@@ -376,6 +376,20 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 ## Slots
 
+```jsx
+import { Table } from '@/components';
+
+<Table
+    title="Students"
+    count="340 students"
+    kind="static"
+    tableProps={{
+        headers: ['Student', 'Tutor'],
+        rows: [['Ava Thompson', 'Priya Nair']],
+    }}
+/>
+```
+
 <DocsTable>
 <thead>
 <tr><th>Slot</th><th>What goes in it</th></tr>
@@ -392,12 +406,13 @@ import * as ReflectionsTableScreenStories from '../../../screens/admin/sessions/
 
 Pick `StaticTable`, `DynamicTable` or `TreeTable`. Pass `kind` and `tableProps`, or pass your own table as `children`.
 
-`<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`
-
 Every other prop, such as `title` or `actions`, goes to the Section.
 
 - **Names.** Name a Dynamic or Tree table with `label`, or a Dynamic table with `caption`. `label` on `Table` names only the empty state box.
 - **Title column.** Set `titleColumn` on a Static table. Other tables use the first column.
+
+<details>
+<summary>Code for each table type</summary>
 
 ### Static table code
 
@@ -530,6 +545,11 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 - **Typed values.** Closing a row removes its children from the page. Keep any value typed in a nested row in your own state.
 - **Retry.** After a failed load, closing and reopening the parent also tries again.
 
+</details>
+
+<details>
+<summary>Tokens</summary>
+
 ### Table tokens
 
 <DocsTable>
@@ -606,6 +626,8 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 </tbody>
 </DocsTable>
 
+</details>
+
 </div>
 
 </div>
@@ -623,12 +645,12 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 Use a table, or data grid, to compare records across the same columns, with sorting and paging when the list needs them. Place it in a Section, spanning its full width. See <DocsLink id="components-containers-section">Section with a table</DocsLink>.
 
 <DoDontPair
-    doExample={<PlainTable />}
-    doCode={CODE.PlainTable}
-    doCaption="Span the Section, directly under its header."
-    dontExample={<FramedTable />}
-    dontCode={CODE.FramedTable}
-    dontCaption="Don’t add a frame or card, which breaks alignment with the header."
+    doExample={<DynamicRoster />}
+    doCode={CODE.DynamicRoster}
+    doCaption="Give a roster sorting, selection, paging and bulk actions."
+    dontExample={<RosterAsStatic />}
+    dontCode={CODE.RosterAsStatic}
+    dontCaption="Don’t put hundreds of students in one long Static table."
 />
 
 ### Type guidance
@@ -823,18 +845,20 @@ The Section gives the table its title and a place for search, filters and action
 
 <RuleTag kind="review" />
 
+<DoDontPair
+    doExample={<PlainTable />}
+    doCode={CODE.PlainTable}
+    doCaption="Span the Section, directly under its header."
+    dontExample={<FramedTable />}
+    dontCode={CODE.FramedTable}
+    dontCaption="Don’t add a frame or card, which breaks alignment with the header."
+/>
+
 ### Use a Dynamic table to act on rows.
 
 <RuleTag kind="review" />
 
-<DoDontPair
-    doExample={<DynamicRoster />}
-    doCode={CODE.DynamicRoster}
-    doCaption="Give a roster sorting, selection, paging and bulk actions."
-    dontExample={<RosterAsStatic />}
-    dontCode={CODE.RosterAsStatic}
-    dontCaption="Don’t put hundreds of students in one long Static table."
-/>
+Acting on rows means sorting, filtering, selecting, paging or row actions.
 
 ### Use a Tree table for a hierarchy.
 

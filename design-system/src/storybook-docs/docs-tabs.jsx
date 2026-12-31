@@ -260,7 +260,7 @@ function AgentViewPanel({ entry }) {
  *   and are not renameable.
  * @param {React.ReactNode} props.children One `<DocsTab tab="examples">` and, when
  *   the page has usage content, one `<DocsTab tab="usage">`. A container page adds
- *   one `<DocsTab tab="code">` for its Slots table, drawn between the import line
+ *   one `<DocsTab tab="code">` for its Slots table (or a `## Setup` snippet), drawn between the import line
  *   and the props table.
  */
 export function DocsTabs({ of, examplesTitle, children }) {

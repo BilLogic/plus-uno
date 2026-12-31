@@ -26,8 +26,8 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 Use a table, or data grid, to compare records across the same columns, with sorting and paging when the list needs them. Place it in a Section, spanning its full width. See Section with a table.
 
-Do: Span the Section, directly under its header.
-Don't: Don’t add a frame or card, which breaks alignment with the header.
+Do: Give a roster sorting, selection, paging and bulk actions.
+Don't: Don’t put hundreds of students in one long Static table.
 
 ### Type guidance
 
@@ -101,12 +101,14 @@ Table reads these motion tokens and no literal duration or curve.
 
 The Section gives the table its title and a place for search, filters and actions.
 
+Do: Span the Section, directly under its header.
+Don't: Don’t add a frame or card, which breaks alignment with the header.
+
 ### Use a Dynamic table to act on rows. {#use-a-dynamic-table-to-act-on-rows}
 
 **Checked:** Review
 
-Do: Give a roster sorting, selection, paging and bulk actions.
-Don't: Don’t put hundreds of students in one long Static table.
+Acting on rows means sorting, filtering, selecting, paging or row actions.
 
 ### Use a Tree table for a hierarchy. {#use-a-tree-table-for-a-hierarchy}
 
@@ -356,6 +358,20 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 
 ## Slots
 
+```jsx
+import { Table } from '@/components';
+
+<Table
+    title="Students"
+    count="340 students"
+    kind="static"
+    tableProps={{
+        headers: ['Student', 'Tutor'],
+        rows: [['Ava Thompson', 'Priya Nair']],
+    }}
+/>
+```
+
 | Slot | What goes in it |
 | --- | --- |
 | `children` | The table itself. It wins over `kind`. |
@@ -366,8 +382,6 @@ Row states sit on top of a cell’s fill, so the fill still shows.
 ### Table setup
 
 Pick `StaticTable`, `DynamicTable` or `TreeTable`. Pass `kind` and `tableProps`, or pass your own table as `children`.
-
-`<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`
 
 Every other prop, such as `title` or `actions`, goes to the Section.
 
