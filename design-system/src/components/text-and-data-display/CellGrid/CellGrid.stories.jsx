@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import CellGrid from './CellGrid';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const columns = [
     { key: 'mon', label: 'Monday' },
@@ -23,7 +24,7 @@ export default {
     parameters: {
         docs: { description: { component: 'Cells to type or paste many values into.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(CellGrid, {
         columns: { control: false },
         rowLabels: { control: false },
         cornerLabel: { control: 'text' },
@@ -34,7 +35,7 @@ export default {
         readOnly: { control: 'boolean' },
         disabled: { control: 'boolean' },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => <CellGrid {...roster} />;

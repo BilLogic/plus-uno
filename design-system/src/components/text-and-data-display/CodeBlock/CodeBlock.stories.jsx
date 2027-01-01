@@ -6,6 +6,7 @@ import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 
 import CodeBlock from './CodeBlock';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `CodeBlock` -- several lines of code, with line numbers, highlighted lines,
@@ -31,7 +32,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(CodeBlock, {
         text: { control: 'text' },
         language: { control: 'text' },
         showLineNumbers: { control: 'boolean' },
@@ -39,7 +40,7 @@ export default {
         wrap: { control: 'boolean' },
         label: { control: 'text' },
         className: { control: false },
-    },
+    }),
 };
 
 const SNIPPET = `const session = await getSession(id);

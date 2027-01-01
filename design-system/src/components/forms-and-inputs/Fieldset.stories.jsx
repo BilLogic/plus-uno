@@ -3,6 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import Fieldset from './Fieldset';
 import Checkbox from './Checkbox';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Fieldset',
@@ -15,14 +16,14 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Fieldset, {
         children: { table: { disable: true } },
         legend: { control: 'text', table: { category: 'Content' } },
         labelMarker: { control: 'radio', options: ['optional', 'required'], table: { category: 'Content' } },
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         required: { control: 'boolean', table: { category: 'Behavior' } },
         error: { control: 'text', table: { category: 'Behavior' } },
-    },
+    }),
 };
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', maxWidth: '480px' /* demo frame */ };

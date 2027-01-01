@@ -16,44 +16,42 @@ A row of avatars that overlap, with the rest behind a `+n`. The group owns what 
 
 ## Usage
 
-Use `AvatarGroup` for a short set of people that would crowd a line: the
-attendees of a session, the members of a team. Past `max`, the rest fold into
-a `+n` menu, reachable by name.
+Use `AvatarGroup` for a short set of people that would crowd a line, such as session attendees or team members.
+Past `max`, the rest fold into a `+n` menu, reachable by name.
+
+Do: Show a handful, with the rest behind the +n.
+Don't: Don't fold most of a roster behind +n; link to the list.
 
 ## Alternatives
 
-- For a single person or agent with room to name each person beside their picture, use `Avatar`.
+- For a single person or agent with room to name each beside their picture, use `Avatar`.
 - For the signed-in person with a name and a role, use `Sidebar`.
 
 ## Best practices
 
 ### Let the group set the size, and the type the shape. {#let-the-group-set-the-size-and-the-type-the-shape}
 
-`AvatarGroup` passes its `size` to every `Avatar` child, so the row stays even
-when a child sets its own. Leave `shape` out: people stay round, and agents and
-teams square.
+Set `size` on the group, and it overrides each child's own, so the row stays even.
+Leave `shape` out, so people stay round and agents and teams square.
 
-Do: The group sets one size for every child.
-Don't: Children that set their own size, which the group ignores.
+Do: Let the group set one size for every child.
+Don't: Don't size children one by one; the group ignores it.
 
 ### Count the `+n` slot inside `max`. {#count-the-n-slot-inside-max}
 
-Five people with `max={5}` show all five; a sixth pushes one into the overflow
-slot — `max` is the most slots the row ever shows, the `+n` included.
+`max` is the most slots the row ever shows, the `+n` included.
+Five people with `max={5}` show all five; a sixth pushes one into the overflow slot.
 
-Do: Three people fit in the cap with no +n.
-Don't: A fourth person shows two avatars and +n, because the +n takes a slot.
+Do: Expect no +n when three people fit a max of three.
+Don't: Don't expect three faces with four people; the +n takes a slot.
 
 ### Fold the rest into `+n`, never past the row. {#fold-the-rest-into-n-never-past-the-row}
 
-The group never outgrows its row: people past `max` go behind `+n`, listed by name, and a name longer than the menu ends in an ellipsis with a Tooltip. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The group never outgrows its row. People past `max` go behind `+n`, listed by name. A name longer than the menu ends in an ellipsis with a Tooltip. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Keep the group short. {#keep-the-group-short}
 
 Use it for a handful of people. For a roster, link to the list instead of folding sixty names behind `+n`.
-
-Do: A handful, with the rest behind the +n.
-Don't: Folding most of a roster behind +n: link to the list instead.
 
 ## Accessibility
 
@@ -75,7 +73,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 
 ## Parts
 
-1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and keeps its type's shape, overlapping by an eighth. The letters of a covered avatar move 2 toward the part that shows. At 24 the widest pairs, such as WC, still touch the next avatar.
+1. **Avatars.** Up to `max` show. When people overflow, `max` minus one show, plus the `+n`. Each takes the group's size and keeps its type's shape. They overlap by an eighth. The letters of a covered avatar move 2 toward the part that shows. At 24 the widest pairs, such as WC, still touch the next avatar.
 2. **Ring.** A surface-colored ring around each avatar that separates neighbors.
 3. **Overflow.** A gray `+n` button that opens a menu of the people left out, by name.
 
@@ -84,10 +82,21 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | State | What changes |
 | --- | --- |
 | Rest | Overlapping avatars; the `+n` in `--ds-background-accent-gray-subtler`. |
-| Hovered | The `+n` takes `--ds-interaction-hovered` over its gray, so its number still reads. The avatars do not change. |
+| Hovered | The `+n` moves one quiet gray step: it takes `--ds-interaction-hovered` over its gray, so its number still reads in light and dark. The avatars do not change. |
 | Pressed | Opens the menu and sets `aria-expanded`. Escape closes it. |
 | Focused | Shows the focus ring on the `+n` for keyboard focus; see Border. |
 | Disabled | None. With nothing to fold there is no `+n`, only pictures. |
+
+## Setup
+
+```jsx
+import { Avatar, AvatarGroup } from '@/components';
+
+<AvatarGroup label="Session attendees" max={5}>
+    <Avatar name="Jane Park" />
+    <Avatar name="Sam Lee" />
+</AvatarGroup>
+```
 
 ### Tokens
 
@@ -107,24 +116,25 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 
 ## Examples
 
-- **Sizes** (Overview). Six sizes, the same as `Avatar`. 16 to 40 are the Media sizes; 96 and 128 are for profiles.
-- **Covered initials** (Overview). Avatars overlap by an eighth, and covered letters move toward the part that shows. The `+n` is on top, so its number stays in the middle.
-- **Group types** (Shape and color). Each avatar keeps its type's shape and color. The `+n` is square when everyone in the row is.
-- **Group size and shape** (Shape and color). A size or shape set on the group wins over each avatar's own.
-- **Group fits** (Group). Within `max` there is no `+n`.
-- **Overflow** (Group). Collapse: past the maximum the rest fold into a +n. Select +n to open the menu of hidden people, each listed by name; a long name ends in an ellipsis with its full text in a Tooltip.
-- **Rest** (State). The `+n` is the only part of the group that is a control.
-- **Disabled** (State). With nothing to fold there is no control at all.
+- **Sizes** (Overview). Pick from the same six sizes as `Avatar`: 16 to 40 are the Media sizes, 96 and 128 are for profiles.
+- **Covered initials** (Overview). Covered letters move toward the part that shows, while the `+n` on top keeps its number centered.
+- **Group types** (Shape and color). Mix types in a row, where each avatar keeps its type's shape and color and the `+n` is square only when everyone is.
+- **Group size and shape** (Shape and color). Set a size or shape on the group to override each avatar's own.
+- **Group fits** (Group). Everyone shows and there is no `+n` when the row is within `max`.
+- **Overflow** (Group). Past the maximum, select +n to list the hidden people by name, where a long name ends in an ellipsis with a Tooltip.
+- **Rest** (State). At rest, the `+n` is the only part of the group that is a control.
+- **Disabled** (State). With nothing to fold, there is no control at all.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `children` | node | — | `Avatar` elements. |
-| `max` | number | `5` | The most avatars on the row, counting the `+n`. Default 5. |
+| **Options**: what you set | | | |
 | `size` | enum | `32` | One size for the whole row; it overrides each avatar's own. |
-| `shape` | enum | — | One shape for the whole row. Without it each avatar keeps its own type's shape. |
+| `children` | node | — | `Avatar` elements. |
 | `label` | string | — | Names the group for assistive technology: "Session attendees". |
+| `max` | number | `5` | The most avatars on the row, counting the `+n`. Default 5. |
+| `shape` | enum | — | One shape for the whole row. Without it each avatar keeps its own type's shape. |
 | `overflowLabel` | func | — | Formats the overflow's visible text. Defaults to `+n`. |
 | `className` | string | `''` | Extra class names added to the group element beside the component's own. |
 

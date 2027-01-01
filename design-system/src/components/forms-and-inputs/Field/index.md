@@ -22,7 +22,7 @@ Also asked as: label wrapper, error message.
 
 ## Usage
 
-Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption, so putting one inside `Field` names it twice.
+Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption. Putting one inside `Field` names it twice.
 
 ## Motion
 
@@ -34,7 +34,7 @@ Field reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a group of controls under one name, use `Fieldset`.
+- For one name over a group of controls, use `Fieldset`.
 
 ## Best practices
 
@@ -69,28 +69,40 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 2. **Control.** The one child.
 3. **Caption** (optional). Help, a warning, a confirmation or an error.
 
+## Setup
+
+```jsx
+import { Field, Listbox } from '@/components';
+
+<Field label="Room" caption="Pick where you will tutor" invalid={hasError} errorMessage="Pick a room">
+    <Listbox invalid={hasError} options={['Room 101', 'Library']} />
+</Field>
+```
+
 ## Examples
 
-- **Help, error, warning, success and disabled** (State). The same captions every PLUS field draws.
+- **Help, error, warning, success and disabled** (State). Shows the caption for each state, drawn as every PLUS field draws it.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | The control's id. One is made when you leave it out. |
+| **Options**: what you set | | | |
 | `label` | node (required) | — | Names the control. |
+| `caption` | node | — | Standing help under the control. A message takes its place. |
+| `children` | element or func (required) | — | The control, or a function called with the props to put on it. |
 | `labelMarker` | enum | — | Marks the form's minority case after the label. |
 | `isLabelHidden` | bool | `false` | Keeps the label for a screen reader and takes it out of sight. |
 | `info` | node | — | Text for an info tooltip beside the label. |
-| `caption` | node | — | Standing help under the control. A message takes its place. |
+| `id` | string | — | The control's id. One is made when you leave it out. |
+| `className` | string | `''` | Extra class names for the outer element. |
+| **State**: how it is now | | | |
 | `invalid` | bool | `false` | Draws the error and sets `aria-invalid`; `errorMessage` says why, and is announced. |
 | `errorMessage` | node | — | Shown in place of `caption` when `invalid` is true. |
 | `warningMessage` | node | — | A warning under the control. The value is accepted. |
 | `successMessage` | node | — | A confirmation under the control. |
 | `required` | bool | `false` | Tells a screen reader the control has to be filled in. |
 | `disabled` | bool | `false` | Greys the label and tells the control. |
-| `className` | string | `''` | Extra class names for the outer element. |
-| `children` | element or func (required) | — | The control, or a function called with the props to put on it. |
 
 ## Variants
 

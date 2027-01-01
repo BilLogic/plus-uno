@@ -6,6 +6,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { expectOnFirstLine } from '../../_internal/linePlays';
 import SortableList from './SortableList';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
   title: 'Components/Text and data display/Sortable list',
@@ -18,7 +19,7 @@ export default {
       },
     },
   },
-  argTypes: {
+  argTypes: groupArgTypes(SortableList, {
     items: { control: false },
     value: { control: false },
     defaultValue: { control: false },
@@ -28,7 +29,7 @@ export default {
     numbered: { control: 'boolean' },
     disabled: { control: 'boolean' },
     className: { control: false },
-  },
+  }),
 };
 
 const px = (value) => Number.parseFloat(value);

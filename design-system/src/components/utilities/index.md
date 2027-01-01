@@ -9,18 +9,18 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Preferences](Preferences/index.md)** — Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
-  - For light or dark, use `ThemeControl`.
-- **[ScrollBar](ScrollBar/index.md)** — Use `ScrollBar` when a region has to scroll inside a page that does not — a long list in a fixed panel, a wide table in a narrow column. It caps the height, and turns on overflow.
-  - For a long list that should page rather than scroll, use `Pagination`.
-  - For content the user opens rather than scrolls past, use `Accordion`.
-- **[Separator](Separator/index.md)** — Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
-  - For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
+- **[Preferences](Preferences/index.md)** — Use `Preferences` for a choice a person should find as they left it: list or grid, or how dense a table is. The choice is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
+  - For a light or dark choice, use `ThemeControl`.
+- **[ScrollBar](ScrollBar/index.md)** — Use `ScrollBar` when a region must scroll inside a page that does not, such as a long list in a fixed panel or a wide table in a narrow column.
+  - For a long list that pages instead of scrolling, use `Pagination`.
+  - For content people open instead of scrolling past, use `Accordion`.
+- **[Separator](Separator/index.md)** — Use `Separator` for a line between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
+  - For groups that each have a title and enough space between them, use `Section` or `Card`.
   - For lines between the rows of a list or table, use `Accordion`, `SettingRow` or `Table`, which draw their own.
-  - For groups of rows in a menu, use `DropdownMenu`, whose sections can draw a line of their own.
-- **[SplitView](SplitView/index.md)** — Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as "Resize transcript". Sizes are percentages, or strings such as `"240px"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser. When nobody needs to change the sizes, use a plain layout.
+  - For groups of rows in a menu, use `DropdownMenu`, whose sections can draw a line.
+- **[SplitView](SplitView/index.md)** — Use `SplitView` for panes whose sizes people change. Put a `SplitViewHandle` between each two `SplitViewPane`s. When nobody needs to change the sizes, use a plain layout.
   - For a resizable panel docked beside the page, use `Frame` and its Panel area.
-- **[VisuallyHidden](VisuallyHidden/index.md)** — Use `VisuallyHidden` when the words a screen reader needs are not words a sighted person needs: the name of an icon-only button, the title of a table column that holds only checkboxes, the count in a status message, a table caption the layout already explains.
+- **[VisuallyHidden](VisuallyHidden/index.md)** — Use `VisuallyHidden` for words only a screen reader needs: the name of an icon-only button, the title of a checkbox-only table column, the count in a status message or a table caption the layout already explains.
   - For an icon-only button that already takes a required `label` prop, use `IconButton`.
   - For a short visible label on hover and focus over a control, use `Tooltip`.
 

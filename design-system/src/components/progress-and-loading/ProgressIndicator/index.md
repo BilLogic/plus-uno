@@ -18,11 +18,11 @@ Also asked as: dots, carousel dots, step dots, slide marker.
 
 ## Usage
 
-Use `ProgressIndicator` for a short sequence where position matters more than
-the name of each step — a carousel, an onboarding flight, a slide deck.
+Use `ProgressIndicator` for a short sequence where position matters more than each step's name, such as a carousel, an onboarding flight or a slide deck.
+When steps move on by themselves, show the timed bar so people see the time left.
 
-When each step lasts a set time and moves on by itself, pass `progress` so the
-current marker shows how much of its time is left.
+Do: Show a handful of steps, so the current one is easy to find.
+Don't: Don't show two dozen steps; the current one gets lost.
 
 ## Motion
 
@@ -41,49 +41,33 @@ ProgressIndicator reads these motion tokens and no literal duration or curve.
 
 ### Pass `onSelect` only when jumping ahead makes sense. {#pass-onselect-only-when-jumping-ahead-makes-sense}
 
-Without `onSelect` the markers are decorative and only `aria-current` marks the active one. With it, every marker becomes a button a person can press to jump there directly. That suits a carousel, not a linear flow someone must complete in order.
+Buttons suit a carousel, not a flow people must finish in order. Without `onSelect`, the markers only show the current step.
 
-Do: Interactive markers on a carousel, where any slide can be opened.
-Don't: Interactive markers on a flow that must be finished in order.
-
-```jsx
-<ProgressIndicator
-    values={slides}
-    selectedIndex={index}
-    onSelect={({ index }) => setIndex(index)}
-    ariaControls="carousel-panel"
-/>
-```
+Do: Make markers buttons on a carousel, where any slide can open.
+Don't: Don't make markers buttons in a flow finished in order.
 
 ### Keep the number of steps small. {#keep-the-number-of-steps-small}
 
 A short row reads at a glance. With many steps, position stops being readable.
 
-Do: A handful of steps, so the current one is easy to find.
-Don't: Two dozen steps, where the current one is lost in the row.
-
 ### Match the appearance to the surface. {#match-the-appearance-to-the-surface}
 
-`inverted` is for a dark surface; on a light one use `default`, `primary` or `help`.
+Use `inverted` on a dark surface. On a light one, use `default`, `primary` or `help`.
 
-Do: Inverted indicator on a dark ground.
-Don't: Inverted indicator on a light surface, where it vanishes.
+Do: Use the inverted indicator on a dark ground.
+Don't: Don't put it on a light surface, where it vanishes.
 
 ### Use `values` to supply the step count and each button's accessible name. {#use-values-to-supply-the-step-count-and-each-button-s-accessible-name}
 
-The array's content never renders visually. Its length becomes the number of step markers, and when `onSelect` is set each entry becomes a button's accessible name.
+The entries never show on screen. Their number sets the marker count. With `onSelect`, each entry names its button.
 
 ## Accessibility
 
-- **A named group.** The row has `role="group"` with a `label` ("Progress" by
-  default), so a screen reader announces the markers as one group.
-- **The current step is `aria-current="step"`.** This is the only state a
-  non-interactive indicator exposes.
-- **Interactive markers are real buttons**, each named from its `values` entry
-  and linked to the content it controls with `ariaControls`.
-- **The bar is hidden from assistive technology.** Its fill is a picture of
-  time; `aria-current` still names the current step.
-- **Reduced motion shows the bar full**, so nothing slides on screen.
+- **A named group.** The row has `role="group"` with a `label`, "Progress" by default. Screen readers announce the markers as one group.
+- **The current step is `aria-current="step"`.** This is the only state a non-interactive indicator exposes.
+- **Interactive markers are real buttons.** Each is named from its `values` entry and linked to its content with `ariaControls`.
+- **The bar is hidden from assistive technology.** Its fill is a picture of time; `aria-current` still names the current step.
+- **Reduced motion shows the bar full,** so nothing slides on screen.
 
 ## Related
 
@@ -93,21 +77,37 @@ Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` �
 
 ## Parts
 
-1. **Step marker.** One circle per step (`8` or `12` across), on the bold border ground.
-2. **Current marker.** A pill `--control-md` long, on the brand ground (discovery for help, inverse icon for inverted), with `aria-current="step"`. Its shape marks the step, so it does not rely on color alone.
+1. **Step marker.** One circle per step, `8` or `12` across, on the bold border ground.
+2. **Current marker.** A longer pill on the brand color: discovery for help, inverse icon for inverted. Its shape marks the step, so color is not the only cue.
 3. **Group.** The row, named by `label`.
-4. **Bar.** With `progress`, the current pill draws a bar: its ground is the same neutral track as `ProgressBar`, and the fill slides in from the start edge with its end round all the way. Under reduced motion it shows full.
-5. **Target.** A marker that is a button keeps a `--control-sm` target, so the gap between buttons widens to fit it.
+4. **Bar.** With `progress`, the current pill shows a bar on the same neutral track as `ProgressBar`. The fill slides in from the start edge with a round end. Under reduced motion it shows full.
+5. **Target.** A marker that is a button keeps a larger press target, so the gap between buttons widens.
 
 ### States
 
 | State | What changes |
 | --- | --- |
 | Rest | The bold border ground; the current marker is on its appearance ground. |
-| Hovered | Interactive only: an unselected marker takes the subtle icon ground. |
+| Hovered | Interactive only: an unselected marker takes the subtle icon ground. The current marker keeps its ground. |
 | Pressed | Interactive only: an unselected marker takes the default icon ground. |
-| Focused | Interactive only: shows the focus ring; see Border. |
+| Focused | Interactive only: Tab reaches each marker and shows the focus ring; see Border. |
 | Disabled | A progress indicator has no disabled state; without `onSelect` it is decorative. |
+
+## Setup
+
+```jsx
+import { ProgressIndicator } from '@/components';
+
+<ProgressIndicator
+    values={slides}
+    selectedIndex={index}
+    onSelect={({ index }) => setIndex(index)}
+    ariaControls="carousel-panel"
+/>
+```
+
+- `progress` times the current step. It fills the bar to a fraction from 0 to 1. Pass `1` for a step with no clock, so the bar shows full.
+- `onSelect` turns every marker into a button. Without it, Tab skips the markers.
 
 ### Tokens
 
@@ -119,6 +119,7 @@ Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` �
 | Size | `--progress-indicator-dot-size-8`, `--progress-indicator-dot-size-12` |
 | Bar | The current pill; track `--ds-background-neutral-hovered`, `--ds-background-inverse-subtle` for inverted, fill the current marker's color |
 | Gap | `--inline-md`, `--inline-sm`, `--stack-sm`; between buttons at least `--control-sm` less the marker |
+| Press target | `--control-sm` |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
 
 ## Content guidelines
@@ -131,29 +132,32 @@ Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` �
 
 ## Examples
 
-- **Default** (Appearance). Four steps, the second one current.
-- **Appearances** (Appearance). `default`, `primary` and `help` for light surfaces; `inverted` for a dark one.
-- **Size** (Size and spacing). `size` sets the marker diameter, 8 or 12.
-- **Spacing** (Size and spacing). `spacing` sets the gap between markers: `spacious` 12, `default` 8 (the default) or `compact` 4.
-- **Progress** (Timed bar). With `progress`, the current pill draws a bar whose fill slides in to that fraction, from 0 to 1. A step with no clock passes `1`, so the bar shows full.
-- **On a clock** (Timed bar). A clock drives `progress`: the bar fills over the step's time, then the next marker becomes the pill and starts over. A carousel that moves on its own works this way.
-- **Timed and selectable** (Timed bar). With `onSelect` as well, every marker is a button a person can press to jump there.
-- **Rest** (State). Markers on the bold border ground; the current step is a brand pill.
-- **Disabled** (State). No disabled state. Without `onSelect` the markers are not buttons and Tab skips them.
+- **Default** (Appearance). Use default markers for a short sequence on a light surface.
+- **Appearances** (Appearance). Use `default`, `primary` or `help` on light surfaces and `inverted` on a dark one.
+- **Size** (Size and spacing). Set `size` to pick a marker diameter of 8 or 12.
+- **Spacing** (Size and spacing). Set `spacing` for the gap between markers: `spacious` 12, `default` 8 or `compact` 4.
+- **Progress** (Timed bar). Show a bar in the current marker when a step has a set time.
+- **On a clock** (Timed bar). Use a clock for a carousel: the bar fills, then the next marker starts over.
+- **Timed and selectable** (Timed bar). Make the markers buttons too when people may jump to a step.
+- **Rest** (State). Nothing is pointed at; the current step shows as a brand pill.
+- **Disabled** (State). There is no disabled state; markers that are not buttons are skipped by Tab.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `values` | array (required) | — | — |
-| `selectedIndex` | number (required) | — | — |
+| **Options**: what you set | | | |
 | `appearance` | enum | `'default'` | — |
 | `size` | enum | `8` | — |
 | `spacing` | enum | `'default'` | — |
-| `onSelect` | func | — | — |
-| `ariaControls` | string | — | — |
 | `label` | string | `'Progress'` | — |
+| `values` | array (required) | — | — |
+| `ariaControls` | string | — | — |
+| **State**: how it is now | | | |
+| `selectedIndex` | number (required) | — | — |
 | `progress` | number | — | Times the current step: its pill draws a bar filled to this fraction, 0 to 1. Pass `1` for a step with no clock. |
+| **Events**: what changes it | | | |
+| `onSelect` | func | — | — |
 
 ## Variants
 

@@ -7,51 +7,51 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[AiChat](AiChat/index.md)** — Use AI chat to ask about the current page. Choose a mode for the task.
+- **[AiChat](AiChat/index.md)** — Use `AiChat` for questions about the current page, in a popup, Panel or full screen.
   - For one reply on its own, use `AiMessage`.
   - For the field alone, use `PromptInput`.
   - For suggested prompts before anyone types, use `PromptStarters`.
-- **[AiIcon](AiIcon/index.md)** — Use `AiIcon` for AI actions. For other actions, use a plain Font Awesome Free glyph.
-  - For an action that is not an AI action, use `Icon`.
-  - For the border that shows generation in progress, use `GenerativeBorder`.
+- **[AiIcon](AiIcon/index.md)** — Use `AiIcon` for AI actions, such as generate, summarize or rewrite.
+  - For a plain Font Awesome Free glyph for an action that is not AI, use `Icon`.
+  - For a border that shows generation in progress, use `GenerativeBorder`.
 - **[AiMessage](AiMessage/index.md)** — Use `AiMessage` for every AI reply, in chat, a panel or elsewhere. Choose its status from the table below.
   - For a whole conversation with its field, use `AiChat`.
   - For the field that sends the message, use `PromptInput`.
-- **[AiNoteCleanup](AiNoteCleanup/index.md)** — Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student. The AI fixes wording only, and the person keeps or undoes each change.
+- **[AiNoteCleanup](AiNoteCleanup/index.md)** — Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student.
   - For a note with no AI help, use `TextArea`.
-  - For asking the AI to write from a request, use `PromptInput`.
+  - For a draft the AI writes from a request, use `PromptInput`.
   - For a value the AI proposes for a field, use `Suggestion`.
-- **[AiQuestionBlock](AiQuestionBlock/index.md)** — Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it: in the reflection form, the page adds the card once Goal progress and Effort are answered. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+- **[AiQuestionBlock](AiQuestionBlock/index.md)** — Use `AiQuestionBlock` for an AI-written follow-up question inside a form. The answer is optional, so the form can always be submitted.
   - For a plain field with no AI behavior, use `TextArea`.
   - For a chat with the AI, use `AiChat`.
   - For a proposed value in a field, use `Suggestion`.
-- **[AiSourceTrail](AiSourceTrail/index.md)** — Use `AiSourceTrail` while the AI reads records before it writes, so a person can see what it is reading. It only draws: the page that owns it moves `read` as the work finishes. `AiQuestionBlock` already includes it.
+- **[AiSourceTrail](AiSourceTrail/index.md)** — Use `AiSourceTrail` while the AI reads records before it writes, so a person can see what it is reading. `AiQuestionBlock` already includes it.
   - For the records a finished reply read, use `AiMessage`, which lists its `sources`.
   - For the lines a suggestion rests on, use `EvidenceBlock`.
   - For a wait with nothing to show, use `Spinner`.
-- **[EvidenceBlock](EvidenceBlock/index.md)** — Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim without opening another page: the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
-  - For a reply's sources in a chat, use `AiMessage`, which lists its `sources`.
+- **[EvidenceBlock](EvidenceBlock/index.md)** — Use `EvidenceBlock` for showing what an AI proposal rests on, beside the proposal. A supervisor can then check the claim without opening another page.
+  - For a reply's sources listed under it in a chat, use `AiMessage`.
   - For a quote that is not evidence for a proposal, use `Card`.
-- **[FeedbackRating](FeedbackRating/index.md)** — Use `FeedbackRating` on an item the reader may want to correct: a Feedback item from the AI or from a supervisor, a suggestion or a lesson recommendation. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error. For a thumbs-up or thumbs-down on a chat answer, use `AiFeedback`.
-  - For thumbs on an AI chat answer, use `AiMessage`, which draws them when you pass `onFeedback`.
+- **[FeedbackRating](FeedbackRating/index.md)** — Use `FeedbackRating` for an item people may want to correct. That covers AI or supervisor feedback, suggestions and lesson recommendations. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error.
+  - For thumbs on an AI chat answer (AiFeedback), use `AiMessage`, which draws them when it gets `onFeedback`.
   - For a star rating of something, use `Rating`.
   - For a free-text reply with no rating, use `TextArea`.
-- **[GenerativeBorder](GenerativeBorder/index.md)** — Use `GenerativeBorder` only while the AI is generating into a piece of content, one ring per piece. It is never decoration, and two must not nest. For other waits, use `Spinner` or `Skeleton`.
+- **[GenerativeBorder](GenerativeBorder/index.md)** — Use `GenerativeBorder` for content the AI is generating into, one ring per piece. Never use it as decoration.
   - For a general wait, use `Spinner`.
   - For a wait where the layout is known, use `Skeleton`.
   - For a wait with measurable progress, use `ProgressBar`.
-- **[PromptInput](PromptInput/index.md)** — Use `PromptInput` for AI chat or a feature that drafts from a free-text request. For a plain multiline field without send-on-Enter or loading behavior, use `TextArea`.
-  - For a plain multi-line field with no AI behavior, use `TextArea`.
+- **[PromptInput](PromptInput/index.md)** — Use `PromptInput` for AI chat or a feature that drafts from a free-text request.
+  - For a plain multi-line field with no send-on-Enter or loading, use `TextArea`.
   - For one short prompt a person taps, use `Suggestion`.
   - For suggested prompts before anyone types, use `PromptStarters`.
-- **[PromptStarters](PromptStarters/index.md)** — Use `PromptStarters` before a person types into an empty chat, new reflection or blank prompt field. For a single follow-up during a conversation, use `Suggestion`.
+- **[PromptStarters](PromptStarters/index.md)** — Use `PromptStarters` for offering first prompts before a person types into an empty chat, new reflection or blank prompt field.
   - For a single follow-up during a conversation, use `Suggestion`.
   - For the field a selected starter fills, use `PromptInput`.
-- **[ProvenanceIndicator](ProvenanceIndicator/index.md)** — Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust: an AI flag, a Highlights candidate, a Feedback item or a lesson suggested by a review. It says who suggested the item and, once a supervisor has decided, what they did with it. The mark stays after the decision, so an edit never erases where an item came from.
+- **[ProvenanceIndicator](ProvenanceIndicator/index.md)** — Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust. That covers AI flags, Highlights candidates, Feedback items and review-suggested lessons. After a supervisor decides, it also says what they did.
   - For a category the item belongs to, use `Tag`.
   - For the condition an item is in, use `StatusTag`.
   - For a value the system proposes into a field, use `Suggestion`.
-- **[Suggestion](Suggestion/index.md)** — Use `Suggestion` when the system proposes a value and a person decides whether to take it: an AI-suggested focus area beside the ones already chosen, or a suggested question beside a chat box. Put it in the row where the accepted value will land, after the tags already there.
+- **[Suggestion](Suggestion/index.md)** — Use `Suggestion` for a value the system proposes that a person decides whether to take.
   - For a value already in the field, use `Tag`.
   - For an action that is not a proposed value, use `Button`.
 
@@ -61,17 +61,17 @@ authored half, counted rather than assumed.
 | [AiIcon](AiIcon/index.md) | 5 | ✅ | ✅ | ✅ |
 | [AiMessage](AiMessage/index.md) | 11 | ✅ | ✅ | ✅ |
 | [AiNoteCleanup](AiNoteCleanup/index.md) | 13 | ✅ | ✕ | ✅ |
-| [AiQuestionBlock](AiQuestionBlock/index.md) | 13 | ✅ | ✅ | ✅ |
+| [AiQuestionBlock](AiQuestionBlock/index.md) | 13 | ✅ | ✕ | ✅ |
 | [AiSourceTrail](AiSourceTrail/index.md) | 4 | ✅ | ✕ | ✅ |
 | [EvidenceBlock](EvidenceBlock/index.md) | 11 | ✅ | ✅ | ✅ |
-| [FeedbackRating](FeedbackRating/index.md) | 8 | ✅ | ✅ | ✅ |
+| [FeedbackRating](FeedbackRating/index.md) | 8 | ✅ | ✕ | ✅ |
 | [GenerativeBorder](GenerativeBorder/index.md) | 5 | ✅ | ✅ | ✅ |
 | [PromptInput](PromptInput/index.md) | 25 | ✅ | ✅ | ✅ |
 | [PromptStarters](PromptStarters/index.md) | 4 | ✅ | ✅ | ✅ |
 | [ProvenanceIndicator](ProvenanceIndicator/index.md) | 4 | ✅ | ✅ | ✅ |
 | [Suggestion](Suggestion/index.md) | 9 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 11/13 (85%) · Accessibility 13/13 (100%)
+**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 9/13 (69%) · Accessibility 13/13 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

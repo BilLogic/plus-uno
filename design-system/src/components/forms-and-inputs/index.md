@@ -9,156 +9,158 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Calendar](Calendar/index.md)** — Use `Calendar` when a month grid must stay visible on the page without a field or popup around it, such as an embedded scheduling view.
+- **[Calendar](Calendar/index.md)** — Use `Calendar` for a month grid that stays on the page, such as embedded scheduling. It has no field or popup around it.
   - For a date or date range field that opens this grid in a popup, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
-- **[Cascader](Cascader/index.md)** — Use `Cascader` when a single path through a hierarchy is chosen one level at a time in sequence, such as district, then school, then grade.
-  - For a hierarchy where someone may pick or view several nodes across branches at once, use `TreeSelect`.
+- **[Cascader](Cascader/index.md)** — Use `Cascader` for picking one path through a hierarchy, such as district, then school, then grade. People choose one level at a time, in order.
+  - For picking or viewing several nodes across branches at once, use `TreeSelect`.
   - For a flat list of options with no hierarchy, use `Select`.
-- **[Checkbox](Checkbox/index.md)** — Use `Checkbox` when a person needs to select one or more options from a list of related items, or when a setting needs an explicit confirmation before it applies. Checkboxes let a person choose many options, or none, from a short list they can see whole, and a parent checkbox shows the mixed (`isIndeterminate`) state while some of its children are selected.
-  - For a question offering a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
-  - For a setting that takes effect immediately without submitting a form, use `Switch`.
-  - For mutually exclusive answers where only one may be chosen, use `RadioGroup` or `Radio`.
+- **[Checkbox](Checkbox/index.md)** — Use `Checkbox` for picking one or more related options, or confirming a setting before it applies. People choose many options, or none, from a short list they can see whole.
+  - For a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
+  - For a setting that takes effect at once without submitting a form, use `Switch`.
+  - For only one answer from mutually exclusive choices, use `RadioGroup` or `Radio`.
   - For a long list of multi-select options, use `Select` with `multiple`.
   - For a rows-by-columns matrix of checkboxes, use `ChoiceGrid`.
-- **[CheckboxGroup](CheckboxGroup/index.md)** — Use `CheckboxGroup` for one question where a person may pick several answers — or none — from a short list visible all at once. It mirrors `RadioGroup` on `Fieldset`, owning the `legend`, the array `value`, and a single group `error` so each option stays a plain `Checkbox`.
-  - For a single standalone confirmation or a select-all tree, use `Checkbox`.
-  - For mutually exclusive answers where only one may be chosen, use `RadioGroup`.
+- **[CheckboxGroup](CheckboxGroup/index.md)** — Use `CheckboxGroup` for one question where a person may pick several answers, or none, from a short list. Every option is visible at once.
+  - For a single standalone confirmation, use `Checkbox`.
+  - For a select-all tree, use `Checkbox`.
+  - For only one answer out of several, use `RadioGroup`.
   - For a long list of multi-select options, use `Select` with `multiple`.
-- **[ChoiceGrid](ChoiceGrid/index.md)** — Use `ChoiceGrid` when the same question is asked of several items at once, as a matrix with the answer scale in the column headers and one subject per row.
+- **[ChoiceGrid](ChoiceGrid/index.md)** — Use `ChoiceGrid` for asking the same question about several items at once, as a matrix. The answer scale sits in the column headers, with one subject per row.
   - For a single question with mutually exclusive answers, use `RadioGroup`.
   - For a single question with multi-select answers, use `CheckboxGroup`.
-  - For displaying rows and columns of read-only data, use `Table`.
-- **[ColorPicker](ColorPicker/index.md)** — No PLUS screen uses `ColorPicker` yet. Use it when a form needs to store a specific color as data, such as a partner school's color.
-  - For a tag's color, use `TagInput`, whose option menu offers the ten named tag colors.
+  - For rows and columns of read-only data, use `Table`.
+- **[ColorPicker](ColorPicker/index.md)** — Use `ColorPicker` for a specific color a form stores as data, such as a partner school's color. No PLUS screen uses it yet.
+  - For a tag's color chosen from ten named colors in the option menu, use `TagInput`.
   - For a named category that happens to have a color, use `Select` or `RadioGroup`.
 - **[Comment](Comment/index.md)** — Use `Comment` for one entry in a threaded discussion, such as a note on a session or a reply in a review thread.
-  - For a plain multi-line input with no author or thread context, use `TextArea`.
+  - For a plain multi-line input with no author or thread, use `TextArea`.
   - For formatted notes with lists or links, use `RichTextEditor`.
-- **[DateInput](DateInput/index.md)** — Use `DateInput` when a person already knows the exact date and typing is fastest. Value and `onValueChange(value, details)` use an ISO date, `2026-11-02`.
+- **[DateInput](DateInput/index.md)** — Use `DateInput` for an exact date people already know, where typing is fastest.
   - For choosing a day where that is easier than typing, use `DatePicker`.
   - For a date and a time chosen together, use `DateTimePicker`.
-- **[DatePicker](DatePicker/index.md)** — Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows it as MM/DD/YYYY.
+- **[DatePicker](DatePicker/index.md)** — Use `DatePicker` for a single date or a date range, such as a session date or billing period. People type it or choose it from a popup calendar. The field shows MM/DD/YYYY.
   - For a time of day with no date, use `TimePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
-  - For an always-visible month grid on the page, use `Calendar`.
-- **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows it as MM/DD/YYYY.
+  - For a month grid that is always visible on the page, use `Calendar`.
+- **[DateTimePicker](DateTimePicker/index.md)** — Use `DateTimePicker` for a date and time that answer one question, such as a session start or deadline.
   - For a date or date range with no time, use `DatePicker`.
   - For a time of day with no date, use `TimePicker`.
-- **[Field](Field/index.md)** — Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption, so putting one inside `Field` names it twice.
-  - For a group of controls under one name, use `Fieldset`.
-- **[Fieldset](Fieldset.md)** — Use `Fieldset` when a set of mixed controls shares one legend and one validation message, such as related text fields asked together.
-  - For a group of radio buttons under one question, use `RadioGroup`.
-  - For a group of checkboxes under one question, use `CheckboxGroup`.
+- **[Field](Field/index.md)** — Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption. Putting one inside `Field` names it twice.
+  - For one name over a group of controls, use `Fieldset`.
+- **[Fieldset](Fieldset.md)** — Use `Fieldset` for mixed controls that share one legend and one validation message, such as related text fields asked together.
+  - For radio buttons under one question, use `RadioGroup`.
+  - For checkboxes under one question, use `CheckboxGroup`.
   - For a single field with its own label and caption, use `TextField` or `Select`.
-- **[FileItem](FileItem/index.md)** — Use `FileItem` inside `FileUpload`'s `children` slot to represent every chosen file or folder, or standalone to display attachments on session notes, comments, and messages. Every row stays locked to `--file-item-height` (`56px`) across `queued`, `uploading`, `done`, and `error` so a list never shifts height as uploads progress.
+- **[FileItem](FileItem/index.md)** — Use `FileItem` for each chosen file or folder, and for attachments on session notes, comments and messages. Inside `FileUpload`, place it in the `children` slot. Every row stays `56px` tall when queued, uploading, done or error. A list never shifts height as uploads progress.
   - For choosing or dropping files from a device, use `FileUpload`.
-  - For overall progress across a checklist or page section rather than a row's lead slot, use `ProgressBar`.
-  - For a compact inline token representing a person or category rather than an attachment, use `Tag`.
-- **[FileUpload](FileUpload/index.md)** — Use `FileUpload` where a form needs documents, recordings, or archives from the user. It is built on ui-sdk's file input: a person can choose files, drop them on the bordered zone, or paste them while the button has focus. `allowFolders` adds a folder picker. Draw the chosen files as `FileItem` rows in `children`.
+  - For overall progress across a checklist or page section, use `ProgressBar`.
+  - For a small inline token for a person or category, use `Tag`.
+- **[FileUpload](FileUpload/index.md)** — Use `FileUpload` for documents, recordings or archives that a form needs from people. People choose files, drop them on the bordered zone, or paste them while the button has focus.
   - For a standalone attachment row without a picker, use `FileItem`.
-  - For text the user types rather than a file they hold, use `TextField` or `TextArea`.
-  - For a message composer that mixes typed text with inline attachments, use `PromptInput`.
-- **[FilterMenu](FilterMenu/index.md)** — Use `FilterMenu` when a section's content takes two or more filter categories staged and applied together from one Filter icon trigger.
-  - For one category in a menu that applies as you pick, use `PopupSelect`.
+  - For text that people type instead of a file, use `TextField` or `TextArea`.
+  - For a message composer with typed text and inline attachments, use `PromptInput`.
+- **[FilterMenu](FilterMenu/index.md)** — Use `FilterMenu` for two or more filter categories that apply together from one Filter icon.
+  - For one category in a menu that applies on each pick, use `PopupSelect`.
   - For one to three quick filter triggers in a bar, use `FilterButton`.
-- **[InlineEdit](InlineEdit/index.md)** — Use `InlineEdit` for a one-line value that is read far more often than it is changed and that can be saved on its own: a title, a name or a level on a record or a profile page.
-  - For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
-  - For several lines, use `TextArea`: `appearance="subtle"` edits them in place, grows with the text, and Enter starts a new line.
+- **[InlineEdit](InlineEdit/index.md)** — Use `InlineEdit` for a one-line value that is read far more than changed and saves on its own. Examples are a title, name or level on a record or profile page. Keep it out of forms: it has no say in the form's submit.
+  - For a field that the form's Save button submits with the others, use `TextField`.
+  - For editing several lines in place, use `TextArea` with `appearance="subtle"`.
 - **[InlineEditableTextfield](InlineEditableTextfield/index.md)** — InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed. Save queueing, record switching (`key` per record), handler record-binding, and save timeouts follow `InlineEdit` — see the `InlineEdit` docs.
-- **[Listbox](Listbox/index.md)** — Use `Listbox` when a short or medium list of options should stay in view while a person chooses, such as beside a preview. It grows to 320 and then scrolls.
+- **[Listbox](Listbox/index.md)** — Use `Listbox` for a short or medium list of options that stays in view while choosing. It can sit beside a preview. It grows to 320 and then scrolls.
   - For a list that opens in a field, use `Select`.
   - For a list that opens from a button, use `PopupSelect`.
   - For a few options that need no scrolling, use `RadioGroup` or `CheckboxGroup`.
-- **[OneTimeCode](OneTimeCode/index.md)** — No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
-  - For an ID or any other text that is not a code sent to the person, use `TextField`.
+- **[OneTimeCode](OneTimeCode/index.md)** — Use `OneTimeCode` for a short numeric code sent to confirm an email address or phone number. No PLUS screen uses it yet, because people log in with Google or Clever.
+  - For an ID or other text that is not a code sent to the person, use `TextField`.
   - For a password, use `TextField` with `type="password"`.
-- **[PopupSelect](PopupSelect/index.md)** — Use `PopupSelect` when one pick from one list immediately changes what the page shows, with no field and no Apply button:
+- **[PopupSelect](PopupSelect/index.md)** — Use `PopupSelect` when one pick from one list changes what the page shows at once. It needs no field and no Apply button.
   - For a value that belongs to a form field, use `Select`.
   - For several filter categories staged and applied together, use `FilterMenu`.
   - For a menu of actions rather than values, use `DropdownMenu`.
 - **[Radio](Radio/index.md)** — Use `Radio` directly only when options need custom layout, such as radio cells inside a table.
   - For a standard radio question with a shared legend and error, use `RadioGroup`.
-  - For a question where several options may be chosen, use `CheckboxGroup` or `Checkbox`.
+  - For several options chosen together, use `CheckboxGroup` or `Checkbox`.
   - For a list of six or more options, use `Select`.
   - For a setting that turns on or off immediately, use `Switch`.
-- **[RadioGroup](RadioGroup/index.md)** — Use `RadioGroup` for one question with mutually exclusive answers visible all at once: a handful of options someone picks by scanning, not searching. The group owns the `legend`, the `value` and a single group `error` on `Fieldset`.
+- **[RadioGroup](RadioGroup/index.md)** — Use `RadioGroup` for one question with mutually exclusive answers, all visible at once. Offer a handful of options that people pick by scanning, not searching.
   - For a question where several answers may be chosen, use `CheckboxGroup`.
   - For a list of six or more options, use `Select`.
-  - For asking the same radio question across multiple rows, use `ChoiceGrid`.
-  - For a single radio placed in a custom layout such as a table, use `Radio`.
-- **[Range](Range/index.md)** — Use `Range` when an approximate value between a minimum and maximum is enough, such as a zoom level or volume. Avoid it for exact numbers, non-numeric choices, or spans under four steps or over a hundred steps.
+  - For the same radio question across multiple rows, use `ChoiceGrid`.
+  - For a single radio in a custom layout such as a table, use `Radio`.
+- **[Range](Range/index.md)** — Use `Range` when an approximate value between a minimum and maximum is enough, such as zoom or volume. Avoid it for exact numbers and non-numeric choices. Avoid spans under four steps or over a hundred steps.
   - For an exact numeric value, use `TextField` with `type="number"`.
   - For a five-point satisfaction score, use `Rating`.
   - For a choice among a few discrete options, use `RadioGroup` or `Select`.
-- **[Rating](Rating/index.md)** — Use `Rating` for a five-point satisfaction score given in one gesture, such as end-of-session feedback. Five items is the whole scale; there is no other length. `type` is `comments` (one caption below the row) or `numeric` (1 to 5 above each item); `icon` is `star` or `thumbs-up`.
+- **[Rating](Rating/index.md)** — Use `Rating` for a five-point satisfaction score given in one gesture, such as end-of-session feedback. Five items is the whole scale; there is no other length.
   - For a continuous or wider numeric span, use `Range`.
   - For a labeled Likert scale or mutually exclusive options, use `RadioGroup`.
-  - For the written feedback that accompanies a score, use `TextArea`.
-- **[RichTextEditor](RichTextEditor/index.md)** — Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onValueChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
+  - For the written feedback that goes with a score, use `TextArea`.
+- **[RichTextEditor](RichTextEditor/index.md)** — Use `RichTextEditor` for text where formatting such as emphasis, lists or links is part of the meaning.
   - For plain multi-line text with no formatting toolbar, use `TextArea`.
-  - For single-line text, use `TextField`.
-  - For a threaded discussion entry with an author and timestamp, use `Comment`.
-- **[SearchField](SearchField/index.md)** — Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body. Pass `suggestions` (an array of strings) in `active` or `basic` mode to suggest matching queries in the panel as someone types; choosing a suggestion fills the field (and runs `onSearch` in `basic` mode).
+  - For a single line of text, use `TextField`.
+  - For a threaded discussion entry with an author and time, use `Comment`.
+- **[SearchField](SearchField/index.md)** — Use `SearchField` to find a record by typing. In `active` and `basic`, matches appear in the table or list being searched, never under the field. The count sits in that header, and the no-matches message in its body. The `mode` prop picks when the search runs.
   - For picking a value from a known option list, use `Select`.
   - For narrowing a list by a category in a Section header, use `FilterButton`, `PopupSelect` or `FilterMenu`.
   - For finding an action and running it from the keyboard, use `CommandMenu`.
   - For general single-line text entry in a form, use `TextField`.
-- **[SegmentedControl](SegmentedControl/index.md)** — Use `SegmentedControl` to change how the same content is shown: Table or Cards, Day, Week or Month, Form or Code. The choice applies at once and there is no apply step. Exactly one segment is selected.
-  - For switching between sections of a page that each hold their own content, use `Tabs`.
-  - For a row of related actions that each do something, use `ButtonGroup`.
-  - For one answer in a form that is saved with the form, use `RadioGroup`.
+- **[SegmentedControl](SegmentedControl/index.md)** — Use `SegmentedControl` to change how the same content is shown, such as Table or Cards. Other examples are Day, Week or Month, and Form or Code. The choice applies at once, with no apply step. Exactly one segment is selected.
+  - For sections of a page that each hold their own content, use `Tabs`.
+  - For related actions that each do something, use `ButtonGroup`.
+  - For one answer saved with a form, use `RadioGroup`.
   - For more than five choices, use `Select`.
-- **[Select](Select/index.md)** — Use `Select` for a form field with six or more options, where typing to filter helps more than scanning, such as a tutor roster or a school name.
-  - For up to five mutually exclusive options, use `RadioGroup`.
-  - For up to five multi-select options, use `CheckboxGroup`.
-  - For hierarchical options, use `Cascader` or `TreeSelect`.
-  - For free-form tags a person can create and manage in place, use `TagInput`.
+- **[Select](Select/index.md)** — Use `Select` for a form field with six or more options, such as a tutor roster or school name. Typing to filter helps more than scanning there.
+  - For one pick from up to 5 options, use `RadioGroup`.
+  - For several picks from up to 5 options, use `CheckboxGroup`.
+  - For options in a hierarchy, use `Cascader` or `TreeSelect`.
+  - For creating and managing color-coded tags in place, use `TagInput`.
   - For switching a view or setting one filter from a button, use `PopupSelect`.
-  - For a menu of actions, use `DropdownMenu`.
-- **[SelectionGrid](SelectionGrid/index.md)** — No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items that are shown as tiles.
+  - For narrowing a table from a bar, use `PopupSelect` or `FilterButton` or `FilterMenu`.
+  - For a menu of actions run from a button, use `DropdownMenu`.
+- **[SelectionGrid](SelectionGrid/index.md)** — Use `SelectionGrid` for picking several people or items that are shown as tiles. No PLUS screen uses it yet.
   - For a short list of options in a form, use `Checkbox`.
   - For one choice among tiles, use `Radio`.
-- **[SettingRow](SettingRow/index.md)** — Use `SettingRow` on settings and preference pages where each row adjusts one independent setting or external connection that takes effect immediately. Stack related rows directly under a section heading: adjacent `SettingRow` elements divide with a `1px` border at `--setting-row-pad-y` (`12px`) vertical padding, with no card per row.
-  - For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see Forms).
+- **[SettingRow](SettingRow/index.md)** — Use `SettingRow` for one independent setting or external connection that takes effect immediately, on settings and preference pages. Stack related rows directly under a section heading.
+  - For fields edited and submitted together with a Save button, use `Fieldset` with stacked fields (see Forms).
   - For an option inside a submitted form, use `Checkbox` rather than `Switch` or `SettingRow`.
-  - For one value on a record page read far more often than edited, use `InlineEdit`.
-- **[Switch](Switch/index.md)** — Use `Switch` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
-  - For an option in a form that waits for a Save or Submit button to apply, use `Checkbox`.
-  - For choosing one option from a short set of labeled choices, use `RadioGroup`.
-  - For choosing one option from a list of six or more, use `Select`.
-- **[TagInput](TagInput/index.md)** — Use `TagInput` when a field's value is a set of short labels the person picks from a list and may create, rename, recolor or reorder in place, such as the topics a session covered. The field holds the picked values as `Tag`s in a `TagGroup`, with a text entry after them, and focusing it opens the option list under it.
+  - For one value on a record page that is read more than edited, use `InlineEdit`.
+- **[Switch](Switch/index.md)** — Use `Switch` to turn a single setting on or off with immediate effect, such as making a resource public.
+  - For a form option applied by a Save or Submit button, use `Checkbox`.
+  - For one option from a short set of labeled choices, use `RadioGroup`.
+  - For one option from a list of six or more, use `Select`.
+- **[TagInput](TagInput/index.md)** — Use `TagInput` for a set of short labels picked from a list, such as the topics a session covered. People may also create, rename, recolor or reorder labels in place. The field holds picked values as `Tag`s in a `TagGroup`, with a text entry after them. Focusing it opens the option list under it.
   - For one value from a list, use `Select`.
   - For several values from a fixed list nobody adds to, use `Select` with `multiple`.
-  - For up to five multi-select options visible all at once, use `CheckboxGroup`.
+  - For up to five multi-select options all visible at once, use `CheckboxGroup`.
   - For a color saved as its own value, use `ColorPicker`.
 - **[TextArea](TextArea/index.md)** — Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
   - For a single-line answer, use `TextField`.
-  - For multi-line text that requires formatting such as lists or links, use `RichTextEditor`.
-- **[TextField](TextField/index.md)** — Use `TextField` for single-line text entry: names, emails and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
-  - For multi-line text, use `TextArea`.
+  - For multi-line text with formatting such as lists or links, use `RichTextEditor`.
+- **[TextField](TextField/index.md)** — Use `TextField` for one line of text, such as a name, email or number. It holds its own label, state and message. So show its error on the field, not in a `SectionMessage` at the top of the form.
+  - For several lines of text, use `TextArea`.
   - For a short code sent by email or text, use `OneTimeCode`.
   - For finding a record in a list by typing, use `SearchField`.
   - For picking a value from a list of options, use `Select`.
-  - For dates or times, use `DatePicker`, `TimePicker` or `DateTimePicker`.
-- **[ThemeControl](ThemeControl/index.md)** — No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account menu. The choice is stored in the browser, and `colorMode` from the same module reads or sets it in code.
-  - For other choices among a few options, use `SegmentedControl`.
-- **[TimeInput](TimeInput/index.md)** — Use `TimeInput` when a person already knows the exact time and typing is fastest. Value and `onValueChange(value, details)` use a 24-hour time, `14:30`, whatever clock is shown.
-  - For choosing a time where that is easier than typing, use `TimePicker`.
+  - For a date or a time, use `DatePicker`, `TimePicker` or `DateTimePicker`.
+- **[ThemeControl](ThemeControl/index.md)** — Use `ThemeControl` for choosing a light, dark or system color mode. It fits a settings page or an account menu. No PLUS screen uses it yet.
+  - For a choice among a few options that are not color modes, use `SegmentedControl`.
+- **[TimeInput](TimeInput/index.md)** — Use `TimeInput` when a person already knows the exact time and typing is fastest.
+  - For a time that is easier to choose than to type, use `TimePicker`.
   - For a date and a time chosen together, use `DateTimePicker`.
 - **[TimePicker](TimePicker/index.md)** — Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
   - For a date or date range with no time, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
 - **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
-  - For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
+  - For a single path chosen one column per level, use `Cascader`.
   - For a flat list of options with no hierarchy, use `Select`.
-- **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
-  - For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
+- **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` for naming a student, session or tag while people keep writing. A pick writes the character and the item's label into the text.
+  - For writing to the AI, use `PromptInput` with `mentions` and `skills`.
   - For choosing one value for a form field, use `Select` or `PopupSelect`.
-- **[WheelPicker](WheelPicker/index.md)** — No PLUS screen uses `WheelPicker` yet. It fits a short ordered set picked on a phone, such as a session length.
+- **[WheelPicker](WheelPicker/index.md)** — Use `WheelPicker` for a short ordered set picked on a phone, such as a session length. No PLUS screen uses it yet.
   - For most choices from a list, use `Select`.
   - For a few choices side by side, use `SegmentedControl`.
-- **[XYPad](XYPad/index.md)** — No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge together, such as warmth and detail of AI feedback.
+- **[XYPad](XYPad/index.md)** — Use `XYPad` for two related amounts that people judge together, such as warmth and detail of AI feedback. No PLUS screen uses it yet.
   - For one number, use `Range`.
   - For exact numbers, use `TextField`.
 
@@ -186,10 +188,10 @@ authored half, counted rather than assumed.
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |
 | [RadioGroup](RadioGroup/index.md) | 21 | ✅ | ✅ | ✅ |
-| [Range](Range/index.md) | 20 | ✅ | ✅ | ✅ |
+| [Range](Range/index.md) | 20 | ✅ | ✕ | ✅ |
 | [Rating](Rating/index.md) | 16 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
-| [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |
+| [SearchField](SearchField/index.md) | 35 | ✅ | ✕ | ✅ |
 | [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
 | [Select](Select/index.md) | 45 | ✅ | ✅ | ✅ |
 | [SelectionGrid](SelectionGrid/index.md) | 7 | ✅ | ✕ | ✅ |
@@ -206,7 +208,7 @@ authored half, counted rather than assumed.
 | [WheelPicker](WheelPicker/index.md) | 7 | ✅ | ✕ | ✅ |
 | [XYPad](XYPad/index.md) | 9 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 40/41 (98%) · Correct/incorrect 27/41 (66%) · Accessibility 40/41 (98%)
+**Authored coverage:** When to use 40/41 (98%) · Correct/incorrect 25/41 (61%) · Accessibility 40/41 (98%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

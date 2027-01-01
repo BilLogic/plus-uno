@@ -44,7 +44,7 @@ export const figmaMeta = {
 <Meta of={AiMessageStories} tags={['dev']} />
 
 <Title />
-An AI reply with thinking, streaming and complete states, identified by the AI icon.
+An AI message is one reply from AI, marked by the AI icon. People read it, check its sources and rate it.
 
 <DocsTabs of={AiMessageStories}>
 
@@ -61,7 +61,7 @@ An AI reply with thinking, streaming and complete states, identified by the AI i
 
 ## Appearance
 
-<ComponentExample of={AiMessageStories.Message} title="Message" description="A finished reply: the AI icon, then the text." />
+<ComponentExample of={AiMessageStories.Message} title="Message" description="Use it for a finished reply, which shows the AI icon and then the text." />
 
 </div>
 
@@ -69,13 +69,13 @@ An AI reply with thinking, streaming and complete states, identified by the AI i
 
 ## Behavior
 
-<ComponentExample of={AiMessageStories.TypedOut} title="Typed out" description="A finished reply typed out as it arrives." />
+<ComponentExample of={AiMessageStories.TypedOut} title="Typed out" description="Use it for a finished reply that has just arrived." />
 
-<ComponentExample of={AiMessageStories.WithParts} title="With parts" description="Text parts and a part the caller draws." />
+<ComponentExample of={AiMessageStories.WithParts} title="With parts" description="Use it when a reply mixes text with other content, such as a list of values." />
 
-<ComponentExample of={AiMessageStories.WithSources} title="With sources" description="Sources start collapsed under a finished answer. Expand the counted toggle to see linked titles and types." />
+<ComponentExample of={AiMessageStories.WithSources} title="With sources" description="Use it when an answer drew on records; sources start closed behind a counted toggle." />
 
-<ComponentExample of={AiMessageStories.WithFeedback} title="With feedback" description="Thumbs up and down under a finished answer; one stays chosen at a time, and thumbs down asks for an optional comment. A comment half written stays through Escape, an outside press or a change of rating, until Send or Skip." />
+<ComponentExample of={AiMessageStories.WithFeedback} title="With feedback" description="Use it to let people rate a finished answer with thumbs up or down." />
 
 </div>
 
@@ -83,9 +83,17 @@ An AI reply with thinking, streaming and complete states, identified by the AI i
 
 ## State
 
-<ComponentExample of={AiMessageStories.Streaming} title="Streaming" description="Text still arriving: a caret follows the last character." />
+<ComponentExample of={AiMessageStories.Streaming} title="Streaming" description="Shows while text is still arriving, with a caret after the last character." />
 
-<ComponentExample of={AiMessageStories.TypingIndicator} title="Thinking" description="The AI icon pulses beside “AI is writing” before any text exists." />
+<ComponentExample of={AiMessageStories.TypingIndicator} title="Thinking" description="Shows before any text exists, as the AI icon pulses beside “AI is writing”." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+Rating an answer calls `onFeedback`.
 
 </div>
 
@@ -112,65 +120,28 @@ An AI reply with thinking, streaming and complete states, identified by the AI i
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `AiMessage` for every AI reply, in chat, a panel or elsewhere. Choose its
-status from the table below.
+```jsx
+import { AiMessage } from '@/components';
 
-### Status guidance
+<AiMessage status={status} text={reply} onFeedback={saveFeedback} />
+```
 
-<DocsTable>
-<thead>
-<tr><th>Status</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Thinking</td><td>From the moment a message is sent until the first text arrives. The AI icon pulses beside "AI is writing".</td></tr>
-<tr><td>Streaming</td><td>While text arrives. A caret follows the last character, and the message is busy for assistive technology.</td></tr>
-<tr><td>Complete</td><td>The default: a finished reply. Only a complete reply shows its sources and its thumbs.</td></tr>
-</tbody>
-</DocsTable>
+- `onFeedback` receives `{ rating }`, or `{ rating: 'down', comment }`.
+- Pass `parts` to mix text with other content, in order. `renderPart` draws any part that is not text.
+- `typeOut` types a complete reply out character by character. `TypingText` takes `speed`, in milliseconds per character, and `onComplete`.
+- `linkTarget` sets where links open, such as `_top` from inside a frame.
+- `resolveHref` rewrites a link's address.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a whole conversation with its field, use `AiChat`.
-- For the field that sends the message, use `PromptInput`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **AI icon.** The small AI icon at 16, named "AI", centered on the first line, so no answer reads as a person's.
-2. **Text.** The body style, keeping the reply's line breaks. With <code>parts</code>, text parts and other parts in order; <code>renderPart</code> draws a part that is not text.
-3. **Caret.** Streaming only: a thin bar after the last character, blinking.
-4. **Status line.** Thinking only: "AI is writing" in place of the text, beside the pulsing icon.
-5. **Sources** (optional). Complete only: a counted "Sources" toggle, closed by default, with linked titles and types inside.
-6. **Feedback** (optional). Complete only, with <code>onFeedback</code>: thumbs up and down and a quiet thanks beside them.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Complete</td><td>The text, then the sources and the thumbs when they are passed. With <code>typeOut</code>, the text types out character by character (<code>TypingText</code> takes <code>speed</code>, in milliseconds per character, and <code>onComplete</code>). <code>linkTarget</code> sets where links open, such as <code>_top</code> from inside a frame, and <code>resolveHref</code> rewrites a link's address.</td></tr>
-<tr><td>Streaming</td><td>A caret follows the last character, and the message carries <code>aria-busy</code>. No sources and no thumbs yet.</td></tr>
-<tr><td>Thinking</td><td>The pulsing AI icon and the status line "AI is writing", in place of the text.</td></tr>
-<tr><td>Reduced motion</td><td>The caret and the AI icon stop animating, and typed-out text shows at once.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -189,6 +160,92 @@ status from the table below.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `AiMessage` for every AI reply, in chat, a panel or elsewhere. Choose its
+status from the table below.
+
+<DoDontPair
+    doExample={<FigureStack gap="lg"><AiMessage status="thinking" /><AiMessage status="streaming" text="Maya has the steps for adding fractions, but in word" /></FigureStack>}
+    doCaption="Show the thinking line, then streaming text, while the answer arrives."
+    dontExample={<AiMessage text="Maya has the steps for adding fractions, but in word" />}
+    dontCaption="Don't show partial text as finished."
+/>
+
+### Status guidance
+
+<DocsTable>
+<thead>
+<tr><th>Status</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Thinking</td><td>From the moment a message is sent until the first text arrives.</td></tr>
+<tr><td>Streaming</td><td>While text arrives.</td></tr>
+<tr><td>Complete</td><td>For a finished reply. Only a complete reply shows its sources and its thumbs.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A whole conversation with its field</td><td><code>AiChat</code></td></tr>
+<tr><td>The field that sends the message</td><td><code>PromptInput</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **AI icon.** The small AI icon at 16, centered on the first line, so no answer reads as a person's.
+2. **Text.** The reply in the body style, keeping its line breaks. Other content can sit between text.
+3. **Caret.** Streaming only: a thin bar after the last character, blinking.
+4. **Status line.** Thinking only: "AI is writing" in place of the text, beside the pulsing icon.
+5. **Sources** (optional). Complete only: a counted "Sources" toggle, closed by default, with linked titles and types inside.
+6. **Feedback** (optional). Complete only: thumbs up and down and a quiet thanks beside them.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Complete</td><td>The default, for a finished reply. The text, then the sources and the thumbs when they are passed.</td></tr>
+<tr><td>Streaming</td><td>A caret follows the last character. No sources and no thumbs yet.</td></tr>
+<tr><td>Thinking</td><td>The pulsing AI icon and the status line, in place of the text.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -197,40 +254,34 @@ status from the table below.
 
 ### Stream the AiMessage answer, then settle.
 
-Keep progress visible rather than leaving a blank; follow the status sequence
-in Usage.
-
-<DoDontPair
-    doExample={<FigureStack gap="lg"><AiMessage status="thinking" /><AiMessage status="streaming" text="Maya has the steps for adding fractions, but in word" /></FigureStack>}
-    doCaption="The thinking line, then the streaming state, shows the answer arriving."
-    dontExample={<AiMessage text="Maya has the steps for adding fractions, but in word" />}
-    dontCaption="Partial text shown as finished hides that it is still being written."
-/>
+Keep progress visible rather than leaving a blank. Follow the status order in Usage.
 
 ### List sources on an AiMessage whenever the answer draws on records.
 
-An answer built from sessions, students or reports passes them as `sources`,
-so a person can open what the AI read. A general answer that read nothing
-shows no list.
+List the sessions, students or reports behind an answer, so people can open what the AI read. A general answer that read nothing shows no list.
 
 <DoDontPair
     doExample={<AiMessage text="Ava attended 12 of 14 sessions this term." sources={[{ title: 'Session notes, Oct 24', href: '#session-1024', type: 'Session' }, { title: 'Ava Thompson', href: '#student-ava', type: 'Student' }]} />}
-    doCaption="The records the answer read, listed under it."
+    doCaption="List the records the answer read under it."
     dontExample={<AiMessage text="Ava attended 12 of 14 sessions this term." />}
-    dontCaption="An answer from records with nothing to open."
+    dontCaption="Don't give an answer from records with nothing to open."
 />
 
 ### Offer feedback on every finished AiMessage.
 
-Pass `onFeedback` for every answer; feedback appears only at `complete`, so
-partial replies cannot be rated. See <a href="?path=/docs/ai-ui-components-ai-message-ai-feedback--docs&tab=plus-usage">AI feedback</a>
-for rating changes and the optional, skippable comment.
+Let people rate every answer. Feedback appears only when a reply is complete, so partial replies cannot be rated.
+
+- One thumb stays chosen at a time.
+- Thumbs down asks for an optional, skippable comment.
+- A half-written comment stays until Send or Skip. Escape, an outside press and a rating change keep it.
+
+See <a href="?path=/docs/ai-ui-components-ai-message-ai-feedback--docs&tab=plus-usage">AI feedback</a> for rating changes and the comment.
 
 <DoDontPair
     doExample={<AiMessage text="Ava attended 12 of 14 sessions this term." onFeedback={() => {}} />}
-    doCaption="Thumbs under a finished answer."
+    doCaption="Put thumbs under a finished answer."
     dontExample={<AiMessage text="Ava attended 12 of 14 sessions this term." />}
-    dontCaption="A finished answer with no way to rate it."
+    dontCaption="Don't leave a finished answer with no way to rate it."
 />
 
 </div>
@@ -257,8 +308,7 @@ for rating changes and the optional, skippable comment.
 ## Accessibility
 
 - **Marked as AI.** The AI icon at the start of every reply is an image named
-  "AI", so a screen reader hears whose answer it is. Don't add a second icon
-  beside the message.
+  "AI", so a screen reader hears whose answer it is.
 - **Sources and feedback.** See <a href="?path=/docs/ai-ui-components-ai-message-ai-sources--docs&tab=plus-usage">AI sources</a>
   for list naming and toggle semantics, and <a href="?path=/docs/ai-ui-components-ai-message-ai-feedback--docs&tab=plus-usage">AI feedback</a>
   for rating names, pressed states, focus and announcements.

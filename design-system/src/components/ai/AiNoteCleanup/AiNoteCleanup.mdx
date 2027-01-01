@@ -41,7 +41,7 @@ export const figmaMeta = {
 <Meta of={AiNoteCleanupStories} tags={['dev']} />
 
 <Title />
-A note field the AI can tidy: wording only, kept or undone change by change.
+A note field that AI can tidy. People keep or undo each wording change.
 
 <DocsTabs of={AiNoteCleanupStories}>
 
@@ -56,13 +56,13 @@ A note field the AI can tidy: wording only, kept or undone change by change.
 
 <div className="sb-ds-doc-section">
 
-## Appearance
+## State
 
-<ComponentExample of={AiNoteCleanupStories.NoNote} title="Empty note" description={<>Marked optional, with no Tidy up.</>} />
+<ComponentExample of={AiNoteCleanupStories.NoNote} title="Empty note" description={<>Shows when nothing is written, marked optional and with no Tidy up.</>} />
 
-<ComponentExample of={AiNoteCleanupStories.Working} title="Working" description={<>The field is locked under a Generative border while the current step is named.</>} />
+<ComponentExample of={AiNoteCleanupStories.Working} title="Working" description={<>Shows while the AI works, with the field locked under a Generative border.</>} />
 
-<ComponentExample of={AiNoteCleanupStories.Review} title="Review" description={<>Each change is tinted in place, with the count, Undo all and Keep all.</>} />
+<ComponentExample of={AiNoteCleanupStories.Review} title="Review" description={<>Shows when changes arrive, each tinted in place, with the count, Undo all and Keep all.</>} />
 
 </div>
 
@@ -70,7 +70,15 @@ A note field the AI can tidy: wording only, kept or undone change by change.
 
 ## Behavior
 
-<ComponentExample of={AiNoteCleanupStories.Sequence} title="Tidy, then decide" description={<>Press Tidy up, then hover a change, or press Enter on it, to Keep or Undo it. Play again starts over.</>} />
+<ComponentExample of={AiNoteCleanupStories.Sequence} title="Tidy, then decide" description={<>Try the whole flow: press Tidy up, Keep or Undo each change, then Play again to restart.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+Pressing Tidy up calls `onTidy`, each edit calls `onValueChange`, and deciding the last change calls `onResolve`.
 
 </div>
 
@@ -88,13 +96,61 @@ A note field the AI can tidy: wording only, kept or undone change by change.
 
 <DocsInteractivePlayground
     of={AiNoteCleanupStories.Interactive}
-    description={
-        <>
-            Use the table below to change props. The preview is rendered{' '}
-            <strong>inline</strong> while you scroll the docs page.
-        </>
-    }
+    description="Change props in the table below."
 />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { AiNoteCleanup } from '@/components';
+
+<AiNoteCleanup
+    value={note}
+    onValueChange={setNote}
+    status={status}
+    step={step}
+    segments={segments}
+    onTidy={tidyNote}
+    onResolve={saveNote}
+/>
+```
+
+- Set `status` to `working` after `onTidy`. Move `step` from 0 (reading) to 1 (fixing).
+- Pass the changes as `segments` when they arrive.
+- `onResolve` gets the note once, when the last change is decided. The page then goes back to `idle`.
+- While the page stays on the review to save, the buttons do nothing more.
+- Return a promise of the save from `onResolve`. If it rejects, every change can be decided again, and the page says what failed.
+- The light sweep paints behind the read-only field with no blend mode, so it reads in light and dark themes.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Change</td><td><code>--ds-background-discovery-subtler</code>, hovered <code>--ds-background-discovery-subtler-hovered</code>.</td></tr>
+<tr><td>Review box</td><td><code>--ds-background-input</code> inside <code>--ds-border-input</code>, at <code>--radius-control-lg</code>, padded with <code>--pad-x-md</code> minus <code>--border-width-default</code> to match the field.</td></tr>
+<tr><td>Words</td><td><code>--ds-text</code> in <code>--body-default</code>, the count in <code>--ds-text-subtle</code>, <code>--body-sm</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
 
 </div>
 
@@ -110,7 +166,7 @@ A note field the AI can tidy: wording only, kept or undone change by change.
 
 ## Usage
 
-Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student. The AI fixes wording only, and the person keeps or undoes each change.
+Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student.
 
 ### Status guidance
 
@@ -119,9 +175,9 @@ Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied
 <tr><th>Status</th><th>When to use</th></tr>
 </thead>
 <tbody>
-<tr><td>Idle</td><td>The person is writing. "Tidy up" shows once there is text, and calls <code>onTidy</code>.</td></tr>
-<tr><td>Working</td><td>The page set this after <code>onTidy</code>. Move <code>step</code> from 0 (reading) to 1 (fixing).</td></tr>
-<tr><td>Review</td><td>The changes arrived, as <code>segments</code>. When the last one is decided, <code>onResolve</code> gets the note, once, and the page goes back to idle. If the page stays on the review while it saves, the buttons do nothing more. Return a promise of the save from <code>onResolve</code>: if it rejects, every change can be decided again, and the page says what failed.</td></tr>
+<tr><td>Idle</td><td>The person is writing. "Tidy up" shows once there is text.</td></tr>
+<tr><td>Working</td><td>After the person presses "Tidy up".</td></tr>
+<tr><td>Review</td><td>The changes have arrived.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -131,9 +187,16 @@ Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied
 
 ## Alternatives
 
-- For a note with no AI help, use `TextArea`.
-- For asking the AI to write from a request, use `PromptInput`.
-- For a value the AI proposes for a field, use `Suggestion`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A note with no AI help</td><td><code>TextArea</code></td></tr>
+<tr><td>A draft the AI writes from a request</td><td><code>PromptInput</code></td></tr>
+<tr><td>A value the AI proposes for a field</td><td><code>Suggestion</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -147,19 +210,6 @@ Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied
 4. **Change.** A tinted word or phrase. Its popup shows what it was, with Keep and Undo.
 5. **Review actions.** The count of changes left, "Undo all" and "Keep all".
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Change</td><td><code>--ds-background-discovery-subtler</code>, hovered <code>--ds-background-discovery-subtler-hovered</code>.</td></tr>
-<tr><td>Review box</td><td><code>--ds-background-input</code> inside <code>--ds-border-input</code>, at <code>--radius-control-lg</code>, padded with <code>--pad-x-md</code> minus <code>--border-width-default</code> to match the field.</td></tr>
-<tr><td>Words</td><td><code>--ds-text</code> in <code>--body-default</code>, the count in <code>--ds-text-subtle</code>, <code>--body-sm</code>.</td></tr>
-</tbody>
-</DocsTable>
-
 </div>
 
 <div className="sb-ds-doc-section">
@@ -172,7 +222,7 @@ Fix spelling, capitals, shorthand and punctuation. Leave the person's meaning, d
 
 ### Set `status` to review for each review.
 
-Each one starts with nothing decided, even with the same `segments`. So does a list with other words while a review is open. The same words in a new array keep the decisions, so a page can draw again mid-review.
+Each review starts with nothing decided, even with the same `segments`. A list with other words also resets an open review. The same words in a new array keep the decisions, so a page can redraw mid-review.
 
 ### Return to idle when there is nothing to fix.
 
@@ -200,12 +250,24 @@ The component has no "no changes" state and no timeout. The page ends the work, 
 
 ## Accessibility
 
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Enter on a change</td><td>Opens its popup, which is named for the original words.</td></tr>
+<tr><td>Mod and Z</td><td>Reverses the last Keep or Undo while changes are left.</td></tr>
+<tr><td>Mod, Shift and Z</td><td>Makes that choice again.</td></tr>
+</tbody>
+</DocsTable>
+
 - **The field is labeled.** While working it is read-only and `aria-busy`.
-- **The review is a group** named "{'{label}'}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words. It keeps the field's padding so the words do not jump, and draws the PLUS focus ring on focus-visible (with no default outline on script focus).
-- **While working**, the light sweep paints behind the read-only field with no blend mode, so it reads in both light and dark themes.
+- **The review is a group** named "{'{label}'}, suggested changes". Each change is a button that opens on hover too.
+- **Focus ring.** A change draws the PLUS ring on keyboard focus, with no default outline on script focus.
+- **Text stays put.** The review keeps the field's padding, so the words do not jump.
 - **One status line announces** each step, the changes left to review and "All changes decided".
-- **A choice can be taken back.** Mod and Z reverses the last Keep or Undo while changes are left, and Mod, Shift and Z makes it again. After the last change the note has gone to the page, so there is nothing left to reverse.
-- **Focus stays in the component.** It is on the note while working, then moves to the first change, to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
+- **No undo at the end.** After the last change the note has gone to the page.
+- **Focus stays in the component.** It is on the note while working, then moves to the first change. It moves to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
 - **Reduced motion** drops the sweep of light and shortens the review's fade.
 
 </div>

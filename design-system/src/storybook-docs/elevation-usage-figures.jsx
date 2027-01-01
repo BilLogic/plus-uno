@@ -302,9 +302,9 @@ export const UsageOneBlockingOverlay = () => (
                     <SkeletonBar x={FRAME.x + 9} y={FRAME.y + 9} w={58} h={5.5} heading />
                     <TableRows x={FRAME.x + 9} y={FRAME.y + 21} w={192} widths={[0.85, 0.7, 0.78, 0.62]} />
                     <Blanket x={FRAME.x} y={FRAME.y} w={FRAME.w} h={FRAME.h} corner="card" />
-                    <Layer x={FRAME.x + 55} y={FRAME.y + 20} w={100} h={60} fill={PAINT.modalSurface} shadow={PAINT.modalShadow} corner="modal" />
-                    <SkeletonBar x={FRAME.x + 62} y={FRAME.y + 27} w={48} h={4.5} heading />
-                    <Layer x={FRAME.x + 75} y={FRAME.y + 35} w={100} h={55} fill={PAINT.modalSurface} shadow={PAINT.modalShadow} corner="modal" />
+                    <Layer x={FRAME.x + 55} y={FRAME.y + 14} w={100} h={60} fill={PAINT.modalSurface} shadow={PAINT.modalShadow} corner="modal" />
+                    <SkeletonBar x={FRAME.x + 62} y={FRAME.y + 21} w={48} h={4.5} heading />
+                    <Layer x={FRAME.x + 75} y={FRAME.y + 27} w={100} h={55} fill={PAINT.modalSurface} shadow={PAINT.modalShadow} corner="modal" />
                 </PageCanvas>
             </Illustration>
         </Dont>

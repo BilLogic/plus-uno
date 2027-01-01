@@ -34,8 +34,8 @@ export const figmaMeta = {
 <Meta of={FlagStories} tags={['dev']} />
 
 <Title />
-A short confirmation of something that has already happened and needs no
-reply. It appears over the page and goes away on its own or when dismissed. Also called a toast.
+A short message that confirms something already happened and needs no reply.
+It appears over the page, then leaves on its own or when dismissed. Also called a toast.
 
 <DocsTabs of={FlagStories}>
 
@@ -52,19 +52,19 @@ reply. It appears over the page and goes away on its own or when dismissed. Also
 
 ## Appearance
 
-<ComponentExample of={FlagStories.Normal} title="Normal" description="The default flag: the overlay surface, an icon that carries the meaning, always the dismiss ×, actions as links. It closes itself after 8 seconds." />
+<ComponentExample of={FlagStories.Normal} title="Normal" description="Use the default flag for passive news; it closes itself after 8 seconds." />
 
-<ComponentExample of={FlagStories.Information} title="Information" description="Bold, on the dark neutral fill. It starts collapsed to its title; the chevron opens the description." />
+<ComponentExample of={FlagStories.Information} title="Information" description="Use the dark neutral bold flag for something worth knowing." />
 
-<ComponentExample of={FlagStories.Success} title="Success" description="Bold, on the success fill. It closes itself after 8 seconds." />
+<ComponentExample of={FlagStories.Success} title="Success" description="Use the success fill for a finished action; it closes itself after 8 seconds." />
 
-<ComponentExample of={FlagStories.Warning} title="Warning" description="Bold, on the warning fill with its own dark text. It never closes itself and offers a next action." />
+<ComponentExample of={FlagStories.Warning} title="Warning" description="Use the warning fill for something to check; it stays and offers a next action." />
 
-<ComponentExample of={FlagStories.ErrorAppearance} title="Error" description="Bold, on the danger fill. It never closes itself and offers a next action." />
+<ComponentExample of={FlagStories.ErrorAppearance} title="Error" description="Use the danger fill for a failure; it stays and offers a next action." />
 
-<ComponentExample of={FlagStories.BackgroundFailure} title="Background failure" description="Work that fails out of sight, such as a sync, stays until Try again resolves it." />
+<ComponentExample of={FlagStories.BackgroundFailure} title="Background failure" description="Use it when work fails out of sight, such as a sync; it stays until Try again resolves it." />
 
-<ComponentExample of={FlagStories.Bold} title="Bold controls" description="The chevron takes the inverse icon and sits on the title's line; actions are buttons whose words start on the description's edge." />
+<ComponentExample of={FlagStories.Bold} title="Bold controls" description="Bold flags put a chevron on the title's line and show their actions as buttons." />
 
 </div>
 
@@ -72,11 +72,11 @@ reply. It appears over the page and goes away on its own or when dismissed. Also
 
 ## Behavior
 
-<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description={<><code>timer</code> adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in <code>onOpenChange</code>, or when the person leaves the page. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused.</>} />
+<ComponentExample of={FlagStories.UndoTimer} title="Undo with a timer" description="Use a countdown bar when people have a limited time to undo." />
 
-<ComponentExample of={FlagStories.Dismiss} title="Dismiss" description="The shared CloseButton, last in a default flag's row. A bold flag has none." />
+<ComponentExample of={FlagStories.Dismiss} title="Dismiss" description="Use the × to clear a default flag; a bold flag has none." />
 
-<ComponentExample of={FlagStories.Overflow} title="Overflow" description="Wrap: a title and a message longer than the flag take more lines and never end in an ellipsis; the dismiss button keeps its place." />
+<ComponentExample of={FlagStories.Overflow} title="Overflow" description="A long title or message wraps without an ellipsis, and the × keeps its place." />
 
 </div>
 
@@ -84,13 +84,15 @@ reply. It appears over the page and goes away on its own or when dismissed. Also
 
 ## State
 
-<ComponentExample of={FlagStories.Rest} title="Rest" description="The flag on the overlay surface with its title and Dismiss." />
+<ComponentExample of={FlagStories.Rest} title="Rest" description="A default flag before anyone points at it or focuses it." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The flag does not react; Dismiss takes the subtle hovered step.
-- **Pressed.** Dismiss takes the subtle pressed step.
-- **Focused.** Dismiss and each action show the focus ring.
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onOpenChange` fires on ×, Escape, swipe or timeout; each action calls `onClick`; `FlagGroup` calls `onDismiss`.
 
 </div>
 
@@ -108,7 +110,7 @@ reply. It appears over the page and goes away on its own or when dismissed. Also
 
 <DocsInteractivePlayground
     of={FlagStories.Interactive}
-    description="Change props in the table below, then press Trigger Flag."
+    description="Change props in the table below, then press Show flag."
 />
 
 </div>
@@ -117,101 +119,30 @@ reply. It appears over the page and goes away on its own or when dismissed. Also
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Flag` to confirm something that has already happened and needs no reply:
-saved, sent, copied. `open` and `onOpenChange` are yours; the component holds no
-state, and `onOpenChange` says why the flag is closing. `FlagGroup` positions a stack of them,
-and `useFlagQueue` keeps the newest on screen while older ones wait their turn.
+```jsx
+import { Flag, FlagGroup } from '@/components';
 
-`appearance` alone decides the kind of flag and its controls. A **default flag**
-(`normal`) is for passive news a person can clear: the overlay surface, an `icon`
-that carries the meaning (a status icon name or an element such as an `Avatar`), the
-dismiss × and actions as links. A **bold flag** (`information`, `warning`, `error`,
-`success`) takes the appearance's bold fill, starts collapsed to its title, and
-opens its description and actions behind a chevron; its actions are buttons.
+<FlagGroup>
+    <Flag appearance="success" title="Session saved" open={isSaved} onOpenChange={() => setIsSaved(false)} />
+</FlagGroup>
+```
 
-### The dismiss rule
+- You own `open` and `onOpenChange`; the flag holds no open state. `onOpenChange` says why it is closing.
+- `FlagGroup` positions a stack. `useFlagQueue` keeps the newest flags on screen while older ones wait.
+- `appearance` alone decides the kind of flag and its controls.
+- `timer` adds the countdown bar. Put Undo first, and commit the change in `onOpenChange` or when the person leaves the page.
+- `sound={false}` keeps a flag quiet.
 
-- The × is on default flags only, never on bold. Escape on a focused default flag, or a swipe
-  toward the screen edge, closes it too.
-- A bold flag leaves when its action resolves it, or, for information and success,
-  when it times out. Warning and error never close themselves and offer a next action.
-- A `FlagGroup` never mixes dismissible and non-dismissible flags: a stack is all
-  default flags or all bold.
-
-### Appearance guidance
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Normal</td><td>The default flag, for passive news a person can clear. Closes itself after <code>delay</code> (default 8000 ms, <code>FLAG_AUTO_CLOSE_MS</code>). Example: "Notes copied". Set <code>icon</code> to a status icon or an <code>Avatar</code>.</td></tr>
-<tr><td>Information</td><td>Bold. Something worth knowing, on the dark neutral fill. Times out.</td></tr>
-<tr><td>Success</td><td>Bold. A finished action. Times out.</td></tr>
-<tr><td>Warning</td><td>Bold. Something to check before going on. Never closes itself; offers a next action.</td></tr>
-<tr><td>Error</td><td>Bold. Something that failed. Never closes itself; offers a next action.</td></tr>
-</tbody>
-</DocsTable>
-
-### Sound
-
-A flag plays a sound as it lands: Error for an error flag, Notify for every other appearance, through the app's sound setting. Pass `sound={false}` where a flag should stay quiet, such as during a session.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For something the user must read or act on in the page flow, use `SectionMessage`.
-- For a decision that blocks the task until answered, use `Modal`.
-- For help attached to a specific control, use `Tooltip` or `Popup`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph, always a filled shape. Decorative.
-2. **Title.** What happened, in a few words, in `--heading-xs` whatever level the page around it is at.
-3. **Timestamp.** Optional, subtle, after the title.
-4. **Description.** Keep it to one line; longer text wraps.
-5. **Actions.** At most two, under the description: links on a default flag, compact `Button`s on a bold one, whose words start on the description's edge while the hover fill hangs outside it; an action with an `href` navigates either way.
-6. **Expand toggle.** Only on a bold flag that has a description or actions; it starts collapsed to its title.
-7. **Dismiss.** The shared `CloseButton`, named "Dismiss flag", on default flags only.
-
-<DocsCanvasShell description="A flag with its title.">
-    <DsCanvasQuiet of={HeadingOutlineStories.FlagTitle} />
-</DocsCanvasShell>
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The appearance icon color on the overlay surface; a bold flag fills the surface instead.</td></tr>
-<tr><td>Hovered</td><td>The flag does not react. Dismiss takes the subtle hovered step; the toggle, on a bold fill, takes the inverse hovered step.</td></tr>
-<tr><td>Pressed</td><td>Dismiss takes the subtle pressed step; the toggle takes the inverse pressed step.</td></tr>
-<tr><td>Focused</td><td>The flag itself, Dismiss, the toggle and each action show the focus ring. On a bold fill the ring of the controls is inverse.</td></tr>
-<tr><td>Disabled</td><td>Not supported.</td></tr>
-<tr><td>Expanded</td><td>A bold flag shows its description and actions; collapsed, only the title.</td></tr>
-<tr><td>Autohide</td><td>Normal, information and success close after <code>delay</code> (default 8000 ms, <code>FLAG_AUTO_CLOSE_MS</code>; keep any <code>delay</code> at that or longer); warning and error never close themselves.</td></tr>
-<tr><td>Paused</td><td>The wait holds for the whole group while one flag is hovered or has keyboard focus, and while the window or tab is away; a countdown bar dims.</td></tr>
-<tr><td>Action working</td><td>While an action's promise runs, the wait holds and pressing the action again does nothing; a bold flag's Button shows its spinner.</td></tr>
-<tr><td>Dismissed</td><td>The flag leaves the stack.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -231,6 +162,124 @@ A flag plays a sound as it lands: Error for an error flag, Notify for every othe
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Flag` for confirming something that already happened and needs no reply, such as saved, sent or copied.
+
+<DoDontPair
+    doExample={<Flag appearance="success" defaultExpanded title="Session saved" autohide={false}>Changes appear for everyone on the session.</Flag>}
+    doCaption="Use success for a saved session."
+    dontExample={<Flag appearance="error" defaultExpanded title="Session saved" autohide={false}>Changes appear for everyone on the session.</Flag>}
+    dontCaption="Don't use error for good news."
+/>
+
+### Default and bold flags
+
+A **default flag** (`normal`) is for passive news a person can clear. It sits on the overlay surface, with actions as links. Its icon carries the meaning: a status icon or an element such as an `Avatar`.
+
+A **bold flag** (`information`, `warning`, `error`, `success`) fills with its appearance's color. It starts collapsed to its title, and a chevron opens the description and actions. Its actions are buttons.
+
+### The dismiss rule
+
+- The × is on default flags only, never on bold.
+- Escape on a focused default flag closes it. So does a swipe toward the screen edge.
+- A bold flag leaves when its action resolves it. Information and success also time out.
+- Warning and error never close themselves and offer a next action.
+
+### Appearance guidance
+
+<DocsTable>
+<thead>
+<tr><th>Appearance</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Normal</td><td>The default flag, for passive news a person can clear. Closes itself after <code>delay</code> (default 8000 ms, <code>FLAG_AUTO_CLOSE_MS</code>). Example: "Notes copied". Set <code>icon</code> to a status icon or an <code>Avatar</code>.</td></tr>
+<tr><td>Information</td><td>Bold. Something worth knowing, on the dark neutral fill. Times out.</td></tr>
+<tr><td>Success</td><td>Bold. A finished action. Times out.</td></tr>
+<tr><td>Warning</td><td>Bold. Something to check before going on. Never closes itself; offers a next action.</td></tr>
+<tr><td>Error</td><td>Bold. Something that failed. Never closes itself; offers a next action.</td></tr>
+</tbody>
+</DocsTable>
+
+### Sound
+
+A flag plays a sound as it lands, through the app's sound setting. An error flag plays Error and every other appearance plays Notify. Turn it off where a flag should stay quiet, such as during a session.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Icon.** A default flag shows its `icon`, the information icon unless set. A bold flag shows its appearance's filled glyph. Decorative.
+2. **Title.** What happened, in a few words. It keeps one small heading size at any page level.
+3. **Timestamp.** Optional, subtle, after the title.
+4. **Description.** Keep it to one line; longer text wraps.
+5. **Actions.** At most two, under the description: links on a default flag, compact buttons on a bold one. A button's words align with the description, and its hover fill hangs outside. An action with an `href` navigates on both.
+6. **Expand toggle.** A chevron on the title's line, in the inverse icon color. Only on a bold flag with a description or actions; the flag starts collapsed.
+7. **Dismiss.** The shared `CloseButton`, last in the row and named "Dismiss flag", on default flags only.
+
+<DocsCanvasShell description="A flag with its title.">
+    <DsCanvasQuiet of={HeadingOutlineStories.FlagTitle} />
+</DocsCanvasShell>
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The appearance icon color on the overlay surface; a bold flag fills the surface instead.</td></tr>
+<tr><td>Hovered</td><td>The flag does not react. Dismiss takes the subtle hovered step; the toggle, on a bold fill, takes the inverse hovered step.</td></tr>
+<tr><td>Pressed</td><td>Dismiss takes the subtle pressed step; the toggle takes the inverse pressed step.</td></tr>
+<tr><td>Focused</td><td>The flag itself, Dismiss, the toggle and each action show the focus ring. On a bold fill the ring of the controls is inverse.</td></tr>
+<tr><td>Disabled</td><td>Not supported.</td></tr>
+<tr><td>Expanded</td><td>A bold flag shows its description and actions; collapsed, only the title.</td></tr>
+<tr><td>Autohide</td><td>Normal, information and success close after <code>delay</code> (default 8000 ms, <code>FLAG_AUTO_CLOSE_MS</code>; keep any <code>delay</code> at that or longer); warning and error never close themselves.</td></tr>
+<tr><td>Timed</td><td>A countdown bar caps the top and the corners step down.</td></tr>
+<tr><td>Paused</td><td>The wait holds for the whole group while one flag is hovered or has keyboard focus, and while the window or tab is away; a countdown bar dims.</td></tr>
+<tr><td>Action working</td><td>While an action's promise runs, the wait holds and pressing the action again does nothing; a bold flag's Button shows its spinner.</td></tr>
+<tr><td>Dismissed</td><td>The flag leaves the stack.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Something people must read or act on in the page flow</td><td><code>SectionMessage</code></td></tr>
+<tr><td>A decision that blocks the task until answered</td><td><code>Modal</code></td></tr>
+<tr><td>Help attached to a specific control</td><td><code>Tooltip</code> or <code>Popup</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -239,14 +288,7 @@ A flag plays a sound as it lands: Error for an error flag, Notify for every othe
 
 ### Match the Flag appearance to the outcome.
 
-Success for a finished action; error only when something failed.
-
-<DoDontPair
-    doExample={<Flag appearance="success" defaultExpanded title="Session saved" autohide={false}>Changes appear for everyone on the session.</Flag>}
-    doCaption="Success appearance for a saved session."
-    dontExample={<Flag appearance="error" defaultExpanded title="Session saved" autohide={false}>Changes appear for everyone on the session.</Flag>}
-    dontCaption="Error appearance on good news."
-/>
+Use success for a finished action. Use error only when something failed.
 
 ### Let a long Flag title or message wrap.
 
@@ -254,53 +296,48 @@ A flag takes more lines and never ends in an ellipsis. Keep it short anyway, bec
 
 ### Keep routine news on the default flag.
 
-A bold flag competes with the page; routine news stays quiet and can be cleared.
+A bold flag competes with the page. Routine news stays quiet and can be cleared.
 
 <DoDontPair
     doExample={<Flag title="Notes synced" autohide={false}>Changes appear for everyone on the session.</Flag>}
-    doCaption="Default flag for routine news."
+    doCaption="Use the default flag for routine news."
     dontExample={<Flag appearance="information" defaultExpanded title="Notes synced" autohide={false}>Changes appear for everyone on the session.</Flag>}
-    dontCaption="Bold fill on a routine confirmation."
+    dontCaption="Don't put a routine confirmation on a bold fill."
 />
 
 ### Say in a Flag what happened and what to do next.
 
-A title names the event; the description gives the next step.
+The title names the event. The description gives the next step.
 
 <DoDontPair
     doExample={<Flag appearance="error" defaultExpanded title="The session didn't move" actions={[{ text: 'Pick a time' }]}>Pick another time and try again.</Flag>}
-    doCaption="Event in the title, next step below."
+    doCaption="Name the event in the title and give the next step below."
     dontExample={<Flag appearance="error" title="Error" />}
-    dontCaption="A bare title with no next step."
+    dontCaption="Don't show a bare title with no next step."
 />
 
 ### Show a background failure as an error Flag with Try again.
 
-When work fails out of sight, such as a sync or an autosave, use an error flag.
-It stays until the action resolves it and carries **Try again** as its action, so the person can
-retry without leaving what they are doing. A failure to load a view is not a
-flag: it takes the view's `EmptyState`.
+Use an error flag when work fails out of sight, such as a sync or an autosave. Give it **Try again** as its action. It stays until that resolves it, so people retry without leaving their task. A view that fails to load takes the view's `EmptyState`, not a flag.
 
 <DoDontPair
     doExample={<Flag appearance="error" defaultExpanded title="Notes didn't sync" actions={[{ text: 'Try again' }]}>Your latest changes are saved on this device only.</Flag>}
-    doCaption="Error flag with Try again; it stays until the action resolves it."
+    doCaption="Give an error flag Try again, so it stays until resolved."
     dontExample={<Flag appearance="error" title="Notes didn't sync" />}
-    dontCaption="A failure with no next action."
+    dontCaption="Don't report a failure with no next action."
 />
 
 ### Never put required information only in a flag.
 
-The user can dismiss a flag before reading it, and that takes the only copy
-with it. A rejected form submit stays on the form, in a danger `SectionMessage`
-at the top with an error on each field.
+People can dismiss a flag before reading it, and the only copy goes with it. Keep a rejected form submit on the form. Show a danger `SectionMessage` at the top and an error on each field.
 
 ### Turn off Flag autohide only when the person must act.
 
-With `autohide={false}`, or `delay={0}`, a default flag waits for its ×, over whatever is under it. Something to read again belongs on the page or in the Inbox. See [Notifications](?path=/docs/patterns-notifications--docs).
+With `autohide={false}` or `delay={0}`, a default flag waits for its ×, over whatever is under it. Put something to read again on the page or in the Inbox. See [Notifications](?path=/docs/patterns-notifications--docs).
 
 ### Do not mix dismissible and non-dismissible flags in one stack.
 
-The × is on default flags only, so a stack is all default flags or all bold.
+The × is on default flags only, so a `FlagGroup` stack is all default flags or all bold.
 
 </div>
 
@@ -325,24 +362,24 @@ The × is on default flags only, so a stack is all default flags or all bold.
 
 ## Accessibility
 
-- **Only warning and error interrupt.** Those two are read out at once. Every other
-  appearance waits for the screen reader to finish what it is saying. A flag's title and
-  description are read once, as one message, and flags that arrive together are read together.
-- **The keyboard reaches a flag.** F6 moves focus to the newest flag, and F6 again goes back.
-  Escape closes a focused default flag; focus then moves to the next flag, or back. It goes back
-  when the whole group leaves the page too. If the place it came from is gone, or isn't the right
-  one, `FlagGroup`'s `finalFocus` says where, as the group leaves.
-- **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give
-  each group its own `aria-label` when a page has two. A `static` group is a named group instead.
-- **The timeout is a timing limit.** Content that disappears on its own has to
-  be dismissible or extendable to satisfy WCAG's timing rule. The ×
-  is what does that on a default flag; a bold flag that times out is information or
-  success, and one that does not is warning or error, which offer an action.
-- **The dismiss button is the shared `CloseButton`** on a default flag's surface, with an `aria-hidden` ×. The × and its focus ring are at least 3:1 on that surface.
-- **The appearance icon is decorative.** It is `aria-hidden`, so the title beside it
-  carries the meaning; the color and icon should never carry it alone.
-- **The chevron reports its state.** It sets `aria-expanded`, so a screen reader
-  hears whether a bold flag is expanded or collapsed.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td><code>F6</code></td><td>Moves focus to the newest flag. Pressed again, it goes back.</td></tr>
+<tr><td><code>Escape</code></td><td>Closes a focused default flag. Focus moves to the next flag, or back.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Focus returns.** It also goes back when the whole group leaves the page. If the earlier place is gone or wrong, `FlagGroup`'s `finalFocus` says where, as the group leaves.
+- **Only warning and error interrupt.** Screen readers read those two at once. Other appearances wait for the current speech to finish.
+- **Read once.** A flag's title and description are read as one message. Flags that arrive together are read together.
+- **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give each group its own `aria-label` when a page has two. A `static` group is a named group instead.
+- **The timeout is a timing limit.** WCAG requires content that disappears on its own to be dismissible or extendable. The × does that on a default flag. A bold flag that times out is information or success. Warning and error stay and offer an action.
+- **Dismiss is the shared `CloseButton`** with an `aria-hidden` ×. The × and its focus ring are at least 3:1 on the default flag's surface.
+- **The appearance icon is decorative.** It is `aria-hidden`, so the title carries the meaning. Never rely on color and icon alone.
+- **The chevron reports its state.** It sets `aria-expanded`, so screen readers hear whether a bold flag is open.
 
 </div>
 

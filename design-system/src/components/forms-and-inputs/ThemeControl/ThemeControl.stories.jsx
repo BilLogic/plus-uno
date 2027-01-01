@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import ThemeControl, { colorMode } from './ThemeControl';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 // The control applies the saved choice to the page. Here the Storybook toolbar
 // owns the page, so the saved choice follows the toolbar.
@@ -26,14 +27,14 @@ export default {
     parameters: {
         docs: { description: { component: 'Lets a person choose light, dark or their device color mode.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ThemeControl, {
         label: { control: 'text' },
         isIconOnly: { control: 'boolean' },
         onValueChange: { control: false },
         spacing: { control: 'inline-radio', options: ['default', 'compact'] },
         disabled: { control: 'boolean' },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => <ThemeControl />;

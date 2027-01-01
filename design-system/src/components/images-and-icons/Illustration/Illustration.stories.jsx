@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 
 import Illustration, { ILLUSTRATION_SCENES, ILLUSTRATION_SIZES } from './Illustration';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Illustration` — the PLUS illustration scenes.
@@ -175,8 +176,8 @@ Interactive.args = {
     scene: 'no-matches',
     size: 240,
 };
-Interactive.argTypes = {
+Interactive.argTypes = groupArgTypes(Illustration, {
     scene: { control: 'select', options: ILLUSTRATION_SCENES },
     size: { control: { type: 'number', min: 160, step: 80 } },
     title: { control: 'text' },
-};
+});

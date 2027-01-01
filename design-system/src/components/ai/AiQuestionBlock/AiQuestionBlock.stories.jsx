@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components';
 import AiQuestionBlock, { AI_QUESTION_STATUSES } from './AiQuestionBlock';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { SAMPLE_SOURCES } from '../AiSourceTrail/sampleSources';
 
 /**
@@ -28,7 +29,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(AiQuestionBlock, {
         name: { control: 'text' },
         status: { control: 'inline-radio', options: AI_QUESTION_STATUSES },
         question: { control: 'text' },
@@ -40,7 +41,7 @@ export default {
         answer: { control: false },
         defaultAnswer: { control: false },
         className: { control: false },
-    },
+    }),
 };
 
 const QUESTION = 'Maya has struggled with word problems for 3 sessions. What do you think is getting in her way?';

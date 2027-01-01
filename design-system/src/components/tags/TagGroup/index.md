@@ -18,47 +18,49 @@ Also asked as: tag list.
 
 ## Usage
 
-Use `TagGroup` wherever more than one `Tag` appears together: the subjects on a
-profile, the filters above a table, the recipients on a message. It is the
-right wrapper even when the set is short, because the spacing, wrapping,
-alignment and disabled state belong to the set rather than to any tag in it.
-`Suggestion` items offered for the field go in the same group; they always sit
-at the end of the row, after the tags and `+n`.
+Use `TagGroup` wherever more than one `Tag` appears together: profile subjects, table filters or message recipients. Use it even for a short set, because spacing, wrapping, alignment and disabled state belong to the set. Put a field's offered `Suggestion` items in the same group, after the tags and `+n`.
+
+Do: Collapse the group in a tight row.
+Don't: Don't wrap there; it pushes the row taller.
 
 ## Alternatives
 
 - For one value rather than a set, use `Tag`.
-- For a labeled field where the person picks and removes tags, use `TagInput`.
+- For a labeled field where people pick and remove tags, use `TagInput`.
 - For a long list that needs paging rather than an overflow count, use `Pagination`.
 
 ## Best practices
 
 ### Collapse long groups in tight rows. {#collapse-long-groups-in-tight-rows}
 
-`overflow="collapse"` keeps one line and puts the rest behind `+n`, measured by the container's width: give the group a width to fit into, because a group that can grow shows everything. Use `maxVisible` only to show fewer than fit (`maxVisible={0}` puts every tag behind `+n`), and `+n` reserves room for the widest label at its digit count (`+88` when up to `99` tags are hidden).
+`overflow="collapse"` keeps one line and puts the rest behind `+n`, measured by the container's width. Give the group a width to fit into, because a group that can grow shows everything. Use `maxVisible` only to show fewer than fit; `maxVisible={0}` puts every tag behind `+n`. `+n` reserves room for the widest label at its digit count, such as `+88` when up to `99` tags are hidden.
 
-`Suggestion` children are offers, not values: they are not counted into `+n`, never appear in its menu and always sit after it. Their width comes off the row before tags are counted, so a group with suggestions shows fewer tags, not fewer suggestions. Pass `Suggestion`s as direct children; a custom wrapper must copy the marker (`MySuggestion.isSuggestion = Suggestion.isSuggestion`) or it is counted as a tag. In the `+n` menu, a selectable tag is a checkbox row that toggles with the menu staying open, a link tag navigates, a saving tag is a disabled, busy row, a read-only or removable tag is a static row, and remove is only offered on the row, never from the menu.
+`Suggestion` children are offers, not values. They are not counted into `+n`, never appear in its menu and always sit after it. Their width comes off the row before tags are counted. A group with suggestions shows fewer tags, not fewer suggestions. Pass `Suggestion`s as direct children. A custom wrapper must copy the marker (`MySuggestion.isSuggestion = Suggestion.isSuggestion`), or it counts as a tag.
 
-Do: Collapse in a tight row.
-Don't: Wrap pushes the row taller.
+In the `+n` menu, each hidden tag keeps its behavior:
+
+- A selectable tag is a checkbox row that toggles, and the menu stays open.
+- A link tag navigates.
+- A saving tag is a disabled, busy row.
+- A read-only or removable tag is a static row. Remove is offered only on the row, never from the menu.
 
 ### Align to the surrounding text. {#align-to-the-surrounding-text}
 
 `alignment="end"` belongs in a table column whose other cells are right-aligned. Everywhere else, tags read from the start.
 
-Do: Start beside left-aligned text.
-Don't: End beside left-aligned text.
+Do: Start tags beside left-aligned text.
+Don't: Don't end-align tags beside left-aligned text.
 
 ### Leave the remove button off a group people only read. {#leave-the-remove-button-off-a-group-people-only-read}
 
 Tags nobody can change here keep their color and lose the ×, so they stay easy to read. When to show a value as read-only is on Read-only.
 
-Do: Tags people only read: full color and no ×.
-Don't: The same tags disabled: faded, and hard to read.
+Do: Keep read-only tags in full color with no ×.
+Don't: Don't disable them; they fade and get hard to read.
 
 ### Disable the whole group, never one tag. {#disable-the-whole-group-never-one-tag}
 
-`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. A disabled `Fieldset` around it does the same, and closes the `+n` menu. When to disable is on Disabled.
+`disabled` on the group reaches every `Tag` and `Suggestion` inside. A group that waits for something else on the screen then waits as one. A disabled `Fieldset` around it does the same and closes the `+n` menu. When to disable is on Disabled.
 
 ### Let the group own the gap. {#let-the-group-own-the-gap}
 
@@ -66,16 +68,20 @@ Don't: The same tags disabled: faded, and hard to read.
 
 ## Accessibility
 
-- **Named list.** The group renders `role="list"` named by `label`, wrapping each child in a `listitem` so `Tag` stays usable outside a group. `label` has no default, so a group without it is an unnamed list.
-- **Hidden tags leave the list.** Collapsed tags stay out of the tab order and list count until the `+n` menu opens.
-- **The `+n` menu closes for good.** When the row widens until all the tags fit,
-  the open menu goes, and it stays closed when `+n` comes back.
-- **Removing a tag keeps your place.** Focus moves to the next tag, or to the one
-  before it at the end, and to the list when none is left. It lands on the tag, not
-  its ×, so pressing Enter again removes nothing.
-- **Suggestions stay reachable.** They are never behind `+n`, so a keyboard user reaches them on the row after `+n`.
-- **Disabled is announced per tag.** A selectable tag, a Suggestion and `+n` are native disabled buttons; every other tag is a plain span that carries visually hidden text and reads as "Science, disabled". Nothing in a disabled group takes focus.
-- **`+n` announces its count and menu state.** Its name starts with what it shows ("+3 more tags", "+1 more tag"). Enter or Space opens the menu, the arrow keys stop on every row, and Escape returns focus to `+n`; Tab closes the menu and moves on. Selectable tags toggle in place as checkbox rows (`aria-checked`), links keep their `href`, and remove stays on the row.
+| Key | Result |
+| --- | --- |
+| Enter or Space on `+n` | Opens the menu. |
+| Arrow keys | Stop on every row of the menu. |
+| Escape | Closes the menu and returns focus to `+n`. |
+| Tab | Closes the menu and moves on. |
+
+- **Named list.** The group renders `role="list"` named by `label`, with each child in a `listitem`, so `Tag` works outside a group. `label` has no default, so a group without it is an unnamed list.
+- **Hidden tags.** Collapsed tags stay out of the tab order and list count until the `+n` menu opens.
+- **Closed menu.** When the row widens until all tags fit, the open menu goes. It stays closed when `+n` comes back.
+- **Removing a tag.** Focus moves to the next tag, or the one before at the end, or the list when none is left. It lands on the tag, not its ×, so pressing Enter again removes nothing.
+- **Suggestions.** They are never behind `+n`, so keyboard users reach them on the row after it.
+- **Disabled.** A selectable tag, a Suggestion and `+n` are native disabled buttons. Every other tag is a plain span with hidden text, read as "Science, disabled". Nothing in a disabled group takes focus.
+- **Count and menu state.** The `+n` name starts with what it shows, such as "+3 more tags" or "+1 more tag". Selectable tags toggle in place as checkbox rows (`aria-checked`), links keep their `href`, and remove stays on the row.
 
 ## Related
 
@@ -100,6 +106,17 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | Focused | None on the list. Tab reaches the controls inside it in order: selectable tags, links, ×, suggestions, the overflow tag. |
 | Disabled | `disabled` disables every tag and suggestion and the overflow menu, as a disabled field does. |
 
+## Setup
+
+```jsx
+import { Tag, TagGroup } from '@/components';
+
+<TagGroup label="Focus areas" overflow="collapse">
+    <Tag color="blue">Lincoln Middle</Tag>
+    <Tag color="lime">Advocacy</Tag>
+</TagGroup>
+```
+
 ### Tokens
 
 | Part | Token |
@@ -118,37 +135,40 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 
 ## Examples
 
-- **Wrap** (Size and layout). The default: tags flow onto as many lines as they need, spaced in both directions, and the set announces itself as a list.
-- **Collapse** (Size and layout). One line: as many tags as fit, then a `+n` for the rest, with the count following the width of the container.
-- **Max visible** (Size and layout). `maxVisible` caps the count even when more would fit.
+- **Wrap** (Size and layout). Wrap, the default, lets tags flow onto more lines, and the set is read as a list.
+- **Collapse** (Size and layout). Collapse keeps one line, shows what fits and puts the rest behind `+n`.
+- **Max visible** (Size and layout). Use `maxVisible` to cap the count even when more would fit.
 - **Cap never squeezes** (Size and layout). `maxVisible={0}` puts every tag behind `+n`, and a cap of 1 with room shows its tag whole.
-- **No overflow when it fits** (Size and layout). A set short enough to fit shows no overflow tag at all.
-- **End alignment** (Size and layout). `alignment="end"` lines every row, and the `+n` of a collapsed row, up on the end edge, for a right-aligned table column.
-- **Overflow menu** (Behavior). Pressing `+n` opens a menu of the hidden tags: Enter or Space opens it, the arrow keys move between the tags, Escape closes it.
-- **Suggestions stay on the row** (Behavior). Suggestions are never counted into `+n` or put in its menu; they stay on the row after it.
-- **Menu keeps actions** (Behavior). A hidden tag keeps its action in the menu: a selectable tag toggles, a link is a link, a saving tag is busy, and remove stays on the row.
-- **Overflow tag** (Behavior). The `+n` is a gray selectable tag with no swatch, named by its label and count ("+3 more tags").
-- **Conditional children** (Behavior). Conditional children are skipped rather than counted, so `+n` stays right about the screen.
-- **Removable set** (Behavior). The group holds the gaps; the tags hold the values.
-- **Custom overflow action** (Behavior). `onOverflowClick` replaces the menu, for opening a picker instead.
-- **Disabled** (Behavior). `disabled` disables every Tag and Suggestion in the group, as a disabled field does: no ×, nothing to focus, nothing to press.
-- **Rest** (State). A named list; each tag keeps its own state.
-- **Disabled** (State). The set's, passed to every tag and suggestion.
+- **No overflow when it fits** (Size and layout). A set short enough to fit shows no overflow tag.
+- **End alignment** (Size and layout). Use `alignment="end"` for a right-aligned table column, lining up every row and `+n`.
+- **Overflow menu** (Behavior). Press `+n`, with Enter or Space, to open a menu of the hidden tags.
+- **Suggestions stay on the row** (Behavior). Suggestions are never counted into `+n` or put in its menu.
+- **Menu keeps actions** (Behavior). A hidden tag keeps its action in the menu, while remove stays on the row.
+- **Overflow tag** (Behavior). The `+n` is a gray selectable tag with no swatch, named by label and count ("+3 more tags").
+- **Conditional children** (Behavior). Conditional children are skipped, so `+n` stays right about the screen.
+- **Removable set** (Behavior). The group holds the gaps, and the tags hold the values.
+- **Custom overflow action** (Behavior). Use `onOverflowClick` to open a picker instead of the menu.
+- **Disabled** (Behavior). Use `disabled` to disable every Tag and Suggestion: no ×, nothing to focus or press.
+- **Rest** (State). The group is a named list, and each tag keeps its own state.
+- **Disabled** (State). The group passes its disabled state to every tag and suggestion.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `children` | node | — | The tags, and any Suggestions offered beside them. Suggestions always sit at the end, after `+n`, and are never counted or hidden; they must be direct children, or components that carry Suggestion's `isSuggestion` marker. `null` and `false` are skipped rather than counted. |
 | `label` | string | — | The group's accessible name — what this set of tags is. |
 | `overflow` | enum | `'wrap'` | `wrap` flows onto more lines; `collapse` keeps one line, shows as many tags as fit, and puts the rest behind `+n`. |
 | `alignment` | enum | `'start'` | `end` lines the tags and the `+n` up on the end edge, for a right-aligned table column. |
-| `disabled` | bool | `false` | Disables every Tag and Suggestion in the group, as a disabled field does. |
 | `maxVisible` | number | — | `collapse` only: the most tags to show before `+n`, even when more would fit. By default, as many as fit. |
 | `overflowLabel` | func | — | Formats the overflow tag's visible label. Defaults to `+n`; its accessible name starts with that label: "+3 more tags" ("+1 more tag"), or "<label>, 3 more tags" for a custom one. |
-| `onOverflowClick` | func | — | Replaces the `+n` menu — for opening a picker or a panel instead. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |
+| **State**: how it is now | | | |
+| `disabled` | bool | `false` | Disables every Tag and Suggestion in the group, as a disabled field does. |
+| **Events**: what changes it | | | |
+| `onOverflowClick` | func | — | Replaces the `+n` menu — for opening a picker or a panel instead. |
 
 ## Variants
 

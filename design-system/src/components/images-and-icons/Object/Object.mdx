@@ -30,8 +30,7 @@ export const figmaMeta = {
 <Meta of={ObjectStories} tags={['dev']} />
 
 <Title />
-A small, typed glyph for a kind of PLUS record (a session, a student, a
-reflection) beside its name in a list, a reference or a title.
+An object icon is a small glyph for a kind of PLUS record. It sits beside the record's name in a list, reference or title.
 
 <DocsTabs of={ObjectStories}>
 
@@ -48,7 +47,7 @@ reflection) beside its name in a list, a reference or a title.
 
 ## Overview
 
-<ComponentExample of={ObjectStories.Kinds} title="Kinds" description={<>Each kind is its own component — <code>SessionIcon</code>, <code>StudentIcon</code>, <code>ReflectionIcon</code>, <code>LessonIcon</code>, <code>GoalIcon</code>, <code>NoteIcon</code> — not a shared component taking a glyph name.</>} />
+<ComponentExample of={ObjectStories.Kinds} title="Kinds" description={<>Use the component named for the record: <code>SessionIcon</code>, <code>StudentIcon</code>, <code>ReflectionIcon</code>, <code>LessonIcon</code>, <code>GoalIcon</code> or <code>NoteIcon</code>.</>} />
 
 </div>
 
@@ -56,7 +55,7 @@ reflection) beside its name in a list, a reference or a title.
 
 ## Size
 
-<ComponentExample of={ObjectStories.Sizes} title="Sizes" description={<><code>12</code> for inline text; <code>16</code> (the default) beside a title.</>} />
+<ComponentExample of={ObjectStories.Sizes} title="Sizes" description={<>Use <code>12</code> inline in text, and <code>16</code>, the default, beside a title.</>} />
 
 </div>
 
@@ -64,7 +63,7 @@ reflection) beside its name in a list, a reference or a title.
 
 ## Content
 
-<ComponentExample of={ObjectStories.Decorative} title="Decorative" description={<><code>label=""</code> marks the glyph decorative, for when the kind is already named beside it.</>} />
+<ComponentExample of={ObjectStories.Decorative} title="Decorative" description={<>Set <code>label=""</code> when the kind is already named beside the icon.</>} />
 
 </div>
 
@@ -72,7 +71,7 @@ reflection) beside its name in a list, a reference or a title.
 
 ## State
 
-<ComponentExample of={ObjectStories.Rest} title="Rest" description="An object icon is a picture, not a control, so rest is its one state." />
+<ComponentExample of={ObjectStories.Rest} title="Rest" description="The only state, since an object icon is a picture and not a control." />
 
 </div>
 
@@ -91,52 +90,22 @@ reflection) beside its name in a list, a reference or a title.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use an `Object` icon (`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`,
-`GoalIcon` or `NoteIcon`) beside the name of the record it represents: a
-session in a list, a student in a reference, a note in a breadcrumb. Each kind is its
-own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults
-to the kind's name unless `label=""` marks it decorative) — there is no `icon`
-prop to swap it for another kind.
+```jsx
+import { SessionIcon } from '@/components';
 
-</div>
+<SessionIcon label="" />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a larger square picture of a school or tool or lesson, use `Tile`.
-- For a general-purpose Font Awesome Free glyph, use `Icon`.
-- For a bitmap photo or screenshot, use `Image`.
-- For a person or an agent, use `Avatar`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Glyph.** A fixed Font Awesome Free glyph for the kind: session, student, reflection, lesson, goal or note.
-2. **Size.** `12` or `16`, in the kind's accent color.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The only state. An object icon is a picture, not a control.</td></tr>
-<tr><td>Hovered, pressed, focused, disabled</td><td>None. It sits beside the name of the thing, which carries any interaction.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -150,17 +119,23 @@ prop to swap it for another kind.
 </tbody>
 </DocsTable>
 
+</details>
+
 </div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Best practices
+## Usage
 
-### Pick the component for the kind.
-
-`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` and
-`NoteIcon` each draw a fixed glyph. Reach for the component that names the
-record rather than passing a custom glyph name.
+Use `Object` icons beside the name of a record, such as a session in a list. It also marks a student in a reference or a note in a breadcrumb.
 
 <DoDontPair
     doExample={<FigureRow><SessionIcon label="" /><span>Fractions with Maya</span></FigureRow>}
@@ -169,11 +144,63 @@ record rather than passing a custom glyph name.
     dontCaption="The Student glyph on a session."
 />
 
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Glyph.** One fixed Font Awesome Free glyph per kind: session, student, reflection, lesson, goal or note. No `icon` prop swaps it.
+2. **Size.** `12` or `16`, in the kind's accent color.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The only state. An object icon is a picture, not a control.</td></tr>
+<tr><td>Hovered, pressed, focused, disabled</td><td>None. It sits beside the name of the thing, which carries any interaction.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A larger square picture of a school or tool or lesson</td><td><code>Tile</code></td></tr>
+<tr><td>A general-purpose Font Awesome Free glyph</td><td><code>Icon</code></td></tr>
+<tr><td>A bitmap photo or screenshot</td><td><code>Image</code></td></tr>
+<tr><td>A person or an agent</td><td><code>Avatar</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Pick the component for the kind.
+
+Each component draws one fixed glyph. Choose the one that names the record, and never pass your own glyph name.
+
 ### Override `label` only when the default name does not fit.
 
-Each kind defaults its accessible name to its kind ("Session", "Student"). Set
-`label=""` when the kind is already stated in visible text beside it, so
-assistive technology does not hear it twice.
+Each icon is named for its kind, such as "Session" or "Student". Set `label=""` when visible text beside it says the kind. Screen readers then hear it once.
 
 <DoDontPair
     doExample={<FigureRow><SessionIcon label="" /><span>Session: fractions</span></FigureRow>}
@@ -184,7 +211,7 @@ assistive technology does not hear it twice.
 
 ### Keep the glyph at its kind and put status in `StatusTag`.
 
-Each kind has one glyph and one color. Do not swap the glyph to indicate workflow state; pair it with `StatusTag`.
+Each kind has one glyph and one color. Never swap the glyph to show workflow state. Pair it with `StatusTag`.
 
 <DoDontPair
     doExample={<FigureRow><SessionIcon /><span>Fractions with Maya</span><StatusTag appearance="success">Done</StatusTag></FigureRow>}
@@ -215,11 +242,8 @@ Each kind has one glyph and one color. Do not swap the glyph to indicate workflo
 
 ## Accessibility
 
-- **Named by default.** Each icon's default `label` makes it `role="img"`
-  with that name, read by assistive technology.
-- **Decorative with an empty label.** `label=""` sets `aria-hidden="true"`
-  and drops the accessible name, for use beside visible text that already
-  names the kind.
+- **Named by default.** The default `label` makes each icon `role="img"` with that name.
+- **Decorative with an empty label.** `label=""` sets `aria-hidden="true"` and drops the name. Use it beside visible text that names the kind.
 
 </div>
 

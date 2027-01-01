@@ -59,19 +59,19 @@ The label above a field names it, and the caption below it helps, warns or confi
 
 ## Appearance
 
-<ComponentExample of={LabelAndCaptionStories.LabelPlain} title="Label" description="The field's name, in the small body size." />
+<ComponentExample of={LabelAndCaptionStories.LabelPlain} title="Label" description="Use it to name every field, in small body text." />
 
-<ComponentExample of={LabelAndCaptionStories.LabelOptional} title="Optional minority label" description={<>Appends &quot;(optional)&quot; in the label's type style, in <code>--ds-text-subtle</code>, when most fields in the form are required.</>} />
+<ComponentExample of={LabelAndCaptionStories.LabelOptional} title="Optional minority label" description={<>Most fields in the form are required, so the optional one says &quot;(optional)&quot; in subtle text.</>} />
 
-<ComponentExample of={LabelAndCaptionStories.LabelRequired} title="Required minority label" description={<>Appends &quot;(required)&quot; in the label's type style, in <code>--ds-text-subtle</code>, when most fields in the form are optional.</>} />
+<ComponentExample of={LabelAndCaptionStories.LabelRequired} title="Required minority label" description={<>Most fields in the form are optional, so the required one says &quot;(required)&quot; in subtle text.</>} />
 
-<ComponentExample of={LabelAndCaptionStories.CaptionHelp} title="Help caption" description="Standing help under the field, in the subtle text color." />
+<ComponentExample of={LabelAndCaptionStories.CaptionHelp} title="Help caption" description="Use it for standing help under the field, in subtle text." />
 
-<ComponentExample of={LabelAndCaptionStories.CaptionSuccess} title="Success caption" description="A confirmation, with a check icon in the success color." />
+<ComponentExample of={LabelAndCaptionStories.CaptionSuccess} title="Success caption" description="The value checks out, so a check icon and success color confirm it." />
 
-<ComponentExample of={LabelAndCaptionStories.CaptionDanger} title="Danger caption" description="An error, with an exclamation icon in the danger color, announced when it appears." />
+<ComponentExample of={LabelAndCaptionStories.CaptionDanger} title="Danger caption" description="An error shows an exclamation icon in the danger color, and is announced when it appears." />
 
-<ComponentExample of={LabelAndCaptionStories.CaptionWarning} title="Warning caption" description="A warning, with a triangle icon in the warning color." />
+<ComponentExample of={LabelAndCaptionStories.CaptionWarning} title="Warning caption" description="Something is worth checking, so a triangle icon shows in the warning color." />
 
 </div>
 
@@ -79,7 +79,7 @@ The label above a field names it, and the caption below it helps, warns or confi
 
 ## Size and layout
 
-<ComponentExample of={LabelAndCaptionStories.Layout} title="In a field" description="Label, control and caption stacked as the fields draw them, one per caption state." />
+<ComponentExample of={LabelAndCaptionStories.Layout} title="In a field" description="Use it to see label, control and caption stacked, one example per state." />
 
 </div>
 
@@ -98,6 +98,48 @@ The label above a field names it, and the caption below it helps, warns or confi
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { TextField } from '@/components';
+
+<TextField label="Phone" caption="Include the area code" />
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Label and minority marker</td><td><code>--body-sm</code> in <code>--ds-text</code>; the marker in <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Question over a group of choices</td><td><code>--body-default</code> in <code>--ds-text</code>.</td></tr>
+<tr><td>Info button</td><td><code>--ds-icon-subtle</code>; focus ring <code>--focus-ring-width</code> in <code>--ds-border-focused</code>.</td></tr>
+<tr><td>Caption</td><td><code>--body-sm</code>; help <code>--ds-text-subtle</code>, success <code>--ds-text-success</code>, danger <code>--ds-text-danger</code>, warning <code>--ds-text-warning</code>.</td></tr>
+<tr><td>Caption icon</td><td><code>--icon-sm</code> in the message's color, <code>--stack-sm</code> before it, level with its first line.</td></tr>
+<tr><td>Character count</td><td><code>--ds-text-subtle</code>, over the limit <code>--ds-text-danger</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-sm</code> between label, field and caption; <code>--stack-md</code> between message and count.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -106,13 +148,20 @@ The label above a field names it, and the caption below it helps, warns or confi
 
 ## Usage
 
-Every field component in this group draws two lines around its control: the **label** above that names the field (always present, short, and it does not change), and the **caption** below that helps, warns or explains (`default`, `success`, `danger`, `warning`). This page defines the typography and content rules they share.
+Use a label to name a field and a caption to help, warn or confirm. The label is always there, short and unchanging, and the caption below takes `default`, `success`, `danger` or `warning`.
 
-A field's message always goes in its caption, never in the writing area. Only what the person writes, and a placeholder before they start, sits there.
+<DoDontPair
+    doExample={<TextField label="Email address" />}
+    doCaption="Name the field in the label."
+    dontExample={<TextField label="Enter your email address" />}
+    dontCaption="Don't write an instruction where the name should be."
+/>
 
-Every field's label is one size, 12 (`--body-sm`), whatever the field: a text field, a file upload, a rating, a slider. The question over a group of choices is a heading for several controls, so it is one step larger, 14 (`--body-default`).
+Every field component in this group draws these two lines around its control. A field's message always goes in its caption, never in the writing area. Only typed text, and a placeholder before typing, sits there.
 
-While a file is held over a field, the resting fill with the focus ring means "drop it here", and the gray disabled look means "you can't". Neither adds a caption, and dropping a file on the disabled look does nothing. The caption speaks only when a file is refused after a drag that looked fine.
+Every field's label is one size, 12 (`--body-sm`): a text field, a file upload, a rating or a slider. The question over a group of choices heads several controls. It is one step larger, 14 (`--body-default`).
+
+While a file is held over a field, the resting fill with the focus ring means "drop it here". The gray disabled look means "you can't". Neither adds a caption, and dropping a file on the disabled look does nothing. The caption speaks only when a file is refused after a drag that looked fine.
 
 ### When an error has a sign
 
@@ -126,7 +175,7 @@ While a file is held over a field, the resting fill with the focus ring means "d
 </tbody>
 </DocsTable>
 
-The triangle means a warning, never an error. When a message wraps, its sign stays level with the first line.
+The triangle means a warning, never an error. A wrapped message keeps its sign level with the first line.
 
 ### Appearance guidance
 
@@ -148,8 +197,15 @@ The triangle means a warning, never an error. When a message wraps, its sign sta
 
 ## Alternatives
 
-- For a legend and error shared across a group of fields, use `Fieldset`, `RadioGroup` or `CheckboxGroup`.
-- For a message about the whole form rather than one field, use `SectionMessage` or `Banner`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A legend and error shared by a group of fields</td><td><code>Fieldset</code> or <code>RadioGroup</code> or <code>CheckboxGroup</code></td></tr>
+<tr><td>A message about the whole form</td><td><code>SectionMessage</code> or <code>Banner</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -158,10 +214,13 @@ The triangle means a warning, never an error. When a message wraps, its sign sta
 ## Parts
 
 1. **Label.** The field's name, tied to its control.
-2. **Minority marker** (optional). Plain text `"(optional)"` or `"(required)"` in the label's type style, in `--ds-text-subtle`, used only for the minority case in a form.
-3. **Info button** (optional). An icon beside the label that opens a tooltip, outside the label so its name never joins the field's.
+2. **Minority marker** (optional). `"(optional)"` or `"(required)"` in the label's type style, in `--ds-text-subtle`. Use it only for the minority case in a form.
+3. **Info button** (optional). An icon beside the label that opens a tooltip. It sits outside the label, so its name never joins the field's.
 4. **Caption message** (optional). Help, or a status message with its icon at the start of the first line.
 5. **Character count** (optional). On the right of the caption line, beside the message.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -174,28 +233,13 @@ The triangle means a warning, never an error. When a message wraps, its sign sta
 <tr><td>Hovered</td><td>None. The label and caption are text.</td></tr>
 <tr><td>Pressed</td><td>Pressing the label moves focus to its control.</td></tr>
 <tr><td>Focused</td><td>The label takes no focus. The info button draws a ring in <code>--ds-border-focused</code>.</td></tr>
-<tr><td>Disabled</td><td>The label turns <code>--ds-text-disabled</code> with the field, never an opacity fade. The caption stays at full contrast, since it says why the field is disabled. The question over a group of choices turns <code>--ds-text-disabled</code> only when nothing in the group can be chosen; one option that is still on keeps it <code>--ds-text</code>.</td></tr>
+<tr><td>Disabled</td><td>The label turns <code>--ds-text-disabled</code> with the field, never by an opacity fade. The caption stays at full contrast, since it says why the field is disabled. A group question turns <code>--ds-text-disabled</code> only when nothing in the group can be chosen. One option still on keeps it <code>--ds-text</code>.</td></tr>
 <tr><td>Success, danger, warning</td><td>The caption takes the status's text color and icon.</td></tr>
 <tr><td>Over the count</td><td>The character count turns <code>--ds-text-danger</code>.</td></tr>
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Label and minority marker</td><td><code>--body-sm</code> in <code>--ds-text</code>; the marker in <code>--ds-text-subtle</code>.</td></tr>
-<tr><td>Question over a group of choices</td><td><code>--body-default</code> in <code>--ds-text</code>.</td></tr>
-<tr><td>Info button</td><td><code>--ds-icon-subtle</code>; focus ring <code>--focus-ring-width</code> in <code>--ds-border-focused</code>.</td></tr>
-<tr><td>Caption</td><td><code>--body-sm</code>; help <code>--ds-text-subtle</code>, success <code>--ds-text-success</code>, danger <code>--ds-text-danger</code>, warning <code>--ds-text-warning</code>.</td></tr>
-<tr><td>Caption icon</td><td><code>--icon-sm</code> in the message's color, <code>--stack-sm</code> before it, level with its first line.</td></tr>
-<tr><td>Character count</td><td><code>--ds-text-subtle</code>, over the limit <code>--ds-text-danger</code>.</td></tr>
-<tr><td>Gaps</td><td><code>--stack-sm</code> between label, field and caption; <code>--stack-md</code> between message and count.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -205,65 +249,59 @@ The triangle means a warning, never an error. When a message wraps, its sign sta
 
 ### Say what the field is, not what to do with it.
 
-An instruction reads badly in a screen reader's list of form fields, where the labels appear without context. The instruction is a caption if it is needed at all.
-
-<DoDontPair
-    doExample={<TextField label="Email address" />}
-    doCaption="The label names the field."
-    dontExample={<TextField label="Enter your email address" />}
-    dontCaption="An instruction where the name should be."
-/>
+Screen readers list form fields by label, without context, so an instruction reads badly there. If an instruction is needed, make it a caption.
 
 ### Mark only the minority case, in plain text.
 
-In a form where most fields are required, mark only the optional ones `"(optional)"`. In a form where most fields are optional, mark only the required ones `"(required)"`. Never mark both sides, and never use a separate color or symbol.
+When most fields are required, mark only the optional ones `"(optional)"`. When most are optional, mark only the required ones `"(required)"`. Never mark both sides. Never use a separate color or symbol.
 
 <DoDontPair
     doExample={<FigureStack><TextField label="Student name" required defaultValue="Maya Johnson" /><TextField label="Grade" required defaultValue="Grade 8" /><TextField label="Notes" labelMarker="optional" placeholder="Anything we should know?" /></FigureStack>}
-    doCaption="Only the minority field carries a marker."
+    doCaption="Mark only the field in the minority."
     dontExample={<FigureStack><TextField label="Student name" required labelMarker="required" defaultValue="Maya Johnson" /><TextField label="Grade" required labelMarker="required" defaultValue="Grade 8" /><TextField label="Notes" labelMarker="optional" placeholder="Anything we should know?" /></FigureStack>}
-    dontCaption="Every field carries a marker, so none stands out."
+    dontCaption="Don't mark every field, or none stands out."
 />
 
 ### Write the error, not the fact that there is one.
 
-A danger caption should say what to do. The state colors the line; the words do the work.
+Make a danger caption say what to do. The state colors the line, and the words carry the fix.
 
 <DoDontPair
     doExample={<TextField label="Session date" defaultValue="Oct 2" invalid errorMessage="Choose a date after today." />}
-    doCaption="The error says what to do."
+    doCaption="Say what to do in the error."
     dontExample={<TextField label="Session date" defaultValue="Oct 2" invalid errorMessage="Invalid date." />}
-    dontCaption="The error only says something is wrong."
+    dontCaption="Don't only say that something is wrong."
 />
 
 ### Title the form for what it does.
 
-The first line says what the form is for. A generic title makes people read the fields to find out.
+Make the first line say what the form is for. A generic title makes people read the fields to find out.
 
 <DoDontPair
     doExample={<FigureStack><Heading as="div" size="sm">Book a session</Heading><TextField label="Student name" defaultValue="Maya Johnson" /></FigureStack>}
-    doCaption="The title names the task."
+    doCaption="Name the task in the title."
     dontExample={<FigureStack><Heading as="div" size="sm">Form</Heading><TextField label="Student name" defaultValue="Maya Johnson" /></FigureStack>}
-    dontCaption="A generic title."
+    dontCaption="Don't use a generic title such as Form."
 />
 
 ### Name the submit action.
 
-The button says what happens next. "Submit" leaves people unsure what they are sending.
+Make the button say what happens next. "Submit" leaves people unsure what they are sending.
 
 <DoDontPair
     doExample={<FigureStack align="start"><TextField label="Student name" defaultValue="Maya Johnson" /><Button appearance="primary" text="Book session" /></FigureStack>}
-    doCaption="A verb and a noun."
+    doCaption="Use a verb and a noun on the button."
     dontExample={<FigureStack align="start"><TextField label="Student name" defaultValue="Maya Johnson" /><Button appearance="primary" text="Submit" /></FigureStack>}
-    dontCaption={'A bare "Submit".'}
+    dontCaption={'Don\'t label the button with a bare "Submit".'}
 />
 
 ### A caption is help; a placeholder is not.
 
-A hint written into `placeholder` disappears the moment the user types, which is
-when they need it, and it is low contrast by design. Put help in a caption.
+A hint in `placeholder` disappears as soon as people type, when they need it. It is also low contrast by design. Put help in a caption.
 
 ### Standing help is a caption; a state has its own message.
+
+Use `caption` for standing help, and the matching message prop for each state.
 
 ```jsx
 // Standing help, with no state.
@@ -301,31 +339,13 @@ when they need it, and it is low contrast by design. Put help in a caption.
 
 ## Accessibility
 
-- **The label must be associated, not merely adjacent.** The field components do
-  this with `htmlFor` and a shared id. Where you build a field yourself, a label
-  that sits above an input and points at nothing names nothing.
-- **A label for a set of controls is not a `label`.** For radios or a scale, a
-  `label` element would point at one control and clicking it would select that
-  one. `RadioGroup` uses a `fieldset` named by its `legend`. `Rating` points
-  its label at the whole row, so a press moves focus there and scores nothing.
-- **Validation messages are attached to their fields.** `TextField`, `TextArea`,
-  `FileUpload` and `DateTimePicker` give the message an id and point the
-  control at it, and mark an invalid field `aria-invalid`. Your own
-  `aria-describedby` is composed with theirs, not replaced by it.
-- **`required` sets `aria-required` regardless of the label marker.** Whether
-  a required field carries `labelMarker="required"` or stays unmarked because
-  most of the form is required, screen readers still receive `aria-required` on
-  the control. `FileUpload` is a button, so it says "Required." in its
-  description instead.
-- **Standing help is described, not announced.** A `caption` is attached to the
-  control with `aria-describedby`; an error is also announced when it appears,
-  unless a blocked submit moves focus to the field, which then reads it once.
-- **Do not hide the label.** `isLabelHidden` is meant to move pixels, not to
-  remove the name; on `TextField` it clips the label and keeps it, which is the
-  behavior to expect.
-- **State is never color alone.** The caption states carry an icon as well as a
-  color, and the words should stand without either. A group of choices has no
-  icon, so its words say what to do.
+- **Associate the label with its control.** The field components use `htmlFor` and a shared id. In a field you build yourself, a label that points at nothing names nothing.
+- **A label for a set of controls is not a `label`.** For radios or a scale, a `label` element would point at one control and select it on click. `RadioGroup` uses a `fieldset` named by its `legend`. `Rating` points its label at the whole row, so a press moves focus there and scores nothing.
+- **Validation messages are attached to their fields.** `TextField`, `TextArea`, `FileUpload` and `DateTimePicker` give the message an id and point the control at it. They mark an invalid field `aria-invalid`. Your own `aria-describedby` joins theirs and does not replace it.
+- **`required` sets `aria-required` whatever the label marker.** Screen readers hear it with or without `labelMarker="required"`. `FileUpload` is a button, so it says "Required." in its description instead.
+- **Standing help is described, not announced.** A `caption` is attached with `aria-describedby`. An error is also announced when it appears. When a blocked submit moves focus to the field, the field reads it once instead.
+- **Do not hide the label.** `isLabelHidden` moves pixels and keeps the name. On `TextField` it clips the label and keeps it.
+- **State is never color alone.** Caption states carry an icon as well as a color. The words should stand without either. A group of choices has no icon, so its words say what to do.
 
 </div>
 

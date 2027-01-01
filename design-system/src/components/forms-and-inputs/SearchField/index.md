@@ -22,17 +22,16 @@ Also asked as: autocomplete.
 
 ## Usage
 
-Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body. Pass `suggestions` (an array of strings) in `active` or `basic` mode to suggest matching queries in the panel as someone types; choosing a suggestion fills the field (and runs `onSearch` in `basic` mode).
+Use `SearchField` to find a record by typing. In `active` and `basic`, matches appear in the table or list being searched, never under the field. The count sits in that header, and the no-matches message in its body. The `mode` prop picks when the search runs.
 
-`mode` picks when the search runs. The default, `active`, filters rows as you type through `onValueChange`. `basic` runs `onSearch(text)` on Enter and nothing per keystroke, for a search too heavy to run on every keystroke; it never calls `loadResults`. `focused` opens a panel under the field, for jumping to a record from anywhere: matches are grouped by type and chosen through `onSelect`, and Enter or the See all row runs `onSearch` as a basic search.
+| Mode | Use it when | What runs |
+| --- | --- | --- |
+| `active` (default) | Rows filter as people type. | `onValueChange` filters on each keystroke. |
+| `basic` | Searching on every keystroke is too heavy. | `onSearch(text)` runs on Enter, nothing per keystroke. |
+| `focused` | People jump to a record from anywhere. | A panel groups matches by type, chosen through `onSelect`. Enter or See all runs `onSearch` as a basic search. |
 
-In `focused`, pass `recent` (a list of strings) for the searches shown on focus while the field is empty, and `results` (groups of `{ value, label, count?, items }`) for the matches; feed `results` from `onResults` or filter your own rows. A `SearchFieldAction` child, whose `onSelect` receives the text, adds one last row such as "Create student". Matches appear in the panel only in `focused` mode.
-
-`name` is the input's form key: a plain form submits the text under it.
-
-`loadResults` gets a `signal` that aborts when newer text or another scope replaces the request. Pass it to `fetch`.
-
-`isCollapsible` starts the field as an icon button (`defaultOpen` starts it open). Default strings can be overridden via `clearLabel` ("Clear search"), `panelLabel` ("Suggestions"), `recentLabel` ("Recent searches"), `noMatchesLabel` ("No matches for") and `seeAllLabel` ("See all results for").
+Do: Say what is searched in the placeholder.
+Don't: Don't write a bare verb; nothing else says the scope.
 
 ## Motion
 
@@ -54,31 +53,38 @@ SearchField reads these motion tokens and no literal duration or curve.
 
 ### Name the scope in the placeholder. {#name-the-scope-in-the-placeholder}
 
-Do: The placeholder says what is searched.
-Don't: A bare verb leaves the scope unsaid, and the label is hidden.
+Say what is searched, because the label is hidden.
 
 ### Pass compact in a bar. {#pass-compact-in-a-bar}
 
-A Section header holds 32-high controls, so pass `spacing="compact"`.
+Pass `spacing="compact"` in a Section header, which holds 32-high controls.
 
 ### Collapse only where the bar is tight. {#collapse-only-where-the-bar-is-tight}
 
-Use `isCollapsible` when the bar keeps quiet until search is needed. Elsewhere
-leave the field open.
+Use `isCollapsible` when the bar stays quiet until search is needed. Elsewhere, leave the field open.
 
 ### Let a `SearchField` query longer than the field end in an ellipsis. {#let-a-searchfield-query-longer-than-the-field-end-in-an-ellipsis}
 
-The clear action keeps its place at the end, and focusing the field reaches the rest of the query. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The clear button keeps its place at the end. Focus the field to reach the rest of the query. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **The hidden label still names the field.** The accessible name is the placeholder, or `label` when given.
-- **The collapsed icon button is named** by the same words, and its tooltip shows them.
-- **The scope filter has its own name**, "Search scope" unless `scopeLabel` says otherwise.
-- **Loading is announced** through the spinner's status text.
-- **Active and basic are search boxes.** They keep the search input's role, and become a combobox when `suggestions` are passed. Basic runs only on Enter or on a chosen suggestion.
-- **Focused is a combobox.** The input reports `aria-expanded`, `aria-controls` and the row under the cursor through `aria-activedescendant`; focus stays in the input while arrow keys move the cursor.
-- **The panel is a listbox of options,** named "Suggestions" unless `panelLabel` says otherwise. Group headings label the rows under them.
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Esc | Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. An open panel closes first and keeps the text; the next Esc clears. |
+| Enter | In `basic`, runs `onSearch` with the text (or chooses the highlighted suggestion). In `focused`, chooses the highlighted row; with no row highlighted, runs `onSearch` when there is text. |
+| Arrow down and up | Inside the scope list, move and choose. In `focused` or when `suggestions` are open, open the panel and move through its rows. |
+| Tab | In `focused`, leaves the field and closes the panel; the panel is not a tab stop. |
+
+- **Name.** The hidden label still names the field. The name is the placeholder, or `label` when given.
+- **Collapsed button.** The same words name the icon button, and its tooltip shows them.
+- **Scope filter.** It is named "Search scope" unless `scopeLabel` says otherwise.
+- **Loading.** The spinner's status text announces it.
+- **Active and basic.** They keep the search box role, and become a combobox with `suggestions`. Basic runs only on Enter or a chosen suggestion.
+- **Focused.** The input is a combobox that reports `aria-expanded`, `aria-controls` and `aria-activedescendant`. Focus stays in the input while arrow keys move the cursor.
+- **Panel.** It is a listbox of options, named "Suggestions" unless `panelLabel` says otherwise. Group headings label their rows.
 
 ## Related
 
@@ -102,26 +108,34 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Collapsed | An icon button named by the placeholder, with a tooltip. Only with `isCollapsible`. |
 | Rest | The placeholder shows. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the box, on a click as well as from the keyboard. On the clear button the ring hugs the button. |
+| Focused | A 2px ring sits 2px off the box, on click and from the keyboard. On the clear button the ring hugs the button. |
 | Filled | The clear button appears after the text. |
 | Loading | A spinner replaces the search icon. |
 | Panel open | A panel under the field, only in `focused` mode. Recent searches while empty; grouped matches, See all and the optional action row once text is typed. |
 | Disabled | The disabled fill and text: a change of color, not of opacity. |
 
-### Keyboard
+## Setup
 
-| Key | What it does |
-| --- | --- |
-| Esc | Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. An open panel closes first and keeps the text; the next Esc clears. |
-| Enter | In `basic`, runs `onSearch` with the text (or chooses the highlighted suggestion). In `focused`, chooses the highlighted row; with no row highlighted, runs `onSearch` when there is text. |
-| Arrow down and up | Inside the scope list, move and choose. In `focused` or when `suggestions` are open, open the panel and move through its rows. |
-| Tab | In `focused`, leaves the field and closes the panel; the panel is not a tab stop. |
+```jsx
+import { SearchField } from '@/components';
+
+<SearchField placeholder="Search students" value={query} onValueChange={setQuery} />
+```
+
+- **`suggestions`.** In `active` or `basic`, pass an array of strings to suggest matching queries in the panel. Choosing one fills the field, and runs `onSearch` in `basic`.
+- **`recent` and `results`.** In `focused`, `recent` lists searches shown on focus while empty. `results` holds groups of `{ value, label, count?, items }`. Feed it from `onResults` or filter your own rows.
+- **`SearchFieldAction`.** This child adds a last row such as "Create student". Its `onSelect` receives the text.
+- **`name`.** The input's form key, so a plain form submits the text under it.
+- **`loadResults`.** It gets a `signal` that aborts when newer text or another scope replaces the request. Pass it to `fetch`. `basic` never calls `loadResults`.
+- **`isCollapsible`.** Starts the field as an icon button. `defaultOpen` starts it open.
+- **Default strings.** Override them with `clearLabel` ("Clear search"), `panelLabel` ("Suggestions"), `recentLabel` ("Recent searches"), `noMatchesLabel` ("No matches for") and `seeAllLabel` ("See all results for").
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
 | Field | Those of the text field. |
+| Focus ring | `--ds-border-focused`. |
 | Clear | `--icon-sm` on a subtle `IconButton`, as in every field. |
 | Gap between scope and field | `--inline-sm`. |
 | Width open | `--field-width-md`. |
@@ -137,57 +151,61 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Rest** (Content). The placeholder names the scope. The label is hidden but still names the field.
-- **Active** (Content). The text is reported on every keystroke; the caller filters its rows.
-- **Scopes** (Content). An optional scope filter before the field. All is first and selected; each scope can carry a count.
-- **Basic** (Mode). Runs onSearch on Enter and does nothing per keystroke; it never calls loadResults.
-- **Default and compact** (Spacing). Default draws 40; compact draws 32, for bars.
-- **Collapsed** (State). An icon button with a tooltip. It grows into the field, and collapses when left empty.
-- **Filled** (State). A clear button empties the field and keeps focus.
-- **Loading** (State). A spinner takes the search icon's place, so the field never jumps.
-- **Async** (State). loadResults is asked after a short pause in typing; the answer goes to onResults.
-- **Disabled** (State). A change of color, not of opacity.
-- **Truncate** (Overflow). A query longer than the field stays on one line; the clear action keeps its place at the end.
+- **Active** (Mode). The default, for filtering rows on every keystroke through `onValueChange`.
+- **Basic** (Mode). Use it when searching is too heavy per keystroke, so `onSearch` runs on Enter only.
+- **Focused** (Mode). Use it to jump to a record from anywhere, through a panel under the field.
+- **Scopes** (Content). Use an optional scope filter, with All first and selected and a count per scope.
+- **Default and compact** (Spacing). Use the default 40 in most places and compact 32 in bars.
+- **Rest** (State). Before typing, the placeholder names the scope, and the hidden label still names the field.
+- **Collapsed** (State). An icon button with a tooltip grows into the field and collapses when left empty.
+- **Filled** (State). Once text is typed, a clear button empties the field and keeps focus.
+- **Loading** (State). While results load, a spinner replaces the search icon, so the field never jumps.
+- **Async** (State). After a short pause in typing, `loadResults` runs and passes the answer to `onResults`.
+- **Disabled** (State). When unavailable, the field changes color, not opacity.
+- **Truncate** (Overflow). A query longer than the field stays on one line, and the clear button stays at the end.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | `default` draws 40; `compact` draws 32. Bars pass `compact`. |
 | `placeholder` | string (required) | — | Names the scope ("Search students"). Required: the label is hidden, so this is what a sighted person reads, and it names the collapsed icon and its tooltip. |
 | `label` | string | — | The accessible name, when it should differ from the placeholder. |
-| `name` | string | — | Form key of the input: a plain form submits the search text under it. |
+| `children` | node | — | `focused` panel: the optional last row, as `<SearchFieldAction onSelect>`. It is a slot, not a prop. |
 | `mode` | enum | `'active'` | `active` filters on each keystroke through `onValueChange`. `basic` runs `onSearch` on Enter and nothing per keystroke. `focused` adds the results panel. |
-| `value` | string | — | The search text, when the caller holds it. Pair with `onValueChange`. |
-| `defaultValue` | string | `''` | Starting text when the field holds its own. |
-| `onValueChange` | func | — | `(text)`: called on every edit, on Esc and on the clear button. |
 | `loadResults` | func | — | `(text, { offset, limit, scope, signal })` → `Promise<{ results, total }>`. Asked on first render (so `onResults` fires without typing), at once for a new scope, and after a short pause in typing. `signal` aborts when a newer request replaces this one: pass it to `fetch`. `scope` is sent when `scopes` is set. |
-| `onResults` | func | — | `({ results, total })`: called with each answer of `loadResults`. |
-| `onSearch` | func | — | `(text)`: the search to run. Called on Enter in `basic`, and on Enter or the "See all" row in `focused`. |
 | `results` | arrayOf | — | `focused` panel: groups of matches, `{ value, label, count?, items: [{ value, label, description?, icon? }] }`. Feed it from `onResults`, or filter your own rows. |
 | `recent` | arrayOf | — | `focused` panel: recent searches shown when the field is focused and empty. |
 | `suggestions` | arrayOf | — | `active` and `basic` modes: suggestions shown under the field as the user types. Ignored in `focused` mode. |
-| `onSelect` | func | — | `focused` panel: `(item, group)` called when a match is chosen. |
-| `children` | node | — | `focused` panel: the optional last row, as `<SearchFieldAction onSelect>`. It is a slot, not a prop. |
-| `isLoading` | bool | `false` | A search is running. A Spinner takes the search icon's place. `loadResults` sets this by itself. |
 | `isCollapsible` | bool | `false` | Starts as an icon button that grows into the field and collapses when left empty. |
-| `defaultOpen` | bool | `false` | With `isCollapsible`, starts open. |
 | `scopes` | arrayOf | — | Scope filter before the field: `{ value, label, count? }`. "All" is added first and selected unless given. |
-| `scope` | string | — | The chosen scope value, when the caller holds it. Pair with `onScopeChange`. |
-| `defaultScope` | string | `ALL` | Starting scope when the field holds its own. `all` by default. |
-| `onScopeChange` | func | — | `(value)`: called when another scope is chosen. |
-| `spacing` | enum | `'default'` | `default` draws 40; `compact` draws 32. Bars pass `compact`. |
-| `disabled` | bool | `false` | Dims the field and blocks typing. |
 | `clearLabel` | string | `'Clear search'` | The clear button's name. |
 | `panelLabel` | string | `'Suggestions'` | The focused panel's accessible name. |
 | `recentLabel` | string | `'Recent searches'` | The group heading over recent searches. |
 | `noMatchesLabel` | string | `'No matches for'` | Starts the empty-results line; the typed text follows in quotes. |
 | `seeAllLabel` | string | `'See all results for'` | Starts the last row's label; the typed text follows in quotes. |
-| `defaultPanelOpen` | bool | `false` | `focused` panel: starts open without focus, for a picture of the open panel. |
 | `panelContainer` | object | — | `focused` panel: the element the panel mounts in instead of the page, so a picture keeps it inside its frame. |
 | `scopeLabel` | string | `'Search scope'` | The scope filter's accessible name. |
+| `name` | string | — | Form key of the input: a plain form submits the search text under it. |
 | `inputRef` | func or shape or any | — | Ref to the underlying `<input>`. |
 | `className` | string | `''` | Extra class on the outer wrapper. |
 | `testId` | string | — | Maps to `data-testid` on the input. |
+| **State**: how it is now | | | |
+| `value` | string | — | The search text, when the caller holds it. Pair with `onValueChange`. |
+| `defaultValue` | string | `''` | Starting text when the field holds its own. |
+| `isLoading` | bool | `false` | A search is running. A Spinner takes the search icon's place. `loadResults` sets this by itself. |
+| `defaultOpen` | bool | `false` | With `isCollapsible`, starts open. |
+| `scope` | string | — | The chosen scope value, when the caller holds it. Pair with `onScopeChange`. |
+| `defaultScope` | string | `ALL` | Starting scope when the field holds its own. `all` by default. |
+| `disabled` | bool | `false` | Dims the field and blocks typing. |
+| `defaultPanelOpen` | bool | `false` | `focused` panel: starts open without focus, for a picture of the open panel. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | `(text)`: called on every edit, on Esc and on the clear button. |
+| `onResults` | func | — | `({ results, total })`: called with each answer of `loadResults`. |
+| `onSearch` | func | — | `(text)`: the search to run. Called on Enter in `basic`, and on Enter or the "See all" row in `focused`. |
+| `onSelect` | func | — | `focused` panel: `(item, group)` called when a match is chosen. |
+| `onScopeChange` | func | — | `(value)`: called when another scope is chosen. |
 
 ## Variants
 
@@ -214,4 +232,6 @@ From `design-system/src/components/forms-and-inputs/SearchField/SearchField.scss
 
 - "SearchField" node 22038:22484 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
+
+> Authored guidance is partial: missing correct/incorrect.

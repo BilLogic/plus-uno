@@ -9,37 +9,37 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Avatar](Avatar/index.md)** — Use `Avatar` for a person's, an agent's or a team's profile picture, initials or icon wherever they are named in a row, a thread or a list of attendees. Set `type` to `agent` or `team` for those; a person is the default.
+- **[Avatar](Avatar/index.md)** — Use `Avatar` for a person, agent or team in a row, thread or attendee list. It shows their profile picture, initials or icon. A person is the default, so set `type` to `agent` or `team` for the others.
   - For a short set of people that would crowd a line, use `AvatarGroup`.
   - For a school or tool or lesson in a square frame, use `Tile`.
   - For a workflow state or condition beside a name, use `StatusTag`.
-- **[AvatarGroup](AvatarGroup/index.md)** — Use `AvatarGroup` for a short set of people that would crowd a line: the attendees of a session, the members of a team. Past `max`, the rest fold into a `+n` menu, reachable by name.
-  - For a single person or agent with room to name each person beside their picture, use `Avatar`.
+- **[AvatarGroup](AvatarGroup/index.md)** — Use `AvatarGroup` for a short set of people that would crowd a line, such as session attendees or team members. Past `max`, the rest fold into a `+n` menu, reachable by name.
+  - For a single person or agent with room to name each beside their picture, use `Avatar`.
   - For the signed-in person with a name and a role, use `Sidebar`.
-- **[Icon](Icon/index.md)** — Pass the icon's name to the component that shows it. Where no component takes the name, draw it with `Icon`:
-  - For AI actions such as generate or summarize or rewrite, use `AiIcon`.
+- **[Icon](Icon/index.md)** — Use `Icon` for a Font Awesome glyph that no component draws for you. Where a component takes the icon's name, pass it the name.
+  - For aI actions such as generate or summarize or rewrite, use `AiIcon`.
   - For an action shown as an icon alone, use `IconButton`.
   - For a mark bigger than 16 or a framed logo or thumbnail, use `Tile`.
   - For a typed record glyph such as a task or bug, use `Object`.
-- **[Illustration](Illustration/index.md)** — Use `Illustration` with `scene` on a full view a person meets once (an empty or error state), an empty table or list, or one card or notice that names a single moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so small slots take an icon. In an empty state, the header and action do the work; the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on Illustrations.
+- **[Illustration](Illustration/index.md)** — Use `Illustration` for an empty or error view a person meets once, an empty list or table, or one card. The card or notice names a single moment. Show the scene at 240, or 160 where space is tight. Below 160 a scene stops reading, so a small slot takes an icon. In an empty state, the header and action do the work, so the scene stays decorative. Which scene fits which moment is on Illustrations.
   - For a small square picture of a school or tool or lesson, use `Tile`.
   - For a person or an agent, use `Avatar`.
   - For a photo or raster screenshot, use `Image`.
-- **[Image](Image/index.md)** — Use `Image` for a bitmap — a photo, a screenshot or a raster graphic — especially when it has a dark-mode asset to swap via `srcDark`.
+- **[Image](Image/index.md)** — Use `Image` for a bitmap, such as a photo, screenshot or raster graphic. It matters most when `srcDark` holds a dark-mode version.
   - For a square picture of a school or tool or lesson, use `Tile`.
   - For a typed glyph standing in for a kind of record, use `Object`.
   - For a person or an agent's picture or initials, use `Avatar`.
   - For a vector PLUS character, use `Illustration`.
-- **[ImageCropper](ImageCropper/index.md)** — No PLUS screen uses `ImageCropper` yet. It fits flows such as adjusting a tutor's profile photo or framing a lesson banner.
+- **[ImageCropper](ImageCropper/index.md)** — Use `ImageCropper` for choosing which part of a picture to keep, such as a tutor's profile photo or a lesson banner. No PLUS screen uses it yet.
   - For choosing the image file from a device first, use `FileUpload`.
   - For a picture that needs no cropping, use `Image`.
   - For a profile photo that is already cropped, use `Avatar`.
-- **[Object](Object/index.md)** — Use an `Object` icon (`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` or `NoteIcon`) beside the name of the record it represents: a session in a list, a student in a reference, a note in a breadcrumb. Each kind is its own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults to the kind's name unless `label=""` marks it decorative) — there is no `icon` prop to swap it for another kind.
+- **[Object](Object/index.md)** — Use `Object` icons beside the name of a record, such as a session in a list. It also marks a student in a reference or a note in a breadcrumb.
   - For a larger square picture of a school or tool or lesson, use `Tile`.
   - For a general-purpose Font Awesome Free glyph, use `Icon`.
   - For a bitmap photo or screenshot, use `Image`.
   - For a person or an agent, use `Avatar`.
-- **[Tile](Tile/index.md)** — Use `Tile` wherever a small square picture stands for a thing: a tool's logo in a list of integrations, a school's crest beside its name, a lesson's thumbnail, or an icon marking the kind of item in a row. Putting all of them in one frame keeps them the same size and shape wherever they appear.
+- **[Tile](Tile/index.md)** — Use `Tile` for a small square picture, 16 to 48, that stands for a thing, such as a tool's logo. It also holds a school's crest, a lesson thumbnail or an icon marking an item's kind. One frame keeps these the same size and shape wherever they appear.
   - For a person or an agent, use `Avatar`.
   - For an unframed glyph inline with text, use `Icon`.
   - For a value someone picked with a text label, use `Tag`.
@@ -49,13 +49,13 @@ authored half, counted rather than assumed.
 | [Avatar](Avatar/index.md) | 11 | ✅ | ✅ | ✅ |
 | [AvatarGroup](AvatarGroup/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Icon](Icon/index.md) | 7 | ✅ | ✅ | ✅ |
-| [Illustration](Illustration/index.md) | 5 | ✅ | ✅ | ✅ |
+| [Illustration](Illustration/index.md) | 5 | ✅ | ✕ | ✅ |
 | [Image](Image/index.md) | 8 | ✅ | ✅ | ✅ |
 | [ImageCropper](ImageCropper/index.md) | 20 | ✅ | ✕ | ✅ |
 | [Object](Object/index.md) | 4 | ✅ | ✅ | ✅ |
 | [Tile](Tile/index.md) | 10 | ✅ | ✅ | ✅ |
 
-**Authored coverage:** When to use 8/8 (100%) · Correct/incorrect 7/8 (88%) · Accessibility 8/8 (100%)
+**Authored coverage:** When to use 8/8 (100%) · Correct/incorrect 6/8 (75%) · Accessibility 8/8 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

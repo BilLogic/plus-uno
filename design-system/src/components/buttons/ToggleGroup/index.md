@@ -20,12 +20,8 @@ Toggle group: a row of `Toggle` buttons that share one value. At most one is pre
 
 Use `ToggleGroup` when several `Toggle` buttons answer one question or format one thing, and leaving all of them unpressed is a valid answer.
 
-```jsx
-<ToggleGroup label="Text format" multiple value={formats} onValueChange={setFormats}>
-    <Toggle value="bold" iconBefore="bold" aria-label="Bold" />
-    <Toggle value="italic" iconBefore="italic" aria-label="Italic" />
-</ToggleGroup>
-```
+Do: Give every toggle the same look and spacing.
+Don't: Don't mix looks; one reads as a different kind of button.
 
 ## Motion
 
@@ -40,27 +36,31 @@ ToggleGroup reads these motion tokens and no literal duration or curve.
 - For a choice where one option is always on and the view changes at once, use `SegmentedControl`.
 - For an answer that is saved with a form, use `RadioGroup` or `CheckboxGroup`.
 - For a row of actions that do not stay on, use `ButtonGroup`.
-- For one toggle, use `Toggle` on its own.
+- For one toggle on its own, use `Toggle`.
 
 ## Best practices
 
 ### Give the group a name and every toggle a value. {#give-the-group-a-name-and-every-toggle-a-value}
 
-`label` names the group for a screen reader. `value` is how the group knows which toggle was pressed; it is not shown.
+Use `label` to name the group for screen readers. The group uses `value` to know which toggle was pressed, and never shows it.
 
 ### Keep one look and one size in a group. {#keep-one-look-and-one-size-in-a-group}
 
-Do: Both toggles use the default look and spacing.
-Don't: One looks like a different kind of button.
+Give every toggle the same appearance and spacing.
 
 ### Use `SegmentedControl` when one choice must stay on. {#use-segmentedcontrol-when-one-choice-must-stay-on}
 
-A group lets a person press the same toggle again and end with nothing pressed.
+A group lets people press the same toggle again and end with nothing pressed.
 
 ## Accessibility
 
+| Key | Result |
+| --- | --- |
+| Tab | Enters the group once. |
+| Arrow keys | Move between the toggles and wrap at the ends. They press nothing. |
+| Enter or Space | Presses the toggle in focus. |
+
 - **A named group.** The row is a `group` named by `label`. Each toggle is a `button` with `aria-pressed`.
-- **One tab stop.** Tab enters the group once. The arrow keys move between the toggles, wrap at the ends and press nothing. Enter or Space presses the one in focus.
 
 ## Related
 
@@ -70,8 +70,29 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Parts
 
-1. **Container.** A named `group`. It paints nothing.
+1. **Container.** A named group. It paints nothing.
 2. **Toggles.** `Toggle` children, each with its own `value`, look and label.
+
+### States
+
+| State | What changes |
+| --- | --- |
+| Disabled | Every toggle takes the disabled look and ignores a press. The pressed one keeps an edge. |
+
+## Setup
+
+```jsx
+import { Toggle, ToggleGroup } from '@/components';
+
+<ToggleGroup label="Text format" multiple value={formats} onValueChange={setFormats}>
+    <Toggle value="bold" iconBefore="bold" aria-label="Bold" />
+    <Toggle value="italic" iconBefore="italic" aria-label="Italic" />
+</ToggleGroup>
+```
+
+- `value` is a list of the pressed values.
+- `onValueChange` is called with `(value, details)` after a press.
+- `multiple` lets several toggles stay pressed.
 
 ### Tokens
 
@@ -88,24 +109,27 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Examples
 
-- **One at a time** (Selection). Pressing another toggle lifts the first. Pressing the same one again leaves none pressed.
-- **Several at once** (Selection). Set multiple and each toggle keeps its own state.
-- **Disabled** (State). Every toggle takes the disabled look and ignores a press. The pressed one keeps an edge. They stay in the tab order, so a person can still read them.
-- **Wrap** (Overflow). Toggles that do not fit one row take the next.
+- **One at a time** (Selection). Use it when at most one toggle stays on, and a second press clears it.
+- **Several at once** (Selection). Use several at once when each toggle keeps its own state.
+- **Disabled** (State). Disabled toggles ignore a press but stay in the tab order, so people can read them.
+- **Wrap** (Overflow). Toggles that do not fit one row wrap to the next.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string (required) | — | The group's accessible name, such as "Text format". Required: the row has no visible title of its own. |
 | `children` | node | — | The `Toggle` buttons, each with its own `value`. |
-| `value` | arrayOf | — | The pressed toggles' values, when the page holds the state. Always a list, with one entry at most unless `multiple` is set. |
-| `defaultValue` | arrayOf | — | The toggles pressed at first, when the group holds its own state. |
-| `onValueChange` | func | — | Called with `(value, details)`: the list of pressed values after the press. |
 | `multiple` | bool | `false` | Lets several toggles stay pressed at once. |
-| `disabled` | bool | `false` | Stops every press. The toggles stay in the tab order, so a person can still read them. |
 | `className` | string | — | Extra class names added to the group. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
+| `value` | arrayOf | — | The pressed toggles' values, when the page holds the state. Always a list, with one entry at most unless `multiple` is set. |
+| `defaultValue` | arrayOf | — | The toggles pressed at first, when the group holds its own state. |
+| `disabled` | bool | `false` | Stops every press. The toggles stay in the tab order, so a person can still read them. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)`: the list of pressed values after the press. |
 
 ## Behavior
 
@@ -123,4 +147,6 @@ From `design-system/src/components/buttons/ToggleGroup/ToggleGroup.scss`. Overri
 
 - "Toggle group" node 25241:160 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
+
+> Authored guidance is partial: missing correct/incorrect.

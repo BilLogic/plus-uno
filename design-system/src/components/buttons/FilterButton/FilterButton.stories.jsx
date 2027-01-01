@@ -4,6 +4,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import FilterButton, { FILTER_BUTTON_APPEARANCES } from './FilterButton';
 import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept, expectFullTextReachable } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inline-xl)', alignItems: 'center' };
 
@@ -15,7 +16,7 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(FilterButton, {
         label: { control: 'text', table: { category: 'Content' } },
         text: { control: 'text', table: { category: 'Content' } },
         trailingMetric: { control: 'text', table: { category: 'Content' } },
@@ -26,7 +27,7 @@ export default {
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         isLoading: { control: 'boolean', table: { category: 'Behavior' } },
         onClick: { table: { disable: true } },
-    },
+    }),
     args: { text: 'Status', appearance: 'default', spacing: 'default', hasChevronDown: true },
 };
 

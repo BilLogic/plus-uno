@@ -7,6 +7,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import GenerativeBorder, { GENERATIVE_BORDER_RADII } from './GenerativeBorder';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 /**
@@ -36,12 +37,12 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(GenerativeBorder, {
         isActive: { control: 'boolean' },
         radius: { control: 'inline-radio', options: GENERATIVE_BORDER_RADII },
         children: { control: false },
         className: { control: false },
-    },
+    }),
 };
 
 const box = {

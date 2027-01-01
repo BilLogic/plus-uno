@@ -7,6 +7,7 @@ import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid
 import TreeSelect from './TreeSelect';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Select/Tree select',
@@ -20,7 +21,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(TreeSelect, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -70,7 +71,7 @@ export default {
             control: 'text',
             table: { category: 'Content' },
         },
-    },
+    }),
 };
 
 const sampleOptions = [

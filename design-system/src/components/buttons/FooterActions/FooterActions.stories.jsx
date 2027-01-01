@@ -13,6 +13,7 @@ import {
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const stageStyle = {
     inlineSize: '560px',
@@ -63,12 +64,12 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(FooterActions, {
         leadingAction: { table: { disable: true, category: 'Content' } },
         children: { table: { disable: true, category: 'Content' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
         style: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 /** 1 button: sits in the right half (tracks 3–4) at spacious (48) height. */

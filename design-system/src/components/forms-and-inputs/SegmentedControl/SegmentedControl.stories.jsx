@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import SegmentedControl from './SegmentedControl';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { Button } from '@/components';
 import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
@@ -43,7 +44,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(SegmentedControl, {
         label: { control: 'text', description: "The group's accessible name.", table: { category: 'Content' } },
         options: { control: 'object', description: 'The segments: `{ value, label, icon, isIconOnly, disabled }`.', table: { category: 'Content' } },
         spacing: { control: 'inline-radio', options: ['default', 'compact'], description: '`default` is 32 high; `compact` is 24.', table: { category: 'Design' } },
@@ -54,7 +55,7 @@ export default {
         onValueChange: { table: { disable: true } },
         className: { control: false, table: { disable: true } },
         testId: { table: { disable: true } },
-    },
+    }),
     args: { label: 'Calendar range', options: RANGES, spacing: 'default', shouldFitContainer: false, disabled: false },
 };
 

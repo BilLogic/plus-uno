@@ -1,13 +1,14 @@
 import React from 'react';
 import { expect } from 'storybook/test';
 import { StudentIcon, ReflectionIcon, OBJECT_SIZES, NoteIcon, GoalIcon, LessonIcon, SessionIcon } from '@/components';
+import { groupArgTypes } from '@/lib/propGroups.js';
 export default {
     title: 'Components/Images and icons/Object',
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(SessionIcon, {
         size: { control: 'select', options: OBJECT_SIZES, table: { category: 'Design' } },
         label: { control: 'text', table: { category: 'Content' } },
-    },
+    }),
 };
 
 export const Kinds = () => (

@@ -4,6 +4,7 @@ import { expect, within } from 'storybook/test';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import CloseButton from './CloseButton';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { INVERSE_GROUNDS } from './inverseGrounds.js';
 
 const row = { display: 'flex', gap: 'var(--stack-2xl) var(--inline-2xl)', alignItems: 'center', flexWrap: 'wrap' };
@@ -23,13 +24,13 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(CloseButton, {
         label: { control: 'text', description: '"Close" for a surface that blocks; "Dismiss {what}" for a message', table: { category: 'Content' } },
         appearance: { control: 'inline-radio', options: ['default', 'inverse'], description: '`default` on neutral surfaces; `inverse` only on the declared colored and dark grounds', table: { category: 'Design' } },
         spacing: { control: 'inline-radio', options: ['default', 'compact'], table: { category: 'Design' } },
         onClick: { table: { disable: true } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
     args: { label: 'Close', appearance: 'default', spacing: 'default' },
 };
 

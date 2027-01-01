@@ -4,6 +4,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { Card } from '@/components';
 import ColorPicker from './ColorPicker';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const OWN_PRESETS = [
     { value: '#ffffff', label: 'White' },
@@ -23,7 +24,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ColorPicker, {
         label: { control: 'text' },
         labelMarker: {
             control: 'select',
@@ -38,7 +39,7 @@ export default {
         errorMessage: { control: 'text' },
         open: { control: 'boolean' },
         defaultOpen: { control: 'boolean' },
-    },
+    }),
 };
 
 export const InUse = {

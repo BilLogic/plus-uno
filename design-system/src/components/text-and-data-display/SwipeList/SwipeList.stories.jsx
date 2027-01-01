@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components';
 import SwipeList from './SwipeList';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const inbox = {
     label: 'Inbox',
@@ -32,7 +33,7 @@ export default {
     parameters: {
         docs: { description: { component: 'Rows with actions behind them, shown by swiping or with the arrow keys.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(SwipeList, {
         label: { control: 'text' },
         items: { control: false },
         startActions: { control: false },
@@ -40,7 +41,7 @@ export default {
         onAction: { control: false },
         disabled: { control: 'boolean' },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => <Inbox />;

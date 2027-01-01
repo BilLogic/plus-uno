@@ -41,7 +41,7 @@ export const figmaMeta = {
 <Meta of={AiIconStories} tags={['dev']} />
 
 <Title />
-Font Awesome Free glyphs with a sparkle mark for AI actions. Generate uses the sparkle alone; stop generating has none.
+An AI icon marks an AI action, such as generate or summarize. It tells people the action is generative.
 
 <DocsTabs of={AiIconStories}>
 
@@ -58,7 +58,7 @@ Font Awesome Free glyphs with a sparkle mark for AI actions. Generate uses the s
 
 ## Overview
 
-<ComponentExample of={AiIconStories.AllIcons} title="All icons" description={<>Every icon at every size it is drawn in, light and dark.</>} />
+<ComponentExample of={AiIconStories.AllIcons} title="All icons" description={<>Pick from generate, ask, rewrite, summarize, plan, suggest and stop generating, shown in light and dark.</>} />
 
 </div>
 
@@ -66,7 +66,7 @@ Font Awesome Free glyphs with a sparkle mark for AI actions. Generate uses the s
 
 ## Size
 
-<ComponentExample of={AiIconStories.CloseUp} title="Close up" description={<><code>size</code> is 16 by default. Generate and stop generating also have 12; another icon asked for 12 is drawn at 16 and warns.</>} />
+<ComponentExample of={AiIconStories.CloseUp} title="Close up" description={<>Use 16 by default, and 12 only for generate and stop generating.</>} />
 
 </div>
 
@@ -74,7 +74,7 @@ Font Awesome Free glyphs with a sparkle mark for AI actions. Generate uses the s
 
 ## Content
 
-<ComponentExample of={AiIconStories.Labeled} title="Labeled" description={<><code>label</code> names the icon for assistive technology.</>} />
+<ComponentExample of={AiIconStories.Labeled} title="Labeled" description={<>Give a lone icon a <code>label</code>, which names it for assistive technology.</>} />
 
 </div>
 
@@ -82,7 +82,7 @@ Font Awesome Free glyphs with a sparkle mark for AI actions. Generate uses the s
 
 ## Appearance
 
-<ComponentExample of={AiIconStories.Color} title="Color" description={<>The shapes fill with <code>currentColor</code>; set the CSS <code>color</code> on the icon or its parent to change it.</>} />
+<ComponentExample of={AiIconStories.Color} title="Color" description={<>Set the CSS <code>color</code> on the icon or its parent to change it.</>} />
 
 </div>
 
@@ -90,7 +90,7 @@ Font Awesome Free glyphs with a sparkle mark for AI actions. Generate uses the s
 
 ## State
 
-<ComponentExample of={AiIconStories.Rest} title="Rest" description={<>Rest. An AI icon is a picture, not a control, so this is its one state.</>} />
+<ComponentExample of={AiIconStories.Rest} title="Rest" description={<>An AI icon is a picture, not a control, so rest is its one state.</>} />
 
 </div>
 
@@ -100,13 +100,47 @@ Font Awesome Free glyphs with a sparkle mark for AI actions. Generate uses the s
 
 <DocsInteractivePlayground
     of={AiIconStories.Interactive}
-    description={
-        <>
-            Use the table below to change props. The preview is rendered{' '}
-            <strong>inline</strong> while you scroll the docs page.
-        </>
-    }
+    description="Change props in the table below."
 />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { AiIcon } from '@/components';
+
+<AiIcon name="summarize" label="Summarize" />
+```
+
+The shapes fill with `currentColor`. `size` is 16 by default. Asking an icon without a 12 size for 12 draws it at 16 and warns.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Fill</td><td><code>currentColor</code>, the color around the icon; set it to <code>--ds-icon</code> for a standalone icon.</td></tr>
+<tr><td>Size</td><td>A square box of exactly its size: <code>--icon-sm</code> (12) and <code>--icon-md</code> (16).</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
 
 </div>
 
@@ -122,16 +156,14 @@ Font Awesome Free glyphs with a sparkle mark for AI actions. Generate uses the s
 
 ## Usage
 
-Use `AiIcon` for AI actions. For other actions, use a plain Font Awesome Free glyph.
+Use `AiIcon` for AI actions, such as generate, summarize or rewrite.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an action that is not an AI action, use `Icon`.
-- For the border that shows generation in progress, use `GenerativeBorder`.
+<DoDontPair
+    doExample={<FigureRow><AiIcon name="generate" label="Generate" /><span>Generate</span></FigureRow>}
+    doCaption="Use the sparkle to mark something generative."
+    dontExample={<FigureRow><AiIcon name="generate" label="Download" /><span>Download</span></FigureRow>}
+    dontCaption="Don't put the sparkle on an action that is not AI."
+/>
 
 </div>
 
@@ -139,9 +171,12 @@ Use `AiIcon` for AI actions. For other actions, use a plain Font Awesome Free gl
 
 ## Parts
 
-1. **Glyph.** A Font Awesome Free shape for the action: generate, ask, rewrite, summarize, plan, suggest or stop generating.
+1. **Glyph.** A Font Awesome Free shape for the action.
 2. **Sparkle.** One four-point sparkle at the top right, with a gap cut around it. Generate is the sparkle alone; stop generating has none.
 3. **Size.** 12 (generate and stop generating only) or 16.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -155,15 +190,21 @@ Use `AiIcon` for AI actions. For other actions, use a plain Font Awesome Free gl
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Fill</td><td><code>currentColor</code>, the color around the icon; set it to <code>--ds-icon</code> for a standalone icon.</td></tr>
-<tr><td>Size</td><td>A square box of exactly its size: <code>--icon-sm</code> (12) and <code>--icon-md</code> (16).</td></tr>
+<tr><td>A plain Font Awesome Free glyph for an action that is not AI</td><td><code>Icon</code></td></tr>
+<tr><td>A border that shows generation in progress</td><td><code>GenerativeBorder</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -179,32 +220,25 @@ Without `label` the icon is hidden from assistive technology.
 
 <DoDontPair
     doExample={<FigureRow><AiIcon name="summarize" label="Summarize" /><span>Summarize</span></FigureRow>}
-    doCaption="The icon beside the verb it stands for."
+    doCaption="Put the icon beside the verb it stands for."
     dontExample={<FigureRow><AiIcon name="summarize" /></FigureRow>}
-    dontCaption="A bare icon with no text and no label, so it has no name."
+    dontCaption="Don't show a bare icon with no text and no label."
 />
 
 ### Pick `name` from the set.
 
-`generate`, `ask`, `rewrite`, `summarize`, `plan`, `suggest` and `stop-generating`.
+Choose `generate`, `ask`, `rewrite`, `summarize`, `plan`, `suggest` or `stop-generating`.
 
 <DoDontPair
     doExample={<FigureRow><AiIcon name="ask" label="Ask" /><AiIcon name="rewrite" label="Rewrite" /><AiIcon name="plan" label="Plan" /></FigureRow>}
-    doCaption="One icon for each action it names."
+    doCaption="Use one icon for each action it names."
     dontExample={<FigureRow><AiIcon name="ask" label="Rewrite" /><AiIcon name="ask" label="Plan" /></FigureRow>}
-    dontCaption="One icon reused for different actions."
+    dontCaption="Don't reuse one icon for different actions."
 />
 
 ### Use it for AI actions only.
 
-An AI icon marks something generative. Use a plain Font Awesome icon for an action that is not.
-
-<DoDontPair
-    doExample={<FigureRow><AiIcon name="generate" label="Generate" /><span>Generate</span></FigureRow>}
-    doCaption="The sparkle marks something generative."
-    dontExample={<FigureRow><AiIcon name="generate" label="Download" /><span>Download</span></FigureRow>}
-    dontCaption="The sparkle on an action that is not AI."
-/>
+An AI icon marks something generative.
 
 </div>
 
@@ -229,7 +263,7 @@ An AI icon marks something generative. Use a plain Font Awesome icon for an acti
 ## Accessibility
 
 - **Labeled or hidden.** With `label` the icon is `role="img"` named by it. Without, it is `aria-hidden`.
-- **Color follows the text.** It fills with `currentColor`, so it keeps contrast with its surroundings.
+- **Color follows the text.** The icon takes the text color around it, so it keeps contrast with its surroundings.
 
 </div>
 
@@ -240,7 +274,6 @@ An AI icon marks something generative. Use a plain Font Awesome icon for an acti
 - `GenerativeBorder`: use when the AI is generating into a piece of content.
 
 </div>
-
 
 </div>
 

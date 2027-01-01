@@ -55,20 +55,18 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 <div className="sb-ds-doc-section">
 
-Import the Panel and its parts from `@/components`. This page documents the parts and its layout within the Frame.
-
 ## Types
 
-Neither has a Blanket. Details opens on the right of the Page. Notifications opens at the start, beside the Sidebar.
+Neither type has a Blanket. Details opens on the right of the Page. Notifications opens at the start, beside the Sidebar.
 
 <TypeGrid>
 <TypeCard of={PanelStories.TypeDetails} to="#details-panel" title="Details" stage={1100}>A quick look at a row, over the right of the Page. The picked row stays highlighted.</TypeCard>
 <TypeCard of={PanelStories.TypeNotifications} to="#notifications-panel" title="Notifications" stage={1100}>The Inbox, opened from the bell beside your name. It opens beside the Sidebar, 360 wide, and stays open as you pick one.</TypeCard>
 </TypeGrid>
 
-<ComponentExample of={PanelStories.TypeDetails} title="Details panel" description="A quick look at a row, over the right of the Page. The picked row stays highlighted." />
+<ComponentExample of={PanelStories.TypeDetails} title="Details panel" description="Use it for a quick look at a row, over the right of the Page." />
 
-<ComponentExample of={PanelStories.TypeNotifications} title="Notifications panel" description="The Inbox, opened from the bell beside your name. It opens beside the Sidebar, 360 wide, over the page, and stays open as you pick one." />
+<ComponentExample of={PanelStories.TypeNotifications} title="Notifications panel" description="Use it for the Inbox, which opens beside the Sidebar, over the page." />
 
 </div>
 
@@ -82,10 +80,10 @@ Opened from a session row. The page behind stays usable.
 
 <ComponentExample of={PanelStories.AnatomyDetails} />
 
-1. **Splitter.** On the Page-facing edge; it resizes from 320 to 640.
+1. **Splitter.** On the Page-facing edge. It resizes the Panel from 320 to 640.
 2. **Header.** The title (up to two lines) and a plain Close (×), level with the title's first line. Status sits in the Subheader row under it.
-3. **Body.** The record's Sections. It scrolls between the header and the footer. Each block's Edit button sits at the end of the heading of the block it edits.
-4. **Footer.** When stepping through records, a plain Previous and Next pair sits at the start of the footer's button row. While editing, Discard and Save fill the footer.
+3. **Body.** The record's Sections, scrolling between the header and footer. Each Edit button ends the heading of the block it edits.
+4. **Footer.** While stepping through records, a plain Previous and Next pair starts its button row. While editing, Discard and Save fill it.
 
 The picked row stays highlighted on the page while the Panel is open.
 
@@ -99,24 +97,7 @@ Picking an item opens its page behind the Panel and marks it read. The Inbox sta
 2. **Tabs.** Unread, with its count, and All.
 3. **Items.** One `NotificationItem` per update, grouped by day. An unread item says "Unread" to a screen reader.
 
-The bell at the end of the main Sidebar's account row, with its unread count, opens the Inbox. The Inbox opens beside the Sidebar at `--inbox-width` (360) over the page, never covers the Sidebar, and closes on Escape, with focus back on the bell, on an outside click or on Close.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Reading order
-
-A Panel about one record reads in this order, on one left edge:
-
-1. The title and a plain ×.
-2. The thing itself in `--heading-sm`: the session, or the flagged moment, with its plain facts under it in small text.
-3. What is urgent, if anything: one tag, one line and one button, between two hairlines. No filled box.
-4. The facts that change the answer, each label above its value in small subtle text. Nothing is right-aligned and no quote is boxed.
-5. What doesn't change the answer, under More details, closed.
-6. The answer in the footer, with each choice saying what it does. Previous and next sit at the footer's start, its button at the end.
-
-Say each fact once.
+The bell at the end of the main Sidebar's account row shows the unread count and opens the Inbox. The Inbox opens beside the Sidebar at `--inbox-width` (360), over the page. It never covers the Sidebar. It closes on Escape, an outside click or Close, and Escape returns focus to the bell.
 
 </div>
 
@@ -124,7 +105,7 @@ Say each fact once.
 
 ## As a drawer
 
-<ComponentExample of={PanelStories.AsADrawer} title="Drawer" description="PanelDrawer slides a Panel in from an edge of the window over a Blanket. Focus stays in it until it closes. With snapPoints a top or bottom sheet rests at set heights, and the handle steps between them with a press or the arrow keys." />
+<ComponentExample of={PanelStories.AsADrawer} title="Drawer" description="Use PanelDrawer to slide a Panel in from a window edge, over a Blanket." />
 
 </div>
 
@@ -132,7 +113,7 @@ Say each fact once.
 
 ## Width behavior
 
-Drag the Frame's width to see Details at each size. The widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">What docks and what floats</a>.
+Drag the Frame's width to see Details at each size. For the widths, see <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">What docks and what floats</a>.
 
 <DocsInteractivePlayground of={PanelStories.ResponsiveWidth} description="The width control sets the Frame's own width." />
 
@@ -144,11 +125,11 @@ Drag the Frame's width to see Details at each size. The widths: <a target="_top"
 
 The parts on their own, outside a Frame, at the width they are given.
 
-<ComponentExample of={PanelStories.FullComposition} title="Full composition" description="Back, title and actions in the header, a subheader, the body, and a footer with its disclaimer beside the action." />
+<ComponentExample of={PanelStories.FullComposition} title="Full composition" description="Use every part when the task needs a back action, subheader and disclaimer." />
 
-<ComponentExample of={PanelStories.MinimalHeaderAndBody} title="Header and body" description="The smallest Panel: a header and a body, with no footer." />
+<ComponentExample of={PanelStories.MinimalHeaderAndBody} title="Header and body" description="Use a header and body alone for the smallest Panel." />
 
-<ComponentExample of={PanelStories.WidthFromProvider} title="Width from the provider" description={<>A Panel with no width of its own takes the width of the nearest <code>PanelProvider</code>, shared by every Panel under it.</>} />
+<ComponentExample of={PanelStories.WidthFromProvider} title="Width from the provider" description={<>Use a <code>PanelProvider</code> so every Panel with no width of its own shares one.</>} />
 
 <DocsInteractivePlayground of={PanelStories.Playground} description="The width control sets the Panel's width: the narrowest, the default or the widest its splitter allows." />
 
@@ -158,34 +139,21 @@ The parts on their own, outside a Frame, at the width they are given.
 
 ## Key states
 
-<ComponentExample of={PanelStories.KeyEditing} title="Editing" description="The same Panel with the form open and its full-bleed footer: Discard (Default) left and Save (Primary) right; Close in the header dismisses, so no Cancel. Save returns to reading, which shows only the stepping footer when you step through records." />
+<ComponentExample of={PanelStories.KeyEditing} title="Editing" description="While editing, a full-bleed footer holds Discard and Save, and Save returns to reading." />
 
-<ComponentExample of={PanelStories.KeyWithForm} title="With a form" description={<>A short edit of a row with the page still in view: the fields in the body and the Panel's own footer. Validation and leaving with edits: <DocsLink id="patterns-forms">Forms</DocsLink>.</>} />
+<ComponentExample of={PanelStories.KeyWithForm} title="With a form" description={<>Use it for a short edit of a row with the page in view, under the <DocsLink id="patterns-forms">Forms</DocsLink> rules.</>} />
 
-<ComponentExample of={PanelStories.KeyRecordGone} title="Record gone" description={<>When the row no longer exists the body shows its empty state with a way back: <DocsLink id="patterns-states-empty">Empty</DocsLink>.</>} />
+<ComponentExample of={PanelStories.KeyRecordGone} title="Record gone" description={<>When the row no longer exists, the body shows its <DocsLink id="patterns-states-empty">Empty</DocsLink> state with a way back.</>} />
 
-<ComponentExample of={PanelStories.KeyUnder1024} title="Under 1024" description="Details is narrower here, still over the Page with no Blanket." />
+<ComponentExample of={PanelStories.KeyUnder1024} title="Under 1024" description="Under 1024, Details is narrower and still has no Blanket." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Sizes
+## Events
 
-<DocsTable>
-<thead>
-<tr><th>Token</th><th>Value</th><th>Used for</th></tr>
-</thead>
-<tbody>
-<tr><td><code>--panel-width-default</code></td><td>400</td><td>The width a Panel opens at.</td></tr>
-<tr><td><code>--inbox-width</code></td><td>360</td><td>The width the Inbox opens at, beside the Sidebar.</td></tr>
-<tr><td><code>--panel-min-width</code></td><td>320</td><td>The narrowest.</td></tr>
-<tr><td><code>--ds-surface-overlay</code>, <code>--ds-border-material</code>, <code>--ds-shadow-overlay</code></td><td>pair</td><td>The floating Panel's fill, edge and elevation. The fill is solid: see <DocsLink id="foundations-visual-elevation-color">Elevation, Color</DocsLink>. A <code>PanelContainer</code> on its own, outside a Frame and a <code>PanelOverlay</code>, uses <code>--ds-surface</code> and an edge line.</td></tr>
-<tr><td><code>--ds-border</code>, <code>--border-width-default</code></td><td>color, 1</td><td>The edge line on a standalone Panel (and a docked AI panel inside Frame): the color and its width.</td></tr>
-</tbody>
-</DocsTable>
-
-From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a resize.
+`PanelOverlay` calls `onOpenChange` when it should close.
 
 </div>
 
@@ -207,13 +175,63 @@ From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a 
 
 <div className="sb-ds-doc-section">
 
-## Slots
+## Setup
 
 ```jsx
-import { Frame, PanelContainer, PanelHeader, PanelBody, PanelFooter, PanelOverlay } from '@/components';
+import { PanelContainer, PanelHeader, PanelBody, PanelCloseAction } from '@/components';
+
+<PanelContainer>
+    <PanelHeader title="Student detail" actions={<PanelCloseAction onClick={close} />} />
+    <PanelBody>{record}</PanelBody>
+</PanelContainer>
 ```
 
-The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one in its `panel` slot: `panelKind="details"`, the default, for Details, or `"ai"` for the AI panel. The Panel is its filled layout, one per type.
+- Import every part from `@/components`, including `Frame`, `PanelFooter` and `PanelOverlay`.
+- The parts are the header with its fixed actions, subheader, body, footer and disclaimer. The Panel is their filled layout, one per type.
+- The Frame hosts a Panel in its `panel` slot. `panelKind="details"` (default) is Details, and `"ai"` is the AI panel.
+- `PanelDrawer` keeps focus inside until it closes. With `snapPoints`, a top or bottom sheet rests at set heights. A press or the arrow keys on the handle step between them.
+
+<details>
+<summary>Tokens</summary>
+
+### Sizes
+
+<DocsTable>
+<thead>
+<tr><th>Token</th><th>Value</th><th>Used for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--panel-width-default</code></td><td>400</td><td>The width a Panel opens at.</td></tr>
+<tr><td><code>--inbox-width</code></td><td>360</td><td>The width the Inbox opens at, beside the Sidebar.</td></tr>
+<tr><td><code>--panel-min-width</code></td><td>320</td><td>The narrowest.</td></tr>
+<tr><td><code>--ds-surface-overlay</code>, <code>--ds-border-material</code>, <code>--ds-shadow-overlay</code></td><td>pair</td><td>The floating Panel's fill, edge and elevation. The fill is solid: see <DocsLink id="foundations-visual-elevation-color">Elevation, Color</DocsLink>. A <code>PanelContainer</code> on its own, outside a Frame and a <code>PanelOverlay</code>, uses <code>--ds-surface</code> and an edge line.</td></tr>
+<tr><td><code>--ds-border</code>, <code>--border-width-default</code></td><td>color, 1</td><td>The edge line on a standalone Panel (and a docked AI panel inside Frame): the color and its width.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Ground and edge</td><td><code>--ds-surface</code>; <code>--ds-border</code> at <code>--border-width-default</code> on the leading edge.</td></tr>
+<tr><td>Header</td><td>Padding <code>--panel-pad-y</code> and <code>--panel-pad</code>; <code>--panel-inline-md</code> between its parts; <code>--border-width-default</code> rule below.</td></tr>
+<tr><td>Action group</td><td><code>--panel-inline-sm</code> between actions.</td></tr>
+<tr><td>Subheader</td><td>Padding <code>--panel-subheader-pad-y</code> and <code>--panel-pad</code>; <code>--border-width-default</code> rule below.</td></tr>
+<tr><td>Body</td><td>Padding <code>--panel-pad</code>.</td></tr>
+<tr><td>Footer</td><td>Padding <code>--panel-pad-y</code> and <code>--panel-pad</code>, <code>--panel-inline-lg</code> between its parts; rule above; disclaimer in <code>--body-sm</code>, <code>--ds-text-subtle</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Slots
 
 <DocsTable>
 <thead>
@@ -244,13 +262,25 @@ The Panel components are the parts: header with its fixed actions, subheader, bo
 
 ## Usage
 
-Use a Panel when content is read beside the page and outlives a click: a quick look at a row, a short edit with the table in view, the Inbox. It never has a Blanket. From 768 up the page behind Details stays usable; under 768 Details covers it.
+Use `Panel` for content that is read beside the page and outlives a click, such as a quick look at a row, a short edit or the Inbox. It never has a Blanket.
 
-While an agent's question is up, a Panel that code opens waits until the person answers: <DocsLink id="components-containers-modal">Modal</DocsLink>.
+From 768 up, the page behind Details stays usable. Under 768, Details covers it. While an agent's question is up, a Panel opened by code waits until the person answers. See <DocsLink id="components-containers-modal">Modal</DocsLink>.
+
+<DoDontPair
+    stacked="Each figure is a full page with a Panel over it, too wide to halve."
+    doExample={<FloatsNoBlanket />}
+    doFullSize="?path=/story/components-containers-panel--full-size-floats-no-blanket"
+    doCode={CODE.FloatsNoBlanket}
+    doCaption="The Panel floats on its shadow and the page beside it stays undimmed."
+    dontExample={<PanelOnBlanket />}
+    dontFullSize="?path=/story/components-containers-panel--full-size-panel-on-blanket"
+    dontCode={CODE.DetailsInModal}
+    dontCaption="The same details in a Modal: a Blanket dims the whole page."
+/>
 
 ### What docks and what floats
 
-Only the AI panel docks. Details floats over the right of the Page at every width, and the Page and the Sidebar keep their full width under it. The Frame decides from its own width, not the window's, so the content beside a docked panel never drops under 720.
+Only the AI panel docks. Details floats over the right of the Page at every width. The Page and the Sidebar keep their full width under it. The Frame decides from its own width, not the window's, so content beside a docked panel never drops under 720.
 
 <DocsTable>
 <thead>
@@ -258,14 +288,27 @@ Only the AI panel docks. Details floats over the right of the Page at every widt
 </thead>
 <tbody>
 <tr><td>The Sidebar, the panel and the content</td><td>Docks beside the Page, with the Sidebar docked too</td><td>Floats</td></tr>
-<tr><td>The panel and the content only</td><td>Docks. A Sidebar that is open by default closes, and comes back when the panel closes. If the person opened the Sidebar, it stays and the panel floats</td><td>Floats</td></tr>
+<tr><td>The panel and the content only</td><td>Docks. A Sidebar open by default closes, and returns when the panel closes. A Sidebar the person opened stays, and the panel floats</td><td>Floats</td></tr>
 <tr><td>Less than that</td><td>Floats</td><td>Floats</td></tr>
 </tbody>
 </DocsTable>
 
-With the panel at its default 400, the first row starts at 1408 and the second at 1168; a wider panel needs that much more. Both kinds open at 400 from 1024 up, are 320 from 768 to 1023, and take the full width under 768. The AI panel is a region of the Frame, so it stays put as a person moves between pages.
+With the panel at its default 400, the first row starts at 1408 and the second at 1168. A wider panel needs that much more. Both kinds open at 400 from 1024 up. They are 320 from 768 to 1023, and full width under 768. The AI panel is a Frame region, so it stays put across pages.
+
+From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a resize.
 
 The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wide, over the page.
+
+### Reading order
+
+A Panel about one record reads in this order, on one left edge. Say each fact once.
+
+1. The title and a plain ×.
+2. The thing itself in `--heading-sm`, such as the session or flagged moment, with its plain facts in small text.
+3. What is urgent, if anything: one tag, one line and one button, between two hairlines. Use no filled box.
+4. The facts that change the answer, each label above its value in small subtle text. Do not right-align or box a quote.
+5. What does not change the answer, under a closed More details.
+6. The answer in the footer, each choice saying what it does. Previous and Next sit at its start, the choice button at the end.
 
 </div>
 
@@ -273,10 +316,17 @@ The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wi
 
 ## Alternatives
 
-- For a decision that must happen before the page continues, use `Modal`.
-- For a record that opens in place and pushes the content below it down, use `Section` with a detail.
-- For a short aside off a control, use `Popup`.
-- For complex or multi-step work, use `Frame` with a multi-step task.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A decision that must happen before the page continues</td><td><code>Modal</code></td></tr>
+<tr><td>A record that opens in place and pushes content down</td><td><code>Section</code> with a detail</td></tr>
+<tr><td>A short aside off a control</td><td><code>Popup</code></td></tr>
+<tr><td>Complex or multi-step work</td><td><code>Frame</code> with a multi-step task</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -284,12 +334,20 @@ The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wi
 
 ## Parts
 
-1. **Container** (`PanelContainer`). The outer surface. Its `width` falls back to the nearest `PanelProvider`'s width, then to `--panel-width-default`; inside the Frame's Panel area it fills the area instead.
-2. **Header** (`PanelHeader`). The title (up to two lines) and a plain `PanelCloseAction` (×), level with its first line. Optional `backAction`, `titleIcon` and `actions` remain for panels that need them, such as Inbox's "Mark all as read" or AI review. All panel icon actions (`PanelCloseAction`, `PanelMoreAction`, `PanelUpAction`, `PanelDownAction`, `PanelBackAction`) are plain (`appearance="subtle"`).
+1. **Container** (`PanelContainer`). The outer surface. Its `width` falls back to the nearest `PanelProvider`, then `--panel-width-default`. In the Frame's Panel area, it fills the area.
+2. **Header** (`PanelHeader`). The title (up to two lines) and a plain `PanelCloseAction` (×), level with its first line. Add `backAction`, `titleIcon` or `actions` only when needed, such as Inbox's "Mark all as read" or AI review. Panel icon actions (`PanelCloseAction`, `PanelMoreAction`, `PanelUpAction`, `PanelDownAction`, `PanelBackAction`) are plain (`appearance="subtle"`).
 3. **Subheader** (`PanelSubheader`). An optional row of secondary content under the header: tabs, a filter summary.
 4. **Body** (`PanelBody`). The main content, which scrolls.
-5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them. A panel you step through keeps a footer even while reading, with the plain `PanelUpAction` / `PanelDownAction` pair at the start of its button row. A plain `PanelMoreAction` ("…") sits beside × in the header, only when its menu holds something.
-6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape, a press outside or another floating Panel opening. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside or another floating Panel opening, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
+5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print. While stepping, it holds the `PanelUpAction` and `PanelDownAction` pair. A `PanelMoreAction` ("…") sits beside × in the header.
+6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger.
+    - `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`. `"end"` opens it at the far edge.
+    - Pass `open` to show it. It calls `onOpenChange(false, details)` on Escape, a press outside or another floating Panel opening.
+    - A press on the trigger is its own toggle.
+    - Focus returns to the trigger. After a press outside or another Panel opening, focus stays where it landed.
+    - It fades on `appearance.fast`, like a menu.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -306,21 +364,7 @@ The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wi
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Ground and edge</td><td><code>--ds-surface</code>; <code>--ds-border</code> at <code>--border-width-default</code> on the leading edge.</td></tr>
-<tr><td>Header</td><td>Padding <code>--panel-pad-y</code> and <code>--panel-pad</code>; <code>--panel-inline-md</code> between its parts; <code>--border-width-default</code> rule below.</td></tr>
-<tr><td>Action group</td><td><code>--panel-inline-sm</code> between actions.</td></tr>
-<tr><td>Subheader</td><td>Padding <code>--panel-subheader-pad-y</code> and <code>--panel-pad</code>; <code>--border-width-default</code> rule below.</td></tr>
-<tr><td>Body</td><td>Padding <code>--panel-pad</code>.</td></tr>
-<tr><td>Footer</td><td>Padding <code>--panel-pad-y</code> and <code>--panel-pad</code>, <code>--panel-inline-lg</code> between its parts; rule above; disclaimer in <code>--body-sm</code>, <code>--ds-text-subtle</code>.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -332,25 +376,13 @@ The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wi
 
 <RuleTag kind="automatic" />
 
-Until the Panel takes the full width, the page keeps scrolling and stays clickable. A press on the page outside the Panel, or Escape, closes it. With a menu open in it, the first press closes only the menu, and the next closes the Panel. A confirm Modal over a Panel brings its own Blanket.
-
-<DoDontPair
-    stacked="Each figure is a full page with a Panel over it, too wide to halve."
-    doExample={<FloatsNoBlanket />}
-    doFullSize="?path=/story/components-containers-panel--full-size-floats-no-blanket"
-    doCode={CODE.FloatsNoBlanket}
-    doCaption="The Panel floats on its shadow and the page beside it stays undimmed."
-    dontExample={<PanelOnBlanket />}
-    dontFullSize="?path=/story/components-containers-panel--full-size-panel-on-blanket"
-    dontCode={CODE.DetailsInModal}
-    dontCaption="The same details in a Modal: a Blanket dims the whole page."
-/>
+Until the Panel takes the full width, the page scrolls and stays clickable. A press outside the Panel, or Escape, closes it. With a menu open, the first press closes only the menu. A confirm Modal over a Panel brings its own Blanket.
 
 ### Open one floating Panel at a time.
 
 <RuleTag kind="review" />
 
-Another row swaps the content. Opening the Inbox closes Details, and opening Details closes the Inbox, by pointer or keyboard.
+Picking another row swaps the content. Opening the Inbox closes Details, and opening Details closes the Inbox, by pointer or keyboard.
 
 <DoDontPair
     stacked="Each figure is a full page with a Panel over it, too wide to halve."
@@ -368,13 +400,13 @@ Another row swaps the content. Opening the Inbox closes Details, and opening Det
 
 <RuleTag kind="review" />
 
-Picking the same row again closes it; Up and Down step through the rows. When the record goes, or someone else decides it, the Panel stays, says what happened and offers a way back.
+Picking the same row again closes it. Up and Down step through the rows. When the record goes, or someone else decides it, the Panel says what happened and offers a way back.
 
 ### Show a footer only while editing — except when stepping.
 
 <RuleTag kind="review" />
 
-Discard (Default) and Save (Primary), full bleed; Close in the header dismisses, so no Cancel. A declining action such as "Keep editing" is Default, in the left half. Reading needs no footer, except when you step through records: stepping is the exception to "reading has no footer", and places the plain Previous and Next pair at the start of the footer's button row.
+Use Discard (Default) and Save (Primary), full bleed. Close in the header dismisses, so add no Cancel. A declining action such as "Keep editing" is Default, in the left half. Reading needs no footer. Note that stepping is the exception to "reading has no footer". It places the Previous and Next pair at the start of the button row.
 
 <DoDontPair
     doExample={<ReadingNoFooter />}
@@ -422,7 +454,7 @@ An icon, a back action and a subheader together bury the title; pick the one the
 
 <RuleTag kind="review" />
 
-Wrap the region that can open Panels in a `PanelProvider`, and read or change the shared width with `usePanelManager`, so Panels opened over time stay the same size instead of each picking its own. Calling `usePanelManager` without a `PanelProvider` ancestor throws, rather than silently falling back, so a missing provider is caught during development.
+Wrap the region that opens Panels in a `PanelProvider`, so they keep one size. Read or change that width with `usePanelManager`. Without a `PanelProvider` ancestor it throws, so you catch a missing provider in development.
 
 ```jsx
 <PanelProvider>
@@ -437,25 +469,25 @@ Wrap the region that can open Panels in a `PanelProvider`, and read or change th
 
 <RuleTag kind="review" />
 
-`PanelBackAction`, `PanelCloseAction` and the rest already carry the right icon, label and size (compact in the header, default size for Previous and Next); a custom `IconButton` for the same job risks a different icon or label than the rest of the system uses.
+`PanelBackAction`, `PanelCloseAction` and the rest carry the right icon, label and size. They are compact in the header and default size for Previous and Next. A custom `IconButton` risks a different icon or label.
 
 ### Title the Panel with the object.
 
 <RuleTag kind="review" />
 
-"Session · Ana", not "Details", so someone who opened it from elsewhere still knows.
+Write "Session · Ana", not "Details", so people who opened it from elsewhere know what it is.
 
 ### Keep the plain "…" for panels only.
 
 <RuleTag kind="review" />
 
-The plain "…" (`appearance="subtle"`) is for panels only: page, Section and Card headers keep the gray (`default`) one. Show "…" in a panel only when its menu holds something, such as "Open as page" for the step up when the quick look is not enough.
+The plain "…" (`appearance="subtle"`) is for panels only: page, Section and Card headers keep the gray (`default`) one. Show "…" only when its menu holds something.
 
 ### Offer "Open as page" in More.
 
 <RuleTag kind="review" />
 
-For the step up when the quick look is not enough. Only draw the More button when the menu holds something.
+Use it as the step up when the quick look is not enough.
 
 </div>
 
@@ -482,13 +514,25 @@ For the step up when the quick look is not enough. Only draw the More button whe
 
 ## Accessibility
 
-- **Details from 768 up** is a complementary landmark named by `panelLabel`. Focus moves to its first control when it opens. Tab goes on from its last stop, the resize handle from 1024 up, to what follows on the page, and Shift+Tab goes back to the page's last control. The page and the Sidebar stay usable.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Escape or Close</td><td>Closes the Panel and returns focus to what opened it.</td></tr>
+<tr><td>Escape with focus on the page</td><td>Closes a floating Panel and leaves focus. A docked AI panel closes only from inside.</td></tr>
+<tr><td>Tab from the last stop in Details</td><td>Moves on to the page. From 1024 up, the last stop is the resize handle.</td></tr>
+<tr><td>Shift+Tab</td><td>Goes back to the page's last control.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Details from 768 up** is a complementary landmark named by `panelLabel`. Focus moves to its first control when it opens. The page and Sidebar stay usable.
 - **Details under 768** covers the page, so it is a dialog. Tab stays inside it, and the page behind can't be reached.
 - **The AI panel** is a dialog that keeps Tab inside it wherever it floats, at any width. Docked, it is a complementary landmark, and Tab moves on to the page.
 - **The Inbox** (`PanelOverlay`) is a complementary landmark named by its `label`. The page stays usable while it is open.
-- **Closing.** Escape or Close closes the Panel and returns focus to what opened it. If focus is already on the page, Escape still closes a floating Panel and focus stays where it is; a docked AI panel closes on Escape only from inside. After a press outside, focus stays where the press landed, except after a floating AI panel, which returns it to what opened it.
+- **Outside press.** Focus stays where the press landed. A floating AI panel returns it to what opened it.
 - The Frame closes the Panel on Escape unless an inner control handles it, such as an open menu or a resize under way. A Tooltip showing in the Panel doesn't use up the press.
-- Previous and Next sit as a plain pair at the start of the footer's button row, are named "Previous" and "Next" (or for the record type, such as "Previous request" and "Next request"), and move focus to the other arrow when one runs out.
+- **Previous and Next** are named "Previous" and "Next", or for the record type, such as "Previous request". When one runs out, focus moves to the other arrow.
 - An unread dot is paired with the text "unread" for a screen reader.
 
 </div>

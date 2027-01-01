@@ -40,9 +40,8 @@ export const figmaMeta = {
 <Meta of={BannerStories} tags={['dev']} />
 
 <Title />
-A full-width strip at the top of a page for a message every visitor needs to
-see. It carries no dismiss: the caller mounts it while the condition holds
-and unmounts it once it clears.
+A full-width strip at the top of a page, for a message every visitor needs to
+see. People cannot dismiss it; it stays while the condition holds.
 
 <DocsTabs of={BannerStories}>
 
@@ -59,13 +58,13 @@ and unmounts it once it clears.
 
 ## Appearance
 
-<ComponentExample of={BannerStories.Warning} title="Warning" description="The default, cautionary form, with a leading icon in the warning color." />
+<ComponentExample of={BannerStories.Warning} title="Warning" description="Use the default warning for a caution, marked by a warning-colored icon." />
 
-<ComponentExample of={BannerStories.Danger} title="Danger" description="Something that needs immediate attention, with a leading icon in the danger color." />
+<ComponentExample of={BannerStories.Danger} title="Danger" description="Use danger for something that needs immediate attention, marked by a danger-colored icon." />
 
-<ComponentExample of={BannerStories.Announcement} title="Announcement" description="A general notice on a neutral fill, with no icon." />
+<ComponentExample of={BannerStories.Announcement} title="Announcement" description="Use announcement for a general notice, on a neutral fill with no icon." />
 
-<ComponentExample of={BannerStories.WithoutIcon} title="Without icon" description="icon={false} drops the appearance's default icon." />
+<ComponentExample of={BannerStories.WithoutIcon} title="Without icon" description={<>Use <code>{'icon={false}'}</code> to drop the appearance's default icon.</>} />
 
 </div>
 
@@ -73,12 +72,7 @@ and unmounts it once it clears.
 
 ## State
 
-<ComponentExample of={BannerStories.Rest} title="Rest" description="The warning ground and text, from their role tokens." />
-
-### Hover, press and focus
-
-- **Hovered.** Not a control, so a pointer over it changes nothing.
-- **Focused.** Tab skips it; a link inside takes its own focus ring.
+<ComponentExample of={BannerStories.Rest} title="Rest" description="The only visual state: nothing changes on hover or press." />
 
 </div>
 
@@ -105,6 +99,47 @@ and unmounts it once it clears.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Banner } from '@/components';
+
+<Banner appearance="warning">Scheduled maintenance begins tonight.</Banner>
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Warning</td><td><code>--ds-background-warning</code>, <code>--ds-text-warning</code>, <code>--ds-icon-warning</code></td></tr>
+<tr><td>Danger</td><td><code>--ds-background-danger</code>, <code>--ds-text-danger</code>, <code>--ds-icon-danger</code></td></tr>
+<tr><td>Announcement</td><td><code>--ds-background-neutral</code>, <code>--ds-text</code></td></tr>
+<tr><td>Message</td><td><code>--body-default</code>; a link at <code>--type-weight-medium</code></td></tr>
+<tr><td>Padding, gap</td><td><code>--pad-y-md</code>, <code>--pad-x-md</code>, <code>--inline-md</code></td></tr>
+<tr><td>Icon</td><td><code>--icon-md</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -113,9 +148,15 @@ and unmounts it once it clears.
 
 ## Usage
 
-Use `Banner` for a condition that applies to the whole page, for as long as it
-holds: scheduled maintenance, an outage, an account-wide notice. It has no
-timeout and no dismiss, so only mount it while the condition is true.
+Use `Banner` for a condition that applies to the whole page, such as scheduled maintenance, an outage or an account-wide notice.
+Show it only while the condition is true, because it has no timeout and no dismiss.
+
+<DoDontPair
+    doExample={<Banner appearance="danger">Your 4:00 PM session was canceled. Pick a new time.</Banner>}
+    doCaption="Use danger when people must act now, as after a canceled session."
+    dontExample={<Banner appearance="danger">New: the schedule view is here.</Banner>}
+    dontCaption="Don't use danger to announce a feature."
+/>
 
 ### Appearance guidance
 
@@ -134,20 +175,13 @@ timeout and no dismiss, so only mount it while the condition is true.
 
 <div className="sb-ds-doc-section">
 
-## Alternatives
-
-- For a message scoped to one region of the page that stays until resolved or dismissed, use `SectionMessage`.
-- For a timed confirmation that something already happened, use `Flag`.
-- For a short note tied to one control or field, use `Popup` or `Tooltip`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
 ## Parts
 
-1. **Icon.** Leading glyph for `warning` and `danger`; `announcement` has none.
-2. **Message.** Short text that fits on one line. A link inside inherits the banner's text color and is underlined, so it stays visible on every fill.
+1. **Icon.** Leads a warning or danger banner. An announcement has none.
+2. **Message.** Short text that fits on one line. A link inside takes the banner's text color and an underline, so it shows on every fill.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -165,19 +199,22 @@ timeout and no dismiss, so only mount it while the condition is true.
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Warning</td><td><code>--ds-background-warning</code>, <code>--ds-text-warning</code>, <code>--ds-icon-warning</code></td></tr>
-<tr><td>Danger</td><td><code>--ds-background-danger</code>, <code>--ds-text-danger</code>, <code>--ds-icon-danger</code></td></tr>
-<tr><td>Announcement</td><td><code>--ds-background-neutral</code>, <code>--ds-text</code></td></tr>
-<tr><td>Message</td><td><code>--body-default</code>; a link at <code>--type-weight-medium</code></td></tr>
-<tr><td>Padding, gap</td><td><code>--pad-y-md</code>, <code>--pad-x-md</code>, <code>--inline-md</code></td></tr>
-<tr><td>Icon</td><td><code>--icon-md</code></td></tr>
+<tr><td>A message for one region of the page until resolved or dismissed</td><td><code>SectionMessage</code></td></tr>
+<tr><td>A timed confirmation that something already happened</td><td><code>Flag</code></td></tr>
+<tr><td>A short note tied to one control or field</td><td><code>Popup</code> or <code>Tooltip</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -191,33 +228,26 @@ timeout and no dismiss, so only mount it while the condition is true.
 
 Routine news belongs in an announcement.
 
-<DoDontPair
-    doExample={<Banner appearance="danger">Your 4:00 PM session was canceled. Pick a new time.</Banner>}
-    doCaption="Danger for a canceled session."
-    dontExample={<Banner appearance="danger">New: the schedule view is here.</Banner>}
-    dontCaption="Danger for a feature announcement."
-/>
-
 ### Show one banner at a time.
 
 Stacked banners compete and push the page down.
 
 <DoDontPair
     doExample={<Banner appearance="announcement">New: the schedule view is here.</Banner>}
-    doCaption="A single announcement."
+    doCaption="Show a single banner."
     dontExample={<FigureStack gap="sm"><Banner appearance="warning">Finish setting up your account.</Banner><Banner appearance="danger">Your changes didn't save. Try again.</Banner></FigureStack>}
-    dontCaption="A warning and a danger banner stacked."
+    dontCaption="Don't stack a warning and a danger banner."
 />
 
 ### Keep a Banner to one line.
 
-A banner is read at a glance; long copy belongs on the page.
+People read a banner at a glance. Put long copy on the page.
 
 <DoDontPair
     doExample={<Banner appearance="warning">Add a payment method to keep your plan active.</Banner>}
-    doCaption="One short sentence."
+    doCaption="Write one short sentence."
     dontExample={<Banner appearance="warning">Add a payment method to keep your plan active. Your plan renews at the start of each term, and without a payment method on file we cannot renew it, so your tutors will lose access to scheduled sessions until one is added.</Banner>}
-    dontCaption="A paragraph in the banner."
+    dontCaption="Don't put a paragraph in a banner."
 />
 
 </div>
@@ -243,16 +273,11 @@ A banner is read at a glance; long copy belongs on the page.
 
 ## Accessibility
 
-- **Announced as a status.** The banner's role is `status`, so assistive
-  technology reports its content without interrupting the current task.
-- **Severity needs more than color.** `warning` and `danger` pair their fill
-  with a leading icon, but the icon is decorative, so say the severity in the
-  words of the message. `announcement` has no icon, which suits a notice with
-  no severity; `icon={false}` takes the icon off the other two as well.
-- **No focus trap.** A banner never captures focus or keyboard navigation; it
-  sits in the page's reading order like any other content.
-- **A banner link takes focus like any link.** It shows the focus ring and
-  its text names the destination.
+- **Announced as a status.** The banner's role is `status`. Screen readers report it without interrupting the current task.
+- **Severity needs more than color.** Warning and danger pair their fill with an icon. The icon is decorative, so say the severity in the message.
+- **Icon-free banners.** Announcement has no icon, which suits a notice with no severity. `icon={false}` takes the icon off the other two.
+- **No focus trap.** A banner never captures focus or keyboard navigation. It sits in the page's reading order like other content.
+- **Links take focus.** A link in a banner shows the focus ring. Its text names the destination.
 
 </div>
 

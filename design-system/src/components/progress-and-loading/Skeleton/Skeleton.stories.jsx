@@ -6,6 +6,7 @@ import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import Skeleton, { SKELETON_PRESETS, SKELETON_RADII, SKELETON_SHAPES } from './Skeleton';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Skeleton` — a gray placeholder shape while content loads.
@@ -591,12 +592,12 @@ export const Interactive = {
         preset: undefined,
         isShimmering: true,
     },
-    argTypes: {
+    argTypes: groupArgTypes(Skeleton, {
         shape: { control: 'inline-radio', options: SKELETON_SHAPES },
         preset: { control: 'select', options: SKELETON_PRESETS },
         radius: { control: 'select', options: Object.keys(SKELETON_RADII) },
         lines: { control: 'number' },
-    },
+    }),
     render: (args) => <Skeleton {...args} />,
 };
 

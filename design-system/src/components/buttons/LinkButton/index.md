@@ -20,6 +20,9 @@ Link button: navigates, and looks like a button. It renders an anchor, so it has
 
 Use `LinkButton` to open another page, site or section when the link needs the visual weight of a button.
 
+Do: Use a link button to go to the notes page.
+Don't: Don't use a link button to delete; that needs a Button.
+
 ## Motion
 
 LinkButton reads these motion tokens and no literal duration or curve.
@@ -40,37 +43,34 @@ LinkButton reads these motion tokens and no literal duration or curve.
 
 Leave a gap so neighboring link buttons read as separate targets.
 
-Do: A clear gap between link buttons.
-Don't: Link buttons touching.
+Do: Leave a clear gap between link buttons.
+Don't: Don't let link buttons touch.
 
 ### Use it to go somewhere, not to act. {#use-it-to-go-somewhere-not-to-act}
 
-`LinkButton` renders an anchor so assistive technology announces a link. Actions that save, delete or submit belong on `Button`.
-
-Do: Open session notes goes to the notes page.
-Don't: Delete session acts on the page, so it belongs on a button.
+Actions that save, delete or submit belong on `Button`. Screen readers announce `LinkButton` as a link.
 
 ### Let it hug its label. {#let-it-hug-its-label}
 
-Keep the natural width. Reserve `shouldFitContainer` for narrow containers, such as a mobile sheet.
+Keep the natural width. Use `shouldFitContainer` only in narrow containers, such as a mobile sheet.
 
-Do: Natural width.
-Don't: Stretched across a wide row.
+Do: Keep the natural width.
+Don't: Don't stretch a link button across a wide row.
 
 ### Align with the button group. {#align-with-the-button-group}
 
-Right-align in multi-step tasks; left-align on full-page forms and content-heavy screens. A Modal footer follows `FooterActions`, which puts a link in the leading slot on the left.
+Right-align in multi-step tasks. Left-align on full-page forms and content-heavy screens. A Modal footer follows `FooterActions`, which puts a link in the leading slot on the left.
 
 ### Let a `LinkButton` label longer than its room end in an ellipsis. {#let-a-linkbutton-label-longer-than-its-room-end-in-an-ellipsis}
 
-The link keeps its height and never leaves its slot. A clipped label has no Tooltip, so shorten it; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The link keeps its height and never leaves its slot. A clipped label has no Tooltip, so shorten it. The full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- Renders an `<a>` element so assistive technology announces a link and browser link shortcuts work.
-- Has no disabled state. A disabled link leaves the tab order and does not say why; omit unavailable links or use validation and error messages, and never attach a tooltip to a disabled control.
-- `target="_blank"` adds `rel="noopener noreferrer"`; indicate the new tab in the label or with an external-link icon.
-- The focus ring is 2px in `--ds-border-focused`. Never remove it.
+- **A real link.** Screen readers announce a link, and browser link shortcuts work.
+- **No disabled state.** A disabled link leaves the tab order and does not say why. Omit an unavailable link, or use validation and error messages. Never attach a tooltip to a disabled control.
+- **New tab.** Say so in the label or with an external-link icon.
+- **Focus.** The ring is 2px in `--ds-border-focused`. Never remove it.
 
 ## Related
 
@@ -83,10 +83,10 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Parts
 
-1. **Container.** An anchor (`<a>`) drawn as a button: 32 high at default spacing and 24 at compact.
-2. **Icon before** (optional). A Font Awesome Free glyph at 16, before the label.
+1. **Container.** A link drawn as a button, 32 high at default spacing and 24 at compact.
+2. **Icon before** (optional). A Font Awesome Free glyph at 16.
 3. **Label.** Body/default at the medium weight. It names the destination.
-4. **Icon after** (optional). A Font Awesome Free glyph after the label: 16 for a content icon, 12 (`<Icon size={12} />`) for a trailing affordance such as `arrow-up-right-from-square` for an external link.
+4. **Icon after** (optional). A Font Awesome Free glyph. Use 16 for a content icon. Use 12 (`<Icon size={12} />`) for a trailing cue, such as `arrow-up-right-from-square` on an external link.
 
 ### Appearance
 
@@ -113,6 +113,19 @@ A link button has no disabled or loading state.
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |
 | Selected | The selected role fill, 1px `--ds-border-selected` edge, label and icon, with `aria-current`. |
 
+## Setup
+
+```jsx
+import { LinkButton } from '@/components';
+
+<LinkButton href="/sessions" text="View sessions" />
+```
+
+- It renders an anchor (`<a>`).
+- `target="_blank"` adds `rel="noopener noreferrer"`.
+- `onClick` is called with the click event. The link still goes to `href` unless the handler prevents it.
+- `isSelected` sets `aria-current`.
+
 ### Tokens
 
 | Part | Token |
@@ -134,30 +147,33 @@ A link button has no disabled or loading state.
 
 ## Examples
 
-- **Default** (Appearance and layout). Navigates, and looks like a button.
-- **Appearance** (Appearance and layout). The same appearances as Button.
-- **Spacing** (Appearance and layout). Default draws 32; compact draws 24.
-- **Icons** (Appearance and layout). An icon before, after, or on both sides of the label.
-- **Selected** (State). Draws the selected role fill and sets aria-current.
-- **Truncate** (Overflow). A label longer than its room ends in an ellipsis inside the link button.
+- **Default** (Appearance and layout). Use it to go somewhere when the link needs button weight.
+- **Appearance** (Appearance and layout). Use default, primary, subtle, warning, danger, discovery, AI, link or danger link, as on Button.
+- **Spacing** (Appearance and layout). Use default (32) in most places and compact (24) in inline toolbars.
+- **Icons** (Appearance and layout). Put an icon before the label, after it, or on both sides.
+- **Selected** (State). A link to the current page shows as selected.
+- **Truncate** (Overflow). A label longer than its room ends in an ellipsis inside the button.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `appearance` | enum | — | The button's look, the same as Button. Use `primary` for the one main navigation on a view, `default` or `subtle` for the rest, and `link` for a text link that leaves. |
+| `spacing` | enum | — | `default` draws 32. `compact` draws 24. |
+| `text` | string | — | The label as a string. Wins over `children`. |
+| `children` | node | — | The label, used when `text` is not given. |
+| `iconBefore` | string or node | — | An icon before the label: a Font Awesome Free glyph name (`calendar`) or a node. |
+| `iconAfter` | string or node | — | An icon after the label: a Font Awesome Free glyph name (`arrow-right`) or a node. |
 | `href` | string (required) | — | Where the link goes. |
 | `target` | string | — | The anchor `target` attribute, such as `_blank` to open a new tab. |
 | `rel` | string | — | The anchor `rel` attribute. Defaults to `noopener noreferrer` when `target` is `_blank`. |
-| `text` | string | — | The label as a string. Wins over `children`. |
-| `children` | node | — | The label, used when `text` is not given. |
-| `appearance` | enum | — | The button's look, the same as Button. Use `primary` for the one main navigation on a view, `default` or `subtle` for the rest, and `link` for a text link that leaves. |
-| `spacing` | enum | — | `default` draws 32. `compact` draws 24. |
-| `iconBefore` | string or node | — | An icon before the label: a Font Awesome Free glyph name (`calendar`) or a node. |
-| `iconAfter` | string or node | — | An icon after the label: a Font Awesome Free glyph name (`arrow-right`) or a node. |
-| `isSelected` | bool | — | Marks the link as the current page: sets `aria-current` and draws the selected look on `default` and `subtle`. |
 | `shouldFitContainer` | bool | — | Stretches the link to the full width of its container. |
-| `onClick` | func | — | Called with the click event when the link is activated. The link still navigates to `href` unless the handler prevents it. |
 | `className` | string | — | Extra class names added to the anchor beside the component's own. |
+| **State**: how it is now | | | |
+| `isSelected` | bool | — | Marks the link as the current page: sets `aria-current` and draws the selected look on `default` and `subtle`. |
+| **Events**: what changes it | | | |
+| `onClick` | func | — | Called with the click event when the link is activated. The link still navigates to `href` unless the handler prevents it. |
 
 ## Variants
 

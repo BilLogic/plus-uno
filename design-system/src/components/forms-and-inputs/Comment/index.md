@@ -18,16 +18,19 @@ Comment: one entry in a threaded discussion, with slots for the author, time, co
 
 Use `Comment` for one entry in a threaded discussion, such as a note on a session or a reply in a review thread.
 
+Do: Show the author's name and the time.
+Don't: Don't post a comment without a real name and time.
+
 ## Alternatives
 
-- For a plain multi-line input with no author or thread context, use `TextArea`.
+- For a plain multi-line input with no author or thread, use `TextArea`.
 - For formatted notes with lists or links, use `RichTextEditor`.
 
 ## Best practices
 
 ### Nest replies through `nestedReplies`, not by composing comments yourself. {#nest-replies-through-nestedreplies-not-by-composing-comments-yourself}
 
-Passing replies through `nestedReplies` indents them and gives any `Heading` inside them the level in `headingLevel`. The level does not count down by itself, so raise it on each nested comment that holds replies of its own.
+Replies passed to `nestedReplies` sit indented. Any `Heading` inside them takes the level in `headingLevel`. The level does not count down by itself. Raise it on each nested comment that holds its own replies.
 
 ```jsx
 <Comment
@@ -40,64 +43,75 @@ Passing replies through `nestedReplies` indents them and gives any `Heading` ins
 
 ### Swap `actions` for `savingText` with `isSaving`; do not hide them yourself. {#swap-actions-for-savingtext-with-issaving-do-not-hide-them-yourself}
 
-Set `isSaving` rather than conditionally rendering `actions`. It keeps the saving state in one prop instead of two places making the same decision.
+Set `isSaving` instead of conditionally rendering `actions`. One prop then decides the saving state, not two places.
 
-Do: While the reply saves, the saving text replaces the Reply action.
-Don't: The Reply action stays live, with nothing to say a reply is saving.
+Do: Show the saving text in place of Reply while the reply saves.
+Don't: Don't leave Reply live with nothing saying the reply is saving.
 
 ### Show who wrote it and when. {#show-who-wrote-it-and-when}
 
-Every comment names its author and time. Anonymous, undated comments cannot be trusted or followed up.
-
-Do: Author and time are both present.
-Don't: No name, no time.
+Every comment names its author and time. People cannot trust or follow up an anonymous, undated comment.
 
 ### Write the comment as a plain sentence. {#write-the-comment-as-a-plain-sentence}
 
-Sentence case, normal punctuation. Capitals and stacked marks read as shouting.
+Use sentence case and normal punctuation. Capitals and stacked marks read as shouting.
 
-Do: A plain question.
-Don't: All caps, stacked marks.
+Do: Ask a plain question in sentence case.
+Don't: Don't write in all caps or stack punctuation marks.
 
 ### Ask for one clear thing. {#ask-for-one-clear-thing}
 
-Name the action and the detail. An open "Thoughts?" leaves the reader guessing.
+Name the action and the detail. An open "Thoughts?" leaves people guessing.
 
-Do: One action, one detail.
-Don't: No action named.
+Do: Name one action and one detail.
+Don't: Don't ask an open question that names no action.
 
 ### Let a `Comment` author and note longer than the line wrap. {#let-a-comment-author-and-note-longer-than-the-line-wrap}
 
-Nothing in the comment is clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A long name or note wraps, and nothing is clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **A real article.** Each comment is an `<article>`, so a screen reader can move through the thread one entry at a time.
-- **Headings inside replies need a level.** Set `headingLevel` one below the heading the thread sits under, so the page's outline stays in order.
-- **Restricted visibility is stated, not just implied.** `restrictedTo` renders as visible text in the header, so who can see the comment is not communicated by color or icon alone.
+- **A real article.** Each comment is an `<article>`. Screen readers can move through a thread one entry at a time.
+- **Headings inside replies need a level.** Set `headingLevel` one below the thread's heading. The page outline stays in order.
+- **Restricted visibility is written out.** `restrictedTo` shows as text in the header. Color or an icon alone never carries it.
 
 ## Related
 
-- `Avatar`: use when rendering the author's image beside the comment.
+- `Avatar`: use when showing the author's image beside the comment.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`
 
 ## Parts
 
 1. **Avatar.** Sits beside the comment's content.
-2. **Header.** The author, the time, an edited marker and, when restricted, who the comment is visible to.
-3. **Content.** The comment body.
-4. **Actions**, or **saving text** in their place while a change is in flight.
-5. **Nested replies.** Sit below, indented. `headingLevel` sets the level a heading inside them takes.
+2. **Header.** The author, the time and an edited marker. A restricted comment also says who can see it.
+3. **Content.** The comment text.
+4. **Actions.** The **saving text** takes their place while a change saves.
+5. **Nested replies.** Sit below the comment, indented.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Saving | The actions give way to the saving text in `--ds-text-subtle`. |
-| Highlighted | The comment takes `--ds-background-selected`. |
+| Saving | The saving text replaces the actions, in `--ds-text-subtle`. |
+| Highlighted | The fill changes to `--ds-background-selected`. |
 
 A comment has no hover, pressed, focus or disabled state of its own. The actions a caller passes in carry theirs.
+
+## Setup
+
+```jsx
+import { Avatar, Button, Comment } from '@/components';
+
+<Comment
+    avatar={<Avatar name="Ari Patel" />}
+    author="Ari Patel"
+    time="2h ago"
+    content="Can we move Thursday's session to 5 PM?"
+    actions={<Button appearance="subtle" spacing="compact" text="Reply" />}
+/>
+```
 
 ### Tokens
 
@@ -120,18 +134,19 @@ A comment has no hover, pressed, focus or disabled state of its own. The actions
 
 ## Examples
 
-- **Default** (Content). An avatar, author, time and content, with actions below.
-- **Edited** (Content). The edited marker follows the time when the comment changed after it was posted.
-- **Restricted** (Content). Who can see the comment, stated as text in the header.
-- **Nested replies** (Content). Replies sit below the comment, indented. A heading inside one takes the level `headingLevel` sets.
-- **Saving** (State). isSaving hides the actions and shows the saving text in their place.
-- **Highlighted** (State). Marks a comment, for linking directly to one in a thread.
-- **Wrap** (Overflow). A long author name and a long note take more lines inside the comment.
+- **Default** (Content). Use it for an entry with an avatar, author, time, text and actions.
+- **Edited** (Content). An edited marker follows the time when a posted comment has changed.
+- **Restricted** (Content). Use it when only some people can see the comment, stated in its header.
+- **Nested replies** (Content). Use it to show replies indented below the comment they answer.
+- **Saving** (State). While a change saves, the saving text replaces the actions.
+- **Highlighted** (State). Marks one comment in a thread, such as the one a link points to.
+- **Wrap** (Overflow). A long author name or note takes more lines inside the comment.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `avatar` | node | — | — |
 | `author` | node | — | — |
 | `time` | node | — | — |
@@ -139,13 +154,14 @@ A comment has no hover, pressed, focus or disabled state of its own. The actions
 | `content` | node | — | — |
 | `actions` | node | — | — |
 | `nestedReplies` | node | — | — |
-| `isSaving` | bool | `false` | Hides `actions` and shows `savingText` instead. |
 | `savingText` | node | `'Saving…'` | — |
-| `isHighlighted` | bool | `false` | — |
 | `restrictedTo` | node | — | — |
-| `type` | string | — | — |
 | `headingLevel` | enum | `2` | The heading level `nestedReplies` opens at, via HeadingContextProvider. |
+| `type` | string | — | — |
 | `className` | string | — | — |
+| **State**: how it is now | | | |
+| `isSaving` | bool | `false` | Hides `actions` and shows `savingText` instead. |
+| `isHighlighted` | bool | `false` | — |
 
 ## Variants
 

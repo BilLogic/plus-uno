@@ -59,7 +59,7 @@ and long lines that scroll or wrap. The text is one ink: it does not color synta
 
 ## Overview
 
-<ComponentExample of={CodeBlockStories.Overview} description={<>Line numbers are on by default. The numbers sit in a gutter a screen reader skips.</>} />
+<ComponentExample of={CodeBlockStories.Overview} description={<>Keep line numbers, on by default, for code discussed line by line.</>} />
 
 </div>
 
@@ -67,7 +67,7 @@ and long lines that scroll or wrap. The text is one ink: it does not color synta
 
 ## Without line numbers
 
-<ComponentExample of={CodeBlockStories.WithoutLineNumbers} description={<>Turn the gutter off with <code>showLineNumbers={'{false}'}</code> for short snippets that are not discussed line by line.</>} />
+<ComponentExample of={CodeBlockStories.WithoutLineNumbers} description={<>Set <code>showLineNumbers={'{false}'}</code> for short snippets that are not discussed line by line.</>} />
 
 </div>
 
@@ -75,9 +75,9 @@ and long lines that scroll or wrap. The text is one ink: it does not color synta
 
 ## Highlighted lines
 
-<ComponentExample of={CodeBlockStories.HighlightedLines} description={<><code>highlight="2-4"</code> marks lines 2 to 4. A screen reader hears "Highlight start" and "Highlight end" around the run.</>} />
+<ComponentExample of={CodeBlockStories.HighlightedLines} description={<>Use <code>highlight="2-4"</code> to mark one run, here lines 2 to 4.</>} />
 
-<ComponentExample of={CodeBlockStories.SeparateHighlights} title="Separate highlights" description={<>An array marks separate runs: <code>[1, 3, 4]</code> is line 1, then lines 3 and 4.</>} />
+<ComponentExample of={CodeBlockStories.SeparateHighlights} title="Separate highlights" description={<>Use an array for separate runs: <code>[1, 3, 4]</code> is line 1, then lines 3 and 4.</>} />
 
 </div>
 
@@ -85,9 +85,9 @@ and long lines that scroll or wrap. The text is one ink: it does not color synta
 
 ## Long lines
 
-<ComponentExample of={CodeBlockStories.ScrollsLongLines} title="Scrolls long lines" description={<>By default long lines scroll sideways in a region a keyboard can focus. <code>label</code> names it for screen readers.</>} />
+<ComponentExample of={CodeBlockStories.ScrollsLongLines} title="Scrolls long lines" description={<>By default, long lines scroll sideways in a region that <code>label</code> names.</>} />
 
-<ComponentExample of={CodeBlockStories.WrapsLongLines} title="Wraps long lines" description={<>With <code>wrap</code>, lines fold inside the box and nothing scrolls.</>} />
+<ComponentExample of={CodeBlockStories.WrapsLongLines} title="Wraps long lines" description={<>Use <code>wrap</code> to fold lines inside the box, so nothing scrolls.</>} />
 
 </div>
 
@@ -103,15 +103,9 @@ and long lines that scroll or wrap. The text is one ink: it does not color synta
 
 ## State
 
-<ComponentExample of={CodeBlockStories.Rest} title="Rest" description={<>The code surface and ink, with a highlighted line on the highlight fill.</>} />
+<ComponentExample of={CodeBlockStories.Rest} title="Rest" description={<>At rest, a highlighted line sits on the highlight fill.</>} />
 
 <ComponentExample of={CodeBlockStories.WrapNotFocusable} title="Wrap is not focusable" description={<>A wrapping block has nothing to scroll, so it is not in the tab order.</>} />
-
-### Hover, press and focus
-
-- **Hovered.** The block does not react to a pointer.
-- **Pressed.** A press changes nothing.
-- **Focused.** A scrolling block is a named region; keyboard focus draws the focus ring inset in the block.
 
 </div>
 
@@ -130,49 +124,22 @@ and long lines that scroll or wrap. The text is one ink: it does not color synta
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `CodeBlock` for code a reader may copy or follow line by line: an example,
-a command sequence, a config file.
+```jsx
+import { CodeBlock } from '@/components';
 
-</div>
+<CodeBlock text={'npm install\nnpm run dev'} label="Setup commands" />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a name or short phrase inside a sentence, use `Code`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Surface.** The code ground with a hairline edge and `--card-radius`.
-2. **Gutter.** Optional line numbers, skipped by screen readers.
-3. **Line.** One per line of text; a highlighted line has its own ground.
-4. **Region.** The scrolling block, focusable and named when it does not wrap.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Code ground and ink; highlighted lines on the highlight fill.</td></tr>
-<tr><td>Hovered, pressed</td><td>The block does not react.</td></tr>
-<tr><td>Focused</td><td>A scrolling block shows the focus ring inset; a wrapping block is not focusable.</td></tr>
-<tr><td>Disabled</td><td>Not applicable.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -190,6 +157,76 @@ a command sequence, a config file.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence or a config file.
+
+<DoDontPair
+    doExample={<FigureStack width="narrow"><CodeBlock text="npm run build -- --mode production --verbose" label="Build command" /></FigureStack>}
+    doCaption="Let a command scroll, so one line stays one line."
+    dontExample={<FigureStack width="narrow"><CodeBlock text="npm run build -- --mode production --verbose" wrap /></FigureStack>}
+    dontCaption="Don't wrap a command; a fold reads like two commands."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Surface.** The code ground with a hairline edge and rounded corners.
+2. **Gutter.** Optional line numbers, skipped by screen readers.
+3. **Line.** One per line of text. A highlighted line has its own ground.
+4. **Region.** The scrolling block. It is focusable and named when it does not wrap.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Code ground and ink; highlighted lines on the highlight fill.</td></tr>
+<tr><td>Hovered, pressed</td><td>The block does not react.</td></tr>
+<tr><td>Focused</td><td>A scrolling block shows the focus ring inset; a wrapping block is not focusable.</td></tr>
+<tr><td>Disabled</td><td>Not applicable.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A name or short phrase inside a sentence</td><td><code>Code</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -198,40 +235,39 @@ a command sequence, a config file.
 
 ### Scroll commands in a CodeBlock, wrap prose.
 
-Scroll keeps line structure, which matters for shell commands and config, where a fold could read as a new line. Wrap suits prose-like output in a narrow column.
-
-<DoDontPair
-    doExample={<FigureStack width="narrow"><CodeBlock text="npm run build -- --mode production --verbose" label="Build command" /></FigureStack>}
-    doCaption="A command scrolls, so one line stays one line."
-    dontExample={<FigureStack width="narrow"><CodeBlock text="npm run build -- --mode production --verbose" wrap /></FigureStack>}
-    dontCaption="A command folded onto a second line reads like two commands."
-/>
+Scrolling keeps line structure, which matters for shell commands and config. Wrap suits prose-like output in a narrow column.
 
 ### Name each CodeBlock when there are several on a page.
 
+The name tells screen reader users which block they reached.
+
 <DoDontPair
     doExample={<FigureStack width="medium"><CodeBlock text="npm install" label="Install command" /></FigureStack>}
-    doCaption="Each region says what it holds: Install command."
+    doCaption="Name each region for what it holds, such as Install command."
     dontExample={<FigureStack width="medium"><CodeBlock text="npm install" /></FigureStack>}
-    dontCaption="Every block named Code snippet."
+    dontCaption="Don't leave every block named Code snippet."
 />
 
 ### State in prose what a CodeBlock highlight points at.
 
+A highlight supports a sentence and does not replace it.
+
 <DoDontPair
     doExample={<FigureStack width="medium"><p className="body-default">The second line sets the retries.</p><CodeBlock text={'const timeout = 30;\nconst retries = 3;'} highlight="2" /></FigureStack>}
-    doCaption="The sentence says which line to read, and the highlight supports it."
+    doCaption="Say which line to read, and let the highlight support it."
     dontExample={<FigureStack width="medium"><CodeBlock text={'const timeout = 30;\nconst retries = 3;'} highlight="2" /></FigureStack>}
-    dontCaption="The fill is the only cue."
+    dontCaption="Don't let the fill be the only cue."
 />
 
 ### Keep CodeBlock line numbers for code you discuss.
 
+A number helps only when the text refers to lines.
+
 <DoDontPair
     doExample={<FigureStack width="medium"><CodeBlock text="npm run dev" showLineNumbers={false} /></FigureStack>}
-    doCaption="A one-line command with no gutter."
+    doCaption="Show a one-line command with no gutter."
     dontExample={<FigureStack width="medium"><CodeBlock text="npm run dev" /></FigureStack>}
-    dontCaption="A line number beside a single command."
+    dontCaption="Don't put a line number beside a single command."
 />
 
 </div>

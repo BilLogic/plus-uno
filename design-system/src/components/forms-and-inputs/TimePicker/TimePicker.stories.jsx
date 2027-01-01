@@ -4,6 +4,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { expectFieldDisabled, expectFieldFocused, expectFieldHovered, expectFieldInvalid, expectFieldReadOnly, fieldBox } from '@/storybook-docs/lib/field-states.js';
 import { Button } from '@/components';
 import TimePicker from './TimePicker';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { expectNoSilentClip, expectInsideWell, expectReachableByFocus } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -20,7 +21,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(TimePicker, {
         style: { table: { disable: true } },
         spacing: {
             control: 'select',
@@ -47,7 +48,7 @@ export default {
             control: 'boolean',
             table: { category: 'Validation' },
         },
-    },
+    }),
 };
 
 export const Overview = () => (

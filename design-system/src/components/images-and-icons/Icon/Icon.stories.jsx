@@ -6,6 +6,7 @@ import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { Avatar, Button, IconButton, Tag, Tile } from '@/components';
 import { FREE_BRANDS_ICONS, FREE_SOLID_ICONS } from '@/lib/icon-free.generated';
 import { FREE_REGULAR_ICONS } from '@/lib/icon-regular.generated';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import Icon, { ICON_COLORS, ICON_SIZES, ICON_STYLES } from './Icon';
 import { findBrokenIcons, glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
@@ -33,7 +34,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Icon, {
         name: { control: 'text', table: { category: 'Content' } },
         label: { control: 'text', table: { category: 'Content' } },
         iconStyle: { control: 'inline-radio', options: ICON_STYLES, table: { category: 'Design' } },
@@ -41,7 +42,7 @@ export default {
         color: { control: 'select', options: ICON_COLORS, table: { category: 'Design' } },
         className: { control: false },
         style: { control: false },
-    },
+    }),
 };
 
 const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 'var(--stack-xl) var(--inline-xl)' };

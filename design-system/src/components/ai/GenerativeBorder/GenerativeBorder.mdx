@@ -67,21 +67,11 @@ A rounded, two-color border around content the AI is generating.
 
 <div className="sb-ds-doc-section">
 
-## Behavior
+## State
 
 <ComponentExample of={GenerativeBorderStories.Generating} title="Generating" description={<>With <code>isActive</code>, the ring lies over the content's edge and turns clockwise.</>} />
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## State
-
 <ComponentExample of={GenerativeBorderStories.Rest} title="Rest" description="Idle: the content alone, no ring, not busy." />
-
-### Hover, press and focus
-
-- **Focused.** Not a control, so Tab skips it.
 
 </div>
 
@@ -113,6 +103,47 @@ A rounded, two-color border around content the AI is generating.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { GenerativeBorder } from '@/components';
+
+<GenerativeBorder isActive={isGenerating}>{summary}</GenerativeBorder>
+```
+
+Wrap the content and toggle `isActive` while the AI generates into it. Set `isActive` to false when generation ends.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Segments</td><td><code>--ds-border-brand</code> and <code>--ds-border-discovery</code>.</td></tr>
+<tr><td>Stroke</td><td><code>--border-width-selected</code>, through <code>--generative-border-width</code>.</td></tr>
+<tr><td>Corner</td><td><code>--generative-border-radius</code>, set to the radius token named by <code>radius</code>: <code>--radius-md</code>, <code>--radius-lg</code>, <code>--radius-xl</code>, <code>--radius-xxl</code>, <code>--radius-full</code>, or a control radius (<code>--radius-control-sm</code>, <code>--radius-control-md</code>, <code>--radius-control-lg</code>) to follow a field.</td></tr>
+<tr><td>Turn</td><td><code>--generative-border-angle</code>, from a rest of <code>--generative-border-rest</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -121,7 +152,14 @@ A rounded, two-color border around content the AI is generating.
 
 ## Usage
 
-Use `GenerativeBorder` only while the AI is generating into a piece of content, one ring per piece. It is never decoration, and two must not nest. For other waits, use `Spinner` or `Skeleton`.
+Use `GenerativeBorder` for content the AI is generating into, one ring per piece. Never use it as decoration.
+
+<DoDontPair
+    doExample={<FigureRow><GenerativeBorder><FigureBox tone="raised">Summary</FigureBox></GenerativeBorder><GenerativeBorder isActive><FigureBox tone="raised">Goals</FigureBox></GenerativeBorder><GenerativeBorder><FigureBox tone="raised">Next steps</FigureBox></GenerativeBorder></FigureRow>}
+    doCaption="Keep one border active at a time."
+    dontExample={<FigureRow><GenerativeBorder isActive><FigureBox tone="raised">Summary</FigureBox></GenerativeBorder><GenerativeBorder isActive><FigureBox tone="raised">Goals</FigureBox></GenerativeBorder><GenerativeBorder isActive><FigureBox tone="raised">Next steps</FigureBox></GenerativeBorder></FigureRow>}
+    dontCaption="Don't animate every border at once."
+/>
 
 </div>
 
@@ -129,9 +167,16 @@ Use `GenerativeBorder` only while the AI is generating into a piece of content, 
 
 ## Alternatives
 
-- For a general wait, use `Spinner`.
-- For a wait where the layout is known, use `Skeleton`.
-- For a wait with measurable progress, use `ProgressBar`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A general wait</td><td><code>Spinner</code></td></tr>
+<tr><td>A wait where the layout is known</td><td><code>Skeleton</code></td></tr>
+<tr><td>A wait with measurable progress</td><td><code>ProgressBar</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -142,6 +187,9 @@ Use `GenerativeBorder` only while the AI is generating into a piece of content, 
 1. **Content.** The content being generated, unchanged by the border.
 2. **Ring.** A stroke over the edge while `isActive`, so layout never moves. Its 2-unit width comes from `--border-width-selected`.
 3. **Segments.** Four hard-edged, flat segments alternating brand and discovery colors.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -160,19 +208,7 @@ Use `GenerativeBorder` only while the AI is generating into a piece of content, 
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Segments</td><td><code>--ds-border-brand</code> and <code>--ds-border-discovery</code>.</td></tr>
-<tr><td>Stroke</td><td><code>--border-width-selected</code>, through <code>--generative-border-width</code>.</td></tr>
-<tr><td>Corner</td><td><code>--generative-border-radius</code>, set to the radius token named by <code>radius</code>: <code>--radius-md</code>, <code>--radius-lg</code>, <code>--radius-xl</code>, <code>--radius-xxl</code>, <code>--radius-full</code>, or a control radius (<code>--radius-control-sm</code>, <code>--radius-control-md</code>, <code>--radius-control-lg</code>) to follow a field.</td></tr>
-<tr><td>Turn</td><td><code>--generative-border-angle</code>, from a rest of <code>--generative-border-rest</code>.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -180,18 +216,9 @@ Use `GenerativeBorder` only while the AI is generating into a piece of content, 
 
 ## Best practices
 
-Wrap the content and toggle `isActive` while the AI generates into it.
-
 ### Animate one GenerativeBorder at a time.
 
 One moving border keeps attention on the content being generated.
-
-<DoDontPair
-    doExample={<FigureRow><GenerativeBorder><FigureBox tone="raised">Summary</FigureBox></GenerativeBorder><GenerativeBorder isActive><FigureBox tone="raised">Goals</FigureBox></GenerativeBorder><GenerativeBorder><FigureBox tone="raised">Next steps</FigureBox></GenerativeBorder></FigureRow>}
-    doCaption="One active border."
-    dontExample={<FigureRow><GenerativeBorder isActive><FigureBox tone="raised">Summary</FigureBox></GenerativeBorder><GenerativeBorder isActive><FigureBox tone="raised">Goals</FigureBox></GenerativeBorder><GenerativeBorder isActive><FigureBox tone="raised">Next steps</FigureBox></GenerativeBorder></FigureRow>}
-    dontCaption="Every border active."
-/>
 
 ### Match the GenerativeBorder radius to the pattern.
 
@@ -199,29 +226,31 @@ The border traces the content's corners; a pill around a rectangular card looks 
 
 <DoDontPair
     doExample={<GenerativeBorder isActive radius="radius-xxl"><FigureBox tone="raised">Drafting the session summary…</FigureBox></GenerativeBorder>}
-    doCaption="Radius that matches the content."
+    doCaption="Match the radius to the content."
     dontExample={<GenerativeBorder isActive radius="radius-full"><FigureBox tone="raised">Drafting the session summary…</FigureBox></GenerativeBorder>}
-    dontCaption="A pill around a rectangle."
+    dontCaption="Don't put a pill around a rectangle."
 />
 
 ### Stop animating the GenerativeBorder when the work ends.
 
-Set `isActive` to false when generation ends.
+A moving ring tells people the work is still running.
 
 <DoDontPair
     doExample={<GenerativeBorder><FigureBox tone="raised">Here is a first draft of the session summary.</FigureBox></GenerativeBorder>}
-    doCaption="Inactive once done."
+    doCaption="Turn the border off once the work is done."
     dontExample={<GenerativeBorder isActive><FigureBox tone="raised">Here is a first draft of the session summary.</FigureBox></GenerativeBorder>}
-    dontCaption="Still animating after completion."
+    dontCaption="Don't keep animating after completion."
 />
 
 ### Use one GenerativeBorder ring per piece of content.
 
+Two rings must not nest.
+
 <DoDontPair
     doExample={<GenerativeBorder isActive><FigureBox tone="raised">Drafting the session summary…</FigureBox></GenerativeBorder>}
-    doCaption="One ring around the content being generated."
+    doCaption="Put one ring around the content being generated."
     dontExample={<GenerativeBorder isActive><FigureBox tone="raised"><GenerativeBorder isActive><FigureBox tone="raised">Drafting the session summary…</FigureBox></GenerativeBorder></FigureBox></GenerativeBorder>}
-    dontCaption="Two rings nested around the same content."
+    dontCaption="Don't nest two rings around the same content."
 />
 
 </div>
@@ -246,7 +275,6 @@ Set `isActive` to false when generation ends.
 ## Accessibility
 
 - **`aria-busy` says content is changing.** The wrapper sets it from `isActive`; the ring itself is decorative and hidden from assistive technology.
-- **Reduced motion.** The ring keeps its colors without moving; see States above.
 
 </div>
 

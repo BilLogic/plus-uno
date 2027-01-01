@@ -6,6 +6,7 @@ import { Button, Image, Modal } from '@/components';
 import tutor from '@/assets/images/lessons/banners/prompting-students-to-explain.webp';
 import lesson from '@/assets/images/lessons/banners/generating-trust.webp';
 import ImageCropper, { cropImage } from './index';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const FACE = { x: 625, y: 45, width: 380, height: 380 };
 
@@ -55,7 +56,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ImageCropper, {
         label: { control: 'text' },
         src: { control: 'text' },
         alt: { control: 'text' },
@@ -76,7 +77,7 @@ export default {
         onCropChange: { control: false },
         onCropCommit: { control: false },
         controller: { control: false },
-    },
+    }),
 };
 
 export const InUse = {

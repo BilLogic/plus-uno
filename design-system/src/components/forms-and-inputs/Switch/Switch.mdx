@@ -47,9 +47,9 @@ A switch turns one setting on or off, and the change takes effect at once.
 
 ## Content
 
-<ComponentExample of={SwitchStories.Overview} title="Label" description="The label names the setting and stays the same in both positions." />
+<ComponentExample of={SwitchStories.Overview} title="Label" description="Name the setting with a label that stays the same in both positions." />
 
-<ComponentExample of={SwitchStories.Content} title="Short and long labels" description="Name the setting in a few words. A long label wraps beside the track, which stays on its first line." />
+<ComponentExample of={SwitchStories.Content} title="Short and long labels" description="Name the setting in a few words; a long label wraps beside the track." />
 
 </div>
 
@@ -57,7 +57,7 @@ A switch turns one setting on or off, and the change takes effect at once.
 
 ## Size
 
-<ComponentExample of={SwitchStories.Sizes} title="Sizes" description="16 is the default for pages with many switches. 20 calls attention to one setting." />
+<ComponentExample of={SwitchStories.Sizes} title="Sizes" description="Use 16, the default, where a page has many switches, and 20 for one prominent setting." />
 
 </div>
 
@@ -65,23 +65,25 @@ A switch turns one setting on or off, and the change takes effect at once.
 
 ## State
 
-<ComponentExample of={SwitchStories.Unchecked} title="Off" description="The neutral bold track with the thumb at the start." />
+<ComponentExample of={SwitchStories.Unchecked} title="Off" description="Off shows a neutral bold track with the thumb at the start." />
 
-<ComponentExample of={SwitchStories.Checked} title="On" description="The selected bold track with the thumb at the end." />
+<ComponentExample of={SwitchStories.Checked} title="On" description="On shows a selected bold track with the thumb at the end." />
 
-<ComponentExample of={SwitchStories.Loading} title="Loading" description="A change is being saved. A spinner shows, input is ignored and the switch sets aria-busy." />
+<ComponentExample of={SwitchStories.Loading} title="Loading" description={<>While a change saves, a spinner shows, input is ignored and <code>aria-busy</code> is set.</>} />
 
-<ComponentExample of={SwitchStories.ReadOnly} title="Read-only" description="Focusable, full contrast, and the setting does not change." />
+<ComponentExample of={SwitchStories.ReadOnly} title="Read-only" description="Use it to show a setting that stays focusable, full contrast and unchanged." />
 
-<ComponentExample of={SwitchStories.DisabledWithReason} title="Disabled with a reason" description="The reason is visible text beside the switch, never a tooltip." />
+<ComponentExample of={SwitchStories.DisabledWithReason} title="Disabled with a reason" description="Show the reason as text beside the switch, never in a tooltip." />
 
-<ComponentExample of={SwitchStories.Disabled} title="Disabled" description={<>The disabled fill in both positions, with an <code>--ds-icon-disabled</code> thumb. The switch leaves the tab order.</>} />
+<ComponentExample of={SwitchStories.Disabled} title="Disabled" description="Use it for a setting that does not apply now; it is muted and leaves the tab order." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The track steps to its named hovered step, off or on.
-- **Hovered, on.** The on track steps to its hovered step.
-- **Focused.** A 2px ring, 2px off the track, for keyboard focus only.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Flipping the switch calls `onCheckedChange` with `(checked, details)`.
 
 </div>
 
@@ -89,7 +91,7 @@ A switch turns one setting on or off, and the change takes effect at once.
 
 ## Overflow
 
-<ComponentExample of={SwitchStories.Overflow} title="Wrap" description="A label longer than its line takes more lines beside the switch, which keeps its size and stays on the first line." />
+<ComponentExample of={SwitchStories.Overflow} title="Wrap" description="A long label wraps to more lines, and the switch keeps its size on the first line." />
 
 </div>
 
@@ -116,55 +118,28 @@ A switch turns one setting on or off, and the change takes effect at once.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Switch` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
+```jsx
+import { Switch } from '@/components';
 
-Pick the size by the page: `size={16}` (default) where a page has many switches, such as a settings list, and `size={20}` to call attention to a single prominent setting.
+<Switch
+    label="Session reminders"
+    checked={reminders}
+    onCheckedChange={setReminders}
+/>
+```
 
-</div>
+`checked` controls the value and needs an `onCheckedChange`. `defaultChecked` sets the start. A `role` prop on the switch replaces the `switch` role.
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an option in a form that waits for a Save or Submit button to apply, use `Checkbox`.
-- For choosing one option from a short set of labeled choices, use `RadioGroup`.
-- For choosing one option from a list of six or more, use `Select`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Track.** A pill, 32 by 16 or 40 by 20. Off it is the neutral bold fill; on it is the selected bold fill.
-2. **Thumb.** An inverse circle inset 2 from the track. It slides to the end when the switch is on.
-3. **Label.** 14/20 text beside the track in a 24 row. When it wraps, the track and the spinner stay on its first line. It names the setting and stays the same in both states.
-4. **Spinner.** Optional, between the track and the label while a change is saved. With no label it sits before the track, so the track stays put.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Off: <code>--ds-background-neutral-bold</code>. On: <code>--ds-background-selected-bold</code>.</td></tr>
-<tr><td>Hovered</td><td>Off: <code>--ds-background-neutral-bold-hovered</code>. On: <code>--ds-background-selected-bold-hovered</code>.</td></tr>
-<tr><td>Pressed</td><td>No step of its own. The hovered fill holds while the pointer is down.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the track, for keyboard focus only.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-background-disabled</code> track, <code>--ds-icon-disabled</code> thumb, in both positions. Out of the tab order.</td></tr>
-<tr><td>Read-only</td><td>Full contrast, in the tab order, no hover, <code>aria-readonly</code>. Not changeable.</td></tr>
-<tr><td>Loading</td><td>A spinner sits between the track and the label and the track stays where it was; input is ignored. In a <code>SettingRow</code> it sits before the track, so the switch does not move.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -178,8 +153,89 @@ Pick the size by the page: `size={16}` (default) where a page has many switches,
 <tr><td>Track fill</td><td><code>--ds-background-neutral-bold</code> off; <code>--ds-background-selected-bold</code> on.</td></tr>
 <tr><td>Thumb</td><td><code>--ds-icon-inverse</code>; <code>--ds-icon-disabled</code> when disabled.</td></tr>
 <tr><td>Row</td><td><code>--control-sm</code> with a one-line label; gap <code>--stack-md</code>.</td></tr>
+<tr><td>Hovered track</td><td><code>--ds-background-neutral-bold-hovered</code> off; <code>--ds-background-selected-bold-hovered</code> on.</td></tr>
+<tr><td>Focus ring</td><td>2px <code>--ds-border-focused</code>.</td></tr>
+<tr><td>Disabled track</td><td><code>--ds-background-disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Switch` to turn a single setting on or off with immediate effect, such as making a resource public.
+
+<DoDontPair
+    doExample={<div><Switch label="Session reminders" defaultChecked /></div>}
+    doCaption="Name the setting in the label."
+    dontExample={<div><Switch label="On" defaultChecked /></div>}
+    dontCaption={'Don\'t label it "On"; that says nothing about what is on.'}
+/>
+
+Pick the size by the page. Use `size={16}` (default) for many switches, such as a settings list. Use `size={20}` to call attention to one setting.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A form option applied by a Save or Submit button</td><td><code>Checkbox</code></td></tr>
+<tr><td>One option from a short set of labeled choices</td><td><code>RadioGroup</code></td></tr>
+<tr><td>One option from a list of six or more</td><td><code>Select</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Track.** A pill, 32 by 16 or 40 by 20. Off it is the neutral bold fill; on it is the selected bold fill.
+2. **Thumb.** An inverse circle inset 2 from the track. It slides to the end when the switch is on.
+3. **Label.** 14/20 text beside the track in a 24 row. When it wraps, the track and the spinner stay on its first line. It names the setting and stays the same in both states.
+4. **Spinner.** Optional, between the track and the label while a change is saved. With no label it sits before the track, so the track stays put.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Off is a neutral bold track. On is a selected bold track.</td></tr>
+<tr><td>Hovered</td><td>The track steps to its hovered color, off or on.</td></tr>
+<tr><td>Pressed</td><td>No step of its own. The hovered fill holds while the pointer is down.</td></tr>
+<tr><td>Focused</td><td>A 2px ring, 2px off the track, for keyboard focus only.</td></tr>
+<tr><td>Disabled</td><td>Muted track and thumb in both positions, and out of the tab order.</td></tr>
+<tr><td>Read-only</td><td>Full contrast, in the tab order, no hover and <code>aria-readonly</code>. Not changeable.</td></tr>
+<tr><td>Loading</td><td>A spinner sits between the track and label, and input is ignored. The track stays put. In a <code>SettingRow</code> it sits before the track, so the switch does not move.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
 
 </div>
 
@@ -191,33 +247,26 @@ Pick the size by the page: `size={16}` (default) where a page has many switches,
 
 The label names the setting, not the switch position. It stays the same whether the switch is on or off.
 
-<DoDontPair
-    doExample={<div><Switch label="Session reminders" defaultChecked /></div>}
-    doCaption="The label names the setting."
-    dontExample={<div><Switch label="On" defaultChecked /></div>}
-    dontCaption={'"On" says nothing about what is on.'}
-/>
-
 ### Keep the label neutral across both positions.
 
-A label that reads as a state, such as "Reminders on", contradicts the control when the switch is off; a noun phrase such as "Session reminders" reads accurately in both positions.
+A label such as "Reminders on" contradicts the switch when it is off. A noun phrase such as "Session reminders" reads right in both positions.
 
 <DoDontPair
     doExample={<div><Switch label="Session reminders" /></div>}
-    doCaption="Off, and the setting's name still reads right."
+    doCaption="Use a name that still reads right when off."
     dontExample={<div><Switch label="Reminders on" /></div>}
-    dontCaption="Off, but the label says on."
+    dontCaption="Don't say on in a label; the switch may be off."
 />
 
 ### Say why a switch is disabled.
 
-Disable a switch only for something the person can fix on the same screen, and state the reason in text next to it, never in a tooltip. A setting a role can never use is hidden. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+Disable a switch only for something the person can fix on the same screen. State the reason in text next to it, never in a tooltip. Hide a setting a role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
     doExample={<div><Switch label="Share notes" disabled /><p>Add a co-tutor to share notes.</p></div>}
-    doCaption="Disabled, with the reason beside it."
+    doCaption="Put the reason beside a disabled switch."
     dontExample={<div><Switch label="Share notes" disabled /></div>}
-    dontCaption="Disabled with no reason, so nothing says what to fix."
+    dontCaption="Don't disable with no reason; nothing says what to fix."
 />
 
 ### Apply the change immediately.
@@ -226,11 +275,11 @@ A switch changes the setting as soon as it is flipped. If the change needs confi
 
 ### Name, value and id.
 
-`name` is a form key, not an id; two switches may share a name. `checked` controls the value and needs an `onCheckedChange`; `defaultChecked` sets the start.
+`name` is a form key, not an id, so two switches may share a name.
 
 ### Use read-only for fixed settings and disabled for unavailable ones.
 
-`readOnly` shows a setting the person may read but not change: the switch stays in the tab order at full contrast, has no hover, says `aria-readonly` and ignores clicks. Say why beside it. `disabled` takes it out of the tab order and grays it, for a setting that does not apply right now. See [Read-only](?path=/docs/patterns-states-read-only--docs).
+`readOnly` shows a setting people may read but not change. It stays in the tab order at full contrast, with no hover. It says `aria-readonly` and ignores clicks; say why beside it. `disabled` grays it and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs).
 
 ### Let a `Switch` label longer than its line wrap.
 
@@ -260,11 +309,20 @@ The switch keeps its size and sits level with the first line, and the label is n
 
 ## Accessibility
 
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Space</code></td><td>Flips the switch.</td></tr>
+<tr><td><code>Enter</code></td><td>Submits the form around it, as on a Checkbox.</td></tr>
+</tbody>
+</DocsTable>
+
 - **Label every switch.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.
-- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form. A `role` prop on the switch replaces the role.
-- **Space flips the switch.** Enter submits the form around it, as on a Checkbox.
-- **Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the track.**
-- **Explain a disabled switch** in visible text beside it rather than a tooltip.
+- **A button with `role="switch"`.** It says its state with `aria-checked`. A hidden checkbox beside it submits with the form.
+- **Keyboard focus.** A 2px ring, 2px off the track.
+- **Disabled reason.** Explain a disabled switch in visible text beside it, not in a tooltip.
 
 </div>
 

@@ -34,8 +34,7 @@ export const figmaMeta = {
 <Meta of={CodeStories} tags={['dev']} />
 
 <Title />
-A short piece of code inside a sentence, set in the code typeface on a neutral
-fill. For several lines, use `CodeBlock`.
+A short piece of code inside a sentence, set in the code typeface on a neutral fill. People read it as literal text.
 
 <DocsTabs of={CodeStories}>
 
@@ -52,7 +51,7 @@ fill. For several lines, use `CodeBlock`.
 
 ## Overview
 
-<ComponentExample of={CodeStories.Overview} description={<>Renders a <code>code</code> element at 0.875 of the sentence it sits in.</>} />
+<ComponentExample of={CodeStories.Overview} description={<>Use <code>Code</code> inside a sentence, at 0.875 of the text around it.</>} />
 
 </div>
 
@@ -60,7 +59,7 @@ fill. For several lines, use `CodeBlock`.
 
 ## In a heading
 
-<ComponentExample of={CodeStories.InHeading} description="Because the size is relative, the span stays 0.875 of a heading as well as of body text." />
+<ComponentExample of={CodeStories.InHeading} description="Use it in a heading too, where it stays 0.875 of the heading." />
 
 </div>
 
@@ -68,7 +67,7 @@ fill. For several lines, use `CodeBlock`.
 
 ## Long values
 
-<ComponentExample of={CodeStories.WrapsAtTheEdge} title="Wraps at the edge" description="A token with no spaces breaks inside the span instead of overflowing the line." />
+<ComponentExample of={CodeStories.WrapsAtTheEdge} title="Wraps at the edge" description="A long value with no spaces breaks inside the fill instead of overflowing the line." />
 
 </div>
 
@@ -76,13 +75,7 @@ fill. For several lines, use `CodeBlock`.
 
 ## State
 
-<ComponentExample of={CodeStories.Rest} title="Rest" description="The neutral fill and the code ink." />
-
-### Hover, press and focus
-
-- **Hovered.** Inline code is text; a pointer changes nothing.
-- **Pressed.** A press changes nothing.
-- **Focused and disabled.** Tab skips the span and it is never dimmed, so it has no focus or disabled state.
+<ComponentExample of={CodeStories.Rest} title="Rest" description="Inline code keeps one neutral fill and code ink, since it is not a control." />
 
 </div>
 
@@ -101,6 +94,47 @@ fill. For several lines, use `CodeBlock`.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Code } from '@/components';
+
+<p>Call <Code>getSession()</Code> first.</p>
+```
+
+The typeface and size come from the `--code-default` text style, at `0.875em`.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Typeface, size</td><td><code>--code-default</code></td></tr>
+<tr><td>Fill</td><td><code>--ds-background-neutral</code></td></tr>
+<tr><td>Ink</td><td><code>--ds-text-code-default</code></td></tr>
+<tr><td>Padding, radius</td><td><code>--pad-x-xs</code>, <code>--radius-md</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -109,19 +143,7 @@ fill. For several lines, use `CodeBlock`.
 
 ## Usage
 
-Use `Code` for a name, command, value or snippet that sits inside a sentence:
-a function, a file path, a flag, a token.
-
-The typeface and size come from the `--code-default` text style (`0.875em`, scaling
-with the surrounding text).
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For several lines of code or a snippet with line numbers, use `CodeBlock`.
+Use `Code` for a name, command, value or snippet inside a sentence, such as a function, file path, flag or token.
 
 </div>
 
@@ -129,9 +151,12 @@ with the surrounding text).
 
 ## Parts
 
-1. **Element.** A `code` element in the code typeface at `0.875` of the text around it.
-2. **Fill.** The neutral ground (`--ds-background-neutral`), with `--radius-md`.
-3. **Text.** The code ink (`--ds-text-code-default`); long values wrap inside the span.
+1. **Element.** A `code` element in the code typeface, smaller than the text around it.
+2. **Fill.** A rounded neutral ground.
+3. **Text.** The code ink. Long values wrap inside the element.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -147,17 +172,20 @@ with the surrounding text).
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Typeface, size</td><td><code>--code-default</code></td></tr>
-<tr><td>Fill</td><td><code>--ds-background-neutral</code></td></tr>
-<tr><td>Ink</td><td><code>--ds-text-code-default</code></td></tr>
-<tr><td>Padding, radius</td><td><code>--pad-x-xs</code>, <code>--radius-md</code></td></tr>
+<tr><td>Several lines of code or a snippet with line numbers</td><td><code>CodeBlock</code></td></tr>
 </tbody>
 </DocsTable>
 

@@ -20,9 +20,10 @@ Also asked as: matrix question.
 
 ## Usage
 
-Use `ChoiceGrid` when the same question is asked of several items at once, as a matrix with the answer scale in the column headers and one subject per row.
+Use `ChoiceGrid` for asking the same question about several items at once, as a matrix. The answer scale sits in the column headers, with one subject per row.
 
-It is fully controlled: `value` is `{ rowId: columnId }` in `radio` mode and `{ rowId: { columnId: boolean } }` in `checkbox` mode, and the component holds no state of its own.
+Do: Put a question that every row answers above the grid.
+Don't: Don't leave out the question; nothing says what the scale measures.
 
 ## Motion
 
@@ -36,7 +37,7 @@ ChoiceGrid reads these motion tokens and no literal duration or curve.
 
 - For a single question with mutually exclusive answers, use `RadioGroup`.
 - For a single question with multi-select answers, use `CheckboxGroup`.
-- For displaying rows and columns of read-only data, use `Table`.
+- For rows and columns of read-only data, use `Table`.
 
 ## Best practices
 
@@ -52,41 +53,40 @@ ChoiceGrid reads these motion tokens and no literal duration or curve.
             onValueChange={(next) => setV(next)} />
 ```
 
-In checkbox mode the merge copies the top level and the row it changes, so the `value` you passed in is left as it was and can be compared against the next one.
+In checkbox mode the merge copies the top level and the changed row. The `value` you passed in stays as it was, so you can compare it with the next one.
 
 ### A radio row cannot be unanswered again. {#a-radio-row-cannot-be-unanswered-again}
 
-Selecting a column always sets it; there is no path back to "not answered". If that state is meaningful, add a column for it. "Not applicable" as a real option is better than a row the user cannot clear.
+Selecting a column always sets it; there is no path back to "not answered". If that state matters, add a column for it. A real "Not applicable" option beats a row people cannot clear.
 
 ### Keep the grid small. {#keep-the-grid-small}
 
-Every checkbox is a tab stop, so a six-by-five checkbox grid is thirty of them; a radio row is one. Past that size, ask the questions one at a time with `CheckboxGroup` or `RadioGroup`.
+Every checkbox is a tab stop, so a six-by-five checkbox grid has thirty. A radio row is one. Past that size, ask the questions one at a time with `CheckboxGroup` or `RadioGroup`.
 
 ### Give the grid a question above it. {#give-the-grid-a-question-above-it}
 
-Do: A question above the grid that every row answers.
-Don't: The same grid with no question: nothing says what the scale measures.
+Write one question that every row answers, so people know what the scale measures.
 
 ### Use radios for one answer per row. {#use-radios-for-one-answer-per-row}
 
 The control type tells people how many answers a row takes.
 
-Do: Radios, for one preferred time each day.
-Don't: Checkboxes for the same single-answer rows.
+Do: Use radios for one preferred time each day.
+Don't: Don't use checkboxes for single-answer rows.
 
 ### Use checkboxes for several answers per row. {#use-checkboxes-for-several-answers-per-row}
 
 Checkboxes signal that a row accepts more than one answer.
 
-Do: Checkboxes, for every tool each tutor uses.
-Don't: Radios, where several tools apply to a row.
+Do: Use checkboxes for every tool each tutor uses.
+Don't: Don't use radios where several tools apply to a row.
 
 ### Keep one size per grid. {#keep-one-size-per-grid}
 
-Mixed control sizes make a grid hard to scan. `size` is set per grid, so grids that sit together in one form share it too.
+Mixed control sizes make a grid hard to scan. `size` is set per grid, so give grids in one form the same size.
 
-Do: One size (`size={14}`) across both grids.
-Don't: A `size={12}` grid under a `size={14}` grid.
+Do: Use one size, `size={14}`, across both grids.
+Don't: Don't put a `size={12}` grid under a `size={14}` grid.
 
 ### Let a `ChoiceGrid` row label longer than its column wrap. {#let-a-choicegrid-row-label-longer-than-its-column-wrap}
 
@@ -94,12 +94,18 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 
 ## Accessibility
 
-- **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Often" rather than as an unnamed radio in a table.
-- **Every cell is the real control.** Cells render Checkbox and Radio, so focus, states and read-only behave as they do anywhere else.
-- **Radio rows are grouped per row.** Each row's inputs share a `name` built from the grid's id and the row's id, which makes one answer per row and arrow-key movement along it. With no `id` or `name` the grid generates its own base, so two grids on a page never share ids or radio groups.
-- **The grid itself has no name.** There is no caption and no `aria-label` on the table. Put the question above it as a heading, and describe the scale in the column headers. To name the grid, pass `aria-label` or `aria-labelledby`: a screen reader hears it while the grid scrolls, or "Choice grid" without one.
-- **The row-header column is empty on purpose.** It carries a visually hidden "Row" so the header row is not a blank cell.
-- **On a narrow screen this is a wide table.** The grid scrolls sideways inside itself when its columns need more room than the screen has. The row labels stay at the start edge while the choices move under them, so each choice stays beside the question it answers; when they leave no room for a choice, they scroll away with the choices. Tab goes to the choices. When they are disabled the grid is one tab stop instead, only while it scrolls, and the arrow keys scroll it.
+| Key | Result |
+| --- | --- |
+| Tab | Goes to the choices. With disabled choices, a scrolling grid is one tab stop instead. |
+| Arrow keys | Move along a radio row. On a disabled scrolling grid, they scroll it. |
+
+- **Cell names.** Each input carries `aria-labelledby` pointing at its row label and column header. A screen reader says "Punctuality, Often", not an unnamed radio in a table.
+- **Real controls.** Cells render Checkbox and Radio, so focus, states and read-only behave as they do anywhere else.
+- **Radio rows.** Each row's inputs share a `name` built from the grid's id and the row's id. That gives one answer per row and arrow-key movement along it.
+- **Unique ids.** With no `id` or `name`, the grid generates its own base. Two grids on a page never share ids or radio groups.
+- **Grid name.** The table has no caption and no `aria-label`. Put the question above it as a heading, and describe the scale in the column headers. To name the grid, pass `aria-label` or `aria-labelledby`. A screen reader hears it while the grid scrolls, or "Choice grid" without one.
+- **Row-header column.** It is empty on purpose and carries a visually hidden "Row", so the header row has no blank cell.
+- **Narrow screens.** This is a wide table. When the columns do not fit, the grid scrolls sideways inside its own well, and the page does not. Row labels stay at the start edge while choices move under them, so each choice stays beside its question. The choices fade out beside the labels, and at the end edge while more columns lie past it. A choice reached with the keyboard comes to rest clear of the labels and both fades. In a very narrow grid with no room for a choice, the labels scroll away with the choices. A grid that fits has none of this.
 
 ## Related
 
@@ -123,11 +129,21 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 | Rest | Each cell shows its Radio or Checkbox at rest, unselected. |
 | Hovered | As the Radio or Checkbox in the cell: the input hovered fill and a brand edge. |
 | Pressed | No step of its own. The hovered look holds while the pointer is down. |
-| Focused | As the control in the cell: a 2px ring in `--ds-border-focused`. |
+| Focused | As the control in the cell: a 2px ring in `--ds-border-focused`, for keyboard focus only. |
 | Selected | As the control in the cell: a Checkbox fills and shows its check, and a Radio shows its ring and dot. |
 | Read-only | Full contrast, cells stay in the tab order with `aria-readonly`; changes are ignored. |
 | Disabled | Cells take the disabled fill and edge and leave the tab order; header text uses a solid muted token, not opacity. |
 | Invalid | Not drawn by the grid. Put the message above it and mark the question there. |
+
+## Setup
+
+```jsx
+import { ChoiceGrid } from '@/components';
+
+<ChoiceGrid type="radio" rows={rows} columns={columns} value={answers} onValueChange={setAnswers} />
+```
+
+`ChoiceGrid` is fully controlled and holds no state of its own. In `radio` mode `value` is `{ rowId: columnId }`. In `checkbox` mode it is `{ rowId: { columnId: boolean } }`.
 
 ### Tokens
 
@@ -150,32 +166,35 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 
 ## Examples
 
-- **Radio** (Selection type). One selected column per row.
-- **Radio and checkbox** (Selection type). Radio allows one answer per row; checkbox allows several.
-- **Rows** (Layout). Several rows against the same column headers.
-- **Size** (Layout). `size` sets the option-label font (12, 14 or 16) and the control width that goes with it (10, 12 or 12). Unset keeps the default.
-- **Unselected** (State). The resting cells.
+- **Radio** (Selection type). Use radios for one selected column per row.
+- **Radio and checkbox** (Selection type). Use radios for one answer per row, and checkboxes for several.
+- **Rows** (Layout). Ask several rows against the same column headers.
+- **Size** (Layout). Use `size` 12, 14 or 16 to set the option-label font, with a control 10, 12 or 12 wide; unset keeps the default.
+- **Unselected** (State). The cells rest like this before anyone answers.
 - **Selected** (State). The chosen cell holds the selected bold fill.
-- **Read-only** (State). The answers show and stay in the tab order, and clicking a cell changes nothing.
-- **Disabled** (State). The whole grid takes the disabled fill. Cells leave the tab order.
+- **Read-only** (State). Answers show and stay in the tab order, and clicking a cell changes nothing.
+- **Disabled** (State). The whole grid takes the disabled fill, and cells leave the tab order.
 - **Wrap** (Overflow). A row label longer than its column takes more lines, and the grid stays inside its well.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `size` | enum | — | Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering. |
+| `rows` | arrayOf (required) | `[]` | — |
+| `columns` | arrayOf (required) | `[]` | — |
 | `id` | string | — | — |
 | `name` | string | — | — |
 | `type` | enum | `'radio'` | Type of selection: radio (single) or checkbox (multiple) |
-| `rows` | arrayOf (required) | `[]` | — |
-| `columns` | arrayOf (required) | `[]` | — |
+| `className` | string | `''` | — |
+| `style` | object | — | — |
+| **State**: how it is now | | | |
 | `value` | object | — | Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. |
 | `disabled` | bool | `false` | Disable the choice grid |
 | `readOnly` | bool | `false` | Shown and focusable, not changeable. |
-| `size` | enum | — | Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering. |
+| **Events**: what changes it | | | |
 | `onValueChange` | func | — | Called with `(nextValues, details)` when any cell changes. |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
 
 ## Variants
 

@@ -18,51 +18,42 @@ Also asked as: label, keyword.
 
 ## Usage
 
-Use `Tag` for a subject, a focus area, a person, an agent, a team or a
-category. A tag is outlined and a status is filled, so a reader tells a
-category from a workflow state without reading the words.
+Use `Tag` for a subject, a focus area, a person, an agent, a team or a category. A tag is outlined and a status is filled. People tell a category from a workflow state without reading it.
 
-- **Is it a number?** `CountTag`.
-- **Is it a due or event date?** `DateTag`.
-- **Is it the condition something is in, and can that condition change?** `StatusTag`.
-- **Otherwise** (a subject, a focus area, a person, a category): `Tag`.
-
-`color` is one of the ten tag hues (`gray`, `blue`, `green`, `purple`, `magenta`, `yellow`, `teal`, `orange`, `lime`, `brown`). `type` is `person`, `agent` or `team` for a tag that leads with an avatar. `isSelected` makes the tag a toggle button (`aria-pressed`); `isLoading` puts a spinner in the leading slot while a toggle or remove is saving.
+Do: Keep a stable color for a category.
+Don't: Don't use green for status; beside red it reads as "went well".
 
 ## Alternatives
 
 - For one of the five competency areas, use `CompetencyTag`.
-- For the condition something is in when that condition can change, use `StatusTag`.
+- For a condition something is in that can change, use `StatusTag`.
 - For a number on its own, use `CountTag`.
 - For a due or event date, use `DateTag`.
-- For a labeled field where the person picks and removes tags, use `TagInput`.
+- For a labeled field where people pick and remove tags, use `TagInput`.
 
 ## Best practices
 
 ### Use one color per category. {#use-one-color-per-category}
 
-A color names a category; changing it inside one category reads as a different one.
+A color names a category, so a change inside one category reads as another.
 
-Do: One color for one category.
-Don't: Rainbow inside one category.
+Do: Use one color for one category.
+Don't: Don't mix colors inside one category.
 
 ### Keep color for a category, never a status. {#keep-color-for-a-category-never-a-status}
 
 Pick a color per category and keep it stable, or leave every tag gray. A condition that can change is a `StatusTag`.
 
-Do: A stable color for a category.
-Don't: Green reads as "went well" beside anything red.
-
 ### Show selection with the selected state. {#show-selection-with-the-selected-state}
 
 Selection is a state of the tag, never a new color.
 
-Do: Selected state.
-Don't: A new color for selected.
+Do: Show selection with the selected state.
+Don't: Don't use a new color for selected.
 
 ### Add a swatch only when color is the way to find the tag. {#add-a-swatch-only-when-color-is-the-way-to-find-the-tag}
 
-A plain tag is its outline and neutral words. Turn on `swatchBefore` for a tag that is a legend entry or a color-coded filter, where the reader matches the square to a chart or a key. An icon in `elemBefore` is only for when it tells the reader something: a skill area, a date, AI. Leave a decorative one out.
+A plain tag is its outline and neutral words. Turn on `swatchBefore` for a legend entry or color-coded filter, where people match the square to a key. Use an icon in `elemBefore` only when it says something, such as a skill area, date or AI. Leave a decorative one out.
 
 ```jsx
 <Tag color="blue">Lincoln Middle</Tag>                                  {/* plain: outline only */}
@@ -88,20 +79,16 @@ A plain tag is its outline and neutral words. Turn on `swatchBefore` for a tag t
 <Tag href="/sites/lincoln-middle" isRemovable onAfterRemoveAction={drop}>Lincoln Middle</Tag>
 ```
 
-`isSelected` is a boolean on purpose: `false` is an unselected toggle, and
-leaving it out is a tag that is not selectable. `trailingMetric` is for
-selectable tags only; anywhere else it is ignored with a warning.
+`isSelected` is a boolean on purpose. `false` is an unselected toggle; leave it out for a tag that is not selectable. `trailingMetric` works on selectable tags only, and warns elsewhere.
 
 ### Use the type for who, not for what. {#use-the-type-for-who-not-for-what}
 
 Person, agent and team tell people who something belongs to; topics stay plain.
 
-Do: Types name the owner.
-Don't: Plain tags hide the owner.
+Do: Use a type to name who owns something.
+Don't: Don't use plain tags for owners.
 
-`avatar` takes an image source or a node. Leave it out and
-one letter stands in, or a robot for an agent, as they do while an image loads or if it fails, without moving the tag. Leave `color` out too. Color shows whether it's a person, an agent or a team, never which person. A color set by hand wins over the type's. On a plain tag it is ignored with a
-warning.
+`avatar` takes an image source or a node. With none, or while an image loads or fails, one letter stands in, or a robot for an agent. The tag does not move. Leave `color` out, because color shows the type, never which person. A color set by hand wins over the type's. A plain tag ignores `avatar` with a warning.
 
 ### Lift a tag onto an image with `isElevated`. {#lift-a-tag-onto-an-image-with-iselevated}
 
@@ -110,13 +97,11 @@ warning.
 <Tag href="/lessons/42" color="magenta" isElevated>Open lesson</Tag>
 ```
 
-Read-only and link only: a value is edited off the image. On a removable or
-selectable tag `isElevated` is ignored with a warning.
+An elevated tag sits on the overlay surface with its shadow and no border. When disabled it keeps both, and only the label, swatch, icon and avatar turn muted. `material` (`bold` or `subtle`) with `materialColor` (brand, success, warning, danger, information or discovery) gives a read-only tag a colored fill and material edge over a picture. Removable and selectable tags ignore it. Elevate read-only and link tags only, because people edit a value off the image. Removable and selectable tags ignore `isElevated` with a warning.
 
 ### Disable one tag, or the whole field. {#disable-one-tag-or-the-whole-field}
 
-`disabled` disables one tag. A field or group that is disabled says so once,
-and every tag inside follows:
+`disabled` disables one tag. A disabled field or group says so once, and every tag inside follows.
 
 ```jsx
 <Tag disabled>Grade 4</Tag>
@@ -134,8 +119,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
 
 ### Let the group own the gaps. {#let-the-group-own-the-gaps}
 
-`Tag` sets no margin of its own. A row of tags is a `TagGroup`, which sets
-`gap` once for the set.
+`Tag` sets no margin of its own. Put a row of tags in a `TagGroup`, which sets `gap` once.
 
 ## Accessibility
 
@@ -157,9 +141,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
   but do nothing until the save lands.
 - **A × needs a name.** When the label is not text, pass `removeButtonLabel`, or the
   × is named only "Remove" and development warns.
-- **An elevated tag's focus ring has a surface gap.** The gap between the tag
-  and the ring is filled in the surface color, so the ring reads on a dark
-  picture. A link's × needs none: its ring stays on the tag.
+- **An elevated tag's focus ring has a surface gap.** The gap between tag and ring is filled in the surface color, so the ring reads on a dark picture. A link's × needs none: its ring stays on the tag.
 - **Disabled tags take no focus, and say they are disabled.** They come from
   `disabled` or a disabled field. A selectable tag is a native disabled button, announced as
   disabled. Every other tag is a span, which has no disabled state a screen
@@ -187,20 +169,29 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 
 1. **Lead, optional.** Nothing by default. A `10` swatch (`swatchBefore`), a `12` icon in the tag's own color, centered in a `16` square (`elemBefore`), or for a person, an agent or a team a `16` avatar with an even `1` around it.
 2. **Label.** Neutral text; the hue never colors the words.
-3. **Trailing metric.** Optional on a selectable tag: a `CountTag`, such as a filter's result count.
-4. **Remove button.** Optional, with its own focus ring and a name that says what it removes.
+3. **Saving spinner.** It replaces an avatar, an icon, or a swatch with no icon beside it, so the width holds. A tag with none grows by the spinner's box.
+4. **Trailing metric.** Optional on a selectable tag: a `CountTag`, such as a filter's result count.
+5. **Remove button.** Optional, with its own focus ring and a name that says what it removes.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Outlined, clear ground, the hue on the border. A person, an agent or a team keeps a gray border; the color is in its avatar. |
-| Hovered, pressed | A link or a selectable tag takes the accent's subtlest and subtlest pressed steps; a link's words underline. On a removable tag only the × reacts. |
+| Rest | Outlined, clear ground, the hue on the border. A person, agent or team tag keeps a gray border; the color is in its avatar. |
+| Hovered, pressed | A link or selectable tag takes the accent's subtlest and subtlest pressed steps, and a link underlines. A selected tag holds its ground. On a removable tag only the × reacts. |
 | Selected | The subtler ground with a full-hue border, held under hover and press. |
-| Focused | Shows the focus ring around the tag, or on the edge of the ×; see Border. |
-| Disabled | Disabled ground and words, no ×, no link, no focus; a selected tag keeps a bold edge. |
+| Focused | The focus ring sits 2 outside the tag. On the × it hugs the button, clear of the name. A person tag's ring and focused × are round. Focus on an elevated link's × keeps the same surface gap inside its ring. See Border. |
+| Disabled | Muted ground and words, no ×, no link, no focus. A selected tag keeps a bold edge. |
 
 ## Setup
+
+```jsx
+import { Tag } from '@/components';
+
+<Tag color="blue">Lincoln Middle</Tag>
+```
+
+`color` is one of the ten tag hues: `gray`, `blue`, `green`, `purple`, `magenta`, `yellow`, `teal`, `orange`, `lime` or `brown`. `type` is `person`, `agent` or `team`, for a tag that leads with an avatar. `isSelected` makes the tag a toggle button (`aria-pressed`). `isLoading` puts a spinner in the lead slot while a toggle or remove saves. A field or group disables its tags through `TagContext`.
 
 ### Tokens
 
@@ -228,41 +219,41 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 
 ## Examples
 
-- **Colors** (Appearance). Ten colors, the accent families, with gray the default; a color is a category, never a status, so there is no `success` or `danger`.
-- **Swatch and leading icon** (Appearance). A plain tag leads with nothing. `swatchBefore` adds a 10 color square, in the tag's color for `true` or in a background color token; `elemBefore` adds an icon. Use the swatch when color is how a reader finds the tag, such as a chart legend, and an icon only when it means something, such as a skill area, a date or AI.
-- **Leading icon** (Appearance). The icon is 12 in the tag's own color and sits where a person's avatar would, so the words of both start in the same place.
-- **Swatch takes a token** (Appearance). `swatchBefore` refuses a raw CSS color, with a warning in development, and keeps the tag's own color.
-- **Person, agent and team** (Appearance). A person, an agent or a team leads with a 16 avatar, in the shape and color its type has in Avatar: round and blue, square and purple with a robot, square and teal.
-- **The same look as Avatar** (Appearance). Each type beside its Avatar, then selectable, selected, removable, saving, disabled, with an icon and with a long name. The avatar has an even 1 around it in all of them.
-- **Avatar fallback** (Appearance). With no `avatar`, or one that is loading or fails, one letter stands in the same 16 box, or a robot for an agent, so the tag does not move.
-- **Elevated** (Appearance). `isElevated` lifts a read-only or link tag onto a photo, a thumbnail or a video, on the overlay surface with its shadow and no border.
-- **Elevated avatar types** (Appearance). A person, agent or team tag takes the same ground, and its avatar keeps its own fill.
-- **Colored material** (Appearance). `material` (`bold` or `subtle`) with `materialColor` (brand, success, warning, danger, information or discovery) gives a read-only tag a colored fill and the material edge over a picture. A removable or selectable tag ignores it. See Material.
-- **Overflow** (Size and layout). Truncate: every tag caps at 180 wide, or narrower in a narrower container; a clipped label ellipsizes and its full text is a tooltip on hover and focus.
-- **Read-only, removable, selectable and link** (Behavior). Every kind is 20 tall and outlined, with neutral text and the color on the border.
-- **Kinds on every type** (Behavior). Removable, selectable, link with a separate ×, saving and disabled all work on every type.
-- **Selectable** (Behavior). A tag with `isSelected`, true or false, is a toggle that publishes `aria-pressed`; selected is a full-color border and a fill.
-- **Answer choices** (Behavior). Each option is a selectable tag, toggled with Space, Enter or a click, with the caller holding which are on.
-- **Count on a selectable tag** (Behavior). `trailingMetric` adds a neutral Count tag to a selectable tag, such as a filter's result count; on any other tag it is ignored.
-- **Removable** (Behavior). The × is named from the label, so a row of tags does not expose a row of identical controls.
-- **Link with remove** (Behavior). A link with `isRemovable` is two targets: the text is the link, the × its sibling, and the tab order is link, then ×.
-- **Elevated only for read-only and link** (Behavior). A removable or selectable tag ignores `isElevated` and keeps its outline, with a warning in development.
-- **Saving** (Behavior). A spinner takes the place of an avatar, an icon, or a swatch with no icon beside it, so a tag that leads with one keeps its width; a tag with none gains the spinner's own box. The × waits for the save.
-- **Disabled by the field** (Behavior). Disabled comes from the field through `TagContext`: a neutral fill, no ×, and nothing to focus.
-- **Disabled on its own** (Behavior). `disabled` disables one tag with no field around it.
-- **State layers** (State). States use the accent's own steps: hovered the subtlest, pressed the subtlest pressed, selected the subtler; on a removable tag only the × reacts.
-- **Elevated disabled** (State). An elevated tag keeps its solid ground and shadow when disabled; only the label, the swatch, the icon and the avatar turn disabled.
-- **Rest** (State). Outlined only, with the hue on the border and neutral text.
-- **Disabled** (State). The disabled ground and words, no ×, out of the tab order.
+- **Colors** (Appearance). Pick one of ten accent colors, gray by default, for a category; there is no `success` or `danger`.
+- **Swatch and leading icon** (Appearance). Use a swatch when color finds the tag, and an icon only when it means something.
+- **Leading icon** (Appearance). The 12 icon takes the tag's color and sits where an avatar would, so words line up.
+- **Swatch takes a token** (Appearance). Pass `swatchBefore` a color token, because a raw CSS color is refused.
+- **Person, agent and team** (Appearance). Use `person` (round, blue), `agent` (square, purple, robot) or `team` (square, teal), each with a 16 avatar.
+- **The same look as Avatar** (Appearance). Compare each type with its Avatar across states, including with an icon and a long name.
+- **Avatar fallback** (Appearance). With no picture, one letter or an agent's robot fills the same space.
+- **Elevated** (Appearance). Use `isElevated` to lift a read-only or link tag onto a photo or video.
+- **Elevated avatar types** (Appearance). An elevated person, agent or team tag keeps its avatar fill.
+- **Colored material** (Appearance). Use `material` for a colored read-only tag over a picture; see Material.
+- **Overflow** (Size and layout). Past 180 wide, or a narrower container, the label ends in an ellipsis with a tooltip.
+- **Read-only, removable, selectable and link** (Behavior). Choose read-only, removable, selectable or link; each is 20 tall and outlined.
+- **Kinds on every type** (Behavior). Use any behavior on any type, including saving and disabled.
+- **Selectable** (Behavior). Use `isSelected` to make a tag a toggle, marked by a full-color border and fill.
+- **Answer choices** (Behavior). Use selectable tags for answer choices, toggled with `Space`, `Enter` or a click.
+- **Count on a selectable tag** (Behavior). Add `trailingMetric` to a selectable tag to show a count, such as filter results.
+- **Removable** (Behavior). Use a removable tag when people can take a value out.
+- **Link with remove** (Behavior). A removable link has two targets, the text and then the ×.
+- **Elevated only for read-only and link** (Behavior). Removable and selectable tags ignore `isElevated` and keep their outline.
+- **Saving** (Behavior). A spinner takes the lead slot while a change saves, and the × waits.
+- **Disabled by the field** (Behavior). A disabled field turns its tags neutral, with no × and nothing to focus.
+- **Disabled on its own** (Behavior). Use `disabled` to disable one tag on its own.
+- **State layers** (State). Hover, press and selected use the accent's own steps, and only the × reacts when removable.
+- **Elevated disabled** (State). A disabled elevated tag keeps its ground and shadow while its content turns muted.
+- **Rest** (State). An outlined tag with the hue on the border and neutral text.
+- **Disabled** (State). A disabled tag is muted, with no × and no tab stop.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `text` | string | — | The label (alternative to children). |
 | `children` | node | — | The label (takes precedence over `text`). |
 | `color` | enum | — | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team. |
-| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. |
 | `avatar` | string or node | — | The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to one letter, or to an agent's robot. Decorative. |
 | `trailingMetric` | number or string | — | Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere. |
 | `elemBefore` | node | — | The leading icon slot, empty by default: an icon in front of the text, only when it means something, such as a skill area, a date or AI. Drawn at 12 in the tag's own color, whatever size it is given. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. |
@@ -270,19 +261,22 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | `maxWidth` | number or string | `180` | Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip. |
 | `href` | string | — | Makes the tag a link to this address. |
 | `linkComponent` | elementType | — | Router link to render instead of `<a>` for a link tag. |
-| `isSelected` | bool | — | Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable. |
 | `isRemovable` | bool | `false` | Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled. |
-| `disabled` | bool | `false` | Disables this tag. A field disables all of its tags through `TagContext`. |
-| `isLoading` | bool | `false` | Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done. |
 | `isElevated` | bool | `false` | For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. |
 | `material` | enum | — | Colored material for a read-only tag over media or a material surface: a bold or subtle fill with the material edge. |
 | `materialColor` | enum | `'brand'` | The color of the material: a status, brand or category identity. |
-| `onClick` | func | — | Fires on a selectable tag and on a link. |
-| `onAfterRemoveAction` | func | — | Called with the tag's text and the event after the Remove button is pressed. The caller removes the tag. |
 | `removeButtonLabel` | string | — | Overrides the Remove button's accessible name. Defaults to `Remove <label>`. |
+| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. |
 | `className` | string | `''` | Extra class on the tag element. |
 | `id` | string | — | Id set on the tag element. |
 | `style` | object | — | Inline style on the tag element, merged over the `maxWidth` cap. |
+| **State**: how it is now | | | |
+| `isSelected` | bool | — | Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable. |
+| `disabled` | bool | `false` | Disables this tag. A field disables all of its tags through `TagContext`. |
+| `isLoading` | bool | `false` | Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done. |
+| **Events**: what changes it | | | |
+| `onClick` | func | — | Fires on a selectable tag and on a link. |
+| `onAfterRemoveAction` | func | — | Called with the tag's text and the event after the Remove button is pressed. The caller removes the tag. |
 
 ## Variants
 

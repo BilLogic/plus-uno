@@ -35,8 +35,8 @@ export const figmaMeta = {
 <Meta of={InlineEditStories} tags={['dev']} />
 
 <Title />
-A one-line value that reads as text and becomes a field when it is pressed. `InlineEdit`
-holds any one-line edit view; `InlineEditableTextfield` is the one built on `TextField`.
+A one-line value reads as text and becomes a field when pressed.
+`InlineEdit` holds any one-line edit view, and `InlineEditableTextfield` is built on `TextField`.
 
 <DocsTabs of={InlineEditStories}>
 
@@ -53,15 +53,15 @@ holds any one-line edit view; `InlineEditableTextfield` is the one built on `Tex
 
 ## Size and layout
 
-<ComponentExample of={InlineEditStories.SpacingDefault} title="Default" description="The read view is drawn on the field's own box, 40 high, so the text does not move when the editor opens." />
+<ComponentExample of={InlineEditStories.SpacingDefault} title="Default" description="Use it in most places; both views are 40 high, so the text does not move." />
 
-<ComponentExample of={InlineEditStories.SpacingCompact} title="Compact" description={<><code>spacing="compact"</code> draws both views 32 high.</>} />
+<ComponentExample of={InlineEditStories.SpacingCompact} title="Compact" description={<>Use <code>spacing="compact"</code> in dense places, where both views are 32 high.</>} />
 
-<ComponentExample of={InlineEditStories.Overflow} title="Overflow: read view" description="Truncate: the read view keeps one line and ends in an ellipsis; its full text opens in a Tooltip on hover and focus, only while it is clipped." />
+<ComponentExample of={InlineEditStories.Overflow} title="Overflow: read view" description="A value too long to fit ends in an ellipsis, with a Tooltip on hover and focus." />
 
-<ComponentExample of={InlineEditStories.OverflowEditing} title="Overflow: edit view" description="The edit view is the Text field: one line, no Tooltip, and focus reaches the whole value." />
+<ComponentExample of={InlineEditStories.OverflowEditing} title="Overflow: edit view" description="Editing a long value keeps one line with no Tooltip, and focus reaches the whole value." />
 
-<ComponentExample of={InlineEditStories.ButtonsDoNotMoveThePage} title="Buttons over the page" description="The buttons hang under the field over whatever follows it, so showing them does not push the page down." />
+<ComponentExample of={InlineEditStories.ButtonsDoNotMoveThePage} title="Buttons over the page" description="The buttons hang under the field over what follows, so the page does not move." />
 
 </div>
 
@@ -69,19 +69,19 @@ holds any one-line edit view; `InlineEditableTextfield` is the one built on `Tex
 
 ## Behavior
 
-<ComponentExample of={InlineEditStories.Textfield} title="Edit and confirm" description="Press the name to edit it; Enter or the check confirms, and Escape or the cross cancels." />
+<ComponentExample of={InlineEditStories.Textfield} title="Edit and confirm" description="Press the name to edit, then confirm with Enter or the check, or cancel with Escape or the cross." />
 
 <ComponentExample of={InlineEditStories.LeavingConfirms} title="Leaving confirms" description="Leaving the field confirms, as Enter does, and focus goes where the person sent it." />
 
-<ComponentExample of={InlineEditStories.KeepOpenOnBlur} title="Keep open on blur" description="keepEditViewOpenOnBlur makes leaving do nothing, so only Enter and the check confirm." />
+<ComponentExample of={InlineEditStories.KeepOpenOnBlur} title="Keep open on blur" description={<>Use <code>keepEditViewOpenOnBlur</code> when only Enter or the check should confirm, not leaving.</>} />
 
-<ComponentExample of={InlineEditStories.WithoutButtons} title="Without buttons" description="hideActionButtons leaves the buttons off; Enter, Escape and leaving still work." />
+<ComponentExample of={InlineEditStories.WithoutButtons} title="Without buttons" description={<>Use <code>hideActionButtons</code> when Enter, Escape and leaving are enough.</>} />
 
-<ComponentExample of={InlineEditStories.StartsOpen} title="Starts open" description="startWithEditViewOpen opens in the field with the caret in it." />
+<ComponentExample of={InlineEditStories.StartsOpen} title="Starts open" description={<>Use <code>startWithEditViewOpen</code> to open in the field with the caret in it.</>} />
 
-<ComponentExample of={InlineEditStories.WithAnotherEditView} title="Another edit view" description="InlineEdit takes any edit view as a function, given the value, an onChange and the validation to show." />
+<ComponentExample of={InlineEditStories.WithAnotherEditView} title="Another edit view" description={<>Use <code>InlineEdit</code> with any edit view function, which gets the value, <code>onChange</code> and validation.</>} />
 
-<ComponentExample of={InlineEditStories.EscapeWithAListOpen} title="Escape with a list open" description="One Escape closes the list. The next one cancels the edit." />
+<ComponentExample of={InlineEditStories.EscapeWithAListOpen} title="Escape with a list open" description="With a list open, one Escape closes the list and the next cancels the edit." />
 
 </div>
 
@@ -89,11 +89,19 @@ holds any one-line edit view; `InlineEditableTextfield` is the one built on `Tex
 
 ## State
 
-<ComponentExample of={InlineEditStories.Placeholder} title="Placeholder" description="With no text the read view shows the placeholder in the subtlest text color, so there is still something to press." />
+<ComponentExample of={InlineEditStories.Placeholder} title="Placeholder" description="With no text, a subtlest placeholder shows, so there is still something to press." />
 
-<ComponentExample of={InlineEditStories.Validation} title="Refused value" description="validate returns a message to refuse a value; the field stays open, marked invalid, and typing clears it." />
+<ComponentExample of={InlineEditStories.Validation} title="Refused value" description={<><code>validate</code> refuses a value with a message, and the invalid field stays open until typing clears it.</>} />
 
-<ComponentExample of={InlineEditStories.FailedConfirm} title="Failed confirm" description="An onConfirm that throws or rejects shows its message the same way and keeps what was typed." />
+<ComponentExample of={InlineEditStories.FailedConfirm} title="Failed confirm" description={<>An <code>onConfirm</code> that throws or rejects shows its message and keeps what was typed.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onEdit` runs when the editor opens. `onConfirm` runs on Enter, the check or leaving. `onCancel` runs on Escape or the cross.
 
 </div>
 
@@ -120,55 +128,22 @@ holds any one-line edit view; `InlineEditableTextfield` is the one built on `Tex
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `InlineEdit` for a one-line value that is read far more often than it is changed
-and that can be saved on its own: a title, a name or a level on a record or a
-profile page.
+```jsx
+import { InlineEditableTextfield } from '@/components';
 
-</div>
+<InlineEditableTextfield label="Name" defaultValue={name} onConfirm={saveName} />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
-- For several lines, use `TextArea`: `appearance="subtle"` edits them in place, grows with the text, and Enter starts a new line.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Label** (optional). Shown above both views.
-2. **Read view.** The value as plain text on the field's own box. The whole view is one button.
-3. **Edit view.** The field it opens into: a `TextField` in `InlineEditableTextfield`, or any one-line field, such as a `Select`, passed to `InlineEdit`.
-4. **Actions.** The confirm and cancel icon buttons, on an overlay under the field. `hideActionButtons` leaves them off.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The read view: text on a transparent box with a transparent <code>--border-width-default</code> edge.</td></tr>
-<tr><td>Hovered</td><td>The read view takes <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
-<tr><td>Pressed</td><td>Pressing the read view opens the edit view in the same box, with its text selected.</td></tr>
-<tr><td>Focused</td><td>The read view draws the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Disabled</td><td>An inline edit has no disabled state of its own. In a disabled <code>Fieldset</code> it can't be opened, saved or canceled.</td></tr>
-<tr><td>Editing</td><td>The field's fill and <code>--border-width-default</code> input edge appear; nothing else moves.</td></tr>
-<tr><td>Invalid</td><td>The field stays open with the danger edge and the message in its caption.</td></tr>
-<tr><td>Placeholder</td><td>An empty read view shows the placeholder in <code>--ds-text-subtlest</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -182,11 +157,87 @@ profile page.
 <tr><td>Read view text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
 <tr><td>Read view hovered</td><td><code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
 <tr><td>Actions</td><td><code>--ds-surface-overlay</code> with <code>--ds-shadow-overlay</code>, <code>--popup-radius</code>, compact 8, <code>--stack-sm</code> padding and gap. <code>--stack-md</code> below the field, clear of its focus ring.</td></tr>
+<tr><td>Edges at rest and while editing</td><td><code>--border-width-default</code>: transparent at rest, an input edge while editing.</td></tr>
 <tr><td>Gap under the label</td><td><code>--stack-sm</code>.</td></tr>
 </tbody>
 </DocsTable>
 
 The edit view takes the field's own tokens: see Text field.
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `InlineEdit` for a one-line value that is read far more than changed and saves on its own. Examples are a title, name or level on a record or profile page. Keep it out of forms: it has no say in the form's submit.
+
+<DoDontPair
+    doExample={<InlineEditableTextfield label="Session title" defaultValue="Fractions" />}
+    doCaption="Let Enter or leaving the field save the title."
+    dontExample={<FigureRow align="end"><InlineEditableTextfield label="Session title" defaultValue="Fractions" /><Button text="Save" /></FigureRow>}
+    dontCaption="Don't add a separate Save button beside an inline edit."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label** (optional). Shown above both views.
+2. **Read view.** The value as plain text on the field's own box. The whole view is one button.
+3. **Edit view.** The field it opens into: a `TextField` in `InlineEditableTextfield`, or any one-line field, such as a `Select`, passed to `InlineEdit`.
+4. **Actions.** The confirm and cancel icon buttons, on an overlay under the field. `hideActionButtons` leaves them off.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The read view shows text on a transparent box and edge.</td></tr>
+<tr><td>Hovered</td><td>The read view takes a subtle hovered fill.</td></tr>
+<tr><td>Pressed</td><td>Pressing the read view opens the edit view in the same box, with its text selected.</td></tr>
+<tr><td>Focused</td><td>The read view draws the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td>An inline edit has no disabled state of its own. In a disabled <code>Fieldset</code> it can't be opened, saved or canceled.</td></tr>
+<tr><td>Editing</td><td>The field's fill and input edge appear, and nothing else moves.</td></tr>
+<tr><td>Invalid</td><td>The field stays open with the danger edge and the message in its caption.</td></tr>
+<tr><td>Placeholder</td><td>An empty read view shows the placeholder in the subtlest text color.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A field that the form's Save button submits with the others</td><td><code>TextField</code></td></tr>
+<tr><td>Editing several lines in place</td><td><code>TextArea</code> with <code>appearance="subtle"</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -196,75 +247,65 @@ The edit view takes the field's own tokens: see Text field.
 
 ### Keep the InlineEdit read view plain text.
 
-The whole read view is one button. A link or a button inside it cannot be
-reached or pressed, so put those beside it.
+The whole read view is one button. People cannot reach or press a link or button inside it. Put those beside it.
 
 <DoDontPair
     doExample={<InlineEditableTextfield label="Name" defaultValue="Ada Lovelace" />}
-    doCaption="Plain text in the read view."
+    doCaption="Keep the read view to plain text."
     dontExample={<InlineEdit label="Name" defaultValue="Ada Lovelace" readView={() => <a href="#profile">Ada Lovelace</a>} editView={({ id, value, onChange }) => <input id={id} value={value} onChange={onChange} />} />}
-    dontCaption="A link inside the read view, which cannot be reached or pressed."
+    dontCaption="Don't put a link in the read view; people cannot press it."
 />
 
 ### Confirm an InlineEdit on Enter and on leaving.
 
-Both save; Escape cancels. A value that did not change closes without saving again. One edit sends one save: while it runs, Enter and Escape do nothing, and more typing keeps the edit open. The inline edit saves itself, so it needs no Save button of its own.
+Both save, and Escape cancels. An unchanged value closes without saving again. One edit sends one save. While it runs, Enter and Escape do nothing, and more typing keeps the edit open. The inline edit saves itself.
 
-<DoDontPair
-    doExample={<InlineEditableTextfield label="Session title" defaultValue="Fractions" />}
-    doCaption="Enter or leaving the field saves the title."
-    dontExample={<FigureRow align="end"><InlineEditableTextfield label="Session title" defaultValue="Fractions" /><Button text="Save" /></FigureRow>}
-    dontCaption="A separate Save step beside an inline edit."
-/>
 
 ### Use compact InlineEdit spacing in dense lists.
 
-`spacing="compact"` draws both views at `--control-md`, to sit in a table cell or a dense row.
+Use `spacing="compact"` in a table cell or a dense row. It draws both views at `--control-md`.
 
 <DoDontPair
     doExample={<FigureStack gap="sm"><InlineEditableTextfield defaultValue="Ada Lovelace" spacing="compact" /><InlineEditableTextfield defaultValue="Grace Hopper" spacing="compact" /><InlineEditableTextfield defaultValue="Katherine Johnson" spacing="compact" /></FigureStack>}
-    doCaption="Compact rows in a dense list."
+    doCaption="Use compact rows in a dense list."
     dontExample={<FigureStack gap="sm"><InlineEditableTextfield defaultValue="Ada Lovelace" /><InlineEditableTextfield defaultValue="Grace Hopper" /><InlineEditableTextfield defaultValue="Katherine Johnson" /></FigureStack>}
-    dontCaption="The default height spreads a dense list out."
+    dontCaption="Don't spread a dense list out with the default height."
 />
 
 ### Let the parent hold the InlineEdit value.
 
-`defaultValue` is what the edit view starts with each time it opens. Update it
-in `onConfirm`, or the next edit starts from the old value.
+The edit view starts with `defaultValue` each time it opens. Update it in `onConfirm`, or the next edit starts from the old value.
 
 ### Say why an InlineEdit value was refused.
 
-Return the reason from `validate`, in the words a tutor would use. A refused
-value leaves the editor open, so the person can fix it without retyping.
+Return the reason from `validate`, in words a tutor would use. A refused value leaves the editor open, so people fix it without retyping.
 
 ### Let a long InlineEdit read view end in an ellipsis with a Tooltip.
 
-The Tooltip is on only while the text is clipped, and the read view keeps its height. The edit view follows the field it holds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The Tooltip appears only while the text is clipped. The read view keeps its height. The edit view follows the field it holds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Let people keep typing while an InlineEdit saves.
 
-Return the save's promise from `onConfirm`, so the inline edit knows when it is done. Until then:
+Return the save's promise from `onConfirm`, so the inline edit knows when it ends. Until then:
 
-- **Typing goes on.** If more was typed when the save is done, the edit stays open with it.
-- **One edit is sent once.** Confirming the same text again does nothing. Confirming newer text, with Enter or by leaving, queues it to go out one at a time, in order, with the handler captured when confirmed; a failed save is reported even when a newer one is waiting.
-- **Escape and the cross do nothing.** The save is already on its way, so there is nothing to stop. Once it is done, Escape cancels what was typed since.
+- **Typing goes on.** Text typed during the save keeps the edit open.
+- **One edit is sent once.** Confirming the same text again does nothing. Confirming newer text, with Enter or by leaving, queues it. Queued saves go out one at a time, in order. Each uses the handler captured at confirm. A failed save is reported even when a newer one waits.
+- **Escape and the cross do nothing.** The save is already sent. When it ends, Escape cancels what was typed since.
 
 A subtle `TextField`, `TextArea`, and `InlineEditableTextfield` follow the same rules.
 
 ### Give an InlineEdit or InlineEditableTextfield a `key` for its record.
 
-Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
+When one field shows records in turn, remount it with a React `key` per record (`key={student.id}`). This is the only supported way to switch records. It is not guessed from `id`, handler or value. Without a `key`:
 
 - **Unsaved text stays** when the record changes, and saving then writes it to the new record.
-- **A save that fails late** shows its message, and the text it was for, on the new record.
+- **A save that fails late** shows its message, and its text, on the new record.
 
-With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount, with their captured handler. Their failures still report. A save handler must say which record it saves when it is created. Reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves. Escape and Cancel keep waiting, so give the request a timeout.
 
 ### Leave the InlineEdit editor open where a stray click would do harm.
 
-Set `keepEditViewOpenOnBlur` where saving a half-typed value would reach someone
-else, and keep the buttons so there is a clear way out.
+Set `keepEditViewOpenOnBlur` where saving a half-typed value would reach someone else. Keep the buttons, so there is a clear way out.
 
 </div>
 
@@ -289,17 +330,23 @@ else, and keep the buttons so there is a clear way out.
 
 ## Accessibility
 
-- **The read view is a button.** It is named by the label and the text ("Display
-  name Ada Lovelace") and described as "Edit" (`editLabel`).
-- **The keyboard opens it.** Enter, Space or F2 on the read view opens the field with its text selected, so typing replaces it and an arrow key keeps it.
-- **Focus follows the editor.** Enter, the check or Escape returns focus to the
-  read view. Leaving the field confirms and leaves focus where the person sent it.
-  Moving into a list or popup the edit view opened is not leaving.
-- **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. With a list open in the editor, Escape closes the list first. During a save, Escape does nothing. Tab moves to the check and the cross, then out, which confirms.
-- **Refusals are announced.** The message is in the field's caption with
-  `role="alert"`, and the field is `aria-invalid`.
-- **The buttons are named.** The check and the cross are icon-only, named by
-  `confirmLabel` and `cancelLabel`.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Enter, Space or F2 on the read view</td><td>Opens the field with its text selected, so typing replaces it and an arrow key keeps it.</td></tr>
+<tr><td>Enter in the editor</td><td>Confirms and returns focus to the read view.</td></tr>
+<tr><td>Escape</td><td>Closes an open list first, then cancels and returns focus to the read view. Does nothing during a save.</td></tr>
+<tr><td>Tab</td><td>Moves to the check and the cross, then out, which confirms.</td></tr>
+</tbody>
+</DocsTable>
+
+- **The read view is a button.** The label and the text name it ("Display name Ada Lovelace"). It is described as "Edit" (`editLabel`).
+- **Focus follows the editor.** The check returns focus to the read view. Leaving the field confirms and leaves focus where the person sent it. Moving into a list or popup the editor opened is not leaving.
+- **Modals stay open.** Escape stays inside the editor, so a Modal around it does not close.
+- **Refusals are announced.** The message is in the field's caption with `role="alert"`, and the field is `aria-invalid`.
+- **The buttons are named.** The check and cross are icon-only, named by `confirmLabel` and `cancelLabel`.
 
 </div>
 
@@ -307,7 +354,7 @@ else, and keep the buttons so there is a clear way out.
 
 ## Related
 
-- `TextArea`: use when a longer note is edited in place, with `appearance="subtle"`.
+- `TextArea`: use when a longer note is edited in place, with `appearance="subtle"`. It grows with the text, and Enter starts a new line.
 
 </div>
 

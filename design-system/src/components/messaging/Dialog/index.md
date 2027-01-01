@@ -80,30 +80,33 @@ The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | The `id` attribute of the dialog panel. |
+| **Options**: what you set | | | |
+| `height` | enum | — | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |
+| `width` | enum or number or string | — | `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the dialog pad. Grows with the screen, never shrinks, ignores the sidebar. A number or a length sets a fixed width. |
 | `title` | node | — | The dialog's h1, and its accessible name. |
 | `description` | node | — | A line under the title, read as the dialog's description. |
-| `ariaLabel` | string | — | The dialog's accessible name when it has no visible `title` or uses a custom `header`. |
+| `children` | node | — | More content rendered in the body after `body`, for composing the dialog contents directly. |
 | `header` | node | — | Custom header slot replacing the title row (title and close button), so the caller owns both and names the dialog with `ariaLabel`. |
 | `headerActions` | node | — | Icon buttons in the header, before the close button. |
 | `showCloseButton` | bool | — | The header's close button. Off for a dialog that has to be answered. |
 | `tabs` | arrayOf | — | Tab group under the title (`{ key, label, content, disabled? }`). The body becomes the tab panel and shows the selected tab's `content`. |
-| `activeTab` | string or number | — | Selected tab's key when controlled; update from `onTabChange`. |
-| `defaultActiveTab` | string or number | — | Initial tab key when uncontrolled; defaults to the first enabled tab. |
-| `onTabChange` | func | — | Called with the key of the selected tab. |
 | `body` | string or node | — | The main content of the dialog. A string is drawn as body text; a node is drawn as given. `children` is rendered after it. |
-| `height` | enum | — | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |
 | `showBottomButtons` | bool | — | Show the footer: `footer`, or the secondary and primary buttons. |
 | `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |
 | `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. |
 | `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. |
 | `dividers` | bool | — | A rule under the header and over the footer. |
-| `loading` | bool | — | Skeleton bars in place of the body while its content loads. |
-| `onClose` | func | — | Called when the close button is clicked. |
-| `width` | enum or number or string | — | `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the dialog pad. Grows with the screen, never shrinks, ignores the sidebar. A number or a length sets a fixed width. |
+| `id` | string | — | The `id` attribute of the dialog panel. |
+| `ariaLabel` | string | — | The dialog's accessible name when it has no visible `title` or uses a custom `header`. |
 | `className` | string | — | Extra class names added to the dialog panel beside the component's own. |
 | `style` | object | — | Inline styles for the dialog panel. A fixed `width` is applied after them. |
-| `children` | node | — | More content rendered in the body after `body`, for composing the dialog contents directly. |
+| **State**: how it is now | | | |
+| `activeTab` | string or number | — | Selected tab's key when controlled; update from `onTabChange`. |
+| `defaultActiveTab` | string or number | — | Initial tab key when uncontrolled; defaults to the first enabled tab. |
+| `loading` | bool | — | Skeleton bars in place of the body while its content loads. |
+| **Events**: what changes it | | | |
+| `onTabChange` | func | — | Called with the key of the selected tab. |
+| `onClose` | func | — | Called when the close button is clicked. |
 
 ## Variants
 

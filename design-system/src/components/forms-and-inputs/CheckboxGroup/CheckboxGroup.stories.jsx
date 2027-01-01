@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import CheckboxGroup from './CheckboxGroup';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_SENTENCE, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 export default {
@@ -17,7 +18,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(CheckboxGroup, {
         onValueChange: { table: { disable: true } },
         style: { table: { disable: true } },
         options: { table: { disable: true, category: 'Development' } },
@@ -39,7 +40,7 @@ export default {
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         readOnly: { control: 'boolean', table: { category: 'Behavior' } },
         invalid: { control: 'boolean', table: { category: 'State' } },
-    },
+    }),
 };
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', maxWidth: 'var(--content-max-width-reading)' };

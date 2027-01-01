@@ -22,37 +22,18 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 ## Usage
 
-Use AI chat to ask about the current page. Choose a mode for the task.
+Use `AiChat` for questions about the current page, in a popup, Panel or full screen.
+
+Do: Show each reply as an AI message, led by the AI icon.
+Don't: Don't show a reply as plain text; it reads as a person's.
 
 | Mode | When to use |
 | --- | --- |
-| Popup | The default. A quick ask that keeps the page in view. |
+| Popup | The default. A quick ask that keeps the page in view. Below 768, it is full screen. |
 | Panel | Ongoing work beside the page. Only the AI panel docks (`panelKind="ai"`): the Frame docks it, or floats it over the Page when there is no room. |
 | Full screen | Long answers that need room. It covers the window. |
 
 Follow the AI interaction guidelines for identity, answer marking, fallibility, sources, confirmation and feedback.
-Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
-based on records; `linkTarget` controls where source links open. `onFeedback`
-receives the reply and its rating, which persists across modes.
-
-Let `respond` throw or reject when it fails. The chat then says "Couldn't answer.
-Your question is still here." where the reply would be, with Try again, which
-calls `respond` with the same question, skill and history. A reply with no text
-counts as failed. A new question leaves the words in place and takes Try again
-away. A reload before the reply comes counts as failed too. Stop does not.
-
-When something on the page waits for the person, such as a notice, pass it as
-`pageNotice`. The popup and full screen end the conversation with a button that
-closes chat and goes there.
-
-### In the Storybook docs
-
-The docs' floating button has an AI chat action that opens chat; the docs' chat keeps its mode under its own `storageKey`.
-Set `launcher={false}` to omit chat's own button; the popup floats above the bottom right corner.
-
-The docs answerer uses a server-side function grounded in the design-system index.
-Credentials stay on the server. On errors or rate limits, it searches site pages
-and the component index and names that fallback.
 
 ## Motion
 
@@ -76,45 +57,54 @@ AiChat reads these motion tokens and no literal duration or curve.
 
 ### Open AiChat as a popup for quick asks. {#open-aichat-as-a-popup-for-quick-asks}
 
-A popup keeps the page in view. For ongoing work it covers the page and loses context: move it to the Panel.
+For ongoing work, a popup covers the page and loses context. Move it to the Panel.
 
 ### Open AiChat in the Panel beside the page. {#open-aichat-in-the-panel-beside-the-page}
 
-Only the AI panel docks next to the work (Details Panels always float). For a quick ask it takes more room than the question needs.
+Only the AI panel docks next to the work (Details Panels always float). For a quick ask, it takes more room than the question needs.
 
 ### Open AiChat full screen for long work. {#open-aichat-full-screen-for-long-work}
 
-Full screen gives long answers room. A docked Panel squeezes them.
+A docked Panel squeezes long answers.
 
 ### Mark every AiChat answer as AI. {#mark-every-aichat-answer-as-ai}
 
-Do: Each reply is an AI message, led by the AI icon.
-Don't: A reply in plain text reads as a person's.
+People need to tell an AI reply from a person's words.
 
 ### Say once in AiChat that answers can be wrong. {#say-once-in-aichat-that-answers-can-be-wrong}
 
-Do: One line, under the prompt input.
-Don't: The line repeated under every reply turns into noise.
+The one line covers the whole conversation.
+
+Do: Put one line under the prompt input.
+Don't: Don't repeat the line under every reply; it turns into noise.
 
 ### List the sources an AiChat answer drew on. {#list-the-sources-an-aichat-answer-drew-on}
 
-Do: The records the answer read, listed under it.
-Don't: An answer from records with nothing to check it against.
+People can then check the answer against the records.
+
+Do: List the records the answer read under it.
+Don't: Don't answer from records with nothing to check it against.
 
 ## Accessibility
 
-- **Closing chat hands focus to the AI chat button** once it is back, unless
-  the person has moved on.
-- The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
+| Key | Result |
+| --- | --- |
+| Escape | Leaves full screen. Below 768, closes the chat. Closes the popup that has no button (`launcher={false}`). |
+| Tab | While you are scrolled up, reaches "Go to newest message" one step before the prompt input. |
+| Enter right after the arrow | Ignored for a double-press window after a keyboard press on the arrow, so a second Enter does not send the draft. |
+| Shift+Enter | Still works during that window, and so does typing. |
+
+- **Closing chat hands focus to the AI chat button** once it is back, unless the person has moved on.
+- The button is named by `title`, AI chat by default. So is the Panel's complementary landmark, unless `panelLabel` names it.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
-- "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input; after a keyboard press on the arrow, Enter in the prompt input is ignored for a double-press window so a second Enter does not send the draft, while typing and Shift+Enter still work. With reduced motion it jumps there at once.
+- When "Go to newest message" goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
 - A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
 - An answer is announced once, when it is finished, in plain words. A failed reply is announced each time it fails.
-- Pressing Try again takes the button away, so focus on it moves to the question it asks again, where a second Enter does nothing. A screen reader hears "Asking again" and the question, which is a group, not a button. The next Tab reaches Try again or the reply, then the prompt input.
-- Escape leaves full screen. On a screen narrower than 768 it closes the chat.
+- Pressing Try again takes the button away. Focus on it moves to the question it asks again, where a second Enter does nothing.
+- A screen reader then hears "Asking again" and the question, which is a group, not a button. The next Tab reaches Try again or the reply, then the prompt input.
 - Every reply carries one AI icon named "AI", so no answer reads as a person's to a screen reader.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
-- The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
+- The popup without the button takes focus in its prompt input on open.
 - Full screen is a dialog named by `title`, and focus moves into it.
 - **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, a question asks the person first. While a page notice shows, an agent can't open, move or close chat.
 
@@ -129,16 +119,16 @@ Same group: `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 
 ## Parts
 
-1. **Button.** A primary circle Icon button with the AI icon at 16, at the bottom right of the Page. It is the one way in, and it hides while chat is open in the Panel or full screen.
+1. **Button.** A primary circle Icon button with the AI icon at 16, at the bottom right of the Page. It is the one way in. It hides while chat is open in the Panel or full screen.
 2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
-3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs. It runs on behind the message box, and at the newest message nothing is covered.
+3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs. It runs on behind the message box. At the newest message, nothing is covered.
 4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
 5. **Page notice** (optional). A Button under the newest message, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
 6. **Go to newest message.** A round arrow that floats above the message box while the person is scrolled up.
 7. **Message box.** The prompt input, floating over the end of the conversation. While a reply is coming, its send button becomes Stop.
 8. **Fallibility line.** One line under the message box.
 
-The same surface fills every mode; the mode only changes which header controls show and where the surface sits. The words and the picked skill in the message box move with it.
+The same surface fills every mode. The mode only changes the header controls and where the surface sits. The words and the picked skill in the message box move with it.
 
 ### States
 
@@ -150,10 +140,40 @@ The same surface fills every mode; the mode only changes which header controls s
 | Full screen | Chat covers the window, in a column capped at the reading width. The button hides. |
 | Scrolled up | Messages pass behind the message box, and the arrow shows. A new reply does not move the conversation. |
 | Long prompt | The message box grows upward to five lines, and the newest message stays whole above it. |
-| Replying | A thinking line stands in for the reply, and the prompt input's send button becomes Stop. |
-| Couldn't answer | An AI message says so where the reply would be, with a Try again button under it while it is the newest message. It moves with the chat, and a reload keeps it. |
+| Replying | From sending a prompt until the answer arrives, a thinking line stands in for the reply (AI message's `thinking` status). The prompt input's send button becomes Stop. |
+| Couldn't answer | An AI message says so where the reply would be. A Try again button shows under it while it is the newest message. It moves with the chat, and a reload keeps it. |
 
 Hover, pressed, focus and disabled belong to the Icon buttons in the header and the button, and are described on the Icon button page. Clear chat is disabled while the conversation is empty.
+
+## Setup
+
+```jsx
+import { AiChat } from '@/components';
+
+<AiChat respond={answerQuestion} onFeedback={saveRating}>
+    {page}
+</AiChat>
+```
+
+### Replies, sources and feedback
+
+Return `{ text, sources }` from `respond` for answers based on records. `linkTarget` controls where source links open. `onFeedback` receives the reply and its rating. The rating persists across modes. `onModeChange` receives the new mode.
+
+### Failed replies
+
+Let `respond` throw or reject when it fails. A reply with no text counts as failed. The chat then says "Couldn't answer. Your question is still here." where the reply would be. Try again calls `respond` with the same question, skill and history. A new question leaves those words in place and takes Try again away. A reload before the reply comes counts as failed too. Stop does not.
+
+### Page notice and launcher
+
+When something on the page waits for the person, such as a notice, pass it as `pageNotice`. The popup and full screen then end the conversation with a button that closes chat and goes there.
+
+Set `launcher={false}` to omit chat's own button. The popup then floats above the bottom right corner.
+
+### In the Storybook docs
+
+The docs' floating button has an AI chat action that opens chat. The docs' chat keeps its mode under its own `storageKey`.
+
+The docs answerer uses a server-side function grounded in the design-system index. Credentials stay on the server. On errors or rate limits, it searches site pages and the component index and names that fallback.
 
 ### Tokens
 
@@ -183,33 +203,36 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 ## Examples
 
 - **App** (Appearance). Chat closed: the floating action button at the bottom right of the Page.
-- **Popup** (Behavior). The default mode: the popup opens anchored to the button, over the Page.
-- **Panel** (Behavior). Only the AI panel docks: the same chat docked beside the Page, or floating over it when there is no room.
-- **Long conversation** (Behavior). The message box floats, and messages run on behind it. Scroll up, and an arrow above the box goes back to the newest message.
-- **Couldn't answer** (Behavior). A reply that fails says so in its place. Try again asks the same question once more.
+- **Popup** (Appearance). The default mode: the popup opens anchored to the button, over the Page.
+- **Panel** (Appearance). Only the AI panel docks: the same chat docked beside the Page, or floating over it when there is no room.
+- **Long conversation** (State). The message box floats, and messages run on behind it. Scroll up, and an arrow above the box goes back to the newest message.
+- **Couldn't answer** (State). A reply that fails says so in its place. Try again asks the same question once more.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `title` | string | `'AI chat'` | The chat's name: the header title, the button's label and the Panel landmark. |
+| `placeholder` | string | `'Ask anything'` | The prompt input's placeholder: what this chat can be asked about. Keep it to one line. |
+| `children` | node | — | The Page content. |
 | `defaultMode` | enum | `'popup'` | The mode a tab with nothing remembered starts in. |
-| `defaultOpen` | bool | `false` | Whether chat starts open when the tab has nothing remembered. |
 | `storageKey` | string | `AI_CHAT_STORAGE_KEY` | The sessionStorage key the mode and the conversation are kept under (the Storybook docs' chat passes its own); null keeps nothing. |
 | `launcher` | bool | `true` | `false` leaves out the floating button: the popup then floats above the bottom right corner, and the host opens chat with `useAiChat().dispatch({ type: 'open' })`. |
 | `linkTarget` | string | — | Where a reply's links and source links open, such as `_top` from inside a frame. |
 | `resolveHref` | func | — | Rewrites a link's address in a reply's text: `(href) => href`, such as a page named by its title. |
-| `onModeChange` | func | — | Called with the new mode whenever chat moves between popup, Panel and full screen. |
 | `respond` | func | — | Returns the reply (or a promise of it) to a sent message: a string, or `{ text, sources: [{ title, href, type }] }`. Without it nothing answers. When it throws, rejects or returns no text, the chat says it couldn’t answer and offers Try again, which calls it again with the same question and history. |
-| `onFeedback` | func | — | Called with the answer and `{ rating }` (or `{ rating: 'down', comment }`) when a person rates it. Every answer offers thumbs. |
 | `starters` | arrayOf | — | `{ id, label, text }` prompts offered in the empty conversation, under its opening line. |
 | `skills` | arrayOf | — | AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used. |
 | `mentions` | arrayOf | — | People or records a person can name, as `PromptInput`'s `mentions`. Typing `@` in the composer lists them. |
-| `title` | string | `'AI chat'` | The chat's name: the header title, the button's label and the Panel landmark. |
-| `placeholder` | string | `'Ask anything'` | The prompt input's placeholder: what this chat can be asked about. Keep it to one line. |
 | `emptyText` | string | `'Ask about what you are working on.'` | The line an empty conversation opens with, above the starters. |
 | `panelLabel` | string | — | Overrides the Panel landmark's name; defaults to `title`. |
 | `pageNotice` | shape | `null` | What waits for the person on the page, such as a notice: `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out each time the button comes, such as when chat opens, but not when its number changes. Until it is null an agent can't open, move or close chat. |
-| `children` | node | — | The Page content. |
+| **State**: how it is now | | | |
+| `defaultOpen` | bool | `false` | Whether chat starts open when the tab has nothing remembered. |
+| **Events**: what changes it | | | |
+| `onModeChange` | func | — | Called with the new mode whenever chat moves between popup, Panel and full screen. |
+| `onFeedback` | func | — | Called with the answer and `{ rating }` (or `{ rating: 'down', comment }`) when a person rates it. Every answer offers thumbs. |
 
 It also passes these on to `Frame`, whose page describes them: `id` · `areaKey` · `header` · `sidebar` · `sidebarDocked` · `panel` · `panelKind` · `panelOpen` · `defaultPanelOpen` · `onPanelOpenChange` · `panelDefaultWidth` · `panelPeek` · `panelTakesFocus` · `panelStorageKey` · `width` · `contentAs` · `contentClassName` · `surfaceDirect` · `toggleInPage` · `className` · `style`
 

@@ -67,7 +67,7 @@ export const figmaMeta = {
 <Meta of={LinkIconButtonStories} tags={['dev']} />
 
 <Title />
-A link icon button navigates with an icon and no visible label. It renders an anchor, and its required `label` is the accessible name and the tooltip.
+A link icon button is an icon with no visible label that takes people somewhere. People press it to open another page or site.
 
 <DocsTabs of={LinkIconButtonStories}>
 
@@ -84,11 +84,11 @@ A link icon button navigates with an icon and no visible label. It renders an an
 
 ## Appearance and size
 
-<ComponentExample of={LinkIconButtonStories.Overview} title="Default" description="Navigates with an icon alone; the label is the accessible name." />
+<ComponentExample of={LinkIconButtonStories.Overview} title="Default" description={'Use it to open a destination with a familiar glyph, square by default or round with shape="circle" in top navigation.'} />
 
-<ComponentExample of={LinkIconButtonStories.Appearances} title="Appearance" description="The same appearances as Icon button." />
+<ComponentExample of={LinkIconButtonStories.Appearances} title="Appearance" description="Choose default, subtle, primary or discovery, the same appearances as Icon button." />
 
-<ComponentExample of={LinkIconButtonStories.Spacing} title="Spacing" description="Default draws 32; compact draws 24." />
+<ComponentExample of={LinkIconButtonStories.Spacing} title="Spacing" description="Use default spacing, 32, in most places and compact, 24, in inline toolbars." />
 
 </div>
 
@@ -96,7 +96,15 @@ A link icon button navigates with an icon and no visible label. It renders an an
 
 ## State
 
-<ComponentExample of={LinkIconButtonStories.Selected} title="Selected" description="Draws the selected role fill and sets aria-current." />
+<ComponentExample of={LinkIconButtonStories.Selected} title="Selected" description="The link points at where people already are." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A press follows the link and calls `onClick`.
 
 </div>
 
@@ -114,7 +122,7 @@ A link icon button navigates with an icon and no visible label. It renders an an
 
 <DocsInteractivePlayground
     of={LinkIconButtonStories.Interactive}
-    description="Use the table below to change props."
+    description="Change props in the table below."
 />
 
 </div>
@@ -123,69 +131,22 @@ A link icon button navigates with an icon and no visible label. It renders an an
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `LinkIconButton` when an icon alone opens another page or site and space is limited, such as a Help Center link in a toolbar.
+```jsx
+import { LinkIconButton } from '@/components';
 
-</div>
+<LinkIconButton href="/help" icon="circle-question" label="Open Help Center" />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an icon that performs an action on the current page, use `IconButton`.
-- For a button-styled link with a visible text label, use `LinkButton`.
-- For an inline text link, use `Link`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Container.** An anchor (`<a>`) drawn as a square button: 32 at default spacing and 24 at compact. `shape="circle"` rounds it.
-2. **Icon.** A Font Awesome Free glyph at 16.
-3. **Label.** Not drawn. It is the accessible name and the tooltip, and says where the link goes.
-
-### Appearance
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Default</td><td>Most link icon buttons: a destination with a clear, familiar glyph. Example: Open Help Center.</td></tr>
-<tr><td>Subtle</td><td>Links in toolbars and headers where it is already clear they are interactive.</td></tr>
-<tr><td>Primary</td><td>The main way forward from a small area when space allows no label. Use sparingly.</td></tr>
-<tr><td>Discovery</td><td>The way into a new experience.</td></tr>
-</tbody>
-</DocsTable>
-
-### Spacing
-
-Default spacing suits most places. Use compact in inline toolbars.
-
-### States
-
-A link icon button has no disabled or loading state.
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Hovered</td><td>The container takes the appearance's hovered fill.</td></tr>
-<tr><td>Pressed</td><td>The container takes the appearance's pressed fill.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
-<tr><td>Selected</td><td>The selected role fill, 1px <code>--ds-border-selected</code> edge and icon, with <code>aria-current</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -204,6 +165,94 @@ A link icon button has no disabled or loading state.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `LinkIconButton` for an icon-only link to another page or site where space is limited, such as a Help Center link in a toolbar.
+
+<DoDontPair
+    doExample={<FigureRow><LinkIconButton href="#help" icon="circle-question" label="Open Help Center" /><LinkIconButton href="#settings" icon="gear" label="Open settings" /></FigureRow>}
+    doCaption="Give Help Center and settings their own glyphs."
+    dontExample={<FigureRow><LinkIconButton href="#help" icon="link" label="Open Help Center" /><LinkIconButton href="#settings" icon="link" label="Open settings" /></FigureRow>}
+    dontCaption="Don't use one link glyph for two destinations."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Container.** A square button that is a link (`<a>`): 32 at default spacing and 24 at compact.
+2. **Icon.** A Font Awesome Free glyph at 16.
+3. **Label.** Not drawn. It is the accessible name and the tooltip, and says where the link goes.
+
+### Appearance
+
+<DocsTable>
+<thead>
+<tr><th>Appearance</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Default</td><td>Most link icon buttons: a destination with a clear, familiar glyph. Example: Open Help Center.</td></tr>
+<tr><td>Subtle</td><td>Links in toolbars and headers where it is already clear they are interactive.</td></tr>
+<tr><td>Primary</td><td>The main way forward from a small area when space allows no label. Use sparingly.</td></tr>
+<tr><td>Discovery</td><td>The way into a new experience.</td></tr>
+</tbody>
+</DocsTable>
+
+<details>
+<summary>States</summary>
+
+### States
+
+A link icon button has no disabled or loading state.
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Hovered</td><td>The container takes the appearance's hovered fill.</td></tr>
+<tr><td>Pressed</td><td>The container takes the appearance's pressed fill.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
+<tr><td>Selected</td><td>The selected role fill, 1px <code>--ds-border-selected</code> edge and icon. Sets <code>aria-current</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>An icon that performs an action on the current page</td><td><code>IconButton</code></td></tr>
+<tr><td>A button-styled link with a visible text label</td><td><code>LinkButton</code></td></tr>
+<tr><td>An inline text link</td><td><code>Link</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -216,14 +265,14 @@ Leave a gap so neighboring link icon buttons read as separate targets.
 
 <DoDontPair
     doExample={<FigureRow><LinkIconButton href="#help" icon="circle-question" label="Open Help Center" /><LinkIconButton href="#settings" icon="gear" label="Open settings" /><LinkIconButton href="#notifications" icon="bell" label="Open notifications" /></FigureRow>}
-    doCaption="A clear gap between link icon buttons."
+    doCaption="Leave a clear gap between link icon buttons."
     dontExample={<FigureRow gap="none"><LinkIconButton href="#help" icon="circle-question" label="Open Help Center" /><LinkIconButton href="#settings" icon="gear" label="Open settings" /><LinkIconButton href="#notifications" icon="bell" label="Open notifications" /></FigureRow>}
-    dontCaption="Link icon buttons touching."
+    dontCaption="Don't let link icon buttons touch."
 />
 
 ### Say where the link goes.
 
-The `label` is the accessible name and the tooltip. Name the destination ("Open Help Center"), not "Link" or a bare "Help".
+Name the destination in `label` ("Open Help Center"), not "Link" or a bare "Help".
 
 ```jsx
 // Incorrect: says nothing about the destination.
@@ -235,31 +284,27 @@ The `label` is the accessible name and the tooltip. Name the destination ("Open 
 
 ### Keep it square.
 
-Link icon buttons stay square at `--control-md` (`default`) or `--control-sm` (`compact`), and round only in top navigation (`shape="circle"`). Never stretch one to fill a row.
+Keep link icon buttons square at `--control-md` (`default`) or `--control-sm` (`compact`). Round them only in top navigation (`shape="circle"`). Never stretch one to fill a row.
 
 ### Use a link for navigation and a button for an action.
 
-If the icon acts on the current page, use `IconButton`. Navigation uses `LinkIconButton` so assistive technology announces a link and browser link shortcuts work.
+Use `IconButton` for an icon that acts on the current page. Use `LinkIconButton` for navigation. Assistive technology then announces a link, and browser link shortcuts work.
 
 ### Pick a glyph people recognize at a glance.
 
+Match the glyph to the destination.
+
 <DoDontPair
     doExample={<LinkIconButton href="#help" icon="circle-question" label="Open Help Center" />}
-    doCaption="A question mark reads as help."
+    doCaption="Use a question mark, which reads as help."
     dontExample={<LinkIconButton href="#help" icon="star" label="Open Help Center" />}
-    dontCaption="A star does not read as the Help Center."
+    dontCaption="Don't use a star; it does not read as the Help Center."
 />
 
 ### Give each destination its own glyph.
 
 Do not reuse one glyph for several links in the same area.
 
-<DoDontPair
-    doExample={<FigureRow><LinkIconButton href="#help" icon="circle-question" label="Open Help Center" /><LinkIconButton href="#settings" icon="gear" label="Open settings" /></FigureRow>}
-    doCaption="Help Center and settings each have their own glyph."
-    dontExample={<FigureRow><LinkIconButton href="#help" icon="link" label="Open Help Center" /><LinkIconButton href="#settings" icon="link" label="Open settings" /></FigureRow>}
-    dontCaption="One link glyph for two destinations."
-/>
 
 </div>
 
@@ -284,8 +329,8 @@ Do not reuse one glyph for several links in the same area.
 ## Accessibility
 
 - `label` is required and names the destination. A missing label fails `check:icon-button-name`.
-- Has no disabled state. A disabled link leaves the tab order and does not say why; omit unavailable links or use validation and error messages.
-- `target="_blank"` adds `rel="noopener noreferrer"`; say so in the label if it opens a new tab.
+- There is no disabled state, because a disabled link leaves the tab order and does not say why. Omit unavailable links, or use validation and error messages.
+- Say in the label when the link opens a new tab. `target="_blank"` adds `rel="noopener noreferrer"`.
 - The focus ring is 2px in `--ds-border-focused`. Never remove it.
 
 </div>

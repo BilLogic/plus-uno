@@ -11,6 +11,7 @@ import {
     TintMeaningDo,
     TintMeaningDont,
 } from '@/storybook-docs/lib/inline-message-cases';
+import { groupArgTypes } from '@/lib/propGroups.js';
 /** The popup is a portal; `within(canvasElement)` cannot see it. */
 const documentOf = (canvasElement) => within(canvasElement.ownerDocument.body);
 
@@ -25,7 +26,7 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(InlineMessage, {
         appearance: {
             control: 'select',
             options: INLINE_MESSAGE_APPEARANCES,
@@ -63,7 +64,7 @@ export default {
             description: "The popup's body content.",
             table: { category: 'Content' },
         },
-    },
+    }),
     args: {
         appearance: 'info',
         label: 'More information',
@@ -189,21 +190,21 @@ const BestPracticesPairs = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)' }}>
         <DoDontPair
             doExample={<TintMeaningDo />}
-            doCaption="Info for a neutral note."
+            doCaption="Use info for a neutral note."
             dontExample={<TintMeaningDont />}
-            dontCaption="Danger for a neutral note."
+            dontCaption="Don't use danger for a neutral note."
         />
         <DoDontPair
             doExample={<ShortLineDo />}
-            doCaption="One short sentence."
+            doCaption="Write one short sentence."
             dontExample={<ShortLineDont />}
-            dontCaption="A paragraph beside a field."
+            dontCaption="Don't put a paragraph beside a field."
         />
         <DoDontPair
             doExample={<OnePerFieldDo />}
-            doCaption="A single message."
+            doCaption="Show a single message."
             dontExample={<OnePerFieldDont />}
-            dontCaption="An info note and a warning together."
+            dontCaption="Don't pair an info note with a warning."
         />
     </div>
 );
@@ -318,9 +319,9 @@ export const ClosingNeverReopens = {
             await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'));
         };
 
-        const atRest = card('Info for a neutral note.');
-        const sibling = card('Danger for a neutral note.');
-        const byPress = card('A single message.');
+        const atRest = card('Use info for a neutral note.');
+        const sibling = card("Don't use danger for a neutral note.");
+        const byPress = card('Show a single message.');
         const rest = within(atRest).getByRole('button', { name: 'About this setting' });
         const pressed = within(byPress).getByRole('button', { name: 'About session length' });
 

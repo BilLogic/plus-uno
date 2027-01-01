@@ -3,6 +3,7 @@ import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/lab
 import { tokenColor as stateTokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expect, within } from 'storybook/test';
 import Banner, { BANNER_APPEARANCES } from './Banner';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' };
 const title = (name) => name.charAt(0).toUpperCase() + name.slice(1);
@@ -15,11 +16,11 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Banner, {
         appearance: { control: 'select', options: BANNER_APPEARANCES, table: { category: 'Design' } },
         icon: { control: 'text', table: { category: 'Content' } },
         children: { control: 'text', table: { category: 'Content' } },
-    },
+    }),
     args: { appearance: 'warning', children: 'Scheduled maintenance begins at 9:00 PM EST.' },
 };
 

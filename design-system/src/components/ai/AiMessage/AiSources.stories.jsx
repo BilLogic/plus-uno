@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { AiSources } from './AiSources';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `AiSources` -- what an AI answer read, folded under the message.
@@ -13,12 +14,12 @@ export default {
     title: 'AI UI/Components/AI message/AI sources',
     component: AiSources,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(AiSources, {
         sources: { description: 'One `{ title, href, type }` per source the answer read; a repeated `href` shows once.', control: 'object', table: { category: 'Content' } },
         target: { description: 'Where the source links open, such as `_top` from inside a frame. Without it, outside links open in a new window.', control: 'text', table: { category: 'Development' } },
         defaultOpen: { description: 'Whether the list starts open. Closed by default.', control: 'boolean', table: { category: 'Behavior' } },
         className: { table: { disable: true } },
-    },
+    }),
 };
 
 const SOURCES = [

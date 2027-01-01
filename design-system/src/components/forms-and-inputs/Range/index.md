@@ -20,7 +20,10 @@ Also asked as: slider, range slider, two-handle slider, trim handles.
 
 ## Usage
 
-Use `Range` when an approximate value between a minimum and maximum is enough, such as a zoom level or volume. Avoid it for exact numbers, non-numeric choices, or spans under four steps or over a hundred steps.
+Use `Range` when an approximate value between a minimum and maximum is enough, such as zoom or volume. Avoid it for exact numbers and non-numeric choices. Avoid spans under four steps or over a hundred steps.
+
+Do: Show the label above the slider so it names it.
+Don't: Don't hide the label when nothing else names the slider.
 
 ## Motion
 
@@ -42,12 +45,9 @@ Range reads these motion tokens and no literal duration or curve.
 
 Keep it short and aligned left. Show it unless the layout already names the slider.
 
-Do: The label sits above the slider and names it.
-Don't: The label is hidden, so nothing on screen names the slider.
-
 ### Read the numeric value from the first argument of `onValueChange`. {#read-the-numeric-value-from-the-first-argument-of-onvaluechange}
 
-`onValueChange(value, details)` passes the new number, or the pair, first; `details.event` is the event that moved it and `details.thumb` the handle.
+`onValueChange(value, details)` passes the new number, or the pair, first. `details.event` is the event that moved it, and `details.thumb` is the handle.
 
 ### In a left-to-right layout the lowest value is on the left. {#in-a-left-to-right-layout-the-lowest-value-is-on-the-left}
 
@@ -59,8 +59,14 @@ If the slider needs explaining, put one line of helper text under it rather than
 
 ## Accessibility
 
-- **Label every slider.** `label` names the input; `showLabel={false}` visually hides the text while keeping the accessible name.
-- **Keyboard.** Arrow keys step by `step`; `Page Up` and `Page Down` move by ten steps; `Home` and `End` jump to `min` and `max`. Focus is a 2px ring on `--ds-border-focused`, 2px off the handle; pointer focus draws none.
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move by `step`. |
+| `Page Up`, `Page Down` | Move by ten steps. |
+| `Home`, `End` | Jump to `min` or `max`. |
+
+- **Label every slider.** `label` names the input. `showLabel={false}` hides the text but keeps the accessible name.
+- **Focus.** A 2px ring, 2px off the handle. Pointer focus draws none.
 - **Do not use a range where precision matters.** Offer a text field beside it, or use one instead.
 
 ## Related
@@ -81,12 +87,20 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | State | What changes |
 | --- | --- |
-| Rest | The track fills with `--ds-background-selected-bold` from the start to the handle. |
-| Hovered | The handle takes `--ds-background-selected-bold-hovered`. |
-| Pressed | While the handle is dragged it reads the same as hovered. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the handle, for keyboard focus only. |
-| Disabled | Track and fill take `--ds-background-disabled`; the handle takes `--ds-icon-disabled` with no shadow, and the label `--ds-text-disabled`. Out of the tab order. |
+| Rest | The track fills with the selected bold color from the start to the handle. |
+| Hovered | The handle steps to the hovered selected bold color. |
+| Pressed | A dragged handle looks the same as hovered. |
+| Focused | A 2px ring, 2px off the handle, for keyboard focus only. |
+| Disabled | The track, fill, handle and label are muted, the handle loses its shadow, and the slider leaves the tab order. |
 | Invalid, read-only | Not drawn. A range always holds a value, so there is nothing to mark invalid. |
+
+## Setup
+
+```jsx
+import { Range } from '@/components';
+
+<Range label="Zoom" defaultValue={40} onValueChange={setZoom} />
+```
 
 ### Tokens
 
@@ -97,6 +111,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Corner | `--radius-full` on track, fill and handle. |
 | Hit area | `--control-md` (32), the whole row. |
 | Label | `--body-sm` in `--ds-text`; gap `--stack-sm`. |
+| Hovered handle | `--ds-background-selected-bold-hovered`. |
+| Focus ring | 2px `--ds-border-focused`. |
+| Disabled | Track and fill `--ds-background-disabled`; handle `--ds-icon-disabled`; label `--ds-text-disabled`. |
 
 ## Content guidelines
 
@@ -109,37 +126,40 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Label** (Content). The label sits above the slider. A hidden label still names it.
-- **Position** (Content). The handle at the start, the middle and the end of the span.
-- **Two handles** (Content). Pass two numbers. The label names the pair and thumbLabels name each handle.
-- **Strip** (Content). A tall track with bar handles, for picking part of a recording or a timeline.
-- **Rest** (State). The track fills with the selected bold fill from the start to the handle.
-- **Disabled** (State). The disabled fill on the track and handle. The slider leaves the tab order.
+- **Label** (Content). Put the label above the slider; a hidden label still names it.
+- **Position** (Content). The handle sits anywhere from the start to the end of the span.
+- **Two handles** (Content). Pass two numbers for a start and an end; the label names the pair and `thumbLabels` each handle.
+- **Strip** (Content). Use `strip`, a tall track with bar handles, to pick part of a recording or timeline.
+- **Rest** (State). The track fills with the selected bold color from the start to the handle.
+- **Disabled** (State). A disabled slider is muted and leaves the tab order.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
-| `name` | string | — | — |
+| **Options**: what you set | | | |
+| `appearance` | enum | `'standard'` | `strip` draws a tall track with a bar for each handle, for picking a part of a recording or a timeline. |
 | `label` | node | — | Text that names the slider. Without it the slider has no accessible name. |
+| `children` | node | — | Marks drawn over the track, such as where a video is now. Place them by percentage with `insetInlineStart`, and keep them out of the pointer's way. |
 | `showLabel` | bool | `true` | Render the label visually hidden rather than visible. It still names the slider. |
 | `min` | number | `0` | The smallest value. Defaults to 0. |
 | `max` | number | `100` | The largest value. Defaults to 100. |
-| `value` | number or arrayOf | — | The current value, for a controlled slider: a number, or `[start, end]` for two handles. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled. |
-| `defaultValue` | number or arrayOf | — | The starting value of an uncontrolled slider. Two numbers, `[start, end]`, draw two handles. |
-| `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
-| `disabled` | bool | `false` | Prevents interaction and dims the slider. |
-| `onValueChange` | func | — | Called with `(value, details)` as the value moves. With two handles `value` is the pair and `details.thumb` says which moved. |
 | `format` | func | — | Writes the value for a screen reader, given the number: `(seconds) => '0:22 of 2:26'`. The number itself when left out. |
 | `thumbAlignment` | enum | — | `edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`. |
 | `largeStep` | number | — | How far Page Up, Page Down and Shift with an arrow move. Ten steps when left out. |
 | `minStepsBetweenThumbs` | number | — | With two handles, how many steps apart they stay. |
 | `thumbLabels` | arrayOf | `['Minimum', 'Maximum']` | With two handles, the accessible names of the start and end handle. |
-| `appearance` | enum | `'standard'` | `strip` draws a tall track with a bar for each handle, for picking a part of a recording or a timeline. |
-| `children` | node | — | Marks drawn over the track, such as where a video is now. Place them by percentage with `insetInlineStart`, and keep them out of the pointer's way. |
+| `id` | string | — | — |
+| `name` | string | — | — |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
+| **State**: how it is now | | | |
+| `value` | number or arrayOf | — | The current value, for a controlled slider: a number, or `[start, end]` for two handles. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled. |
+| `defaultValue` | number or arrayOf | — | The starting value of an uncontrolled slider. Two numbers, `[start, end]`, draw two handles. |
+| `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
+| `disabled` | bool | `false` | Prevents interaction and dims the slider. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` as the value moves. With two handles `value` is the pair and `details.thumb` says which moved. |
 
 ## Variants
 
@@ -165,4 +185,6 @@ From `design-system/src/components/forms-and-inputs/Range/Range.scss`. Override 
 
 - "Range" node 20003:1536 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
+
+> Authored guidance is partial: missing correct/incorrect.

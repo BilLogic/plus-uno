@@ -5,6 +5,7 @@ import { Button, IconButton, Card } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import Separator from './Separator';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Separator` -- a line between groups of content.
@@ -25,12 +26,12 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Separator, {
         orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
         decorative: { control: 'boolean' },
         children: { control: 'text' },
         className: { control: false },
-    },
+    }),
 };
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' };

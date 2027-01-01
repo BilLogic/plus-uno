@@ -18,7 +18,10 @@ Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar
 
 ## Usage
 
-Use `Calendar` when a month grid must stay visible on the page without a field or popup around it, such as an embedded scheduling view.
+Use `Calendar` for a month grid that stays on the page, such as embedded scheduling. It has no field or popup around it.
+
+Do: Dim and disable the days outside the span that can be chosen.
+Don't: Don't leave every day pickable when only some can be chosen.
 
 ## Motion
 
@@ -39,56 +42,50 @@ Calendar reads these motion tokens and no literal duration or curve.
 
 ### Name the month in full, with the year. {#name-the-month-in-full-with-the-year}
 
-The header states the full month name and year rather than numeric month codes so people do not have to count.
+Write the month name and year, not numeric codes, so people do not have to count.
 
 ### Dim unavailable days, do not hide them. {#dim-unavailable-days-do-not-hide-them}
 
-A dimmed day tells people why a slot is missing; a day that looks pickable but is not wastes a tap. Set `min` and `max` to the span that can be chosen.
-
-Do: Days outside the span that can be chosen are dimmed and disabled.
-Don't: Every day looks pickable, and the limit is found only after an error.
+A dimmed day tells people why a slot is missing. A day that only looks pickable wastes a tap. Set `min` and `max` to the span that can be chosen.
 
 ### Show the selected date as one filled day. {#show-the-selected-date-as-one-filled-day}
 
-In single mode one day carries the selected fill. A second fill reads as a range.
+In single mode, only one day carries the selected fill. A second fill reads as a range.
 
-Do: One picked day carries the fill.
-Don't: Two filled ends for a single answer read as a range.
+Do: Fill only the one picked day.
+Don't: Don't fill two ends for a single answer; it reads as a range.
 
 ### Say which dates can be chosen. {#say-which-dates-can-be-chosen}
 
 Put the limit in text near the calendar, so people do not find it by trying disabled days.
 
-Do: A line above the grid states the span.
-Don't: No text: the limit shows only as dimmed days.
+Do: State the span in a line above the grid.
+Don't: Don't rely on dimmed days alone to show the limit.
 
 ### Let the calendar hold its own state, or hold it yourself. {#let-the-calendar-hold-its-own-state-or-hold-it-yourself}
 
-`Calendar` keeps its value and month itself unless the caller passes `value` or `month`. Pass them with `onValueChange` and `onMonthChange` to own them, the same pattern Date picker uses. Values are ISO strings: one date, a list (`multiple`), or `[start, end]` (`range`).
-
-```jsx
-const [value, setValue] = useState("2026-10-21");
-const [month, setMonth] = useState("2026-10");
-
-<Calendar
-    aria-label="Session date"
-    value={value}
-    onValueChange={setValue}
-    month={month}
-    onMonthChange={setMonth}
-/>
-```
+`Calendar` keeps its value and month unless you pass `value` or `month`. The Code tab shows how to own them.
 
 ### Draw only the weeks the month spans. {#draw-only-the-weeks-the-month-spans}
 
-A month renders four, five or six rows, and the cells before the first day and after the last stay empty. Days of other months are not drawn, so the month on show reads as one block. The panel's height follows the month as someone pages through, and no row is ever empty.
+A month draws four to six rows, never an empty one. Leave days of other months blank, so the month reads as one block. The height follows the month as people page through.
 
 ## Accessibility
 
-- **The days are one tab stop** (the picked day, else today). From there the arrow keys move by day and week, Home and End go to the start and end of the week, and Page Up and Page Down change month (with Shift, year); `min` and `max` stop the move, and `Enter` or `Space` picks the day. In a range, Escape drops a start that has no end yet.
-- **Each day is a named gridcell.** The accessible name is the day's full date, not just a number, so a screen reader announces an unambiguous date on every cell.
-- **State is marked, not just styled.** `aria-selected` marks the picked day or the days of a range, `aria-current="date"` marks today, and `data-range-middle` marks the days between. None of this relies on color alone.
-- **Out-of-range days are truly disabled**, not just dimmed: they take no focus and cannot be picked. Cells outside the month are empty and have nothing to focus.
+The days are one tab stop: the picked day, else today.
+
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move by day and week. |
+| Home, End | Go to the start or end of the week. |
+| Page Up, Page Down | Change month. With Shift, change year. |
+| Enter, Space | Pick the day. |
+| Escape | In a range, drops a start that has no end yet. |
+
+- `min` and `max` stop keyboard moves.
+- **Each day is a named gridcell.** Screen readers announce the full date, not just the number.
+- **State is marked, not just styled.** `aria-selected` marks the picked day or the days of a range. `aria-current="date"` marks today, and `data-range-middle` marks the days between. None of this relies on color alone.
+- **Out-of-range days are truly disabled.** They take no focus and cannot be picked. Cells outside the month are empty and take no focus.
 - **The month buttons are named** "Previous month" and "Next month".
 
 ## Related
@@ -101,7 +98,7 @@ Same group: `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 
 1. **Header.** The month and year in full, centered, with Previous month over the first column and Next month over the last.
 2. **Weekday row.** One letter per day (S M T W T F S); each column header is named with the full day.
-3. **Day cells.** A row of seven cells for each week the month spans (four to six): a gridcell for each day of the month, and empty cells before the first day and after the last. At size 24 each cell is 28 wide with the 24 marker centered, so a range reads as one joined bar.
+3. **Day cells.** A row of seven cells for each week the month spans (four to six): one per day of the month, with empty cells before and after. At size 24, each cell is 28 wide with the 24 day mark centered. A range then reads as one joined bar.
 
 ### States
 
@@ -111,11 +108,31 @@ Same group: `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Hovered | An enabled day takes `--ds-background-neutral-subtle-hovered`. A picked day keeps its fill. |
 | Pressed | No look of its own: pressing an enabled day picks it. |
 | Focused | The month buttons and the days draw a 2px ring in `--ds-border-focused`, 2px off the edge. |
-| Disabled | A day out of bounds takes `--ds-text-disabled`, never an opacity fade; no focus, no pick. |
-| Today | `--ds-text-brand` text at medium weight, with no edge or fill. The picked day's fill wins when today is picked. |
+| Disabled | A day out of bounds takes `--ds-text-disabled`, never an opacity fade. It takes no focus and no pick. |
+| Today | `--ds-text-brand` text at medium weight, with no edge or fill. The picked fill wins when today is picked. |
 | In range | `--ds-background-selected`. |
 | Selected | `--ds-background-selected-bold` with `--ds-text-inverse`, and `aria-selected`. |
 | Outside the month | An empty cell. |
+
+## Setup
+
+Values are ISO strings: one date, a list (`multiple`) or `[start, end]` (`range`). Pass `value` with `onValueChange`, and `month` with `onMonthChange`, to own them. Date picker uses the same pattern.
+
+```jsx
+import { useState } from 'react';
+import { Calendar } from '@/components';
+
+const [value, setValue] = useState("2026-10-21");
+const [month, setMonth] = useState("2026-10");
+
+<Calendar
+    aria-label="Session date"
+    value={value}
+    onValueChange={setValue}
+    month={month}
+    onMonthChange={setMonth}
+/>
+```
 
 ### Tokens
 
@@ -144,34 +161,37 @@ Same group: `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 - **24** (Size). The smallest day cell, used inside Date picker popups.
 - **32** (Size). The default day cell for inline calendars.
 - **40** (Size). The largest day cell for inline calendars.
-- **Weeks the month spans** (Behavior). Four to six rows, never an empty trailing week; cells outside the month stay empty.
-- **Pick a day** (Behavior). Pressing a day picks it and marks it with aria-selected.
-- **Turn months** (Behavior). Previous month and Next month move the grid with a slide; month and onMonthChange hold which month shows when the caller wants to.
-- **Several days** (Behavior). mode=multiple toggles each day on a press and reports a sorted list.
-- **A start and an end** (Behavior). mode=range reports once both ends are chosen; a day before the start ends the range with the two days in order.
+- **Weeks the month spans** (Behavior). Use it to see how a month takes four to six rows, never an empty trailing week.
+- **Pick a day** (Behavior). Use the default single mode when people answer with one day.
+- **Turn months** (Behavior). Previous month and Next month slide the grid to another month.
+- **Several days** (Behavior). Use mode=multiple for several separate days, toggled by each press and reported as a sorted list.
+- **A start and an end** (Behavior). Use mode=range for a start and an end; it reports once both are chosen, in date order.
 - **Selected** (State). The picked day takes the selected bold fill.
-- **Range** (State). A range's ends are picked days, and the days between take the neutral selection.
+- **Range** (State). A range's ends look picked, and the days between take a lighter selected fill.
 - **Disabled** (State). Days before min or after max are disabled and take no focus.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `size` | enum | — | Day width in pixels: 24, 32 or 40. |
 | `mode` | enum | — | How days are picked: one, several, or a start and an end. |
-| `value` | arrayOf | — | The picked value: an ISO date, a list of them (`multiple`), or `[start, end]` (`range`). |
-| `defaultValue` | arrayOf | — | The value when uncontrolled. |
-| `onValueChange` | func | — | `(value, details)` when a day is picked; a range reports once it has both ends. `details.source` is `"mouse"`, `"keyboard"` or `"agent"`. |
-| `month` | string | — | The month on show, as `YYYY-MM`. |
-| `defaultMonth` | string | — | The month on show when uncontrolled. |
-| `onMonthChange` | func | — | `(month, details)` when the month turns. |
 | `min` | ISO | — | The earliest day that can be picked, as ISO YYYY-MM-DD. |
 | `max` | ISO | — | The latest day that can be picked, as ISO YYYY-MM-DD. |
 | `unavailable` | string or object or func or array | — | Days that cannot be picked: an ISO date, `{ from, to }`, `{ weekday: [0, 6] }`, a function, or a list of these. |
-| `disabled` | bool | — | Whether nothing can be picked or focused. |
-| `readOnly` | bool | — | Whether days can be focused and the month turned, but nothing picked. |
-| `size` | enum | — | Day width in pixels: 24, 32 or 40. |
 | `aria-label` | string | — | The accessible name, which an agent also finds it by ("Check-in date"). |
 | `className` | string | — | — |
+| **State**: how it is now | | | |
+| `value` | arrayOf | — | The picked value: an ISO date, a list of them (`multiple`), or `[start, end]` (`range`). |
+| `defaultValue` | arrayOf | — | The value when uncontrolled. |
+| `month` | string | — | The month on show, as `YYYY-MM`. |
+| `defaultMonth` | string | — | The month on show when uncontrolled. |
+| `disabled` | bool | — | Whether nothing can be picked or focused. |
+| `readOnly` | bool | — | Whether days can be focused and the month turned, but nothing picked. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | `(value, details)` when a day is picked; a range reports once it has both ends. `details.source` is `"mouse"`, `"keyboard"` or `"agent"`. |
+| `onMonthChange` | func | — | `(month, details)` when the month turns. |
 
 ## Variants
 

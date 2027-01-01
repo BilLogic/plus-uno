@@ -5,6 +5,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import AiIcon, { AI_ICON_NAMES, AI_ICON_SIZES, AI_ICON_ALL_SIZES } from './AiIcon';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `AiIcon` -- icons for AI actions.
@@ -33,12 +34,12 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(AiIcon, {
         name: { control: 'select', options: AI_ICON_NAMES },
         size: { control: 'inline-radio', options: AI_ICON_ALL_SIZES },
         label: { control: 'text' },
         className: { control: false },
-    },
+    }),
 };
 
 const cell = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--inline-sm)', minWidth: 'var(--card-min-width-sm)' };

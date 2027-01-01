@@ -16,13 +16,13 @@ Also asked as: divider, rule.
 
 ## Usage
 
-Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
+Use `Separator` for a line between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
 
 ## Alternatives
 
-- For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
+- For groups that each have a title and enough space between them, use `Section` or `Card`.
 - For lines between the rows of a list or table, use `Accordion`, `SettingRow` or `Table`, which draw their own.
-- For groups of rows in a menu, use `DropdownMenu`, whose sections can draw a line of their own.
+- For groups of rows in a menu, use `DropdownMenu`, whose sections can draw a line.
 
 ## Best practices
 
@@ -74,6 +74,12 @@ Same group: `Preferences` · `ScrollBar` · `SplitView` · `VisuallyHidden`
 
 ## Setup
 
+```jsx
+import { Separator } from '@/components';
+
+<Separator />
+```
+
 ### Tokens
 
 | Part | Token |
@@ -90,17 +96,18 @@ Same group: `Preferences` · `ScrollBar` · `SplitView` · `VisuallyHidden`
 
 ## Examples
 
-- **With a word** (Content). A horizontal line can hold one short word between two choices.
-- **Horizontal** (Size and layout). Runs the full width of the stack it sits in. The default.
-- **Vertical** (Size and layout). Takes the height of the row it sits in.
+- **With a word** (Content). Use one short word on a horizontal line between two choices.
+- **Horizontal** (Size and layout). Use the default to run the full width of the stack it sits in.
+- **Vertical** (Size and layout). Use vertical to take the height of the row it sits in.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `orientation` | enum | `'horizontal'` | Which way the line runs. A vertical line takes the height of the row it sits in. |
-| `decorative` | bool | `false` | Hides the line from assistive technology, for a line that only repeats what headings or spacing already say. |
 | `children` | string | — | One short word in the middle of a horizontal line, such as "or". |
+| `decorative` | bool | `false` | Hides the line from assistive technology, for a line that only repeats what headings or spacing already say. |
 | `className` | string | `''` | Extra classes for placement. |
 
 ## Variants

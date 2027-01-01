@@ -18,19 +18,10 @@ Segmented control: switches how the same content is shown (Table / Cards, Day / 
 
 ## Usage
 
-Use `SegmentedControl` to change how the same content is shown: Table or Cards, Day, Week or Month, Form or Code. The choice applies at once and there is no apply step. Exactly one segment is selected.
+Use `SegmentedControl` to change how the same content is shown, such as Table or Cards. Other examples are Day, Week or Month, and Form or Code. The choice applies at once, with no apply step. Exactly one segment is selected.
 
-```jsx
-<SegmentedControl
-    label="Format"
-    value={format}
-    onValueChange={setFormat}
-    options={[
-        { value: 'table', label: 'Table', icon: 'table-list', isIconOnly: true },
-        { value: 'cards', label: 'Cards', icon: 'grip', isIconOnly: true },
-    ]}
-/>
-```
+Do: Switch between Table and Cards of the same students.
+Don't: Don't switch between Students and Sessions; use Tabs.
 
 ## Motion
 
@@ -42,9 +33,9 @@ SegmentedControl reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For switching between sections of a page that each hold their own content, use `Tabs`.
-- For a row of related actions that each do something, use `ButtonGroup`.
-- For one answer in a form that is saved with the form, use `RadioGroup`.
+- For sections of a page that each hold their own content, use `Tabs`.
+- For related actions that each do something, use `ButtonGroup`.
+- For one answer saved with a form, use `RadioGroup`.
 - For more than five choices, use `Select`.
 
 ## Best practices
@@ -52,9 +43,6 @@ SegmentedControl reads these motion tokens and no literal duration or curve.
 ### Switch the view of one thing, not the thing itself. {#switch-the-view-of-one-thing-not-the-thing-itself}
 
 Every segment shows the same content a different way.
-
-Do: Table and Cards show the same students.
-Don't: Students and Sessions are different content, so use Tabs.
 
 ### Keep it to two to five segments. {#keep-it-to-two-to-five-segments}
 
@@ -66,8 +54,10 @@ A longer list is a menu. Six is the limit only when every segment is icon-only; 
 
 ### Make the labels parallel and short. {#make-the-labels-parallel-and-short}
 
-Do: Every label is a noun of the same kind.
-Don't: A noun, a phrase and a verb in one control.
+Use one or two words of the same kind.
+
+Do: Make every label a noun of the same kind.
+Don't: Don't mix a noun, a phrase and a verb.
 
 ### Fit a narrow container with `shouldFitContainer`. {#fit-a-narrow-container-with-shouldfitcontainer}
 
@@ -75,8 +65,12 @@ The segments share the width equally instead of hugging their labels. Labels tha
 
 ## Accessibility
 
-- **A radio group.** The control is a `radiogroup` named by `label`, and each segment is a `radio` with `aria-checked`. It is not a tablist, because choosing a segment changes a view in place and does not move to another page region.
-- **Keyboard.** Tab enters the control on the selected segment. An arrow key selects the next segment as it moves there, skips a disabled one and wraps at the ends.
+| Key | Result |
+| --- | --- |
+| `Tab` | Enters the control on the selected segment. |
+| Arrow keys | Select the next segment, skip a disabled one and wrap at the ends. |
+
+- **A radio group.** The control is a `radiogroup` named by `label`. Each segment is a `radio` with `aria-checked`. It is not a tablist, because a choice changes the view in place.
 - **One always selected.** Pressing the selected segment keeps it selected.
 - **Icon-only.** The `label` is the accessible name, and the Tooltip shows on hover and on keyboard focus.
 - **Reduced motion.** The indicator fades in under the new segment with no slide.
@@ -91,16 +85,34 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Track.** A neutral fill that holds the segments, inset by 2. It reads on the sunken page and on white.
 2. **Segments.** Text, an icon with text, or an icon alone. Each is one radio.
-3. **Indicator.** One raised surface with a 1px neutral edge, under the selected segment at rest. It is measured, so it follows the segments when the container resizes, the fonts load or the options change, and it slides to the new place when the choice changes.
+3. **Indicator.** One raised surface with a 1px neutral edge, under the selected segment at rest. It slides to the new place when the choice changes. It follows the segments when the container resizes, fonts load or options change.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Selected | The indicator sits under the segment, and the segment takes the default ink and sets `aria-checked="true"`. The edge is 3:1 or better against the track in dark and in both increased-contrast themes, so selection never rests on the fill alone. |
+| Selected | The indicator sits under the segment, and its text is the default color. The edge is 3:1 or better against the track in dark and in both increased-contrast themes. Selection never rests on the fill alone. |
 | Hovered, pressed | An unselected segment takes the neutral hovered and pressed fills. The selected segment keeps its indicator unchanged. |
 | Focused | A 2px ring on the segment, inside the track, for keyboard focus only. |
-| Disabled | The disabled ink, and the segment leaves the tab order. |
+| Disabled | Muted text, and the segment leaves the tab order. |
+
+## Setup
+
+```jsx
+import { SegmentedControl } from '@/components';
+
+<SegmentedControl
+    label="Format"
+    value={format}
+    onValueChange={setFormat}
+    options={[
+        { value: 'table', label: 'Table', icon: 'table-list', isIconOnly: true },
+        { value: 'cards', label: 'Cards', icon: 'grip', isIconOnly: true },
+    ]}
+/>
+```
+
+The indicator is measured from the selected segment.
 
 ### Tokens
 
@@ -121,29 +133,32 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Text** (Content). Two to five segments with short, parallel labels. The first is selected until the person picks another.
-- **Icon and text** (Content). An icon before the label helps a person find a segment at a glance.
-- **Icon only** (Content). Up to six segments. The label is the accessible name and opens in a Tooltip on hover and focus.
-- **Spacing** (Size and width). Default is 32 high. Compact is 24.
-- **Fit container** (Size and width). The segments share the width of a narrow container equally.
-- **Selected** (State). The selected segment sits on a raised indicator with a neutral edge, on a neutral track. Its label is the strong ink; the others are subtle.
-- **Disabled** (State). The whole control, or one segment, leaves the tab order and takes the disabled ink.
-- **Truncate** (Overflow). Segments that do not fit shrink, each label ending in an ellipsis. The control stays on one line.
+- **Text** (Content). Use text segments for two to five short, parallel choices.
+- **Icon and text** (Content). Add an icon before the label to help people find a segment at a glance.
+- **Icon only** (Content). Use up to six icon-only segments, each named by a Tooltip on hover and focus.
+- **Spacing** (Size and width). Use the default, 32 high, or `compact`, 24 high, where space is tight.
+- **Fit container** (Size and width). Use it when segments should share a narrow container equally.
+- **Selected** (State). The selected segment has strong text on a raised indicator; the others are subtle.
+- **Disabled** (State). A disabled control or segment is muted and leaves the tab order.
+- **Truncate** (Overflow). Segments that do not fit shrink to an ellipsis, and the control stays on one line.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | `default` is 32 high; `compact` is 24. |
 | `label` | string (required) | — | The group's accessible name. |
 | `options` | arrayOf (required) | `[]` | The segments: `{ value, label, icon, isIconOnly, disabled }`. |
-| `value` | string | — | The selected segment's value. Pair it with `onValueChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control. |
-| `defaultValue` | string | — | Starting value of an uncontrolled control. Defaults to the first enabled segment. |
-| `onValueChange` | func | — | Called with `(value, details)` when a different segment is picked. |
-| `spacing` | enum | `'default'` | `default` is 32 high; `compact` is 24. |
 | `shouldFitContainer` | bool | `false` | Segments share the container width equally. |
-| `disabled` | bool | `false` | Prevents interaction with every segment. |
 | `className` | string | — | Extra class on the group. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
+| `value` | string | — | The selected segment's value. Pair it with `onValueChange`; when set, `defaultValue` is ignored. Keep it set, or leave it out, for the life of the control. |
+| `defaultValue` | string | — | Starting value of an uncontrolled control. Defaults to the first enabled segment. |
+| `disabled` | bool | `false` | Prevents interaction with every segment. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when a different segment is picked. |
 
 ## Variants
 

@@ -41,9 +41,7 @@ import * as FollowUpsTableScreenStories from '../../../screens/admin/coaching/Fo
 <Meta of={StatusTagStories} tags={['dev']} />
 
 <Title />
-The condition something is in, when that condition can change — whether the
-system calculated it or a person set it. Give it a menu and a person can change
-it in place.
+A status tag shows the condition something is in. Give it a menu and people can change that condition in place.
 
 <DocsTabs of={StatusTagStories}>
 
@@ -62,21 +60,22 @@ it in place.
 
 <ComponentExample of={FollowUpsTableScreenStories.Default} title="Follow-up status" description="Each status has one color, so a supervisor can scan the column for what is still to do." />
 
+
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Appearance
 
-<ComponentExample of={StatusTagStories.Styles} title="Appearances" description="Six appearances, each with a meaning, at default and spacious spacing: a tinted fill, its text color and an inset border one step darker." />
+<ComponentExample of={StatusTagStories.Styles} title="Appearances" description="Pick one of six appearances by meaning, each a tinted fill with text color and a darker inset border, at default or spacious spacing." />
 
-<ComponentExample of={StatusTagStories.IconBefore} title="Icon before" description={<><code>iconBefore</code> adds one icon before the label, in the text color.</>} />
+<ComponentExample of={StatusTagStories.IconBefore} title="Icon before" description={<>Use <code>iconBefore</code> to add one icon before the label, in the text color.</>} />
 
-<ComponentExample of={StatusTagStories.WithCount} title="Trailing metric" description={<><code>trailingMetric</code> nests a 16 Count tag of the same appearance; a count of 0 is hidden.</>} />
+<ComponentExample of={StatusTagStories.WithCount} title="Trailing metric" description={<>Use <code>trailingMetric</code> to nest a 16 Count tag of the same appearance; a count of 0 is hidden.</>} />
 
-<ComponentExample of={StatusTagStories.TrailingMetricAppearance} title="Trailing metric appearance" description={<><code>trailingMetricAppearance</code> sets the count's own appearance, which otherwise follows the Status tag.</>} />
+<ComponentExample of={StatusTagStories.TrailingMetricAppearance} title="Trailing metric appearance" description={<>Use <code>trailingMetricAppearance</code> when the count needs its own appearance.</>} />
 
-<ComponentExample of={StatusTagStories.ColoredMaterial} title="Colored material" description={<><code>material</code> (<code>bold</code> or <code>subtle</code>) gives a colored status a material fill in its appearance color and the material edge, over a picture or a material surface. There is no brand or neutral material: brand is not a status, and neutral stays uncolored so colored tags keep their meaning.</>} />
+<ComponentExample of={StatusTagStories.ColoredMaterial} title="Colored material" description={<>Use <code>material</code> (<code>bold</code> or <code>subtle</code>) for a colored status over a picture or material surface.</>} />
 
 </div>
 
@@ -84,7 +83,7 @@ it in place.
 
 ## Size and layout
 
-<ComponentExample of={StatusTagStories.NarrowContainer} title="Narrow container" description="In a column narrower than 200 the Status tag clamps to the column and truncates the same way." />
+<ComponentExample of={StatusTagStories.NarrowContainer} title="Narrow container" description="In a column narrower than 200, the tag clamps to the column and truncates the same way." />
 
 </div>
 
@@ -92,9 +91,9 @@ it in place.
 
 ## Behavior
 
-<ComponentExample of={StatusTagStories.Overflow} title="Overflow" description={<>Past <code>maxWidth</code> (200) the label ends in an ellipsis, and the full text shows in a tooltip on hover and on keyboard focus.</>} />
+<ComponentExample of={StatusTagStories.Overflow} title="Overflow" description={<>Past <code>maxWidth</code> (200) the label ends in an ellipsis, with the full text in a tooltip on hover and keyboard focus.</>} />
 
-<ComponentExample of={StatusTagStories.NeverAButton} title="A label has no click" description={<>Without a <code>menu</code>, an <code>onClick</code> passed to a Status tag is dropped with a development warning.</>} />
+<ComponentExample of={StatusTagStories.NeverAButton} title="A label has no click" description={<>Without a <code>menu</code>, a passed <code>onClick</code> is dropped with a development warning.</>} />
 
 </div>
 
@@ -102,27 +101,21 @@ it in place.
 
 ## With a menu
 
-<ComponentExample of={StatusTagStories.WithMenu} title="Menu trigger" description={<><code>menu</code> takes the rows, Status tags in <code>ButtonItem</code>s, and the tag becomes a button that opens them. It keeps its box and tone and adds an <code>angle-down</code> glyph, 12 on default spacing and 16 on spacious, with equal padding on both sides.</>} />
+<ComponentExample of={StatusTagStories.WithMenu} title="Menu trigger" description={<>Use <code>menu</code> to turn the tag into a button that opens other statuses.</>} />
 
-<ComponentExample of={StatusTagStories.MenuPick} title="Picking a status" description="A row closes the menu. The app updates the tag's text, appearance and accessible name from the pick." />
+<ComponentExample of={StatusTagStories.MenuPick} title="Picking a status" description="A row closes the menu, and the app updates the tag's text, appearance and accessible name." />
 
-<ComponentExample of={StatusTagStories.MenuRest} title="Rest" description="The tone's fill and the angle down, in the tab order." />
+<ComponentExample of={StatusTagStories.MenuRest} title="Rest" description="The tag shows its tone fill and an angle down, and sits in the tab order." />
 
-<ComponentExample of={StatusTagStories.MenuShownOpen} title="Open" description="The menu lists the statuses with the current one checked. The tag is drawn selected, on the pressed background, and the angle points up." />
+<ComponentExample of={StatusTagStories.MenuShownOpen} title="Open" description="The menu lists statuses with the current one checked, and the tag is drawn selected." />
 
-<ComponentExample of={StatusTagStories.MenuLoading} title="Loading" description={<><code>isLoading</code> hides the content at <code>opacity: 0</code> so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.</>} />
+<ComponentExample of={StatusTagStories.MenuLoading} title="Loading" description={<>Use <code>isLoading</code> while a change saves; a spinner covers the content and presses do nothing.</>} />
 
-<ComponentExample of={StatusTagStories.MenuDisabled} title="Disabled" description={<><code>disabled</code> uses the disabled background and text, with no opacity fade. The edge does not change.</>} />
+<ComponentExample of={StatusTagStories.MenuDisabled} title="Disabled" description={<>Use <code>disabled</code> for the disabled background and text, with no opacity fade.</>} />
 
-<ComponentExample of={StatusTagStories.MenuKeyboard} title="Keyboard" description="Enter, Space and ArrowDown open the menu. Escape closes it and returns focus to the tag." />
+<ComponentExample of={StatusTagStories.MenuKeyboard} title="Keyboard" description="Enter, Space and ArrowDown open the menu, and Escape closes it and returns focus." />
 
 <ComponentExample of={StatusTagStories.MenuAccessibleName} title="Accessible name" description={<>Name it <code>aria-label="&lt;field&gt;, &lt;record&gt;: &lt;status&gt;"</code>, such as "Attendance, Ana Ruiz: Present".</>} />
-
-### Hover, press and focus
-
-- **Hovered.** The tone's hovered background. The edge does not change.
-- **Pressed.** The tone's pressed background.
-- **Focused.** The standard focus ring outside the edge.
 
 </div>
 
@@ -130,14 +123,17 @@ it in place.
 
 ## State
 
-<ComponentExample of={StatusTagStories.Rest} title="Rest" description="The only state: a filled label for the condition something is in." />
+<ComponentExample of={StatusTagStories.Rest} title="Rest" description="Without a menu this is the only state, a filled label for a condition." />
 
-<ComponentExample of={StatusTagStories.Disabled} title="Disabled" description="Never dimmed." />
+<ComponentExample of={StatusTagStories.Disabled} title="Disabled" description="A label is never dimmed." />
 
-### Hover, press and focus
+</div>
 
-- **Pressed.** No change. Give it a <code>menu</code> to let a person change the status in place.
-- **Focused.** Not in the tab order, unless the text is truncated.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Opening or closing the `menu` calls `onOpenChange`.
 
 </div>
 
@@ -161,82 +157,22 @@ it in place.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `StatusTag` for the condition something is in when that condition can change:
-completed, needs review, missed, in progress. It is the same component whether
-the system calculated the state or a person set it.
+```jsx
+import { StatusTag } from '@/components';
 
-Give it a `menu` where a person changes the status in place: attendance,
-engagement or a workflow status in a row. The tag becomes the trigger of a
-`DropdownMenu` and the rows are Status tags, each in a `ButtonItem`, with the current one `isSelected`.
-Leave `menu` off where nobody changes the status there.
+<StatusTag appearance="success">Completed</StatusTag>
+```
 
-Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
-`spacing="spacious"` (`32`) beside a heading.
-
-### Appearance guidance
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Neutral</td><td>Not started.</td></tr>
-<tr><td>Success</td><td>Done. Example: "Completed".</td></tr>
-<tr><td>Warning</td><td>Needs attention. Example: "Needs review".</td></tr>
-<tr><td>Danger</td><td>Failed or missed. Example: "Missed".</td></tr>
-<tr><td>Info</td><td>In progress. Example: "In progress".</td></tr>
-<tr><td>Discovery</td><td>New.</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a status inside a form that a Save button submits, use `Select`.
-- For a list that only reads and has nothing to pick, use `Popup`.
-- For a number on its own, use `CountTag`.
-- For a due or event date, use `DateTag`.
-- For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
-- For a category or subject or person, use `Tag` or `CompetencyTag`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Icon before.** Optional: a Font Awesome Free icon by name.
-2. **Label.** The condition, in a word or two. Past `maxWidth` it ends in an ellipsis and the full text is a tooltip.
-3. **Trailing metric.** Optional: a 16 `CountTag` nested inside, with its own appearance when it means something else.
-4. **Fill.** The appearance's tinted ground with its words and an inset edge one step darker.
-5. **Angle.** With a `menu` only: `angle-down`, and `angle-up` while the menu is open.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Without a menu, the only state: a label for the condition something is in.</td></tr>
-<tr><td>Hovered, pressed</td><td>Without a menu, none: it is a label. With a menu, the tone's hovered and pressed backgrounds.</td></tr>
-<tr><td>Focused</td><td>Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring.</td></tr>
-<tr><td>Open</td><td>With a menu only: drawn selected, on the pressed background, with the angle up.</td></tr>
-<tr><td>Loading</td><td>With a menu only: the content is hidden at <code>opacity: 0</code>, keeping its width, with one spinner centered over it.</td></tr>
-<tr><td>Disabled</td><td>Without a menu, none: a label is never dimmed. With a menu, the disabled background and text, with no opacity.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -258,6 +194,104 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `StatusTag` for the condition something is in when that condition can change: completed, needs review, missed, in progress. It is the same component whether the system calculated the state or a person set it.
+
+<DoDontPair
+    doExample={<StatusTag appearance="success">Complete</StatusTag>}
+    doCaption="Use success for a finished thing."
+    dontExample={<StatusTag appearance="danger">Complete</StatusTag>}
+    dontCaption="Don't use danger on a finished thing."
+/>
+
+Give it a `menu` where a person changes the status in place, such as attendance, engagement or workflow status in a row. The tag becomes the trigger of a `DropdownMenu`. The rows are Status tags, each in a `ButtonItem`, with the current one `isSelected`. Leave `menu` off where nobody changes the status there.
+
+A `material` takes the appearance color and the material edge. There is no brand material, because brand is not a status. There is no neutral material, so colored tags keep their meaning.
+
+### Appearance guidance
+
+<DocsTable>
+<thead>
+<tr><th>Appearance</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Neutral</td><td>Not started.</td></tr>
+<tr><td>Success</td><td>Done. Example: "Completed".</td></tr>
+<tr><td>Warning</td><td>Needs attention. Example: "Needs review".</td></tr>
+<tr><td>Danger</td><td>Failed or missed. Example: "Missed".</td></tr>
+<tr><td>Info</td><td>In progress. Example: "In progress".</td></tr>
+<tr><td>Discovery</td><td>New.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Icon before.** Optional: a Font Awesome Free icon by name.
+2. **Label.** The condition, in a word or two. Past `maxWidth` it ends in an ellipsis and the full text is a tooltip.
+3. **Trailing metric.** Optional: a 16 `CountTag` nested inside, with its own appearance when it means something else.
+4. **Fill.** The appearance's tinted ground with its words and an inset edge one step darker.
+5. **Angle.** With a `menu` only: `angle-down`, and `angle-up` while the menu is open. The tag keeps its box and tone, with equal padding on both sides.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Without a menu, the only state: a label for the condition something is in.</td></tr>
+<tr><td>Hovered, pressed</td><td>Without a menu, none: it is a label. With a menu, the tone's hovered and pressed backgrounds. The edge does not change.</td></tr>
+<tr><td>Focused</td><td>Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring.</td></tr>
+<tr><td>Open</td><td>With a menu only: drawn selected, on the pressed background, with the angle up.</td></tr>
+<tr><td>Loading</td><td>With a menu only: the content is hidden at <code>opacity: 0</code>, keeping its width, with one spinner centered over it. It keeps focus, and pressing it does nothing.</td></tr>
+<tr><td>Disabled</td><td>Without a menu, none: a label is never dimmed. With a menu, the disabled background and text, with no opacity. The edge does not change.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A status inside a form that a Save button submits</td><td><code>Select</code></td></tr>
+<tr><td>A list that only reads and has nothing to pick</td><td><code>Popup</code></td></tr>
+<tr><td>A number on its own</td><td><code>CountTag</code></td></tr>
+<tr><td>A due or event date</td><td><code>DateTag</code></td></tr>
+<tr><td>A change over time such as "▲ 3 vs last week"</td><td><code>ChangeTag</code></td></tr>
+<tr><td>A category or subject or person</td><td><code>Tag</code> or <code>CompetencyTag</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -266,16 +300,7 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 
 ### Match the appearance to the meaning.
 
-Color carries the verdict, so success never labels a problem. Each appearance
-means one thing (see the guidance above). There is no color prop; a category
-with a color is a `Tag`.
-
-<DoDontPair
-    doExample={<StatusTag appearance="success">Complete</StatusTag>}
-    doCaption="Success for a finished thing."
-    dontExample={<StatusTag appearance="danger">Complete</StatusTag>}
-    dontCaption="Danger on a finished thing."
-/>
+Color carries the verdict, so success never labels a problem. Each appearance means one thing, as listed under Usage. There is no color prop; a category with a color is a `Tag`.
 
 ### Keep labels to one or two words.
 
@@ -283,9 +308,9 @@ A status is read at a glance; a sentence belongs in the row text.
 
 <DoDontPair
     doExample={<StatusTag appearance="success">On track</StatusTag>}
-    doCaption="On track."
+    doCaption="Keep the label short, like On track."
     dontExample={<StatusTag appearance="success">Student is on track for the next session</StatusTag>}
-    dontCaption="A sentence in the tag."
+    dontCaption="Don't put a sentence in the tag."
 />
 
 ### Let a label longer than `maxWidth` end in an ellipsis with a Tooltip.
@@ -298,57 +323,55 @@ Two statuses on one object force people to decide which is true.
 
 <DoDontPair
     doExample={<FigureRow><span>Session 12</span><StatusTag appearance="success">Complete</StatusTag></FigureRow>}
-    doCaption="One status per row."
+    doCaption="Show one status per row."
     dontExample={<FigureRow><span>Session 12</span><StatusTag appearance="success">Complete</StatusTag><StatusTag appearance="warning">Needs review</StatusTag></FigureRow>}
-    dontCaption="Two competing statuses."
+    dontCaption="Don't show two competing statuses."
 />
 
 ### Nest a count instead of placing one beside it.
 
+A nested count reads as part of its status.
+
 <DoDontPair
     doExample={<StatusTag appearance="success" trailingMetric={38}>Completed</StatusTag>}
-    doCaption="One label; the number reads as part of it."
+    doCaption="Nest the number so it reads as one label."
     dontExample={<FigureRow><StatusTag appearance="success">Completed</StatusTag><CountTag value={38} /></FigureRow>}
-    dontCaption="Two labels that read as unrelated."
+    dontCaption="Don't place two labels that read as unrelated."
 />
 
 ### Give the metric its own appearance when it means something else.
 
-`trailingMetricAppearance` defaults to the Status tag's own appearance. Set it
-only when the number carries a different meaning from the status, such as a
-success status with a danger count of failures.
+`trailingMetricAppearance` defaults to the Status tag's own appearance. Set it only when the number means something else. For example, a success status can carry a danger count of failures.
 
 ### Add a menu where the status changes in place.
 
-A row full of `Select` fields is heavy for a value a person mostly reads and
-sometimes flips. Give the tag a `menu` there. Elsewhere, leave it a label.
+A row full of `Select` fields is heavy for a value a person mostly reads and sometimes flips. Give the tag a `menu` there. Elsewhere, leave it a label.
 
 <DoDontPair
     doExample={<FigureRow><span>Ana Ruiz</span><StatusTag appearance="success" menu={<><ButtonItem isSelected><StatusTag appearance="success">Present</StatusTag></ButtonItem><ButtonItem><StatusTag appearance="warning">Late</StatusTag></ButtonItem></>} aria-label="Attendance, Ana Ruiz: Present">Present</StatusTag></FigureRow>}
-    doCaption="A menu where the status is flipped in the row."
+    doCaption="Add a menu where people flip the status in the row."
     dontExample={<FigureRow><span>Session summary</span><StatusTag appearance="success" menu={<ButtonItem><StatusTag>Read-only note</StatusTag></ButtonItem>} aria-label="Summary: Complete">Complete</StatusTag></FigureRow>}
-    dontCaption="A menu that only reads is a Popup."
+    dontCaption="Don't use a menu to only show text; use Popup."
 />
 
 ### List the other statuses, each one a row.
 
-Each row is a Status tag in its own appearance, wrapped in a `ButtonItem`, with the
-same wording as the tag it stands for. The current one is `isSelected`. Picking one
-closes the menu.
+Each row is a Status tag in its own appearance, wrapped in a `ButtonItem`. Use the same wording as the tag it stands for. The current one is `isSelected`. Picking one closes the menu.
 
 ### Name the tag by field, record and status.
 
+People then know which value they are changing.
+
 <DoDontPair
     doExample={<StatusTag appearance="warning" menu={<ButtonItem isSelected><StatusTag appearance="warning">Late</StatusTag></ButtonItem>} aria-label="Attendance, Ana Ruiz: Late">Late</StatusTag>}
-    doCaption="A name with the field, the record and the status."
+    doCaption="Name the field, the record and the status."
     dontExample={<StatusTag appearance="warning" menu={<ButtonItem isSelected><StatusTag appearance="warning">Late</StatusTag></ButtonItem>} aria-label="Late">Late</StatusTag>}
-    dontCaption="A name that does not say which field or record."
+    dontCaption="Don't leave out which field or record it is."
 />
 
 ### Use spacious beside buttons.
 
-Use `spacing="spacious"` so the heights line up with the buttons around the
-tag, and `default` in table rows and lists.
+Use `spacing="spacious"` (`32`) beside buttons or a heading, so heights line up. Use `spacing="default"` (`20`) in rows, lists, tables and sentences.
 
 </div>
 
@@ -374,25 +397,23 @@ tag, and `default` in table rows and lists.
 
 ## Accessibility
 
-- **Read as its text.** Without a `menu`, a Status tag is a `span` with no role, so a screen reader
-  announces its text and nothing suggests it can be pressed. An `onClick` is
-  dropped with a development warning.
-- **A button with a menu.** With a `menu` it is a `button` with `aria-haspopup="menu"`
-  and `aria-expanded`. Its name is the `aria-label`, "field, record: status", so
-  a truncated label stays readable through the name and the menu. The name
-  contains the status on the tag. A label that leaves the status out is led by it.
-- **Keyboard.** Enter, Space and ArrowDown open the menu, arrows move through the
-  rows, and Escape closes it and returns focus to the tag.
-- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
-  `aria-disabled`, so picking a status by keyboard leaves focus on the tag.
-- **Not a tab stop, unless truncated.** When the label is clipped, the Status tag
-  takes focus so a keyboard user can reach the tooltip holding the full text;
-  pointer users get the same tooltip on hover. The full text is always in the
-  DOM, so a screen reader hears all of it.
-- **Not color alone.** A state can add `iconBefore` where color alone is
-  not enough. Icons are decorative and hidden from assistive technology.
-- **An edge on any surface.** The inset border keeps a pale fill visible
-  on white and on gray; in forced-colors mode it becomes a real border.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Enter, Space, ArrowDown</td><td>Open the menu.</td></tr>
+<tr><td>Arrow keys</td><td>Move through the rows.</td></tr>
+<tr><td>Escape</td><td>Closes the menu and returns focus to the tag.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Read as its text.** Without a `menu`, the tag is a `span` with no role. A screen reader announces its text, and nothing suggests it can be pressed. An `onClick` is dropped with a development warning.
+- **A button with a menu.** With a `menu` it is a `button` with `aria-haspopup="menu"` and `aria-expanded`. Its name is the `aria-label`, "field, record: status", so a truncated label stays readable through the name and menu. The name contains the status on the tag. A label that leaves the status out is led by it.
+- **Focus while saving.** With `isLoading` the tag carries `aria-busy` and `aria-disabled`, so a keyboard pick leaves focus on the tag.
+- **Truncated labels.** A clipped tag takes focus so keyboard users can reach the tooltip with the full text. Pointer users get the same tooltip on hover. The full text stays in the DOM, so screen readers hear all of it.
+- **Not color alone.** Add `iconBefore` where color alone is not enough. Icons are decorative and hidden from assistive technology.
+- **Edge.** The inset border keeps a pale fill visible on white and gray. In forced-colors mode it becomes a real border.
 
 </div>
 
@@ -404,6 +425,7 @@ tag, and `default` in table rows and lists.
 - `DropdownMenu`: use when writing the rows of `menu`, which are `ButtonItem`s.
 - `Select`: use when letting a person change a status in a form that a Save button submits.
 - `Spinner`: use when something other than a status tag is saving; the tag draws its own while a change saves.
+
 
 </div>
 

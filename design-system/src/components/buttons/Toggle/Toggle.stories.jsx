@@ -5,6 +5,7 @@ import { expectFocusRing, expectHovered, expectNoEdge, expectPressed, expectSele
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { LONG_SENTENCE, expectInsideWell } from '../../_internal/overflowPlays';
 import Toggle, { TOGGLE_APPEARANCES, TOGGLE_SPACINGS } from './Toggle';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-2xl) var(--inline-2xl)', alignItems: 'center' };
 const toggle = (canvasElement, name) => within(canvasElement).getByRole('button', { name });
@@ -20,7 +21,7 @@ export default {
             description: { component: 'A button that stays pressed until it is pressed again.' },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Toggle, {
         text: { control: 'text', table: { category: 'Content' } },
         children: { table: { disable: true } },
         iconBefore: { control: 'text', table: { category: 'Content' } },
@@ -36,7 +37,7 @@ export default {
         onClick: { control: false, table: { category: 'Events' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
         testId: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
     args: { text: 'Pin', iconBefore: 'thumbtack', onPressedChange: fn() },
 };
 

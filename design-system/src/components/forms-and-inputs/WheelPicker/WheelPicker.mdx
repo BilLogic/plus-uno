@@ -12,7 +12,7 @@ import {
 <Meta of={WheelPickerStories} tags={['dev']} />
 
 <Title />
-Picks one choice by scrolling it to the middle.
+A wheel picker is a list for one choice. People scroll it to the middle to pick it.
 
 <DocsTabs of={WheelPickerStories}>
 
@@ -27,6 +27,14 @@ Picks one choice by scrolling it to the middle.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={WheelPickerStories.InUse} title="Session length" description="Use it for a short ordered set: scroll, press a row or use the arrows." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## State
 
 <ComponentExample of={WheelPickerStories.Disabled} title="Disabled" description="The choice cannot change." />
@@ -35,9 +43,9 @@ Picks one choice by scrolling it to the middle.
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={WheelPickerStories.InUse} title="Session length" description="Scroll, press a row, or use the arrows." />
+`onValueChange` runs when another option is chosen.
 
 </div>
 
@@ -56,46 +64,32 @@ Picks one choice by scrolling it to the middle.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `WheelPicker` yet. It fits a short ordered set picked on a phone, such as a session length.
+`label` is required and names the list.
 
-</div>
+```jsx
+import { WheelPicker } from '@/components';
 
-<div className="sb-ds-doc-section">
+<WheelPicker
+    label="Session length"
+    options={[
+        { value: '30', label: '30 minutes' },
+        { value: '60', label: '60 minutes' },
+    ]}
+    value={length}
+    onValueChange={setLength}
+/>
+```
 
-## Alternatives
-
-- For most choices from a list, use `Select`.
-- For a few choices side by side, use `SegmentedControl`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **List.** Five rows show, fading at the ends.
-2. **Band.** The middle row, which is the choice.
-
-### Keyboard
-
-<DocsTable>
-<thead>
-<tr><th>Key</th><th>Action</th></tr>
-</thead>
-<tbody>
-<tr><td>Up and down arrows</td><td>Choose the previous or next option.</td></tr>
-<tr><td>Home and End</td><td>Choose the first or last.</td></tr>
-<tr><td>Typing</td><td>Jumps to a matching option.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -106,6 +100,49 @@ No PLUS screen uses `WheelPicker` yet. It fits a short ordered set picked on a p
 <tbody>
 <tr><td>Row</td><td><code>--control-lg</code>, <code>--body-default</code>, <code>--ds-text</code>, <code>--ds-text-subtle</code></td></tr>
 <tr><td>Band</td><td><code>--ds-background-selected</code>, <code>--radius-control-md</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `WheelPicker` for a short ordered set picked on a phone, such as a session length. No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **List.** Five rows show, fading at the ends.
+2. **Band.** The middle row, which is the choice.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Most choices from a list</td><td><code>Select</code></td></tr>
+<tr><td>A few choices side by side</td><td><code>SegmentedControl</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -124,6 +161,19 @@ People scroll past neighbors, so sort by time or size.
 <div className="sb-ds-doc-section">
 
 ## Accessibility
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Up and down arrows</td><td>Choose the previous or next option.</td></tr>
+<tr><td>Home and End</td><td>Choose the first or last.</td></tr>
+<tr><td>Typing</td><td>Jumps to a matching option.</td></tr>
+</tbody>
+</DocsTable>
 
 - **A listbox.** A screen reader hears the name, the option and whether it is chosen.
 

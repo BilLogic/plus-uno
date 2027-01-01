@@ -33,7 +33,7 @@ export const figmaMeta = {
 <Meta of={CommandMenuStories} tags={['dev']} />
 
 <Title />
-Search for an action and run it from the keyboard.
+A command menu is a searchable list of actions in a dialog. People find an action and run it from the keyboard.
 
 <DocsTabs of={CommandMenuStories}>
 
@@ -48,9 +48,17 @@ Search for an action and run it from the keyboard.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={CommandMenuStories.InUse} title="Button trigger and shortcut" description="Open the menu with a button and a global shortcut; focus returns to the button on close." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Content
 
-<ComponentExample of={CommandMenuStories.Shortcuts} title="Shortcuts" description="Actions can show a keyboard shortcut on the right that runs while the menu is open." />
+<ComponentExample of={CommandMenuStories.Shortcuts} title="Shortcuts" description="Give an action a shortcut when people should run it by key while the menu is open." />
 
 </div>
 
@@ -58,7 +66,7 @@ Search for an action and run it from the keyboard.
 
 ## Size and layout
 
-<ComponentExample of={CommandMenuStories.Narrow} title="Narrow space" description="Fits inside tight containers without overflowing the frame." />
+<ComponentExample of={CommandMenuStories.Narrow} title="Narrow space" description="Expect the menu to fit a tight container without overflowing the frame." />
 
 </div>
 
@@ -66,17 +74,17 @@ Search for an action and run it from the keyboard.
 
 ## State
 
-<ComponentExample of={CommandMenuStories.Suggested} title="Suggested" description="Before typing, suggested actions appear under group headings with the first row highlighted." />
+<ComponentExample of={CommandMenuStories.Suggested} title="Suggested" description="Before someone types, suggested actions show under group headings with the first row highlighted." />
 
-<ComponentExample of={CommandMenuStories.Typing} title="Typing" description="Typing hides group headings, filters across all actions, and marks matching text." />
+<ComponentExample of={CommandMenuStories.Typing} title="Typing" description="While someone types, headings hide, all actions are filtered and matching text is marked." />
 
 <ComponentExample of={CommandMenuStories.NoMatches} title="No matches" description="When nothing matches the query, a status message names the search text." />
 
-<ComponentExample of={CommandMenuStories.Loading} title="Loading" description="Shows a spinner in the search field and Searching while remote results are on their way." />
+<ComponentExample of={CommandMenuStories.Loading} title="Loading" description="While remote results are on their way, the search field shows a spinner and Searching." />
 
-<ComponentExample of={CommandMenuStories.Running} title="Running" description="When an action returns a Promise, the row shows a spinner and the menu stays open until it settles." />
+<ComponentExample of={CommandMenuStories.Running} title="Running" description="While an action is still working, its row shows a spinner and the menu stays open." />
 
-<ComponentExample of={CommandMenuStories.Unavailable} title="Unavailable" description="Disabled actions stay visible, use disabled text color, and are skipped by keyboard movement." />
+<ComponentExample of={CommandMenuStories.Unavailable} title="Unavailable" description="When an action is disabled, it stays visible in muted text and arrow keys skip it." />
 
 </div>
 
@@ -84,15 +92,15 @@ Search for an action and run it from the keyboard.
 
 ## Overflow
 
-<ComponentExample of={CommandMenuStories.LongList} title="Long list" description="Long lists scroll inside the menu while the search field stays pinned at the top." />
+<ComponentExample of={CommandMenuStories.LongList} title="Long list" description="Expect a long list to scroll inside the menu while the search field stays pinned." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={CommandMenuStories.InUse} title="Button trigger and shortcut" description="A button opens the menu alongside a global keyboard shortcut, and focus returns to the button when it closes." />
+`onOpenChange` fires when the menu opens or closes, `onAction` when an action runs, and `onQueryChange` when the search text changes.
 
 </div>
 
@@ -119,53 +127,36 @@ Search for an action and run it from the keyboard.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `CommandMenu` where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path. No PLUS screen uses it yet.
+`onOpenChange` receives `(open, details)` from a shortcut, an action press, Escape or an outside click.
+`onAction` receives `(value, details)`. If it returns a Promise, the menu stays open with a row spinner until it settles.
+`onQueryChange` receives `(query, details)` when the search text changes.
 
-</div>
+```jsx
+import { CommandMenu } from '@/components';
 
-<div className="sb-ds-doc-section">
+const [open, setOpen] = useState(false);
 
-## Alternatives
+<CommandMenu
+    open={open}
+    onOpenChange={setOpen}
+    shortcut="mod+k"
+    actions={actions}
+    onAction={async (value) => {
+        await runAction(value);
+    }}
+/>
+```
 
-- For finding a record on the current page, use `SearchField`.
-- For a short list of actions tied to one item or button, use `DropdownMenu`.
-- For choosing one value in a form field, use `Select`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Search.** A search field pinned at the top that filters actions and shows a loading spinner or clear button.
-2. **Groups.** Optional headings that organize suggested actions before the person starts typing.
-3. **Action.** A row with an optional icon, label, highlighted match text, and pending spinner.
-4. **Shortcut.** An optional key combination shown on the right side of an action row.
-5. **Key hints.** A footer row showing arrow, Enter, and Esc hints while the search field is empty.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Suggested</td><td>Shows <code>suggestedActions</code> under group headings with key hints at the bottom.</td></tr>
-<tr><td>Typing</td><td>Hides group headings and key hints, filters <code>actions</code>, and highlights matched text.</td></tr>
-<tr><td>No matches</td><td>Hides the list padding and displays a status message for the current query.</td></tr>
-<tr><td>Loading</td><td>Replaces the search icon with a spinner and displays Searching when empty.</td></tr>
-<tr><td>Running</td><td>Marks the pressed row busy with a spinner and keeps the menu open until the Promise settles.</td></tr>
-<tr><td>Unavailable</td><td>Renders disabled actions with disabled text color and skips them on arrow navigation.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -183,6 +174,75 @@ Use `CommandMenu` where people repeat the same few tasks or jump between pages m
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `CommandMenu` for repeating a few tasks or jumping between pages many times a day, from the keyboard.
+No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Search.** A search field pinned at the top that filters actions. It shows a loading spinner or a clear button.
+2. **Groups.** Optional headings that organize suggested actions before someone starts typing.
+3. **Action.** A row with an optional icon, a label, highlighted match text and a pending spinner.
+4. **Shortcut.** An optional key combination on the right side of an action row.
+5. **Key hints.** A footer row of arrow, Enter and Esc hints, shown while the search field is empty.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Suggested</td><td>Shows <code>suggestedActions</code> under group headings with key hints at the bottom.</td></tr>
+<tr><td>Typing</td><td>Hides group headings and key hints, filters <code>actions</code>, and highlights matched text.</td></tr>
+<tr><td>No matches</td><td>Hides the list padding and displays a status message for the current query.</td></tr>
+<tr><td>Loading</td><td>Replaces the search icon with a spinner and displays Searching when empty.</td></tr>
+<tr><td>Running</td><td>Marks the pressed row busy with a spinner and keeps the menu open until the Promise settles.</td></tr>
+<tr><td>Unavailable</td><td>Renders disabled actions with disabled text color and skips them on arrow navigation.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Finding a record on the current page</td><td><code>SearchField</code></td></tr>
+<tr><td>A short list of actions tied to one item or button</td><td><code>DropdownMenu</code></td></tr>
+<tr><td>Choosing one value in a form field</td><td><code>Select</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -191,11 +251,11 @@ Use `CommandMenu` where people repeat the same few tasks or jump between pages m
 
 ### Pair the shortcut with a visible button.
 
-The page chooses the `shortcut` prop and also renders a button that opens the menu, because a keyboard shortcut cannot be seen on screen.
+Set `shortcut`, and also show a button that opens the menu. A keyboard shortcut cannot be seen on screen.
 
 ### Suggest what is due first.
 
-Use `suggestedActions` to surface timely tasks and common destinations before the person types a character.
+Use `suggestedActions` to show timely tasks and common destinations before someone types.
 
 ### Never make it the only way to an action.
 
@@ -207,21 +267,7 @@ A `shortcut` on an action row only fires while the menu is open, so register any
 
 ### Show errors with a Flag.
 
-If an async `onAction` promise rejects, the menu stays open so the person can try again, and the page should explain what went wrong in a `Flag`.
-
-```jsx
-const [open, setOpen] = useState(false);
-
-<CommandMenu
-    open={open}
-    onOpenChange={setOpen}
-    shortcut="mod+k"
-    actions={actions}
-    onAction={async (value) => {
-        await runAction(value);
-    }}
-/>
-```
+If an async `onAction` promise rejects, the menu stays open so people can try again. Explain what went wrong in a `Flag`.
 
 </div>
 
@@ -246,13 +292,23 @@ const [open, setOpen] = useState(false);
 
 ## Accessibility
 
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Up and Down arrows</td><td>Move the highlight through the list while focus stays in the search field. Disabled rows are skipped.</td></tr>
+<tr><td>Enter</td><td>Runs the highlighted action.</td></tr>
+<tr><td>Tab</td><td>Can move focus to a list that scrolls, which then shows the focus ring inside its edge.</td></tr>
+<tr><td>Escape</td><td>Clears typed text first. On an empty field, closes the menu.</td></tr>
+</tbody>
+</DocsTable>
+
 - **One combobox.** The search input acts as a single combobox tied to the listbox of matching actions.
-- **Keyboard highlight.** Up and down arrows move the active highlight through the list while focus stays in the search field. Tab can move focus to a list that scrolls, which then shows the focus ring inside its edge.
-- **Skips unavailable actions.** Disabled rows remain discoverable but are skipped when moving with arrow keys.
-- **Two-step Escape.** Pressing Esc clears typed text first; pressing Esc again on an empty field closes the menu.
+- **Skips unavailable actions.** Disabled rows remain discoverable.
 - **Focus restoration.** Closing the menu returns focus to the button or element that opened it.
-- **Announced shortcuts.** Row shortcuts are exposed with `aria-keyshortcuts` so screen readers announce them with the action.
-- **Live result status.** Result counts, loading status, and empty messages are announced through live status updates.
+- **Announced shortcuts.** Row shortcuts use `aria-keyshortcuts`, so screen readers announce them with the action.
+- **Live result status.** Result counts, loading status and empty messages are announced through live status updates.
 
 </div>
 

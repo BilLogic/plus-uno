@@ -58,13 +58,21 @@ A wrapping row of `Suggestion` tags offering first prompts. Selecting a starter 
 
 <div className="sb-ds-doc-section">
 
-## Behavior
+## State
+
+<ComponentExample of={PromptStartersStories.EmptyRendersNothing} title="Empty" description={<>An empty <code>starters</code> array renders nothing: no empty group, no placeholder.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onSelect` runs when a person presses a starter.
 
 <ComponentExample of={PromptStartersStories.SelectHandsBackTheStarter} title="Select" description={<>Pressing a tag calls <code>onSelect</code> with the whole starter (<code>id</code>, <code>label</code> and <code>text</code>) and nothing else.</>} />
 
 <ComponentExample of={PromptStartersStories.FillsThePromptInput} title="Fills the prompt input" description={<>The common pattern: <code>onSelect</code> puts the starter's <code>text</code> into a <code>PromptInput</code> for a person to read and send.</>} />
-
-<ComponentExample of={PromptStartersStories.EmptyRendersNothing} title="Empty" description={<>An empty <code>starters</code> array renders nothing: no empty group, no placeholder.</>} />
 
 </div>
 
@@ -96,6 +104,43 @@ A wrapping row of `Suggestion` tags offering first prompts. Selecting a starter 
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { PromptStarters } from '@/components';
+
+<PromptStarters label="Suggested prompts" starters={starters} onSelect={(starter) => setDraft(starter.text)} />
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Gap</td><td><code>--stack-md</code> between tags and between rows, the same gap as a tag row.</td></tr>
+<tr><td>Starter</td><td>A <code>Suggestion</code>, so its edge, words, grounds and focus ring are Suggestion's tokens.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -104,10 +149,16 @@ A wrapping row of `Suggestion` tags offering first prompts. Selecting a starter 
 
 ## Usage
 
-Use `PromptStarters` before a person types into an empty chat, new reflection or
-blank prompt field. For a single follow-up during a conversation, use `Suggestion`.
+Use `PromptStarters` for offering first prompts before a person types into an empty chat, new reflection or blank prompt field.
 
-Starters are prompts, not answers: in AI chat, picking one puts its text in the field, where the person can edit it before sending.
+<DoDontPair
+    doExample={<PromptStarters label="Suggested prompts" starters={[{ id: 'summarize', label: 'Summarize this session', text: 'Summarize Maya\'s last two sessions and suggest what to practice next.' }]} onSelect={() => {}} />}
+    doCaption="Give a longer prompt a short label."
+    dontExample={<PromptStarters label="Suggested prompts" starters={[{ id: 'summarize', label: 'Summarize Maya\'s last two sessions and suggest what to practice next', text: 'Summarize Maya\'s last two sessions and suggest what to practice next.' }]} onSelect={() => {}} />}
+    dontCaption="Don't use the whole prompt as the label."
+/>
+
+Starters are prompts, not answers. In AI chat, picking one puts its text in the field, where the person can edit it before sending.
 
 </div>
 
@@ -115,8 +166,15 @@ Starters are prompts, not answers: in AI chat, picking one puts its text in the 
 
 ## Alternatives
 
-- For a single follow-up during a conversation, use `Suggestion`.
-- For the field a selected starter fills, use `PromptInput`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A single follow-up during a conversation</td><td><code>Suggestion</code></td></tr>
+<tr><td>The field a selected starter fills</td><td><code>PromptInput</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -126,6 +184,9 @@ Starters are prompts, not answers: in AI chat, picking one puts its text in the 
 
 1. **Group.** A wrapping row with <code>role="group"</code>, named by the required <code>label</code>.
 2. **Starter.** A prompt <code>Suggestion</code> per entry in <code>starters</code>: the sparkle wand, the short <code>label</code> on the tag, and the longer <code>text</code> it stands for.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -140,17 +201,7 @@ Starters are prompts, not answers: in AI chat, picking one puts its text in the 
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Gap</td><td><code>--stack-md</code> between tags and between rows, the same gap as a tag row.</td></tr>
-<tr><td>Starter</td><td>A <code>Suggestion</code>, so its edge, words, grounds and focus ring are Suggestion's tokens.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -162,22 +213,15 @@ Starters are prompts, not answers: in AI chat, picking one puts its text in the 
 
 Use a few words for `label` and put the full request in `text`.
 
-<DoDontPair
-    doExample={<PromptStarters label="Suggested prompts" starters={[{ id: 'summarize', label: 'Summarize this session', text: 'Summarize Maya\'s last two sessions and suggest what to practice next.' }]} onSelect={() => {}} />}
-    doCaption="A short label for a longer prompt."
-    dontExample={<PromptStarters label="Suggested prompts" starters={[{ id: 'summarize', label: 'Summarize Maya\'s last two sessions and suggest what to practice next', text: 'Summarize Maya\'s last two sessions and suggest what to practice next.' }]} onSelect={() => {}} />}
-    dontCaption="The whole prompt as the label."
-/>
-
 ### Offer a few.
 
 A few starters fit a row and can be read at a glance. The row wraps, so a long list buries the best ones.
 
 <DoDontPair
     doExample={<PromptStarters label="Suggested prompts" starters={[{ id: 'summarize', label: 'Summarize this session', text: 'Summarize this session for the family.' }, { id: 'plan', label: 'Plan next steps', text: 'What should we cover next session?' }, { id: 'explain', label: 'Explain this concept', text: 'Explain this in simpler terms.' }]} onSelect={() => {}} />}
-    doCaption="A few starters to choose from."
+    doCaption="Offer a few starters to choose from."
     dontExample={<PromptStarters label="Suggested prompts" starters={[{ id: 'summarize', label: 'Summarize this session', text: 'Summarize this session for the family.' }, { id: 'plan', label: 'Plan next steps', text: 'What should we cover next session?' }, { id: 'explain', label: 'Explain this concept', text: 'Explain this in simpler terms.' }, { id: 'practice', label: 'Suggest practice', text: 'Suggest what to practice next.' }, { id: 'family', label: 'Draft a family note', text: 'Draft a note to the family.' }, { id: 'compare', label: 'Compare sessions', text: 'Compare the last two sessions.' }, { id: 'goals', label: 'Review goals', text: 'Review the student goals.' }, { id: 'quiz', label: 'Make a quiz', text: 'Make a short quiz on this topic.' }]} onSelect={() => {}} />}
-    dontCaption="So many starters the row becomes a wall."
+    dontCaption="Don't offer so many that the row becomes a wall."
 />
 
 ### Write each label as a request.
@@ -186,9 +230,9 @@ The label says what the person is asking for, starting with a verb.
 
 <DoDontPair
     doExample={<PromptStarters label="Suggested prompts" starters={[{ id: 'plan', label: 'Plan next steps', text: 'What should we cover next session?' }, { id: 'explain', label: 'Explain this concept', text: 'Explain this in simpler terms.' }]} onSelect={() => {}} />}
-    doCaption="Labels that read as requests."
+    doCaption="Write labels that read as requests."
     dontExample={<PromptStarters label="Suggested prompts" starters={[{ id: 'plan', label: 'Next steps', text: 'What should we cover next session?' }, { id: 'explain', label: 'Concepts', text: 'Explain this in simpler terms.' }]} onSelect={() => {}} />}
-    dontCaption="Topic names that don't say what will be asked."
+    dontCaption="Don't use topic names that hide what will be asked."
 />
 
 ### Let `onSelect` decide what happens.

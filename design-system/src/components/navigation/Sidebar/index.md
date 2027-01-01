@@ -22,22 +22,17 @@ Also asked as: left nav, side nav, side navigation.
 
 ## Usage
 
-Use `Sidebar` for the app's main areas. `Sidebar` (`@/components`) fills the
-rail from the role's config (`user`), and a prototype passes `groups` to add
-or override its own areas by `id` while keeping the role's navigation. The
-Frame decides whether it docks, collapses or floats; this page covers what is
-inside it. Every default Frame passes one, `sidebar={<Sidebar user activeId />}`,
-even when the brief names no navigation: see Frame.
+Use `Sidebar` for the app's main areas.
+The Frame decides whether it docks, collapses or floats; this page covers what is inside it.
+Every default Frame shows one, even when the brief names no navigation: see Frame.
 
-A record with stages (a session) or a multi-step task swaps the Sidebar's
-content for an **inner sidebar**: pass `inner` (`areaLabel`, `rows`, and an
-optional `switcher`) and `onBack`. Only the content swaps; the logo row and
-the page stay where they are. The inner sidebar draws no account row, so Profile,
-Help Center, Log out and the Inbox bell are reachable only through Back. A record without stages, such as
-a student, keeps the main Sidebar with a breadcrumb.
+A record with stages (a session) or a multi-step task swaps the Sidebar's content for an **inner sidebar**.
+Only the content swaps; the logo row and the page stay where they are.
+The inner sidebar draws no account row. Profile, Help Center, Log out and the Inbox bell are reachable only through Back.
+A record without stages, such as a student, keeps the main Sidebar with a breadcrumb.
 
-Content is data. The Sidebar draws the `groups` it is given and never changes
-the URL: the caller handles `onSelect` and decides which groups a role sees.
+Do: Show the Toolkit locked, with a line saying what unlocks it.
+Don't: Don't leave the Toolkit out; nothing says it is coming.
 
 ## Motion
 
@@ -62,11 +57,11 @@ The Sidebar marks one current page. `activeId` takes one id, so exactly one row 
 
 ### Keep every row icon outlined. {#keep-every-row-icon-outlined}
 
-Rows draw regular-style icons in the one subtle icon color, and a selected row shows its fill with the selected icon color, never a solid icon. A brand mark such as Slack is the only exception: it keeps its brand glyph.
+Rows draw regular-style icons in the one subtle icon color. A selected row shows its fill and the selected icon color, never a solid icon. A brand mark such as Slack is the only exception: it keeps its brand glyph.
 
 ### Highlight the ancestor without a fill when a child tab is selected. {#highlight-the-ancestor-without-a-fill-when-a-child-tab-is-selected}
 
-A parent of the current page shows it without competing: when one of a row's tabs is selected, the tab takes the fill and the row goes to ink without it.
+A parent of the current page shows it without competing. When one of a row's tabs is selected, the tab takes the fill and the row goes to ink without it.
 
 ### Pass every open tab; the Sidebar folds them. {#pass-every-open-tab-the-sidebar-folds-them}
 
@@ -74,35 +69,43 @@ Past three open tabs the rest go behind Show n more. Hold them with `useOpenTabs
 
 ### Name the area in a word or two. {#name-the-area-in-a-word-or-two}
 
-Do: Sessions and Students: one word each, read at a glance.
-Don't: A sentence for a label truncates and hides the area's name.
+Use one word where it says enough.
+
+Do: Name each area in one word, read at a glance.
+Don't: Don't use a sentence; it truncates and hides the area's name.
 
 ### Lock the Toolkit during onboarding, never hide it. {#lock-the-toolkit-during-onboarding-never-hide-it}
 
-The Sidebar writes the line itself from the group's title: "Complete your assigned training to unlock the Toolkit". It wraps, sits above the rows it explains, and shows wherever the Sidebar shows: docked, peeking, or opened over the page on a phone. Don't add a Tooltip that says it again. While the Sidebar is closed, its rows and the line are both away; a press on the toggle brings them back.
-
-Do: The Toolkit shows, locked, and a line says what unlocks it.
-Don't: With the Toolkit left out, nothing says it is coming.
+The Sidebar writes the line itself from the group's title: "Complete your assigned training to unlock the Toolkit". It wraps and sits above the rows it explains. It shows wherever the Sidebar shows: docked, peeking or over the page on a phone. Don't add a Tooltip that says it again. While the Sidebar is closed, its rows and the line are both away; a press on the toggle brings them back.
 
 ### Name a tab by when and who. {#name-a-tab-by-when-and-who}
 
-Do: The time and the teacher; the school is in the tooltip.
-Don't: Everything in the label, and the time is cut off.
+Put the time and the teacher in a tab's label.
+
+Do: Put the time and teacher in the label, the school in the tooltip.
+Don't: Don't put everything in the label; the time gets cut off.
 
 ## Accessibility
 
-- The Sidebar is a `nav` named by `label`, Main by default. A titled group is a `group` named by its title.
-- The selected row or tab carries `aria-current="page"`, so selection never rests on the fill alone.
-- A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does "Show n more"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.
-- "Show n more" and "Show less" announce how many tabs show, "Showing 7 of 7 tabs", and keep focus.
-- A locked group is described by its line, "Complete your assigned training to unlock the Toolkit", so the reason belongs to the group and no row repeats it. The lock is named "Locked" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.
-- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row.
-- The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
-- The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
-- A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
-- In the inner sidebar, focus lands on Back when it opens and returns to the open row when Back closes it. Back, then the context menu, then each row are reached with Tab; Enter picks a row.
-- The swap slides 12 and fades. With reduced motion it only fades.
-- Chevrons turn with their section. With reduced motion they fade at the new angle.
+| Key | Result |
+| --- | --- |
+| Tab | In the inner sidebar, reaches Back, then the context menu, then each row. |
+| Enter or Space | Opens or closes a section title or "Show n more". |
+| Enter (inner sidebar) | Picks a row. |
+| Delete or Backspace | Closes the focused tab. Focus moves to the next tab, else the one before, else the tab's row. |
+| Ctrl+[ (Cmd+[ on a Mac) | The shortcut of the toggle, named "Close sidebar", which announces it. |
+
+- **Landmark.** The Sidebar is a `nav` named by `label`, Main by default. A titled group is a `group` named by its title.
+- **Selection.** The selected row or tab carries `aria-current="page"`, so selection never rests on the fill alone.
+- **Section titles.** Each is a button that reports whether its rows are expanded and points at them. Titles and "Show n more" are built on ui-sdk's Collapsible. The account button opens its menu on ui-sdk's menu.
+- **Show more.** "Show n more" and "Show less" announce how many tabs show, "Showing 7 of 7 tabs", and keep focus.
+- **Locked group.** Its line, "Complete your assigned training to unlock the Toolkit", describes the group, so no row repeats it. The lock is named "Locked" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.
+- **Closing tabs.** Close moves focus as Delete does, and Close all moves it to the row.
+- **Toggle.** The toggle reports that the Sidebar is expanded.
+- **Account button.** Its name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
+- **Counts.** A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
+- **Inner sidebar focus.** Focus lands on Back when it opens and returns to the open row when Back closes it.
+- **Motion.** The swap slides 12 and fades. With reduced motion it only fades. Chevrons turn with their section; with reduced motion they fade at the new angle.
 
 ## Related
 
@@ -120,7 +123,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagi
 5. **Open tabs.** Records a person opened, such as a session or a student, under their row on a thread, one unbroken line of one shade. Three show, then Show n more.
 6. **Account row.** The avatar and the name, which open the account menu (the name and the role as its header, then Profile, Help Center, Log out), and the bell with its unread count, which opens the Inbox beside the Sidebar, under a divider. The main Sidebar only; the inner sidebar has none.
 
-Every part sits on one grid: icon centers on x `32`, labels start on x `48`, trailing slots center on x `208`, and section titles start on x `20`. The redline spec checking these anchors lives beside the component in `design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs`.
+Every part sits on one grid. Icon centers are on x `32` and labels start on x `48`. Trailing slots center on x `208`, and section titles start on x `20`.
 
 ### States
 
@@ -134,6 +137,23 @@ Every part sits on one grid: icon centers on x `32`, labels start on x `48`, tra
 | Selected | The selected fill, ink text and icon and the medium weight, with `aria-current="page"`. A selected tab takes the fill and its row goes to ink without it. |
 | Locked | While `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock, a line under its title that says what unlocks it, and its rows in the subtlest text, with no hover and no press. It never collapses, so the line always shows. |
 | Collapsed | A collapsed section hides its rows and turns its angle right. Collapsed sections are remembered per person under `storageKey`. |
+
+Docked, collapsed, peeking and overlay are the Frame's states (peeking or overlay, the Sidebar is solid), on the Frame page.
+
+## Setup
+
+`Sidebar` fills the rail from the role's config (`user`). A prototype passes `groups` to add or override its own areas by `id`, keeping the role's navigation.
+Every default Frame passes one as `sidebar={<Sidebar user activeId />}`.
+A row press calls `onSelect`, a tab press `onSelectTab`, Close `onCloseTab`, Close all `onCloseAllTabs` and Back `onBack`.
+For an inner sidebar, pass `inner` (`areaLabel`, `rows` and an optional `switcher`) and `onBack`.
+Content is data. The Sidebar draws the `groups` it is given and never changes the URL. The caller handles `onSelect` and decides which groups a role sees.
+The redline spec for the grid anchors is `design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs`.
+
+```jsx
+import { Sidebar } from '@/components';
+
+<Sidebar user="tutor" activeId="sessions" onSelect={handleSelect} />
+```
 
 ### Tokens
 
@@ -155,8 +175,6 @@ The Sidebar's width, 240, belongs to the Frame: see Frame.
 | Account row | 8 above: `--stack-md`; 12 below and at the start: `--frame-sidebar-pad`; 16 at the end: `--pad-x-lg`. |
 | Account row divider | `--ds-border`. |
 
-Docked, collapsed, peeking and overlay are the Frame's states (peeking or overlay, the Sidebar is solid), on the Frame page.
-
 ## Content guidelines
 
 | Do | Don't |
@@ -168,63 +186,66 @@ Docked, collapsed, peeking and overlay are the Frame's states (peeking or overla
 
 ## Examples
 
-- **Supervisor** (Appearance). Home and Slack, Training, the Toolkit and Admin, with two Sessions tabs and one Students tab.
-- **Tutor** (Appearance). Home and Slack, Training and the Toolkit, with no Admin: which groups a role sees is the caller's config.
-- **Prototype areas** (Appearance). A prototype passes groups to Sidebar to add its own area to the role's config and select it.
-- **Section titles** (Behavior). Each titled group has a 32 title row; the collapse angle shows after the title on hover and focus.
-- **No tabs** (Behavior). Sessions and Students are plain rows.
-- **A few tabs** (Behavior). Each open tab sits under its row on the thread, and only the last one turns.
-- **Many tabs** (Behavior). Three tabs show, then Show n more, which takes the turn.
-- **Overflow** (Behavior). Truncate: an open tab whose label is longer than the row ends in an ellipsis, and its full text opens in a Tooltip on hover and focus, only while it is clipped.
-- **Inner sidebar** (Behavior). A record with stages (a session) or a multi-step task swaps the Sidebar's content: one full-width Back button with the area name centered, an optional context menu, then text-only rows.
-- **Open row** (Behavior). Back shows the main Sidebar. What you left sits as one open row under its area, a task under Home with its progress. The page stays put.
-- **Student breadcrumb** (Behavior). A record without stages keeps the main Sidebar. The student sits as an open row under Students, and the page's Breadcrumb says where they are.
-- **Steps of a task** (Behavior). A done step ticks and stays pressable; a step past your answers takes the disabled color, does nothing, and says why in a tooltip. The layout around it is on Frame.
-- **Account row** (Behavior). The initials avatar and the name open the account menu, headed by the name and the role; the bell, with its unread count, opens the Inbox.
-- **Tab at rest** (State). An open tab shows its count or live dot in its trailing slot and no Close. Close takes that place on hover and keyboard focus.
-- **Tab selected** (State). The tab takes the selected fill, and its row goes to ink without the fill. On touch, which has no hover, the selected tab keeps Close.
-- **Collapsed with a selected tab** (State). The row takes the fill and shows its tab count.
-- **Locked** (State). Mid-onboarding, the Toolkit is locked, not hidden: a line under its title says what unlocks it, and its rows take the subtlest text, with no tabs.
-- **Unlocked** (State). Onboarding done: the line goes, the lock becomes the caret and the Toolkit collapses like the other groups.
+- **Supervisor** (Appearance). Use the supervisor config for Home and Slack, Training, the Toolkit and Admin, shown with open tabs.
+- **Tutor** (Appearance). Use the tutor config for Home and Slack, Training and the Toolkit, with no Admin.
+- **Prototype areas** (Appearance). Use it when a prototype adds its own area to the role's navigation and selects it.
+- **Section titles** (Behavior). On hover and focus, a 32 title row shows its collapse angle after the title.
+- **No tabs** (Behavior). With no open tabs, Sessions and Students are plain rows.
+- **A few tabs** (Behavior). When a few tabs are open, each sits under its row and only the last one turns.
+- **Many tabs** (Behavior). Past three open tabs, Show n more appears and takes the turn.
+- **Overflow** (Behavior). A tab label longer than the row ends in an ellipsis, with a Tooltip only while clipped.
+- **Inner sidebar** (Behavior). Use an inner sidebar for a record with stages or a multi-step task: Back, an optional menu, text rows.
+- **Open row** (Behavior). After Back, what you left sits as one open row under its area, and the page stays put.
+- **Student breadcrumb** (Behavior). Use the main Sidebar for a record without stages, with an open row and a Breadcrumb on the page.
+- **Steps of a task** (Behavior). A done step ticks and stays pressable; a step past your answers is disabled and says why.
+- **Account row** (Behavior). Use it for the account menu, headed by name and role, and the bell that opens the Inbox.
+- **Tab at rest** (State). At rest, a tab shows its count or live dot; Close replaces it on hover and focus.
+- **Tab selected** (State). When selected, the tab takes the fill and its row goes to ink; touch keeps Close.
+- **Collapsed with a selected tab** (State). When a row with a selected tab is collapsed, the row takes the fill and shows its count.
+- **Locked** (State). Mid-onboarding, the Toolkit is locked, not hidden, with an unlock line, subtlest rows and no tabs.
+- **Unlocked** (State). When onboarding is done, the line goes and the Toolkit collapses like other groups.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `label` | string | `'Main'` | Accessible name of the `nav` landmark |
 | `user` | enum | — | Role whose navigation fills the Sidebar when `groups` is omitted (defaults to `'tutor'`), or merged into `groups` when both are passed |
 | `groups` | arrayOf | — | Groups to render directly, or merged by `id` into the role's config (`sidebarConfig.js`) when `user` is also passed |
-| `activeId` | string | — | Id of the selected row or tab; it carries `aria-current="page"` |
-| `activeTabId` | string | — | Id of the row to show as selected when `activeId` is not set (e.g. `'sessions'`, `'home'`) |
-| `onSelect` | func | — | Called with `(id, item)` when a row other than an external link is pressed |
-| `onHomeClick` | func | — | Home's press (the row and the logo); without it Home calls `onTabClick('home')` |
-| `onTabClick` | func | — | Called with the row id for every other row (external links excepted) |
-| `onOpenTabSelect` | func | — | Called with the open tab (`{ id, parentId, recordId, title, href, status }`) when one is pressed |
 | `tabs` | objectOf | — | Open tabs by row id, in the order they show; defaults to `useOpenTabs()` |
-| `onSelectTab` | func | — | Called with `(tab, item)` on a plain click of a tab |
-| `onCloseTab` | func | — | Called with `(tab, item)` by a tab's Close and by Delete or Backspace |
-| `onCloseAllTabs` | func | — | Called with `(item)` by a row's Close all |
 | `modulesLeft` | number | `0` | Onboarding modules a tutor has left. Above 0, groups marked `lockedDuringOnboarding` lock, and the `modules` row counts it. Supervisors are never locked. |
 | `lessonsLeft` | number | `0` | Assigned lessons a tutor has left; the `lessons` row counts it |
 | `countTags` | objectOf | — | The trailing slot by row id when using the role config: `{ coaching: { count: 3, countLabel: '3 recordings to review' }, lessons: { dot: true } }` |
 | `account` | shape | — | The signed-in person, for the account row. Their `id` keys the remembered sections. |
-| `onProfile` | func | — | The account menu's Profile |
-| `onSignOut` | func | — | The account menu's Log out, after open tabs are cleared when using `useOpenTabs()` |
 | `helpHref` | string | — | Help Center, a row in the account menu, opened in a new tab |
 | `inboxCount` | number | — | Unread notifications, drawn on the account row's bell |
-| `inboxOpen` | bool | — | The Inbox is open beside the Sidebar: the bell takes the selected fill |
-| `onInbox` | func | — | Opens and closes the Inbox from the bell; the bell is drawn only when this is set |
 | `homeHref` | string | `'/'` | Where the logo goes |
 | `slackUrl` | string | — | Where Slack links in the role config; defaults to `SLACK_URL` |
-| `onHome` | func | — | Called on a plain click of the logo; the caller goes Home |
-| `onToggle` | func | — | Standalone: the toggle's press. Inside a Frame the Frame draws the toggle's state. |
 | `inner` | shape | — | Swaps the content for an inner sidebar: the area's Back button, an optional context dropdown, then text-only rows. Omit it for the main Sidebar. |
-| `onBack` | func | — | Called by the inner sidebar's Back; the caller shows the main Sidebar and leaves the page where it is |
 | `storageKey` | string | `SIDEBAR_SECTIONS_STORAGE_KEY` | The localStorage key collapsed sections are kept under, per account id; null keeps nothing |
-| `label` | string | `'Main'` | Accessible name of the `nav` landmark |
 | `visible` | bool | `true` | Whether the Sidebar renders |
 | `id` | string | — | HTML id attribute on the Sidebar root element |
 | `className` | string | `''` | Additional CSS class names applied to the Sidebar root |
 | `style` | object | — | Inline styles applied to the Sidebar root |
+| **State**: how it is now | | | |
+| `activeId` | string | — | Id of the selected row or tab; it carries `aria-current="page"` |
+| `activeTabId` | string | — | Id of the row to show as selected when `activeId` is not set (e.g. `'sessions'`, `'home'`) |
+| `inboxOpen` | bool | — | The Inbox is open beside the Sidebar: the bell takes the selected fill |
+| **Events**: what changes it | | | |
+| `onSelect` | func | — | Called with `(id, item)` when a row other than an external link is pressed |
+| `onHomeClick` | func | — | Home's press (the row and the logo); without it Home calls `onTabClick('home')` |
+| `onTabClick` | func | — | Called with the row id for every other row (external links excepted) |
+| `onOpenTabSelect` | func | — | Called with the open tab (`{ id, parentId, recordId, title, href, status }`) when one is pressed |
+| `onSelectTab` | func | — | Called with `(tab, item)` on a plain click of a tab |
+| `onCloseTab` | func | — | Called with `(tab, item)` by a tab's Close and by Delete or Backspace |
+| `onCloseAllTabs` | func | — | Called with `(item)` by a row's Close all |
+| `onProfile` | func | — | The account menu's Profile |
+| `onSignOut` | func | — | The account menu's Log out, after open tabs are cleared when using `useOpenTabs()` |
+| `onInbox` | func | — | Opens and closes the Inbox from the bell; the bell is drawn only when this is set |
+| `onHome` | func | — | Called on a plain click of the logo; the caller goes Home |
+| `onToggle` | func | — | Standalone: the toggle's press. Inside a Frame the Frame draws the toggle's state. |
+| `onBack` | func | — | Called by the inner sidebar's Back; the caller shows the main Sidebar and leaves the page where it is |
 
 ## Variants
 

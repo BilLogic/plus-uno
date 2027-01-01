@@ -16,16 +16,10 @@
 
 ## Usage
 
-Use `ProgressRing` when a task has a known percent done and sits in an
-icon-sized slot, such as the lead of an uploading file row where a list of horizontal bars
-would crowd the view. A ring is never indeterminate.
+Use `ProgressRing` for a task with a known percent done that sits in an icon-sized slot. An example is the lead of an uploading file row, where a list of horizontal bars would crowd the view. A ring is never indeterminate.
 
-### Appearance guidance
-
-| Appearance | When to use |
-| --- | --- |
-| Default | Standard surfaces: a brand-bold fill on a neutral track. |
-| Inverse | On a bold or colored background. |
+Do: Put the percent beside the ring.
+Don't: Don't show a bare ring with no context.
 
 ## Motion
 
@@ -38,43 +32,37 @@ ProgressRing reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a wait whose duration is unknown, use `Spinner`.
-- For progress where a horizontal track fits (such as a card header or a form step), use `ProgressBar`.
+- For progress where a horizontal track fits such as a card header or a form step, use `ProgressBar`.
 - For content loading into a layout that already has a shape, use `Skeleton`.
 
 ## Best practices
 
 ### Keep `ProgressRing` determinate and reach for `Spinner` when the total is unknown. {#keep-progressring-determinate-and-reach-for-spinner-when-the-total-is-unknown}
 
-A ring with a track promises a known share of completion; spinning or freezing a
-half-filled ring when there is no total misleads the tutor about how long is
-left.
+A ring with a track promises a known share of completion. Spinning or freezing a half-filled ring with no total misleads the tutor about the time left.
 
-Do: Spinner when the wait has no measurable percent.
-Don't: A fixed ProgressRing faking an unknown wait.
+Do: Use a Spinner when the wait has no measurable percent.
+Don't: Don't fake an unknown wait with a fixed ring.
 
 ### Pair `ProgressRing` with visible percent text when exact progress matters. {#pair-progressring-with-visible-percent-text-when-exact-progress-matters}
 
 At `PROGRESS_RING_SIZES` diameters (`16`, `24`), the center of the ring
 cannot hold text; put the percent beside it on the row's meta line.
 
-Do: The percent sits beside the ring.
-Don't: A bare ring with no surrounding context.
-
 ### Match `size` from `PROGRESS_RING_SIZES` to the icon slot it replaces. {#match-size-from-progressringsizes-to-the-icon-slot-it-replaces}
 
 Use the larger of `PROGRESS_RING_SIZES` where the slot holds an `--icon-lg` icon, and
 the smaller beside compact text or an `--icon-md` icon.
 
-Do: A ring the same size as the icon slot.
-Don't: An undersized ring that looks lost beside a larger icon slot.
+Do: Match the ring to the size of the icon slot.
+Don't: Don't put a small ring in a larger icon slot.
 
 ### Use `appearance="inverse"` on bold surfaces. {#use-appearance-inverse-on-bold-surfaces}
 
-The neutral track disappears against a bold ground; `inverse` switches the track
-and fill to inverse roles that stay legible.
+The neutral track disappears against a bold ground. `inverse` switches the track and fill to inverse roles that stay legible.
 
-Do: Inverse appearance on a bold surface.
-Don't: Default appearance lost against a brand-bold fill.
+Do: Use the inverse appearance on a bold surface.
+Don't: Don't use the default appearance on a brand-bold fill.
 
 ## Accessibility
 
@@ -100,8 +88,8 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 ## Parts
 
 1. **Track.** The full neutral circle behind the arc, drawn with a `--progress-ring-stroke` stroke.
-2. **Fill.** The clockwise brand-bold arc starting at twelve o'clock, rounded at its ends and hidden when `value` is `0`.
-3. **Accessible name.** The `label` prop set on the `progressbar` element via `aria-label`.
+2. **Fill.** The clockwise brand-bold arc starting at twelve o'clock. Its ends are rounded, and it is hidden when `value` is `0`.
+3. **Accessible name.** The `label` prop, set on the `progressbar` element through `aria-label`.
 
 ### States
 
@@ -113,6 +101,16 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 | Hovered | None. It is not a control. |
 | Pressed | None. |
 | Focused | None. It is not in the tab order. |
+
+## Setup
+
+```jsx
+import { ProgressRing } from '@/components';
+
+<ProgressRing value={64} label="Uploading session-recording.mp4" />
+```
+
+`value` is a percent from `0` to `100`. `value` and `label` are required. `size` is `16` by default, or `24`.
 
 ### Tokens
 
@@ -132,28 +130,30 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 
 ## Examples
 
-- **Default** (Appearance). A brand-bold arc on a neutral track, starting at twelve o'clock and filling clockwise.
-- **Inverse** (Appearance). Reads on a bold or colored background.
+- **Default** (Appearance). Use it on standard surfaces: a brand-bold arc on a neutral track, filling clockwise from twelve o'clock.
+- **Inverse** (Appearance). Use it on a bold or colored background.
 - **Zero** (Progress values). At 0, only the neutral track shows, with no stray cap dot.
-- **Partial** (Progress values). A known share done, drawn with a round cap.
+- **Partial** (Progress values). A known share done shows as an arc with a round cap.
 - **Complete** (Progress values). At 100, the brand-bold arc closes the full circle.
 - **Clamped bounds** (Progress values). Values below `0` or above `100` clamp on both the drawn arc and `aria-valuenow`.
-- **16** (Size and layout). The default. Pairs with compact inline text or a 16 icon slot.
-- **24** (Size and layout). Pairs with a 24 icon slot.
-- **With inline text** (Size and layout). The ring carries no text inside its center; put the status and percent beside it.
-- **Rest** (State). A determinate 16 ring at 64%.
+- **16** (Size and layout). Use 16, the default, beside compact inline text or in a 16 icon slot.
+- **24** (Size and layout). Use 24 in a 24 icon slot.
+- **With inline text** (Size and layout). Put the status and percent beside the ring, because its center holds no text.
+- **Rest** (State). At rest, a determinate 16 ring shows its share, here 64%.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | number (required) | — | Percent complete, from 0 to 100 |
+| **Options**: what you set | | | |
 | `size` | enum | `16` | Diameter in pixels: 16 or 24 |
-| `label` | string (required) | — | Accessible name describing what the ring measures |
 | `appearance` | enum | `'default'` | default draws a brand fill on a neutral track; inverse reads on a bold background |
+| `label` | string (required) | — | Accessible name describing what the ring measures |
 | `className` | string | `''` | Extra class names on the root element. |
 | `id` | string | — | Element id on the root progressbar. |
 | `data-agent-hidden` | string | — | Set to `""` to leave the ring out of an agent's list, where the control around it already gives its progress. |
+| **State**: how it is now | | | |
+| `value` | number (required) | — | Percent complete, from 0 to 100 |
 
 ## Variants
 

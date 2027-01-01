@@ -8,6 +8,7 @@ import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { typeFast } from '@/storybook-docs/lib/type-fast';
 import TextField from './TextField';
 import { LONG_TUTOR, expectNoSilentClip, expectInsideWell, expectReachableByFocus } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Text field',
@@ -20,7 +21,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(TextField, {
         spacing: {
             control: 'select',
             options: ['default', 'compact'],
@@ -55,7 +56,7 @@ export default {
         inputRef: { table: { disable: true } },
         className: { control: false, table: { disable: true } },
         style: { table: { disable: true } },
-    }
+    })
 };
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-2xl) var(--inline-2xl)', alignItems: 'flex-start' };

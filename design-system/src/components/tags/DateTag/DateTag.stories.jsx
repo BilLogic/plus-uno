@@ -8,6 +8,7 @@ import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import { alpha, px, restingLabelFont, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 
 import DateTag, { DATE_TAG_APPEARANCES, DATE_TAG_SPACINGS } from './DateTag';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { expectGroundUnder, expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 
 /**
@@ -256,10 +257,10 @@ export const Interactive = {
         spacing: 'default',
         maxWidth: 200,
     },
-    argTypes: {
+    argTypes: groupArgTypes(DateTag, {
         appearance: { control: 'inline-radio', options: DATE_TAG_APPEARANCES },
         spacing: { control: 'inline-radio', options: DATE_TAG_SPACINGS },
-    },
+    }),
     render: (args) => <DateTag {...args} />,
 };
 

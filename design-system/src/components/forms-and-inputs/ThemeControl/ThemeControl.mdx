@@ -12,7 +12,7 @@ import {
 <Meta of={ThemeControlStories} tags={['dev']} />
 
 <Title />
-Lets a person choose light, dark or their device color mode.
+A theme control switches the color mode of the page. People choose light, dark or their device setting.
 
 <DocsTabs of={ThemeControlStories}>
 
@@ -27,9 +27,17 @@ Lets a person choose light, dark or their device color mode.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={ThemeControlStories.InUse} title="Color mode" description="Use it on a settings page, where picking a mode changes the whole page and is remembered." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Appearance
 
-<ComponentExample of={ThemeControlStories.IconOnly} title="Icons only" description="Each name shows in a tooltip." />
+<ComponentExample of={ThemeControlStories.IconOnly} title="Icons only" description="Shows the icons alone, with each name in a tooltip." />
 
 </div>
 
@@ -37,7 +45,7 @@ Lets a person choose light, dark or their device color mode.
 
 ## Size and layout
 
-<ComponentExample of={ThemeControlStories.Compact} title="Compact" description="For a toolbar or a menu row." />
+<ComponentExample of={ThemeControlStories.Compact} title="Compact" description="Use it in a toolbar or menu row, at 24 high instead of the default 32." />
 
 </div>
 
@@ -45,15 +53,15 @@ Lets a person choose light, dark or their device color mode.
 
 ## State
 
-<ComponentExample of={ThemeControlStories.Disabled} title="Disabled" description="The mode cannot be changed here." />
+<ComponentExample of={ThemeControlStories.Disabled} title="Disabled" description="Shows when the mode cannot be changed here." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={ThemeControlStories.InUse} title="Color mode" description="Picking a mode changes the whole page and is remembered." />
+`onValueChange` runs when someone picks `light`, `dark` or `auto`.
 
 </div>
 
@@ -72,42 +80,24 @@ Lets a person choose light, dark or their device color mode.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account menu. The choice is stored in the browser, and `colorMode` from the same module reads or sets it in code.
+```jsx
+import { ThemeControl } from '@/components';
 
-</div>
+<ThemeControl />
+```
 
-<div className="sb-ds-doc-section">
+The choice is stored in the browser. `colorMode`, exported beside `ThemeControl`, reads or sets it in code.
 
-## Alternatives
-
-- For other choices among a few options, use `SegmentedControl`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Segments.** Light, Dark and System.
-
-### Keyboard
-
-<DocsTable>
-<thead>
-<tr><th>Key</th><th>Action</th></tr>
-</thead>
-<tbody>
-<tr><td>Arrow keys</td><td>Move between the modes and pick one.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -120,6 +110,47 @@ No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account me
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ThemeControl` for choosing a light, dark or system color mode. It fits a settings page or an account menu. No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Segments.** Light, Dark and System.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A choice among a few options that are not color modes</td><td><code>SegmentedControl</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -128,7 +159,7 @@ No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account me
 
 ### Render it once on a page.
 
-Two stay in step, but one is enough.
+Two controls stay in step, but one is enough.
 
 ### Start the page in the saved mode.
 
@@ -139,6 +170,17 @@ Import `colorMode` where the app starts, so a returning person does not see the 
 <div className="sb-ds-doc-section">
 
 ## Accessibility
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move between the modes and pick one.</td></tr>
+</tbody>
+</DocsTable>
 
 - **A radio group.** A screen reader hears the group name and which mode is checked.
 

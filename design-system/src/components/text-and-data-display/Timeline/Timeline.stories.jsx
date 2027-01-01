@@ -5,6 +5,7 @@ import { Avatar, Link, Card } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import Timeline from './Timeline';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Timeline` -- dated events in order, such as what happened with one student.
@@ -26,14 +27,14 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Timeline, {
         items: { control: false },
         label: { control: 'text' },
         feed: { control: 'boolean' },
         isLoading: { control: 'boolean' },
         loadingLabel: { control: 'text' },
         className: { control: false },
-    },
+    }),
 };
 
 const px = (value) => Number.parseFloat(value);

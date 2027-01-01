@@ -34,7 +34,7 @@ export const figmaMeta = {
 <Meta of={DatePickerStories} tags={['dev']} />
 
 <Title />
-Use a date picker when a user needs to select a date or a date range.
+A date picker is a field for one date or a date range. People type it or pick it from a calendar.
 
 <DocsTabs of={DatePickerStories}>
 
@@ -51,17 +51,17 @@ Use a date picker when a user needs to select a date or a date range.
 
 ## Content
 
-<ComponentExample of={DatePickerStories.Default} title="Default" description="An empty field that shows the date format. The calendar opens from the icon or the field." />
+<ComponentExample of={DatePickerStories.Default} title="Default" description="Use it for an empty field; it shows the date format and opens the calendar from icon or field." />
 
-<ComponentExample of={DatePickerStories.WithValue} title="With a value" description="A chosen date, written MM/DD/YYYY." />
+<ComponentExample of={DatePickerStories.WithValue} title="With a value" description="A chosen date reads MM/DD/YYYY." />
 
-<ComponentExample of={DatePickerStories.PickDate} title="Pick a date" description={<>Typing a date with its full year and pressing Enter, or clicking a day, both commit a pick. A date outside <code>minDate</code> to <code>maxDate</code>, or one that does not read as a date, is kept as typed and marked invalid.</>} />
+<ComponentExample of={DatePickerStories.PickDate} title="Pick a date" description={<>Type a full date and press Enter, or click a day; unreadable or out-of-range text stays, marked invalid.</>} />
 
-<ComponentExample of={DatePickerStories.PickRange} title="Range" description={<>With <code>range</code>, the first click sets the first day and the second sets the last; a click before the first day ends the range with the two days in order. The field shows both ends joined by a dash.</>} />
+<ComponentExample of={DatePickerStories.PickRange} title="Range" description={<>Use <code>range</code> for a start and end: two clicks, shown in order and joined by a dash.</>} />
 
-<ComponentExample of={DatePickerStories.RangePopup} title="Range presets and filter trigger" description={<>With <code>presets</code> and <code>label</code>, a filter button opens a popup that hugs its content: preset rows on the left, a divider, then a 24px range calendar with compact Clear and Apply buttons below it.</>} />
+<ComponentExample of={DatePickerStories.RangePopup} title="Range presets and filter trigger" description={<>Use <code>presets</code> and <code>label</code> for a filter: a button opens preset rows, a 24px range calendar, Clear and Apply.</>} />
 
-<ComponentExample of={DatePickerStories.Bounds} title="Earliest and latest dates" description={<>Days before <code>minDate</code> or after <code>maxDate</code> are disabled in the calendar and rejected if typed.</>} />
+<ComponentExample of={DatePickerStories.Bounds} title="Earliest and latest dates" description={<>Use <code>minDate</code> and <code>maxDate</code> to disable days outside them and reject typed ones.</>} />
 
 </div>
 
@@ -69,7 +69,7 @@ Use a date picker when a user needs to select a date or a date range.
 
 ## Size
 
-<ComponentExample of={DatePickerStories.Compact} title="Compact" description="Compact spacing draws the field at 32, for dense forms. Default draws 40. The popup is the same at either size." />
+<ComponentExample of={DatePickerStories.Compact} title="Compact" description="Use Compact in dense forms for a 32 field instead of 40; the popup stays the same size." />
 
 </div>
 
@@ -77,11 +77,19 @@ Use a date picker when a user needs to select a date or a date range.
 
 ## State
 
-<ComponentExample of={DatePickerStories.Invalid} title="Invalid" description="A danger edge and icon. Pair it with a message that says how to fix the date." />
+<ComponentExample of={DatePickerStories.Invalid} title="Invalid" description="A date needs fixing: a danger edge and icon show, so pair them with a message saying how." />
 
-<ComponentExample of={DatePickerStories.ReadOnly} title="Read-only" description="Shows a date the person may read but not change." />
+<ComponentExample of={DatePickerStories.ReadOnly} title="Read-only" description="The person may read the date but not change it." />
 
-<ComponentExample of={DatePickerStories.Disabled} title="Disabled" description="A date that does not apply right now. Avoid disabling where an explanation would help." />
+<ComponentExample of={DatePickerStories.Disabled} title="Disabled" description="The date does not apply right now; avoid it where an explanation would help." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onValueChange` runs when a person picks, types or clears a date. `onFocus` and `onBlur` run when the field gains or loses focus.
 
 </div>
 
@@ -89,7 +97,7 @@ Use a date picker when a user needs to select a date or a date range.
 
 ## Overflow
 
-<ComponentExample of={DatePickerStories.Overflow} title="Truncate" description="In a field narrower than its date, the value keeps one line and the clear button keeps its place." />
+<ComponentExample of={DatePickerStories.Overflow} title="Truncate" description="In a field narrower than its date, the value keeps one line and the clear button stays." />
 
 </div>
 
@@ -116,54 +124,30 @@ Use a date picker when a user needs to select a date or a date range.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows it as MM/DD/YYYY.
+The form value is ISO `YYYY-MM-DD` (`start/end` for a range).
 
-</div>
+```jsx
+import { DatePicker } from '@/components';
 
-<div className="sb-ds-doc-section">
+<DatePicker
+    aria-label="Session date"
+    value={date}
+    onValueChange={setDate}
+    minDate="2026-01-01"
+    maxDate="2026-12-31"
+/>
+```
 
-## Alternatives
-
-- For a time of day with no date, use `TimePicker`.
-- For a combined date and time answer, use `DateTimePicker`.
-- For an always-visible month grid on the page, use `Calendar`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Field.** A 40 box (32 at compact) on the input fill, with the date as text.
-2. **Clear button.** A subtle `IconButton` (`xmark` at `--icon-sm`) before the calendar icon when a date, range or typed text is in a live field (not read-only or disabled).
-3. **Calendar icon.** Opens the calendar. Decoration for assistive technology; the input is the control.
-4. **Calendar.** A month grid of only the weeks the month spans, with 24px day markers (`--calendar-day-sm`) centered in 28px cells (`--calendar-cell-sm`), in a popup `--stack-sm` below the field, flipped above when there is no room. On a short screen the popup scrolls. It is as wide as its calendar, not the field. A picked day or range end is a filled square; days between form one continuous band across the cells that rounds where a week starts or ends.
-5. **Presets and footer.** With `presets`, the popup has no padding of its own. A 160px (`--field-width-sm`) column of 32px radio rows (`All time`, `Today`, `Last 7 days`, `Last 30 days`), padded like a dropdown menu (`--dropdown-menu-pad`), sits left of a full-height 1px `--ds-border` divider, with arrow-key navigation and `Enter`/`Space` selection; the selected row shows its fill and a check mark, and presets outside `minDate`–`maxDate` are disabled. To the right, the calendar column holds the calendar and then a footer with compact `Clear` (subtle) and `Apply` (primary), right-aligned in `--pad-x-sm` (the calendar's own side pad) on top, sides and bottom, with no rule above: `Clear` commits `[null, null]` immediately while `Apply` stays disabled until an in-bounds complete range (or `All time` over a non-empty filter) is ready. Otherwise, a compact subtle "Clear" `Button` sits at the end of the popup footer while a value or typed text is in the field.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td><code>--ds-background-input</code> fill with a <code>--ds-border-input</code> border.</td></tr>
-<tr><td>Hovered</td><td>The border takes <code>--ds-border-focused</code>.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the box.</td></tr>
-<tr><td>Invalid</td><td>The border takes <code>--ds-border-danger</code>, a danger icon sits first in the trailing icons (before the clear button and the calendar icon), and the input sets <code>aria-invalid</code>. A read-only field keeps the danger border but draws no icon.</td></tr>
-<tr><td>Valid</td><td>With <code>isValid</code>, the border takes <code>--ds-border-success</code>.</td></tr>
-<tr><td>Read-only</td><td>The box takes <code>--ds-background-neutral</code>, at full contrast with no hover. The clear button and calendar icon are not drawn and a press opens no calendar (nor does a read-only filter trigger). The date can be read, selected and copied.</td></tr>
-<tr><td>Disabled</td><td>The box takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, hides the clear button, and leaves the tab order.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -182,6 +166,91 @@ Use `DatePicker` for a single date or a date range typed or chosen from a popup 
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `DatePicker` for a single date or a date range, such as a session date or billing period. People type it or choose it from a popup calendar. The field shows MM/DD/YYYY.
+
+<DoDontPair
+    doExample={<DatePicker aria-label="Session date" />}
+    doCaption="Keep the placeholder that shows the date format."
+    dontExample={<DatePicker aria-label="Session date" placeholder="Select date" />}
+    dontCaption="Don't replace the format with a prompt."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Field.** A 40 box (32 at compact) on the input fill, with the date as text.
+2. **Clear button.** A subtle `IconButton` (`xmark` at `--icon-sm`) before the calendar icon. It shows when a live field holds a date, range or typed text. Read-only and disabled fields have none.
+3. **Calendar icon.** Opens the calendar. It is decoration for assistive technology; the input is the control.
+4. **Calendar.** A month grid of only the weeks the month spans, in a popup below the field.
+   - Day marks are 24px (`--calendar-day-sm`), centered in 28px cells (`--calendar-cell-sm`).
+   - A picked day or range end is a filled square. Days between form one band that rounds where a week starts or ends.
+   - The popup sits `--stack-sm` below the field and flips above when there is no room. On a short screen it scrolls.
+   - It is as wide as its calendar, not the field.
+5. **Presets and footer.** Without `presets`, a compact subtle "Clear" `Button` ends the footer while the field holds a value or typed text. With `presets`, the popup hugs its content and has no padding of its own:
+   - A 160px (`--field-width-sm`) column of 32px radio rows, padded like a dropdown menu (`--dropdown-menu-pad`): `All time`, `Today`, `Last 7 days`, `Last 30 days`.
+   - A full-height 1px `--ds-border` divider separates the rows from the calendar.
+   - The selected row shows its fill and a check mark. Presets outside `minDate`–`maxDate` are disabled.
+   - Below the calendar, compact `Clear` (subtle) and `Apply` (primary) sit right-aligned, with no rule above. Top, sides and bottom are padded `--pad-x-sm`, the calendar's own side pad.
+   - `Clear` commits `[null, null]` at once. `Apply` stays disabled until the range is complete and in bounds, or `All time` would empty a filter.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td><code>--ds-background-input</code> fill with a <code>--ds-border-input</code> border.</td></tr>
+<tr><td>Hovered</td><td>The border takes <code>--ds-border-focused</code>.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the box.</td></tr>
+<tr><td>Invalid</td><td>The border takes <code>--ds-border-danger</code>, and the input sets <code>aria-invalid</code>. A danger icon sits first in the trailing icons, before the clear button and calendar icon. A read-only field keeps the danger border but draws no icon.</td></tr>
+<tr><td>Valid</td><td>With <code>isValid</code>, the border takes <code>--ds-border-success</code>.</td></tr>
+<tr><td>Read-only</td><td>The box takes <code>--ds-background-neutral</code>, at full contrast with no hover. The clear button and calendar icon are not drawn. A press opens no calendar, and neither does a read-only filter trigger. The date can be read, selected and copied.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade. The clear button is hidden and the field leaves the tab order.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A time of day with no date</td><td><code>TimePicker</code></td></tr>
+<tr><td>A combined date and time answer</td><td><code>DateTimePicker</code></td></tr>
+<tr><td>A month grid that is always visible on the page</td><td><code>Calendar</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -190,35 +259,25 @@ Use `DatePicker` for a single date or a date range typed or chosen from a popup 
 
 ### Let the field check what people type.
 
-People can type the date in six ways: `10/21/2026`, `10-21-2026`, `10212026`, `2026-10-21`, `Oct 21, 2026` or `October 21, 2026`, with the year in four digits. A date with dots is refused, because people who write dots put the day first. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
+People can type the date in six ways, with a four-digit year:
 
-```jsx
-<DatePicker
-    value={date}
-    onValueChange={setDate}
-    minDate="2026-01-01"
-    maxDate="2026-12-31"
-/>
-```
+- `10/21/2026`, `10-21-2026` or `10212026`
+- `2026-10-21`
+- `Oct 21, 2026` or `October 21, 2026`
+
+A date with dots is refused, because people who write dots put the day first. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY. Anything else stays exactly as typed and is marked invalid. `onValueChange` is not called until the text reads as a real date.
 
 ### Pick a range with two clicks, not a drag.
 
-The first click sets the first day, the second sets the last day, and `onValueChange` receives `[start, end]` once both are picked. A click before the first day ends the range with the two days in order rather than erroring. Escape drops a first day picked alone; pressed again, it closes the popup.
+The first click sets the first day and the second sets the last. `onValueChange` receives `[start, end]` once both are picked. A click before the first day orders the two days instead of erroring. Escape drops a first day picked alone; pressed again, it closes the popup.
 
 ### Name the field.
 
-`label` does not name a plain field: it is the filter trigger's text and turns `DatePicker` into the filter popup. Name a plain field with `aria-label` or `aria-labelledby` (both go straight to the input), or a visible label tied to its `id` with `htmlFor`.
+Name a plain field with `aria-label`, `aria-labelledby` or a visible label. Tie a visible label to the field's `id` with `htmlFor`. `label` does not name a plain field. It is the filter trigger's text and turns `DatePicker` into the filter popup.
 
 ### Show the date format as a hint.
 
-The field says how to type the date before anyone types it. Without a hint people guess the order. The placeholder is MM/DD/YYYY unless you replace it, so leave it.
-
-<DoDontPair
-    doExample={<DatePicker aria-label="Session date" />}
-    doCaption="The format is shown."
-    dontExample={<DatePicker aria-label="Session date" placeholder="Select date" />}
-    dontCaption="No format given."
-/>
+Without a hint, people guess the order. The placeholder is MM/DD/YYYY unless you replace it, so leave it.
 
 ### Write the date in full in a message.
 
@@ -226,31 +285,31 @@ The field shows MM/DD/YYYY. In text, write the month out, so the date reads the 
 
 <DoDontPair
     doExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Session date" defaultValue="2026-10-21" /><span>Your session is on October 21, 2026.</span></FigureStack>}
-    doCaption="The date is written in full in the message."
+    doCaption="Write the date in full in the message."
     dontExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Session date" defaultValue="2026-10-21" /><span>Your session is on 10/21/2026.</span></FigureStack>}
-    dontCaption="An all-numeric date in the message reads differently by locale."
+    dontCaption="Don't use an all-numeric date; it reads differently by locale."
 />
 
 ### Use one range field, not two dates.
 
-A range picks start and end in one field and one calendar. Two separate fields split one decision in two.
+One field and one calendar pick start and end. Two separate fields split one decision in two.
 
 <DoDontPair
     doExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Billing period" range defaultValue={['2026-10-05', '2026-10-23']} /></FigureStack>}
-    doCaption="One range field."
+    doCaption="Use one range field for a start and end."
     dontExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Billing period start" defaultValue="2026-10-05" /><DatePicker aria-label="Billing period end" defaultValue="2026-10-23" /></FigureStack>}
-    dontCaption="Two separate fields."
+    dontCaption="Don't split one range into two fields."
 />
 
 ### Use read-only for fixed dates and disabled for unavailable ones.
 
-`readOnly` keeps the date focusable, selectable and at full contrast (`aria-readonly`); `disabled` removes the field from the tab order when it does not apply yet. Never swap one for the other, and never clip a read-only value; content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Read-only (`aria-readonly`) keeps the date focusable, selectable and at full contrast. Disabled takes the field out of the tab order while it does not apply yet. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
     doExample={<DatePicker aria-label="Session date" value="2026-10-25" readOnly />}
-    doCaption="Read-only keeps the date readable."
+    doCaption="Use read-only to keep a fixed date readable."
     dontExample={<DatePicker aria-label="Session date" value="2026-10-25" disabled />}
-    dontCaption="Disabled dims a value people need to read."
+    dontCaption="Don't disable a value people need to read."
 />
 
 ### Let a `DatePicker` value wider than its field end in an ellipsis.
@@ -281,16 +340,34 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **The input is the named control.** `aria-label`, `aria-labelledby` and `aria-describedby` are forwarded to the text input (`role="combobox"`), which tracks the popup with `aria-expanded` and `aria-haspopup`.
-- **Name a plain field with `aria-label` or a tied label.** `label` is the filter trigger's text, not the plain field's name: it turns `DatePicker` into the filter popup. Give a plain field `aria-label`, or a visible label tied to its `id` with `htmlFor`.
-- **The calendar moves like a date grid.** One day is in the tab order; the arrow keys move by day and week, Home and End go to the start and end of the week, and Page Up and Page Down change month (with Shift, year). `Enter` picks the focused day.
-- **Tab goes into the open calendar.** From the field it reaches the calendar's first control, and past its last one, whatever follows the field (in a Modal, its first control if nothing does); the calendar then closes. After typing in the field with the calendar open, Tab finishes the date instead: it goes to the next field and the calendar closes. Shift+Tab goes back to the field. A pick, Escape or a mouse press outside any control returns focus from the calendar to the field; dragging across the page selects its text instead.
+- **The input is the named control.** `aria-label`, `aria-labelledby` and `aria-describedby` go to the text input (`role="combobox"`). It tracks the popup with `aria-expanded` and `aria-haspopup`.
 - **The popup is a labeled dialog.** It opens as `role="dialog"` with `aria-label` "Choose a date" or "Choose dates".
-- **Clearing by keyboard and screen reader.** When a live field holds a value or typed text, the field's plain ✕ `IconButton` (`xmark` at `--icon-sm`) is named `"Clear <noun>"` in lowercase (such as `"Clear start date"`, `"Clear date"` or `"Clear dates"`) and sets `tabIndex={-1}` so `Tab` moves past the field in one stop, while the popup footer's subtle "Clear" `Button` stays in the tab order. Keyboard users clear the text and press `Enter`, or `Tab` through the open calendar dialog to the footer "Clear" button; pointer and screen-reader users can activate either button. Both empty the field, call `onValueChange` with `''` (or `[null, null]` with `range`) when a pick was set, and return focus to the input.
-- **The field shows what the page holds.** With `value`, a date the page turns down or moves goes from the field, whether it was typed or picked, and the field reads the page's date. For a typed date a screen reader hears so: "10/30/2026 is not saved. The value is 10/21/2026." A page that answers late changes the field when it answers, and never takes away what is being typed. To start on a date and let the field keep its own, pass `defaultValue`.
-- **A form's Reset puts the starting date back** in a field that keeps its own
-  (`defaultValue`), and drops typed text. With `value`, the page resets it.
-- **Invalid input stays editable.** An invalid typed date keeps the typed text and sets `aria-invalid` so the person can correct it.
+- **One day is in the tab order.** The preset rows take arrow keys too.
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move by day and week in the calendar, or between preset rows.</td></tr>
+<tr><td>Home, End</td><td>Go to the start or end of the week.</td></tr>
+<tr><td>Page Up, Page Down</td><td>Change month. With Shift, change year.</td></tr>
+<tr><td>Enter</td><td>Picks the focused day, or commits the typed date.</td></tr>
+<tr><td>Enter, Space</td><td>Select the focused preset.</td></tr>
+<tr><td>Tab in the open calendar</td><td>Reaches its first control. Past its last, focus goes to what follows the field, and the calendar closes. In a Modal with nothing after the field, it goes to the first control.</td></tr>
+<tr><td>Tab after typing</td><td>Finishes the date, goes to the next field and closes the calendar.</td></tr>
+<tr><td>Shift+Tab</td><td>Goes back to the field.</td></tr>
+<tr><td>Escape</td><td>Closes the calendar and returns focus to the field.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Focus returns to the field.** A pick, Escape or a mouse press outside any control returns it from the calendar. Dragging across the page selects its text instead.
+- **Clearing by keyboard and screen reader.** The field's ✕ button is named `"Clear <noun>"` in lowercase, such as `"Clear start date"`, `"Clear date"` or `"Clear dates"`. It sets `tabIndex={-1}`, so Tab passes the field in one stop. The footer's "Clear" button stays in the tab order.
+- **Both Clear buttons do the same.** Keyboard users can also clear the text and press Enter. Pointer and screen reader users can use either button. Clearing calls `onValueChange` with `''` (or `[null, null]` with `range`) when a pick was set. Focus returns to the input.
+- **The field shows what the page holds.** With `value`, a typed or picked date the page turns down or moves leaves the field. The field then reads the page's date. For a typed date, a screen reader hears "10/30/2026 is not saved. The value is 10/21/2026."
+- **Late answers keep typing safe.** A page that answers late changes the field then, and never removes what is being typed. To start on a date the field keeps itself, pass `defaultValue`.
+- **Form Reset restores the starting date.** A field with `defaultValue` also drops typed text. With `value`, the page resets it.
+- **Invalid input stays editable.** An invalid typed date keeps its text and sets `aria-invalid`, so the person can correct it.
 
 </div>
 

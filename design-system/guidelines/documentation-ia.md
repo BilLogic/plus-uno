@@ -246,7 +246,7 @@ added. Five `##` sections carry it, in this order:
 4. **Accessibility:** keyboard, focus and naming, as the component behaves today.
 5. **Related:** one bullet per neighbor, each with its "use when": "`SectionMessage`: use when the message stays in the page."
 
-Parts is anatomy: the labeled picture and its key. On Button, Modal and Table it comes straight after the Usage section, ahead of Alternatives, so Usage there holds only when to use it; its longer task sections come after Parts (agreed 31 December 2026; other component pages follow once these are approved). Those three pages also file their props table and playground under Options, State and Events (`src/lib/propGroups.js`); Examples headings keep their subject (Appearance, Types) for options and use State and Events for the rest.
+Parts is anatomy: the labeled picture and its key. It comes straight after the Usage section, ahead of Alternatives, so Usage there holds only when to use it; longer task sections come after Parts. Every component page files its props table and playground under Options, State and Events (`src/lib/propGroups.js`), each read as looks, content, then technical settings last; Examples headings keep their subject (Appearance, Types) for options and use State and Events for the rest.
 
 Parts and Content guidelines sit after Usage. A container page whose Examples tab already has an Anatomy section (Frame, Modal, Page, Popup, Section) carries no separate `## Parts` in Usage; Card, Panel and Table keep one for the parts their Anatomy does not cover. Each section states current
 behavior; a known gap lives in a GitHub issue, so the page carries no `TODO`,
@@ -290,7 +290,7 @@ always a kit composition, so one-off SVGs and hand-drawn figures have no home.
 
 ## Do and Don't figures
 
-Every Do and Don't goes through `Do`, `Dont`, `DoDont` or `DoDontPair`, and the card owns the frame: ground, border, radius, padding, height and centering. A page passes a figure and a caption, nothing else.
+Every Do and Don't goes through `Do`, `Dont`, `DoDont` or `DoDontPair`, and the card owns the frame: the sunken well with its radius, padding, height and centering, and the caption block under it. No border, ground or shadow goes around the two: one frame, not a box in a box. A page passes a figure and a caption, nothing else.
 
 - The figure is a live PLUS component, or an illustration-kit drawing for what a screen cannot show (Examples, above). No `style`, `<svg>`, `<img>` or hex color on a figure. Several parts sit in `FigureRow` or `FigureStack`; a region, a bold ground or a narrow screen is `FigureBox`, `FigureGround` or `FigureScreen`. A figure whose subject is the styling itself (a Foundations page) is a named `*Figure` component, and only there may it carry an inline `style`; a pattern or component page has no such exemption.
 - The caption is one sentence under the figure, saying what to do or not do. Do and Don't show the same component, so only the point differs; where a swap is the lesson, the caption says so.

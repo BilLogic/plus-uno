@@ -18,9 +18,10 @@ Also asked as: skill tag.
 
 ## Usage
 
-Use `CompetencyTag` wherever training content, a tutor's strengths or a feedback
-item is tagged by competency area. `CompetencyTag` fixes the color and icon per
-subject and delegates every other behavior to `Tag`.
+Use `CompetencyTag` to tag training content, a tutor's strengths or a feedback item by competency area.
+
+Do: Keep the subject name as the label.
+Don't: Don't write a long custom label.
 
 ### Subject guidance
 
@@ -32,8 +33,7 @@ subject and delegates every other behavior to `Tag`.
 | `relationship` | handshake | Relationship |
 | `technology-tools` | laptop-code | Technology tools |
 
-Each subject's color and icon are fixed: there is no prop to mix a subject's
-meaning with a different color.
+Each subject's color and icon are fixed. No prop changes them.
 
 ## Alternatives
 
@@ -44,30 +44,25 @@ meaning with a different color.
 
 ### Keep the subject's own name. {#keep-the-subject-s-own-name}
 
-The label defaults to the subject name; a long rewrite breaks the one-line tag. Override it with `children` or `text` only when the surrounding content needs a shorter or longer phrasing.
-
-Do: The subject name.
-Don't: A long custom label.
+The label defaults to the subject name, and a long rewrite breaks the one-line tag. Change it only when the content around it needs shorter or longer words.
 
 ### Show each subject once. {#show-each-subject-once}
 
 Repeating a subject adds nothing; a row lists the different subjects.
 
-Do: Distinct subjects.
-Don't: The same subject three times.
+Do: List different subjects in a row.
+Don't: Don't repeat the same subject.
 
 ### Keep the icon with its label. {#keep-the-icon-with-its-label}
 
 The icon is part of the subject's identity, so it is never dropped. A plain `Tag` in the subject's color loses it.
 
-Do: Icon and label.
-Don't: Label without the icon.
+Do: Keep the icon with its label.
+Don't: Don't use a plain Tag, which drops the icon.
 
 ### Write the current spelling. {#write-the-current-spelling}
 
-`socio-emotional` and `relationships` are accepted and map to
-`social-emotional` and `relationship`. Write new code with the current
-spelling; the aliases exist for content written before it changed.
+Write `social-emotional` and `relationship` in new code. The aliases `socio-emotional` and `relationships` still map to them, for older content.
 
 ## Accessibility
 
@@ -93,10 +88,20 @@ Same group: `ChangeTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` · `T
 
 | State | What changes |
 | --- | --- |
-| Rest | A span with no role. The five subjects are the hues orange, teal, lime, magenta and brown. |
-| Hovered, pressed | None until `isSelected` makes it selectable; then the subject's subtlest and subtlest pressed steps, as `Tag`. |
-| Focused | Only when selectable or removable: shows the focus ring; see Border. |
-| Disabled | `disabled`, or a disabled field, drops it to the disabled ground and words and removes the ×. |
+| Rest | A span with no role. The five subjects are orange, teal, lime, magenta and brown. |
+| Hovered, pressed | None until `isSelected` makes it selectable. Then it takes the subject's subtlest and subtlest pressed steps, as `Tag` does. |
+| Focused | The plain tag is skipped. A selectable or removable tag shows the focus ring; see Border. |
+| Disabled | `disabled`, or a disabled field, turns the tag muted and removes the ×. |
+
+## Setup
+
+```jsx
+import { CompetencyTag } from '@/components';
+
+<CompetencyTag subject="mastering-content" />
+```
+
+`CompetencyTag` is a thin wrapper on `Tag`. `subject` fixes the color and leading icon, and every other `Tag` prop passes straight through.
 
 ### Tokens
 
@@ -119,21 +124,22 @@ Same group: `ChangeTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` · `T
 
 ## Examples
 
-- **Subjects** (Appearance). All five competency areas, each with its own fixed color and icon.
-- **Spacious** (Size and layout). `spacing="spacious"` draws 32 beside a heading, with 14/20 text and a 16 icon.
-- **Custom label** (Behavior). `children` or `text` overrides the default label.
-- **Tag props** (Behavior). Every other `Tag` prop passes straight through; here `isRemovable` and `isSelected`, unchanged.
-- **Rest** (State). A span with its subject's hue on the border and a fixed icon.
-- **Disabled** (State). The disabled ground and words, as any Tag.
+- **Subjects** (Appearance). Use one of the five subjects, each with its own fixed color and icon.
+- **Spacious** (Size and layout). Use `spacing="spacious"`, 32 with 14/20 text and a 16 icon, beside a heading.
+- **Custom label** (Behavior). Use `children` or `text` when the context needs different words.
+- **Tag props** (Behavior). Use any other `Tag` prop, such as `isRemovable` or `isSelected`, unchanged.
+- **Rest** (State). At rest, the subject hue is on the border beside a fixed icon.
+- **Disabled** (State). A disabled tag turns muted, like any Tag.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `subject` | enum (required) | — | The competency area. Fixes the Tag color and the leading icon. |
+| **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |
 | `children` | node | — | The label (alternative to `text`). Defaults to the subject's own name. |
 | `text` | string | — | The label (alternative to `children`). Defaults to the subject's own name. |
+| `subject` | enum (required) | — | The competency area. Fixes the Tag color and the leading icon. |
 | `className` | string | `''` | Extra class on the tag element. |
 
 It also passes these on to `Tag`, whose page describes them: `type` · `avatar` · `trailingMetric` · `swatchBefore` · `maxWidth` · `href` · `linkComponent` · `isSelected` · `isRemovable` · `disabled` · `isLoading` · `isElevated` · `material` · `materialColor` · `onClick` · `onAfterRemoveAction` · `removeButtonLabel` · `id` · `style`

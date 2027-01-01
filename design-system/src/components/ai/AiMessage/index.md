@@ -19,13 +19,16 @@ An assistant reply, marked as AI by the small AI icon at its start (named "AI" f
 Use `AiMessage` for every AI reply, in chat, a panel or elsewhere. Choose its
 status from the table below.
 
+Do: Show the thinking line, then streaming text, while the answer arrives.
+Don't: Don't show partial text as finished.
+
 ### Status guidance
 
 | Status | When to use |
 | --- | --- |
-| Thinking | From the moment a message is sent until the first text arrives. The AI icon pulses beside "AI is writing". |
-| Streaming | While text arrives. A caret follows the last character, and the message is busy for assistive technology. |
-| Complete | The default: a finished reply. Only a complete reply shows its sources and its thumbs. |
+| Thinking | From the moment a message is sent until the first text arrives. |
+| Streaming | While text arrives. |
+| Complete | For a finished reply. Only a complete reply shows its sources and its thumbs. |
 
 ## Motion
 
@@ -47,35 +50,32 @@ AiMessage reads these motion tokens and no literal duration or curve.
 
 ### Stream the AiMessage answer, then settle. {#stream-the-aimessage-answer-then-settle}
 
-Keep progress visible rather than leaving a blank; follow the status sequence
-in Usage.
-
-Do: The thinking line, then the streaming state, shows the answer arriving.
-Don't: Partial text shown as finished hides that it is still being written.
+Keep progress visible rather than leaving a blank. Follow the status order in Usage.
 
 ### List sources on an AiMessage whenever the answer draws on records. {#list-sources-on-an-aimessage-whenever-the-answer-draws-on-records}
 
-An answer built from sessions, students or reports passes them as `sources`,
-so a person can open what the AI read. A general answer that read nothing
-shows no list.
+List the sessions, students or reports behind an answer, so people can open what the AI read. A general answer that read nothing shows no list.
 
-Do: The records the answer read, listed under it.
-Don't: An answer from records with nothing to open.
+Do: List the records the answer read under it.
+Don't: Don't give an answer from records with nothing to open.
 
 ### Offer feedback on every finished AiMessage. {#offer-feedback-on-every-finished-aimessage}
 
-Pass `onFeedback` for every answer; feedback appears only at `complete`, so
-partial replies cannot be rated. See AI feedback
-for rating changes and the optional, skippable comment.
+Let people rate every answer. Feedback appears only when a reply is complete, so partial replies cannot be rated.
 
-Do: Thumbs under a finished answer.
-Don't: A finished answer with no way to rate it.
+- One thumb stays chosen at a time.
+- Thumbs down asks for an optional, skippable comment.
+- A half-written comment stays until Send or Skip. Escape, an outside press and a rating change keep it.
+
+See AI feedback for rating changes and the comment.
+
+Do: Put thumbs under a finished answer.
+Don't: Don't leave a finished answer with no way to rate it.
 
 ## Accessibility
 
 - **Marked as AI.** The AI icon at the start of every reply is an image named
-  "AI", so a screen reader hears whose answer it is. Don't add a second icon
-  beside the message.
+  "AI", so a screen reader hears whose answer it is.
 - **Sources and feedback.** See AI sources
   for list naming and toggle semantics, and AI feedback
   for rating names, pressed states, focus and announcements.
@@ -96,21 +96,34 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 
 ## Parts
 
-1. **AI icon.** The small AI icon at 16, named "AI", centered on the first line, so no answer reads as a person's.
-2. **Text.** The body style, keeping the reply's line breaks. With `parts`, text parts and other parts in order; `renderPart` draws a part that is not text.
+1. **AI icon.** The small AI icon at 16, centered on the first line, so no answer reads as a person's.
+2. **Text.** The reply in the body style, keeping its line breaks. Other content can sit between text.
 3. **Caret.** Streaming only: a thin bar after the last character, blinking.
 4. **Status line.** Thinking only: "AI is writing" in place of the text, beside the pulsing icon.
 5. **Sources** (optional). Complete only: a counted "Sources" toggle, closed by default, with linked titles and types inside.
-6. **Feedback** (optional). Complete only, with `onFeedback`: thumbs up and down and a quiet thanks beside them.
+6. **Feedback** (optional). Complete only: thumbs up and down and a quiet thanks beside them.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Complete | The text, then the sources and the thumbs when they are passed. With `typeOut`, the text types out character by character (`TypingText` takes `speed`, in milliseconds per character, and `onComplete`). `linkTarget` sets where links open, such as `_top` from inside a frame, and `resolveHref` rewrites a link's address. |
-| Streaming | A caret follows the last character, and the message carries `aria-busy`. No sources and no thumbs yet. |
-| Thinking | The pulsing AI icon and the status line "AI is writing", in place of the text. |
-| Reduced motion | The caret and the AI icon stop animating, and typed-out text shows at once. |
+| Complete | The default, for a finished reply. The text, then the sources and the thumbs when they are passed. |
+| Streaming | A caret follows the last character. No sources and no thumbs yet. |
+| Thinking | The pulsing AI icon and the status line, in place of the text. |
+
+## Setup
+
+```jsx
+import { AiMessage } from '@/components';
+
+<AiMessage status={status} text={reply} onFeedback={saveFeedback} />
+```
+
+- `onFeedback` receives `{ rating }`, or `{ rating: 'down', comment }`.
+- Pass `parts` to mix text with other content, in order. `renderPart` draws any part that is not text.
+- `typeOut` types a complete reply out character by character. `TypingText` takes `speed`, in milliseconds per character, and `onComplete`.
+- `linkTarget` sets where links open, such as `_top` from inside a frame.
+- `resolveHref` rewrites a link's address.
 
 ### Tokens
 
@@ -134,18 +147,19 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 
 ## Examples
 
-- **Message** (Appearance). A finished reply: the AI icon, then the text.
-- **Typed out** (Behavior). A finished reply typed out as it arrives.
-- **With parts** (Behavior). Text parts and a part the caller draws.
-- **With sources** (Behavior). Sources start collapsed under a finished answer. Expand the counted toggle to see linked titles and types.
-- **With feedback** (Behavior). Thumbs up and down under a finished answer; one stays chosen at a time, and thumbs down asks for an optional comment. A comment half written stays through Escape, an outside press or a change of rating, until Send or Skip.
-- **Streaming** (State). Text still arriving: a caret follows the last character.
-- **Thinking** (State). The AI icon pulses beside “AI is writing” before any text exists.
+- **Message** (Appearance). Use it for a finished reply, which shows the AI icon and then the text.
+- **Typed out** (Behavior). Use it for a finished reply that has just arrived.
+- **With parts** (Behavior). Use it when a reply mixes text with other content, such as a list of values.
+- **With sources** (Behavior). Use it when an answer drew on records; sources start closed behind a counted toggle.
+- **With feedback** (Behavior). Use it to let people rate a finished answer with thumbs up or down.
+- **Streaming** (State). Shows while text is still arriving, with a caret after the last character.
+- **Thinking** (State). Shows before any text exists, as the AI icon pulses beside “AI is writing”.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `text` | string | — | A single text reply; shorthand for one text part. |
 | `parts` | arrayOf | — | Parts of a reply, in order: `{ type: 'text', text }` or another `{ type }` that `renderPart` draws. |
 | `status` | enum | `'complete'` | `complete` is finished, `streaming` is text still arriving, `thinking` is before any text, with the icon pulsing. |
@@ -154,9 +168,11 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 | `sources` | arrayOf | — | What a finished answer read: one `{ title, href, type }` per source, listed under the message. |
 | `linkTarget` | string | — | Where the reply's links and its source links open, such as `_top` from inside a frame. |
 | `resolveHref` | func | — | Rewrites a link's address in the reply's text: `(href) => href`, such as a docs page named by its title. |
-| `onFeedback` | func | — | Thumbs up and down under a finished answer: called with `{ rating }`, or `{ rating: 'down', comment }`. |
-| `feedback` | enum | — | The rating, when the page owns it: `up`, `down` or null. |
 | `className` | string | — | — |
+| **State**: how it is now | | | |
+| `feedback` | enum | — | The rating, when the page owns it: `up`, `down` or null. |
+| **Events**: what changes it | | | |
+| `onFeedback` | func | — | Thumbs up and down under a finished answer: called with `{ rating }`, or `{ rating: 'down', comment }`. |
 
 ## Variants
 

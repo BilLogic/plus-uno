@@ -12,7 +12,7 @@ import {
 <Meta of={ListboxStories} tags={['dev']} />
 
 <Title />
-A list that stays open on the page, for picking in place.
+A listbox is a list that stays open on the page. People pick one or more options in place.
 
 <DocsTabs of={ListboxStories}>
 
@@ -29,7 +29,7 @@ A list that stays open on the page, for picking in place.
 
 ## Content
 
-<ComponentExample of={ListboxStories.Groups} title="Groups" description="Headings over related rows, with descriptions and a disabled row." />
+<ComponentExample of={ListboxStories.Groups} title="Groups" description="Use headings to group related rows, which can carry descriptions or be disabled." />
 
 </div>
 
@@ -37,7 +37,7 @@ A list that stays open on the page, for picking in place.
 
 ## Size and layout
 
-<ComponentExample of={ListboxStories.RightToLeft} title="Right to left" description="Rows mirror." />
+<ComponentExample of={ListboxStories.RightToLeft} title="Right to left" description="On a right-to-left page, the rows mirror." />
 
 </div>
 
@@ -45,9 +45,9 @@ A list that stays open on the page, for picking in place.
 
 ## Behavior
 
-<ComponentExample of={ListboxStories.Overview} title="One choice" description="The selection follows the arrow keys." />
+<ComponentExample of={ListboxStories.Overview} title="One choice" description="Use it for one pick, where the selection follows the arrow keys." />
 
-<ComponentExample of={ListboxStories.Multiple} title="Several choices" description="Checkboxes; Space toggles and Shift picks a run." />
+<ComponentExample of={ListboxStories.Multiple} title="Several choices" description="Use checkboxes for several picks, where Space toggles and Shift picks a run." />
 
 </div>
 
@@ -55,7 +55,15 @@ A list that stays open on the page, for picking in place.
 
 ## State
 
-<ComponentExample of={ListboxStories.States} title="States" description="Invalid, read only, disabled and empty." />
+<ComponentExample of={ListboxStories.States} title="States" description="Compare the invalid, read only, disabled and empty lists." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A pick calls `onValueChange`. Reaching a row with the arrows or pointer calls `onHighlight`.
 
 </div>
 
@@ -74,6 +82,29 @@ A list that stays open on the page, for picking in place.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Listbox } from '@/components';
+
+<Listbox label="Subject" options={subjects} value={subject} onValueChange={setSubject} />
+```
+
+- Use `onHighlight` to update a preview beside the list.
+- Agents read and set the choice under the label.
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -82,7 +113,7 @@ A list that stays open on the page, for picking in place.
 
 ## Usage
 
-Use `Listbox` when a short or medium list of options should stay in view while a person chooses, such as beside a preview. It grows to 320 and then scrolls.
+Use `Listbox` for a short or medium list of options that stays in view while choosing. It can sit beside a preview. It grows to 320 and then scrolls.
 
 </div>
 
@@ -90,9 +121,16 @@ Use `Listbox` when a short or medium list of options should stay in view while a
 
 ## Alternatives
 
-- For a list that opens in a field, use `Select`.
-- For a list that opens from a button, use `PopupSelect`.
-- For a few options that need no scrolling, use `RadioGroup` or `CheckboxGroup`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A list that opens in a field</td><td><code>Select</code></td></tr>
+<tr><td>A list that opens from a button</td><td><code>PopupSelect</code></td></tr>
+<tr><td>A few options that need no scrolling</td><td><code>RadioGroup</code> or <code>CheckboxGroup</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -100,10 +138,13 @@ Use `Listbox` when a short or medium list of options should stay in view while a
 
 ## Parts
 
-1. **Label.** Names the list.
-2. **Box.** A field border around the rows.
-3. **Row.** The option row Select draws.
-4. **Message.** Help, or why the choice is not accepted.
+1. **Label.** It names the list.
+2. **Box.** A field border surrounds the rows.
+3. **Row.** It is the same option row that Select draws.
+4. **Message.** It shows help, or why the choice is not accepted.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -119,6 +160,8 @@ Use `Listbox` when a short or medium list of options should stay in view while a
 </tbody>
 </DocsTable>
 
+</details>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -127,11 +170,11 @@ Use `Listbox` when a short or medium list of options should stay in view while a
 
 ### Keep the options in view only when seeing them helps the choice.
 
-When the list only needs to be open while choosing, a `Select` saves the space.
+Use a `Select` to save space when the list only needs to open while choosing.
 
 ### Name the list with a label.
 
-A screen reader and an agent find the list by that name.
+Screen readers and agents find the list by that name.
 
 </div>
 
@@ -139,9 +182,20 @@ A screen reader and an agent find the list by that name.
 
 ## Accessibility
 
-- **One tab stop.** `Tab` enters on the picked row; arrows, `Home`, `End` and typing move.
-- **Several choices:** the space bar toggles, `Shift` with an arrow picks a run, `Ctrl` or `Cmd` with `A` picks all.
-- **Agents** read and set the choice under the label.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Enters the list on the picked row.</td></tr>
+<tr><td>Arrows, <code>Home</code>, <code>End</code> or typing</td><td>Moves between rows.</td></tr>
+<tr><td>Space</td><td>Toggles a row when several can be picked.</td></tr>
+<tr><td><code>Shift</code> with an arrow</td><td>Picks a run of rows.</td></tr>
+<tr><td><code>Ctrl</code> or <code>Cmd</code> with <code>A</code></td><td>Picks all rows.</td></tr>
+</tbody>
+</DocsTable>
+
+- **One tab stop.** The whole list takes one stop in the tab order.
 
 </div>
 

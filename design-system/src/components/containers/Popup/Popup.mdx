@@ -97,28 +97,26 @@ export const foldedFigmaMeta = {
 
 ## Types
 
-Each type composes the Popup component, which handles placement, outside clicks and Escape.
-
 <TypeGrid>
-<TypeCard of={PopupStories.TypeMenu} to="#menu" title="Menu" stage={480}>Actions from a More button, at auto width. Applies on pick.</TypeCard>
-<TypeCard of={PopupStories.TypeProfileMenu} to="#profile-menu" title="Profile menu" stage={480}>From the account row: who is signed in, then links and Log out. The menu hugs its rows.</TypeCard>
-<TypeCard of={PopupStories.TypeSelectList} to="#select-list" title="Select list" stage={480}>One list that applies as you pick: radios for one choice, checkboxes for several.</TypeCard>
-<TypeCard of={PopupStories.TypeContent} to="#content" title="Content" stage={480}>A preview or a short explanation. Anything wider is a Panel or a Modal.</TypeCard>
-<TypeCard of={PopupStories.TypeFilterMenu} to="#filter-menu" title="Filter menu" stage={480}>Two or three categories, held until Apply. Clear and Apply sit compact at the end.</TypeCard>
-<TypeCard of={PopupStories.TypeFilterMenuStacked} to="#filter-menu-stacked" title="Filter menu, stacked" stage={480}>Four or more categories, or long lists, stacked at 3-col, or 4-col when the options need it. The categories scroll between the pinned header and footer.</TypeCard>
+<TypeCard of={PopupStories.TypeMenu} to="#menu" title="Menu" stage={480}>Use it for actions from a More button, applied on pick.</TypeCard>
+<TypeCard of={PopupStories.TypeProfileMenu} to="#profile-menu" title="Profile menu" stage={480}>Use it on the account row, with who is signed in, links and Log out.</TypeCard>
+<TypeCard of={PopupStories.TypeSelectList} to="#select-list" title="Select list" stage={480}>Use it for one list that applies as you pick, with radios or checkboxes.</TypeCard>
+<TypeCard of={PopupStories.TypeContent} to="#content" title="Content" stage={480}>Use it for a preview or a short explanation.</TypeCard>
+<TypeCard of={PopupStories.TypeFilterMenu} to="#filter-menu" title="Filter menu" stage={480}>Use it for two or three categories, held until Apply.</TypeCard>
+<TypeCard of={PopupStories.TypeFilterMenuStacked} to="#filter-menu-stacked" title="Filter menu, stacked" stage={480}>Use it for four or more categories, or long lists.</TypeCard>
 </TypeGrid>
 
-<ComponentExample of={PopupStories.TypeMenu} title="Menu" description="Actions from a More button, at auto width. Applies on pick." />
+<ComponentExample of={PopupStories.TypeMenu} title="Menu" description="Use it for actions from a More button, applied on pick." />
 
-<ComponentExample of={PopupStories.TypeProfileMenu} title="Profile menu" description="From the account row: who is signed in, then links and Log out. The menu hugs its rows." />
+<ComponentExample of={PopupStories.TypeProfileMenu} title="Profile menu" description="Use it on the account row, with who is signed in, links and Log out." />
 
-<ComponentExample of={PopupStories.TypeSelectList} title="Select list" description="One list that applies as you pick: radios for one choice, checkboxes for several." />
+<ComponentExample of={PopupStories.TypeSelectList} title="Select list" description="Use it for one list that applies as you pick, with radios or checkboxes." />
 
-<ComponentExample of={PopupStories.TypeContent} title="Content" description="A preview or a short explanation. Anything wider is a Panel or a Modal." />
+<ComponentExample of={PopupStories.TypeContent} title="Content" description="Use it for a preview or a short explanation." />
 
-<ComponentExample of={PopupStories.TypeFilterMenu} title="Filter menu" description="Two or three categories, held until Apply. Clear and Apply sit compact at the end." />
+<ComponentExample of={PopupStories.TypeFilterMenu} title="Filter menu" description="Use it for two or three categories, held until Apply." />
 
-<ComponentExample of={PopupStories.TypeFilterMenuStacked} title="Filter menu, stacked" description="Four or more categories, or long lists, stacked at 3-col, or 4-col when the options need it. The categories scroll between the pinned header and footer." />
+<ComponentExample of={PopupStories.TypeFilterMenuStacked} title="Filter menu, stacked" description="Use it for four or more categories, or long lists." />
 
 </div>
 
@@ -126,14 +124,14 @@ Each type composes the Popup component, which handles placement, outside clicks 
 
 ## Anatomy
 
-A filter menu off the Filter icon. Every part once; the layer is padded 16 and rounded 12 on the overlay pair.
+This filter menu off the Filter icon shows every part once. The layer is padded 16 and rounded 12, on the overlay surface and shadow.
 
 <ComponentExample of={PopupStories.AnatomyFilterMenu} />
 
-1. **Trigger.** The control it hangs off. It shows the open state and, for the Filter icon, the count.
-2. **Layer.** Hangs 4 below the trigger, aligned to the trigger's end edge because the trigger sits at the end of the bar. A titled layer's title is 14, whatever level the page around it is at.
+1. **Trigger.** The control it hangs off. It shows the open state, and the Filter icon shows the count.
+2. **Layer.** Hangs 4 below the trigger, aligned to its end edge, because the trigger ends the bar. A title is 14 at any heading level.
 3. **Rows or categories.** Menu rows; a list of checkboxes or radios; columns or stacked categories.
-4. **Footer** (filter menu only). Clear (Subtle) and Apply (Default), compact, at the end. No Primary.
+4. **Footer** (filter menu only). Compact Clear (Subtle) and Apply (Default) sit at the end. Use no Primary.
 
 <DocsCanvasShell description="A popup with its title.">
     <DsCanvasQuiet of={HeadingOutlineStories.PopupTitle} />
@@ -145,9 +143,9 @@ A filter menu off the Filter icon. Every part once; the layer is padded 16 and r
 
 ## Widths
 
-Auto and the column steps of the screen grid, here at 1024. Auto follows the words: at least the trigger, 160 to 320. The steps follow the grid.
+Auto follows the words, at least as wide as the trigger, from 160 to 320. The column steps follow the screen grid, shown here at 1024.
 
-<ComponentExample of={PopupStories.WidthSteps} title="auto · 3-col · 4-col" description="Each layer measured against the screen grid at 1024." />
+<ComponentExample of={PopupStories.WidthSteps} title="auto · 3-col · 4-col" description="Compare each layer against the screen grid at 1024." />
 
 </div>
 
@@ -155,9 +153,9 @@ Auto and the column steps of the screen grid, here at 1024. Auto follows the wor
 
 ## Placement
 
-Aligned to the edge of the trigger on the side where it sits. A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge. A trigger at the end, such as Filter or More, gets one aligned to its end edge. Both open 4 below.
+A layer aligns to the trigger's edge on the side where the trigger sits.
 
-<ComponentExample of={PopupStories.Placement} title="Start and end" description="The select list under a start trigger lines up with its start edge; the menu under an end trigger lines up with its end edge." />
+<ComponentExample of={PopupStories.Placement} title="Start and end" description="Use a start-aligned layer under a start trigger and an end-aligned one under an end trigger." />
 
 </div>
 
@@ -165,45 +163,15 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 
 ## Key states
 
-<ComponentExample of={PopupStories.KeyLongLabel} title="Long label" description={<>A menu stops at 320. Past that a row ends in an ellipsis, and its full text opens in a Tooltip on hover and on keyboard focus: <DocsLink id="patterns-states-overflow">Overflow</DocsLink>.</>} />
+<ComponentExample of={PopupStories.KeyLongLabel} title="Long label" description={<>A menu stops at 320, and a longer row truncates, with a Tooltip on hover and keyboard focus: <DocsLink id="patterns-states-overflow">Overflow</DocsLink>.</>} />
 
-<ComponentExample of={PopupStories.KeyLoading} title="Loading a list" description={<>One “Loading options” row, with no skeleton: <DocsLink id="patterns-states-loading">Loading</DocsLink>.</>} />
+<ComponentExample of={PopupStories.KeyLoading} title="Loading a list" description={<>While options load, one “Loading options” row shows, with no skeleton: <DocsLink id="patterns-states-loading">Loading</DocsLink>.</>} />
 
-<ComponentExample of={PopupStories.KeyLoadFailed} title="Load failed" description="“Options didn't load” with Retry; the menu stays open." />
+<ComponentExample of={PopupStories.KeyLoadFailed} title="Load failed" description="When options fail, the menu stays open with “Options didn't load” and Retry." />
 
 <ComponentExample of={PopupStories.KeyFlipped} title="Flipped" description="With no room below, the layer opens above the trigger and stays 8 from the screen edge." />
 
-<ComponentExample of={PopupStories.KeyFilterApplied} title="Filter applied" description={<>After Apply the menu closes and the count sits on the Filter icon's selected fill, read “Filters, 2 applied”. No tag row: <DocsLink id="patterns-filtering">Filtering</DocsLink>.</>} />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Sizes
-
-<DocsTable>
-<thead>
-<tr><th>Width</th>{MODAL_WIDTH_SCREENS.map((screen) => <th key={screen}>{screen}</th>)}<th>Used for</th></tr>
-</thead>
-<tbody>
-<tr><td><code>auto</code> (default)</td><td>160 to 320</td><td>160 to 320</td><td>160 to 320</td><td>Menus, the profile menu, select lists and short notes; at least the trigger</td></tr>
-<tr><td><code>3-col</code></td>{POPUP_WIDTH_PX['3-col'].map((width) => <td key={width}>{width}</td>)}<td>A filter menu: two or three categories side by side, or stacked ones</td></tr>
-<tr><td><code>4-col</code></td>{POPUP_WIDTH_PX['4-col'].map((width) => <td key={width}>{width}</td>)}<td>Content, and a stacked filter menu whose options need it; the cap</td></tr>
-</tbody>
-</DocsTable>
-
-<DocsTable>
-<thead>
-<tr><th>Token</th><th>Value</th><th>Used for</th></tr>
-</thead>
-<tbody>
-<tr><td><code>--popup-min-width</code>, <code>--popup-max-width</code></td><td>160, 320</td><td>The auto range.</td></tr>
-<tr><td><code>--popup-offset</code>, <code>--popup-gap-screen</code></td><td>4, 8</td><td>Below the trigger; from the screen edge. A layer opened from a field that keeps focus starts at least 8 away, clear of the field's ring.</td></tr>
-<tr><td><code>--popup-pad</code>, <code>--popup-radius</code></td><td>16, 12</td><td>The layer's pad and its corner radius (12, <code>--popup-radius</code>).</td></tr>
-<tr><td><code>--dropdown-menu-max-height</code></td><td>320</td><td>A menu's rows scroll past this height, or sooner when the screen has less room.</td></tr>
-<tr><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code></td><td>pair</td><td>The layer's fill and its one edge, the shadow's ring.</td></tr>
-</tbody>
-</DocsTable>
+<ComponentExample of={PopupStories.KeyFilterApplied} title="Filter applied" description={<>After Apply, the menu closes and the selected Filter icon reads “Filters, 2 applied”, with no tag row: <DocsLink id="patterns-filtering">Filtering</DocsLink>.</>} />
 
 </div>
 
@@ -213,51 +181,49 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 
 ### Popup component placement
 
-<ComponentExample of={PopupComponentStories.PlacementTop} title="Top" description={<>The default. The popup opens above its trigger, 4 away.</>} />
+<ComponentExample of={PopupComponentStories.PlacementTop} title="Top" description={<>Use <code>top</code>, the default, to open above the trigger, 4 away.</>} />
 
-<ComponentExample of={PopupComponentStories.PlacementBottom} title="Bottom" description={<>Below the trigger.</>} />
+<ComponentExample of={PopupComponentStories.PlacementBottom} title="Bottom" description={<>Use <code>bottom</code> to open below the trigger.</>} />
 
-<ComponentExample of={PopupComponentStories.PlacementLeft} title="Left" description={<>To the left of the trigger.</>} />
+<ComponentExample of={PopupComponentStories.PlacementLeft} title="Left" description={<>Use <code>left</code> to open left of the trigger.</>} />
 
-<ComponentExample of={PopupComponentStories.PlacementRight} title="Right" description={<>To the right of the trigger.</>} />
+<ComponentExample of={PopupComponentStories.PlacementRight} title="Right" description={<>Use <code>right</code> to open right of the trigger.</>} />
 
 ### Popup component size and content
 
-<ComponentExample of={PopupComponentStories.WidthAuto} title="Auto" description={<><code>width="auto"</code>, the default: it hugs one list.</>} />
+<ComponentExample of={PopupComponentStories.WidthAuto} title="Auto" description={<>Use <code>width="auto"</code>, the default, to hug one list.</>} />
 
-<ComponentExample of={PopupComponentStories.WidthAutoCaps} title="Auto, long content" description={<>Content past 320 wraps; only a trigger wider than 320 makes it wider.</>} />
+<ComponentExample of={PopupComponentStories.WidthAutoCaps} title="Auto, long content" description="Content past 320 wraps, and only a wider trigger makes the layer wider." />
 
-<ComponentExample of={PopupComponentStories.WidthColumns} title="Column steps" description={<><code>width="3-col"</code> and <code>width="4-col"</code> span that many screen-grid columns plus the pad, the same rule as a Modal's widths.</>} />
+<ComponentExample of={PopupComponentStories.WidthColumns} title="Column steps" description={<>Use <code>width="3-col"</code> or <code>width="4-col"</code> to span screen-grid columns plus the pad, as a Modal does.</>} />
 
-<ComponentExample of={PopupComponentStories.BodyOnly} title="Body only" description={<>Leave out <code>title</code> and the body stands alone.</>} />
+<ComponentExample of={PopupComponentStories.BodyOnly} title="Body only" description={<>Leave out <code>title</code> when the body stands alone.</>} />
 
 ### Popup component trigger type
 
-<ComponentExample of={PopupComponentStories.TriggerClick} title="Click" description={<>The default. A click opens it and a click away or Escape closes it.</>} />
+<ComponentExample of={PopupComponentStories.TriggerClick} title="Click" description="By default, a click opens it, and a click away or Escape closes it." />
 
-<ComponentExample of={PopupComponentStories.TriggerHover} title="Hover" description={<>Opens on hover, and on a press.</>} />
+<ComponentExample of={PopupComponentStories.TriggerHover} title="Hover" description="Opens on hover and on a press." />
 
-<ComponentExample of={PopupComponentStories.TriggerFocus} title="Focus" description={<>On a button, the same as <code>hover</code>. A link differs: see What opens it, on the Usage tab.</>} />
+<ComponentExample of={PopupComponentStories.TriggerFocus} title="Focus" description={<>On a button, <code>focus</code> acts like <code>hover</code>, but a link differs.</>} />
 
-<ComponentExample of={PopupComponentStories.TriggerHoverAndClick} title="Hover and click" description={<>An array combines types, such as <code>['hover', 'click']</code>.</>} />
-
-A link that previews on hover or focus is a `Link` with a `Popup`: see [Link preview](?path=/docs/components-navigation-link--docs#link-preview).
+<ComponentExample of={PopupComponentStories.TriggerHoverAndClick} title="Hover and click" description={<>Pass an array, such as <code>['hover', 'click']</code>, to combine types.</>} />
 
 ### Popup component state
 
-<ComponentExample of={PopupComponentStories.Rest} title="Rest" description={<>One surface on the overlay fill, lifted by the overlay shadow, with its title over the body.</>} />
+<ComponentExample of={PopupComponentStories.Rest} title="Rest" description="At rest, one overlay surface with an overlay shadow holds the title over the body." />
 
-<ComponentExample of={PopupComponentStories.Hovered} title="Hovered" description={<>The popup does not react to a pointer.</>} />
+<ComponentExample of={PopupComponentStories.Hovered} title="Hovered" description="The popup does not react to a pointer." />
 
-<ComponentExample of={PopupComponentStories.Pressed} title="Pressed" description={<>A press changes nothing.</>} />
+<ComponentExample of={PopupComponentStories.Pressed} title="Pressed" description="A press on the popup changes nothing." />
 
 <ComponentExample of={PopupComponentStories.Focused} title="Focused" description="The trigger shows the focus ring and keeps it once focus returns." />
 
-<ComponentExample of={PopupComponentStories.Open} title="Open" description={<>The trigger announces the popup with <code>aria-haspopup</code> and <code>aria-expanded</code>.</>} />
+<ComponentExample of={PopupComponentStories.Open} title="Open" description={<>While open, the trigger announces it with <code>aria-haspopup</code> and <code>aria-expanded</code>.</>} />
 
 ### Popup component motion
 
-<ComponentExample of={PopupComponentStories.OpensWithAFade} title="Opens with a fade" description={<>It fades in place on <code>--ds-motion-appearance-fast</code> and fades out the same way. Nothing clips, scales or travels.</>} />
+<ComponentExample of={PopupComponentStories.OpensWithAFade} title="Opens with a fade" description={<>It fades in and out in place on <code>--ds-motion-appearance-fast</code>, without clipping, scaling or moving.</>} />
 
 <MotionSection component="Popup" />
 
@@ -274,23 +240,27 @@ A link that previews on hover or focus is a `Link` with a `Popup`: see [Link pre
 
 ## Behavior
 
-How a Popup closes: click away, Escape, and what a manual `open` ignores.
-
 <ComponentExample of={PopupDismissalStories.ClickAwayAndEscape} title="Click away and Escape" description="A click-triggered popup closes on a click elsewhere and on Escape." />
 
-<ComponentExample of={PopupDismissalStories.ManualIgnoresRootClose} title="Manual ignores root close" description="With triggerType='manual' the caller owns open, so outside clicks and Escape do not close it." />
+<ComponentExample of={PopupDismissalStories.ManualIgnoresRootClose} title="Manual ignores root close" description="With triggerType='manual', the caller owns open, so outside clicks and Escape do nothing." />
 
 <ComponentExample of={PopupDismissalStories.TriggerSemantics} title="Trigger semantics" description="A string trigger renders a real button with aria-haspopup and aria-expanded." />
 
 <ComponentExample of={PopupDismissalStories.StaysOpenUnderModal} title="Stays open under Modal" description="A Modal raised from a popup does not count as an outside press, so the popup stays open under its Blanket." />
 
-How wide a Popup is, how it opens over the page, and how it keeps off the screen edge.
+<ComponentExample of={PopupBehaviorStories.PopupWidths} title="Popup widths" description="Auto hugs 160 to 320, and 3-col and 4-col span the screen grid, padded 16." />
 
-<ComponentExample of={PopupBehaviorStories.PopupWidths} title="Popup widths" description="Auto hugs 160 to 320, 3-col and 4-col span the screen grid, padded 16 and 4 from the trigger." />
-
-<ComponentExample of={PopupBehaviorStories.PopupLayers} title="Popup layers" description={<>In the browser's top layer: nothing in the page clips or covers it. One given a <code>container</code> stays in it.</>} />
+<ComponentExample of={PopupBehaviorStories.PopupLayers} title="Popup layers" description={<>It sits in the browser's top layer, where nothing clips or covers it, unless you give it a <code>container</code>.</>} />
 
 <ComponentExample of={PopupBehaviorStories.PopupKeepsOffTheScreenEdge} title="Keeps off the screen edge" description="A wide popup opened near the edge stays at least 8 from the viewport." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onOpenChange` runs when a trigger, outside press or Escape changes the open state.
 
 </div>
 
@@ -312,13 +282,77 @@ How wide a Popup is, how it opens over the page, and how it keeps off the screen
 
 <div className="sb-ds-doc-section">
 
-## Slots
+## Setup
 
 ```jsx
-import { Popup, DropdownMenu, PopupSelect, FilterMenu, IconButton } from '@/components';
+import { Popup, Button } from '@/components';
+
+<Popup trigger={<Button appearance="subtle" text="What is this?" />} title="Session 12">
+    {summary}
+</Popup>
 ```
 
-Popup is the component: placement, offset, outside click and Escape. Each type is a composition on it: DropdownMenu for the menu and the profile menu, PopupSelect for one list, FilterMenu for several categories.
+- `Popup` handles placement, offset, outside clicks and Escape.
+- Each type builds on it: `DropdownMenu` for the menu and profile menu, `PopupSelect` for one list, `FilterMenu` for several categories. All import from `@/components`.
+- `trigger` is the element it hangs off, `children` the body and `title` the optional title. `defaultOpen` opens it on first render.
+- With no `trigger`, `anchor` is the ref or element it points at, driven by `open`. `container` is the element it portals into.
+- Width never animates. A Popup opened from the keyboard appears at once.
+- `details.cancel()` in `onOpenChange` keeps the Popup open.
+
+<details>
+<summary>Tokens</summary>
+
+### Sizes
+
+<DocsTable>
+<thead>
+<tr><th>Width</th>{MODAL_WIDTH_SCREENS.map((screen) => <th key={screen}>{screen}</th>)}<th>Used for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>auto</code> (default)</td><td>160 to 320</td><td>160 to 320</td><td>160 to 320</td><td>Menus, the profile menu, select lists and short notes; at least the trigger</td></tr>
+<tr><td><code>3-col</code></td>{POPUP_WIDTH_PX['3-col'].map((width) => <td key={width}>{width}</td>)}<td>A filter menu: two or three categories side by side, or stacked ones</td></tr>
+<tr><td><code>4-col</code></td>{POPUP_WIDTH_PX['4-col'].map((width) => <td key={width}>{width}</td>)}<td>Content, and a stacked filter menu whose options need it; the cap</td></tr>
+</tbody>
+</DocsTable>
+
+<DocsTable>
+<thead>
+<tr><th>Token</th><th>Value</th><th>Used for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--popup-min-width</code>, <code>--popup-max-width</code></td><td>160, 320</td><td>The auto range.</td></tr>
+<tr><td><code>--popup-offset</code>, <code>--popup-gap-screen</code></td><td>4, 8</td><td>Below the trigger; from the screen edge. A layer opened from a field that keeps focus starts at least 8 away, clear of the field's ring.</td></tr>
+<tr><td><code>--popup-pad</code>, <code>--popup-radius</code></td><td>16, 12</td><td>The layer's pad and corner radius.</td></tr>
+<tr><td><code>--dropdown-menu-max-height</code></td><td>320</td><td>A menu's rows scroll past this height, or sooner when the screen has less room.</td></tr>
+<tr><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code></td><td>pair</td><td>The layer's fill and its one edge, the shadow's ring.</td></tr>
+</tbody>
+</DocsTable>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Surface</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code></td></tr>
+<tr><td>Radius, padding</td><td><code>--popup-radius</code>, <code>--popup-pad</code></td></tr>
+<tr><td>Width, auto</td><td><code>--popup-min-width</code>, <code>--popup-max-width</code></td></tr>
+<tr><td>Width, column steps</td><td><code>--grid-columns</code>, <code>--grid-gutter</code>, <code>--content-min-width</code>, <code>--content-max-width</code></td></tr>
+<tr><td>Motion</td><td>The Popup row of the motion registry, read through <code>--ds-motion-*</code></td></tr>
+<tr><td>Gap between title and body</td><td><code>--stack-md</code></td></tr>
+<tr><td>Title, body</td><td><code>--ds-text</code>, <code>--heading-xs</code>, <code>--body-default</code></td></tr>
+<tr><td>Offset from the trigger</td><td><code>--popup-offset</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Slots
 
 <DocsTable>
 <thead>
@@ -347,7 +381,16 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 
 ## Usage
 
-Use a Popup for content anchored to a trigger that leaves on an outside click or Escape: a menu of actions, a list to pick from, the filter menu behind the Filter icon, the profile menu, a short aside. It brings no Blanket and the page stays usable. While an agent's question is up, a Popup that code opens waits until the person answers: <DocsLink id="components-containers-modal">Modal</DocsLink>.
+Use `Popup` for content anchored to a trigger that leaves on an outside click or Escape, such as a menu, a pick list, filters or a short aside. It brings no Blanket, so the page stays usable. While an agent's question is up, a Popup opened by code waits until the person answers. See <DocsLink id="components-containers-modal">Modal</DocsLink>.
+
+<DoDontPair
+    doExample={<OneFlatMenu />}
+    doCode={CODE.OneFlatMenu}
+    doCaption="One flat menu; a choice with two forms is two rows."
+    dontExample={<PopupBesidePopup />}
+    dontCode={CODE.PopupBesidePopup}
+    dontCaption="A menu opening a second Popup beside it: two layers off one trigger."
+/>
 
 <DocsTable>
 <thead>
@@ -355,25 +398,18 @@ Use a Popup for content anchored to a trigger that leaves on an outside click or
 </thead>
 <tbody>
 <tr><td>Menu</td><td>Choosing one action from a short list</td><td>auto</td><td>On pick</td></tr>
-<tr><td>Select list</td><td>One category, picked as you go; the view picker under page tabs</td><td>auto</td><td>As you pick</td></tr>
+<tr><td>Select list</td><td>One category, picked as you go, such as the view picker under page tabs</td><td>auto</td><td>As you pick</td></tr>
 <tr><td>Filter menu</td><td>Two or more categories applied together</td><td>3-col; stacked, 3-col or 4-col</td><td>On Apply</td></tr>
 <tr><td>Profile menu</td><td>The account row</td><td>auto</td><td>On pick</td></tr>
 <tr><td>Content</td><td>A preview, a definition, a short explanation</td><td>4-col at most</td><td>—</td></tr>
 </tbody>
 </DocsTable>
 
+In a profile menu, the menu hugs its rows. In a stacked filter menu, the categories scroll between the pinned header and footer.
+
 ### Popup component usage
 
-Use `Popup` for a small panel of secondary content anchored to a control: a
-definition, a preview or a short list. Its body is text or a short list, never a
-form. It holds more than a `Tooltip` and less than a `Modal`, and unlike a modal
-it does not take the page.
-
-`trigger` is the element it hangs off, `children` the body, `title` the optional
-title. `defaultOpen` opens it on first render. With no `trigger`, `anchor` is the
-ref or element it points at, driven by `open`. `container` is the element it
-portals into. `width` is under Sizes; it never animates, and a Popup opened from
-the keyboard appears at once.
+Use the `Popup` component for a definition, a preview or a short list. Its body is text or a short list, never a form. It holds more than a `Tooltip` and less than a `Modal`, and it does not take the page.
 
 ### What opens it
 
@@ -390,17 +426,26 @@ the keyboard appears at once.
 </tbody>
 </DocsTable>
 
+A link that previews on hover or focus is a `Link` with a `Popup`. See [Link preview](?path=/docs/components-navigation-link--docs#link-preview).
+
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Alternatives
 
-- For a form or a decision before going on, use `Modal`.
-- For content read alongside the page, use `Panel`.
-- For one line that names or explains a control, use `Tooltip`.
-- For a passing notice, use `Flag`.
-- For detail that belongs inline with the content rather than over it, use `Accordion`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A form or a decision before going on</td><td><code>Modal</code></td></tr>
+<tr><td>Content read alongside the page</td><td><code>Panel</code></td></tr>
+<tr><td>One line that names or explains a control</td><td><code>Tooltip</code></td></tr>
+<tr><td>A passing notice</td><td><code>Flag</code></td></tr>
+<tr><td>Detail inline with the content rather than over it</td><td><code>Accordion</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -411,9 +456,12 @@ the keyboard appears at once.
 ### Popup component parts
 
 1. **Trigger.** The control the popup hangs off. A string becomes a real button.
-2. **Surface.** One fill, padded, with no arrow and no border of its own.
+2. **Surface.** One padded fill, with no arrow and no border of its own.
 3. **Title.** Optional, `--heading-xs`. It also names the popup.
 4. **Body.** Text or a short list, `--body-default`.
+
+<details>
+<summary>States</summary>
 
 #### States
 
@@ -431,23 +479,8 @@ the keyboard appears at once.
 </tbody>
 </DocsTable>
 
-#### Tokens
+</details>
 
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Surface</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code></td></tr>
-<tr><td>Radius, padding</td><td><code>--popup-radius</code>, <code>--popup-pad</code></td></tr>
-<tr><td>Width, auto</td><td><code>--popup-min-width</code>, <code>--popup-max-width</code></td></tr>
-<tr><td>Width, column steps</td><td><code>--grid-columns</code>, <code>--grid-gutter</code>, <code>--content-min-width</code>, <code>--content-max-width</code></td></tr>
-<tr><td>Motion</td><td>The Popup row of the motion registry, read through <code>--ds-motion-*</code></td></tr>
-<tr><td>Gap between title and body</td><td><code>--stack-md</code></td></tr>
-<tr><td>Title, body</td><td><code>--ds-text</code>, <code>--heading-xs</code>, <code>--body-default</code></td></tr>
-<tr><td>Offset from the trigger</td><td><code>--popup-offset</code></td></tr>
-</tbody>
-</DocsTable>
 
 </div>
 
@@ -459,7 +492,7 @@ the keyboard appears at once.
 
 <RuleTag kind="automatic" />
 
-A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge; a trigger at the end, such as Filter or More, gets one aligned to its end edge. So it grows into the page and stays on it. It flips above when there is no room below and stays `--popup-gap-screen` from the screen edge.
+A trigger at the start of a bar, such as the view picker under page tabs, aligns the layer to its start edge. A trigger at the end, such as Filter or More, aligns it to its end edge. So the layer grows into the page. It flips above when there is no room below, and stays `--popup-gap-screen` from the screen edge.
 
 A layer is never taller than the room beside its trigger. On a short screen, such as at 200% zoom or on a phone on its side, it scrolls instead.
 
@@ -476,7 +509,7 @@ A layer is never taller than the room beside its trigger. On a short screen, suc
 
 <RuleTag kind="automatic" />
 
-It hugs the longest item. The width is set once, on open, so it holds still while someone types. A long or loading list opens at `--popup-max-width`. A long row: <DocsLink id="patterns-states-overflow">Overflow</DocsLink>.
+It hugs the longest item. The width is set once, on open, so it holds still while people type. A long or loading list opens at `--popup-max-width`. For long rows, see <DocsLink id="patterns-states-overflow">Overflow</DocsLink>.
 
 <DoDontPair
     doExample={<AsWideAsTrigger />}
@@ -491,7 +524,7 @@ It hugs the longest item. The width is set once, on open, so it holds still whil
 
 <RuleTag kind="review" />
 
-Anything wider or longer is a Panel or a Modal. Anything with inputs the person must finish, steps or a long scroll belongs in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger, never for its content.
+Move anything wider or longer to a Panel or a Modal. Inputs the person must finish, steps or a long scroll belong in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger.
 
 <DoDontPair
     doExample={<AtCap />}
@@ -523,22 +556,13 @@ An outside click closes a Popup and loses what was typed.
 
 <RuleTag kind="automatic" />
 
-A confirm Modal may open over a Popup and brings its own Blanket. A Popup opened from a Modal sits above it, and the first press outside closes only the Popup. The next closes the Modal. The same goes for a Panel.
-
-<DoDontPair
-    doExample={<OneFlatMenu />}
-    doCode={CODE.OneFlatMenu}
-    doCaption="One flat menu; a choice with two forms is two rows."
-    dontExample={<PopupBesidePopup />}
-    dontCode={CODE.PopupBesidePopup}
-    dontCaption="A menu opening a second Popup beside it: two layers off one trigger."
-/>
+A confirm Modal may open over a Popup and brings its own Blanket. A Popup opened from a Modal or Panel sits above it. The first press outside closes only the Popup, and the next closes the Modal or Panel.
 
 ### Leave the Blanket to the Modal.
 
 <RuleTag kind="automatic" />
 
-A Popup floats on the overlay pair, `--ds-surface-overlay` with `--ds-shadow-overlay`, and the page behind it stays usable.
+A Popup floats on `--ds-surface-overlay` with `--ds-shadow-overlay`, and the page behind stays usable.
 
 ### Keep a menu's label short and move the detail to its description.
 
@@ -546,11 +570,11 @@ A Popup floats on the overlay pair, `--ds-surface-overlay` with `--ds-shadow-ove
 
 Start with the verb: "Reschedule", "Export notes". An option that waits on something says why in its description line, as visible text.
 
-When a list applies, and the words Clear and Reset filters: <DocsLink id="patterns-filtering">Filtering</DocsLink>.
+For when a list applies, and the words Clear and Reset filters, see <DocsLink id="patterns-filtering">Filtering</DocsLink>.
 
 ### Let Popup dismissal work by default unless you drive `open` manually.
 
-A Popup never opens by itself, where it could cover what the person hasn't answered. With `manual`, your code also closes it on Escape and on an outside press.
+A Popup never opens by itself, so it cannot cover what the person hasn't answered. With `manual`, your code also closes it on Escape and an outside press.
 
 ```jsx
 // A click away and Escape both close it — `rootClose` defaults to true for
@@ -564,6 +588,8 @@ A Popup never opens by itself, where it could cover what the person hasn't answe
 ```
 
 ### Pass a Popup a control or a string as `trigger`, never a `div`.
+
+A `div` has no role, so it gets no button behavior or `aria-expanded`.
 
 ```jsx
 // Fine — a string trigger renders a real <button className="plus-popup-trigger">,
@@ -590,9 +616,11 @@ A Popup never opens by itself, where it could cover what the person hasn't answe
 
 ### Open a Popup by a press when its content must be read.
 
-A hover Popup closes when the pointer leaves, so use `hover` for a short preview and `click` for anything longer than a sentence.
+A hover Popup closes when the pointer leaves. Use `hover` for a short preview and `click` for anything longer than a sentence.
 
 ### Keep the Popup body short, and keep forms out.
+
+Give the body one or two sentences or a short list.
 
 <DoDontPair
     doExample={<ShortPopupBody />}
@@ -604,6 +632,8 @@ A hover Popup closes when the pointer leaves, so use `hover` for a short preview
 />
 
 ### Name the Popup trigger for what it opens.
+
+People decide to open it from the trigger's name alone.
 
 <DoDontPair
     doExample={<DescriptivePopupTrigger />}
@@ -642,11 +672,19 @@ A hover Popup closes when the pointer leaves, so use `hover` for a short preview
 
 ## Accessibility
 
-- **`details.cancel()` in `onOpenChange` keeps the Popup open.**
-- **Tab from the last control of a Popup inside a Popup goes on** to what
-  follows the triggers.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Up and Down in a menu</td><td>Moves between rows.</td></tr>
+<tr><td>Escape</td><td>Closes the Popup and returns focus to the trigger.</td></tr>
+<tr><td>Tab from the last control of a nested Popup</td><td>Goes on to what follows the triggers.</td></tr>
+</tbody>
+</DocsTable>
+
+- A menu moves focus to its first row.
 - A Filter icon's name says what is on: "Filters, 2 applied".
-- A menu moves focus to its first row; Up and Down move, and Escape closes and returns focus to the trigger.
 - A select list is a listbox or a group of checkboxes, and the chosen state is announced. The labeled view trigger reads "Status, Upcoming".
 - In a filter menu, Clear and Apply are reachable after the categories. Apply announces the new count in words.
 - A "Loading options" row is announced once, and "Options didn't load" offers a Retry button.

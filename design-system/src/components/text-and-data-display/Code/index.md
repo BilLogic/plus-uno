@@ -18,11 +18,7 @@ An inline snippet for a short piece of code inside a sentence. It is a `code` el
 
 ## Usage
 
-Use `Code` for a name, command, value or snippet that sits inside a sentence:
-a function, a file path, a flag, a token.
-
-The typeface and size come from the `--code-default` text style (`0.875em`, scaling
-with the surrounding text).
+Use `Code` for a name, command, value or snippet inside a sentence, such as a function, file path, flag or token.
 
 ## Alternatives
 
@@ -66,9 +62,9 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `CodeBlock` �
 
 ## Parts
 
-1. **Element.** A `code` element in the code typeface at `0.875` of the text around it.
-2. **Fill.** The neutral ground (`--ds-background-neutral`), with `--radius-md`.
-3. **Text.** The code ink (`--ds-text-code-default`); long values wrap inside the span.
+1. **Element.** A `code` element in the code typeface, smaller than the text around it.
+2. **Fill.** A rounded neutral ground.
+3. **Text.** The code ink. Long values wrap inside the element.
 
 ### States
 
@@ -78,6 +74,16 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `CodeBlock` �
 | Hovered, pressed | Does not react. |
 | Focused | Not a control; Tab skips it. |
 | Disabled | Not applicable; never dimmed. |
+
+## Setup
+
+```jsx
+import { Code } from '@/components';
+
+<p>Call <Code>getSession()</Code> first.</p>
+```
+
+The typeface and size come from the `--code-default` text style, at `0.875em`.
 
 ### Tokens
 
@@ -98,13 +104,14 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `CodeBlock` �
 
 ## Examples
 
-- **Wraps at the edge** (Long values). A token with no spaces breaks inside the span instead of overflowing the line.
-- **Rest** (State). The neutral fill and the code ink.
+- **Wraps at the edge** (Long values). A long value with no spaces breaks inside the fill instead of overflowing the line.
+- **Rest** (State). Inline code keeps one neutral fill and code ink, since it is not a control.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `children` | node | — | The code, as text. |
 | `className` | string | `''` | Extra classes for placement, such as spacing. |
 

@@ -16,22 +16,22 @@ Also asked as: activity log, event history, audit trail, changelog.
 
 ## Usage
 
-No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
+Use `Timeline` for a chronological record of one person or item, such as a student's goal check-ins, reflections and missed sessions. No PLUS screen uses it yet.
 
 ## Alternatives
 
-- For steps a person has to finish in sequence, use `ProgressTracker`.
+- For steps people finish in sequence, use `ProgressTracker`.
 - For many records people sort or filter or compare, use `DynamicTable`.
 
 ## Best practices
 
 ### Say the status in words too. {#say-the-status-in-words-too}
 
-Color and dot fill should not carry the meaning alone. When an event has not happened yet, include words such as `"coming up"` in the date text.
+Never let color and dot fill carry the meaning alone. When an event has not happened yet, include words such as `"coming up"` in the date text.
 
 ### Keep one direction and mark one current event. {#keep-one-direction-and-mark-one-current-event}
 
-Pass events newest first (`Timeline` renders items in the order given and never sorts). Mark only the latest event as `current`.
+Pass events newest first, because `Timeline` never sorts them. Mark only the latest event as `current`.
 
 ```jsx
 // Incorrect: relies only on dot fill and marks two events current.
@@ -55,9 +55,17 @@ Pass events newest first (`Timeline` renders items in the order given and never 
 
 ## Accessibility
 
-- **One tab stop with keyboard navigation.** `Tab` enters the list on the `current` event (or the first event if none is current). Links stay in the tab order, so when an earlier event's title or description holds one, `Tab` lands on that link first. `Up Arrow` and `Down Arrow` move between events and wrap at the ends. `Home` and `End` jump to the first and last events. `Tab` moves from an event to links inside its description, and arrow keys on a link stay on that link. When an event with focus is removed, focus moves to the next event, or the one before it at the end.
-- **Current event announcement.** Setting `status` to `current` adds `aria-current="step"` so screen readers announce which event is latest.
-- **Feed mode.** Set `feed` when older events load on scroll. The list becomes a `feed` of `article` items with position in set, adds `Page Up` and `Page Down` navigation, and sets `aria-busy` while `isLoading` is true. The loading row sits outside the list as a `status` region.
+| Key | Result |
+| --- | --- |
+| Tab | Enters the list on the `current` event, or the first if none is current. Moves from an event to links in its description. |
+| Up Arrow, Down Arrow | Move between events and wrap at the ends. On a link, focus stays on the link. |
+| Home, End | Jump to the first or last event. |
+| Page Up, Page Down | Move through a feed (`feed` only). |
+
+- **One tab stop.** Links stay in the tab order. When an earlier event's title or description holds a link, `Tab` lands on that link first.
+- **Removed events.** When the focused event is removed, focus moves to the next event, or the one before it at the end.
+- **Current event.** A `current` event carries `aria-current="step"`, so screen readers announce which event is latest.
+- **Feed mode.** The list becomes a `feed` of `article` items with their position in the set. It sets `aria-busy` while `isLoading` is true. The loading row sits outside the list as a `status` region.
 
 ## Related
 
@@ -67,12 +75,12 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Parts
 
-1. **Dot.** Marks the event and shows whether it has passed, is current, or is coming up.
-2. **Connector.** Vertical line linking one dot to the next. Omitted after the last event.
-3. **Title.** Short heading for what happened.
-4. **Date.** Formatted date text people read, backed by a machine date on `time`.
+1. **Dot.** Marks the event and shows whether it is past, current or coming up.
+2. **Connector.** A vertical line from one dot to the next, left off after the last event.
+3. **Title.** A short heading for what happened.
+4. **Date.** The date text people read.
 5. **Description** (optional). Extra detail or a link below the date.
-6. **Loading row** (optional). Spinner and label below the list while older events load.
+6. **Loading row** (optional). A spinner and label below the list while older events load.
 
 ### States
 
@@ -84,6 +92,16 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Focused | Focus ring around the text column only; layout does not move. |
 | Loading more | Spinner and label shown below the list; a feed marks itself busy. |
 | Hovered, pressed, disabled | Does not react and is never dimmed. |
+
+## Setup
+
+```jsx
+import { Timeline } from '@/components';
+
+<Timeline label="Student history" items={[{ id: '1', title: 'Goal check-in', date: 'Wed, Nov 25', status: 'current' }]} />
+```
+
+Items render in the order given. `dateTime` is the machine date on the `time` element. Set `isLoading` to show the loading row, with `loadingLabel` beside the spinner. Set `feed` when older events load on scroll.
 
 ### Tokens
 
@@ -105,22 +123,24 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Examples
 
-- **Coming up** (State). A hollow ring in the subtle icon color for an event that has not happened yet.
-- **Latest** (State). A filled dot in the brand icon color for the current event.
-- **Past** (State). A filled dot in the subtle icon color for an event that already happened.
-- **Loading more** (State). A spinner and label below the list while older events load in a feed.
+- **Coming up** (State). An event that has not happened yet shows a hollow ring.
+- **Latest** (State). The current event shows a filled dot in the brand color.
+- **Past** (State). A past event shows a filled dot in the subtle color.
+- **Loading more** (State). While older events load, a spinner and label show below the list.
 - **Wrapping in a narrow column** (Overflow). Long titles and long links wrap inside the text column while the dot stays centered on the first line.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `items` | arrayOf (required) | — | Events to show, in the order given. |
 | `label` | string (required) | — | Accessible name for the list of events. |
 | `feed` | bool | `false` | Renders as a feed of articles with Page Up and Page Down navigation when true. |
-| `isLoading` | bool | `false` | Shows the loading row below the list and marks a feed as busy. |
 | `loadingLabel` | string | `'Loading older events'` | Text shown beside the spinner while older events load. |
 | `className` | string | — | Additional CSS class for the outer wrapper. |
+| **State**: how it is now | | | |
+| `isLoading` | bool | `false` | Shows the loading row below the list and marks a feed as busy. |
 
 ## Behavior
 
