@@ -196,13 +196,16 @@ const OUTLINE_ROOM = 'var(--section-stack-sm)'; // room above and below the pict
  * @param {{rect: object|null, part: object, blockers: object[]}[]} items  rects are in the figure box's coordinates
  * @param {number} boxWidth
  */
-const placeMarkers = (items, boxWidth) => {
+const placeMarkers = (items, boxWidth, zoom = 1) => {
+    // Markers keep their size in a zoomed figure, so two of them need more of the picture's own px between their centers.
+    const apart = MARKER / Math.min(zoom, 1);
     const taken = { start: [], end: [], top: [], column: [] };
     // The leaders already drawn in the gutters: a later part's element must not sit under one, or the leader would read as pointing at it.
     const lines = [];
     // A marker above the part with a leader straight down (`elbow`: down the part's trailing edge, then into it); null when a part or region above would sit in the leader's way.
     const above = ({ rect: r, blockers }, at, elbow, strict) => {
-        let left = elbow ? r.left + r.width + ELBOW - MARKER / 2 : at === 'middle' ? r.left + (r.width - MARKER) / 2 : r.left + MARKER / 2;
+        // A part narrower than a marker takes the line down its own middle, or the line lands on its neighbor.
+        let left = elbow ? r.left + r.width + ELBOW - MARKER / 2 : at === 'middle' || r.width < MARKER ? r.left + (r.width - MARKER) / 2 : r.left + MARKER / 2;
         taken.top.forEach((l) => { if (Math.abs(l - left) < MARKER * 1.5) left = l + MARKER * 1.5; });
         const x = left + MARKER / 2;
         if (strict && blockers.some((g) => g.top < r.top - 1 && g.bottom > 0 && g.left < x && g.right > x)) return null;
@@ -229,7 +232,7 @@ const placeMarkers = (items, boxWidth) => {
         const wanted = at === 'end' ? Math.max(low, high - MARKER / 2) : at === 'middle' ? Math.max(low, r.top + r.height / 2) : low;
         const slot = (side) => {
             let center = wanted;
-            taken[side].slice().sort((x, y) => x - y).forEach((t) => { if (Math.abs(t - center) < MARKER) center = t + MARKER; });
+            taken[side].slice().sort((x, y) => x - y).forEach((t) => { if (Math.abs(t - center) < apart) center = t + apart; });
             const clear = !blockers.some((g) => {
                 const level = g.bottom > center + 1 && g.top < center - 1;
                 return side === 'start' ? level && g.left < r.left - 1 && g.right > 0 : level && g.right > r.left + r.width + 1 && g.left < boxWidth;
@@ -405,7 +408,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                 });
                 return { part, candidates, head: headOf(found[i]) };
             });
-            setMarks(placeMarkers(placed, localWidth));
+            setMarks(placeMarkers(placed, localWidth, docsZoom));
         };
         read();
         root.addEventListener('animationend', read);
@@ -428,7 +431,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
             observer.disconnect();
             mutations?.disconnect();
         };
-    }, [parts]);
+    }, [parts, docsZoom]);
     const figure = (
         <figure
             data-anatomy-figure=""
