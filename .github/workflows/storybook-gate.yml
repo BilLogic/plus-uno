@@ -178,7 +178,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -206,6 +206,11 @@ jobs:
       # the card that holds it, at four widths. Starts its own Storybook.
       - name: npm run check:docs-hero-fit
         run: npm run check:docs-hero-fit
+
+      # Docs examples against their canvases: no lone Dialog off center or cut off,
+      # and no Do and Don't shadow ended in a straight line. Starts its own Storybook.
+      - name: npm run check:docs-example-fit
+        run: npm run check:docs-example-fit
 
       # Every link to a Storybook page against the built index of ids. A page move
       # changes its id, and links written with the old one open nothing without

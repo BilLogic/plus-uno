@@ -1128,6 +1128,15 @@ export const EXCLUDED = [
     reason: 'it needs `npm ci`, Playwright Chromium and a Storybook server, so it runs in the storybook-gate job beside check:docs-chrome.',
   },
   {
+    name: 'check:docs-example-fit',
+    script: 'node scripts/check-docs-example-fit.mjs',
+    pkg: 'root',
+    trigger: 'storybook-gate',
+    kind: 'spawn',
+    spawnReason: 'it starts a Storybook and drives a real Chromium; see check:storybook.',
+    reason: 'it needs `npm ci`, Playwright Chromium and a Storybook server, so it runs in the storybook-gate job beside check:docs-hero-fit.',
+  },
+  {
     name: 'test:redline-measure',
     script: 'REDLINE_REQUIRE_BROWSER=1 node --test scripts/lib/redline/measure.test.mjs',
     pkg: 'root',
@@ -1279,6 +1288,16 @@ export const WORKFLOW_STEPS = [
       "the card that holds it, at four widths. Starts its own Storybook.",
     ],
     runs: ["check:docs-hero-fit"],
+  },
+  {
+    workflow: ".github/workflows/storybook-gate.yml",
+    region: "docs-fit-links-checks",
+    name: "npm run check:docs-example-fit",
+    note: [
+      "Docs examples against their canvases: no lone Dialog off center or cut off,",
+      "and no Do and Don't shadow ended in a straight line. Starts its own Storybook.",
+    ],
+    runs: ["check:docs-example-fit"],
   },
   {
     workflow: ".github/workflows/storybook-gate.yml",
