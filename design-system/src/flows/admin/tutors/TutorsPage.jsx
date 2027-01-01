@@ -778,6 +778,7 @@ export const TutorsPageBody = ({
             menu: (trigger) => (
                 <PopupSelect
                     id={`${listboxId}-view`}
+                    label="View"
                     trigger={trigger}
                     value={currentView}
                     options={VIEW_OPTIONS}
@@ -793,6 +794,7 @@ export const TutorsPageBody = ({
             menu: (trigger) => (
                 <PopupSelect
                     id={`${listboxId}-status`}
+                    label="Status"
                     trigger={trigger}
                     value={filters.status}
                     options={STATUS_OPTIONS}
@@ -808,6 +810,7 @@ export const TutorsPageBody = ({
             menu: (trigger) => (
                 <PopupSelect
                     id={`${listboxId}-role`}
+                    label="Role"
                     trigger={trigger}
                     value={filters.role}
                     options={ROLE_OPTIONS}
@@ -823,6 +826,7 @@ export const TutorsPageBody = ({
             menu: (trigger) => (
                 <PopupSelect
                     id={`${listboxId}-missing`}
+                    label="Missing"
                     trigger={trigger}
                     value={filters.missing}
                     options={MISSING_OPTIONS}
@@ -841,6 +845,7 @@ export const TutorsPageBody = ({
             menu: (trigger) => (
                 <PopupSelect
                     id={`${listboxId}-university`}
+                    label="University"
                     trigger={trigger}
                     value={filters.university}
                     options={UNIVERSITY_OPTIONS}
@@ -858,6 +863,7 @@ export const TutorsPageBody = ({
         menu: (trigger) => (
             <PopupSelect
                 id={`${listboxId}-next-session`}
+                label="Next session"
                 trigger={trigger}
                 value={filters.nextSession}
                 options={NEXT_SESSION_OPTIONS}
