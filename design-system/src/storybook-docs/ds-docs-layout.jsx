@@ -477,14 +477,10 @@ export function DoDontCard({ tone, children, caption, code, fullSize }) {
                 gridTemplateColumns: 'minmax(0, 1fr)',
                 gridTemplateRows: 'subgrid',
                 gridRow: code ? 'span 3' : 'span 2',
-                rowGap: 'var(--section-stack-md)',
+                // With no frame around them, only spacing ties a caption to its picture: keep this
+                // gap under the one between neighbouring pairs, or a caption reads as the next picture's title.
+                rowGap: 'var(--section-stack-sm)',
                 minInlineSize: 0,
-                boxSizing: 'border-box',
-                padding: 'var(--card-pad)',
-                borderRadius: 'var(--card-radius)',
-                border: 'var(--border-width-default) solid var(--ds-border)',
-                backgroundColor: 'var(--ds-surface-raised)',
-                boxShadow: 'var(--ds-shadow-raised)',
             }}
         >
             <div
