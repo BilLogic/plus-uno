@@ -217,8 +217,8 @@ const OpenInItsContainer = () => {
     );
 };
 
-/** Open from the start in the container that holds its trigger, the popup comes first in the page: Shift+Tab still gets out. */
-export const ShiftTabLeavesAPopupOpenFromTheStart = {
+/** Open from the start in the container that holds its trigger, Tab still runs trigger, popup, what follows. */
+export const TabOrderOfAPopupOpenFromTheStart = {
     tags: ['!dev'],
     render: () => <OpenInItsContainer />,
     play: async ({ canvasElement }) => {
@@ -226,9 +226,15 @@ export const ShiftTabLeavesAPopupOpenFromTheStart = {
         const canvas = within(canvasElement);
         const inside = await canvas.findByRole('button', { name: 'Open notes' });
         const trigger = canvas.getByRole('button', { name: 'Session 12' });
-        await expect(inside.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING, 'the popup is first').toBeTruthy();
-        trigger.focus();
+        await waitFor(() => expect(trigger.compareDocumentPosition(inside) & Node.DOCUMENT_POSITION_FOLLOWING, 'the trigger is first').toBeTruthy());
+        canvas.getByRole('button', { name: 'Before the popup' }).focus();
+        await pressKey('Tab');
+        await expect(trigger).toHaveFocus();
+        await pressKey('Tab');
+        await expect(inside).toHaveFocus();
         await pressKey('Shift+Tab');
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Before the popup' })).toHaveFocus());
+        await expect(trigger).toHaveFocus();
+        await pressKey('Shift+Tab');
+        await expect(canvas.getByRole('button', { name: 'Before the popup' })).toHaveFocus();
     },
 };

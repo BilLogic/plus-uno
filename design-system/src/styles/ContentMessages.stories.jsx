@@ -2,13 +2,13 @@ import React from 'react';
 import { expect } from 'storybook/test';
 import { Dialog, EmptyState, Flag, SectionMessage, TextField } from '@/components';
 import { Do, Dont, DoDont } from '@/storybook-docs/foundation-blocks.jsx';
+import { DialogFigure } from '@/storybook-docs/lib/dialog-figure.jsx';
 
 export default {
     title: 'Foundations/Brand/Content/Messages',
     tags: ['!dev', '!autodocs'],
 };
 
-const narrowOverlay = { '--plus-overlay-screen': '480px' /* demo frame */, width: '100%' };
 
 /** Every message has a title, body and action. */
 export const Anatomy = {
@@ -151,31 +151,27 @@ export const FieldErrors = {
 };
 
 const TheTutorSeesDoFigure = () => (
-    <>
-        <div style={narrowOverlay}>
-            <Dialog
-                width="6-col"
-                title="Call off Thursday’s session?"
-                body="Jordan’s teacher gets a note, and we look for a fill-in."
-                secondaryButton={{ text: 'Keep session' }}
-                primaryButton={{ text: 'Call off', appearance: 'warning' }}
-                onClose={() => {}}
-            />
-        </div>
-    </>
+    <DialogFigure>
+        <Dialog
+            width="6-col"
+            title="Call off Thursday’s session?"
+            body="Jordan’s teacher gets a note, and we look for a fill-in."
+            secondaryButton={{ text: 'Keep session' }}
+            primaryButton={{ text: 'Call off', appearance: 'warning' }}
+            onClose={() => {}}
+        />
+    </DialogFigure>
 );
 
 const ClearActionButDontFigure = () => (
-    <>
-        <div style={narrowOverlay}>
-            <Dialog
-                width="6-col"
-                title="Call off this session?"
-                body="You can’t undo this."
-                secondaryButton={{ text: 'Cancel' }}
-                primaryButton={{ text: 'Call off', appearance: 'warning' }}
-                onClose={() => {}}
-            />
-        </div>
-    </>
+    <DialogFigure>
+        <Dialog
+            width="6-col"
+            title="Call off this session?"
+            body="You can’t undo this."
+            secondaryButton={{ text: 'Cancel' }}
+            primaryButton={{ text: 'Call off', appearance: 'warning' }}
+            onClose={() => {}}
+        />
+    </DialogFigure>
 );
