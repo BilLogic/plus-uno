@@ -2,7 +2,13 @@
 
 # Table
 
-Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract. Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table. A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two. Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).
+Section header carries the title and the toolbar. Under the header come the table, then the `footer` slot (range, page size, Pagination), and the empty state box in place of both when there are no rows. The Table draws no default footer: the slot is the contract.
+
+Pass the table as `children` (a `StaticTable`, `DynamicTable` or `TreeTable`), or name a `kind` and pass its props as `tableProps`. Choose the kind by what people do with the rows: nesting is a Tree table; sort, filter, select, page, expand or row actions is a Dynamic table; otherwise it is a Static table.
+
+A Dynamic or Tree table already draws its own footer and empty state, so the Table's `footer`, `emptyState` and `empty` serve a Static table and are not drawn around the other two.
+
+Every other prop goes to the Section (`title`, `description`, `actions`, `views`, `search`, `filters`, `filterMenu`).
 
 A table lists records in rows and columns, for people to read, sort, page through or open.
 

@@ -2,7 +2,15 @@
 
 # Calendar
 
-Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use, built on ui-sdk's Calendar, so selection, focus and the keys come from there. - **Grid:** only the weeks the month spans, four to six rows of seven cells, weeks starting on Sunday. Cells outside the month stay empty. - **Days:** each is a `gridcell` named with its full date. `aria-selected` marks the picked day, or the days of a range; `data-range-middle` marks the days between; `aria-current="date"` marks today. - **Mode:** `single` picks one day, `multiple` toggles days, `range` picks a start and then an end. Values are ISO `YYYY-MM-DD` strings. - **Bounds:** days before `min` or after `max` are disabled; `unavailable` names days that cannot be picked but can still be focused. - **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens. - **Keyboard:** one day is in the tab order. Left and Right move by a day, Up and Down by a week, Home and End to the start and end of the week, Page Up and Page Down by a month (Shift for a year), Enter and Space pick. A move past the month on show turns to that month; `min` and `max` stop it. - **Agents:** with ui-sdk's agent bridge on, the calendar reads as one component named by `aria-label`, with its value and month, and can be set to a date.
+Calendar — the month grid DatePicker and DateTimePicker open (Figma `_Calendar`), public for a caller who wants the grid on its own rather than behind a field's popup. It is the same component the pickers use, built on ui-sdk's Calendar, so selection, focus and the keys come from there.
+
+- **Grid:** only the weeks the month spans, four to six rows of seven cells, weeks starting on Sunday. Cells outside the month stay empty.
+- **Days:** each is a `gridcell` named with its full date. `aria-selected` marks the picked day, or the days of a range; `data-range-middle` marks the days between; `aria-current="date"` marks today.
+- **Mode:** `single` picks one day, `multiple` toggles days, `range` picks a start and then an end. Values are ISO `YYYY-MM-DD` strings.
+- **Bounds:** days before `min` or after `max` are disabled; `unavailable` names days that cannot be picked but can still be focused.
+- **Size:** a pixel width, 24, 32 or 40, drawn from the `--calendar-day-*` tokens.
+- **Keyboard:** one day is in the tab order. Left and Right move by a day, Up and Down by a week, Home and End to the start and end of the week, Page Up and Page Down by a month (Shift for a year), Enter and Space pick. A move past the month on show turns to that month; `min` and `max` stop it.
+- **Agents:** with ui-sdk's agent bridge on, the calendar reads as one component named by `aria-label`, with its value and month, and can be set to a date.
 
 **Import:** `import { Calendar } from '@/components';`
 

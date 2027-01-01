@@ -2,7 +2,9 @@
 
 # Breadcrumb
 
-Universal element component for navigation breadcrumbs. / /* `items` defaults to `[]` even though its prop type is `isRequired`. A required prop is a lint, not a guarantee: React renders anyway, and `items.map` on `undefined` took the whole page down rather than the one breadcrumb. Found by `DocumentedContract.stories.jsx`, and only once this component's page gained a Usage tab: the guard renders each DOCUMENTED prop against fabricated required props, and it cannot fabricate an `arrayOf(shape)`. So documenting `separator` is what first rendered a Breadcrumb with no items, and the crash had been reachable by any caller all along.
+Universal element component for navigation breadcrumbs. / /* `items` defaults to `[]` even though its prop type is `isRequired`. A required prop is a lint, not a guarantee: React renders anyway, and `items.map` on `undefined` took the whole page down rather than the one breadcrumb.
+
+Found by `DocumentedContract.stories.jsx`, and only once this component's page gained a Usage tab: the guard renders each DOCUMENTED prop against fabricated required props, and it cannot fabricate an `arrayOf(shape)`. So documenting `separator` is what first rendered a Breadcrumb with no items, and the crash had been reachable by any caller all along.
 
 Also asked as: path, navigation trail.
 

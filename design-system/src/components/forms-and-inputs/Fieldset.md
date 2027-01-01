@@ -2,7 +2,9 @@
 
 # Fieldset
 
-Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this. With `role="presentation"`, which `RadioGroup` passes, the fieldset draws and disables but is no group of its own: the legend and the error go to the group inside it, so each is read once.
+Fieldset — a legend plus the fields it groups.
+
+A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this. With `role="presentation"`, which `RadioGroup` passes, the fieldset draws and disables but is no group of its own: the legend and the error go to the group inside it, so each is read once.
 
 Also asked as: form layout, form section, field group.
 

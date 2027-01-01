@@ -2,7 +2,9 @@
 
 # AvatarGroup
 
-A row of avatars that overlap, with the rest behind a `+n`. The group owns what one avatar cannot: the overlap, the ring that separates neighbors, and how many fit. Past `max`, the remaining people go into a menu under `+n`, the same overflow the tag group uses, so every person stays reachable by name.
+A row of avatars that overlap, with the rest behind a `+n`.
+
+The group owns what one avatar cannot: the overlap, the ring that separates neighbors, and how many fit. Past `max`, the remaining people go into a menu under `+n`, the same overflow the tag group uses, so every person stays reachable by name.
 
 **Import:** `import { AvatarGroup } from '@/components';`
 

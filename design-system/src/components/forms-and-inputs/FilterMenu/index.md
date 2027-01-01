@@ -2,7 +2,12 @@
 
 # FilterMenu
 
-Filter menu: several filter categories in a Popup, held until Apply. - **Held until Apply.** Ticking a box changes the menu, not the content. Apply hands the values to `onApply`, closes the menu with a fade, and the content behind swaps in place once. Escape or a click away drops what was ticked; the next open starts from what is applied. - **Clear** clears every box in the menu without applying. Apply then applies the empty set. Both are compact (24) at the end of the menu: Clear is Subtle, Apply is Default, with no Primary. - **Layout follows the count.** Two or three categories sit side by side from `3-col`, wider when labels need it; four or more stack, at `3-col` or `4-col`. - **The trigger** is the Filter icon button, its count the number of values applied, on the selected fill once any is. It opens `bottom-end`, the end of the bar where filters sit.
+Filter menu: several filter categories in a Popup, held until Apply.
+
+- **Held until Apply.** Ticking a box changes the menu, not the content. Apply hands the values to `onApply`, closes the menu with a fade, and the content behind swaps in place once. Escape or a click away drops what was ticked; the next open starts from what is applied.
+- **Clear** clears every box in the menu without applying. Apply then applies the empty set. Both are compact (24) at the end of the menu: Clear is Subtle, Apply is Default, with no Primary.
+- **Layout follows the count.** Two or three categories sit side by side from `3-col`, wider when labels need it; four or more stack, at `3-col` or `4-col`.
+- **The trigger** is the Filter icon button, its count the number of values applied, on the selected fill once any is. It opens `bottom-end`, the end of the bar where filters sit.
 
 Also asked as: filter dropdown.
 

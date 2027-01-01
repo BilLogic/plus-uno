@@ -2,7 +2,11 @@
 
 # AiSourceTrail
 
-`AiSourceTrail` — what the AI is reading, one source at a time: a trail of steps on the left, and a preview of the current source on the right with the line that mattered and what it showed. `read` is how many sources are finished. The next one is current, and once all are read the preview stays on the last. It is presentational: the owner moves `read` as the real work finishes, no faster than `stepMs`, which is also how long one preview takes to play. The trail and the previews are decoration for sighted people. Pair it with a live status line that names the current source, as AiQuestionBlock does.
+`AiSourceTrail` — what the AI is reading, one source at a time: a trail of steps on the left, and a preview of the current source on the right with the line that mattered and what it showed.
+
+`read` is how many sources are finished. The next one is current, and once all are read the preview stays on the last. It is presentational: the owner moves `read` as the real work finishes, no faster than `stepMs`, which is also how long one preview takes to play.
+
+The trail and the previews are decoration for sighted people. Pair it with a live status line that names the current source, as AiQuestionBlock does.
 
 **Import:** `import { AiSourceTrail } from '@/components';`
 

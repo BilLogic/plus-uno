@@ -2,7 +2,11 @@
 
 # Radio
 
-Radio — single option within a named radio group. Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage. Built on ui-sdk's Radio, wrapped in `FieldFrame` (A7) for the label and the description caption. ui-sdk's Radio has no standalone `checked` prop — selection lives on a `RadioGroup` ancestor. `RadioGroup` renders one real, shared ui-sdk `RadioGroup` around all of its options and passes each one `grouped`, so the group gets ui-sdk's native roving-tabindex keyboard nav across options for free, same as `ChoiceGrid`'s radio-type rows. A `Radio` used on its own (no `grouped`, the default) owns a private, single-item group wrapping `FieldFrame`, so the radio button itself joins `FieldFrame` (keeping `id`, `htmlFor`, and `aria-describedby` on the button) while the private group is named by the radio's own label id (or caller `aria-label` / `aria-labelledby`).
+Radio — single option within a named radio group. Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage.
+
+Built on ui-sdk's Radio, wrapped in `FieldFrame` (A7) for the label and the description caption. ui-sdk's Radio has no standalone `checked` prop — selection lives on a `RadioGroup` ancestor.
+
+`RadioGroup` renders one real, shared ui-sdk `RadioGroup` around all of its options and passes each one `grouped`, so the group gets ui-sdk's native roving-tabindex keyboard nav across options for free, same as `ChoiceGrid`'s radio-type rows. A `Radio` used on its own (no `grouped`, the default) owns a private, single-item group wrapping `FieldFrame`, so the radio button itself joins `FieldFrame` (keeping `id`, `htmlFor`, and `aria-describedby` on the button) while the private group is named by the radio's own label id (or caller `aria-label` / `aria-labelledby`).
 
 **Import:** `import { Radio } from '@/components';`
 

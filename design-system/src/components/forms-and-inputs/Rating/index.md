@@ -2,7 +2,9 @@
 
 # Rating
 
-Rating — one score out of five, in two types: icons with an optional comments label under them, or icons with a number above each. Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab stop, arrow keys that move the value and stop at the ends, and hidden inputs that send it with its form under `name`. Each radio lies unseen over its star; the star itself is a span that draws the circle and the icon. The label names the group, which `id` lands on, and a press on it focuses the chosen star, or the first.
+Rating — one score out of five, in two types: icons with an optional comments label under them, or icons with a number above each.
+
+Built on ui-sdk's Rating: a `radiogroup` of five `radio` buttons with one tab stop, arrow keys that move the value and stop at the ends, and hidden inputs that send it with its form under `name`. Each radio lies unseen over its star; the star itself is a span that draws the circle and the icon. The label names the group, which `id` lands on, and a press on it focuses the chosen star, or the first.
 
 Also asked as: stars, score.
 

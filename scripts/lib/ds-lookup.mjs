@@ -47,6 +47,7 @@
  * miss.
  */
 
+import { jsdocFor } from './jsdoc.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REFERENCE_SCREENS } from './story-examples.mjs';
@@ -363,26 +364,6 @@ function implSymbol(source, fileName) {
   const def = source.match(/export\s+default\s+(\w+)\s*;/);
   if (def) return def[1];
   return fileName;
-}
-
-/** The JSDoc block immediately above a component's declaration in `.jsx` source. */
-function jsdocFor(source, name) {
-  const decl = new RegExp(`(?:export\\s+)?(?:const\\s+${name}\\s*=|function\\s+${name}\\s*\\()`, 'g');
-  let declIndex = -1;
-  for (const m of source.matchAll(decl)) declIndex = m.index;
-  if (declIndex === -1) return '';
-  const before = source.slice(0, declIndex);
-  const close = before.lastIndexOf('*/');
-  if (close === -1 || before.slice(close + 2).trim() !== '') return '';
-  const open = before.lastIndexOf('/**', close);
-  if (open === -1) return '';
-  const lines = before
-    .slice(open + 3, close)
-    .split('\n')
-    .map((l) => l.replace(/^\s*\*\s?/, '').trim())
-    .filter((l) => l && !l.startsWith('@'));
-  if (lines[0] && new RegExp(`^${name}\\b`, 'i').test(lines[0]) && !new RegExp(`^${name}\\s*[:—–-]\\s`, 'i').test(lines[0]) && lines.length > 1) lines.shift();
-  return lines.join(' ').trim();
 }
 
 /** A folder's `.md` files other than its overview; none when the folder is empty or gone. */

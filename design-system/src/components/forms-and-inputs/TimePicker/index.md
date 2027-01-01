@@ -2,7 +2,16 @@
 
 # TimePicker
 
-TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, "2:30" as 2:30 AM and never 12:30, whether or not it is in the list ("9:05", "905a", "21:05"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 24-hour string, "14:30", or null once cleared, whatever the field shows. A 12-hour `value` ("02:30 PM") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
+TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`).
+
+It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list; PLUS wraps it as `TimeInput`. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" picks it.
+
+- **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it.
+- **Typing a time:** Enter and leaving the field save the time the text means, "2:30" as 2:30 AM and never 12:30, whether or not it is in the list ("9:05", "905a", "21:05"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken.
+- **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it.
+- **Value:** a 24-hour string, "14:30", or null once cleared, whatever the field shows. A 12-hour `value` ("02:30 PM") is accepted and read the same way.
+
+Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
 
 Also asked as: clock, time field, time selector.
 

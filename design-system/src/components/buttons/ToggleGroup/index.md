@@ -2,7 +2,9 @@
 
 # ToggleGroup
 
-Toggle group: a row of `Toggle` buttons that share one value. At most one is pressed, or several with `multiple`. Built on ui-sdk's ToggleGroup: a named `group` with one tab stop. Arrow keys move between the buttons without pressing them, and wrap at the ends.
+Toggle group: a row of `Toggle` buttons that share one value. At most one is pressed, or several with `multiple`.
+
+Built on ui-sdk's ToggleGroup: a named `group` with one tab stop. Arrow keys move between the buttons without pressing them, and wrap at the ends.
 
 **Import:** `import { ToggleGroup } from '@/components';`
 

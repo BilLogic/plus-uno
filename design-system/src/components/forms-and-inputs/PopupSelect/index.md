@@ -2,7 +2,17 @@
 
 # PopupSelect
 
-Popup select: one list in a Popup, applied the moment a row is picked. - **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply. - **Two triggers.** With `label` and no `trigger`, the labeled trigger reads "Status: Upcoming" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ open, option }`. - **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`. - **Width** is Popup's `auto`: at least the trigger, 160 to 320. - **Marker** is a radio before the label: one choice among several. `marker="check"` puts a check at the row's end. - **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`. - **Agents.** An agent sets the value with the menu closed. ui-sdk provides this on the search's Combobox, and without search the trigger carries it. The list is Select's own: the same rows and messages, drawn by `OptionList`. With search it is a ui-sdk Combobox whose input sits in the popup; without it a ui-sdk Listbox inside a Popup.
+Popup select: one list in a Popup, applied the moment a row is picked.
+
+- **One list, applied on pick.** Picking a row sets the value, the menu fades out, and focus goes back to the trigger. There is no Apply.
+- **Two triggers.** With `label` and no `trigger`, the labeled trigger reads "Status: Upcoming" with an angle, as the view switch under page tabs. Pass `trigger` for anything else, such as a filter button in a Section header; a function gets `{ open, option }`.
+- **Placement follows the trigger's side.** A trigger at the start of a bar opens `bottom-start` (the default); one at the end opens `bottom-end`.
+- **Width** is Popup's `auto`: at least the trigger, 160 to 320.
+- **Marker** is a radio before the label: one choice among several. `marker="check"` puts a check at the row's end.
+- **Search** sits above the list and filters it. Short lists turn it off with `isSearchable={false}`.
+- **Agents.** An agent sets the value with the menu closed. ui-sdk provides this on the search's Combobox, and without search the trigger carries it.
+
+The list is Select's own: the same rows and messages, drawn by `OptionList`. With search it is a ui-sdk Combobox whose input sits in the popup; without it a ui-sdk Listbox inside a Popup.
 
 **Import:** `import { PopupSelect } from '@/components';`
 

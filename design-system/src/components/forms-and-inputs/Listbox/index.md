@@ -2,7 +2,11 @@
 
 # Listbox
 
-Listbox — a list that stays open on the page, for picking in place. ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`. Props it does not name go to the list: `activation`, `deselectable`, `loop`, `data-*`.
+Listbox — a list that stays open on the page, for picking in place.
+
+ui-sdk's Listbox (roving focus, typeahead, Shift ranges, Ctrl or Cmd with A, the form value and agent actions) drawing the rows Select draws, in a PLUS field with a label and a message. A list that opens from a field is `Select`; one that opens from a button is `PopupSelect`.
+
+Props it does not name go to the list: `activation`, `deselectable`, `loop`, `data-*`.
 
 Also asked as: always-open list, selection list.
 

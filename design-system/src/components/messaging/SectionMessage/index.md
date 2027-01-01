@@ -2,7 +2,7 @@
 
 # SectionMessage
 
-SectionMessage: a message that belongs to the page and stays there until it is resolved or dismissed. // Simple message <SectionMessage appearance="warning">Warning message here</SectionMessage> // With title <SectionMessage appearance="info" title="Info">This is an info message.</SectionMessage> // Rich content <SectionMessage appearance="danger"> <strong>Error:</strong> Something went wrong. <a href="/help">Get help</a> </SectionMessage> // Leading icon: each style has a default; a name or a node replaces it, false removes it <SectionMessage appearance="info" icon="bell">Reminders are on.</SectionMessage> <SectionMessage appearance="warning" icon={false}>Sign-in didn't complete. Please try again.</SectionMessage> // Actions: link buttons after the body, in the order given <SectionMessage appearance="warning" actions={[{ text: 'Reschedule', onClick: onReschedule }]}> This term's schedule is provisional. </SectionMessage>
+SectionMessage: a message that belongs to the page and stays there until it is resolved or dismissed.
 
 Also asked as: callout, inline alert, warning box.
 

@@ -2,7 +2,15 @@
 
 # InlineEdit
 
-InlineEdit — one line of text that reads as text and becomes a field when it is pressed. The read view and the edit view are drawn at the same size, so opening the editor does not move anything around it. A press, Enter or F2 opens it with the text selected. Enter or leaving the editor confirms; Escape cancels. A value that did not change is not saved again. Confirm and cancel buttons sit under the edit view and can be left off. `validate` can refuse a value with a message, and the editor stays open. It runs on ui-sdk's inline edit (`inlineEditBehavior.js`). For a longer note, use `TextArea` with `appearance="subtle"`, which grows with its text. The parent holds the value. `defaultValue` is what the edit view starts with each time it opens, and `onConfirm` is where the new value goes. Not for use inside a form: it saves on its own and has no say in the form's submit. Use `Input` there.
+InlineEdit — one line of text that reads as text and becomes a field when it is pressed.
+
+The read view and the edit view are drawn at the same size, so opening the editor does not move anything around it. A press, Enter or F2 opens it with the text selected. Enter or leaving the editor confirms; Escape cancels. A value that did not change is not saved again. Confirm and cancel buttons sit under the edit view and can be left off. `validate` can refuse a value with a message, and the editor stays open.
+
+It runs on ui-sdk's inline edit (`inlineEditBehavior.js`). For a longer note, use `TextArea` with `appearance="subtle"`, which grows with its text.
+
+The parent holds the value. `defaultValue` is what the edit view starts with each time it opens, and `onConfirm` is where the new value goes.
+
+Not for use inside a form: it saves on its own and has no say in the form's submit. Use `Input` there.
 
 **Import:** `import { InlineEdit } from '@/components';`
 

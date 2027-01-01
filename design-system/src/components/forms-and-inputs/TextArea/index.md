@@ -2,7 +2,9 @@
 
 # TextArea
 
-Text area — free text over several lines, on `_Field`. The field starts 80 high, or taller with `rows`, grows with its text to 10 lines and then scrolls. It has no resize handle. With `maxLength`, the caption counts characters on the right. With `appearance="subtle"`, it reads as plain text until hovered or edited, shows Save and Cancel while editing, and stays open when it loses focus.
+Text area — free text over several lines, on `_Field`.
+
+The field starts 80 high, or taller with `rows`, grows with its text to 10 lines and then scrolls. It has no resize handle. With `maxLength`, the caption counts characters on the right. With `appearance="subtle"`, it reads as plain text until hovered or edited, shows Save and Cancel while editing, and stays open when it loses focus.
 
 Also asked as: multi-line, multiline text, long text input, notes field, comment box.
 
