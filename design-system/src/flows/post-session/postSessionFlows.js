@@ -557,7 +557,7 @@ export const LOOK_BACK_AT_AN_EARLIER_FEEDBACK_PERIOD = {
             number: 1,
             text: 'On Toolkit › Feedback, open the "Period:" selector in the page header.',
             screen: 'Toolkit/Feedback/Overview',
-            state: 'Current',
+            state: 'PeriodOpen',
             parts: ['Feedback streak', 'Feedback item'],
         },
         {

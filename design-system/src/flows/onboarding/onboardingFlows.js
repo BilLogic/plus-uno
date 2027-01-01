@@ -214,7 +214,7 @@ export const TRY_A_DEMO = {
             number: 2,
             text: 'Demo visitor selects supervisor in the demo picker and continues to Home in the supervisor view with supervisor banner, or clicks Back, returning to the Log in screen with focus returned to the Try a demo button.',
             screen: 'Login/Try a demo',
-            state: 'Demo',
+            state: 'SupervisorPicked',
             parts: [],
         },
     ],

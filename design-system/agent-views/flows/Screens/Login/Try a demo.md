@@ -8,13 +8,13 @@ A Screen in Login: what one page in the app shows across all its states.
 
 Login › Try a demo: visitors choose between Supervisor and Tutor demo views. Covers the two choice tiles, validation, and continuing with a choice.
 
-**Summary:** main container `Card`; 2 states; 0 parts.
+**Summary:** main container `Card`; 3 states; 0 parts.
 
 **Source:** `design-system/src/flows/login/`
 
 ## States
 
-Demo, NothingPicked
+Demo, SupervisorPicked, NothingPicked
 
 ## Parts
 

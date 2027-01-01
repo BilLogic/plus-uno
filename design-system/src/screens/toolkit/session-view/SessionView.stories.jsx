@@ -558,8 +558,11 @@ export const StudentPopupNoteEmpty = {
         const dialog = await openPopup(canvasElement, 'Iris Calloway');
         await waitFor(() => expect(noteOf(dialog)).toHaveFocus());
         await expect(noteOf(dialog)).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
-        await expect(within(dialog).getByText('Notes save as you type')).toBeInTheDocument();
+        const caption = within(dialog).getByText('Notes save as you type');
+        await expect(caption).toBeInTheDocument();
         await expectWholeFocusRing(dialog, noteOf(dialog));
+        // The caption is under the pop-up's fold; the body scrolls to it.
+        caption.scrollIntoView({ block: 'nearest' });
     },
 };
 
@@ -571,7 +574,10 @@ export const StudentPopupTyping = {
         const dialog = await openPopup(canvasElement, 'Iris Calloway');
         await userEvent.type(noteOf(dialog), 'Quiet during word problems');
         await expect(noteOf(dialog)).toHaveValue('Quiet during word problems');
-        await expect(within(dialog).getByText('Notes save as you type')).toBeInTheDocument();
+        const caption = within(dialog).getByText('Notes save as you type');
+        await expect(caption).toBeInTheDocument();
+        // The caption is under the pop-up's fold; the body scrolls to it.
+        caption.scrollIntoView({ block: 'nearest' });
     },
 };
 

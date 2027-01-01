@@ -8,13 +8,13 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Students: where a supervisor finds any student, decides what changes a roster and adds students without making them twice.
 
-**Summary:** main container `Frame`; 32 states; 4 parts.
+**Summary:** main container `Frame`; 34 states; 4 parts.
 
 **Source:** `design-system/src/flows/admin/students/`
 
 ## States
 
-AllStudents, StudentOpen, OneTeachersRoster, RosterRequests, MoveRequest, LeftTheSchool, DeclineRequest, ConfirmTheClass, MissingDetails, PreferredName, DuplicateStudents, DuplicateWithTwoSchoolIds, SchoolUpdate, SchoolUpdateThatLooksBroken, SeveralMovesPicked, ApproveSeveralMoves, NothingToDecide, DuplicateCombined, SchoolUpdateRow, SchoolUpdateApplied, StudentAdded, AddStudent, AddStudentFound, AddStudentNew, Loading, CouldntLoad, NoStudents, NoMatch, TeacherRosterCheck, TeacherRosterCheckSent, TeacherRosterCheckExpired, MissingStudent
+AllStudents, StudentOpen, OneTeachersRoster, WhitakersRoster, RosterRequests, DuplicateRequests, MoveRequest, LeftTheSchool, DeclineRequest, ConfirmTheClass, MissingDetails, PreferredName, DuplicateStudents, DuplicateWithTwoSchoolIds, SchoolUpdate, SchoolUpdateThatLooksBroken, SeveralMovesPicked, ApproveSeveralMoves, NothingToDecide, DuplicateCombined, SchoolUpdateRow, SchoolUpdateApplied, StudentAdded, AddStudent, AddStudentFound, AddStudentNew, Loading, CouldntLoad, NoStudents, NoMatch, TeacherRosterCheck, TeacherRosterCheckSent, TeacherRosterCheckExpired, MissingStudent
 
 ## Parts
 
