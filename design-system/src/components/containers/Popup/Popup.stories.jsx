@@ -29,7 +29,11 @@ export default {
 const rect = (el) => el.getBoundingClientRect();
 
 /** Stage heights per type, in px: room for the trigger, the 4 gap and the open layer. Docs geometry. */
-const HEIGHT = { menu: 290, select: 180, filter: 290, stacked: 520, profile: 240, content: 250, long: 240, load: 140 };
+/* `type` is one height for all six type pictures, so their cards line up; the other keys size single examples. */
+const HEIGHT = { type: 290, menu: 290, filter: 290, long: 240, load: 140 };
+
+/** The stacked filter menu is the tall type: in its card the categories scroll sooner, as they do in a short window. */
+const SCROLLS = { '--dropdown-menu-max-height': '152px' }; // docs-literal: what fits a type picture
 
 const found = (canvasElement, selector) => waitFor(() => {
     const node = canvasElement.querySelector(selector);
@@ -57,7 +61,7 @@ const holdsInStage = async (canvasElement, selector) => {
 
 export const TypeMenu = {
     name: 'Type: Menu',
-    render: () => <Demo.PopupStage height={HEIGHT.menu} side="end">{(mount) => <Demo.Menu mount={mount} />}</Demo.PopupStage>,
+    render: () => <Demo.PopupStage height={HEIGHT.type} bare side="end">{(mount) => <Demo.Menu mount={mount} />}</Demo.PopupStage>,
     play: async ({ canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
@@ -71,7 +75,7 @@ export const TypeMenu = {
 
 export const TypeSelectList = {
     name: 'Type: Select list',
-    render: () => <Demo.PopupStage height={HEIGHT.select}>{(mount) => <Demo.SelectList mount={mount} />}</Demo.PopupStage>,
+    render: () => <Demo.PopupStage height={HEIGHT.type} bare>{(mount) => <Demo.SelectList mount={mount} />}</Demo.PopupStage>,
     play: async ({ canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
@@ -86,7 +90,7 @@ export const TypeSelectList = {
 
 export const TypeFilterMenu = {
     name: 'Type: Filter menu',
-    render: () => <Demo.PopupStage height={HEIGHT.filter} side="end">{(mount) => <Demo.FilterMenuLayer mount={mount} />}</Demo.PopupStage>,
+    render: () => <Demo.PopupStage height={HEIGHT.type} bare side="end">{(mount) => <Demo.FilterMenuLayer mount={mount} />}</Demo.PopupStage>,
     play: async ({ canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
@@ -104,7 +108,7 @@ export const TypeFilterMenu = {
 export const TypeFilterMenuStacked = {
     name: 'Type: Filter menu, stacked',
     render: () => (
-        <Demo.PopupStage height={HEIGHT.stacked} side="end">
+        <Demo.PopupStage height={HEIGHT.type} bare style={SCROLLS} side="end">
             {(mount) => <Demo.FilterMenuLayer mount={mount} categories={Demo.STACKED} width="4-col" />}
         </Demo.PopupStage>
     ),
@@ -123,7 +127,7 @@ export const TypeFilterMenuStacked = {
 
 export const TypeProfileMenu = {
     name: 'Type: Profile menu',
-    render: () => <Demo.PopupStage height={HEIGHT.profile} align="end">{(mount) => <Demo.ProfileMenu mount={mount} />}</Demo.PopupStage>,
+    render: () => <Demo.PopupStage height={HEIGHT.type} bare align="end">{(mount) => <Demo.ProfileMenu mount={mount} />}</Demo.PopupStage>,
     play: async ({ canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
@@ -137,7 +141,7 @@ export const TypeProfileMenu = {
 
 export const TypeContent = {
     name: 'Type: Content',
-    render: () => <Demo.PopupStage height={HEIGHT.content}>{(mount) => <Demo.Content mount={mount} />}</Demo.PopupStage>,
+    render: () => <Demo.PopupStage height={HEIGHT.type} bare>{(mount) => <Demo.Content mount={mount} />}</Demo.PopupStage>,
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);

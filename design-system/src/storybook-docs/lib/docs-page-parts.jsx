@@ -94,7 +94,7 @@ export const TypeGrid = ({ wide = false, live = false, children }) => (
     <LiveTypesContext.Provider value={live}>
         <div
             className="not-prose"
-            style={{ display: 'grid', gridTemplateColumns: wide ? 'minmax(0, 1fr)' : `repeat(auto-fill, minmax(min(100%, ${live ? 'max(var(--card-min-width-md), 40%)' : 'var(--card-min-width-lg)'}), 1fr))`, gap: 'var(--section-stack-md)' }}
+            style={{ display: 'grid', gridTemplateColumns: wide ? 'minmax(0, 1fr)' : `repeat(auto-fill, minmax(min(100%, ${live ? 'max(var(--card-min-width-md), 40%)' : 'var(--card-min-width-lg)'}), 1fr))`, gridAutoRows: live ? '1fr' : undefined, gap: 'var(--section-stack-md)' }}
         >
             {children}
         </div>

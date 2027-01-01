@@ -25,10 +25,12 @@ const STAGE_PAD = 'var(--page-pad)';
  *
  * @param {object} props
  * @param {number} props.height  the stage's height: docs geometry, in px
+ * @param {boolean} [props.bare]  no fill or border, for a stage that already sits in a card
+ * @param {object} [props.style]  extra styles for the stage, such as a shorter layer height
  * @param {'start'|'end'} [props.side]  which end of the bar the trigger sits at
  * @param {'start'|'end'} [props.align]  whether the bar sits at the top of the stage or the bottom, where a layer has no room below
  */
-export const PopupStage = ({ height, side = 'start', align = 'start', children }) => {
+export const PopupStage = ({ height, side = 'start', align = 'start', bare = false, style, children }) => {
     const [mount, setMount] = useState(null);
     // A held-open picture shows the open layer, not the focus ring a real open moves into it.
     useEffect(() => {
@@ -52,9 +54,9 @@ export const PopupStage = ({ height, side = 'start', align = 'start', children }
                 alignItems: align === 'end' ? 'flex-end' : 'flex-start',
                 justifyContent: side === 'end' ? 'flex-end' : 'flex-start',
                 '--plus-overlay-screen': `${READ_SCREEN}px`,
-                background: 'var(--ds-surface)',
-                border: 'var(--border-width-default) solid var(--ds-border)',
-                borderRadius: 'var(--radius-md)',
+                // A type card is the picture's frame already, so its stage draws none of its own.
+                ...(bare ? undefined : { background: 'var(--ds-surface)', border: 'var(--border-width-default) solid var(--ds-border)', borderRadius: 'var(--radius-md)' }),
+                ...style,
             }}
         >
             {mount ? children(mount) : null}
