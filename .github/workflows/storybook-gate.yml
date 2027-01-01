@@ -100,11 +100,12 @@ jobs:
           retention-days: 3
 
   # The check the merge rule waits for: red unless every part passed and, together,
-  # they ran at least as many stories as the baseline records. `!cancelled()` runs it
+  # they ran at least as many stories as the baseline records, and every `docs-examples`
+  # part passed. `!cancelled()` runs it
   # when a part failed or was skipped; with no `if` this job would be skipped then,
   # and a skipped check reads as a pass.
   storybook:
-    needs: storybook-part
+    needs: [storybook-part, docs-examples]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -133,6 +134,15 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" --pattern 'storybook-report-*' --dir reports
           node scripts/check-storybook.mjs --json reports/*/storybook-report.json
+
+      # Last, so the story count still reports when a docs page is red.
+      - name: Every docs-examples part passed
+        if: ${{ !cancelled() }}
+        env:
+          EXAMPLES: ${{ needs.docs-examples.result }}
+        run: |
+          echo "docs-examples: $EXAMPLES"
+          test "$EXAMPLES" = success
 
   # Same container and setup as the stories; see `storybook-part` for why.
   docs-chrome:
@@ -172,13 +182,48 @@ jobs:
         run: npm run test:rehearsals
       # <<< END GENERATED (docs-chrome-checks)
 
+  # Every docs page's examples, centered and whole. Split like the stories: in one job it
+  # took 18 minutes. `storybook` answers for these parts too, so the merge rule waits.
+  docs-examples:
+    name: docs-examples (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      # >>> GENERATED (docs-example-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
+      # Docs examples against their canvases: no lone Dialog off center or cut off,
+      # and no Do and Don't shadow ended in a straight line. Starts its own Storybook.
+      - name: npm run check:docs-example-fit
+        run: npm run check:docs-example-fit -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
+      # <<< END GENERATED (docs-example-checks)
+
   # Same container and setup as the stories; see `storybook-part` for why.
   docs-fit-links:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
-    timeout-minutes: 30
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -206,11 +251,6 @@ jobs:
       # the card that holds it, at four widths. Starts its own Storybook.
       - name: npm run check:docs-hero-fit
         run: npm run check:docs-hero-fit
-
-      # Docs examples against their canvases: no lone Dialog off center or cut off,
-      # and no Do and Don't shadow ended in a straight line. Starts its own Storybook.
-      - name: npm run check:docs-example-fit
-        run: npm run check:docs-example-fit
 
       # Every link to a Storybook page against the built index of ids. A page move
       # changes its id, and links written with the old one open nothing without

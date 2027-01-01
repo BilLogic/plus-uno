@@ -9,13 +9,15 @@
  * WHAT IT DOES. Opens every docs page (and its Usage tab) at 1440, and again at 1024 the pages that had
  * something to measure: Do and Don't examples and canvases that show a Dialog
  * (`scripts/docs-example-fit.mjs`, which says why only those). Needs `npm ci`, a Playwright chromium and a Storybook
- * server, so it runs in the storybook-gate workflow, in the `docs-fit-links` job.
+ * server, so it runs in the storybook-gate workflow, split over the `docs-examples`
+ * parts: in one job it took 18 minutes on GitHub's runner.
  *
  * Usage:
  *   npm run check:docs-example-fit                    start a Storybook, measure, assert
  *   npm run check:docs-example-fit -- --url http://localhost:4200
  *                                                     measure a Storybook already running
  *   npm run check:docs-example-fit -- --filter modal  only pages whose id holds the word
+ *   npm run check:docs-example-fit -- --shard 1/3     every third page, from the first
  */
 
 import { spawn } from 'node:child_process';
@@ -30,11 +32,17 @@ const WIDTHS = [1440, 1024];
 const TABS = 4;
 
 const args = process.argv.slice(2);
-const flag = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+// `--shard=1/3` and `--shard 1/3` both.
+const flag = (name) => args.find((a) => a.startsWith(`${name}=`))?.slice(name.length + 1) ?? (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 const externalBase = flag('--url');
 const filter = flag('--filter');
+const [part, parts] = (flag('--shard') ?? '1/1').split('/').map(Number);
+if (!(part >= 1 && part <= parts)) {
+  console.error('--shard needs part/parts, as 1/3');
+  process.exit(1);
+}
 
-for (const name of ['--url', '--filter']) {
+for (const name of ['--url', '--filter', '--shard']) {
   if (args.includes(name) && (!flag(name) || flag(name).startsWith('-'))) {
     console.error(`${name} needs a value`);
     process.exit(1);
@@ -102,7 +110,8 @@ try {
 
 const pages = Object.values(index.entries)
   .filter((e) => e.type === 'docs' && (!filter || e.id.includes(filter)))
-  .map((e) => e.id);
+  .map((e) => e.id)
+  .filter((_, i) => i % parts === part - 1);
 if (!pages.length) {
   console.error('[docs-example-fit] no docs page matched');
   stop();
