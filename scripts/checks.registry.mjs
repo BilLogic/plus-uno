@@ -1128,6 +1128,15 @@ export const EXCLUDED = [
     reason: 'it needs `npm ci`, Playwright Chromium and a Storybook server, so it runs in the storybook-gate job beside check:docs-chrome.',
   },
   {
+    name: 'check:docs-example-fit',
+    script: 'node scripts/check-docs-example-fit.mjs',
+    pkg: 'root',
+    trigger: 'storybook-gate',
+    kind: 'spawn',
+    spawnReason: 'it starts a Storybook and drives a real Chromium; see check:storybook.',
+    reason: 'it needs `npm ci`, Playwright Chromium and a Storybook server, so it runs in the storybook-gate workflow, in the docs-examples parts.',
+  },
+  {
     name: 'test:redline-measure',
     script: 'REDLINE_REQUIRE_BROWSER=1 node --test scripts/lib/redline/measure.test.mjs',
     pkg: 'root',
@@ -1233,6 +1242,17 @@ export const WORKFLOW_STEPS = [
     ],
     runs: ["check:storybook"],
     args: "--shard=${{ matrix.part }}/${{ strategy.job-total }} --report=dist/storybook-report.json",
+  },
+  {
+    workflow: ".github/workflows/storybook-gate.yml",
+    region: "docs-example-checks",
+    name: "npm run check:docs-example-fit",
+    note: [
+      "Docs examples against their canvases: no lone Dialog off center or cut off,",
+      "and no Do and Don't shadow ended in a straight line. Starts its own Storybook.",
+    ],
+    runs: ["check:docs-example-fit"],
+    args: "--shard=${{ matrix.part }}/${{ strategy.job-total }}",
   },
   {
     workflow: ".github/workflows/storybook-gate.yml",
