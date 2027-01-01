@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import { Avatar, Button, ButtonItem, DropdownMenu, DropdownMenuSection, FilterMenu, Icon, IconButton, LinkItem, Popup, PopupSelect, initialsOf } from '@/components';
+import { Button, ButtonItem, DropdownMenu, FilterMenu, IconButton, Popup, PopupSelect, SidebarAccount } from '@/components';
 
 /**
  * The Popup container's examples: the real PLUS parts, each layer open on load in a
@@ -109,22 +109,11 @@ export const FilterMenuLayer = ({ mount, categories = SIDE_BY_SIDE, defaultValue
     <FilterMenu defaultOpen container={mount} categories={categories} defaultValue={defaultValue} {...props} />
 );
 
-/** Profile menu: who is signed in, then links and Log out. */
-export const ProfileMenu = ({ mount, ...props }) => (
-    <DropdownMenu
-        defaultOpen
-        container={mount}
-        placement="bottom-start"
-        spacing="compact"
-        trigger={<Button text={'\u200BMaya Chen'} appearance="subtle" spacing="compact" iconBefore={<Avatar initials={initialsOf('Maya Chen')} size={24} />} aria-label={`${initialsOf('Maya Chen')} Maya Chen, Tutor: account menu`} />}
-        {...props}
-    >
-        <DropdownMenuSection title="Maya Chen · Tutor" className="plus-sidebar-account__menu">
-            <ButtonItem elemBefore={<Icon name="user" />}>Profile</ButtonItem>
-            <LinkItem href="#help" elemBefore={<Icon name="circle-question" />}>Help Center</LinkItem>
-            <ButtonItem elemBefore={<Icon name="arrow-right-from-bracket" />}>Log out</ButtonItem>
-        </DropdownMenuSection>
-    </DropdownMenu>
+/** Profile menu: the Sidebar's own account row, its menu opening upward as it does there. */
+export const ProfileMenu = ({ mount }) => (
+    <div style={{ inlineSize: 'var(--frame-sidebar-width)', paddingInline: 'var(--frame-sidebar-pad)' }}>
+        <SidebarAccount name="Maya Chen" role="Tutor" helpHref="#help" onInbox={() => {}} defaultMenuOpen menuContainer={mount} />
+    </div>
 );
 
 /** Content: a short explanation at 4-col, the cap. */

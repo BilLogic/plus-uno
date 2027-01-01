@@ -123,7 +123,7 @@ export const TypeFilterMenuStacked = {
 
 export const TypeProfileMenu = {
     name: 'Type: Profile menu',
-    render: () => <Demo.PopupStage height={HEIGHT.profile}>{(mount) => <Demo.ProfileMenu mount={mount} />}</Demo.PopupStage>,
+    render: () => <Demo.PopupStage height={HEIGHT.profile} align="end">{(mount) => <Demo.ProfileMenu mount={mount} />}</Demo.PopupStage>,
     play: async ({ canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
