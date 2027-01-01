@@ -74,10 +74,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 ```jsx
 import { Field, Listbox } from '@/components';
 
-<Field label="Room" caption="Pick where you will tutor">
-    {({ 'aria-invalid': invalid, ...wiring }) => (
-        <Listbox {...wiring} invalid={Boolean(invalid)} options={['Room 101', 'Library']} />
-    )}
+<Field label="Room" caption="Pick where you will tutor" invalid={hasError} errorMessage="Pick a room">
+    <Listbox invalid={hasError} options={['Room 101', 'Library']} />
 </Field>
 ```
 

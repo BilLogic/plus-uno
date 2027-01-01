@@ -126,6 +126,8 @@ No blank line is drawn under the last row. Past its maximum height, the field sc
 
 ## Accessibility
 
+### Keyboard
+
 | Key | Result |
 | --- | --- |
 | Typing | Filters the list and highlights the first match. |

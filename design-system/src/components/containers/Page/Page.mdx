@@ -143,7 +143,7 @@ This record page, one level down, shows every header slot.
 
 ## Key scenarios
 
-<ComponentExample of={PageStories.ScenarioArea} title="Area page, one collection" description={'Use a title alone, with "Add student" in the Section\'s title row, which names the collection.'} />
+<ComponentExample of={PageStories.ScenarioArea} title="Area page, one collection" description={'Use a title alone, with "Add student" in the Section\'s title row, which names the collection. Where the add action goes is the Navigation pattern\'s rule.'} />
 
 <ComponentExample of={PageStories.ScenarioSeveralSections} title="Area page, several Sections" description="Give each Section a title and its own actions when a page holds several." />
 
@@ -167,7 +167,7 @@ Drag the width control to set the Frame's width. The docked Sidebar takes 240 of
 
 ## Key states
 
-<ComponentExample of={PageStories.KeyBanner} title="Page banner" description="Use a banner for a message about this page, under the header, scrolling with the content." />
+<ComponentExample of={PageStories.KeyBanner} title="Page banner" description="Use a banner for a message about this page, under the header, scrolling with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview." />
 
 <ComponentExample of={PageStories.HeaderAndBanner} title="Header and banner slots" description="The Page keeps the spacing from header to banner and content, even after the banner is removed." />
 
@@ -355,7 +355,7 @@ Headings step down one size at each nesting level, so sighted readers and assist
 
 A Page header names the page and carries its actions and tabs. A Section header names one Section and carries its views, search and filters.
 
-Use `PageHeader` once per page layout, at the top of the Page container's body. A page that is one form has none, because its page-level Section header is the title (<DocsLink id="patterns-forms">Forms</DocsLink>).
+Use `PageHeader` once per page layout, at the top of the Page container's body, to carry the page's title and primary action or page-level actions. A page that is one form has none, because its page-level Section header is the title (<DocsLink id="patterns-forms">Forms</DocsLink>).
 
 - Pass a `Breadcrumb` in `breadcrumbs`, above the title.
 - Pass page-level controls in `actions`, at the end of the title row.
@@ -443,7 +443,7 @@ Sections inside open at h2. The one exception is a page that is one form: its pa
 
 <RuleTag kind="review" />
 
-The <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern says when it shows and what it holds.
+When it shows and what it holds: the <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern.
 
 <DoDontPair
     doExample={<AreaPageTitleAlone />}
@@ -458,7 +458,7 @@ The <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern says when i
 
 <RuleTag kind="review" />
 
-Page actions sit at the end of the title row and are about the page only. For where an add action goes, see the <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern.
+Page actions sit at the end of the title row and are about the page only. Where an add action goes: the <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern.
 
 <DoDontPair
     doExample={<AddInTitleRow />}
@@ -488,7 +488,7 @@ Anything longer moves into the first Section.
 
 <RuleTag kind="review" />
 
-Page tabs name views of one subject, so the Section under them has no views row. A switch such as Status becomes a quick filter after Search. The <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern gives the reasons.
+The rule and its reasons: the <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern. Page tabs name views of one subject, so the Section under them has no views row. A switch such as Status becomes a quick filter after Search.
 
 <DoDontPair
     doExample={<OneTabSystem />}
@@ -503,7 +503,7 @@ Page tabs name views of one subject, so the Section under them has no views row.
 
 <RuleTag kind="review" />
 
-The <DocsLink id="patterns-notifications">Notifications</DocsLink> pattern says which tier a message belongs to.
+Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notifications</DocsLink> pattern.
 
 ### Show the trail on nested pages.
 

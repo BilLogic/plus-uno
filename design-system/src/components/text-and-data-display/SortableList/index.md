@@ -35,6 +35,8 @@ Write labels people can scan while dragging or counting positions.
 
 ## Accessibility
 
+### Keyboard
+
 | Key | Result |
 | --- | --- |
 | Space or Enter | Pick up the focused item or drop it in its new position. |

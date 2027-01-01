@@ -42,6 +42,8 @@ Import `colorMode` where the app starts, so a returning person does not see the 
 
 ## Accessibility
 
+### Keyboard
+
 | Key | Result |
 | --- | --- |
 | Arrow keys | Move between the modes and pick one. |

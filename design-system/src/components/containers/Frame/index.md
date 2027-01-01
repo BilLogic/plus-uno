@@ -159,7 +159,7 @@ Same group: `Card` · `Modal` · `Page` · `Panel` · `Popup` · `Section`
 
 ## Types
 
-Every app page uses one of two Frame types. A browser window frames full pages only. A Section, Card, Table or other block draws bare. See Containers and patterns to learn how filled Frames become Screens and Flows.
+Every app page uses one of two Frame types. A browser window frames full pages only. A Section, Card, Table or other block draws bare. See Containers and patterns for how filled Frames become Screens and Flows.
 
 - **Default.** Pages people move among: the Sidebar, the Page, and the AI panel as its own region on the right.
 - **Bare.** Sign-in, errors and welcome: one centered column, with no Sidebar and no header row.

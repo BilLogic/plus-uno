@@ -22,7 +22,7 @@ Also asked as: hover hint, hover text, hint.
 
 ## Usage
 
-Use `Tooltip` for a short label on a control whose purpose you cannot see. Examples are an icon-only `IconButton`, a cut-off cell or an abbreviation.
+Use `Tooltip` for a short label on a control whose purpose you cannot see. Examples are an icon-only `IconButton`, a cut-off cell or an abbreviation. It shows on hover and focus by default.
 
 Do: A few words on what the control does.
 Don't: Repeats the label the control already shows.

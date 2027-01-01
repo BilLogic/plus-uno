@@ -18,7 +18,7 @@ TreeSelect: a field that picks from options that nest, at any level of the tree.
 
 ## Usage
 
-Use `TreeSelect` for options that nest in a hierarchy, such as curriculum units and lessons. It lets people expand branches in place and pick across branches.
+Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
 
 Do: Use multiple so each chosen node is named in the field.
 Don't: Don't use a single value when people need several nodes.

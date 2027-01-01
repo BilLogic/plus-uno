@@ -47,6 +47,8 @@ Declare the array outside the component.
 ## Accessibility
 
 - **No announcement of its own.** The control that changes a choice says what changed.
+### Keyboard
+
 - **No keys of its own.** The controls inside it keep their keys.
 
 ## Related

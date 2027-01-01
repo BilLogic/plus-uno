@@ -98,7 +98,7 @@ When the total matters, such as in a table of sessions, show it beside the pagin
 - **Every page has a name.** Buttons are labeled "Page 3", "Page 4", never a bare number. The `nav` name says which list they page.
 - **Pages are buttons.** Tab reaches each page, Previous and Next. Enter and Space press them, and none follows a link.
 - **Focus stays put.** A pressed page, Previous or Next keeps focus while the numbers move around it.
-- **Focus recovers when a page goes.** If the focused page disappears, such as when the total drops, focus moves to what replaced it. That is the current page or the last one available.
+- **Focus recovers when a page goes.** If the page that has focus disappears, such as when the total drops, focus moves to what replaced it. That is the current page or the last one available.
 - **Below 768 the new page is announced.** Previous or Next says "Page 2 of 10", since no numbered button is there to read.
 - **A disabled Previous or Next stays reachable.** At either end it keeps its tab stop, has `aria-disabled="true"` and does nothing. It is announced as unavailable, and the row does not reflow.
 - **The ellipsis is hidden.** It is `aria-hidden`, since the first and last pages beside it carry the meaning.

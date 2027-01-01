@@ -22,7 +22,7 @@ Also asked as: heading with buttons, header actions, page heading.
 
 A Page header names the page and carries its actions and tabs. A Section header names one Section and carries its views, search and filters.
 
-Use `PageHeader` once per page layout, at the top of the Page container's body. A page that is one form has none, because its page-level Section header is the title (Forms).
+Use `PageHeader` once per page layout, at the top of the Page container's body, to carry the page's title and primary action or page-level actions. A page that is one form has none, because its page-level Section header is the title (Forms).
 
 - Pass a `Breadcrumb` in `breadcrumbs`, above the title.
 - Pass page-level controls in `actions`, at the end of the title row.

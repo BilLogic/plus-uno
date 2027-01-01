@@ -148,10 +148,10 @@ authored half, counted rather than assumed.
 - **[TimeInput](TimeInput/index.md)** — Use `TimeInput` when a person already knows the exact time and typing is fastest.
   - For a time that is easier to choose than to type, use `TimePicker`.
   - For a date and a time chosen together, use `DateTimePicker`.
-- **[TimePicker](TimePicker/index.md)** — Use `TimePicker` for a time of day, such as a reminder time or a recurring slot's start.
+- **[TimePicker](TimePicker/index.md)** — Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
   - For a date or date range with no time, use `DatePicker`.
   - For a combined date and time answer, use `DateTimePicker`.
-- **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` for options that nest in a hierarchy, such as curriculum units and lessons. It lets people expand branches in place and pick across branches.
+- **[TreeSelect](TreeSelect/index.md)** — Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
   - For a single path chosen one column per level, use `Cascader`.
   - For a flat list of options with no hierarchy, use `Select`.
 - **[TriggerMenu](TriggerMenu/index.md)** — Use `TriggerMenu` for naming a student, session or tag while people keep writing. A pick writes the character and the item's label into the text.

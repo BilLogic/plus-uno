@@ -39,6 +39,8 @@ Name each axis, so screen readers can read it with its number.
 
 ## Accessibility
 
+### Keyboard
+
 | Key | Result |
 | --- | --- |
 | Arrow keys | Move by one step. |

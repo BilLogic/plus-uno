@@ -50,7 +50,7 @@ Headings step down one size at each nesting level, so sighted readers and assist
 
 A Page header names the page and carries its actions and tabs. A Section header names one Section and carries its views, search and filters.
 
-Use `PageHeader` once per page layout, at the top of the Page container's body. A page that is one form has none, because its page-level Section header is the title (Forms).
+Use `PageHeader` once per page layout, at the top of the Page container's body, to carry the page's title and primary action or page-level actions. A page that is one form has none, because its page-level Section header is the title (Forms).
 
 - Pass a `Breadcrumb` in `breadcrumbs`, above the title.
 - Pass page-level controls in `actions`, at the end of the title row.
@@ -86,7 +86,7 @@ Sections inside open at h2. The one exception is a page that is one form: its pa
 
 **Checked:** Review
 
-The Navigation pattern says when it shows and what it holds.
+When it shows and what it holds: the Navigation pattern.
 
 Do: An area page: the title alone.
 Don't: A breadcrumb on a top-level area page, repeating the Sidebar's place.
@@ -95,7 +95,7 @@ Don't: A breadcrumb on a top-level area page, repeating the Sidebar's place.
 
 **Checked:** Review
 
-Page actions sit at the end of the title row and are about the page only. For where an add action goes, see the Navigation pattern.
+Page actions sit at the end of the title row and are about the page only. Where an add action goes: the Navigation pattern.
 
 Do: "Add" is the Section's one action, in its title row; the page header carries only page actions.
 Don't: The same Primary twice: in the page header and in the Section's title row.
@@ -113,7 +113,7 @@ Don't: A paragraph under the title pushes the first Section down.
 
 **Checked:** Review
 
-Page tabs name views of one subject, so the Section under them has no views row. A switch such as Status becomes a quick filter after Search. The Navigation pattern gives the reasons.
+The rule and its reasons: the Navigation pattern. Page tabs name views of one subject, so the Section under them has no views row. A switch such as Status becomes a quick filter after Search.
 
 Do: Under page tabs the Section has no views row; Status is a quick filter after Search.
 Don't: Pill views under page tabs: two tab systems on one page.
@@ -122,7 +122,7 @@ Don't: Pill views under page tabs: two tab systems on one page.
 
 **Checked:** Review
 
-The Notifications pattern says which tier a message belongs to.
+Which tier a message belongs to: the Notifications pattern.
 
 ### Show the trail on nested pages. {#show-the-trail-on-nested-pages}
 
@@ -228,7 +228,7 @@ Drag the width control to set the Frame's width. The docked Sidebar takes 240 of
 
 ## Key states
 
-- **Page banner.** Use a banner for a message about this page, under the header, scrolling with the content.
+- **Page banner.** Use a banner for a message about this page, under the header, scrolling with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview.
 
 - **Header and banner slots.** The Page keeps the spacing from header to banner and content, even after the banner is removed.
 
@@ -310,7 +310,7 @@ The Frame's `width` sets the Page type: `default`, `full` or `reading`.
 
 ## Examples
 
-- **Area page, one collection** (Key scenarios). Use a title alone, with "Add student" in the Section's title row, which names the collection.
+- **Area page, one collection** (Key scenarios). Use a title alone, with "Add student" in the Section's title row, which names the collection. Where the add action goes is the Navigation pattern's rule.
 - **Area page, several Sections** (Key scenarios). Give each Section a title and its own actions when a page holds several.
 - **Record page under page tabs** (Key scenarios). Under page tabs, Status is a quick filter after Search, and each tab hides its one Section title.
 - **Two levels down** (Key scenarios). Two levels down, the breadcrumb links every parent in order, and Sections take titles.

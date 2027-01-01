@@ -96,7 +96,7 @@ Each type is a starting layout of the same component: a header and body, with an
 
 <ComponentExample of={SectionStories.TypeDetails} title="Details" description="Use it for label and value pairs in two columns, with Edit in the title row." />
 
-<ComponentExample of={SectionStories.TypeForm} title="Form" description="Use it for a form under a page-level header, with the submit under the last field." />
+<ComponentExample of={SectionStories.TypeForm} title="Form" description="A form on the Forms pattern under a page-level header, with the submit under the last field." />
 
 <ComponentExample of={SectionStories.TypeSubsections} title="Subsections" description="Use it for a long settings page, with Sections nested one level." />
 
@@ -154,7 +154,7 @@ This is a starting set, picked by what the Section holds.
 
 <ComponentExample of={SectionStories.WrappedFilters} title="Folded filters" description="When triggers do not fit beside Search, they fold into one Filter button." />
 
-<ComponentExample of={SectionStories.RowsSelected} title="Rows selected" description="While rows are selected, the Dynamic table's head row becomes the bulk bar." />
+<ComponentExample of={SectionStories.RowsSelected} title="Rows selected" description="While rows are selected, the Dynamic table's head row becomes the bulk bar. Which actions go in the bar, and their words, are the Common actions pattern." />
 
 <ComponentExample of={SectionStories.Narrow} title="Narrow" description="At 600 wide, the Primary is icon-only, views scroll and the filters fold." />
 
@@ -172,7 +172,7 @@ This is a starting set, picked by what the Section holds.
 
 <ComponentExample of={SectionStories.SideAtEnd} title="Side at the end" description="Use a side with no fill for a summary beside the body." />
 
-<ComponentExample of={SectionStories.FilterSideAtStart} title="Filter side at the start" description="Use it when filtering is the main job." />
+<ComponentExample of={SectionStories.FilterSideAtStart} title="Filter side at the start" description="Use it when filtering is the main job. The tiers are the Filtering pattern." />
 
 <ComponentExample of={SectionStories.Detail} title="Detail" description="Use a detail to open an item in place, pushing the content below it down." />
 
@@ -200,9 +200,9 @@ Drag the width through 960 and 768. From 960, the filter side sits at the start.
 
 ## Key states
 
-<ComponentExample of={SectionStories.EmptyInTable} title="Empty, in a table" description={'When nothing matches, the empty state replaces the whole table and offers "Reset filters".'} />
+<ComponentExample of={SectionStories.EmptyInTable} title="Empty, in a table" description={'When nothing matches, the empty state replaces the whole table and offers "Reset filters". The rule is the Empty pattern\'s.'} />
 
-Loading, errors and search follow the Loading, Errors and Search patterns, listed in <DocsLink id="patterns-overview">Patterns</DocsLink>.
+Loading, errors and the search field follow their patterns and components: Loading, Errors and Search, listed in <DocsLink id="patterns-overview">Patterns</DocsLink>.
 
 </div>
 
@@ -352,7 +352,7 @@ A header has up to three rows, all on one 32 line. The rows are `--section-stack
 - A collapsible Search stays open while it holds text.
 - While loading, title, description, pills, actions, Search and triggers draw as skeleton shapes with no text. Nothing shows as disabled, and the height matches the loaded header.
 
-Each control's states live on its page: <DocsLink id="components-buttons-icon-button">Icon button</DocsLink>, <DocsLink id="components-buttons-filter-button">Filter button</DocsLink> and <DocsLink id="components-navigation-tabs">Tabs</DocsLink>. For which filters a header takes, see <DocsLink id="patterns-filtering">Filtering</DocsLink>. For search behavior, see <DocsLink id="patterns-overview">Patterns</DocsLink>.
+Each control's states live on its page: <DocsLink id="components-buttons-icon-button">Icon button</DocsLink>, <DocsLink id="components-buttons-filter-button">Filter button</DocsLink> and <DocsLink id="components-navigation-tabs">Tabs</DocsLink>. Which filters the header takes is <DocsLink id="patterns-filtering">Filtering</DocsLink>; how the search field behaves is the Search pattern, listed in <DocsLink id="patterns-overview">Patterns</DocsLink>.
 
 ### Header filters
 
@@ -385,7 +385,7 @@ For which table to use, see <DocsLink id="components-text-and-data-display-table
 
 ### Forms and details
 
-- A form under a page-level Section uses one Fieldset with its legend, in one column, on the <DocsLink id="patterns-forms">Forms</DocsLink> pattern.
+- A form under a page-level Section uses one Fieldset with its legend, in one column (<DocsLink id="patterns-forms">Forms</DocsLink>).
 - Check a required field when it loses focus. Name the submit for its outcome and put it at the start under the last field.
 - Pointing at a detail's row lifts the whole Card, open or closed.
 
@@ -516,7 +516,7 @@ A padded box with a fill is a Card. A part that stands apart from its neighbor, 
 
 A subsection is an h3. A Section that already has views holds subsections without them.
 
-The table's empty state follows the Empty pattern. Elevation and fills follow <DocsLink id="foundations-visual-elevation-usage">Elevation</DocsLink>.
+The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow <DocsLink id="foundations-visual-elevation-usage">Elevation</DocsLink>.
 
 ### Put nothing between the Section header and a table's head row.
 

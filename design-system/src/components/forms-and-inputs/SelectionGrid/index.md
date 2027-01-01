@@ -45,6 +45,8 @@ A name and one short line scan best.
 
 ## Accessibility
 
+### Keyboard
+
 | Key | Result |
 | --- | --- |
 | Arrow keys, Home, End | Move between tiles. |

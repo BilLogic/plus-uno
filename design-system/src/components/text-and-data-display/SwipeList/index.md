@@ -45,6 +45,8 @@ Swiping is hidden, so a screen that needs an action should also offer it in plai
 
 ## Accessibility
 
+### Keyboard
+
 | Key | Result |
 | --- | --- |
 | Up and down arrows | Go between rows. |

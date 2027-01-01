@@ -20,7 +20,7 @@ Also asked as: clock, time field, time selector.
 
 ## Usage
 
-Use `TimePicker` for a time of day, such as a reminder time or a recurring slot's start.
+Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
 
 Do: Start sessions on a round time.
 Don't: Don't offer an odd minute that nobody books.

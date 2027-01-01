@@ -51,7 +51,7 @@ A header has up to three rows, all on one 32 line. The rows are `--section-stack
 - A collapsible Search stays open while it holds text.
 - While loading, title, description, pills, actions, Search and triggers draw as skeleton shapes with no text. Nothing shows as disabled, and the height matches the loaded header.
 
-Each control's states live on its page: Icon button, Filter button and Tabs. For which filters a header takes, see Filtering. For search behavior, see Patterns.
+Each control's states live on its page: Icon button, Filter button and Tabs. Which filters the header takes is Filtering; how the search field behaves is the Search pattern, listed in Patterns.
 
 ### Header filters
 
@@ -84,7 +84,7 @@ For which table to use, see Table.
 
 ### Forms and details
 
-- A form under a page-level Section uses one Fieldset with its legend, in one column, on the Forms pattern.
+- A form under a page-level Section uses one Fieldset with its legend, in one column (Forms).
 - Check a required field when it loses focus. Name the submit for its outcome and put it at the start under the last field.
 - Pointing at a detail's row lifts the whole Card, open or closed.
 
@@ -185,7 +185,7 @@ A padded box with a fill is a Card. A part that stands apart from its neighbor, 
 
 A subsection is an h3. A Section that already has views holds subsections without them.
 
-The table's empty state follows the Empty pattern. Elevation and fills follow Elevation.
+The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow Elevation.
 
 ### Put nothing between the Section header and a table's head row. {#put-nothing-between-the-section-header-and-a-table-s-head-row}
 
@@ -260,9 +260,9 @@ Drag the width through 960 and 768. From 960, the filter side sits at the start.
 
 ## Key states
 
-- **Empty, in a table.** When nothing matches, the empty state replaces the whole table and offers "Reset filters".
+- **Empty, in a table.** When nothing matches, the empty state replaces the whole table and offers "Reset filters". The rule is the Empty pattern's.
 
-Loading, errors and search follow the Loading, Errors and Search patterns, listed in Patterns.
+Loading, errors and the search field follow their patterns and components: Loading, Errors and Search, listed in Patterns.
 
 ## Setup
 
@@ -332,13 +332,13 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 - **Loading** (Header rows). While loading, skeleton shapes hold each control at its real size and position.
 - **Many filters** (Header rows). With four or more categories, put one Filter menu after Search.
 - **Folded filters** (Header rows). When triggers do not fit beside Search, they fold into one Filter button.
-- **Rows selected** (Header rows). While rows are selected, the Dynamic table's head row becomes the bulk bar.
+- **Rows selected** (Header rows). While rows are selected, the Dynamic table's head row becomes the bulk bar. Which actions go in the bar, and their words, are the Common actions pattern.
 - **Narrow** (Header rows). At 600 wide, the Primary is icon-only, views scroll and the filters fold.
 - **Subsection** (Header rows). Nest a header once when a part needs its own title and primary.
 - **Header combinations** (Header rows). Compare every real case: S1–S6 with several Sections, O1–O9 with one, and modifiers M1–M3.
 - **Search** (Header rows). Use a collapsible compact `SearchField`, which grows left into a field.
 - **Side at the end** (Side and detail). Use a side with no fill for a summary beside the body.
-- **Filter side at the start** (Side and detail). Use it when filtering is the main job.
+- **Filter side at the start** (Side and detail). Use it when filtering is the main job. The tiers are the Filtering pattern.
 - **Detail** (Side and detail). Use a detail to open an item in place, pushing the content below it down.
 - **Header and table** (Section with a table). Use a Section header for the title, action, Search and filters of the table under it.
 

@@ -41,6 +41,8 @@ People scroll past neighbors, so sort by time or size.
 
 ## Accessibility
 
+### Keyboard
+
 | Key | Result |
 | --- | --- |
 | Up and down arrows | Choose the previous or next option. |

@@ -69,6 +69,8 @@ The clear button keeps its place at the end. Focus the field to reach the rest o
 
 ## Accessibility
 
+### Keyboard
+
 | Key | Result |
 | --- | --- |
 | Esc | Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. An open panel closes first and keeps the text; the next Esc clears. |
