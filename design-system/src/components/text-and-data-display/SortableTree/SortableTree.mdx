@@ -27,19 +27,27 @@ Nested items people put in order and re-nest.
 
 <div className="sb-ds-doc-section">
 
-## State
+## In use
 
-<ComponentExample of={SortableTreeStories.Moving} title="A picked-up item" description="The item and its children lift together until dropped." />
-
-<ComponentExample of={SortableTreeStories.Disabled} title="Disabled" description="Nothing can be moved." />
+<ComponentExample of={SortableTreeStories.InUse} title="Handbook sections" description="Drag a row up or down to move it, and sideways to change its level. Its children come along." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## State
 
-<ComponentExample of={SortableTreeStories.InUse} title="Handbook sections" description="Drag a row up or down to move it, and sideways to change its level. Its children come along." />
+<ComponentExample of={SortableTreeStories.Moving} title="A picked-up item" description="When an item is picked up, it and its children lift together until dropped." />
+
+<ComponentExample of={SortableTreeStories.Disabled} title="Disabled" description="Use it when nothing can be moved." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A move calls `onItemsChange` with every item in its new order.
 
 </div>
 
@@ -58,49 +66,29 @@ Nested items people put in order and re-nest.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such as the sections of a handbook or the lessons in a course.
+```jsx
+import { SortableTree } from '@/components';
 
-</div>
+<SortableTree
+    label="Handbook sections"
+    defaultItems={[
+        { value: 'work', label: 'How we work', children: [{ value: 'hours', label: 'Session hours' }] },
+        { value: 'leave', label: 'Time off' },
+    ]}
+    onItemsChange={saveOutline}
+/>
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a flat list people put in order, use `SortableList`.
-- For nested items people pick or check, use `Tree`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Row.** One item, indented by its level.
-2. **Handle.** Shows that the row can be dragged. The whole row drags.
-3. **Label.** Name of the item.
-
-### Keyboard
-
-<DocsTable>
-<thead>
-<tr><th>Key</th><th>Action</th></tr>
-</thead>
-<tbody>
-<tr><td>Up and Down Arrow</td><td>Move between rows.</td></tr>
-<tr><td>Space or Enter</td><td>Pick up the item, or drop it.</td></tr>
-<tr><td>Up and Down Arrow on a held item</td><td>Move it between rows.</td></tr>
-<tr><td>Left and Right Arrow on a held item</td><td>Move it out a level or in one.</td></tr>
-<tr><td>Escape or Tab</td><td>Put it back.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -116,6 +104,50 @@ No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such 
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `SortableTree` for an outline people arrange and re-nest, such as handbook sections or course lessons. No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Row.** One item, indented by its level.
+2. **Handle.** Shows that the row can be dragged. The whole row drags.
+3. **Label.** Name of the item.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A flat list that people put in order</td><td><code>SortableList</code></td></tr>
+<tr><td>Nested items that people pick or check</td><td><code>Tree</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -124,7 +156,7 @@ No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such 
 
 ### Save the whole order.
 
-`onItemsChange` reports every item, nested as it now is.
+Store what `onItemsChange` reports. It holds every item, nested as it now is.
 
 ### Lock what must stay.
 
@@ -137,7 +169,22 @@ Mark an item `disabled` when it cannot be picked up. Others still move past it.
 ## Accessibility
 
 - **Announcements.** A screen reader hears the level, parent and position of a held item at each step.
-- **Instructions.** The tree is described by a line that says which keys move an item.
+- **Instructions.** A line describing the tree says which keys move an item.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Up and Down Arrow</td><td>Move between rows.</td></tr>
+<tr><td>Space or Enter</td><td>Pick up the item, or drop it.</td></tr>
+<tr><td>Up and Down Arrow on a held item</td><td>Move it between rows.</td></tr>
+<tr><td>Left and Right Arrow on a held item</td><td>Move it out a level or in one.</td></tr>
+<tr><td>Escape or Tab</td><td>Put it back.</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

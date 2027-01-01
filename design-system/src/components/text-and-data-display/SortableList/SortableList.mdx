@@ -51,20 +51,23 @@ A list people put in order by dragging or from the keyboard.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={SortableListStories.InUse} title="The order of a tutor's lessons" description="Numbered, removable lessons that a tutor can put in order by dragging or from the keyboard." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## State
 
-<ComponentExample of={SortableListStories.Rest} title="Rest" description="Rows sit flush with no gap, with a visible drag handle at the start of every row." />
+<ComponentExample of={SortableListStories.Rest} title="Rest" description="At rest, rows sit flush with a drag handle visible at the start of each." />
 
-<ComponentExample of={SortableListStories.Disabled} title="Disabled" description="Disabled rows and disabled lists switch text and icons to disabled tokens with no hover fill." />
+<ComponentExample of={SortableListStories.Disabled} title="Disabled" description="A disabled row or list looks disabled and shows no hover fill." />
 
-<ComponentExample of={SortableListStories.Dragging} title="Dragging" description="Pointer dragging lifts the row in place with an overlay shadow and draws a drop line at the target edge." />
+<ComponentExample of={SortableListStories.Dragging} title="Dragging" description="While dragged with a pointer, the row lifts and a line shows where it lands." />
 
-<ComponentExample of={SortableListStories.KeyboardMoving} title="Keyboard moving" description="Keyboard moving shifts the row live to its new position with the hover fill and updated numbers." />
-
-### Hover, press and focus
-
-- **Hovered.** An enabled row fills with the subtle neutral hover color.
-- **Focused.** The focus ring draws inside the 24px handle box only, never around the row.
+<ComponentExample of={SortableListStories.KeyboardMoving} title="Keyboard moving" description="While moved by keyboard, the row shifts live and the numbers update." />
 
 </div>
 
@@ -72,15 +75,15 @@ A list people put in order by dragging or from the keyboard.
 
 ## Overflow
 
-<ComponentExample of={SortableListStories.LongText} title="Wrapping in a narrow column" description="Long labels wrap inside the row and grow the row height without horizontal overflow. The handle, number and remove button stay on the first line." />
+<ComponentExample of={SortableListStories.LongText} title="Wrapping in a narrow column" description="A long label wraps and grows the row, with no horizontal overflow." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={SortableListStories.InUse} title="The order of a tutor's lessons" description="Numbered, removable lessons that a tutor can put in order by dragging or from the keyboard." />
+`onValueChange` runs when the order changes, and `onRemove` runs when a remove button is pressed.
 
 </div>
 
@@ -99,66 +102,24 @@ A list people put in order by dragging or from the keyboard.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.
+```jsx
+import { SortableList } from '@/components';
 
-</div>
+<SortableList label="Lesson order" items={[{ id: 'fractions', label: 'Fractions' }]} onValueChange={saveOrder} />
+```
 
-<div className="sb-ds-doc-section">
+Pass `value`, an array of item ids, to control the order, or `defaultValue` to set the first one. `onValueChange` receives the new order of ids. `onRemove` receives the item id. Passing it adds a remove button to each row.
 
-## Alternatives
-
-- For options people reorder where they pick them, use `TagInput`.
-- For rows people sort by a column, use `DynamicTable`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **List.** Unordered list with an accessible name.
-2. **Handle.** Always visible 24px button that starts pointer drag and keyboard reordering.
-3. **Number** (optional). Position number shown when `numbered` is true, hidden from screen readers.
-4. **Label.** Primary text for the row. When it wraps, the handle, number and remove button stay on its first line.
-5. **Remove button** (optional). Compact subtle icon button shown only when `onRemove` is passed.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>40px row with visible handle and no border or fill; a wrapped label makes it taller, with the same 8px above the handle and below the last line.</td></tr>
-<tr><td>Hovered</td><td>Subtle neutral hover fill across the row.</td></tr>
-<tr><td>Focused</td><td>2px focus ring inset inside the 24px handle box.</td></tr>
-<tr><td>Pointer dragging</td><td>Original row order stays; held row lifts on overlay surface and a selected-border line shows where it lands.</td></tr>
-<tr><td>Keyboard moving</td><td>Row moves live in the list with hover fill and updated numbers while the handle keeps focus.</td></tr>
-<tr><td>Disabled</td><td>Disabled text and icon tokens, not-allowed cursor, no hover fill, and no opacity dimming.</td></tr>
-</tbody>
-</DocsTable>
-
-### Keyboard
-
-<DocsTable>
-<thead>
-<tr><th>Key</th><th>Action</th></tr>
-</thead>
-<tbody>
-<tr><td>Space or Enter</td><td>Pick up the focused item or drop it in its new position.</td></tr>
-<tr><td>Up Arrow or Down Arrow</td><td>Move a held item one position up or down.</td></tr>
-<tr><td>Home or End</td><td>Move a held item to the first or last position.</td></tr>
-<tr><td>Escape or Tab</td><td>Put a held item back in its original position.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -177,6 +138,73 @@ No PLUS screen uses `SortableList` yet. It fits a short sequence that people arr
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `SortableList` for a short sequence people arrange, such as the order of a tutor's lessons. No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **List.** An unordered list with an accessible name.
+2. **Handle.** An always visible 24px button that starts pointer drag and keyboard reordering.
+3. **Number** (optional). The position, shown when `numbered` is true and hidden from screen readers.
+4. **Label.** The row's main text. When it wraps, the handle, number and remove button stay on the first line.
+5. **Remove button** (optional). A compact subtle icon button, shown only when `onRemove` is passed.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>40px row with visible handle and no border or fill; a wrapped label makes it taller, with the same 8px above the handle and below the last line.</td></tr>
+<tr><td>Hovered</td><td>Subtle neutral hover fill across the row.</td></tr>
+<tr><td>Focused</td><td>2px focus ring inset inside the 24px handle box.</td></tr>
+<tr><td>Pointer dragging</td><td>Original row order stays; held row lifts on overlay surface and a selected-border line shows where it lands.</td></tr>
+<tr><td>Keyboard moving</td><td>Row moves live in the list with hover fill and updated numbers while the handle keeps focus.</td></tr>
+<tr><td>Disabled</td><td>Disabled text and icon tokens, not-allowed cursor, no hover fill, and no opacity dimming.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Reordering options in the field where people pick them</td><td><code>TagInput</code></td></tr>
+<tr><td>Sorting rows by a column</td><td><code>DynamicTable</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -185,11 +213,11 @@ No PLUS screen uses `SortableList` yet. It fits a short sequence that people arr
 
 ### Store the order reported by `onValueChange`.
 
-Pass the array of item ids through `value` and save what `onValueChange` reports so the sequence stays synced across renders.
+Pass the item ids through `value` and save what `onValueChange` reports, so the order stays in sync.
 
 ### Keep labels short.
 
-Write concise labels that scan quickly while dragging or counting positions.
+Write labels people can scan while dragging or counting positions.
 
 </div>
 
@@ -212,8 +240,20 @@ Write concise labels that scan quickly while dragging or counting positions.
 
 ## Accessibility
 
-- **Keyboard announcements.** Each step of picking up, moving, dropping, or canceling announces the item label and position through ui-sdk's live region.
-- **Removal announcement and focus.** Removing a row announces that the item was removed and moves focus to the next row's name (the previous one at the end, or the list itself if none remain), never to a button, so a second press removes nothing.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Space or Enter</td><td>Pick up the focused item or drop it in its new position.</td></tr>
+<tr><td>Up Arrow or Down Arrow</td><td>Move a held item one position up or down.</td></tr>
+<tr><td>Home or End</td><td>Move a held item to the first or last position.</td></tr>
+<tr><td>Escape or Tab</td><td>Put a held item back in its original position.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Keyboard announcements.** Picking up, moving, dropping and canceling each announce the item label and position, through ui-sdk's live region.
+- **Removal announcement and focus.** Removing a row announces that the item was removed. Focus moves to the next row's name, or the previous one at the end. With no rows left, it moves to the list. It never lands on a button, so a second press removes nothing.
 
 </div>
 

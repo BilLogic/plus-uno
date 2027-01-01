@@ -4,6 +4,7 @@ import { probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { centerOf, hoverAt, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 import { Avatar, Tile } from '@/components';
 import NotificationItem from './NotificationItem';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const listStyle = {
     maxWidth: 'var(--inbox-width)',
@@ -25,7 +26,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(NotificationItem, {
         actor: { control: false, table: { category: 'Content' } },
         title: { control: 'text', table: { category: 'Content' } },
         meta: { control: 'text', table: { category: 'Content' } },
@@ -37,7 +38,7 @@ export default {
         className: { control: false, table: { disable: true, category: 'Development' } },
         id: { control: false, table: { disable: true, category: 'Development' } },
         testId: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const INITIAL_ITEMS = [

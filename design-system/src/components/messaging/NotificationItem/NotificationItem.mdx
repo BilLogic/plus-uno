@@ -29,7 +29,8 @@ export const figmaMeta = {
 <Meta of={NotificationItemStories} tags={['dev']} />
 
 <Title />
-A single-link row for an update that arrived over time, shared by the Inbox, a Home card and a full notifications page.
+A row that tells people about an update that arrived over time. They open it as
+one link, from the Inbox, a Home card or a notifications page.
 
 <DocsTabs of={NotificationItemStories}>
 
@@ -46,9 +47,9 @@ A single-link row for an update that arrived over time, shared by the Inbox, a H
 
 ## Content
 
-<ComponentExample of={NotificationItemStories.Overview} title="Notification list" description={<>Each row is one link with who and what in <code>title</code>, context and relative time in <code>meta</code>, and a <code>Mark as read</code> button that swaps in for the unread dot on hover. On a touch screen the dot stays.</>} />
+<ComponentExample of={NotificationItemStories.Overview} title="Notification list" description="Use a list of rows for recent updates, each one a single link." />
 
-<ComponentExample of={NotificationItemStories.Actors} title="Person and system actors" description={<>Pass an <code>Avatar</code> (<code>{'size={32}'}</code>) when a person triggered the update, or a <code>Tile</code> (<code>{'size={32}'}</code>) when the system sent it.</>} />
+<ComponentExample of={NotificationItemStories.Actors} title="Person and system actors" description="Use an Avatar when a person triggered the update and a Tile when the system did." />
 
 </div>
 
@@ -56,17 +57,21 @@ A single-link row for an update that arrived over time, shared by the Inbox, a H
 
 ## State
 
-<ComponentExample of={NotificationItemStories.Unread} title="Unread" description={<>Selected fill (<code>--ds-background-selected</code>), medium title weight, an 8px brand dot, and the visually hidden word <code>Unread</code> announced with the link.</>} />
+<ComponentExample of={NotificationItemStories.Unread} title="Unread" description="An update not read yet shows a selected fill, a medium title and a dot." />
 
-<ComponentExample of={NotificationItemStories.Read} title="Read" description={<>Clear ground (<code>--ds-background-neutral-subtle</code>) and regular title weight, with no unread dot or <code>Mark as read</code> button.</>} />
+<ComponentExample of={NotificationItemStories.Read} title="Read" description="A read update shows a clear ground, with no dot or Mark as read button." />
 
-<ComponentExample of={NotificationItemStories.Hovered} title="Hovered" description={<>Steps to <code>--ds-background-selected-hovered</code> (or <code>--ds-background-neutral-subtle-hovered</code> when read) and reveals the compact <code>Mark as read</code> button over the trailing slot.</>} />
+<ComponentExample of={NotificationItemStories.Hovered} title="Hovered" description="Under a pointer, an unread row swaps its dot for Mark as read." />
 
-<ComponentExample of={NotificationItemStories.Pressed} title="Pressed" description={<>Steps to <code>--ds-background-selected-pressed</code> on unread rows and <code>--ds-background-neutral-subtle-pressed</code> on read rows.</>} />
+<ComponentExample of={NotificationItemStories.Pressed} title="Pressed" description="While the row is pressed, its fill steps again." />
 
-### Hover, press and focus
+</div>
 
-- **Focused.** Draws the 2px <code>--ds-border-focused</code> ring around the row link and reveals <code>Mark as read</code> as the next Tab stop.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Opening the row calls `onClick`; **Mark as read** calls `onMarkRead`; the pointer calls `onPointerEnter` and `onPointerLeave`.
 
 </div>
 
@@ -98,6 +103,55 @@ A single-link row for an update that arrived over time, shared by the Inbox, a H
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Avatar, NotificationItem } from '@/components';
+
+<NotificationItem
+    actor={<Avatar name="Ana Ruiz" size={32} />}
+    title="Ana Ruiz moved Thursday's session"
+    meta="Sessions · 2m"
+    unread
+    href="/sessions"
+    onMarkRead={markRead}
+/>
+```
+
+Size the `Avatar` or `Tile` with `size={32}`.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Row padding, gap and radius</td><td><code>--pad-y-lg</code> × <code>--pad-x-md</code>, gap <code>--inline-lg</code>, radius <code>--radius-control-md</code>.</td></tr>
+<tr><td>Row state fills</td><td><code>--ds-background-selected</code> / <code>-hovered</code> / <code>-pressed</code> when unread; <code>--ds-background-neutral-subtle</code> / <code>-hovered</code> / <code>-pressed</code> when read.</td></tr>
+<tr><td>Actor and trailing slots</td><td><code>--image-md</code> (<code>32px</code>) start slot; <code>--control-sm</code> (<code>24px</code>) end slot with <code>--count-tag-dot-size</code> (<code>8px</code>) dot in <code>--ds-background-brand-bold</code>.</td></tr>
+<tr><td>Title and meta</td><td><code>--body-default</code> (<code>--type-weight-medium</code> when unread) in <code>--ds-text</code>; <code>--body-sm</code> in <code>--ds-text-subtle</code>; stack gap <code>--stack-sm</code>.</td></tr>
+<tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -106,17 +160,34 @@ A single-link row for an update that arrived over time, shared by the Inbox, a H
 
 ## Usage
 
-Use `NotificationItem` for updates that arrived over time: in the Inbox <a target="_top" href="./?path=/docs/patterns-notifications--docs">Notifications</a> panel, in a recent-updates card on Home, or on a full notifications page. Every row says who, what, where and when in two compact lines and opens its destination as one link.
+Use `NotificationItem` for updates that arrived over time, in the Inbox <a target="_top" href="./?path=/docs/patterns-notifications--docs">Notifications</a> panel, on a Home card or on a notifications page.
+Each row says who, what, where and when in two compact lines.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a passing confirmation of an action that just finished, use `Flag`.
-- For something to read or act on inside part of a page, use `SectionMessage`.
-- For a condition that holds across a whole surface, use `Banner`.
+<DoDontPair
+    doExample={(
+        <NotificationItem
+            actor={<Avatar name="Ana Ruiz" size={32} />}
+            title="Ana Ruiz moved Thursday's session"
+            meta="Sessions · 2m"
+            unread
+            href="#do-one-link"
+            onClick={(event) => event.preventDefault()}
+            onMarkRead={() => {}}
+        />
+    )}
+    doCaption="Name who and what, so one link opens the session."
+    dontExample={(
+        <NotificationItem
+            actor={<Avatar name="Ana Ruiz" size={32} />}
+            title="moved a session"
+            meta="2m"
+            unread
+            href="#dont-vague"
+            onClick={(event) => event.preventDefault()}
+        />
+    )}
+    dontCaption="Don't drop the name and context, which forces people to open the update."
+/>
 
 </div>
 
@@ -124,10 +195,13 @@ Use `NotificationItem` for updates that arrived over time: in the Inbox <a targe
 
 ## Parts
 
-1. **Actor (`actor` at `start`).** A `32px` (`--image-md`) `Avatar` for a person or `Tile` for the system. Hidden from the link's accessible name because `title` already says who acted.
-2. **Title (`title` at `label`).** Who and what on `--body-default` in `--ds-text`, promoted to `--type-weight-medium` while `unread` is true.
-3. **Meta (`meta` at `description`).** Context and relative time separated by a middle dot (`"Sessions · 2m"`) on `--body-sm` in `--ds-text-subtle`.
-4. **Unread indicator and action (`end`).** An `8px` (`--count-tag-dot-size`) dot in `--ds-background-brand-bold` paired with visually hidden `"Unread"`, replaced on hover and keyboard focus by a compact `"Mark as read"` `IconButton` when `onMarkRead` is provided. A touch doesn't bring the button up: the dot stays.
+1. **Actor** (`actor`). An `Avatar` for a person or a `Tile` for the system, `32px` across. Screen readers skip it, because the title already says who acted.
+2. **Title** (`title`). Who and what. It turns medium weight while the row is unread.
+3. **Meta** (`meta`). Context and relative time with a middle dot, such as "Sessions · 2m".
+4. **Unread dot and action.** An `8px` brand dot, paired with the hidden word "Unread". With `onMarkRead`, a compact **Mark as read** icon button replaces it on hover and keyboard focus. A touch doesn't bring the button up.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -145,17 +219,22 @@ Use `NotificationItem` for updates that arrived over time: in the Inbox <a targe
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Row padding, gap and radius</td><td><code>--pad-y-lg</code> × <code>--pad-x-md</code>, gap <code>--inline-lg</code>, radius <code>--radius-control-md</code>.</td></tr>
-<tr><td>Row state fills</td><td><code>--ds-background-selected</code> / <code>-hovered</code> / <code>-pressed</code> when unread; <code>--ds-background-neutral-subtle</code> / <code>-hovered</code> / <code>-pressed</code> when read.</td></tr>
-<tr><td>Actor and trailing slots</td><td><code>--image-md</code> (<code>32px</code>) start slot; <code>--control-sm</code> (<code>24px</code>) end slot with <code>--count-tag-dot-size</code> (<code>8px</code>) dot in <code>--ds-background-brand-bold</code>.</td></tr>
-<tr><td>Title and meta</td><td><code>--body-default</code> (<code>--type-weight-medium</code> when unread) in <code>--ds-text</code>; <code>--body-sm</code> in <code>--ds-text-subtle</code>; stack gap <code>--stack-sm</code>.</td></tr>
+<tr><td>A passing confirmation of an action that just finished</td><td><code>Flag</code></td></tr>
+<tr><td>Something to read or act on inside part of a page</td><td><code>SectionMessage</code></td></tr>
+<tr><td>A condition that holds across a whole surface</td><td><code>Banner</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -167,37 +246,11 @@ Use `NotificationItem` for updates that arrived over time: in the Inbox <a targe
 
 ### Keep the whole row a single link.
 
-Put the destination on `href` and never nest links inside `title` or `meta`. A single link gives one clear target for pointers and one stop per row for keyboard users.
-
-<DoDontPair
-    doExample={(
-        <NotificationItem
-            actor={<Avatar name="Ana Ruiz" size={32} />}
-            title="Ana Ruiz moved Thursday's session"
-            meta="Sessions · 2m"
-            unread
-            href="#do-one-link"
-            onClick={(event) => event.preventDefault()}
-            onMarkRead={() => {}}
-        />
-    )}
-    doCaption="One link opens the session; Mark as read sits beside it as a sibling button."
-    dontExample={(
-        <NotificationItem
-            actor={<Avatar name="Ana Ruiz" size={32} />}
-            title="moved a session"
-            meta="2m"
-            unread
-            href="#dont-vague"
-            onClick={(event) => event.preventDefault()}
-        />
-    )}
-    dontCaption="Missing actor name and context forces opening the notification to tell who and where."
-/>
+Put the destination on `href`, and never nest links inside `title` or `meta`. People get one clear target, and keyboard users one stop per row.
 
 ### Pair Avatar for people and Tile for the system.
 
-Circles represent people; rounded squares represent tools, reminders and system events.
+Circles stand for people. Rounded squares stand for tools, reminders and system events.
 
 <DoDontPair
     doExample={(
@@ -209,7 +262,7 @@ Circles represent people; rounded squares represent tools, reminders and system 
             onClick={(event) => event.preventDefault()}
         />
     )}
-    doCaption="System reminder uses a 32px Tile so people and automated events scan apart."
+    doCaption="Use a Tile for a system reminder, so it scans apart from people."
     dontExample={(
         <NotificationItem
             actor={<Avatar name="PLUS System" size={32} />}
@@ -219,7 +272,7 @@ Circles represent people; rounded squares represent tools, reminders and system 
             onClick={(event) => event.preventDefault()}
         />
     )}
-    dontCaption="Person Avatar initials on an automated system reminder."
+    dontCaption="Don't give an automated reminder a person's initials."
 />
 
 </div>
@@ -244,13 +297,12 @@ Circles represent people; rounded squares represent tools, reminders and system 
 
 ## Accessibility
 
-- **Mark as read hands focus to the row's link** once the button is gone.
-- **One link per row.** `NotificationItem` renders a single `<a>` element for the row and keeps the `"Mark as read"` `IconButton` as a sibling outside the link so interactive controls never nest.
-- **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
-- **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
-- **Keyboard-reachable Mark as read.** Keyboard focus on the row link reveals `"Mark as read"` as the next Tab stop.
-- **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a touch screen it waits for the mouse or the keyboard: until then a tap anywhere on the row opens the update, and once it shows, a tap on it marks the update as read.
-- **Focus hand-off on Mark as read.** Activating `"Mark as read"` by keyboard hands focus off to the next unread item in an Unread list (or to the row's own link in an All list), never dropping focus to the document.
+- **One link per row.** The row is a single `<a>`. **Mark as read** sits beside it, outside the link, so controls never nest.
+- **Unread is said in words.** The dot is hidden from assistive technology, and the link includes the word "Unread". Status never relies on color or shape.
+- **The actor is not announced twice.** It is hidden from assistive technology, because the title names who acted.
+- **Keyboard reaches Mark as read.** Focus on the row link shows the button as the next Tab stop.
+- **A press lands on what shows.** A hidden **Mark as read** takes no press. On a touch screen it waits for the mouse or keyboard. Until then a tap opens the update; once it shows, a tap on it marks read.
+- **Focus never drops to the page.** Once the button is gone, focus moves to the row's link. In the Inbox's Unread list it moves to the next unread item.
 
 </div>
 

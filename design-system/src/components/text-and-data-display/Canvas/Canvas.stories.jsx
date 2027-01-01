@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import Canvas from './Canvas';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const journey = {
     label: 'Student journey',
@@ -21,7 +22,7 @@ export default {
     parameters: {
         docs: { description: { component: 'Labeled nodes people arrange and join on a surface that pans and zooms.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Canvas, {
         label: { control: 'text' },
         nodes: { control: false },
         defaultNodes: { control: false },
@@ -31,7 +32,7 @@ export default {
         onEdgesChange: { control: false },
         readOnly: { control: 'boolean' },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => <Canvas {...journey} />;

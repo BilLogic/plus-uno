@@ -34,7 +34,7 @@ export const figmaMeta = {
 <Meta of={ImageCropperStories} tags={['dev']} />
 
 <Title />
-Choose the part of a picture to keep by dragging, zooming or using the keyboard.
+An image cropper lets people choose the part of a picture to keep. They drag, zoom or use the keyboard.
 
 <DocsTabs of={ImageCropperStories}>
 
@@ -49,13 +49,21 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={ImageCropperStories.InUse} title="Crop your photo" description="Use a circle cropper in a Modal to adjust a tutor's profile photo." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Appearance
 
-<ComponentExample of={ImageCropperStories.ProfilePhoto} title="Frame mode" description="A circle frame stays centered while the photo pans, zooms, and rotates underneath." />
+<ComponentExample of={ImageCropperStories.ProfilePhoto} title="Frame mode" description="Use it for a profile photo: the circle stays centered while the photo pans, zooms and rotates." />
 
-<ComponentExample of={ImageCropperStories.WideBox} title="Box mode" description="Eight handles resize and move a selection box over the whole still picture." />
+<ComponentExample of={ImageCropperStories.WideBox} title="Box mode" description="Use it for wide pictures: eight handles resize and move a box over the still picture." />
 
-<ComponentExample of={ImageCropperStories.LockedShape} title="Locked aspect ratio" description="Keeps a fixed proportion while resizing and offers a Reset button to return to the start." />
+<ComponentExample of={ImageCropperStories.LockedShape} title="Locked aspect ratio" description="Use it for a fixed slot: resizing keeps the proportion, and Reset returns to the start." />
 
 </div>
 
@@ -63,13 +71,13 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 ## Size and layout
 
-<ComponentExample of={ImageCropperStories.VeryWide} title="Very wide picture" description="Scales wide pictures down to fit the available width while keeping their shape." />
+<ComponentExample of={ImageCropperStories.VeryWide} title="Very wide picture" description="Expect a very wide picture to scale down to the width and keep its shape." />
 
-<ComponentExample of={ImageCropperStories.VeryTall} title="Very tall picture" description="Caps tall pictures at the maximum height and narrows the box to match." />
+<ComponentExample of={ImageCropperStories.VeryTall} title="Very tall picture" description="Expect a very tall picture to stop at the maximum height, with a narrower box." />
 
-<ComponentExample of={ImageCropperStories.TallPhoto} title="Tall photo in a circle frame" description="Centers a tall portrait inside the fixed frame so it can pan and zoom." />
+<ComponentExample of={ImageCropperStories.TallPhoto} title="Tall photo in a circle frame" description="Expect a tall portrait to sit centered in the fixed frame, ready to pan and zoom." />
 
-<ComponentExample of={ImageCropperStories.Narrow} title="Narrow space" description="Keeps both frame and box croppers, handles, and toolbar controls inside a narrow column." />
+<ComponentExample of={ImageCropperStories.Narrow} title="Narrow space" description="Expect both croppers, their handles and toolbar to fit inside a narrow column." />
 
 </div>
 
@@ -77,7 +85,7 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 ## Behavior
 
-<ComponentExample of={ImageCropperStories.MakeFile} title="Export with cropImage" description="Passes the chosen crop and circle shape to cropImage to produce a file." />
+<ComponentExample of={ImageCropperStories.MakeFile} title="Export with cropImage" description="Use cropImage with the chosen crop and circle shape to make a file." />
 
 </div>
 
@@ -85,28 +93,23 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 ## State
 
-<ComponentExample of={ImageCropperStories.Moving} title="Moving" description="Shows the rule-of-thirds grid lines while dragging." />
+<ComponentExample of={ImageCropperStories.Moving} title="Moving" description="While someone drags, rule-of-thirds grid lines show." />
 
-<ComponentExample of={ImageCropperStories.Loading} title="Loading" description="Shows a spinner and status message while the picture address or image loads." />
+<ComponentExample of={ImageCropperStories.Loading} title="Loading" description="While the picture address or image loads, a spinner and status message show." />
 
-<ComponentExample of={ImageCropperStories.Failed} title="Failed to load" description="Shows an error message and a Try again button that reloads the picture." />
+<ComponentExample of={ImageCropperStories.Failed} title="Failed to load" description="When the picture fails to load, an error message and Try again button show." />
 
-<ComponentExample of={ImageCropperStories.Disabled} title="Disabled circle" description="Locks the cropper and toolbar controls against pointer and keyboard input." />
+<ComponentExample of={ImageCropperStories.Disabled} title="Disabled circle" description="When disabled, the cropper and toolbar ignore pointer and keyboard input." />
 
-<ComponentExample of={ImageCropperStories.DisabledBox} title="Disabled box" description="Disables dragging, resizing, and handle interactions while keeping the picture visible." />
-
-### Hover, press and focus
-
-- **Focused circle.** Draws the focus ring outside the selection border.
-- **Focused handle.** Each handle is its own tab stop with a focus ring.
+<ComponentExample of={ImageCropperStories.DisabledBox} title="Disabled box" description="When a box is disabled, dragging and resizing stop while the picture stays visible." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={ImageCropperStories.InUse} title="Crop your photo" description="A circle cropper inside a Modal for adjusting a tutor profile photo." />
+`onCropChange` fires when the kept area changes, and `onCropCommit` when a drag or control change finishes.
 
 </div>
 
@@ -133,25 +136,23 @@ Choose the part of a picture to keep by dragging, zooming or using the keyboard.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `ImageCropper` yet. It fits flows such as adjusting a tutor's profile photo or framing a lesson banner.
-
-`ImageCropper` reports the chosen area in whole picture pixels. It does not make the cropped file and does not upload anything. The page makes the file with `cropImage`, exported beside it, and sends it itself.
-
-A circle is only how it looks: the reported crop area is its bounding square, so pass `shape` to `cropImage` too when you want a circular output. `cropImage` can read a picture from another site only if that site allows it.
-
-A box needs a little room on every side, as a Card, Modal or Section already gives: its handles reach just past the picture, so they show whole at the edge.
-
-In frame mode, turning the mouse wheel over the cropper zooms the photo instead of scrolling the page.
+`ImageCropper` reports the kept area in whole picture pixels. It does not make the cropped file or upload anything.
+The page makes the file with `cropImage`, exported beside it, and sends it itself.
+A circle is only how it looks: the reported area is its bounding square. Pass `shape` to `cropImage` too for a circular file.
+`cropImage` can read a picture from another site only if that site allows it.
+`onCropChange` fires when the kept area changes, and `onCropCommit` when a drag or control change finishes.
 
 ```jsx
+import { ImageCropper, cropImage } from '@/components';
+
 const [crop, setCrop] = useState(null);
 
 <ImageCropper
@@ -165,45 +166,8 @@ const [crop, setCrop] = useState(null);
 const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
 ```
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For choosing the image file from a device first, use `FileUpload`.
-- For a picture that needs no cropping, use `Image`.
-- For a profile photo that is already cropped, use `Avatar`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Viewport.** Holds the picture, selection window, and status overlay.
-2. **Picture.** The image being framed or cropped.
-3. **Selection.** The kept area in the viewport, shaped as a rectangle or circle.
-4. **Grid.** Rule-of-thirds guide lines that fade in while dragging.
-5. **Handles.** Eight corner and edge sliders shown in box mode to resize the kept area.
-6. **Shade.** Dims the parts of the picture outside the selection.
-7. **Status overlay.** Covers the viewport with a loading spinner or error retry prompt.
-8. **Toolbar.** Shown in frame mode or when `showReset` is true, holding the Zoom slider, Rotate button, and optional Reset button.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Loading</td><td>Covers the viewport with a spinner and status text; toolbar controls are disabled, and the zoom icons gray out with them.</td></tr>
-<tr><td>Ready</td><td>Shows the picture, selection, and any handles or toolbar controls for editing.</td></tr>
-<tr><td>Dragging</td><td>Lines in thirds fade in over the kept area.</td></tr>
-<tr><td>Error</td><td>Shows an error message and a Try again button that remounts and reloads the picture; the toolbar looks as it does while loading.</td></tr>
-<tr><td>Disabled</td><td>Prevents focus and input on the selection, handles, and toolbar controls. The zoom icons gray out with the slider between them.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -221,6 +185,81 @@ const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
 <tr><td>Selection and handles</td><td><code>--border-width-selected</code>, <code>--border-width-default</code>, <code>--ds-icon-inverse</code>, <code>--ds-background-disabled</code>, <code>--ds-border-selected</code>, <code>--ds-border-disabled</code>, <code>--focus-ring-width</code></td></tr>
 <tr><td>Grid motion</td><td><code>--ds-motion-appearance-fast-duration</code>, <code>--ds-motion-appearance-fast</code></td></tr>
 <tr><td>Status and toolbar</td><td><code>--stack-xl</code>, <code>--stack-md</code>, <code>--inline-xl</code>, <code>--pad-x-sm</code>, <code>--ds-text-subtle</code>, <code>--ds-icon-subtle</code>, <code>--ds-icon-disabled</code>, <code>--body-default</code>, <code>--body-default-tracking</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ImageCropper` for choosing which part of a picture to keep, such as a tutor's profile photo or a lesson banner.
+No PLUS screen uses it yet.
+
+Give a box a little room on every side, as a Card, Modal or Section already does.
+Its handles reach just past the picture, so they show whole at the edge.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Viewport.** Holds the picture, selection window and status overlay.
+2. **Picture.** The image being framed or cropped.
+3. **Selection.** The kept area in the viewport, shaped as a rectangle or circle.
+4. **Grid.** Rule-of-thirds guide lines that fade in while dragging.
+5. **Handles.** Eight corner and edge sliders, shown in box mode, that resize the kept area.
+6. **Shade.** Dims the parts of the picture outside the selection.
+7. **Status overlay.** Covers the viewport with a loading spinner or an error retry prompt.
+8. **Toolbar.** Holds the Zoom slider, Rotate button and optional Reset button. It shows in frame mode or when `showReset` is true.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Loading</td><td>Covers the viewport with a spinner and status text; toolbar controls are disabled, and the zoom icons gray out with them.</td></tr>
+<tr><td>Ready</td><td>Shows the picture, selection, and any handles or toolbar controls for editing.</td></tr>
+<tr><td>Dragging</td><td>Lines in thirds fade in over the kept area.</td></tr>
+<tr><td>Error</td><td>Shows an error message and a Try again button that remounts and reloads the picture; the toolbar looks as it does while loading.</td></tr>
+<tr><td>Focused</td><td>The circle draws its focus ring outside the selection border. Each handle is its own tab stop with a focus ring.</td></tr>
+<tr><td>Disabled</td><td>Prevents focus and input on the selection, handles, and toolbar controls. The zoom icons gray out with the slider between them.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Choosing the image file from a device first</td><td><code>FileUpload</code></td></tr>
+<tr><td>A picture that needs no cropping</td><td><code>Image</code></td></tr>
+<tr><td>A profile photo that is already cropped</td><td><code>Avatar</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -268,12 +307,23 @@ Update local preview state in `onCropChange` if needed, and wait for `onCropComm
 
 ## Accessibility
 
-- **Moving with arrow keys.** Arrow keys move the kept area, so the photo slides the other way in frame mode; Shift moves ten times as far.
-- **Zooming and turning.** Plus and minus zoom in and out, R turns a quarter clockwise, and Shift+R turns back.
-- **Handle navigation.** In box mode, each handle is its own tab stop and arrow keys resize the kept area from that corner or edge.
-- **Spoken size and place.** Every step is read out as the width, height, position, and rotation in whole picture pixels.
-- **Pinch and wheel.** A pinch gesture or the mouse wheel zooms in frame mode.
-- **Canceling a drag.** Pressing Escape during a drag puts the crop back where it started.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Moves to the next control. In box mode, each handle is its own stop.</td></tr>
+<tr><td>Arrow keys</td><td>Move the kept area, so the photo slides the other way in frame mode. On a handle, resize from that corner or edge.</td></tr>
+<tr><td>Shift + Arrow keys</td><td>Move ten times as far.</td></tr>
+<tr><td>Plus and minus</td><td>Zoom in and out.</td></tr>
+<tr><td>R</td><td>Turns a quarter clockwise.</td></tr>
+<tr><td>Shift + R</td><td>Turns a quarter back.</td></tr>
+<tr><td>Escape (during a drag)</td><td>Puts the crop back where it started.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Spoken size and place.** Every step is read out as the width, height, position and rotation in whole picture pixels.
+- **Pinch and wheel.** In frame mode, a pinch or the mouse wheel zooms the photo instead of scrolling the page.
 
 </div>
 

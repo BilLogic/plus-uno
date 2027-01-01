@@ -5,6 +5,7 @@ import { BarChart, chartPalette } from '@/dataviz';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { expectOnTextEdge } from '../../_internal/linePlays';
 import EvidenceBlock, { EVIDENCE_KINDS } from './EvidenceBlock';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `EvidenceBlock` — what an AI proposal rests on: excerpt lines with the claim
@@ -30,7 +31,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(EvidenceBlock, {
         kind: { control: 'inline-radio', options: EVIDENCE_KINDS },
         title: { control: 'text' },
         open: { control: 'boolean' },
@@ -41,7 +42,7 @@ export default {
         recording: { control: false },
         children: { control: false },
         className: { control: false },
-    },
+    }),
 };
 
 const LINES = [

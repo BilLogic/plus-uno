@@ -64,7 +64,9 @@ What an AI proposal rests on: excerpt lines with the claim highlighted, the conv
 
 <div className="sb-ds-doc-section">
 
-## Behavior
+## State
+
+<ComponentExample of={EvidenceBlockStories.Rest} title="Rest" description={<>The excerpt, with the conversation closed.</>} />
 
 <ComponentExample of={EvidenceBlockStories.AroundIt} title="Around it" description={<>"Show conversation around it" opens the lines either side of the excerpt; "Hide conversation around it" closes them. <code>aria-expanded</code> follows.</>} />
 
@@ -76,9 +78,9 @@ What an AI proposal rests on: excerpt lines with the claim highlighted, the conv
 
 <div className="sb-ds-doc-section">
 
-## State
+## Events
 
-<ComponentExample of={EvidenceBlockStories.Rest} title="Rest" description={<>The excerpt, with the conversation closed.</>} />
+`onOpenChange` runs when "Show conversation around it" or "Hide conversation around it" is pressed.
 
 </div>
 
@@ -102,6 +104,48 @@ What an AI proposal rests on: excerpt lines with the claim highlighted, the conv
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { EvidenceBlock } from '@/components';
+
+<EvidenceBlock
+    lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]}
+    recording={{ href: recordingUrl, start: 549, end: 556 }}
+/>
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Surface</td><td>Sunken: <code>--card-surface-sunken</code>, radius <code>--card-radius</code>, padding <code>--card-pad</code>.</td></tr>
+<tr><td>Claim line</td><td><code>--ds-background-accent-yellow-subtlest</code>.</td></tr>
+<tr><td>Words</td><td><code>--ds-text</code>, with the speaker and time in <code>--ds-text-subtle</code>, in <code>--body-default</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-sm</code> between lines, <code>--stack-md</code> before the links and <code>--inline-md</code> between them.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -110,7 +154,16 @@ What an AI proposal rests on: excerpt lines with the claim highlighted, the conv
 
 ## Usage
 
-Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim without opening another page: the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
+Use `EvidenceBlock` for showing what an AI proposal rests on, beside the proposal. A supervisor can then check the claim without opening another page.
+
+<DoDontPair
+    doExample={<EvidenceBlock lines={[{ speaker: 'Leo', time: '4:08', text: 'Where is Maya?' }, { speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} />}
+    doCaption="Highlight only the claim line."
+    dontExample={<EvidenceBlock lines={[{ speaker: 'Leo', time: '4:08', text: 'Where is Maya?', isClaim: true }, { speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} />}
+    dontCaption="Don't highlight every line, or none is the claim."
+/>
+
+It shows the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
 
 ### Kind guidance
 
@@ -130,8 +183,15 @@ Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim w
 
 ## Alternatives
 
-- For a reply's sources in a chat, use `AiMessage`, which lists its `sources`.
-- For a quote that is not evidence for a proposal, use `Card`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A reply's sources listed under it in a chat</td><td><code>AiMessage</code></td></tr>
+<tr><td>A quote that is not evidence for a proposal</td><td><code>Card</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -146,6 +206,9 @@ Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim w
 
 The toggle and the link start on the left edge of the lines above them, on every row they take.
 
+<details>
+<summary>States</summary>
+
 ### States
 
 <DocsTable>
@@ -158,19 +221,7 @@ The toggle and the link start on the left edge of the lines above them, on every
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Surface</td><td>Sunken: <code>--card-surface-sunken</code>, radius <code>--card-radius</code>, padding <code>--card-pad</code>.</td></tr>
-<tr><td>Claim line</td><td><code>--ds-background-accent-yellow-subtlest</code>.</td></tr>
-<tr><td>Words</td><td><code>--ds-text</code>, with the speaker and time in <code>--ds-text-subtle</code>, in <code>--body-default</code>.</td></tr>
-<tr><td>Gaps</td><td><code>--stack-sm</code> between lines, <code>--stack-md</code> before the links and <code>--inline-md</code> between them.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -182,22 +233,15 @@ The toggle and the link start on the left edge of the lines above them, on every
 
 One line is the claim. The rest are context.
 
-<DoDontPair
-    doExample={<EvidenceBlock lines={[{ speaker: 'Leo', time: '4:08', text: 'Where is Maya?' }, { speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} />}
-    doCaption="The claim line highlighted."
-    dontExample={<EvidenceBlock lines={[{ speaker: 'Leo', time: '4:08', text: 'Where is Maya?', isClaim: true }, { speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} />}
-    dontCaption="Every line highlighted, so none is the claim."
-/>
-
 ### Link to the moment, not the whole recording.
 
 Pass the span so the link opens the recording where the claim is.
 
 <DoDontPair
     doExample={<EvidenceBlock lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} recording={{ href: 'https://recordings.example/session-12', start: 549, end: 556, time: '4:09' }} />}
-    doCaption="A link to the moment of the claim."
+    doCaption="Link to the moment of the claim."
     dontExample={<EvidenceBlock lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]} recording={{ href: 'https://recordings.example/session-12' }} />}
-    dontCaption="A link to the start of the recording."
+    dontCaption="Don't link to the start of the recording."
 />
 
 </div>

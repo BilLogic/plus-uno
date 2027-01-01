@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect } from 'storybook/test';
 import { Image, IMAGE_FITS } from '@/components';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import sessionSummaryLight from '@/assets/images/kit/session-summary-light.svg';
 import sessionSummaryDark from '@/assets/images/kit/session-summary-dark.svg';
 
@@ -8,10 +9,10 @@ export default {
     title: 'Components/Images and icons/Image',
     component: Image,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Image, {
         fit: { control: 'select', options: IMAGE_FITS, table: { category: 'Design' } },
         alt: { control: 'text', table: { category: 'Design' } },
-    },
+    }),
 };
 
 export const Fits = () => (

@@ -41,7 +41,7 @@ export const figmaMeta = {
 <Meta of={ProvenanceIndicatorStories} tags={['dev']} />
 
 <Title />
-A small mark saying who suggested an item, with a note when a supervisor approved or edited it.
+A provenance indicator is a small mark that says who suggested an item. People read it to judge how far to trust the item.
 
 <DocsTabs of={ProvenanceIndicatorStories}>
 
@@ -58,7 +58,7 @@ A small mark saying who suggested an item, with a note when a supervisor approve
 
 ## Appearance
 
-<ComponentExample of={ProvenanceIndicatorStories.Sources} title="Sources" description={<>The AI is a Tag led by the generate icon, the Research team a team Tag and a supervisor a person Tag.</>} />
+<ComponentExample of={ProvenanceIndicatorStories.Sources} title="Sources" description={<>Use it to say whether the AI, the Research team or a supervisor suggested the item.</>} />
 
 </div>
 
@@ -66,7 +66,7 @@ A small mark saying who suggested an item, with a note when a supervisor approve
 
 ## Content
 
-<ComponentExample of={ProvenanceIndicatorStories.Named} title="Named" description={<><code>name</code> replaces "Research team" or "Supervisor" with the team's or the person's own name.</>} />
+<ComponentExample of={ProvenanceIndicatorStories.Named} title="Named" description={<>Use <code>name</code> to replace "Research team" or "Supervisor" with their own name.</>} />
 
 </div>
 
@@ -74,9 +74,9 @@ A small mark saying who suggested an item, with a note when a supervisor approve
 
 ## Behavior
 
-<ComponentExample of={ProvenanceIndicatorStories.Decisions} title="Decisions" description={<>An approved or edited item keeps its source and gains a note beside it.</>} />
+<ComponentExample of={ProvenanceIndicatorStories.Decisions} title="Decisions" description={<>Shows an approved or edited item, which keeps its source and gains a note.</>} />
 
-<ComponentExample of={ProvenanceIndicatorStories.SupervisorNeverDecided} title="A supervisor's own suggestion" description={<>It never shows a decision note, whatever <code>decision</code> says.</>} />
+<ComponentExample of={ProvenanceIndicatorStories.SupervisorNeverDecided} title="A supervisor's own suggestion" description={<>Shows that a supervisor's own suggestion never gets a note, whatever <code>decision</code> says.</>} />
 
 </div>
 
@@ -94,13 +94,47 @@ A small mark saying who suggested an item, with a note when a supervisor approve
 
 <DocsInteractivePlayground
     of={ProvenanceIndicatorStories.Interactive}
-    description={
-        <>
-            Use the table below to change props. The preview is rendered{' '}
-            <strong>inline</strong> while you scroll the docs page.
-        </>
-    }
+    description="Change props in the table below."
 />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { ProvenanceIndicator } from '@/components';
+
+<ProvenanceIndicator source="ai" decision="approved" />
+```
+
+`source` defaults to `ai`, and `decision` to `none`.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Source and note</td><td>The Tag and the Status tag draw their own color, type and box.</td></tr>
+<tr><td>Gap</td><td><code>--inline-sm</code> between the source and the note.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
 
 </div>
 
@@ -116,7 +150,14 @@ A small mark saying who suggested an item, with a note when a supervisor approve
 
 ## Usage
 
-Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust: an AI flag, a Highlights candidate, a Feedback item or a lesson suggested by a review. It says who suggested the item and, once a supervisor has decided, what they did with it. The mark stays after the decision, so an edit never erases where an item came from.
+Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust. That covers AI flags, Highlights candidates, Feedback items and review-suggested lessons. After a supervisor decides, it also says what they did.
+
+<DoDontPair
+    doExample={<ProvenanceIndicator source="ai" decision="approved" />}
+    doCaption="Keep the source and show the approval beside it."
+    dontExample={<FigureRow><ProvenanceIndicator source="supervisor" /></FigureRow>}
+    dontCaption="Don't relabel an approved AI item as a supervisor's own."
+/>
 
 ### Source guidance
 
@@ -125,9 +166,9 @@ Use `ProvenanceIndicator` on any item a person did not write alone and may need 
 <tr><th>Source</th><th>When to use</th></tr>
 </thead>
 <tbody>
-<tr><td>AI</td><td>The default. The AI suggested it. Reads "AI", announced as "Suggested by AI".</td></tr>
-<tr><td>Research team</td><td>The Research team suggested it. Reads "Research team", announced as "Suggested by the Research team".</td></tr>
-<tr><td>Supervisor</td><td>A supervisor wrote it. Reads "Supervisor", announced as "Suggested by your supervisor". It never carries a decision note.</td></tr>
+<tr><td>AI</td><td>The AI suggested it. The default.</td></tr>
+<tr><td>Research team</td><td>The Research team suggested it.</td></tr>
+<tr><td>Supervisor</td><td>A supervisor wrote it.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -137,9 +178,16 @@ Use `ProvenanceIndicator` on any item a person did not write alone and may need 
 
 ## Alternatives
 
-- For a category the item belongs to, use `Tag`.
-- For the condition an item is in, use `StatusTag`.
-- For a value the system proposes into a field, use `Suggestion`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A category the item belongs to</td><td><code>Tag</code></td></tr>
+<tr><td>The condition an item is in</td><td><code>StatusTag</code></td></tr>
+<tr><td>A value the system proposes into a field</td><td><code>Suggestion</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -149,6 +197,9 @@ Use `ProvenanceIndicator` on any item a person did not write alone and may need 
 
 1. **Source.** A Tag: plain with the generate icon for the AI, a team Tag for the Research team, a person Tag for a supervisor.
 2. **Note.** A Status tag, only after a decision: "Supervisor approved" (success) or "Supervisor edited" (info).
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -163,17 +214,7 @@ Use `ProvenanceIndicator` on any item a person did not write alone and may need 
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Source and note</td><td>The Tag and the Status tag draw their own color, type and box.</td></tr>
-<tr><td>Gap</td><td><code>--inline-sm</code> between the source and the note.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -183,14 +224,7 @@ Use `ProvenanceIndicator` on any item a person did not write alone and may need 
 
 ### Keep the source after a decision.
 
-An approved or edited item still says who suggested it.
-
-<DoDontPair
-    doExample={<ProvenanceIndicator source="ai" decision="approved" />}
-    doCaption="The source with the approval beside it."
-    dontExample={<FigureRow><ProvenanceIndicator source="supervisor" /></FigureRow>}
-    dontCaption="An AI item relabeled as a supervisor's own once approved."
-/>
+An approved or edited item still says who suggested it. An edit never erases where an item came from.
 
 ### Leave the note off a supervisor's own suggestion.
 
@@ -198,9 +232,9 @@ Nobody approves their own words, so a supervisor source shows no note.
 
 <DoDontPair
     doExample={<ProvenanceIndicator source="supervisor" />}
-    doCaption="The source alone."
+    doCaption="Show the supervisor's source alone."
     dontExample={<ProvenanceIndicator source="research-team" decision="edited" name="Ms. Rivera" />}
-    dontCaption="A supervisor's name on a Research-team item that was edited."
+    dontCaption="Don't put a supervisor's name on an edited Research team item."
 />
 
 </div>

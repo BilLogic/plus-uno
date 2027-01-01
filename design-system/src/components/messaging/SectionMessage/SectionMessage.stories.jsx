@@ -13,6 +13,7 @@ import SectionMessage, { SECTION_MESSAGE_ICONS, SECTION_MESSAGE_APPEARANCES } fr
 import { iconClass } from '../../../lib/icon';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_TUTOR, LONG_TOPIC, LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const ICON_TOKEN = {
     primary: '--ds-icon-brand',
@@ -44,7 +45,7 @@ picks by default.
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(SectionMessage, {
         children: { table: { disable: true } },
         onClick: {
             storyOnly: true,
@@ -77,7 +78,7 @@ picks by default.
         onDismiss: {
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 const GROUND_TOKEN = {

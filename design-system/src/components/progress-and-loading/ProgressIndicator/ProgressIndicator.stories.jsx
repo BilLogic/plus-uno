@@ -11,6 +11,7 @@ import ProgressIndicator, {
     PROGRESS_INDICATOR_SIZES,
     PROGRESS_INDICATOR_SPACINGS,
 } from './ProgressIndicator';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `ProgressIndicator` — dots showing where you are along the steps of a
@@ -28,13 +29,13 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ProgressIndicator, {
         appearance: { control: 'select', options: PROGRESS_INDICATOR_APPEARANCES },
         size: { control: 'select', options: PROGRESS_INDICATOR_SIZES },
         spacing: { control: 'select', options: PROGRESS_INDICATOR_SPACINGS },
         onSelect: { table: { disable: true } },
         progress: { control: { type: 'range', min: 0, max: 1, step: 0.05 } },
-    },
+    }),
 };
 
 const VALUES = ['Session setup', 'Warm-up', 'Practice', 'Reflection'];

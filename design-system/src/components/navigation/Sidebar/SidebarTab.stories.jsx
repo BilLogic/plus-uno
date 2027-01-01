@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 
 import { CountTag, IconButton } from '@/components';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import SidebarTab from './SidebarTab';
 
 /**
@@ -18,7 +19,7 @@ export default {
     component: SidebarTab,
     tags: ['!dev', '!autodocs'],
     decorators: [(Story) => <div style={{ width: 'var(--frame-sidebar-width)' }}><Story /></div>],
-    argTypes: {
+    argTypes: groupArgTypes(SidebarTab, {
         text: { description: "The label. It truncates with an ellipsis past the row's width.", control: 'text', table: { category: 'Content' } },
         iconBefore: { description: 'Font Awesome Free name for the 16 icon before the label, drawn outlined, selected or not.', control: 'text', table: { category: 'Content' } },
         description: { description: 'A second line under the label, in Body/small.', control: 'text', table: { category: 'Content' } },
@@ -31,7 +32,7 @@ export default {
         id: { table: { disable: true } },
         className: { table: { disable: true } },
         style: { table: { disable: true } },
-    },
+    }),
     args: { text: 'Sessions', iconBefore: 'calendar', state: 'enabled' },
 };
 

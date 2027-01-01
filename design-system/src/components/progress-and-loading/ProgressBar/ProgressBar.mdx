@@ -48,9 +48,7 @@ import * as StudentsCardScreenStories from '../../../screens/home/home/StudentsC
 
 <Title />
 
-A bar for progress through a task (`type="progress"`): determinate when the
-proportion done is known, indeterminate when the task's length is not — or a
-measurement in a known range (`type="measurement"`). A measurement bar is also called a meter.
+A bar that shows progress through a task, or a measurement in a known range. A measurement bar is also called a meter.
 
 <DocsTabs of={ProgressBarStories}>
 
@@ -75,11 +73,11 @@ measurement in a known range (`type="measurement"`). A measurement bar is also c
 
 ## Appearance
 
-<ComponentExample of={ProgressBarStories.Default} title="Default" description="A brand fill on a neutral track, the 8 height every bar shares." />
+<ComponentExample of={ProgressBarStories.Default} title="Default" description="Use it for most bars: a brand fill on a neutral track, 8 tall like every bar." />
 
-<ComponentExample of={ProgressBarStories.Success} title="Success" description="Marks completion." />
+<ComponentExample of={ProgressBarStories.Success} title="Success" description="Use it to mark completion." />
 
-<ComponentExample of={ProgressBarStories.Inverse} title="Inverse" description="Reads on a bold or colored background." />
+<ComponentExample of={ProgressBarStories.Inverse} title="Inverse" description="Use it on a bold or colored background." />
 
 </div>
 
@@ -87,7 +85,7 @@ measurement in a known range (`type="measurement"`). A measurement bar is also c
 
 ## Size and layout
 
-<ComponentExample of={ProgressBarStories.WithACaption} title="With a caption" description="The bar's own height has no room for a label, so put the text beside it." />
+<ComponentExample of={ProgressBarStories.WithACaption} title="With a caption" description="Put the text beside the bar, because the bar's own height has no room for a label." />
 
 </div>
 
@@ -95,13 +93,13 @@ measurement in a known range (`type="measurement"`). A measurement bar is also c
 
 ## Behavior
 
-<ComponentExample of={ProgressBarStories.JustStarted} title="Just started" description="Values 0, 1, 2 and 8. Above 0 the fill is never shorter than it is tall, so its round end is whole; at 0 the bar is empty." />
+<ComponentExample of={ProgressBarStories.JustStarted} title="Just started" description="Above 0 the fill is never shorter than it is tall, so its round end stays whole (values 0, 1, 2 and 8)." />
 
-<ComponentExample of={ProgressBarStories.Indeterminate} title="Indeterminate" description="The duration is unknown: a segment sweeps the track instead of a fixed width." />
+<ComponentExample of={ProgressBarStories.Indeterminate} title="Indeterminate" description="Use it when the duration is unknown; a segment sweeps the track instead of a fixed width." />
 
-<ComponentExample of={ProgressBarStories.Measurement} title="Measurement" description={<><code>type="measurement"</code> shows a reading in a known range — here 35 of 60 minutes tutored — with <code>getValueLabel</code> formatting the spoken value.</>} />
+<ComponentExample of={ProgressBarStories.Measurement} title="Measurement" description={<>Use <code>type="measurement"</code> for a reading in a known range, such as 35 of 60 minutes tutored.</>} />
 
-<ComponentExample of={ProgressBarStories.Segments} title="Segments" description="A bar drawn as equal pieces for a few countable steps, such as modules or lessons." />
+<ComponentExample of={ProgressBarStories.Segments} title="Segments" description="Use it for a few countable steps, such as modules or lessons, up to about 8." />
 
 </div>
 
@@ -109,11 +107,7 @@ measurement in a known range (`type="measurement"`). A measurement bar is also c
 
 ## State
 
-<ComponentExample of={ProgressBarStories.Rest} title="Rest" description="A determinate bar at 50%." />
-
-### Hover, press and focus
-
-- **Focused.** Not a control, so Tab skips it.
+<ComponentExample of={ProgressBarStories.Rest} title="Rest" description="At rest, a determinate bar shows its value, here 50%." />
 
 </div>
 
@@ -140,6 +134,46 @@ measurement in a known range (`type="measurement"`). A measurement bar is also c
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { ProgressBar } from '@/components';
+
+<ProgressBar value={68} ariaLabel="68% of goals met" />
+```
+
+`type` is `progress` by default. `min` and `max` default to `0` and `100`; set them to the real scale. `isIndeterminate` drops `aria-valuenow` on a `progress` bar and is ignored for `measurement`. `segments` takes `2` or more and is ignored when indeterminate. `getValueLabel(value, details)` returns the words announced, such as "35 of 60 minutes".
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Track</td><td><code>--ds-background-neutral-hovered</code>, <code>--progress-bar-height</code> tall, <code>--radius-full</code>.</td></tr>
+<tr><td>Fill</td><td><code>--ds-background-brand-bold</code> through <code>--plus-progressbar-fill-color</code>; <code>--ds-background-success-bold</code> for <code>success</code>.</td></tr>
+<tr><td>Inverse</td><td>Track <code>--ds-background-inverse-subtle</code>, fill <code>--ds-icon-inverse</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -148,44 +182,14 @@ measurement in a known range (`type="measurement"`). A measurement bar is also c
 
 ## Usage
 
-Use `ProgressBar` with `type="progress"` (the default) for progress through a
-task moving toward completion: an upload, a course, a multi-step form. When the
-task's length is unknown, set `isIndeterminate`.
+Use `ProgressBar` for progress through a task moving toward completion, such as an upload, a course or a multi-step form. It also shows a current reading in a fixed range that is not a task, such as minutes tutored out of 60, storage used or capacity.
 
-Use `type="measurement"` when showing a current reading within a fixed range
-(`min` to `max`) that is not a task moving to completion — such as minutes
-tutored out of 60, storage used, or capacity. `isIndeterminate` has no meaning
-for a measurement and is ignored. Set `min` and `max` (defaulting to `0` and
-`100`) to match the real scale, and pass `getValueLabel(value, details)` to
-announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
-
-Set `segments` to divide the bar into equal pieces for a few countable steps,
-such as modules, up to about 8.
-
-### Appearance guidance
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Default</td><td>Most bars: a brand fill on a neutral track.</td></tr>
-<tr><td>Success</td><td>Marks completion. Show a finished task at <code>100</code> in success.</td></tr>
-<tr><td>Inverse</td><td>On a bold or colored background.</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an indeterminate wait with no track at all, use `Spinner`.
-- For a compact determinate ring beside a title or a file row, use `ProgressRing`.
-- For the outcome when a task finishes, use `Flag` or `SectionMessage`.
-- For position in a hierarchy rather than progress through a task, use `Breadcrumb`.
-- For a value a person sets on a slider, use `Range`.
+<DoDontPair
+    doExample={<FigureStack gap="sm"><ProgressBar value={68} ariaLabel="68% of goals met" /><span>68% of goals met</span></FigureStack>}
+    doCaption="Say what the fill means in a caption beside the bar."
+    dontExample={<FigureStack gap="sm"><ProgressBar value={68} ariaLabel="68% of goals met" /></FigureStack>}
+    dontCaption="Don't leave a bare bar and a number to guess."
+/>
 
 </div>
 
@@ -193,8 +197,11 @@ such as modules, up to about 8.
 
 ## Parts
 
-1. **Track.** The full-width bar the fill runs along, a pill (`--progress-bar-height` tall).
-2. **Fill.** The done or measured part, scaled between `min` and `max`. Above `min` it is at least `--progress-bar-height` long, so the smallest values look the same; at `min` it is empty. Indeterminate, it is a moving segment.
+1. **Track.** The full-width pill the fill runs along, `--progress-bar-height` tall.
+2. **Fill.** The done or measured part, scaled between `min` and `max`. Above `min` it is at least `--progress-bar-height` long, so the smallest values look the same. At `min` it is empty. When the length is unknown, it is a moving segment.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -212,16 +219,24 @@ such as modules, up to about 8.
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Track</td><td><code>--ds-background-neutral-hovered</code>, <code>--progress-bar-height</code> tall, <code>--radius-full</code>.</td></tr>
-<tr><td>Fill</td><td><code>--ds-background-brand-bold</code> through <code>--plus-progressbar-fill-color</code>; <code>--ds-background-success-bold</code> for <code>success</code>.</td></tr>
-<tr><td>Inverse</td><td>Track <code>--ds-background-inverse-subtle</code>, fill <code>--ds-icon-inverse</code>.</td></tr>
+<tr><td>An indeterminate wait with no track at all</td><td><code>Spinner</code></td></tr>
+<tr><td>A compact determinate ring beside a title or a file row</td><td><code>ProgressRing</code></td></tr>
+<tr><td>The outcome when a task finishes</td><td><code>Flag</code> or <code>SectionMessage</code></td></tr>
+<tr><td>Position in a hierarchy rather than progress through a task</td><td><code>Breadcrumb</code></td></tr>
+<tr><td>A value a person sets on a slider</td><td><code>Range</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -233,15 +248,11 @@ such as modules, up to about 8.
 
 ### Use `isIndeterminate` when the length is unknown.
 
-A bar that fills implies a known total; use the moving bar when the work has
-no measurable end. `isIndeterminate` drops `aria-valuenow` on a `progress` bar
-and is ignored when `type="measurement"`.
+A bar that fills implies a known total. Use the moving bar when the work has no measurable end.
 
 ### Use `type="measurement"` for readings, `type="progress"` for tasks.
 
-If the number represents a bounded level or quota rather than a task moving
-toward completion, set `type="measurement"` with `min`, `max`, and
-`getValueLabel` so assistive technology announces a `meter` on the true scale.
+For a bounded level or quota, set `type="measurement"` with `min`, `max` and `getValueLabel`. Assistive technology then announces a `meter` on the true scale.
 
 ### Use inverse on bold surfaces.
 
@@ -249,40 +260,35 @@ The default track disappears on a bold ground; inverse keeps the bar readable.
 
 <DoDontPair
     doExample={<FigureGround ground="brand"><ProgressBar value={60} appearance="inverse" ariaLabel="Upload" /></FigureGround>}
-    doCaption="Inverse appearance on a bold surface."
+    doCaption="Use the inverse appearance on a bold surface."
     dontExample={<FigureGround ground="brand"><ProgressBar value={60} ariaLabel="Upload" /></FigureGround>}
-    dontCaption="Default appearance on a bold surface."
+    dontCaption="Don't use the default appearance on a bold surface."
 />
 
 ### Show one bar per task.
 
-Stacked bars for one task read as separate jobs; show a single bar for the whole.
+Stacked bars for one task read as separate jobs.
 
 <DoDontPair
     doExample={<FigureStack><ProgressBar value={30} ariaLabel="Upload" /></FigureStack>}
-    doCaption="A single bar."
+    doCaption="Show a single bar for the whole task."
     dontExample={<FigureStack><ProgressBar value={30} ariaLabel="Upload, part 1" /><ProgressBar value={30} ariaLabel="Upload, part 2" /><ProgressBar value={30} ariaLabel="Upload, part 3" /></FigureStack>}
-    dontCaption="Three bars for one task."
+    dontCaption="Don't split one task across three bars."
 />
 
 ### Put the number in text beside the bar.
 
 The bar (`--progress-bar-height`) carries no visible text of its own.
 
-<DoDontPair
-    doExample={<FigureStack gap="sm"><ProgressBar value={68} ariaLabel="68% of goals met" /><span>68% of goals met</span></FigureStack>}
-    doCaption="A caption beside the bar says what the fill means."
-    dontExample={<FigureStack gap="sm"><ProgressBar value={68} ariaLabel="68% of goals met" /></FigureStack>}
-    dontCaption="A bare bar leaves the reader to guess the number."
-/>
-
 ### Show a finished task as success.
+
+At `100`, the success appearance tells people the task is done.
 
 <DoDontPair
     doExample={<ProgressBar value={100} appearance="success" ariaLabel="Course complete" />}
-    doCaption="When complete, the success appearance marks the task done."
+    doCaption="Mark a complete task with the success appearance."
     dontExample={<ProgressBar value={100} ariaLabel="Course complete" />}
-    dontCaption="A finished task left as a brand bar."
+    dontCaption="Don't leave a finished task as a brand bar."
 />
 
 </div>

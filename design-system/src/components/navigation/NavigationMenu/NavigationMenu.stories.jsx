@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button, LinkButton, Logo } from '@/components';
 import NavigationMenu from './NavigationMenu';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const LOGO = (
     <a
@@ -155,7 +156,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(NavigationMenu, {
         label: { control: 'text' },
         items: { control: 'object' },
         value: { control: 'text' },
@@ -163,7 +164,7 @@ export default {
         onValueChange: { action: 'onValueChange' },
         elemBefore: { control: false },
         elemAfter: { control: false },
-    },
+    }),
 };
 
 export const InUse = {

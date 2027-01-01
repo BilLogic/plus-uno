@@ -56,9 +56,8 @@ export const figmaMeta = {
 <Meta of={TileStories} tags={['dev']} />
 
 <Title />
-A square that frames an icon, a logo or an image: tool logos, school crests,
-lesson thumbnails and the icon beside a list item. Its corners are a quarter of
-its size.
+A tile is a square that frames an icon, a logo or an image. People see tool logos, school crests,
+lesson thumbnails and list icons in it.
 
 <DocsTabs of={TileStories}>
 
@@ -75,7 +74,7 @@ its size.
 
 ## Overview
 
-<ComponentExample of={TileStories.Sizes} title="Sizes" description={<>Six sizes, from 16 to 48, for every kind of content. The icon scales with the tile: 12 in a 16 tile, 24 in a 48.</>} />
+<ComponentExample of={TileStories.Sizes} title="Sizes" description={<>Pick from six sizes, 16 to 48, for any content; the icon scales from 12 in a 16 tile to 24 in a 48.</>} />
 
 </div>
 
@@ -83,9 +82,9 @@ its size.
 
 ## Icon colors
 
-<ComponentExample of={TileStories.IconSubtle} title="Icon subtle" description={<>Subtle is the color's subtler accent ground with its accent icon. Gray is the neutral ground with the subtle icon.</>} />
+<ComponentExample of={TileStories.IconSubtle} title="Icon subtle" description={<>Use subtle, the default, for a quiet icon: a subtler accent ground, or a neutral ground in gray.</>} />
 
-<ComponentExample of={TileStories.IconBold} title="Icon bold" description={<>Bold is the bolder accent ground with the inverse icon. Gray bold is the bold neutral fill.</>} />
+<ComponentExample of={TileStories.IconBold} title="Icon bold" description={<>Use bold for a solid ground with an inverse icon; gray bold is the bold neutral fill.</>} />
 
 </div>
 
@@ -93,7 +92,7 @@ its size.
 
 ## Logos
 
-<ComponentExample of={TileStories.Logos} description={<>A logo is inset like an icon and keeps its own colors. It sits on white by default, or on gray or a color's subtler accent background when it needs contrast.</>} />
+<ComponentExample of={TileStories.Logos} description={<>Use a logo on white by default, or on gray or a subtler accent background when it needs contrast.</>} />
 
 </div>
 
@@ -101,7 +100,7 @@ its size.
 
 ## Images
 
-<ComponentExample of={TileStories.Images} description={<>An image fills the tile and crops to the square, so a landscape picture is never squashed.</>} />
+<ComponentExample of={TileStories.Images} description={<>Use an image to fill the tile; it crops to the square, so a landscape picture is never squashed.</>} />
 
 </div>
 
@@ -109,7 +108,7 @@ its size.
 
 ## Border
 
-<ComponentExample of={TileStories.WithBorder} title="With border" description={<><code>hasBorder</code> adds an inset border (<code>--border-width-default</code>), for a logo or image whose edge fades into the page.</>} />
+<ComponentExample of={TileStories.WithBorder} title="With border" description={<>Add <code>hasBorder</code> when the edge of a logo or image fades into the page.</>} />
 
 </div>
 
@@ -136,51 +135,22 @@ its size.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Tile` wherever a small square picture stands for a thing: a tool's logo in
-a list of integrations, a school's crest beside its name, a lesson's thumbnail,
-or an icon marking the kind of item in a row. Putting all of them in one frame
-keeps them the same size and shape wherever they appear.
+```jsx
+import { Tile } from '@/components';
 
-</div>
+<Tile icon="book-open" color="blue" />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a person or an agent, use `Avatar`.
-- For an unframed glyph inline with text, use `Icon`.
-- For a value someone picked with a text label, use `Tag`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Square.** The Media size of the step, `16` to `48`, with a radius of a quarter of its size.
-2. **Content.** An icon, a logo or an image. An icon is inset to the Font Awesome size of the same step; an image covers the square.
-3. **Border.** Optional, drawn inside the square so the tile keeps its size.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The only state. A tile is a picture, not a control.</td></tr>
-<tr><td>Hovered, pressed, focused</td><td>None. Wrap the tile in a button or link that carries the name and the focus.</td></tr>
-<tr><td>Disabled</td><td>None. Dim the control around it.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -195,7 +165,79 @@ keeps them the same size and shape wherever they appear.
 <tr><td>Icon ground and glyph, subtle</td><td>Per color: the subtler accent background and the accent icon of that color; gray uses <code>--ds-background-neutral</code> and <code>--ds-icon-subtle</code>.</td></tr>
 <tr><td>Icon ground and glyph, bold</td><td>Per color: the bolder accent background and <code>--ds-icon-inverse</code>; gray uses <code>--ds-background-neutral-bold</code> and <code>--ds-icon-inverse</code>.</td></tr>
 <tr><td>Logo ground</td><td>The color's subtler accent background; white is <code>--ds-surface</code>.</td></tr>
-<tr><td>Border</td><td><code>--border-width-default</code> in <code>--ds-border</code>.</td></tr>
+<tr><td>Border</td><td><code>--border-width-default</code> in <code>--ds-border</code>, drawn inset.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Tile` for a small square picture, 16 to 48, that stands for a thing, such as a tool's logo.
+It also holds a school's crest, a lesson thumbnail or an icon marking an item's kind.
+One frame keeps these the same size and shape wherever they appear.
+
+<DoDontPair
+    doExample={<FigureRow><Tile icon="book-open" color="blue" /><Tile icon="book-open" color="blue" /></FigureRow>}
+    doCaption="Use one color for each kind of item, across the app."
+    dontExample={<FigureRow><Tile icon="book-open" color="blue" /><Tile icon="book-open" color="magenta" /></FigureRow>}
+    dontCaption="Don't show the same kind of item in two colors."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Square.** The Media size of the step, `16` to `48`, with a radius of a quarter of its size.
+2. **Content.** An icon, a logo or an image. An icon is inset to the Font Awesome size of the same step; an image covers the square.
+3. **Border.** Optional, drawn inside the square so the tile keeps its size.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The only state. A tile is a picture, not a control.</td></tr>
+<tr><td>Hovered, pressed, focused</td><td>None. Wrap the tile in a button or link that carries the name and the focus.</td></tr>
+<tr><td>Disabled</td><td>None. Dim the control around it.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A person or an agent</td><td><code>Avatar</code></td></tr>
+<tr><td>An unframed glyph inline with text</td><td><code>Icon</code></td></tr>
+<tr><td>A value someone picked with a text label</td><td><code>Tag</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -208,26 +250,20 @@ keeps them the same size and shape wherever they appear.
 ### Pick the content, then the color.
 
 Icons take `appearance` and `color`. Logos take a ground color only, since the
-logo keeps its own. Images cover the whole tile, so color does not apply.
+logo keeps its own colors. Images cover the whole tile, so color does not apply.
 
 <DoDontPair
     doExample={<FigureRow><Tile icon="book-open" appearance="bold" color="blue" /><Tile icon="book-open" /></FigureRow>}
-    doCaption="Icons take appearance and color; logos keep their own."
+    doCaption="Give icons an appearance and color, and leave logos their own."
     dontExample={<FigureRow><Tile content="logo" src={partnerMarkLight} label="Partner logo" appearance="bold" /></FigureRow>}
-    dontCaption="A bold appearance on a logo, which does nothing."
+    dontCaption="Don't set a bold appearance on a logo; it does nothing."
 />
 
 ### Use colors as categories, never statuses.
 
-`color` takes seven of the Tag colors (gray, blue, green, purple, magenta, yellow and teal), plus `white` for a logo: plain names, never a status. Keep one color per kind of
-item across the app, or leave tiles gray.
-
-<DoDontPair
-    doExample={<FigureRow><Tile icon="book-open" color="blue" /><Tile icon="book-open" color="blue" /></FigureRow>}
-    doCaption="One color for each kind of item, across the app."
-    dontExample={<FigureRow><Tile icon="book-open" color="blue" /><Tile icon="book-open" color="magenta" /></FigureRow>}
-    dontCaption="The same kind of item in two colors."
-/>
+Keep one color per kind of item across the app, or leave tiles gray.
+`color` takes seven of the Tag colors: gray, blue, green, purple, magenta, yellow and teal.
+It also takes `white` for a logo. These are plain names, never a status.
 
 ### Give a logo its own ground.
 
@@ -235,9 +271,9 @@ Logos default to white. Set a ground color only to match a surface; never recolo
 
 <DoDontPair
     doExample={<FigureRow><Tile content="logo" src={partnerMarkLight} label="Partner logo" /></FigureRow>}
-    doCaption="A logo on the default white ground."
+    doCaption="Keep a logo on the default white ground."
     dontExample={<FigureRow><Tile content="logo" src={partnerMarkLight} label="Partner logo" color="blue" appearance="bold" /></FigureRow>}
-    dontCaption="A bold ground on the logo, which keeps its own."
+    dontCaption="Don't give a logo a bold ground; it keeps its own."
 />
 
 </div>
@@ -263,8 +299,8 @@ Logos default to white. Set a ground color only to match a surface; never recolo
 ## Accessibility
 
 - **Decorative by default.** A tile usually sits beside a name that already
-  says what it is, so it is hidden from assistive technology
-  (`aria-hidden="true"`) unless it has a `label`.
+  says what it is. Without a `label`, it is hidden from assistive technology
+  (`aria-hidden="true"`).
 - **`label` makes it one image with a name.** The tile becomes `role="img"`
   with that name, and the picture inside it stays hidden, so the square is
   announced once. Give a tile a label whenever it stands alone, such as a

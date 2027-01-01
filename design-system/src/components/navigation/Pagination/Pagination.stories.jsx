@@ -5,6 +5,7 @@ import { expectInk, expectInsetRing } from '@/storybook-docs/lib/navigation-stat
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { Button } from '@/components';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import Pagination from './Pagination';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 
@@ -19,7 +20,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Pagination, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -67,7 +68,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' }
         }
-    }
+    })
 };
 
 const Template = (args) => {

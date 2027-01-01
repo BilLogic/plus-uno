@@ -4,6 +4,7 @@ import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 import AiSourceTrail from './AiSourceTrail';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { SAMPLE_SOURCES } from './sampleSources';
 
 export default {
@@ -11,7 +12,7 @@ export default {
     component: AiSourceTrail,
     tags: ['!dev', '!autodocs'],
     parameters: { docs: { description: { component: 'What the AI is reading, one source at a time.' } } },
-    argTypes: { read: { control: { type: 'range', min: 0, max: 4 } }, stepMs: { control: 'number' }, sources: { control: false }, className: { control: false } },
+    argTypes: groupArgTypes(AiSourceTrail, { read: { control: { type: 'range', min: 0, max: 4 } }, stepMs: { control: 'number' }, sources: { control: false }, className: { control: false } }),
 };
 
 const frame = { maxWidth: 680 }; // docs-literal

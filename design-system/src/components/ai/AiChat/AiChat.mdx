@@ -39,9 +39,7 @@ export const figmaMeta = {
 <Meta of={AiChatStories} tags={['dev']} />
 
 <Title>AI chat</Title>
-AI chat opens from one floating button at the Page's bottom right and moves between popup, Frame Panel and full screen. The app remembers the mode for the tab.
-
-Use the toolbar's **Color mode** switch for these examples.
+AI chat answers questions about the current page, from one floating button at the Page's bottom right. It moves between popup, Frame Panel and full screen, and remembers the mode for the tab.
 
 <DocsTabs of={AiChatStories}>
 
@@ -58,23 +56,31 @@ Use the toolbar's **Color mode** switch for these examples.
 
 ## Appearance
 
+Use the toolbar's **Color mode** switch for these examples. Full screen covers the window and is not shown inline.
+
 <ComponentExample of={AiChatStories.Overview} title="App" description="Chat closed: the floating action button at the bottom right of the Page." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Behavior
 
 <ComponentExample of={AiChatStories.Popup} title="Popup" description="The default mode: the popup opens anchored to the button, over the Page." />
 
 <ComponentExample of={AiChatStories.PanelMode} title="Panel" description="Only the AI panel docks: the same chat docked beside the Page, or floating over it when there is no room." />
 
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
 <ComponentExample of={AiChatStories.LongConversation} title="Long conversation" description="The message box floats, and messages run on behind it. Scroll up, and an arrow above the box goes back to the newest message." />
 
 <ComponentExample of={AiChatStories.CouldNotAnswer} title="Couldn't answer" description="A reply that fails says so in its place. Try again asks the same question once more." />
 
-Full screen covers the window and is not shown inline. Below 768, the popup is full screen. Replying runs from sending a prompt until the answer arrives; its indicator uses <a href="?path=/docs/ai-ui-components-ai-message-ai-message--docs">AI message</a>'s `thinking` status. See Best practices for answer identity, sources and feedback.
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onModeChange` runs when chat moves between popup, Panel and full screen. `onFeedback` runs when a person rates an answer.
 
 </div>
 
@@ -98,97 +104,44 @@ Full screen covers the window and is not shown inline. Below 768, the popup is f
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use AI chat to ask about the current page. Choose a mode for the task.
+```jsx
+import { AiChat } from '@/components';
 
-<DocsTable>
-<thead>
-<tr><th>Mode</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Popup</td><td>The default. A quick ask that keeps the page in view.</td></tr>
-<tr><td>Panel</td><td>Ongoing work beside the page. Only the AI panel docks (<code>panelKind="ai"</code>): the Frame docks it, or floats it over the Page when there is no room.</td></tr>
-<tr><td>Full screen</td><td>Long answers that need room. It covers the window.</td></tr>
-</tbody>
-</DocsTable>
+<AiChat respond={answerQuestion} onFeedback={saveRating}>
+    {page}
+</AiChat>
+```
 
-Follow the <a href="?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a> for identity, answer marking, fallibility, sources, confirmation and feedback.
-Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
-based on records; `linkTarget` controls where source links open. `onFeedback`
-receives the reply and its rating, which persists across modes.
+### Replies, sources and feedback
 
-Let `respond` throw or reject when it fails. The chat then says "Couldn't answer.
-Your question is still here." where the reply would be, with Try again, which
-calls `respond` with the same question, skill and history. A reply with no text
-counts as failed. A new question leaves the words in place and takes Try again
-away. A reload before the reply comes counts as failed too. Stop does not.
+Return `{ text, sources }` from `respond` for answers based on records. `linkTarget` controls where source links open. `onFeedback` receives the reply and its rating. The rating persists across modes. `onModeChange` receives the new mode.
 
-When something on the page waits for the person, such as a notice, pass it as
-`pageNotice`. The popup and full screen end the conversation with a button that
-closes chat and goes there.
+### Failed replies
+
+Let `respond` throw or reject when it fails. A reply with no text counts as failed. The chat then says "Couldn't answer. Your question is still here." where the reply would be. Try again calls `respond` with the same question, skill and history. A new question leaves those words in place and takes Try again away. A reload before the reply comes counts as failed too. Stop does not.
+
+### Page notice and launcher
+
+When something on the page waits for the person, such as a notice, pass it as `pageNotice`. The popup and full screen then end the conversation with a button that closes chat and goes there.
+
+Set `launcher={false}` to omit chat's own button. The popup then floats above the bottom right corner.
 
 ### In the Storybook docs
 
-The docs' floating button has an AI chat action that opens chat; the docs' chat keeps its mode under its own `storageKey`.
-Set `launcher={false}` to omit chat's own button; the popup floats above the bottom right corner.
+The docs' floating button has an AI chat action that opens chat. The docs' chat keeps its mode under its own `storageKey`.
 
-The docs answerer uses a server-side function grounded in the design-system index.
-Credentials stay on the server. On errors or rate limits, it searches site pages
-and the component index and names that fallback.
+The docs answerer uses a server-side function grounded in the design-system index. Credentials stay on the server. On errors or rate limits, it searches site pages and the component index and names that fallback.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For one reply on its own, use `AiMessage`.
-- For the field alone, use `PromptInput`.
-- For suggested prompts before anyone types, use `PromptStarters`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Button.** A primary circle Icon button with the AI icon at 16, at the bottom right of the Page. It is the one way in, and it hides while chat is open in the Panel or full screen.
-2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
-3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs. It runs on behind the message box, and at the newest message nothing is covered.
-4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
-5. **Page notice** (optional). A Button under the newest message, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
-6. **Go to newest message.** A round arrow that floats above the message box while the person is scrolled up.
-7. **Message box.** The prompt input, floating over the end of the conversation. While a reply is coming, its send button becomes Stop.
-8. **Fallibility line.** One line under the message box.
-
-The same surface fills every mode; the mode only changes which header controls show and where the surface sits. The words and the picked skill in the message box move with it.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Closed</td><td>Only the button shows.</td></tr>
-<tr><td>Popup</td><td>The popup opens anchored to the button, over the Page. The button stays.</td></tr>
-<tr><td>Panel</td><td>Chat docks in the Frame's Panel (only the AI panel docks), or floats over the Page. The button hides.</td></tr>
-<tr><td>Full screen</td><td>Chat covers the window, in a column capped at the reading width. The button hides.</td></tr>
-<tr><td>Scrolled up</td><td>Messages pass behind the message box, and the arrow shows. A new reply does not move the conversation.</td></tr>
-<tr><td>Long prompt</td><td>The message box grows upward to five lines, and the newest message stays whole above it.</td></tr>
-<tr><td>Replying</td><td>A thinking line stands in for the reply, and the prompt input's send button becomes Stop.</td></tr>
-<tr><td>Couldn't answer</td><td>An AI message says so where the reply would be, with a Try again button under it while it is the newest message. It moves with the chat, and a reload keeps it.</td></tr>
-</tbody>
-</DocsTable>
-
-Hover, pressed, focus and disabled belong to the Icon buttons in the header and the button, and are described on the Icon button page. Clear chat is disabled while the conversation is empty.
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -211,6 +164,103 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `AiChat` for questions about the current page, in a popup, Panel or full screen.
+
+<DoDontPair
+    doExample={<AiMessage text="Ava attended 12 of 14 sessions this term." />}
+    doCaption="Show each reply as an AI message, led by the AI icon."
+    dontExample={<AReplyInDontFigure />}
+    dontCaption="Don't show a reply as plain text; it reads as a person's."
+/>
+
+<DocsTable>
+<thead>
+<tr><th>Mode</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Popup</td><td>The default. A quick ask that keeps the page in view. Below 768, it is full screen.</td></tr>
+<tr><td>Panel</td><td>Ongoing work beside the page. Only the AI panel docks (<code>panelKind="ai"</code>): the Frame docks it, or floats it over the Page when there is no room.</td></tr>
+<tr><td>Full screen</td><td>Long answers that need room. It covers the window.</td></tr>
+</tbody>
+</DocsTable>
+
+Follow the <a href="?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a> for identity, answer marking, fallibility, sources, confirmation and feedback.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Button.** A primary circle Icon button with the AI icon at 16, at the bottom right of the Page. It is the one way in. It hides while chat is open in the Panel or full screen.
+2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
+3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs. It runs on behind the message box. At the newest message, nothing is covered.
+4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
+5. **Page notice** (optional). A Button under the newest message, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
+6. **Go to newest message.** A round arrow that floats above the message box while the person is scrolled up.
+7. **Message box.** The prompt input, floating over the end of the conversation. While a reply is coming, its send button becomes Stop.
+8. **Fallibility line.** One line under the message box.
+
+The same surface fills every mode. The mode only changes the header controls and where the surface sits. The words and the picked skill in the message box move with it.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Closed</td><td>Only the button shows.</td></tr>
+<tr><td>Popup</td><td>The popup opens anchored to the button, over the Page. The button stays.</td></tr>
+<tr><td>Panel</td><td>Chat docks in the Frame's Panel (only the AI panel docks), or floats over the Page. The button hides.</td></tr>
+<tr><td>Full screen</td><td>Chat covers the window, in a column capped at the reading width. The button hides.</td></tr>
+<tr><td>Scrolled up</td><td>Messages pass behind the message box, and the arrow shows. A new reply does not move the conversation.</td></tr>
+<tr><td>Long prompt</td><td>The message box grows upward to five lines, and the newest message stays whole above it.</td></tr>
+<tr><td>Replying</td><td>From sending a prompt until the answer arrives, a thinking line stands in for the reply (<a href="?path=/docs/ai-ui-components-ai-message-ai-message--docs">AI message</a>'s <code>thinking</code> status). The prompt input's send button becomes Stop.</td></tr>
+<tr><td>Couldn't answer</td><td>An AI message says so where the reply would be. A Try again button shows under it while it is the newest message. It moves with the chat, and a reload keeps it.</td></tr>
+</tbody>
+</DocsTable>
+
+Hover, pressed, focus and disabled belong to the Icon buttons in the header and the button, and are described on the Icon button page. Clear chat is disabled while the conversation is empty.
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>One reply on its own</td><td><code>AiMessage</code></td></tr>
+<tr><td>The field alone</td><td><code>PromptInput</code></td></tr>
+<tr><td>Suggested prompts before anyone types</td><td><code>PromptStarters</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -219,41 +269,40 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 
 ### Open AiChat as a popup for quick asks.
 
-A popup keeps the page in view. For ongoing work it covers the page and loses context: move it to the Panel.
+For ongoing work, a popup covers the page and loses context. Move it to the Panel.
 
 ### Open AiChat in the Panel beside the page.
 
-Only the AI panel docks next to the work (Details Panels always float). For a quick ask it takes more room than the question needs.
+Only the AI panel docks next to the work (Details Panels always float). For a quick ask, it takes more room than the question needs.
 
 ### Open AiChat full screen for long work.
 
-Full screen gives long answers room. A docked Panel squeezes them.
+A docked Panel squeezes long answers.
 
 ### Mark every AiChat answer as AI.
 
-<DoDontPair
-    doExample={<AiMessage text="Ava attended 12 of 14 sessions this term." />}
-    doCaption="Each reply is an AI message, led by the AI icon."
-    dontExample={<AReplyInDontFigure />}
-    dontCaption="A reply in plain text reads as a person's."
-/>
+People need to tell an AI reply from a person's words.
 
 ### Say once in AiChat that answers can be wrong.
 
+The one line covers the whole conversation.
+
 <DoDontPair
     doExample={<OneLineUnderDoFigure />}
-    doCaption="One line, under the prompt input."
+    doCaption="Put one line under the prompt input."
     dontExample={<TheLineRepeatedDontFigure />}
-    dontCaption="The line repeated under every reply turns into noise."
+    dontCaption="Don't repeat the line under every reply; it turns into noise."
 />
 
 ### List the sources an AiChat answer drew on.
 
+People can then check the answer against the records.
+
 <DoDontPair
     doExample={<div className="sb-unstyled"><AiMessage text="Ava attended 12 of 14 sessions this term." sources={[{ title: 'Attendance report', href: '#report-attendance', type: 'Report' }, { title: 'Ava Thompson', href: '#student-ava', type: 'Student' }]} /></div>}
-    doCaption="The records the answer read, listed under it."
+    doCaption="List the records the answer read under it."
     dontExample={<AiMessage text="Ava attended 12 of 14 sessions this term." />}
-    dontCaption="An answer from records with nothing to check it against."
+    dontCaption="Don't answer from records with nothing to check it against."
 />
 
 </div>
@@ -280,18 +329,29 @@ Full screen gives long answers room. A docked Panel squeezes them.
 
 ## Accessibility
 
-- **Closing chat hands focus to the AI chat button** once it is back, unless
-  the person has moved on.
-- The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Escape</td><td>Leaves full screen. Below 768, closes the chat. Closes the popup that has no button (<code>launcher={'{false}'}</code>).</td></tr>
+<tr><td>Tab</td><td>While you are scrolled up, reaches "Go to newest message" one step before the prompt input.</td></tr>
+<tr><td>Enter right after the arrow</td><td>Ignored for a double-press window after a keyboard press on the arrow, so a second Enter does not send the draft.</td></tr>
+<tr><td>Shift+Enter</td><td>Still works during that window, and so does typing.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Closing chat hands focus to the AI chat button** once it is back, unless the person has moved on.
+- The button is named by `title`, AI chat by default. So is the Panel's complementary landmark, unless `panelLabel` names it.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
-- "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input; after a keyboard press on the arrow, Enter in the prompt input is ignored for a double-press window so a second Enter does not send the draft, while typing and Shift+Enter still work. With reduced motion it jumps there at once.
+- When "Go to newest message" goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
 - A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
 - An answer is announced once, when it is finished, in plain words. A failed reply is announced each time it fails.
-- Pressing Try again takes the button away, so focus on it moves to the question it asks again, where a second Enter does nothing. A screen reader hears "Asking again" and the question, which is a group, not a button. The next Tab reaches Try again or the reply, then the prompt input.
-- Escape leaves full screen. On a screen narrower than 768 it closes the chat.
+- Pressing Try again takes the button away. Focus on it moves to the question it asks again, where a second Enter does nothing.
+- A screen reader then hears "Asking again" and the question, which is a group, not a button. The next Tab reaches Try again or the reply, then the prompt input.
 - Every reply carries one AI icon named "AI", so no answer reads as a person's to a screen reader.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
-- The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
+- The popup without the button takes focus in its prompt input on open.
 - Full screen is a dialog named by `title`, and focus moves into it.
 - **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, <a href="?path=/docs/ai-ui-ai-suggests-you-decide--docs#foundation-several-changes-at-once">a question asks the person first</a>. While a page notice shows, an agent can't open, move or close chat.
 
@@ -305,7 +365,6 @@ Full screen gives long answers room. A docked Panel squeezes them.
 - `AiMessage`: use when one reply stands on its own.
 - `PromptInput`: use when only the field is needed.
 - `PromptStarters`: use when people need suggested prompts before they type.
-
 
 </div>
 

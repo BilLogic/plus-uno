@@ -63,7 +63,7 @@ export const figmaMeta = {
 <Meta of={ScrollBarStories} tags={['dev']} />
 
 <Title />
-A wrapper that caps a region's height and scrolls it. Also called a scroll area.
+A box with a height limit that scrolls its content. Also called a scroll area.
 
 <DocsTabs of={ScrollBarStories}>
 
@@ -80,7 +80,7 @@ A wrapper that caps a region's height and scrolls it. Also called a scroll area.
 
 ## Appearance
 
-<ComponentExample of={ScrollBarStories.Overview} title="Default" description="Vertical scrolling. The bar shows while you point at the region, tab to it or scroll it." />
+<ComponentExample of={ScrollBarStories.Overview} title="Default" description="Use the default to scroll a region up and down." />
 
 </div>
 
@@ -88,9 +88,9 @@ A wrapper that caps a region's height and scrolls it. Also called a scroll area.
 
 ## Size and layout
 
-<ComponentExample of={ScrollBarStories.Layout} title="Vertical and horizontal" description={<>Vertical, capped by <code>maxHeight</code>, and horizontal.</>} />
+<ComponentExample of={ScrollBarStories.Layout} title="Vertical and horizontal" description={<>Use <code>maxHeight</code> to cap a vertical region, or scroll sideways with <code>horizontal</code>.</>} />
 
-<ComponentExample of={ScrollBarStories.Content} title="List panel" description="Typical use: a list scrolling inside a bounded container." />
+<ComponentExample of={ScrollBarStories.Content} title="List panel" description="Use it for a list that scrolls inside a bounded panel." />
 
 </div>
 
@@ -98,12 +98,7 @@ A wrapper that caps a region's height and scrolls it. Also called a scroll area.
 
 ## State
 
-<ComponentExample of={ScrollBarStories.Rest} title="Rest" description="A region capped at its height, scrolling inside." />
-
-### Hover, press and focus
-
-- **Hovered.** The region has no hover layer; its scrollbar shows while you point at it.
-- **Focused.** Tab lands on a region that holds no control, so the arrow keys can scroll it.
+<ComponentExample of={ScrollBarStories.Rest} title="Rest" description="At rest, the capped region scrolls inside and shows no scrollbar." />
 
 </div>
 
@@ -122,6 +117,47 @@ A wrapper that caps a region's height and scrolls it. Also called a scroll area.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { ScrollBar } from '@/components';
+
+<ScrollBar maxHeight="240px" aria-label="Session notes">{notes}</ScrollBar>
+```
+
+- `maxHeight` caps a vertical region. It defaults to twice `--size-1000`.
+- `horizontal` switches the axis. `maxHeight` is then ignored, and the width comes from the container.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Scrollbar</td><td><code>--plus-scrollbar-color</code>, 28% of <code>--ds-text</code> on <code>--ds-surface</code>.</td></tr>
+<tr><td>Track</td><td>Transparent.</td></tr>
+<tr><td>Height cap</td><td><code>--scroll-bar-max-height</code> by default.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -130,28 +166,16 @@ A wrapper that caps a region's height and scrolls it. Also called a scroll area.
 
 ## Usage
 
-Use `ScrollBar` when a region has to scroll inside a page that does not — a long
-list in a fixed panel, a wide table in a narrow column. It caps the height,
-and turns on overflow.
+Use `ScrollBar` when a region must scroll inside a page that does not, such as a long list in a fixed panel or a wide table in a narrow column.
 
-The scrollbar is the same everywhere in PLUS, here and in every other box that
-scrolls: the system's own, in its own size and place, with only its color set.
-It shows while someone points at the area, tabs to it or has scrolled it in the
-last second. Menus always show theirs, and so does everything for someone who
-asks for more contrast.
+<DoDontPair
+    doExample={<FigureBox><ScrollBar maxHeight={smallCap} aria-label="Notes, one region"><Notes count={12} /></ScrollBar></FigureBox>}
+    doCaption="Use a single scrollbar."
+    dontExample={<FigureBox><ScrollBar maxHeight={smallCap} aria-label="Notes, outer region"><FigureBox inset><ScrollBar maxHeight="calc(var(--height-500) * 2.5)" aria-label="Notes, inner region"><Notes count={20} /></ScrollBar></FigureBox></ScrollBar></FigureBox>}
+    dontCaption="Don't nest one region in another; two scrollbars appear."
+/>
 
-`maxHeight` (default twice `--size-1000`) caps a vertical region. `horizontal`
-switches the axis, and in that mode `maxHeight` is ignored — the width comes
-from the container.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a long list that should page rather than scroll, use `Pagination`.
-- For content the user opens rather than scrolls past, use `Accordion`.
+The scrollbar matches every other scrolling box in PLUS: the system's own, with only its color set. It shows while someone points at the area, tabs to it or has scrolled it in the last second. Menus always show theirs. Everything does for someone who asks for more contrast.
 
 </div>
 
@@ -161,6 +185,9 @@ from the container.
 
 1. **Region.** The wrapper that caps the height and scrolls.
 2. **Scrollbar.** The system's own, with a transparent track.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -177,16 +204,21 @@ from the container.
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Scrollbar</td><td><code>--plus-scrollbar-color</code>, 28% of <code>--ds-text</code> on <code>--ds-surface</code>.</td></tr>
-<tr><td>Track</td><td>Transparent.</td></tr>
-<tr><td>Height cap</td><td><code>--scroll-bar-max-height</code> by default.</td></tr>
+<tr><td>A long list that pages instead of scrolling</td><td><code>Pagination</code></td></tr>
+<tr><td>Content people open instead of scrolling past</td><td><code>Accordion</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -198,17 +230,10 @@ from the container.
 
 ### Use one scrollbar per region.
 
-Two bars side by side suggest two scrolling areas where there is one. Do not nest one region inside another on the same axis.
-
-<DoDontPair
-    doExample={<FigureBox><ScrollBar maxHeight={smallCap} aria-label="Notes, one region"><Notes count={12} /></ScrollBar></FigureBox>}
-    doCaption="A single scrollbar."
-    dontExample={<FigureBox><ScrollBar maxHeight={smallCap} aria-label="Notes, outer region"><FigureBox inset><ScrollBar maxHeight="calc(var(--height-500) * 2.5)" aria-label="Notes, inner region"><Notes count={20} /></ScrollBar></FigureBox></ScrollBar></FigureBox>}
-    dontCaption="A region nested in another: two scrollbars on one region."
-/>
+Two bars side by side suggest two scrolling areas where there is one. Never nest one region inside another on the same axis.
 
 ### Leave the scrollbar as shipped.
-Its size and place are the system's. Do not set a width or draw a bar of your own.
+Its size and place are the system's. Don't set a width or draw a bar of your own.
 
 ### Menus and Modals fade where there is more.
 Up to 28 at the top and bottom. Panels and Modal bodies keep the bar's place, so words never move when a bar appears.
@@ -219,9 +244,9 @@ A region around content that already fits shows no bar and has nothing to scroll
 
 <DoDontPair
     doExample={<FigureBox><ScrollBar maxHeight={smallCap} aria-label="Notes, long list"><Notes count={12} /></ScrollBar></FigureBox>}
-    doCaption="A region around a list that overflows."
+    doCaption="Wrap a list that overflows."
     dontExample={<FigureBox><ScrollBar maxHeight={smallCap} aria-label="Notes, short list"><Notes count={2} /></ScrollBar></FigureBox>}
-    dontCaption="A region around two short items."
+    dontCaption="Don't wrap two short items."
 />
 
 ### Use `maxHeight` to cap height, not to fill a taller container.
@@ -230,9 +255,9 @@ A region around content that already fits shows no bar and has nothing to scroll
 
 <DoDontPair
     doExample={<FigureBox tall><ScrollBar maxHeight="100%" aria-label="Notes, filled"><Notes count={16} /></ScrollBar></FigureBox>}
-    doCaption="The region fills its container and scrolls."
+    doCaption="Fill the container so the region scrolls."
     dontExample={<FigureBox tall><ScrollBar maxHeight={smallCap} aria-label="Notes, capped"><Notes count={16} /></ScrollBar></FigureBox>}
-    dontCaption="A smaller cap leaves the space below it empty."
+    dontCaption="Don't set a small cap that leaves empty space below."
 />
 
 ### Name each region.
@@ -249,9 +274,7 @@ A region around content that already fits shows no bar and has nothing to scroll
 
 ### Scroll on one axis, not both.
 
-`horizontal` chooses which axis is styled and which cap applies. A table that
-needs horizontal scroll inside a page that scrolls vertically uses one axis on
-each container.
+`horizontal` chooses which axis scrolls and which cap applies. For a table that scrolls sideways on a scrolling page, give each container one axis.
 
 </div>
 
@@ -276,10 +299,17 @@ each container.
 
 ## Accessibility
 
-- **A keyboard can always scroll it.** A region that scrolls and holds no
-  control is a tab stop, and the arrow keys scroll it. When it holds links,
-  buttons or fields, Tab goes to them instead and the arrow keys scroll from
-  there. A region whose content fits is no tab stop.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Lands on a scrolling region that holds no control. Otherwise it goes to the controls inside.</td></tr>
+<tr><td>Arrow keys</td><td>Scroll the region.</td></tr>
+</tbody>
+</DocsTable>
+
+- **A keyboard can always scroll it.** With controls inside, the arrow keys scroll from there. A region whose content fits is no tab stop.
 - **Give multiple regions distinct names.** `aria-label` defaults to
   "Scrollable content". When a page has more than one scroll region, name each
   for what it holds.

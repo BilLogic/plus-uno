@@ -8,6 +8,7 @@ import Sidebar, {
     OpenTabsProvider,
     SIDEBAR_SECTIONS_STORAGE_KEY,
 } from './index';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { computedShadow, onTop, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { expectShowMoreHeard } from '@/storybook-docs/lib/show-more-play.js';
@@ -151,7 +152,7 @@ export default {
     tags: ['!dev', '!autodocs'],
     render: (args) => <Live {...args} />,
     args: { view: 'supervisor', tabSet: 'few', activeId: 'sessions', modulesLeft: 0, lessonsLeft: 0, label: 'Main', storageKey: SIDEBAR_SECTIONS_STORAGE_KEY },
-    argTypes: {
+    argTypes: groupArgTypes(Sidebar, {
         view: {
             storyOnly: true,
             control: 'inline-radio', options: ['tutor', 'supervisor'], table: { category: 'Story' },
@@ -195,7 +196,7 @@ export default {
         id: { table: { disable: true } },
         className: { table: { disable: true } },
         style: { table: { disable: true } },
-    },
+    }),
 };
 
 /* ------------------------------------------------------------- helpers */

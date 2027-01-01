@@ -15,24 +15,27 @@ import {
     StepCountTourDo,
     StepCountTourDont,
 } from '@/storybook-docs/lib/spotlight-cases';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Messaging/Spotlight',
     component: Spotlight,
     tags: ['!dev', '!autodocs'],
     argTypes: {
-        placement: { control: 'select', options: SPOTLIGHT_PLACEMENTS, table: { category: 'Layout' } },
-        headline: { control: 'text', table: { category: 'Content' } },
-        children: { control: 'text', table: { category: 'Content' } },
-        stepCount: { control: 'text', table: { category: 'Content' } },
-        dismissible: { control: 'boolean', table: { category: 'Behavior' } },
-        target: { table: { disable: true } },
-        media: { table: { disable: true } },
-        primaryAction: { table: { disable: true } },
-        secondaryAction: { table: { disable: true } },
-        onOpenChange: { table: { disable: true } },
-        open: { table: { disable: true } },
-        className: { table: { disable: true } },
+        ...groupArgTypes(Spotlight, {
+            placement: { control: 'select', options: SPOTLIGHT_PLACEMENTS, table: { category: 'Layout' } },
+            headline: { control: 'text', table: { category: 'Content' } },
+            children: { control: 'text', table: { category: 'Content' } },
+            stepCount: { control: 'text', table: { category: 'Content' } },
+            dismissible: { control: 'boolean', table: { category: 'Behavior' } },
+            target: { table: { disable: true } },
+            media: { table: { disable: true } },
+            primaryAction: { table: { disable: true } },
+            secondaryAction: { table: { disable: true } },
+            onOpenChange: { table: { disable: true } },
+            open: { table: { disable: true } },
+            className: { table: { disable: true } },
+        }),
         primaryActionText: {
             storyOnly: true,
             name: 'Primary action (demo)', control: 'text', table: { category: 'Demo' },

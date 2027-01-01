@@ -27,9 +27,17 @@ Blocks with a start and an end on named tracks.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={TimeTracksStories.InUse} title="Today's sessions" description="Use read only to show sessions in two rooms, where a press selects one and a line marks now." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Appearance
 
-<ComponentExample of={TimeTracksStories.Appearances} title="Fills and outlines" description="Six fills, each also with a dashed border for something not settled yet." />
+<ComponentExample of={TimeTracksStories.Appearances} title="Fills and outlines" description="Pick from six fills, and add a dashed border for something not settled yet." />
 
 </div>
 
@@ -37,9 +45,9 @@ Blocks with a start and an end on named tracks.
 
 ## Size and layout
 
-<ComponentExample of={TimeTracksStories.Vertical} title="Vertical" description="Time runs down the page and tracks sit side by side." />
+<ComponentExample of={TimeTracksStories.Vertical} title="Vertical" description="Use vertical to run time down the page, with tracks side by side." />
 
-<ComponentExample of={TimeTracksStories.Lanes} title="Overlapping blocks, compact" description="Blocks that overlap stack in lanes. Compact draws thin bars for an overview." />
+<ComponentExample of={TimeTracksStories.Lanes} title="Overlapping blocks, compact" description="Use compact for an overview of thin bars, where overlapping blocks stack in lanes." />
 
 </div>
 
@@ -49,7 +57,7 @@ Blocks with a start and an end on named tracks.
 
 <ComponentExample of={TimeTracksStories.Editing} title="Plan a day" description="Drag a block to move it, drag an edge to resize it, drag empty track to draw one." />
 
-<ComponentExample of={TimeTracksStories.Tooltips} title="Tooltips" description="A block's tooltip says more on hover and focus." />
+<ComponentExample of={TimeTracksStories.Tooltips} title="Tooltips" description="Use a tooltip to say more about a block on hover and focus." />
 
 </div>
 
@@ -57,15 +65,15 @@ Blocks with a start and an end on named tracks.
 
 ## State
 
-<ComponentExample of={TimeTracksStories.Disabled} title="Disabled" description="Nothing can be moved, resized, added or removed." />
+<ComponentExample of={TimeTracksStories.Disabled} title="Disabled" description="Use it when nothing can be moved, resized, added or removed." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={TimeTracksStories.InUse} title="Today's sessions" description="Read-only sessions in two rooms. Pressing one selects it, and a line marks the time now." />
+Changing a block calls `onValueChange`, and pressing one calls `onSelectionChange`.
 
 </div>
 
@@ -84,6 +92,54 @@ Blocks with a start and an end on named tracks.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { TimeTracks } from '@/components';
+
+<TimeTracks
+    label="Plan the day"
+    tracks={[{ id: 'a', label: 'Room A' }, { id: 'b', label: 'Room B' }]}
+    min={480}
+    max={1020}
+    step={15}
+    format={clock}
+    value={sessions}
+    onValueChange={setSessions}
+    createBlock={() => ({ label: 'New session' })}
+/>
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Block fills</td><td><code>--ds-background-neutral</code>, <code>--ds-background-brand-bold</code>, and the success, warning, danger and information subtler backgrounds with their borders</td></tr>
+<tr><td>Block while dragged</td><td><code>--ds-shadow-overlay</code></td></tr>
+<tr><td>Focus ring</td><td><code>--focus-ring-width</code>, <code>--ds-border-focused</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -92,17 +148,7 @@ Blocks with a start and an end on named tracks.
 
 ## Usage
 
-No PLUS screen uses `TimeTracks` yet. It fits ranges of time on a few named rows: sessions by room, shifts by tutor, or clips on a recording. Times are numbers in any unit, and `format` turns them into words.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For dated events in order, use `Timeline`.
-- For how long steps took, use `Waterfall`.
-- For one number picked by dragging, use `Range`.
+Use `TimeTracks` for ranges of time on a few named rows: sessions by room, shifts by tutor or clips on a recording. No PLUS screen uses it yet.
 
 </div>
 
@@ -117,6 +163,11 @@ No PLUS screen uses `TimeTracks` yet. It fits ranges of time on a few named rows
 5. **Now line** (optional). Marks `now`, over filled blocks and behind outlined ones.
 6. **Ticks** (optional). Times labeled along the tracks.
 7. **Add button** (optional). Shown when `createBlock` is given.
+
+Times are numbers in any unit, and `format` turns them into words.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -133,16 +184,22 @@ No PLUS screen uses `TimeTracks` yet. It fits ranges of time on a few named rows
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Block fills</td><td><code>--ds-background-neutral</code>, <code>--ds-background-brand-bold</code>, and the success, warning, danger and information subtler backgrounds with their borders</td></tr>
-<tr><td>Block while dragged</td><td><code>--ds-shadow-overlay</code></td></tr>
-<tr><td>Focus ring</td><td><code>--focus-ring-width</code>, <code>--ds-border-focused</code></td></tr>
+<tr><td>Dated events in order</td><td><code>Timeline</code></td></tr>
+<tr><td>How long steps took</td><td><code>Waterfall</code></td></tr>
+<tr><td>One number picked by dragging</td><td><code>Range</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -158,21 +215,7 @@ The label and times name a block to a screen reader, and a color alone says noth
 
 ### Say what a new block is.
 
-`createBlock` returns the label and look of a block someone draws or adds; without it, nobody can add one.
-
-```jsx
-<TimeTracks
-    label="Plan the day"
-    tracks={rooms}
-    min={480}
-    max={1020}
-    step={15}
-    format={clock}
-    value={sessions}
-    onValueChange={setSessions}
-    createBlock={() => ({ label: 'New session' })}
-/>
-```
+`createBlock` returns the label and look of a block someone draws or adds. Without it, nobody can add one.
 
 </div>
 
@@ -180,11 +223,24 @@ The label and times name a block to a screen reader, and a color alone says noth
 
 ## Accessibility
 
-- **Moving.** Arrow keys along the track move a block by one `step`; arrow keys across it move the block to the next track. Right to left mirrors the direction.
-- **Resizing.** Shift with an arrow moves the end. Alt and Shift with an arrow move the start.
-- **Removing and canceling.** Delete or Backspace removes a block when `removable` is on, and focus moves to a neighbor. Escape cancels a drag.
-- **Adding without a pointer.** Each track has an Add button that places a block in the first free time and moves focus to it.
+- **Adding without a pointer.** Each track has an Add button. It places a block in the first free time and moves focus to it.
 - **Announcements.** A screen reader hears where a block landed after each change.
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys along the track</td><td>Move a block by one <code>step</code>. Right to left mirrors the direction.</td></tr>
+<tr><td>Arrow keys across the track</td><td>Move the block to the next track.</td></tr>
+<tr><td>Shift with an arrow</td><td>Move the end.</td></tr>
+<tr><td>Alt and Shift with an arrow</td><td>Move the start.</td></tr>
+<tr><td>Delete or Backspace</td><td>Remove the block when <code>removable</code> is on, and focus a neighbor.</td></tr>
+<tr><td>Escape</td><td>Cancel a drag.</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

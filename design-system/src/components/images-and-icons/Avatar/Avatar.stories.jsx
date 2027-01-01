@@ -8,6 +8,7 @@ import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import Avatar, { AVATAR_COLORS, AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from './Avatar';
 
 /**
@@ -366,10 +367,10 @@ Interactive.args = {
     type: 'person',
     size: 40,
 };
-Interactive.argTypes = {
+Interactive.argTypes = groupArgTypes(Avatar, {
     size: { control: 'select', options: AVATAR_SIZES },
     status: { control: 'select', options: AVATAR_STATUSES },
-};
+});
 
 /* ------------------------------------------------------- one per state */
 

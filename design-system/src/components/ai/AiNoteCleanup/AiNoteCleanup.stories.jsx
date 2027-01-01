@@ -6,19 +6,20 @@ import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { Button } from '@/components';
 import { inTestRunner, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
 import AiNoteCleanup, { AI_NOTE_STATUSES } from './AiNoteCleanup';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'AI UI/Components/AI note cleanup',
     component: AiNoteCleanup,
     tags: ['!dev', '!autodocs'],
     parameters: { docs: { description: { component: 'A note field the AI can tidy: wording only, kept or undone change by change.' } } },
-    argTypes: {
+    argTypes: groupArgTypes(AiNoteCleanup, {
         status: { control: 'inline-radio', options: AI_NOTE_STATUSES },
         // `step` is a number prop, so these two values (reading, fixing) have no propTypes list to match.
         step: { control: 'inline-radio', options: [0, 1], optionsUnchecked: true },
         label: { control: 'text' },
         value: { control: false }, segments: { control: false }, className: { control: false },
-    },
+    }),
 };
 
 const frame = { maxWidth: 712 }; // docs-literal

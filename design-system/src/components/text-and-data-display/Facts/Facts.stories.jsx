@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import Facts from './Facts';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Facts` -- a description list for read-only facts.
@@ -26,10 +27,10 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Facts, {
         items: { control: 'object' },
         className: { control: false },
-    },
+    }),
 };
 
 const school = [

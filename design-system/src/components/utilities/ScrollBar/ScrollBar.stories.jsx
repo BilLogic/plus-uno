@@ -4,6 +4,7 @@ import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 import { ScrollBar } from '@/components';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Utilities/Scrollbar',
@@ -16,7 +17,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(ScrollBar, {
         children: { table: { disable: true } },
         onClick: {
             storyOnly: true,
@@ -44,7 +45,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' }
         }
-    }
+    })
 };
 
 const demoBox = {
