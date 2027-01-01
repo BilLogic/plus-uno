@@ -24,7 +24,7 @@ describe('FitStage and ScreenStage in TypeCard thumbnails', () => {
                 </FitStage>
             </TypeThumbContext.Provider>,
         );
-        expect(ctxContainer.querySelector('[data-fit-stage]').style.overflow).toBe('hidden');
+        expect(ctxContainer.querySelector('[data-fit-stage]').style.overflow).toBe('clip');
         expect(ctxContainer.innerHTML).not.toContain('overflow-x: auto');
 
         const { container: domContainer } = render(
@@ -34,7 +34,7 @@ describe('FitStage and ScreenStage in TypeCard thumbnails', () => {
                 </FitStage>
             </div>,
         );
-        expect(domContainer.querySelector('[data-fit-stage]').style.overflow).toBe('hidden');
+        expect(domContainer.querySelector('[data-fit-stage]').style.overflow).toBe('clip');
         expect(domContainer.innerHTML).not.toContain('overflow-x: auto');
     });
 

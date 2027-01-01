@@ -85,6 +85,12 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `D
 | Selected cell | `--ds-background-selected` |
 | Focus and editing | `--focus-ring-width`, `--border-width-selected`, `--ds-border-focused` |
 
+## Examples
+
+- **Type in a cell** (Behavior). Start typing, press Enter or double click. Enter saves and moves down.
+- **Read only** (State). Cells can be selected and copied, not changed.
+- **Disabled** (State). Nothing can be selected or changed.
+
 ## Props
 
 | Prop | Type | Default | Description |

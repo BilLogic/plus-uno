@@ -233,6 +233,32 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Use a placeholder that names the action: "Select a school". | The label repeated as the placeholder. |
 | Say what to do in an error: "Select a school". | "Required" or "Invalid". |
 
+## Examples
+
+- **Default** (Size and layout). The default spacing draws the field 40 high.
+- **Compact** (Size and layout). Compact spacing draws the field 32 high.
+- **Multi** (Behavior). `multiple` shows picks as Tags. A few short tags sit on one row, at the same height as a single select.
+- **Multi: wrap** (Behavior). The default. Every tag shows and the field grows by whole tag rows. It ends with the last one, and adds a row only while you type in it. Pick it when the picks should be readable at a glance.
+- **Multi: no wrap** (Behavior). lineWrap={false} keeps one row that scrolls sideways. Pick it when the field must stay one line and every pick should stay reachable.
+- **Multi: truncate** (Behavior). truncate collapses the tags into a +n count until the field is focused; in text display mode the row clips with a fade. Pick it for dense forms and filter bars.
+- **Searchable** (Behavior). Typing in the field filters the list. This is the default.
+- **Not searchable** (Behavior). isSearchable={false} makes the field a plain trigger, for a short list in a form.
+- **Creatable** (Behavior). isCreatable implies searchable and offers a Create row when nothing matches.
+- **Dependent fields** (Behavior). The child field waits, disabled with a reason, until its parent is answered, and clears when the parent changes.
+- **Long list** (Behavior). Past 50 options, Recent and Suggested come first and typing searches the rest.
+- **Async** (Behavior). loadOptions fetches 50 at a time as the list opens, as you type and as you scroll, and the list says how many there are.
+- **Async and creatable** (Behavior). isCreatable works over loaded options: text nothing matches can be created.
+- **Loading options** (Behavior). Until the first page arrives the list shows one Loading options row, never skeleton rows.
+- **Options didn't load** (Behavior). When a request fails the list says so with a Retry button, which asks for the same page again.
+- **Empty** (State). The placeholder, in the subtlest text color.
+- **Filled** (State). The picked value in the field.
+- **Rest** (State). The input fill and edge.
+- **Invalid** (State). The danger edge and icon with the message under the field.
+- **Read-only** (State). The read-only fill; the value can be read, selected and copied.
+- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
+- **Single value: typed** (Overflow). A value longer than the field keeps one line and ends in an ellipsis. A Select you type in has no Tooltip: focus reaches the whole value.
+- **Single value: picked only** (Overflow). With isSearchable false the full text opens in a Tooltip on hover and focus, only while it is clipped.
+
 ## Props
 
 | Prop | Type | Default | Description |

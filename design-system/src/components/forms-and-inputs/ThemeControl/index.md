@@ -66,6 +66,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Control | `--control-md`, `--control-sm`, `--ds-background-selected`, `--ds-text` |
 
+## Examples
+
+- **Icons only** (Appearance). Each name shows in a tooltip.
+- **Compact** (Size and layout). For a toolbar or a menu row.
+- **Disabled** (State). The mode cannot be changed here.
+
 ## Props
 
 | Prop | Type | Default | Description |

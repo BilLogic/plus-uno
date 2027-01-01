@@ -644,6 +644,29 @@ test('the page without its folded sections ranks its own subject, and a folded c
   assert.equal(withoutFolded(null), null);
 });
 
+test('a folded subsection nested under the Code tab reads as the same section, and the page is ranked without it', () => {
+  const page = readDocsPage(`export const foldedFigmaMeta = {"Dialog": {"view": {"prefix": "Dialog", "rules": []}}};
+
+## Slots
+
+### Standalone Dialog
+
+The panel alone.
+
+#### Dialog parts
+
+The dialog's parts.
+
+##### States
+
+Rest.
+`);
+  assert.equal(sectionText(foldedViewOf(page, 'Dialog'), 'Parts'), "The dialog's parts.\n\n#### States\n\nRest.");
+  const own = sectionText(withoutFolded(page), 'Slots');
+  assert.match(own, /The panel alone\./);
+  assert.doesNotMatch(own, /dialog's parts|Rest\./);
+});
+
 test('a VoiceTag cell keeps its word in the text copy', () => {
   const src = '<FoundationSection title="Voice">\n\n<RefTable head={[\'Word\', \'Idea\']} rows={[[<VoiceTag word="warm" />, \'The feeling\']]} />\n\n</FoundationSection>\n';
   const page = readDocsPage(src, { kind: 'foundation' });

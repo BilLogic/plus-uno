@@ -166,6 +166,20 @@ Dropdown menu exports six row parts: `DropdownMenuSection` (called a section bel
 | Keep section titles to one or two words: "Manage", "Go to". | Sentences as section titles. |
 | Put the most common action first. | Order rows alphabetically when use is uneven. |
 
+## Examples
+
+- **Default** (Content). A trigger that opens a menu of ButtonItem rows. Closed, the trigger says it controls a menu.
+- **Sections** (Content). Rows grouped under a title, with a separator between groups. Navigation rows use LinkItem.
+- **Placement** (Content). The menu opens below the trigger, aligned to its start or end, above it, or beside it, and flips when there is no room. On a short screen it is as tall as the room it has, and its rows scroll.
+- **Compact** (Size). Compact spacing draws 24 rows, for dense toolbars. Default draws 32.
+- **Open** (State). The trigger shows it is expanded while the menu is open.
+- **Disabled row** (State). A row that cannot be used right now. It cannot be picked.
+- **Disabled row with a reason** (State). The row's description says what to fix first. A disabled row carries no tooltip.
+- **Loading** (State). One Loading options row, with a spinner, replaces the rows while the options are still being fetched.
+- **Load failed** (State). Options didn't load, with a Retry row that asks again and leaves the menu open.
+- **Truncate** (Overflow). An item longer than the menu keeps one line and ends in an ellipsis; its full text opens in a Tooltip on focus.
+- **Truncate: custom row** (Overflow). A custom row follows the same rule as a button or link row: one line, an ellipsis, and a Tooltip while it is clipped. A row that is not a control takes a tab stop only while it is clipped.
+
 ## Props
 
 | Prop | Type | Default | Description |

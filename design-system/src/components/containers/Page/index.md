@@ -293,6 +293,20 @@ When the control that holds focus goes away with its own press (Try again, Reset
 | Keep the title to a few words. | Write a sentence with a verb and a period. |
 | Put the one main action first in the actions. | Fill the actions with every command the page has. |
 
+## Examples
+
+- **Area page, one collection** (Key scenarios). Title only. The collection's "Add student" sits in the Section's title row, so that row shows and its title names the collection. One view is no view, so there is no views row. Where the add action goes is the Navigation pattern's rule.
+- **Area page, several Sections** (Key scenarios). Each Section takes a title and its own actions, since the page holds one Primary at most.
+- **Record page under page tabs** (Key scenarios). One tab system per page: under page tabs a Section has no views row, and Status is a quick filter after Search. Each tab holds one Section with no actions, so its title is hidden.
+- **Two levels down** (Key scenarios). Every parent in order, each a link. With no page tabs the Sections take titles.
+- **List with filters** (Reference screens). Search and quick filters sit in the Section header rows, and the empty result keeps them in place.
+- **Detail with panel** (Reference screens). The record stays visible under a floating Details Panel for editing.
+- **Title only** (Page header). A title on its own.
+- **All parts** (Page header). Breadcrumbs above the title, actions beside it, and a bottom bar below for anything that belongs to the whole page.
+- **Explicit level (h2)** (Page header). Pass `titleAs="h2"` when the header sits below another page title, such as inside a dialog body or nested view.
+- **Unstyled title** (Page header). `disableTitleStyles` renders the title as a plain node, for a caller that styles it itself.
+- **Rest** (Page header). A title, with the Schedule action beside it.
+
 ## Props
 
 | Prop | Type | Default | Description |

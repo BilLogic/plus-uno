@@ -2,7 +2,7 @@
  * The component tabs' contract — everything the tabs know that does not need a
  * browser to be true (#168, moved in-page by ADR-025).
  *
- * Four tabs over one component docs page: Examples · Code · Usage · Harness.
+ * Four tabs over one component docs page: Examples · Usage · Code · Harness.
  * All four are rendered by `../docs-tabs.jsx` INSIDE
  * the docs page, below the title. They used to be Storybook `types.TAB` addons
  * in the manager's preview toolbar; that toolbar lives in a different document
@@ -47,8 +47,8 @@ export const TAB_IDS = {
  */
 export const TABS = [
   { key: 'examples', id: null, title: 'Examples' },
-  { key: 'code', id: TAB_IDS.code, title: 'Code' },
   { key: 'usage', id: TAB_IDS.usage, title: 'Usage' },
+  { key: 'code', id: TAB_IDS.code, title: 'Code' },
   { key: 'agent', id: TAB_IDS.agent, title: 'Harness' },
 ];
 

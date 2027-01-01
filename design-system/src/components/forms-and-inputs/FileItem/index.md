@@ -116,6 +116,22 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Write error messages with cause and fix: "Connection dropped. Check your network and retry." | "Error" or "Failed". |
 | Include file count on folders: "6 files · 142 MB". | Show a folder name with no count. |
 
+## Examples
+
+- **Bordered file list** (List). Adjacent rows inside a list container share one border and divide cleanly, holding a constant `--file-item-height` in every state.
+- **Queued** (State matrix). A subtle clock icon and `Waiting` tell the user the file is in line rather than stalled.
+- **Uploading (0%)** (State matrix). `ProgressRing` at zero percent and `Uploading · 0%` as the transfer begins.
+- **Uploading (40%)** (State matrix). `ProgressRing` and `Uploading · 40%` advance together.
+- **Uploading (80%)** (State matrix). `ProgressRing` nears twelve o'clock with `Uploading · 80%`.
+- **Done (remove)** (State matrix). File-type icon, size metadata, optional link to open the file, and a compact X button for an unsaved form.
+- **Done (delete)** (State matrix). Saved attachments use a trash icon and ask to confirm in a `Popup` before calling `onRemove`.
+- **Error with Retry** (State matrix). Danger icon, cause and fix in danger text, and a compact `Retry` button before the X control.
+- **Folder uploading** (State matrix). One row represents the whole folder, pairing `ProgressRing` with the folder's file count.
+- **Folder done** (State matrix). Folder icon and total file count in `meta` once the folder finishes.
+- **Read-only** (State matrix). Full contrast and openable link, with no end action.
+- **Disabled** (State matrix). The disabled fill, text and lead Tile, with no end action and links inert.
+- **Truncate** (Overflow). Truncates in the middle so the extension stays visible, and shows the full name in a tooltip.
+
 ## Props
 
 | Prop | Type | Default | Description |

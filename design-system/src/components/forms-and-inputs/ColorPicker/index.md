@@ -124,6 +124,16 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Use a short label naming what the color is for, like "School color". | Label the field "Pick a hex color" or explain how sliders work in the caption. |
 | Tell people where the color appears, like "Shows beside the school's name." | Use a picked color for status badges or body text. |
 
+## Examples
+
+- **Custom presets** (Content). Accepts a smaller or tailored list of presets, switching to a dark check on light colors.
+- **Narrow space** (Size and layout). Wraps the ten presets into two even rows of five inside narrow containers.
+- **Closed** (State). At rest showing the color swatch, hex value, and angle.
+- **Presets** (State). Opens to the ten PLUS preset colors in one row with the picked one checked.
+- **Custom color** (State). Expands to the saturation and brightness area, hue slider, and Hex field.
+- **Invalid** (State). Danger border, danger icon, and error message below the field.
+- **Disabled** (State). The field and its swatch take the disabled colors, ignore clicks and do not submit.
+
 ## Props
 
 | Prop | Type | Default | Description |

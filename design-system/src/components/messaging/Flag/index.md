@@ -200,6 +200,20 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | Add one line of description at most. | Write a paragraph in the description. |
 | Write actions as verbs: "Undo", "View session". | Use "Click here" or "OK" as an action. |
 
+## Examples
+
+- **Normal** (Appearance). The default flag: the overlay surface, an icon that carries the meaning, always the dismiss ×, actions as links. It closes itself after 8 seconds.
+- **Information** (Appearance). Bold, on the dark neutral fill. It starts collapsed to its title; the chevron opens the description.
+- **Success** (Appearance). Bold, on the success fill. It closes itself after 8 seconds.
+- **Warning** (Appearance). Bold, on the warning fill with its own dark text. It never closes itself and offers a next action.
+- **Error** (Appearance). Bold, on the danger fill. It never closes itself and offers a next action.
+- **Background failure** (Appearance). Work that fails out of sight, such as a sync, stays until Try again resolves it.
+- **Bold controls** (Appearance). The chevron takes the inverse icon and sits on the title's line; actions are buttons whose words start on the description's edge.
+- **Undo with a timer** (Behavior). `timer` adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in `onOpenChange`, or when the person leaves the page. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused.
+- **Dismiss** (Behavior). The shared CloseButton, last in a default flag's row. A bold flag has none.
+- **Overflow** (Behavior). Wrap: a title and a message longer than the flag take more lines and never end in an ellipsis; the dismiss button keeps its place.
+- **Rest** (State). The flag on the overlay surface with its title and Dismiss.
+
 ## Props
 
 | Prop | Type | Default | Description |

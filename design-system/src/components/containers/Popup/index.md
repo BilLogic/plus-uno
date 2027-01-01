@@ -353,6 +353,34 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | Name the trigger for what it opens: "What is this?". | Name the trigger "Click here" or "More". |
 | Keep the popup to supporting detail. | Put the only copy of something the user needs in it. |
 
+## Examples
+
+- **Top** (Popup component). The default. The popup opens above its trigger, 4 away.
+- **Bottom** (Popup component). Below the trigger.
+- **Left** (Popup component). To the left of the trigger.
+- **Right** (Popup component). To the right of the trigger.
+- **Auto** (Popup component). `width="auto"`, the default: it hugs one list.
+- **Auto, long content** (Popup component). Content past 320 wraps; only a trigger wider than 320 makes it wider.
+- **Column steps** (Popup component). `width="3-col"` and `width="4-col"` span that many screen-grid columns plus the pad, the same rule as a Modal's widths.
+- **Body only** (Popup component). Leave out `title` and the body stands alone.
+- **Click** (Popup component). The default. A click opens it and a click away or Escape closes it.
+- **Hover** (Popup component). Opens on hover, and on a press.
+- **Focus** (Popup component). On a button, the same as `hover`. A link differs: see What opens it, on the Usage tab.
+- **Hover and click** (Popup component). An array combines types, such as `['hover', 'click']`.
+- **Rest** (Popup component). One surface on the overlay fill, lifted by the overlay shadow, with its title over the body.
+- **Hovered** (Popup component). The popup does not react to a pointer.
+- **Pressed** (Popup component). A press changes nothing.
+- **Focused** (Popup component). The trigger shows the focus ring and keeps it once focus returns.
+- **Open** (Popup component). The trigger announces the popup with `aria-haspopup` and `aria-expanded`.
+- **Opens with a fade** (Popup component). It fades in place on `--ds-motion-appearance-fast` and fades out the same way. Nothing clips, scales or travels.
+- **Click away and Escape** (Behavior). A click-triggered popup closes on a click elsewhere and on Escape.
+- **Manual ignores root close** (Behavior). With triggerType='manual' the caller owns open, so outside clicks and Escape do not close it.
+- **Trigger semantics** (Behavior). A string trigger renders a real button with aria-haspopup and aria-expanded.
+- **Stays open under Modal** (Behavior). A Modal raised from a popup does not count as an outside press, so the popup stays open under its Blanket.
+- **Popup widths** (Behavior). Auto hugs 160 to 320, 3-col and 4-col span the screen grid, padded 16 and 4 from the trigger.
+- **Popup layers** (Behavior). In the browser's top layer: nothing in the page clips or covers it. One given a `container` stays in it.
+- **Keeps off the screen edge** (Behavior). A wide popup opened near the edge stays at least 8 from the viewport.
+
 ## Props
 
 | Prop | Type | Default | Description |

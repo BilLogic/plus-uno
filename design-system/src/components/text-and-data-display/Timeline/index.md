@@ -103,6 +103,14 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | --- | --- |
 | Keep titles short and scannable, and state who acted in the date line when helpful. | Put multi-paragraph notes inside a timeline item; link to the full record instead. |
 
+## Examples
+
+- **Coming up** (State). A hollow ring in the subtle icon color for an event that has not happened yet.
+- **Latest** (State). A filled dot in the brand icon color for the current event.
+- **Past** (State). A filled dot in the subtle icon color for an event that already happened.
+- **Loading more** (State). A spinner and label below the list while older events load in a feed.
+- **Wrapping in a narrow column** (Overflow). Long titles and long links wrap inside the text column while the dot stays centered on the first line.
+
 ## Props
 
 | Prop | Type | Default | Description |

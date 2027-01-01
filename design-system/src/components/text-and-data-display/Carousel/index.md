@@ -141,6 +141,14 @@ Same group: `Accordion` · `Canvas` · `CellGrid` · `Code` · `CodeBlock` · `D
 | Write the description as one short line that adds something. | A description that repeats the title. |
 | Describe a picture in `alt` when it shows more than the title says. | Leaving `alt` out of such a picture; it falls back to the title. |
 
+## Examples
+
+- **Two slides** (Content). With two slides nothing wraps round, so one side of the stage stays open.
+- **Autoplay** (Behavior). The default. The ring round the play button fills over each slide's time, then the next slide comes to the front.
+- **Autoplay off** (Behavior). With `autoplay={false}`, arrows sit either side of the progress indicator and the slides wait to be chosen.
+- **No loop** (Behavior). Without `loop`, the arrows stop at the first and last slide.
+- **Reduced motion** (Behavior). When the viewer asks for less motion: no autoplay, no play button, arrows shown, and every move a fade in place.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -203,6 +203,16 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Use sentence case without a closing period. | Use a closing period or title case. |
 | Give extra help on the page. | Hide required information in a tooltip. |
 
+## Examples
+
+- **Overflow** (Size and layout). Wrap: text wraps at the maximum width and never ends in an ellipsis. Keep it to one line.
+- **Rest** (State). The inverse neutral fill with inverse text, no shadow.
+- **Hovered** (State). The tooltip itself does not react to a pointer.
+- **Pressed** (State). A press changes nothing.
+- **Focused** (State). The trigger shows the focus ring and the tooltip opens with it.
+- **Disabled** (State). An empty `trigger` list turns the tooltip off.
+- **Toggletip** (Accessibility). A tag that says more. A press, hover or focus shows its tip.
+
 ## Props
 
 | Prop | Type | Default | Description |

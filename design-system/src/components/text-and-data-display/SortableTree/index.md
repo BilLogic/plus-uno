@@ -80,6 +80,11 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Held item | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--ds-border` |
 | Handle | `--control-sm`, `--ds-icon-subtle` |
 
+## Examples
+
+- **A picked-up item** (State). The item and its children lift together until dropped.
+- **Disabled** (State). Nothing can be moved.
+
 ## Props
 
 | Prop | Type | Default | Description |

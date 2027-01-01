@@ -155,6 +155,21 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Use sentence case: "Copy link". | Title case: "Copy Link". |
 | Describe the action, not the picture. | Describe the picture: "Trash can". |
 
+## Examples
+
+- **Default** (Appearance). Most icon buttons: an action with a clear, familiar glyph, and the More (…) button at the end of a page, Section or Card header.
+- **Subtle** (Appearance). Toolbars and table rows where it is already clear they are interactive, such as More actions in a row. A header's More stays default.
+- **Primary** (Appearance). The main action of a small area when space allows no label, such as a Section's Primary under 768. Use sparingly.
+- **Discovery** (Appearance). The call to action for a new experience.
+- **Compact** (Size and shape). Spacing compact draws 24, for table rows and inline toolbars. Default draws 32.
+- **Circle** (Size and shape). Round, for top navigation.
+- **Selected** (State). Sets aria-pressed.
+- **Disabled** (State). A change of color, not of opacity. Avoid disabling icon buttons.
+- **Selected and disabled** (State). Keeps an edge, so it still shows which one is on. List view and Favorite are selected.
+- **Disabled with a reason** (State). A disabled icon button drops its tooltip. The reason is text beside it.
+- **Loading** (State). A spinner replaces the icon while the button is busy.
+- **Filter count** (State). A filter trigger with filters on shows how many after the icon, on the selected fill. The button keeps its height and grows by the count.
+
 ## Props
 
 | Prop | Type | Default | Description |

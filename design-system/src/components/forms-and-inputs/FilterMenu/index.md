@@ -116,6 +116,14 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | "Clear" in the menu. | "Reset", "Reset filters" or "Clear all" in the menu. "Reset filters" is for everywhere else, such as a No matches state. |
 | Name a category by what it holds: "Status", "Subject". | A verb phrase such as "Filter by status". |
 
+## Examples
+
+- **Side by side** (Content). Three categories in columns, from 3-col, wider when the labels need it. Columns sit `--inline-xl` apart, twice the gap inside a choice. Ticks wait for Apply; Apply closes the menu and the sessions under it swap in place once.
+- **Stacked** (Content). Four or more categories, or a few with long lists, stack one under another at 3-col, or 4-col when the options need it.
+- **Placement** (Layout). The menu opens 4 under the Filter icon at the end of the bar, its end edge on the trigger's. Clear and Apply sit compact at the end of the bottom row.
+- **Clear and Apply** (Behavior). Escape or a click away drops what was ticked. Clear clears the boxes without applying; Apply applies what the menu shows, even nothing.
+- **Wrap** (Overflow). An option longer than its column takes more lines beside its checkbox, and the menu stays inside the window.
+
 ## Props
 
 | Prop | Type | Default | Description |

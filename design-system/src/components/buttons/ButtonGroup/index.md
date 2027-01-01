@@ -105,6 +105,16 @@ Same group: `Button` · `CloseButton` · `DropdownMenu` · `FilterButton` · `Fo
 | Make the labels parallel: all verbs. | A mix such as "Edit", "More options" and "Draft". |
 | Order the buttons by how often people use them. | An arbitrary order. |
 
+## Examples
+
+- **Default** (Layout). A plain container for Button children. Each keeps its own appearance and spacing.
+- **Spaced** (Layout). Buttons sit apart with the inline gap and keep their own corners.
+- **Mixed appearances** (Layout). Each child chooses its own appearance.
+- **Spacing** (Layout). Set compact on every child; the group does not.
+- **Icon only** (Layout). Icon buttons grouped as related actions on one item.
+- **Truncate** (Overflow). Buttons that do not fit one row shrink, the longest label first, and a cut label ends in an ellipsis; the group stays on one line.
+- **Stack** (Overflow). With `stack`, buttons that must be read whole take a row each when one would be cut, and keep one row when all fit.
+
 ## Props
 
 | Prop | Type | Default | Description |

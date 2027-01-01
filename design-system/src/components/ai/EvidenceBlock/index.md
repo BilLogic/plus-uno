@@ -91,6 +91,15 @@ The toggle and the link start on the left edge of the lines above them, on every
 | Quote the words as they were said. | Paraphrase them. |
 | Keep the excerpt to the lines the claim rests on. | Paste the whole transcript. |
 
+## Examples
+
+- **Excerpt** (Appearance). Each line shows who said it and when. The claim line sits on the subtlest yellow accent ground.
+- **Chart** (Appearance). A chart can be the evidence. It is passed as `children`, with an optional Open recording link.
+- **Around it** (Behavior). "Show conversation around it" opens the lines either side of the excerpt; "Hide conversation around it" closes them. `aria-expanded` follows.
+- **Controlled** (Behavior). Pass `open` and `onOpenChange` and the page owns the toggle.
+- **Recording link** (Behavior). "Open recording at 4:09" is a link whose address carries the span as `#t=start,end`.
+- **Rest** (State). The excerpt, with the conversation closed.
+
 ## Props
 
 | Prop | Type | Default | Description |

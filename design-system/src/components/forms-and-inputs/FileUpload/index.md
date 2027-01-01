@@ -137,6 +137,22 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Say what to do in an error: "That file is too large. Choose one under 10 MB." | "Error" or "Upload failed". |
 | Use sentence case. | Title case: "Choose A File". |
 
+## Examples
+
+- **Empty** (Content). A label, the accepted formats as help text, and a button inside the drop zone that opens the platform picker. `.zip` works as an ordinary file when listed in `accept`.
+- **Folders and files** (Content). `allowFolders` switches the drop line to 'Choose files or a folder, or drop them here' with a picker for each. Hold the files in `value` and draw a folder as one row.
+- **With files** (Content). Pass chosen files as `FileItem` rows in `children`. They sit in one bordered list below the drop zone across `done`, `uploading`, `queued`, and `error`.
+- **Uploading batch** (Content). While any `FileItem` child is uploading, the label row shows the batch count (`Uploading 2 of 6`) at its end, with no batch bar and no row bars.
+- **Drag-over** (State). Dragging files or a folder it takes over the drop zone draws the focus ring, on the resting fill.
+- **Drag-over, wrong type** (State). The whole drop zone looks turned off while a file it doesn't take is over it. Dropping it there does nothing.
+- **Wrong file** (State). A file refused after a drag that looked fine, for its size or a type the browser couldn't tell, is named, with what to choose. The message goes when the next file is accepted.
+- **Required** (State). A marker follows the label, and a screen reader hears "Required" in the button's description.
+- **Invalid** (State). A danger message under the field that says what to change.
+- **Valid** (State). A success message under the field, once a file is accepted.
+- **Read-only** (State). Shows the field and the `FileItem` rows already chosen, with no picker controls and no removal buttons.
+- **Disabled** (State). The picker controls and child `FileItem` rows cannot be used.
+- **Truncate** (Overflow). A long file name ends mid-name in its row, keeping its extension, and the field stays inside its well.
+
 ## Props
 
 | Prop | Type | Default | Description |

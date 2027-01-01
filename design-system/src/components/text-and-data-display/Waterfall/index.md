@@ -125,6 +125,22 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Start step names with short action verbs. | Write long sentences or repeat times inside the step name. |
 | Pass a clear trace `label` naming the run. | Include keyboard instructions in the accessible label. |
 
+## Examples
+
+- **Overlapping steps** (Content). Bars that overlap on the time axis ran at the same time.
+- **Longer runs in minutes** (Content). Runs over a minute switch the shared axis and times to minutes.
+- **Very short step** (Size and layout). A brief step keeps a visible minimum bar width and prints its exact time in a smaller unit.
+- **Narrow space** (Size and layout). Stacks each bar underneath its step name while keeping bars aligned with the axis. It fills its parent, so give it a width where the parent shrinks to its content, such as a table cell.
+- **Closed group** (Behavior). Groups hide their child steps until opened with the caret or keyboard.
+- **Selected** (State). Fills the chosen row with the selected background.
+- **Failed** (State). Marks a failed step with the danger bar color and an exclamation icon.
+- **Running** (State). Fades the bar at the end and prints Running until the step finishes.
+- **Loading** (State). Shows a spinner and status label while waiting for the first steps.
+- **Loading more steps** (State). Shows the loading indicator below steps that are already on screen.
+- **Empty** (State). Shows the compact empty state when no steps exist and nothing is loading.
+- **Long names** (Overflow). Clips long names with an ellipsis and shows the full name in a tooltip on hover or focus.
+- **Long trace** (Overflow). The time axis stays in view while a long trace scrolls.
+
 ## Props
 
 | Prop | Type | Default | Description |

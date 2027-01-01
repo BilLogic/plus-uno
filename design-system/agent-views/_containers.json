@@ -24,12 +24,12 @@
     {
       "group": "Data display",
       "name": "Table",
-      "use": "How a table sits on a page: a Section header over a Static, Dynamic or Tree table, with its footer and empty state."
+      "use": "A table lists records in rows and columns, for people to read, sort, page through or open."
     },
     {
       "group": "Overlays",
       "name": "Modal",
-      "use": "A dialog for one task before anything else can happen, centered over a Blanket. Types: Passive, Active, Acknowledge, Steps, Inline. Also called a confirmation dialog."
+      "use": "A dialog over a dimmed page that holds one task. People finish or close it before they go on. Also called a dialog or confirmation dialog."
     },
     {
       "group": "Overlays",

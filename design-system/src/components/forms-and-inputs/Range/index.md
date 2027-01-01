@@ -107,6 +107,15 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Use one line of helper text under the slider to explain how. | A longer label. |
 | Use sentence case and no end punctuation. | Title case, or a period after the label. |
 
+## Examples
+
+- **Label** (Content). The label sits above the slider. A hidden label still names it.
+- **Position** (Content). The handle at the start, the middle and the end of the span.
+- **Two handles** (Content). Pass two numbers. The label names the pair and thumbLabels name each handle.
+- **Strip** (Content). A tall track with bar handles, for picking part of a recording or a timeline.
+- **Rest** (State). The track fills with the selected bold fill from the start to the handle.
+- **Disabled** (State). The disabled fill on the track and handle. The slider leaves the tab order.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -72,6 +72,8 @@ Same group: `Preferences` · `ScrollBar` · `SplitView` · `VisuallyHidden`
 | Focused | Not a control; Tab skips it. |
 | Disabled | Not applicable; never dimmed. |
 
+## Setup
+
 ### Tokens
 
 | Part | Token |
@@ -85,6 +87,12 @@ Same group: `Preferences` · `ScrollBar` · `SplitView` · `VisuallyHidden`
 | Do | Don't |
 | --- | --- |
 | Use one short lowercase word, such as "or". | Put a title or a sentence on the line; use `Heading`. |
+
+## Examples
+
+- **With a word** (Content). A horizontal line can hold one short word between two choices.
+- **Horizontal** (Size and layout). Runs the full width of the stack it sits in. The default.
+- **Vertical** (Size and layout). Takes the height of the row it sits in.
 
 ## Props
 

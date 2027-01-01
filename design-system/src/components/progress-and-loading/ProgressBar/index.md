@@ -151,6 +151,18 @@ Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skele
 | Name the bar for what it measures: "68% of goals met". | Leave the default "Progress" label. |
 | Use the same words in the caption and in `ariaLabel`: "68% of goals met". | Say one thing on screen and another to a screen reader. |
 
+## Examples
+
+- **Default** (Appearance). A brand fill on a neutral track, the 8 height every bar shares.
+- **Success** (Appearance). Marks completion.
+- **Inverse** (Appearance). Reads on a bold or colored background.
+- **With a caption** (Size and layout). The bar's own height has no room for a label, so put the text beside it.
+- **Just started** (Behavior). Values 0, 1, 2 and 8. Above 0 the fill is never shorter than it is tall, so its round end is whole; at 0 the bar is empty.
+- **Indeterminate** (Behavior). The duration is unknown: a segment sweeps the track instead of a fixed width.
+- **Measurement** (Behavior). `type="measurement"` shows a reading in a known range — here 35 of 60 minutes tutored — with `getValueLabel` formatting the spoken value.
+- **Segments** (Behavior). A bar drawn as equal pieces for a few countable steps, such as modules or lessons.
+- **Rest** (State). A determinate bar at 50%.
+
 ## Props
 
 | Prop | Type | Default | Description |

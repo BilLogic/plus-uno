@@ -128,6 +128,17 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Name what is picked: "Status", "Subject", "View". | A verb phrase such as "Filter by status". |
 | Use short option labels in sentence case: "Upcoming". | Labels long enough to wrap or truncate. |
 
+## Examples
+
+- **Labeled trigger** (Content). The view switch under page tabs. The trigger reads the label and the current value; a pick swaps the content under it in place.
+- **Search** (Content). A long list keeps its search field. Typing filters the rows; Enter picks the first match.
+- **Long list** (Content). Past 100 options only the rows in view are drawn, so 1,000 open as fast as 100. The list opens at the current value, and a screen reader hears each row's place in the whole list. Group headings aren't drawn.
+- **Placement** (Layout). A trigger at the start of a bar opens bottom-start; one at the end opens bottom-end. Here the start trigger is a Filter button of the caller's own.
+- **Spacing** (Layout). Default draws the trigger and the rows 32 high; compact draws both 24.
+- **Keyboard** (Behavior). Enter or Space opens it on the current value. Arrow keys move, Enter picks and closes, Escape closes and keeps the value. Focus goes back to the trigger.
+- **Inside a Popup** (Behavior). The menu opens over the Popup that holds it. A pick or Escape closes the menu and leaves the Popup open.
+- **Truncate** (Overflow). A chosen value longer than the trigger ends in an ellipsis and opens its full text in a Tooltip.
+
 ## Props
 
 | Prop | Type | Default | Description |

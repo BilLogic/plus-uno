@@ -16,38 +16,52 @@ Also asked as: basic table.
 
 ## Usage
 
-Use `StaticTable` for a grid people only read: a record, a summary, a rate
-card.
+Use a Static table when people only read it. For example, a record, a summary or a rate card.
 
 ## Best practices
 
+### Put a plain table in a Section. {#put-a-plain-table-in-a-section}
+
+**Checked:** Review
+
+The Section gives the table its title. Put search, filters and actions in the Section header.
+
+Do: Span the Section, directly under its header.
+Don't: Don’t add a frame or card, which breaks alignment with the header.
+
 ### Right-align numbers. {#right-align-numbers}
 
-A column's heading and its cells share one alignment, numbers and row actions included.
+**Checked:** Review
 
-Do: Numbers align by their digits, so the amounts line up.
-Don't: Left-aligned numbers do not line up.
+Align each heading with its cells, for numbers and row actions too.
+
+Do: Right-align amounts so the digits line up.
+Don't: Don’t left-align amounts, which makes them hard to compare.
 
 ### Name the record in one column. {#name-the-record-in-one-column}
 
-Do: `titleColumn` marks the one column that names the row.
-Don't: Emphasis on every cell, so nothing stands out.
+**Checked:** Review
 
-### Let a cell longer than its column end in an ellipsis with a Tooltip. {#let-a-cell-longer-than-its-column-end-in-an-ellipsis-with-a-tooltip}
+Emphasis shows which column names the row. A Static table lets you choose it; other tables use the first column.
 
-The Tooltip is on only while the cell is clipped, and the row keeps its height. A header stays on one line; see Dynamic table widths. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Do: Emphasize only the column that names the row.
+Don't: Don’t emphasize every cell, or nothing stands out.
 
 ### Keep a cell to one line. {#keep-a-cell-to-one-line}
 
-Do: Long text truncates with an ellipsis and shows in full in a tooltip.
-Don't: Every cell wrapped, so rows grow uneven.
+**Checked:** Review
+
+Long text ends in an ellipsis, and the Tooltip shows it only while clipped. Headings stay on one line too. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+Do: Truncate long text, with the full text in a Tooltip.
+Don't: Don’t wrap cells into rows of uneven height.
 
 ## Accessibility
 
-- **It is a real table.** Headers are `th` in a `thead`, so a screen reader announces the column for each cell.
-- **Rows are not controls.** Nothing in a Static table takes focus; a table people interact with is a Dynamic table.
-- **State is not color alone.** A selected row sets `aria-selected`, a disabled row `aria-disabled`.
-- **Truncated text keeps its full value.** A cell that ends in an ellipsis shows the whole text in a tooltip.
+- **Real table.** Headings are `th` in a `thead`, so screen readers announce each cell’s column.
+- **Rows aren’t controls.** Use a Dynamic table when people act on rows.
+- **State.** Selected rows set `aria-selected`; disabled rows set `aria-disabled`.
+- **Truncation.** A clipped text cell takes focus and shows its full text in a Tooltip.
 
 ## Related
 
@@ -55,38 +69,27 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Parts
 
-1. **Head cell.** A label with an optional type icon.
-2. **Row.** Cells in a band; rest, highlighted, selected or disabled.
-3. **Cell.** Text, a number, an icon or any node, with optional secondary text and an `elemBefore` slot.
-4. **Summary row.** One calculation per column, muted, with no rule under it.
+1. **Head cell.** A text label from `headers`.
+2. **Row.** Cells that rest, highlight, select or disable.
+3. **Cell.** Text, a number, an icon or any node, with optional second line and `elemBefore`.
+4. **Summary row.** One muted calculation per column, with no line under it.
 
 #### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Clear row; a striped table shades alternate rows. |
-| Hovered | Not applicable; a Static table never hovers. |
-| Pressed | Not applicable; a Static table never presses. |
-| Focused | Not applicable; a row is not a control. |
-| Disabled | Disabled ink, no pointer events, `aria-disabled`. |
-| Invalid | A cell with `state: 'error'` takes the danger ink. |
-
-#### Tokens
-
-| Part | Token |
-| --- | --- |
-| Selected row | `--ds-background-selected` |
-| Highlighted row | `--ds-background-warning-bold` washed |
-| Disabled ink | `--ds-text-disabled` |
-| Error ink | `--ds-text-danger` |
-| Hairlines | `--ds-border` |
-| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
-| Cell padding | `--table-pad-x-cell`, `--table-pad-y-cell` |
+| Rest | No fill. A striped table shades alternate rows. |
+| Hovered | Only highlighted and selected rows change. |
+| Pressed | Resting and highlighted rows don’t change. |
+| Focused | Rows don’t take Tab focus. |
+| Disabled | Faint text, no pointer events, `aria-disabled`. |
+| Invalid | A cell with `state: 'error'` uses the danger color. |
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `id` | string | — | The `id` of the `table` element. The wrapper takes `{id}-wrapper`. |
 | `headers` | arrayOf | — | Column headers — a string, or { text, width, align } for control over layout; align is text, number or icon |
 | `rows` | arrayOf | — | Row data — each row is an array of cells; a cell is a node or { content, align, emphasis, overflow, secondary, elemBefore, state, loading, colSpan, className } |

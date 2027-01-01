@@ -131,6 +131,15 @@ The popup surface is Popup's; see `Popup`.
 | Confirmation: confirm the outcome and get out of the way. | Add detail the person did not ask for. |
 | Keep the title concise, in sentence case. | Let the message grow into a paragraph. |
 
+## Examples
+
+- **Info** (Appearance). The default, for a neutral explanation. Press the icon to open the popup.
+- **Warning** (Appearance). A note that is cautionary, with the warning icon.
+- **Danger** (Appearance). A note about something that is blocked or failed, with the danger icon.
+- **Success** (Appearance). A note that confirms something, with the success icon.
+- **Secondary text** (Behavior). secondaryText adds a second line under the title, such as what to try instead.
+- **Rest** (State). An icon trigger named by its label, popup closed.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -157,6 +157,24 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Say what to do about an error: "Add a note before you send." | "Invalid" or "Error". |
 | Keep helper text to one short line. | Paragraphs in the caption. Link to help instead. |
 
+## Examples
+
+- **Standard** (Appearance). A labeled text area, 80 high at least, sharing its box, label, caption and states with Text field.
+- **Subtle** (Appearance). Plain text until hovered or edited; Save and Cancel show while editing, and the field stays open when focus leaves it.
+- **1 row** (Size and layout). The box starts at 80 whatever rows says.
+- **3 rows** (Size and layout). Three rows still fit in the 80 minimum.
+- **6 rows** (Size and layout). Six rows grow the box past 80.
+- **Default** (Size and layout). The default spacing draws the corners 10.
+- **Count** (Behavior). With maxLength, a count sits on the right of the caption, beside any error.
+- **Rest** (State). The input fill and edge.
+- **Filled** (State). The value in the field's text color.
+- **Success** (State). successMessage draws the success edge with its message.
+- **Warning** (State). warningMessage draws the warning edge with its message, and the value is accepted.
+- **Invalid** (State). The danger edge with the message under the field.
+- **Read-only** (State). The read-only fill; the value can be read, selected and copied.
+- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
+- **Grow** (Overflow). A long note wraps inside the field's width and grows the box to 10 lines, then scrolls inside it. It never scrolls sideways.
+
 ## Props
 
 | Prop | Type | Default | Description |

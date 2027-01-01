@@ -90,6 +90,10 @@ const USAGE_HEADINGS = new Set([
   'Accessibility',
   'Usage notes',
   'Parts',
+  'Widths by task',
+  'Agent questions',
+  'Dialog',
+  'Rows that open and row actions',
   'Best practices',
   'Related',
   'Why `showLabel` cannot take the name away',
@@ -97,10 +101,10 @@ const USAGE_HEADINGS = new Set([
 
 /**
  * The headings a page may author in its Code tab. Code is generated (the
- * import line and the props table); a container page adds its Slots table,
+ * import line and the props table); a page adds a Setup snippet, or a container its Slots table,
  * with its planned slots marked, and the tab draws it between the two.
  */
-const CODE_HEADINGS = new Set(['Slots']);
+const CODE_HEADINGS = new Set(['Setup', 'Slots']);
 
 /**
  * Headings #254 retired, and which must never come back.

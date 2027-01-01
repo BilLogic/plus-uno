@@ -244,6 +244,26 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | Name views by the rows they show: "All students", "Needs follow-up". | Views of different things in one strip. |
 | Name the scope in Search: "Search students". | A bare "Search". |
 
+## Examples
+
+- **Full** (Header rows). Title and actions, views and the format switch, then Search and three triggers.
+- **Filters applied** (Header rows). Applied triggers take the selected state; the row ends with the count and Reset filters.
+- **No views** (Header rows). Row 2 goes; the format switch joins the end of row 3.
+- **Views only** (Header rows). Nothing to search or filter, so row 3 goes.
+- **Title hidden** (Header rows). With one Section on the page and no actions, the page title is enough. The title stays as the Section's heading and accessible name but is not drawn, so the Section starts at its header rows. Pages with several Sections, and a Section with actions, keep the title row.
+- **Loading** (Header rows). The title, description, pills, actions, Search and triggers draw as skeleton shapes at their real size and position, with no text and nothing shown as disabled. The loaded header, above, is the same height.
+- **Many filters** (Header rows). Four or more categories go in one Filter menu after Search, never three triggers and More filters. Pass the count once a value is applied, and the row ends with it and Reset filters.
+- **Folded filters** (Header rows). When the triggers do not fit beside Search they fold into one Filter button that holds them; with room again they return beside Search.
+- **Rows selected** (Header rows). The header stays. The Dynamic table's head row becomes the bulk bar at its 40 height: the part-ticked select-all, "3 selected", up to three subtle compact actions and a …, all at the start. The checkboxes clear it, so it has no Clear. Which actions go in the bar, and their words, are the Common actions pattern.
+- **Narrow** (Header rows). At 600 wide the Primary is an icon-only primary Icon button named by its text, so the title row stays one row. The views scroll sideways and the format switch stays; Search takes row 3 and the triggers fold into one Filter button with a count.
+- **Subsection** (Header rows). Any header nests once. The title drops to the subsection size and its primary acts on it alone.
+- **Header combinations** (Header rows). Every case from the real Page header and Section: S1–S6 with several Sections, O1–O9 with one, and the modifiers M1–M3.
+- **Search** (Header rows). The Search field, a collapsible compact `SearchField`, grows left into a field. Esc clears it, a second Esc closes it, and it stays open while it holds text.
+- **Side at the end** (Side and detail). A summary beside the body with no fill. The header spans the full width; body and side split under it.
+- **Filter side at the start** (Side and detail). When filtering is the main job: "Reset filters" at the top and a count beside each category. The tiers are the Filtering pattern.
+- **Detail** (Side and detail). An inline expand: the disclosure row opens in place inside the Section and pushes the content below it down. Pointing at the row lifts the whole Card, open or closed. Queue pages open a floating Panel over the list instead.
+- **Header and table** (Section with a table). The Section header carries the title, the action, Search, the filters and the count; the table spans the Section under it and keeps no toolbar of its own.
+
 ## Props
 
 | Prop | Type | Default | Description |

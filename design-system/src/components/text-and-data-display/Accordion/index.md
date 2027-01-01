@@ -183,6 +183,20 @@ Same group: `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `Dy
 | Say the state in the summary: "Engaged · 2 tags". | Put a paragraph in the summary; it is cut to one line. |
 | Keep sibling headers parallel: all nouns, all the same case. | Mix "Goals", "How do I set goals?" and "SETTINGS". |
 
+## Examples
+
+- **Default** (Appearance). Separated: each item is its own container, with the first one open.
+- **Separated, grouped and flush** (Appearance). The default separated accordion; `appearance="grouped"`, one bordered box with dividers; and `flush`, which drops the box for an accordion inside a card or panel.
+- **With a leading slot and summary** (Appearance). `elemBefore` puts an avatar or icon before the title, and `summary` adds one line of subtle text under it. In the separated appearance the open body indents to the title.
+- **Overflow** (Appearance). A long title wraps; a long summary stays on one line and is cut with an ellipsis.
+- **Children** (Behavior). Items composed as children, beside the `items` array API.
+- **Always open and all collapsed** (Behavior). `multiple` lets several items stay open; with no default active key, every item starts collapsed.
+- **Disabled item** (State). A single item set to `disabled`. Which items are open is disclosure state, separate from the header's own states.
+- **Rest** (State). A closed trigger on the surface, chevron down.
+- **Expanded** (State). The header stays plain on the surface, chevron turned up. Press again to close.
+- **Expanded, grouped** (State). The grouped look keeps the selected ground under an open header.
+- **Disabled** (State). The header takes the disabled colors, is announced as disabled, and never opens.
+
 ## Props
 
 | Prop | Type | Default | Description |

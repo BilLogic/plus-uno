@@ -102,6 +102,13 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Keep the visible name beside the glyph: "Fractions with Maya". | A glyph alone where the kind is not obvious. |
 | Set `label=""` when the kind is already written beside it. | Leave both the label and the visible kind, so it reads twice. |
 
+## Examples
+
+- **Kinds** (Overview). Each kind is its own component — `SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon`, `NoteIcon` — not a shared component taking a glyph name.
+- **Sizes** (Size). `12` for inline text; `16` (the default) beside a title.
+- **Decorative** (Content). `label=""` marks the glyph decorative, for when the kind is already named beside it.
+- **Rest** (State). An object icon is a picture, not a control, so rest is its one state.
+
 ## Props
 
 | Prop | Type | Default | Description |

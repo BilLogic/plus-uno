@@ -97,7 +97,7 @@ const MERGED = {
   'ai-ui-foundations-color': 'ai-ui-foundations-look#foundation-color',
   'ai-ui-foundations-elevation': 'ai-ui-foundations-look#foundation-elevation',
   'ai-ui-foundations-motion': 'ai-ui-foundations-look#foundation-motion',
-  'ai-ui-components-button': 'components-buttons-button#keep-one-ai-button-to-a-region-for-an-action-that-calls-the-ai',
+  'ai-ui-components-button': 'components-buttons-button#use-one-ai-button-per-region',
   'ai-ui-components-skills-tag': 'ai-ui-components-prompt-input#skills-tag',
 };
 

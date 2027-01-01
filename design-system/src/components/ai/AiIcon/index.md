@@ -84,6 +84,14 @@ Same group: `AiChat` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 | Pair the icon with the verb: "Summarize". | An icon alone for an action that is not obvious. |
 | Use the icon that names the action. | Reuse one icon for a different action. |
 
+## Examples
+
+- **All icons** (Overview). Every icon at every size it is drawn in, light and dark.
+- **Close up** (Size). `size` is 16 by default. Generate and stop generating also have 12; another icon asked for 12 is drawn at 16 and warns.
+- **Labeled** (Content). `label` names the icon for assistive technology.
+- **Color** (Appearance). The shapes fill with `currentColor`; set the CSS `color` on the icon or its parent to change it.
+- **Rest** (State). Rest. An AI icon is a picture, not a control, so this is its one state.
+
 ## Props
 
 | Prop | Type | Default | Description |

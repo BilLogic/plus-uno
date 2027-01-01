@@ -149,6 +149,19 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton`
 | Use the same names as the page titles they lead to. | Rename a step between the tracker and its page. |
 | Give the nav a `label` that says what it tracks: "Reflection steps". | Keep the default when a page holds two trackers. |
 
+## Examples
+
+- **Default** (Status). Four steps: one visited, one current, one unvisited, one disabled.
+- **Clickable** (Status). Clicking a reachable step runs its action. Disabled steps are announced as unavailable and do nothing when pressed.
+- **Links** (Status). Steps with href render as real links while keeping arrow-key navigation across the tracker.
+- **Keyboard** (Status). One Tab stop enters the current step; arrow keys move between steps, and Enter or Space opens a reachable step.
+- **Completed** (Status). Every step visited but the last, which is current.
+- **Done and current** (Status). A finished task opened for review: `visited-current` marks the step in view as done, and the other steps stay `visited`.
+- **Orientation** (Size and layout). `orientation="vertical"` stacks the steps instead of laying them in a row.
+- **Spacing** (Size and layout). `spacing` sets the gap between steps: `spacious`, `default` or `compact`. In a row, the same gap sits on each side of the line.
+- **Rest** (State). The current step on the selected ground; a visited step carries the success check.
+- **Disabled** (State). The step takes the disabled ink and can't be opened.
+
 ## Props
 
 | Prop | Type | Default | Description |

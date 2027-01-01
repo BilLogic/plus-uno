@@ -178,6 +178,17 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 | List parents only; the page title names the current record. | Add the current record, a trailing arrow or the word “current”. |
 | Use real nouns: “Fall 2026”, “Lessons”. | Use “here”, “back” or “click”. |
 
+## Examples
+
+- **Full trail** (Appearance). Every level is a link to a parent; the current record is the page title.
+- **Two levels** (Appearance). Two parents.
+- **One level** (Appearance). A single parent reads in full and may take the whole row. It ends in an ellipsis only when it is longer than the row.
+- **Page item** (Behavior). A link to a parent.
+- **Separator** (Behavior). A slash between items by default; `separator` swaps the character.
+- **Overflow** (Behavior). Truncate: the trail stays on one line and a level too long ends in an ellipsis; its full text opens in a Tooltip.
+- **Fold** (Behavior). Five or more levels keep the root and the last two; the middle folds behind a "…" button that opens the hidden levels as links, in order.
+- **Rest** (State). Every level is a parent link in the link color.
+
 ## Props
 
 | Prop | Type | Default | Description |

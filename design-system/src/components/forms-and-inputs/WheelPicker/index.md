@@ -69,6 +69,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Row | `--control-lg`, `--body-default`, `--ds-text`, `--ds-text-subtle` |
 | Band | `--ds-background-selected`, `--radius-control-md` |
 
+## Examples
+
+- **Disabled** (State). The choice cannot change.
+
 ## Props
 
 | Prop | Type | Default | Description |

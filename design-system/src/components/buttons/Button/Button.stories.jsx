@@ -11,6 +11,7 @@ import Button, { BUTTON_APPEARANCES, BUTTON_SPACINGS } from './Button';
 import { CountTag, FooterActions, Icon, SectionMessage } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 const icons = {
     'none': null,
     'plus': 'plus',
@@ -88,14 +89,14 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Button, {
         children: { table: { disable: true } },
         onClick: { table: { disable: true } },
         // CONTENT
         text: {
             control: 'text',
-            description: 'The label. Children work too.',
-            table: { category: 'Content' }
+            description: 'The label. `children` works too, and `text` wins if both are set.',
+            table: {}
         },
         iconBefore: {
             // The prop takes any glyph name or node; the options are example glyphs.
@@ -104,7 +105,7 @@ export default {
             options: Object.keys(icons),
             mapping: icons,
             description: 'A Font Awesome Free glyph name, or a node, before the label.',
-            table: { category: 'Content' }
+            table: {}
         },
         iconAfter: {
             // The prop takes any glyph name or node; the options are example glyphs.
@@ -113,7 +114,7 @@ export default {
             options: Object.keys(icons),
             mapping: icons,
             description: 'A Font Awesome Free glyph name, or a node, after the label.',
-            table: { category: 'Content' }
+            table: {}
         },
 
         // DESIGN
@@ -121,44 +122,44 @@ export default {
             control: 'select',
             options: BUTTON_APPEARANCES,
             description: 'The visual style.',
-            table: { category: 'Design' }
+            table: {}
         },
         spacing: {
             control: 'inline-radio',
             options: BUTTON_SPACINGS,
-            description: 'Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers.',
-            table: { category: 'Design' }
+            description: 'Height and padding. `default` is 32 high, `compact` 24 for tight places, and `spacious` 48 for modal and panel footers.',
+            table: {}
         },
         shouldFitContainer: {
             control: 'boolean',
             description: 'Stretches the button to the width of its container, with the label centered.',
-            table: { category: 'Design' }
+            table: {}
         },
 
         // BEHAVIOR
         disabled: {
             control: 'boolean',
-            description: 'Prevents interaction. Avoid it; see Usage.',
-            table: { category: 'Behavior' }
+            description: 'Stops the button taking a press. Prefer leaving it enabled and explaining what is missing when pressed.',
+            table: {}
         },
         isSelected: {
             control: 'boolean',
-            description: 'Marks the button selected and sets `aria-pressed`.',
-            table: { category: 'Behavior' }
+            description: 'Marks the button selected and sets `aria-pressed`, or `aria-current` with `role="link"`.',
+            table: {}
         },
         isLoading: {
             control: 'boolean',
-            description: 'Shows a spinner in place of the label and blocks interaction.',
-            table: { category: 'Behavior' }
+            description: 'Shows a spinner in place of the label and takes no press.',
+            table: {}
         },
         href: {
-            table: { disable: true, category: 'Behavior' }
+            table: { disable: true, }
         },
         target: {
-            table: { disable: true, category: 'Behavior' }
+            table: { disable: true, }
         },
         type: {
-            table: { disable: true, category: 'Behavior' }
+            table: { disable: true, }
         },
 
         // DEVELOPMENT
@@ -176,7 +177,7 @@ export default {
         as: {
             table: { disable: true, category: 'Development' }
         }
-    }
+    })
 };
 
 /**
@@ -686,9 +687,9 @@ AnchorHref.play = async ({ canvas }) => {
 };
 
 const ANATOMY_PARTS = [
-    { selector: '[data-testid="button-anatomy"]', label: 'Container', side: 'top', at: 'start', holds: true },
-    { selector: '[data-testid="button-anatomy"] .plus-btn-visual--before', label: 'Icon before', side: 'start', at: 'middle' },
-    { selector: '[data-testid="button-anatomy"] .plus-btn-text', label: 'Label', side: 'top', at: 'middle' },
+    { selector: '[data-testid="button-anatomy"]', label: 'Container', side: 'start', at: 'middle', holds: true },
+    { selector: '[data-testid="button-anatomy"] .plus-btn-visual--before', label: 'Icon before', side: 'top', at: 'middle' },
+    { selector: '[data-testid="button-anatomy"] .plus-btn-text', label: 'Label', side: 'top', at: 'middle', outsetX: -1 },
     { selector: '[data-testid="button-anatomy"] .plus-btn-visual--after', label: 'Icon after', side: 'end', at: 'middle' },
 ];
 
@@ -696,7 +697,7 @@ const ANATOMY_PARTS = [
 export const Anatomy = {
     render: () => (
         <LiveAnatomy live scrollable width={280} title="A button with its container, leading icon, label and trailing chevron numbered" parts={ANATOMY_PARTS}>
-            <div data-anatomy-bare style={{ display: 'flex', justifyContent: 'center', padding: 'var(--pad-y-lg) var(--pad-x-lg)' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--pad-y-lg) var(--pad-x-lg)' }}>
                 <Button
                     testId="button-anatomy"
                     text="Session options"

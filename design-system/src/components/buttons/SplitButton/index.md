@@ -133,6 +133,15 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Use sentence case on both halves. | Title case or all capitals. |
 | List the alternatives in the menu in the same voice as the main action: "Publish and notify". | Menu items that are not variations of the main action. |
 
+## Examples
+
+- **Default** (Layout). A main action beside an angle that opens related actions.
+- **Appearance** (Layout). Match appearance on both children.
+- **Spacing** (Layout). Match spacing on both children.
+- **Menu open** (State). The angle shows the menu is open.
+- **States** (State). Selected, disabled and loading.
+- **Truncate** (Overflow). The action's label ends in an ellipsis; the menu button keeps its size and place.
+
 ## Props
 
 | Prop | Type | Default | Description |

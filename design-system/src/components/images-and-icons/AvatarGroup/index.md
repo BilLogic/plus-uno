@@ -105,6 +105,17 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | Name the group for what it holds: "Session attendees". | "Avatars" or "People", which names the picture, not the set. |
 | Let `+n` count only the people left out. | Write your own count in the label; it will drift from the menu. |
 
+## Examples
+
+- **Sizes** (Overview). Six sizes, the same as `Avatar`. 16 to 40 are the Media sizes; 96 and 128 are for profiles.
+- **Covered initials** (Overview). Avatars overlap by an eighth, and covered letters move toward the part that shows. The `+n` is on top, so its number stays in the middle.
+- **Group types** (Shape and color). Each avatar keeps its type's shape and color. The `+n` is square when everyone in the row is.
+- **Group size and shape** (Shape and color). A size or shape set on the group wins over each avatar's own.
+- **Group fits** (Group). Within `max` there is no `+n`.
+- **Overflow** (Group). Collapse: past the maximum the rest fold into a +n. Select +n to open the menu of hidden people, each listed by name; a long name ends in an ellipsis with its full text in a Tooltip.
+- **Rest** (State). The `+n` is the only part of the group that is a control.
+- **Disabled** (State). With nothing to fold there is no control at all.
+
 ## Props
 
 | Prop | Type | Default | Description |

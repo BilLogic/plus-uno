@@ -148,6 +148,21 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Add "None" when a person may decline every option, "Other" when the list cannot be complete. | Force an answer that does not fit. |
 | Say what to do in an error: "Select an option". | "Required" or "Invalid". |
 
+## Examples
+
+- **Options** (Content). Concise labels in a logical order, stacked. Radios that share a name form a group.
+- **Description and card** (Content). A description under the label, and the card appearance for options that need more room.
+- **Soft** (Content). `appearance="soft"` draws a neutral row without a visible radio dot; selection shows the selected fill, 1px selected border, and trailing check.
+- **Choice tiles** (Tile appearance). `appearance="tile"` draws a 224px pictured tile; the chosen tile takes a 2px selected border and selected fill with no visible dot.
+- **Unselected** (State). The resting circle.
+- **Selected** (State). A ring and a dot in the selected color, with the surface between them.
+- **Required** (State). Draws the marker and requires an answer natively.
+- **Invalid** (State). A danger edge on the unselected radios. A selected radio keeps its ring and dot.
+- **Read-only** (State). Focusable, full contrast, and the answer does not change.
+- **Disabled** (State). The disabled fill. The radio leaves the tab order.
+- **Disabled with a reason** (State). The option's description says what to do first and stays at full contrast.
+- **Wrap** (Overflow). A label longer than its line takes more lines beside the circle, which keeps its size.
+
 ## Props
 
 | Prop | Type | Default | Description |

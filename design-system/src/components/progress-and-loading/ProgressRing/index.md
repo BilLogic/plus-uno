@@ -130,6 +130,19 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 | Name what is progressing in `label`: "Uploading session-recording.mp4". | Use a generic "Progress" label when several rows upload at once. |
 | Keep visible status text concise beside the ring: "Uploading · 64%". | Place numbers inside the ring itself. |
 
+## Examples
+
+- **Default** (Appearance). A brand-bold arc on a neutral track, starting at twelve o'clock and filling clockwise.
+- **Inverse** (Appearance). Reads on a bold or colored background.
+- **Zero** (Progress values). At 0, only the neutral track shows, with no stray cap dot.
+- **Partial** (Progress values). A known share done, drawn with a round cap.
+- **Complete** (Progress values). At 100, the brand-bold arc closes the full circle.
+- **Clamped bounds** (Progress values). Values below `0` or above `100` clamp on both the drawn arc and `aria-valuenow`.
+- **16** (Size and layout). The default. Pairs with compact inline text or a 16 icon slot.
+- **24** (Size and layout). Pairs with a 24 icon slot.
+- **With inline text** (Size and layout). The ring carries no text inside its center; put the status and percent beside it.
+- **Rest** (State). A determinate 16 ring at 64%.
+
 ## Props
 
 | Prop | Type | Default | Description |

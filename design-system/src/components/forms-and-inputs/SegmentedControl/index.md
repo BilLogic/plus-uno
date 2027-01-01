@@ -119,6 +119,17 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Keep each label to one or two words in sentence case: "Table", "Cards". | Sentence-length labels. |
 | Order the segments the way people read the choice, smallest to largest. | An arbitrary order. |
 
+## Examples
+
+- **Text** (Content). Two to five segments with short, parallel labels. The first is selected until the person picks another.
+- **Icon and text** (Content). An icon before the label helps a person find a segment at a glance.
+- **Icon only** (Content). Up to six segments. The label is the accessible name and opens in a Tooltip on hover and focus.
+- **Spacing** (Size and width). Default is 32 high. Compact is 24.
+- **Fit container** (Size and width). The segments share the width of a narrow container equally.
+- **Selected** (State). The selected segment sits on a raised indicator with a neutral edge, on a neutral track. Its label is the strong ink; the others are subtle.
+- **Disabled** (State). The whole control, or one segment, leaves the tab order and takes the disabled ink.
+- **Truncate** (Overflow). Segments that do not fit shrink, each label ending in an ellipsis. The control stays on one line.
+
 ## Props
 
 | Prop | Type | Default | Description |

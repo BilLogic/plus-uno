@@ -116,6 +116,13 @@ Same group: `Breadcrumb` · `CommandMenu` · `NavigationMenu` · `Pagination` ·
 | Write it in sentence case, without ending punctuation inside the link. | Add an arrow or “>” to the text; the glyph does that job. |
 | Warn about a new window with `isOpenInNewWindow`. | Say “(opens in new tab)” in the text yourself. |
 
+## Examples
+
+- **Default, subtle and inverse** (Appearance). `default` on the page background, `subtle` on a muted surface, `inverse` on a dark or colored fill.
+- **New window** (Behavior). `isOpenInNewWindow` adds the glyph, appends "(opens in a new tab)" to the accessible name, and defaults `target` to `_blank` with a safe `rel`.
+- **Link preview** (Behavior). Put the link in a `Popup` with `hover` and `focus` triggers (and no `click`). The preview opens on hover or keyboard focus, and pressing the link still follows it.
+- **Rest** (State). Default is link-colored and underlined; subtle is body ink with no underline; inverse is inverse ink.
+
 ## Props
 
 | Prop | Type | Default | Description |

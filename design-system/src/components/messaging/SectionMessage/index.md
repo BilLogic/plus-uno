@@ -173,6 +173,24 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Keep the description to what the person needs to act. | Explain background the person does not need. |
 | Write actions as verbs: "Reschedule", "Get help". | Use "click here" as link text. |
 
+## Examples
+
+- **Primary** (Appearance). The default, on the brand's subtlest ground.
+- **Secondary** (Appearance). A neutral ground for a plain notice.
+- **Success** (Appearance). A confirmation, with the filled circle-check icon.
+- **Danger** (Appearance). Something failed, with the circle-exclamation icon.
+- **Warning** (Appearance). A caution, with the triangle-exclamation icon.
+- **Info** (Appearance). Something worth knowing, with the circle-info icon.
+- **Leading icon** (Appearance). The style's default icon, replaced by name or node, or removed with icon={false}.
+- **Ground and text** (Appearance). Each style's ground with the same text color for the title, body and link.
+- **Content structure** (Size and layout). The title and message layout inside the shell.
+- **Dismiss placement** (Size and layout). The × centers on the first line of text and stays there when the text wraps.
+- **Overflow** (Size and layout). Wrap: a title and a message longer than the section message take more lines and never end in an ellipsis; the dismiss button keeps its place.
+- **Content** (Behavior). With a title, body only, non-dismissible, rich content and actions.
+- **Actions** (Behavior). Up to two link-button actions after the body, with a divider between them.
+- **Dismiss button** (Behavior). The shared CloseButton, centered on the first line of text.
+- **Rest** (State). The warning ground, with the leading icon in the warning icon token.
+
 ## Props
 
 | Prop | Type | Default | Description |

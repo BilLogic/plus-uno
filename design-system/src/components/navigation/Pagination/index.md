@@ -171,6 +171,16 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Side
 | Number pages from 1. | Start at 0 or show a range such as 1–10. |
 | Use it for lists with a stable order. | Use it for a feed that keeps loading. |
 
+## Examples
+
+- **Icon and text** (Appearance). Previous and Next as a caret (`navigator="icon"`) or as their labels (`navigator="text"`).
+- **Spacing** (Size and layout). Default draws 32 high; compact draws 24.
+- **Steps in place** (Size and layout). Every number is as wide as the last page's, so Previous and Next hold their places on every page.
+- **Rest** (State). Pages in subtle ink on the surface; the current page is named by `aria-current`.
+- **Current** (State). The selected fill and ink in medium weight; no hover step of its own.
+- **Disabled** (State). Previous on the first page keeps its tab stop, takes the disabled ground and ink, and does nothing.
+- **First, middle and last page** (State). Previous is disabled on the first page and Next on the last; both are enabled between.
+
 ## Props
 
 | Prop | Type | Default | Description |

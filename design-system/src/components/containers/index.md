@@ -16,13 +16,12 @@ authored half, counted rather than assumed.
   - For a bare fill and elevation, use `Page`.
   - For a region inside the content, use `Section`.
   - For a short task that keeps the page in view behind it, use `Modal`. A multi-step task runs in the Sidebar's inner mode.
-- **[Modal](Modal/index.md)** — Use a Modal when the next step has to happen before anything else can: a confirm, a rare critical task with fewer than five fields, something to read before going on. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
-  - For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
-  - For a small aside anchored to a control, use `Popup`.
+- **[Modal](Modal/index.md)** — Use a Modal for a confirm, a rare critical task with fewer than five fields, or something to read first. It is always centered over a Blanket. A Panel that needs full attention becomes a Modal.
+  - For a row's details or filters or a short edit beside the page, use `Panel`, floating. Under 768 wide it covers the page.
+  - For a menu or a list or a short aside on a control, use `Popup`. It holds no form and closes on a press outside.
   - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
-  - For a long or stepped task, use `Frame`.
-  - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
-  - For the dialog panel itself with no Blanket or modal behavior, use `Dialog`.
+  - For a long or sectioned task, use `Frame` with a multi-step task. A one-screen task stays a Modal.
+  - For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner. A `Flag` reports what already happened, such as a save, and needs no reply.
 - **[Page](Page/index.md)** — Use Page for the content of every default Frame. It carries the page header, the one h1, and the Sections under it. The default type caps the grid at 1232; full width is for a page that fills the window, such as chat, a board or a wide table; reading caps it at 864 for text people read through. A page about progress, such as Onboarding, opens on the one thing to do next, with its Primary.
   - For one task that takes the whole window, use `Frame`.
   - For a region of the page with its own heading, use `Section`.

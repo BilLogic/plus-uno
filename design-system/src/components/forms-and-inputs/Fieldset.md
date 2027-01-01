@@ -113,6 +113,14 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 | Say what to do in the error: "Choose at least one." | "Required" or "Invalid". |
 | Keep the legend short enough to read as a heading. | A paragraph of instructions in the legend. |
 
+## Examples
+
+- **Default** (Content). A legend over a set of fields.
+- **Checkbox group** (Content). The same composition groups a set of checkboxes.
+- **Required** (State). Appends "(required)" in plain text when required fields are the minority; required announces the group to screen readers either way.
+- **Invalid** (State). One error message for the whole group, announced when it appears.
+- **Disabled** (State). Nothing in the group can be used, by a person or an agent. The rule: Disabled.
+
 ## Props
 
 | Prop | Type | Default | Description |

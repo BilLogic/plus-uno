@@ -91,6 +91,14 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | --- | --- |
 | Use clear, short labels that fit on one line at typical widths. | Pack multi-sentence explanations or extra controls into a sortable row. |
 
+## Examples
+
+- **Rest** (State). Rows sit flush with no gap, with a visible drag handle at the start of every row.
+- **Disabled** (State). Disabled rows and disabled lists switch text and icons to disabled tokens with no hover fill.
+- **Dragging** (State). Pointer dragging lifts the row in place with an overlay shadow and draws a drop line at the target edge.
+- **Keyboard moving** (State). Keyboard moving shifts the row live to its new position with the hover fill and updated numbers.
+- **Wrapping in a narrow column** (Overflow). Long labels wrap inside the row and grow the row height without horizontal overflow. The handle, number and remove button stay on the first line.
+
 ## Props
 
 | Prop | Type | Default | Description |

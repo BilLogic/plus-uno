@@ -131,6 +131,21 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar`
 | Use short one- or two-word names for top-level links and groups. | Write full sentences in the top navigation bar. |
 | Write concise one-line descriptions when links need extra context. | Repeat the link label inside its description. |
 
+## Examples
+
+- **Small screen** (Size and layout). Moves links into one Menu button with collapsible groups when the row does not fit. Descriptions are left out.
+- **Small screen closed** (Size and layout). Keeps the logo, end action, and Menu button aligned when collapsed.
+- **Small screen with long names** (Size and layout). Wraps long group and link names inside the narrow menu without overflowing.
+- **Keyboard navigation** (Behavior). Arrow keys open a group, move through its links, and Escape closes back to the button.
+- **Hover** (Behavior). Resting the pointer on a group opens its panel, moving to the next group swaps it, and leaving closes it.
+- **Rest** (State). Closed bar showing plain links, group buttons, logo, and Log in action.
+- **Open** (State). Plain links inside a panel hug their text width without extra description lines.
+- **Current page** (State). The current link in the row has the selected fill and an edge.
+- **Current page in panel** (State). The current page has the selected fill, an edge and a medium label.
+- **Disabled** (State). A disabled group button takes the disabled colors and its panel does not open.
+- **Long names** (Overflow). Wraps long labels inside the panel's maximum width so no row overflows.
+- **Many links** (Overflow). A panel taller than the space under it scrolls.
+
 ## Props
 
 | Prop | Type | Default | Description |
