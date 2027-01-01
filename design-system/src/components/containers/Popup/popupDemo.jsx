@@ -27,9 +27,10 @@ const STAGE_PAD = 'var(--page-pad)';
  * @param {number} props.height  the stage's height: docs geometry, in px
  * @param {'start'|'center'|'end'} [props.side]  where on the bar the trigger sits
  * @param {boolean} [props.cut]  the picture is of a layer running off the page: the stage cuts it
+ * @param {boolean} [props.framed]  the stage's edge is part of what the picture teaches, so a Do and Don't well draws it
  * @param {'start'|'end'} [props.align]  whether the bar sits at the top of the stage or the bottom, where a layer has no room below
  */
-export const PopupStage = ({ height, side = 'start', align = 'start', cut, children }) => {
+export const PopupStage = ({ height, side = 'start', align = 'start', cut, framed = cut, children }) => {
     const [mount, setMount] = useState(null);
     // A held-open picture shows the open layer, not the focus ring a real open moves into it.
     useEffect(() => {
@@ -44,6 +45,7 @@ export const PopupStage = ({ height, side = 'start', align = 'start', cut, child
             ref={setMount}
             data-popup-stage
             data-docs-cut={cut || undefined}
+            data-stage-framed={framed || undefined}
             style={{
                 position: 'relative',
                 overflow: 'hidden',

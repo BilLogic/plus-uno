@@ -28,7 +28,9 @@ export const CaseSurface = React.forwardRef(function CaseSurface(
     { children, border = 'all', padding = 'md', surface = true, className = '', style, ...rest },
     ref,
 ) {
-    const classes = className ? `sb-unstyled ${className}` : 'sb-unstyled';
+    // A drawn page frame fills a Do and Don't well, so the two of a pair match (docs-rhythm.css).
+    const own = surface && border === 'all' ? 'sb-unstyled docs-case-surface' : 'sb-unstyled';
+    const classes = className ? `${own} ${className}` : own;
     return (
         <div
             ref={ref}

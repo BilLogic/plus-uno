@@ -54,17 +54,17 @@ export const CODE = showCode(examplesSource, [
 ]);
 
 /** A stage that holds the example's layer open inside its own box, with room under the trigger. */
-const Held = ({ side, cut, height = MENU_STAGE, children }) => (
+const Held = ({ side, cut, framed, height = MENU_STAGE, children }) => (
     // One width for every well: a well narrower than it scales the picture, so the open layer stays inside.
     <FitStage width={HELD_STAGE} reflow={false}>
-        <PopupStage height={height} side={side} cut={cut}>
+        <PopupStage height={height} side={side} cut={cut} framed={framed}>
             {(mount) => <OverlayContainer container={mount} boundary={null}>{children}</OverlayContainer>}
         </PopupStage>
     </FitStage>
 );
 
 /** More sits at the end of the bar, so its menu aligns to its end edge and grows into the page. */
-export const EndAligned = () => <Held side="end">{open(Example.EndAligned())}</Held>;
+export const EndAligned = () => <Held side="end" framed>{open(Example.EndAligned())}</Held>;
 
 /** An end trigger with a start-aligned menu: it runs off the edge of the page. */
 export const StartAlignedAtEnd = () => <Held side="end" cut>{open(Example.StartAlignedAtEnd())}</Held>;
@@ -76,7 +76,8 @@ export const AsWideAsTrigger = () => <Held>{open(Example.AsWideAsTrigger())}</He
 export const NarrowerThanTrigger = () => <Held>{open(Example.NarrowerThanTrigger())}</Held>;
 
 /** A content Popup at 4-col, the cap. */
-export const AtCap = () => <Held>{open(Example.AtCap())}</Held>;
+// As tall as the long read beside it, so the two triggers sit level.
+export const AtCap = () => <Held height={LONG_READ_STAGE}>{open(Example.AtCap())}</Held>;
 
 /** A long read in a Popup: three paragraphs at the cap. */
 export const LongReadInPopup = () => <Held height={LONG_READ_STAGE}>{open(Example.LongReadInPopup())}</Held>;
