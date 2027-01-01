@@ -1,16 +1,27 @@
 // Docs-only window chrome for Storybook. App color, semantic and spacing
 // tokens only; the traffic lights are the one macOS-fixed artwork, drawn
-// from the accent tokens. The outline is an outline, not a border, so the
-// page inside keeps its width and left edge.
+// from the accent tokens. The edge is drawn over the window, not as a border,
+// so the page inside keeps its width and left edge, and a positioned surface
+// in the page (a Frame's) cannot paint over it.
 .plus-browser-frame {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     width: 100%;
     background: var(--ds-surface);
-    outline: var(--border-width-default) solid var(--ds-border);
-    outline-offset: calc(-1 * var(--border-width-default));
     border-radius: var(--radius-xl);
     overflow: hidden;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: var(--layer-navigation);
+        border: var(--border-width-default) solid var(--ds-border);
+        border-radius: inherit;
+        pointer-events: none;
+    }
 }
 
 // Type, icon and selection rules sit on the chrome alone, so the framed page inherits nothing.
