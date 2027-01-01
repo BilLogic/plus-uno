@@ -144,9 +144,16 @@ export const REMOVE_A_TUTOR = {
         },
         {
             number: 2,
-            text: 'In the confirmation Modal, review which sessions go to fill-ins and click Remove tutor (or Try again if removal fails). Back on the Tutors list, a Flag says who was removed and how many weekly seats go to fill-ins; it has no Undo, because the Modal asked first.',
+            text: 'In the confirmation Modal, review which sessions go to fill-ins and click Remove tutor (or Try again if removal fails).',
             screen: 'Admin/Tutors/Detail',
             state: 'RemoveTutor',
+            parts: [],
+        },
+        {
+            number: 3,
+            text: 'Back on the Tutors list, a Flag says who was removed and how many weekly seats go to fill-ins; it has no Undo, because the Modal asked first.',
+            screen: 'Admin/Tutors/Overview',
+            state: 'TutorRemoved',
             parts: [],
         },
     ],
@@ -531,7 +538,7 @@ export const CHECK_A_TEACHERS_ROSTER = {
             number: 1,
             text: 'On All students, filter by Teacher. The line above the table says when that teacher last checked the roster. Select Email it, and the line says it was sent.',
             screen: 'Admin/Students/Overview',
-            state: 'OneTeachersRoster',
+            state: 'WhitakersRoster',
             parts: ['Roster table'],
         },
         {
@@ -638,7 +645,7 @@ export const RESOLVE_DUPLICATE_STUDENTS = {
             number: 1,
             text: 'In Roster requests, filter Type to Possible duplicate and select one.',
             screen: 'Admin/Students/Overview',
-            state: 'RosterRequests',
+            state: 'DuplicateRequests',
             parts: ['Requests table'],
         },
         {

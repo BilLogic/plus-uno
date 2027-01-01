@@ -14,7 +14,7 @@ As a supervisor, I want to compare two records before I combine them so that one
 
 1. In Roster requests, filter Type to Possible duplicate and select one.
    - **Screen:** Admin/Students/Overview
-   - **State:** `RosterRequests`
+   - **State:** `DuplicateRequests`
    - **Parts:** Requests table
 
 2. Compare the two records side by side and pick which one stays. The line under it says what that record ends up with. Select Combine, or Keep separate if they are two people.

@@ -92,6 +92,16 @@ export const Current = {
     },
 };
 
+/** "Period:" open, listing the two-week periods. */
+export const PeriodOpen = {
+    name: 'Feedback: the period select open',
+    play: async ({ canvasElement }) => {
+        const button = await within(canvasElement).findByRole('button', { name: /^Period: / });
+        await userEvent.click(button);
+        await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'true'));
+    },
+};
+
 /** An AI item open on why, the meter, the excerpt from the session and the rating. */
 export const ItemOpen = {
     name: 'Feedback: an AI item open',

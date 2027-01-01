@@ -483,6 +483,17 @@ export const SignedUp = {
     },
 };
 
+/** After sign-up, further down: the new Tuesdays in the Schedule, tagged New. */
+export const SignedUpInSchedule = {
+    name: 'Signed up: the new Tuesdays in the Schedule',
+    args: SignedUp.args,
+    play: async (context) => {
+        await SignedUp.play(context);
+        const added = bodyRows(within(context.canvasElement), 'Your sessions').filter((row) => within(row).queryByText('New'));
+        added[added.length - 1].scrollIntoView({ block: 'center' });
+    },
+};
+
 /**
  * View in schedule closes the signed-up Flag and opens Mine on the Calendar
  * at the first week of new Tuesdays, with focus on the first; Add to calendar

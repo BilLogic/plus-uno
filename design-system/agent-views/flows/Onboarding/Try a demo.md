@@ -18,7 +18,7 @@ As a visitor, I want to pick a Supervisor or Tutor demo view so that I can explo
 
 2. Demo visitor selects supervisor in the demo picker and continues to Home in the supervisor view with supervisor banner, or clicks Back, returning to the Log in screen with focus returned to the Try a demo button.
    - **Screen:** Login/Try a demo
-   - **State:** `Demo`
+   - **State:** `SupervisorPicked`
    - **Parts:** none
 
 ## Done when

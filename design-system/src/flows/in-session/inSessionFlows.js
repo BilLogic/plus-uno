@@ -600,7 +600,7 @@ export const REASSIGN_STUDENTS_WHEN_A_TUTOR_IS_MISSING = {
             title: 'Tell the tutors',
             text: "Tell the tutors named in the message, in Zoom, that their lists changed. Copy assignments gives the new rooms; only moved students get another.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
-            state: 'Reassigned',
+            state: 'ReassignedThenInZoom',
             parts: ['Assignments section'],
         },
         {

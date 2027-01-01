@@ -57,10 +57,17 @@ export const SIGN_UP_FOR_A_WEEKLY_SLOT = {
         },
         {
             number: 2,
-            text: 'For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms, the slot leaves Open to you and its Tuesdays show in the Schedule tagged New.',
+            text: 'For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms and the slot leaves Open to you.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'SignedUp',
             parts: ['Sign-up modal'],
+        },
+        {
+            number: 3,
+            text: 'The new Tuesdays show in your Schedule, tagged New.',
+            screen: 'Toolkit/Sessions/Overview',
+            state: 'SignedUpInSchedule',
+            parts: ['Sessions table'],
         },
     ],
     doneWhen: 'Done when the confirmation Flag appears ("You\'re signed up for Tuesdays") and the session is added to the schedule.',
@@ -482,7 +489,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
             title: 'Review tutor roster',
             text: 'Review the Tutor roster seat count, likely students, and open To do items on Home.',
             screen: 'Home/Overview',
-            state: 'Lead',
+            state: 'LeadRoster',
             parts: ['To do section', 'Students card'],
         },
         {

@@ -25,7 +25,7 @@ Record, RecordMenu, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveT
 - [Find a tutor and open their record](../../../Program-administration/Find a tutor and open their record.md) — Happy path; 2 steps
 - [See a tutor's attendance](../../../Program-administration/See a tutor's attendance.md) — Happy path; 2 steps
 - [Edit a tutor's profile](../../../Program-administration/Edit a tutor's profile.md) — Happy path; 3 steps
-- [Remove a tutor](../../../Program-administration/Remove a tutor.md) — Happy path; 2 steps
+- [Remove a tutor](../../../Program-administration/Remove a tutor.md) — Happy path; 3 steps
 - [Make a tutor a lead tutor](../../../Program-administration/Make a tutor a lead tutor.md) — Happy path; 1 step
 - [Move a tutor to another supervisor](../../../Program-administration/Move a tutor to another supervisor.md) — Happy path; 1 step
 

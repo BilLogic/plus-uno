@@ -8,13 +8,13 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Tutors: a supervisor's roster of tutors, listed by last name.
 
-**Summary:** main container `Frame`; 26 states; 0 parts.
+**Summary:** main container `Frame`; 27 states; 0 parts.
 
 **Source:** `design-system/src/flows/admin/tutors/`
 
 ## States
 
-MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, BulkSelection, EmailsCopied, EmailsNotCopied, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, AddOneTutor, FieldErrors, DuplicateEmail, AddDidntWork, ChooseACSV, ReadingTheFile, RowsNeedAttention, Done, AddedOneTutor
+MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, BulkSelection, EmailsCopied, EmailsNotCopied, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, AddOneTutor, FieldErrors, DuplicateEmail, AddDidntWork, ChooseACSV, ReadingTheFile, RowsNeedAttention, Done, AddedOneTutor, TutorRemoved
 
 ## Parts
 
@@ -25,6 +25,7 @@ No parts declared.
 - [Add tutors](../../../Application/Add tutors.md) — Variant; 3 steps
 - [Fix the rows a CSV import skipped](../../../Application/Fix the rows a CSV import skipped.md) — Exception; 3 steps
 - [Find a tutor and open their record](../../../Program-administration/Find a tutor and open their record.md) — Happy path; 2 steps
+- [Remove a tutor](../../../Program-administration/Remove a tutor.md) — Happy path; 3 steps
 - [Remind tutors who owe work](../../../Program-administration/Remind tutors who owe work.md) — Happy path; 3 steps
 - [Export the tutor list](../../../Program-administration/Export the tutor list.md) — Happy path; 2 steps
 - [Email tutors](../../../Program-administration/Email tutors.md) — Happy path; 3 steps

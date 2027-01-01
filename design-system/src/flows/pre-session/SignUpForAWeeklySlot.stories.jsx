@@ -47,12 +47,14 @@ export const SignUpForAWeeklySlot = {
         const step2 = canvas.getByTestId('step-row-2');
         await expect(step1).toBeInTheDocument();
         await expect(step2).toBeInTheDocument();
+        const step3 = canvas.getByTestId('step-row-3');
 
         // 3. Each row holds the screen in the state the step reaches, as that state's own story
-        const shown = [step1, step2].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
+        const shown = [step1, step2, step3].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
             'screens-toolkit-sessions-overview--open-to-you-schedule',
             'screens-toolkit-sessions-overview--signed-up',
+            'screens-toolkit-sessions-overview--signed-up-in-schedule',
         ]);
 
         // Done when text

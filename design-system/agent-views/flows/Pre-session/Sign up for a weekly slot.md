@@ -17,10 +17,15 @@ As a tutor, I want to sign up for a weekly slot so that I can add sessions that 
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
-2. For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms, the slot leaves Open to you and its Tuesdays show in the Schedule tagged New.
+2. For a weekly slot, click Sign up. One Modal shows when, the dates, who is on it and whether it fits the week; click Sign up. If the last spot filled meanwhile, the same Modal says so and See other slots returns to Open to you. After sign-up a Flag confirms and the slot leaves Open to you.
    - **Screen:** Toolkit/Sessions/Overview
    - **State:** `SignedUp`
    - **Parts:** Sign-up modal
+
+3. The new Tuesdays show in your Schedule, tagged New.
+   - **Screen:** Toolkit/Sessions/Overview
+   - **State:** `SignedUpInSchedule`
+   - **Parts:** Sessions table
 
 ## Done when
 
