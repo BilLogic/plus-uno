@@ -24,6 +24,11 @@ export default {
 
 const frame = { maxWidth: 712 }; // docs-literal
 const RAW = 'maya quiet in wrd probs. paper?? got all 3 rt i think. needs more w/ 2 step';
+/** A note that keeps what the reader types. */
+const Typing = (props) => {
+    const [value, setValue] = useState(RAW);
+    return <AiNoteCleanup {...props} value={value} onValueChange={setValue} />;
+};
 const SEGMENTS = [
     { id: 'name', from: 'maya', to: 'Maya' }, ' quiet in ',
     { id: 'words', from: 'wrd probs.', to: 'word problems.' }, ' paper?? ',
@@ -143,7 +148,7 @@ NoNote.play = async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('button', { name: /Tidy up/ })).toBeNull();
 };
 
-export const Interactive = (args) => <div style={frame}><AiNoteCleanup {...args} value={RAW} onValueChange={() => {}} segments={SEGMENTS} /></div>;
+export const Interactive = (args) => <div style={frame}><Typing {...args} segments={SEGMENTS} /></div>;
 Interactive.args = { status: 'idle', step: 0, label: 'Session note' };
 Interactive.play = async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText('Session note')).toBeVisible();

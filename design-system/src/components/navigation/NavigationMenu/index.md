@@ -16,9 +16,10 @@ A website's main links, with groups that open as panels. Collapses into a single
 
 ## Usage
 
-Use `NavigationMenu` in the top header of a public PLUS site, where visitors move between overview pages and topic groups. No PLUS screen uses it yet.
+Use `NavigationMenu` for the top header of a public PLUS site, where visitors move between overview pages and topic groups.
+No PLUS screen uses it yet.
 
-When the row does not fit the available width, the links move into one Menu button and each group opens in place. An open panel closes, and focus in the row moves to Menu. `value` controls which group panel is open in the row and does not open a group inside the small menu.
+When the row does not fit, the links move into one Menu button and each group opens in place.
 
 ## Motion
 
@@ -59,7 +60,56 @@ A group's name opens a panel and is not itself a link, so visitors need an overv
 
 Reserve `elemAfter` for a single primary action like Log in so the header stays uncluttered.
 
+## Accessibility
+
+| Key | Result |
+| --- | --- |
+| Left and Right arrows | Move along the top row. |
+| Down arrow (on a group) | Opens its panel and focuses the first link. |
+| Up and Down arrows | Move through links inside an open panel. |
+| Home and End | Jump to the first or last item. |
+| Tab | Walks through the open panel and continues to the next item in the bar. |
+| Escape | Closes the open panel or the small menu and returns focus to the button that opened it. |
+
+- **Navigation landmark.** Renders real links inside a navigation landmark, never menu or menuitem roles. Name the landmark with `label` when a page has more than one navigation region.
+- **Collapse and expand.** When the menu collapses, any open panel closes and focus in the row passes to the Menu button. When it expands again, focus passes to the navigation row.
+- **Touch and hover.** Tapping or clicking opens a group on touch and pointer devices. Hover is an extra on desktop, never the only way to open a panel.
+- **Reduced motion.** With reduced motion enabled, panel transitions keep only a simple fade.
+
+## Related
+
+- `Sidebar`: use when people move around inside the PLUS app.
+
+Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar` · `Tabs`
+
+## Parts
+
+1. **Before slot** (`elemBefore`). Holds the site logo at the start of the bar.
+2. **Row or Menu** (`items`). Shows plain links and group buttons across the bar, or a single Menu button when collapsed.
+3. **Panel.** A floating surface below the open group button, holding the group's links and optional descriptions.
+4. **After slot** (`elemAfter`). Holds one primary end action such as Log in.
+
+### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Subtle links and group buttons sit in one row with closed chevrons. |
+| Hovered | Neutral subtle background on links; hovering a group opens its panel. |
+| Pressed | Pressed neutral background, or selected pressed background on a current link. |
+| Open | The active group button stays selected with an up chevron and its panel opens below. |
+| Focused | Draws the focus ring around a focused item in the row: inside links and around top-level buttons. |
+| Current page | Marks the active link with `aria-current="page"`, the selected fill and edge, and a medium label. |
+| Disabled | Disabled group buttons take the disabled colors and do not open in either the row or the small menu. |
+| Small | The links move into one Menu, and each group opens in place. |
+
+## Setup
+
+`value` controls which group panel is open in the row. It does not open a group inside the small menu.
+`onValueChange` receives `(value, details)` when a group panel opens or closes. A link's `onClick` runs when it is pressed.
+
 ```jsx
+import { LinkButton, Logo, NavigationMenu } from '@/components';
+
 <NavigationMenu
     label="Main"
     elemBefore={<a href="/" aria-label="PLUS home"><Logo /></a>}
@@ -77,41 +127,6 @@ Reserve `elemAfter` for a single primary action like Log in so the header stays 
     ]}
 />
 ```
-
-## Accessibility
-
-- **Navigation landmark.** Renders real links inside a navigation landmark, never menu or menuitem roles. Name the landmark with `label` whenever a page has more than one navigation region.
-- **Collapse and expand transitions.** When a menu collapses, any open panel closes and focus passes to the Menu button. When it expands again, focus passes to the navigation row.
-- **Row and panel keys.** Left and Right arrow keys move along the top row. Pressing Down arrow on a group opens its panel and focuses the first link. Up and Down arrow keys move through links inside an open panel, and Home and End jump to the first or last item.
-- **Tab and Escape.** Tab walks through the open panel and continues to the next item in the bar. Escape closes the open panel or the small menu and returns focus to the button that opened it.
-- **Touch and hover.** Tapping or clicking opens a group reliably on touch and pointer devices. Hover is an extra convenience on desktop and never the only way to open a panel.
-- **Reduced motion.** With reduced motion enabled, panel transitions keep only a simple fade.
-
-## Related
-
-- `Sidebar`: use when people move around inside the PLUS app.
-
-Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar` · `Tabs`
-
-## Parts
-
-1. **Before slot** (`elemBefore`). Holds the site logo at the start of the bar.
-2. **Row or Menu** (`items`). Shows plain links and group buttons across the bar, or a single Menu button when collapsed.
-3. **Panel.** A floating surface below the open group button holding the group's links and optional descriptions.
-4. **After slot** (`elemAfter`). Holds one primary end action such as Log in.
-
-### States
-
-| State | What changes |
-| --- | --- |
-| Rest | Subtle links and group buttons sit in one row with closed chevrons. |
-| Hovered | Neutral subtle background on links; hovering a group opens its panel. |
-| Pressed | Pressed neutral background, or selected pressed background on a current link. |
-| Open | The active group button stays selected with an up chevron and its panel opens below. |
-| Focused | Draws the focus ring inside links and around top-level buttons. |
-| Current page | Marks the active link with `aria-current="page"`, the selected fill and edge, and a medium label. |
-| Disabled | Disabled group buttons take the disabled colors and do not open in either the row or the small menu. |
-| Small | The links move into one Menu, and each group opens in place. |
 
 ### Tokens
 
@@ -133,34 +148,37 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `Pagination` · `Sidebar`
 
 ## Examples
 
-- **Small screen** (Size and layout). Moves links into one Menu button with collapsible groups when the row does not fit. Descriptions are left out.
-- **Small screen closed** (Size and layout). Keeps the logo, end action, and Menu button aligned when collapsed.
-- **Small screen with long names** (Size and layout). Wraps long group and link names inside the narrow menu without overflowing.
-- **Keyboard navigation** (Behavior). Arrow keys open a group, move through its links, and Escape closes back to the button.
-- **Hover** (Behavior). Resting the pointer on a group opens its panel, moving to the next group swaps it, and leaving closes it.
-- **Rest** (State). Closed bar showing plain links, group buttons, logo, and Log in action.
-- **Open** (State). Plain links inside a panel hug their text width without extra description lines.
-- **Current page** (State). The current link in the row has the selected fill and an edge.
-- **Current page in panel** (State). The current page has the selected fill, an edge and a medium label.
-- **Disabled** (State). A disabled group button takes the disabled colors and its panel does not open.
-- **Long names** (Overflow). Wraps long labels inside the panel's maximum width so no row overflows.
-- **Many links** (Overflow). A panel taller than the space under it scrolls.
+- **Small screen** (Size and layout). When the row does not fit, links move into one Menu button with collapsible groups, without descriptions.
+- **Small screen closed** (Size and layout). When the small menu is closed, the logo, end action and Menu button stay aligned.
+- **Small screen with long names** (Size and layout). Expect long group and link names to wrap inside the narrow menu.
+- **Keyboard navigation** (Behavior). Use arrow keys to open a group and move through its links; Escape closes back to the button.
+- **Hover** (Behavior). Rest the pointer on a group to open it; the next group swaps it and leaving closes it.
+- **Rest** (State). At rest, the closed bar shows plain links, group buttons, logo and Log in.
+- **Open** (State). When a panel has links without descriptions, they hug their text width.
+- **Current page** (State). When the current page is a link in the row, it has the selected fill and an edge.
+- **Current page in panel** (State). When the current page is inside a panel, it has the selected fill, an edge and a medium label.
+- **Disabled** (State). When a group is disabled, its button takes the disabled colors and its panel stays closed.
+- **Long names** (Overflow). Expect long labels to wrap inside the panel's maximum width.
+- **Many links** (Overflow). Expect a panel taller than the space under it to scroll.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `style` | object | — | Inline style on the root container. |
 | `label` | string (required) | — | Accessible name for the navigation landmark, such as "Main". |
 | `items` | arrayOf (required) | — | Top-level links and link groups shown in the bar or collapsed menu. |
-| `value` | string | — | Controlled value of the open group panel in the row. |
-| `defaultValue` | string | `null` | Starting value of the open group panel when uncontrolled. |
-| `onValueChange` | func | — | Called with `(value, details)` when a group panel opens or closes. |
 | `elemBefore` | node | — | Content shown before the navigation items, such as a logo. |
 | `elemAfter` | node | — | Content shown at the end of the bar, such as a Log in action. |
 | `className` | string | `''` | Extra class on the root container, beside `plus-navigation-menu`. |
-| `style` | object | — | Inline style on the root container. |
 | `testId` | string | — | Maps to `data-testid` on the root container. |
 | `ref` | func or shape or any | — | Ref forwarded to the root element. |
+| **State**: how it is now | | | |
+| `value` | string | — | Controlled value of the open group panel in the row. |
+| `defaultValue` | string | `null` | Starting value of the open group panel when uncontrolled. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when a group panel opens or closes. |
 
 ## Behavior
 

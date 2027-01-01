@@ -966,7 +966,7 @@ export const Overflow = {
         <div style={{ width: '280px' /* demo frame */ }}>
             <Select
                 label="School"
-                value="long"
+                defaultValue="long"
                 options={[{ value: 'long', label: LONG_SCHOOL }, { value: 'short', label: 'Lincoln Middle' }]}
             />
         </div>
@@ -990,7 +990,7 @@ export const OverflowNotSearchable = {
             <Select
                 label="School"
                 isSearchable={false}
-                value="long"
+                defaultValue="long"
                 options={[{ value: 'long', label: LONG_SCHOOL }, { value: 'short', label: 'Lincoln Middle' }]}
             />
         </div>

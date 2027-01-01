@@ -30,7 +30,7 @@
  * hint adds it.
  */
 
-import { GROUPED, PROP_GROUPS, propGroupOf } from '../../design-system/src/lib/propGroups.js';
+import { PROP_GROUPS, inReadingOrder, propGroupOf } from '../../design-system/src/lib/propGroups.js';
 import path from 'node:path';
 import { contextLabel, contextLines, contextList } from './component-context.mjs';
 
@@ -110,12 +110,11 @@ const code = (s) => `\`${s}\``;
 /** The file beside a component's source with another extension: its stories, its stylesheet. */
 const sibling = (source, ext) => source.replace(/\.[jt]sx?$/, ext);
 
-function propsTable(rows, { grouped = false } = {}) {
+function propsTable(rows) {
   let d = `| Prop | Type | Default | Description |\n|------|------|---------|-------------|\n`;
   const row = (p) => `| ${code(p.name)} | ${p.type}${p.required ? ' (required)' : ''} | ${p.default ? code(p.default) : '—'} | ${p.description || '—'} |\n`;
-  if (!grouped) return `${d}${rows.map(row).join('')}\n`;
   for (const { title, says } of PROP_GROUPS) {
-    const inGroup = rows.filter((p) => propGroupOf(p.name) === title);
+    const inGroup = inReadingOrder(rows.filter((p) => propGroupOf(p.name) === title), (p) => p.name);
     if (inGroup.length) d += `| **${title}**: ${says} | | | |\n${inGroup.map(row).join('')}`;
   }
   return `${d}\n`;
@@ -216,7 +215,7 @@ export function renderComponent(facts, docs, edges) {
   const current = (facts.props ?? []).filter((p) => !p.deprecated);
   const props = current.filter((p) => !p.from);
   const passed = current.filter((p) => p.from);
-  if (props.length) d += `## Props\n\n${propsTable(props, { grouped: GROUPED.has(facts.name) })}`;
+  if (props.length) d += `## Props\n\n${propsTable(props)}`;
   if (passed.length) d += `It also passes these on to ${code(passed[0].from)}, whose page describes them: ${passed.map((p) => code(p.name)).join(' · ')}\n\n`;
   const enums = props.filter((p) => p.values?.length);
   if (enums.length) {

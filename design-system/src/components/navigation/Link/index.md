@@ -20,9 +20,10 @@ Link: an inline navigation anchor.
 
 ## Usage
 
-Use `Link` for navigation inside a sentence or a block of text — "see the
-session report," "view the full report." `Link`'s appearances are for inline text, not
-for a control that stands on its own.
+Use `Link` for navigation inside a sentence or a block of text, such as "see the session report" or "view the full report". Its appearances suit inline text, not a control that stands alone.
+
+Do: The link sits on the words that name the destination.
+Don't: A standalone action dressed as a link; use a button.
 
 ## Motion
 
@@ -35,45 +36,38 @@ Link reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a standalone navigation action styled like a button, use `LinkButton`.
-- For an action that triggers in-page behavior rather than navigating to a URL, use `Button`.
+- For an action that changes the page instead of going to a URL, use `Button`.
 - For a trail of links showing where a page sits in a hierarchy, use `Breadcrumb`.
 
 ## Best practices
 
 ### Pick the appearance for the surface it sits on, not for emphasis. {#pick-the-appearance-for-the-surface-it-sits-on-not-for-emphasis}
 
-`default` is for a link on the page's own background, `subtle` for one
-inside secondary text, where brand color would pull the eye, and `inverse` for a link on a
-dark or colored fill. None of the three changes the link's meaning.
+Use `default` on the page's own background. Use `subtle` inside secondary text, where brand color would pull the eye. Use `inverse` on a dark or colored fill. The choice never changes the link's meaning.
 
 ### Make the link text name the destination. {#make-the-link-text-name-the-destination}
+
+People should know where a link goes without reading around it.
 
 Do: The words say where the link goes.
 Don't: Link text that means nothing out of context.
 
 ### Let `isOpenInNewWindow` manage `target` and `rel` together. {#let-isopeninnewwindow-manage-target-and-rel-together}
 
-Setting `isOpenInNewWindow` adds the external-link glyph, appends spoken text to the accessible name, and defaults `target="_blank"` with `rel="noopener noreferrer"`. Pass `target` or `rel` directly only when the default pairing does not fit.
+The prop adds the external-link glyph and spoken text. It also sets `target="_blank"` with `rel="noopener noreferrer"`. Pass `target` or `rel` yourself only when that pair does not fit.
 
 Do: The glyph and the spoken warning come with the prop.
 Don't: Warning typed into the text: the glyph is missing and it reads twice.
 
 ### Keep the link inside the sentence it finishes. {#keep-the-link-inside-the-sentence-it-finishes}
 
-A link is inline text. When the action stands alone, such as Save or Continue, it is a button, not a link.
-
-Do: The link sits on the words that name the destination.
-Don't: A standalone action dressed as a link; use a button.
+A link is inline text. An action that stands alone, such as Save or Continue, is a button.
 
 ## Accessibility
 
-- **A real anchor.** `Link` renders an `<a>`, reachable with Tab and
-  activated with Enter, with no extra role needed.
-- **New-window links say so.** The glyph is decorative, but the accessible
-  name gains "(opens in a new tab)" through visually hidden text, so a screen
-  reader announces the behavior before it happens.
-- **`children` is required.** A link always needs visible or accessible text
-  — there is no icon-only mode.
+- **A real anchor.** `Link` renders an `<a>`. Tab reaches it and Enter activates it.
+- **New-window links say so.** The glyph is decorative. Hidden text adds "(opens in a new tab)" to the name, so screen readers warn first.
+- **Every link needs text.** `children` is required, and there is no icon-only mode.
 
 ## Related
 
@@ -83,19 +77,29 @@ Same group: `Breadcrumb` · `CommandMenu` · `NavigationMenu` · `Pagination` ·
 
 ## Parts
 
-1. **Text.** The link's name, in the appearance's ink.
-2. **Underline.** Always on for `default` and `inverse`; `subtle` shows it on hover.
-3. **New-window glyph.** Added by `isOpenInNewWindow`, with “(opens in a new tab)” appended to the accessible name.
+1. **Text.** The link's name, in the appearance's color.
+2. **Underline.** Always on for `default` and `inverse`. `subtle` shows it on hover.
+3. **New-window glyph.** Added by `isOpenInNewWindow`.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Default in the link ink, underlined; visited in the visited ink. |
-| Hovered | Subtle is underlined; default keeps its ink. |
-| Pressed | The pressed link ink on default and subtle. |
-| Focused | Shows the focus ring on the link; the inverse ring on a dark fill. See Border. |
+| Rest | Default is link-colored and underlined, and visited links take the visited color. Subtle is body text with no underline. Inverse is inverse text. |
+| Hovered | Subtle gains its underline. Default is already underlined and keeps its color. |
+| Pressed | Default and subtle take the pressed link color. |
+| Focused | Shows the focus ring on the link. Inverse draws the inverse ring color. See Border. |
 | Disabled | Not a state. A link with nowhere to go is plain text, not a dimmed link. |
+
+## Setup
+
+```jsx
+import { Link } from '@/components';
+
+<Link href="/sessions/report">View the full report</Link>
+```
+
+For a link preview, give the `Popup` `hover` and `focus` triggers and no `click`. Pressing the link still follows it.
 
 ### Tokens
 
@@ -118,23 +122,25 @@ Same group: `Breadcrumb` · `CommandMenu` · `NavigationMenu` · `Pagination` ·
 
 ## Examples
 
-- **Default, subtle and inverse** (Appearance). `default` on the page background, `subtle` on a muted surface, `inverse` on a dark or colored fill.
-- **New window** (Behavior). `isOpenInNewWindow` adds the glyph, appends "(opens in a new tab)" to the accessible name, and defaults `target` to `_blank` with a safe `rel`.
-- **Link preview** (Behavior). Put the link in a `Popup` with `hover` and `focus` triggers (and no `click`). The preview opens on hover or keyboard focus, and pressing the link still follows it.
-- **Rest** (State). Default is link-colored and underlined; subtle is body ink with no underline; inverse is inverse ink.
+- **Default, subtle and inverse** (Appearance). Use `default` on the page, `subtle` on a muted surface, and `inverse` on a dark or colored fill.
+- **New window** (Behavior). Set `isOpenInNewWindow` when the destination should open in a new tab.
+- **Link preview** (Behavior). Put the link in a `Popup` to preview it on hover or keyboard focus.
+- **Rest** (State). A default link is underlined in link color, and subtle and inverse match the text around them.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `href` | string (required) | — | The destination URL of the anchor. Required. |
+| **Options**: what you set | | | |
 | `appearance` | enum | `'default'` | `default` for links in body text; `subtle` for links inside secondary or quiet text; `inverse` for links on dark or colored grounds. |
+| `children` | node (required) | — | The link text. Required, since it names the link. |
+| `href` | string (required) | — | The destination URL of the anchor. Required. |
 | `target` | string | — | Pass-through to the anchor; `isOpenInNewWindow` sets `_blank` when neither is given. |
 | `rel` | string | — | The anchor `rel` attribute. Defaults to `noopener noreferrer` when the link opens in a new tab. |
 | `isOpenInNewWindow` | bool | `false` | Draws the new-window glyph and appends it to the accessible name. Also defaults `target` to `_blank`. |
-| `onClick` | func | — | Runs on a click or an Enter press on the anchor; call `event.preventDefault()` to stay on the page and act in place. |
 | `className` | string | — | Extra class names added to the anchor beside the component's own. |
-| `children` | node (required) | — | The link text. Required, since it names the link. |
+| **Events**: what changes it | | | |
+| `onClick` | func | — | Runs on a click or an Enter press on the anchor; call `event.preventDefault()` to stay on the page and act in place. |
 
 ## Variants
 

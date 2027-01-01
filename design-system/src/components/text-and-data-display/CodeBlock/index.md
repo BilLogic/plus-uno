@@ -14,8 +14,10 @@ A block of code in the code typeface on the code surface, with optional line num
 
 ## Usage
 
-Use `CodeBlock` for code a reader may copy or follow line by line: an example,
-a command sequence, a config file.
+Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence or a config file.
+
+Do: Let a command scroll, so one line stays one line.
+Don't: Don't wrap a command; a fold reads like two commands.
 
 ## Alternatives
 
@@ -25,25 +27,28 @@ a command sequence, a config file.
 
 ### Scroll commands in a CodeBlock, wrap prose. {#scroll-commands-in-a-codeblock-wrap-prose}
 
-Scroll keeps line structure, which matters for shell commands and config, where a fold could read as a new line. Wrap suits prose-like output in a narrow column.
-
-Do: A command scrolls, so one line stays one line.
-Don't: A command folded onto a second line reads like two commands.
+Scrolling keeps line structure, which matters for shell commands and config. Wrap suits prose-like output in a narrow column.
 
 ### Name each CodeBlock when there are several on a page. {#name-each-codeblock-when-there-are-several-on-a-page}
 
-Do: Each region says what it holds: Install command.
-Don't: Every block named Code snippet.
+The name tells screen reader users which block they reached.
+
+Do: Name each region for what it holds, such as Install command.
+Don't: Don't leave every block named Code snippet.
 
 ### State in prose what a CodeBlock highlight points at. {#state-in-prose-what-a-codeblock-highlight-points-at}
 
-Do: The sentence says which line to read, and the highlight supports it.
-Don't: The fill is the only cue.
+A highlight supports a sentence and does not replace it.
+
+Do: Say which line to read, and let the highlight support it.
+Don't: Don't let the fill be the only cue.
 
 ### Keep CodeBlock line numbers for code you discuss. {#keep-codeblock-line-numbers-for-code-you-discuss}
 
-Do: A one-line command with no gutter.
-Don't: A line number beside a single command.
+A number helps only when the text refers to lines.
+
+Do: Show a one-line command with no gutter.
+Don't: Don't put a line number beside a single command.
 
 ## Accessibility
 
@@ -66,10 +71,10 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Dy
 
 ## Parts
 
-1. **Surface.** The code ground with a hairline edge and `--card-radius`.
+1. **Surface.** The code ground with a hairline edge and rounded corners.
 2. **Gutter.** Optional line numbers, skipped by screen readers.
-3. **Line.** One per line of text; a highlighted line has its own ground.
-4. **Region.** The scrolling block, focusable and named when it does not wrap.
+3. **Line.** One per line of text. A highlighted line has its own ground.
+4. **Region.** The scrolling block. It is focusable and named when it does not wrap.
 
 ### States
 
@@ -79,6 +84,14 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Dy
 | Hovered, pressed | The block does not react. |
 | Focused | A scrolling block shows the focus ring inset; a wrapping block is not focusable. |
 | Disabled | Not applicable. |
+
+## Setup
+
+```jsx
+import { CodeBlock } from '@/components';
+
+<CodeBlock text={'npm install\nnpm run dev'} label="Setup commands" />
+```
 
 ### Tokens
 
@@ -102,22 +115,23 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Dy
 
 ## Examples
 
-- **Separate highlights** (Highlighted lines). An array marks separate runs: `[1, 3, 4]` is line 1, then lines 3 and 4.
-- **Scrolls long lines** (Long lines). By default long lines scroll sideways in a region a keyboard can focus. `label` names it for screen readers.
-- **Wraps long lines** (Long lines). With `wrap`, lines fold inside the box and nothing scrolls.
-- **Rest** (State). The code surface and ink, with a highlighted line on the highlight fill.
+- **Separate highlights** (Highlighted lines). Use an array for separate runs: `[1, 3, 4]` is line 1, then lines 3 and 4.
+- **Scrolls long lines** (Long lines). By default, long lines scroll sideways in a region that `label` names.
+- **Wraps long lines** (Long lines). Use `wrap` to fold lines inside the box, so nothing scrolls.
+- **Rest** (State). At rest, a highlighted line sits on the highlight fill.
 - **Wrap is not focusable** (State). A wrapping block has nothing to scroll, so it is not in the tab order.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `text` | string | `''` | The code, with lines separated by newlines. |
+| `label` | string | `'Code snippet'` | The name of the scrolling region a screen reader announces. Unused when `wrap` is on. |
 | `language` | string | — | The language, recorded as a `language-*` class for tools that read it. It does not color the text. |
 | `showLineNumbers` | bool | `true` | Whether each line is numbered in a gutter that screen readers skip. |
 | `highlight` | string or number or arrayOf | — | Lines to highlight: a string such as "2,4-6", or an array such as [1, 3]. Start and end are announced to screen readers. |
 | `wrap` | bool | `false` | Fold long lines onto the next line instead of scrolling sideways. |
-| `label` | string | `'Code snippet'` | The name of the scrolling region a screen reader announces. Unused when `wrap` is on. |
 | `className` | string | `''` | Extra classes for placement, such as spacing. |
 
 ## Behavior

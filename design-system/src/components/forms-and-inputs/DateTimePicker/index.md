@@ -20,7 +20,10 @@ Also asked as: date and time, schedule.
 
 ## Usage
 
-Use `DateTimePicker` when a date and a time are one combined answer, such as a session's start or a deadline. The date's form value is ISO `YYYY-MM-DD`; the field shows it as MM/DD/YYYY.
+Use `DateTimePicker` for a date and time that answer one question, such as a session start or deadline.
+
+Do: Name the time zone under the time.
+Don't: Don't hide the zone when people may sit elsewhere.
 
 ## Motion
 
@@ -41,66 +44,50 @@ DateTimePicker reads these motion tokens and no literal duration or curve.
 
 ### `onValueChange` reports the date, the time and the combined moment. {#onvaluechange-reports-the-date-the-time-and-the-combined-moment}
 
-Each field's change calls `onValueChange` with `{ date, time, utc }`. `date` and `time` are the two fields' own display values, and `utc` is the ISO moment once both halves are set, computed from `timeZone`. Store `utc`; show `date` and `time` back to the person who typed them.
-
-```jsx
-<DateTimePicker
-    label="Session start"
-    dateValue={date}
-    timeValue={time}
-    onValueChange={({ date, time, utc }) => {
-        setDate(date);
-        setTime(time);
-        setStartUtc(utc);
-    }}
-/>
-```
+Store the combined moment, and show the date and time back to the person who typed them.
 
 ### `label` names the whole field, not either input. {#label-names-the-whole-field-not-either-input}
 
-The label's text is read as the group's accessible name, and the date and time inputs are additionally named off the "Date" and "Time" section headings. `isLabelHidden` only hides the label visually.
+Write the label as the name of the group. `isLabelHidden` hides its text but keeps the name.
 
 ### A time-zone mismatch adds the other person's time, it does not replace yours. {#a-time-zone-mismatch-adds-the-other-person-s-time-it-does-not-replace-yours}
 
-`otherTimeZone` only changes the caption when it differs from the viewer's own zone, and then it adds the other person's time rather than converting the field. The fields always show the viewer's local time.
+The fields always show the viewer's local time. When `otherTimeZone` differs from it, the caption adds the other person's time.
 
 ### Show the date and the time in one pattern. {#show-the-date-and-the-time-in-one-pattern}
 
-Date comes first, followed by time with `AM` or `PM` (`MM/DD/YYYY, h:mm AM`). Write the moment in the same order wherever else it appears, in the field's own format and not as a year-first or 24-hour string, so people do not have to reread it.
+Put the date first, then the time with `AM` or `PM` (`MM/DD/YYYY, h:mm AM`). Use the same order and format wherever the moment appears. Avoid year-first or 24-hour strings, so people do not reread it.
 
 ### Always show AM or PM. {#always-show-am-or-pm}
 
-A time without AM or PM can mean two times a day apart. Every time in the time field's list carries its period, so the field always shows it; keep it in any message that repeats the time.
+A time without AM or PM can mean two times a day apart. Every listed time carries its period, so the field shows it. Keep it in any message that repeats the time.
 
 ### Name the time zone when it can differ. {#name-the-time-zone-when-it-can-differ}
 
-Tutors and students can sit in different zones. Name the zone next to the time so a session is not missed. `showTimeZone` is on by default.
-
-Do: The zone is named under the time.
-Don't: The zone is not named.
+Tutors and students can sit in different zones. Name the zone next to the time, so nobody misses a session. `showTimeZone` is on by default.
 
 ### Label the moment by its role. {#label-the-moment-by-its-role}
 
-Do: The label says which moment this is.
-Don't: The label names the two halves, not the moment.
+Name the event, such as "Session start", not the two fields.
+
+Do: Say which moment this is.
+Don't: Don't name the two halves instead of the moment.
 
 ### Say what to fix in an error. {#say-what-to-fix-in-an-error}
 
-Do: The message says what to change.
-Don't: A bare 'Invalid' does not say what to change.
+Tell people what to change to make the moment valid.
+
+Do: Say what to change.
+Don't: Don't show a bare 'Invalid' that names no fix.
 
 ### Let a `DateTimePicker` keep one line in a narrow slot. {#let-a-datetimepicker-keep-one-line-in-a-narrow-slot}
 
-The date and the time keep one line each, the fields are typed in, so focus reaches a clipped value, and the field stays inside its slot. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The date and the time keep one line each, and the field stays inside its slot. People type in the fields, so focus reaches a clipped value. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **A form's Reset puts the starting date and time back** in a field that keeps
-  its own (`defaultDateValue`, `defaultTimeValue`). With `dateValue` or
-  `timeValue`, the page resets it.
-- **One group, two named inputs.** The wrapper is `role="group"` named by `label`; the date and time inputs are each named by that label plus their own section heading, so a screen reader announces "Session start, Date" and "Session start, Time".
-- **Validation and the time-zone caption are both wired through `aria-describedby`**, composed with anything already passed in rather than overwriting it.
-- **`isLabelHidden` never removes the accessible name**, only its visible text.
+- **One group, two named inputs.** The wrapper is `role="group"`, named by `label`. Screen readers announce "Session start, Date" and "Session start, Time".
+- **Descriptions.** Validation and the time-zone caption are linked through `aria-describedby`.
 
 ## Related
 
@@ -112,11 +99,11 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** Names the whole group, in the size every field's label takes. `isLabelHidden` hides it visually and keeps the name.
-2. **Section labels** (optional). "Date" and "Time" above each field, in the same type as the label. Pressing one moves focus to its field.
-3. **Date field.** The Date picker, on its own calendar.
-4. **Time field.** The Time picker: a list of the day's times, each with its period.
-5. **Caption.** One line under the pair: the validation message, or the viewer's time zone and the other person's time.
+1. **Label.** It names the whole group, at the size every field label takes.
+2. **Section labels** (optional). "Date" and "Time" sit above their fields, in the label's type. Pressing one moves focus to its field.
+3. **Date field.** The Date picker, with its own calendar.
+4. **Time field.** The Time picker, a list of the day's times, each with its period.
+5. **Caption.** One line shows the validation message, or the viewer's time zone and the other person's time.
 
 ### States
 
@@ -129,6 +116,29 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Valid | Both borders take `--ds-border-success`; the caption shows the success message. |
 | Read-only | Both boxes take `--ds-background-neutral`, at full contrast with no hover. The calendar icon and the angle are not drawn. |
 | Disabled | Both boxes take `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leave the tab order. The label and the section labels take `--ds-text-disabled`; the time zone keeps full contrast. |
+
+## Setup
+
+```jsx
+import { DateTimePicker } from '@/components';
+
+<DateTimePicker
+    label="Session start"
+    dateValue={date}
+    timeValue={time}
+    onValueChange={({ date, time, utc }) => {
+        setDate(date);
+        setTime(time);
+        setStartUtc(utc);
+    }}
+/>
+```
+
+- `onValueChange` gets `{ date, time, utc }`. `date` is `MM/DD/YYYY`, as the field shows it. `time` is 24-hour, such as `14:30`.
+- `utc` is the ISO moment, computed from `timeZone` once both halves are set. Store `utc`.
+- The date's form value is ISO `YYYY-MM-DD`.
+- A form's Reset puts back `defaultDateValue` and `defaultTimeValue`. With `dateValue` or `timeValue`, the page resets the field.
+- Validation and the time-zone caption join any `aria-describedby` you pass, rather than replacing it.
 
 ### Tokens
 
@@ -152,41 +162,30 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Default** (Content). A labeled group: a date field and a time field, each its own control.
-- **With a value** (Content). Both halves filled. The time zone is named under the time.
-- **Time zones** (Content). The caption names the viewer's zone. When the other person is elsewhere, it adds their time too.
-- **Compact** (Size). Compact spacing draws both fields at 32. Default draws 40.
-- **Invalid** (State). Both fields take the danger edge, with one message under the pair.
-- **Valid** (State). Both fields take the success edge, with one message under the pair.
-- **Read-only** (State). Shows a moment the person may read but not change.
-- **Disabled** (State). A moment that does not apply right now.
-- **Truncate** (Overflow). In a narrow field the date and the time keep one line each and the field stays inside its slot.
+- **Default** (Content). Use the labeled pair when people set a date and a time together.
+- **With a value** (Content). A filled picker shows both values, with the time zone named under the time.
+- **Time zones** (Content). Use the caption to name your zone and add the other person's time.
+- **Compact** (Size). Use 32 high fields where space is tight; default fields are 40 high.
+- **Invalid** (State). A rejected moment gives both fields a danger edge and one shared message.
+- **Valid** (State). A confirmed moment gives both fields a success edge and one shared message.
+- **Read-only** (State). Use it when people may read the moment but not change it.
+- **Disabled** (State). Use it when the moment does not apply right now.
+- **Truncate** (Overflow). In a narrow slot, the date and time each stay on one line.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
-| `name` | string | — | — |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
+| `style` | object | — | — |
 | `label` | node | — | Label text for the date and time picker field |
 | `labelMarker` | enum | — | Minority marker after the label |
-| `required` | bool | `false` | Sets aria-required on the date and time inputs |
 | `isLabelHidden` | bool | `false` | — |
 | `showSectionLabels` | bool | `true` | Show or hide the Date/Time section labels above each input |
 | `showDate` | bool | `true` | — |
 | `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |
 | `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
-| `dateValue` | string | — | The date the page holds. The field shows it, whatever is picked, until the page passes another. |
-| `timeValue` | string | — | The time the page holds, 24-hour such as `14:30`; `02:30 PM` is read too. |
-| `defaultDateValue` | string | — | The date the field starts with when the page does not hold it. |
-| `defaultTimeValue` | string | — | The time the field starts with when the page does not hold it. |
-| `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
-| `disabled` | bool | `false` | Disable the date and time picker component |
-| `readOnly` | bool | `false` | Make the component read-only |
-| `invalid` | bool | `false` | Draw the field invalid |
-| `isValid` | bool | `false` | Draw the field valid |
-| `errorMessage` | string | — | Message shown when `invalid` |
-| `successMessage` | string | — | Message shown when `isValid` |
 | `minDate` | string or instanceOf | — | — |
 | `maxDate` | string or instanceOf | — | — |
 | `calendarAlign` | enum | `'left'` | — |
@@ -194,8 +193,22 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `showTimeZone` | bool | `true` | Name the viewer's zone under the time: "Eastern Time (ET)". |
 | `otherTimeZone` | string | — | The other person's IANA zone; when it differs, the caption adds their time. |
 | `otherPerson` | string | — | Who the other person is, as the caption says it: "the student". |
+| `id` | string | — | — |
+| `name` | string | — | — |
 | `className` | string | `''` | — |
-| `style` | object | — | — |
+| **State**: how it is now | | | |
+| `required` | bool | `false` | Sets aria-required on the date and time inputs |
+| `dateValue` | string | — | The date the page holds. The field shows it, whatever is picked, until the page passes another. |
+| `timeValue` | string | — | The time the page holds, 24-hour such as `14:30`; `02:30 PM` is read too. |
+| `defaultDateValue` | string | — | The date the field starts with when the page does not hold it. |
+| `defaultTimeValue` | string | — | The time the field starts with when the page does not hold it. |
+| `disabled` | bool | `false` | Disable the date and time picker component |
+| `readOnly` | bool | `false` | Make the component read-only |
+| `invalid` | bool | `false` | Draw the field invalid |
+| `isValid` | bool | `false` | Draw the field valid |
+| `errorMessage` | string | — | Message shown when `invalid` |
+| `successMessage` | string | — | Message shown when `isValid` |
+| **Events**: what changes it | | | |
 | `onValueChange` | func | — | `({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `time` is 24-hour `14:30`; `utc` is the one to store. |
 | `onFocus` | func | — | — |
 | `onBlur` | func | — | — |

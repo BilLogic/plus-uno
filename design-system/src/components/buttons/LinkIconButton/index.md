@@ -16,7 +16,10 @@ Link icon button: an icon that navigates. It renders an anchor with an accessibl
 
 ## Usage
 
-Use `LinkIconButton` when an icon alone opens another page or site and space is limited, such as a Help Center link in a toolbar.
+Use `LinkIconButton` for an icon-only link to another page or site where space is limited, such as a Help Center link in a toolbar.
+
+Do: Give Help Center and settings their own glyphs.
+Don't: Don't use one link glyph for two destinations.
 
 ## Motion
 
@@ -38,12 +41,12 @@ LinkIconButton reads these motion tokens and no literal duration or curve.
 
 Leave a gap so neighboring link icon buttons read as separate targets.
 
-Do: A clear gap between link icon buttons.
-Don't: Link icon buttons touching.
+Do: Leave a clear gap between link icon buttons.
+Don't: Don't let link icon buttons touch.
 
 ### Say where the link goes. {#say-where-the-link-goes}
 
-The `label` is the accessible name and the tooltip. Name the destination ("Open Help Center"), not "Link" or a bare "Help".
+Name the destination in `label` ("Open Help Center"), not "Link" or a bare "Help".
 
 ```jsx
 // Incorrect: says nothing about the destination.
@@ -55,29 +58,28 @@ The `label` is the accessible name and the tooltip. Name the destination ("Open 
 
 ### Keep it square. {#keep-it-square}
 
-Link icon buttons stay square at `--control-md` (`default`) or `--control-sm` (`compact`), and round only in top navigation (`shape="circle"`). Never stretch one to fill a row.
+Keep link icon buttons square at `--control-md` (`default`) or `--control-sm` (`compact`). Round them only in top navigation (`shape="circle"`). Never stretch one to fill a row.
 
 ### Use a link for navigation and a button for an action. {#use-a-link-for-navigation-and-a-button-for-an-action}
 
-If the icon acts on the current page, use `IconButton`. Navigation uses `LinkIconButton` so assistive technology announces a link and browser link shortcuts work.
+Use `IconButton` for an icon that acts on the current page. Use `LinkIconButton` for navigation. Assistive technology then announces a link, and browser link shortcuts work.
 
 ### Pick a glyph people recognize at a glance. {#pick-a-glyph-people-recognize-at-a-glance}
 
-Do: A question mark reads as help.
-Don't: A star does not read as the Help Center.
+Match the glyph to the destination.
+
+Do: Use a question mark, which reads as help.
+Don't: Don't use a star; it does not read as the Help Center.
 
 ### Give each destination its own glyph. {#give-each-destination-its-own-glyph}
 
 Do not reuse one glyph for several links in the same area.
 
-Do: Help Center and settings each have their own glyph.
-Don't: One link glyph for two destinations.
-
 ## Accessibility
 
 - `label` is required and names the destination. A missing label fails `check:icon-button-name`.
-- Has no disabled state. A disabled link leaves the tab order and does not say why; omit unavailable links or use validation and error messages.
-- `target="_blank"` adds `rel="noopener noreferrer"`; say so in the label if it opens a new tab.
+- There is no disabled state, because a disabled link leaves the tab order and does not say why. Omit unavailable links, or use validation and error messages.
+- Say in the label when the link opens a new tab. `target="_blank"` adds `rel="noopener noreferrer"`.
 - The focus ring is 2px in `--ds-border-focused`. Never remove it.
 
 ## Related
@@ -89,7 +91,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Parts
 
-1. **Container.** An anchor (`<a>`) drawn as a square button: 32 at default spacing and 24 at compact. `shape="circle"` rounds it.
+1. **Container.** A square button that is a link (`<a>`): 32 at default spacing and 24 at compact.
 2. **Icon.** A Font Awesome Free glyph at 16.
 3. **Label.** Not drawn. It is the accessible name and the tooltip, and says where the link goes.
 
@@ -102,10 +104,6 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Primary | The main way forward from a small area when space allows no label. Use sparingly. |
 | Discovery | The way into a new experience. |
 
-### Spacing
-
-Default spacing suits most places. Use compact in inline toolbars.
-
 ### States
 
 A link icon button has no disabled or loading state.
@@ -115,7 +113,15 @@ A link icon button has no disabled or loading state.
 | Hovered | The container takes the appearance's hovered fill. |
 | Pressed | The container takes the appearance's pressed fill. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |
-| Selected | The selected role fill, 1px `--ds-border-selected` edge and icon, with `aria-current`. |
+| Selected | The selected role fill, 1px `--ds-border-selected` edge and icon. Sets `aria-current`. |
+
+## Setup
+
+```jsx
+import { LinkIconButton } from '@/components';
+
+<LinkIconButton href="/help" icon="circle-question" label="Open Help Center" />
+```
 
 ### Tokens
 
@@ -138,26 +144,29 @@ A link icon button has no disabled or loading state.
 
 ## Examples
 
-- **Default** (Appearance and size). Navigates with an icon alone; the label is the accessible name.
-- **Appearance** (Appearance and size). The same appearances as Icon button.
-- **Spacing** (Appearance and size). Default draws 32; compact draws 24.
-- **Selected** (State). Draws the selected role fill and sets aria-current.
+- **Default** (Appearance and size). Use it to open a destination with a familiar glyph, square by default or round with shape="circle" in top navigation.
+- **Appearance** (Appearance and size). Choose default, subtle, primary or discovery, the same appearances as Icon button.
+- **Spacing** (Appearance and size). Use default spacing, 32, in most places and compact, 24, in inline toolbars.
+- **Selected** (State). The link points at where people already are.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `appearance` | enum | — | — |
+| `spacing` | enum | — | — |
+| `icon` | string or node (required) | — | — |
+| `label` | string (required) | — | The accessible name and tooltip. Say where the link goes ("Open Help Center"). |
 | `href` | string (required) | — | — |
 | `target` | string | — | — |
 | `rel` | string | — | — |
-| `icon` | string or node (required) | — | — |
-| `label` | string (required) | — | The accessible name and tooltip. Say where the link goes ("Open Help Center"). |
-| `appearance` | enum | — | — |
-| `spacing` | enum | — | — |
 | `shape` | enum | — | — |
-| `isSelected` | bool | — | — |
-| `onClick` | func | — | — |
 | `className` | string | — | — |
+| **State**: how it is now | | | |
+| `isSelected` | bool | — | — |
+| **Events**: what changes it | | | |
+| `onClick` | func | — | — |
 
 ## Variants
 

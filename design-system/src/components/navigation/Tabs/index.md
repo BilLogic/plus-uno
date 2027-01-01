@@ -233,14 +233,17 @@ import { Tabs } from '@/components';
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `appearance` | enum | `'default'` | Underline indicator (default), or a pill-shaped selected fill. |
 | `children` | node | — | `Tabs.Tab` elements, which fill the tablist, and the `Tabs.Panel` elements that follow it. |
 | `alignment` | enum | `'left'` | Horizontal alignment of the tab strip |
-| `appearance` | enum | `'default'` | Underline indicator (default), or a pill-shaped selected fill. |
 | `overflow` | enum | `'auto'` | `auto` (default) folds what does not fit into More, and under 768 takes the narrow form: underline scrolls, pill becomes a menu. `collapse`, `scroll`, `menu` and `wrap` hold one form at every width. |
 | `className` | string | `''` | Extra class on the tabs root, beside `plus-tabs`. |
 | `id` | string | — | Id set on the tabs root. |
+| **State**: how it is now | | | |
 | `defaultValue` | string or number | — | The `value` of the tab selected at first, for uncontrolled use. |
 | `value` | string or number | — | The `value` of the selected tab, for controlled use. Pair it with `onValueChange`. |
+| **Events**: what changes it | | | |
 | `onValueChange` | func | — | Called with `(value, details)` whenever selection moves. |
 
 ## Variants
@@ -261,10 +264,12 @@ Implemented as `Tab`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | string or number | — | Identifies this tab; matched against the root's `value`/`defaultValue`. |
+| **Options**: what you set | | | |
 | `children` | node | — | The tab's label. |
-| `disabled` | bool | — | Disables this tab: it cannot be selected. |
 | `className` | string | — | Extra class on the tab, beside `plus-tab`. |
+| **State**: how it is now | | | |
+| `value` | string or number | — | Identifies this tab; matched against the root's `value`/`defaultValue`. |
+| `disabled` | bool | — | Disables this tab: it cannot be selected. |
 
 ### `Tabs.Panel`
 
@@ -272,9 +277,11 @@ Implemented as `Panel`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | string or number | — | Matches the `Tab` with the same `value`. |
+| **Options**: what you set | | | |
 | `children` | node | — | The content shown while the matching tab is selected. |
 | `className` | string | — | Extra class on the panel, beside `plus-tabs-panel`. |
+| **State**: how it is now | | | |
+| `value` | string or number | — | Matches the `Tab` with the same `value`. |
 
 ## Behavior
 

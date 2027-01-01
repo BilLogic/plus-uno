@@ -16,7 +16,8 @@ Search for an action and run it from the keyboard. Opens inside `Modal` with a s
 
 ## Usage
 
-Use `CommandMenu` where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path. No PLUS screen uses it yet.
+Use `CommandMenu` for repeating a few tasks or jumping between pages many times a day, from the keyboard.
+No PLUS screen uses it yet.
 
 ## Motion
 
@@ -37,11 +38,11 @@ CommandMenu reads these motion tokens and no literal duration or curve.
 
 ### Pair the shortcut with a visible button. {#pair-the-shortcut-with-a-visible-button}
 
-The page chooses the `shortcut` prop and also renders a button that opens the menu, because a keyboard shortcut cannot be seen on screen.
+Set `shortcut`, and also show a button that opens the menu. A keyboard shortcut cannot be seen on screen.
 
 ### Suggest what is due first. {#suggest-what-is-due-first}
 
-Use `suggestedActions` to surface timely tasks and common destinations before the person types a character.
+Use `suggestedActions` to show timely tasks and common destinations before someone types.
 
 ### Never make it the only way to an action. {#never-make-it-the-only-way-to-an-action}
 
@@ -53,9 +54,59 @@ A `shortcut` on an action row only fires while the menu is open, so register any
 
 ### Show errors with a Flag. {#show-errors-with-a-flag}
 
-If an async `onAction` promise rejects, the menu stays open so the person can try again, and the page should explain what went wrong in a `Flag`.
+If an async `onAction` promise rejects, the menu stays open so people can try again. Explain what went wrong in a `Flag`.
+
+## Accessibility
+
+| Key | Result |
+| --- | --- |
+| Up and Down arrows | Move the highlight through the list while focus stays in the search field. Disabled rows are skipped. |
+| Enter | Runs the highlighted action. |
+| Tab | Can move focus to a list that scrolls, which then shows the focus ring inside its edge. |
+| Escape | Clears typed text first. On an empty field, closes the menu. |
+
+- **One combobox.** The search input acts as a single combobox tied to the listbox of matching actions.
+- **Skips unavailable actions.** Disabled rows remain discoverable.
+- **Focus restoration.** Closing the menu returns focus to the button or element that opened it.
+- **Announced shortcuts.** Row shortcuts use `aria-keyshortcuts`, so screen readers announce them with the action.
+- **Live result status.** Result counts, loading status and empty messages are announced through live status updates.
+
+## Related
+
+- `Modal`: use when a task needs its own layer; the command menu is drawn on it.
+- `SearchField`: use when the same search box belongs on the page.
+- `DropdownMenu`: use when one button needs the same rows of actions.
+
+Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sidebar` · `Tabs`
+
+## Parts
+
+1. **Search.** A search field pinned at the top that filters actions. It shows a loading spinner or a clear button.
+2. **Groups.** Optional headings that organize suggested actions before someone starts typing.
+3. **Action.** A row with an optional icon, a label, highlighted match text and a pending spinner.
+4. **Shortcut.** An optional key combination on the right side of an action row.
+5. **Key hints.** A footer row of arrow, Enter and Esc hints, shown while the search field is empty.
+
+### States
+
+| State | What changes |
+| --- | --- |
+| Suggested | Shows `suggestedActions` under group headings with key hints at the bottom. |
+| Typing | Hides group headings and key hints, filters `actions`, and highlights matched text. |
+| No matches | Hides the list padding and displays a status message for the current query. |
+| Loading | Replaces the search icon with a spinner and displays Searching when empty. |
+| Running | Marks the pressed row busy with a spinner and keeps the menu open until the Promise settles. |
+| Unavailable | Renders disabled actions with disabled text color and skips them on arrow navigation. |
+
+## Setup
+
+`onOpenChange` receives `(open, details)` from a shortcut, an action press, Escape or an outside click.
+`onAction` receives `(value, details)`. If it returns a Promise, the menu stays open with a row spinner until it settles.
+`onQueryChange` receives `(query, details)` when the search text changes.
 
 ```jsx
+import { CommandMenu } from '@/components';
+
 const [open, setOpen] = useState(false);
 
 <CommandMenu
@@ -68,43 +119,6 @@ const [open, setOpen] = useState(false);
     }}
 />
 ```
-
-## Accessibility
-
-- **One combobox.** The search input acts as a single combobox tied to the listbox of matching actions.
-- **Keyboard highlight.** Up and down arrows move the active highlight through the list while focus stays in the search field. Tab can move focus to a list that scrolls, which then shows the focus ring inside its edge.
-- **Skips unavailable actions.** Disabled rows remain discoverable but are skipped when moving with arrow keys.
-- **Two-step Escape.** Pressing Esc clears typed text first; pressing Esc again on an empty field closes the menu.
-- **Focus restoration.** Closing the menu returns focus to the button or element that opened it.
-- **Announced shortcuts.** Row shortcuts are exposed with `aria-keyshortcuts` so screen readers announce them with the action.
-- **Live result status.** Result counts, loading status, and empty messages are announced through live status updates.
-
-## Related
-
-- `Modal`: use when a task needs its own layer; the command menu is drawn on it.
-- `SearchField`: use when the same search box belongs on the page.
-- `DropdownMenu`: use when one button needs the same rows of actions.
-
-Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sidebar` · `Tabs`
-
-## Parts
-
-1. **Search.** A search field pinned at the top that filters actions and shows a loading spinner or clear button.
-2. **Groups.** Optional headings that organize suggested actions before the person starts typing.
-3. **Action.** A row with an optional icon, label, highlighted match text, and pending spinner.
-4. **Shortcut.** An optional key combination shown on the right side of an action row.
-5. **Key hints.** A footer row showing arrow, Enter, and Esc hints while the search field is empty.
-
-### States
-
-| State | What changes |
-| --- | --- |
-| Suggested | Shows `suggestedActions` under group headings with key hints at the bottom. |
-| Typing | Hides group headings and key hints, filters `actions`, and highlights matched text. |
-| No matches | Hides the list padding and displays a status message for the current query. |
-| Loading | Replaces the search icon with a spinner and displays Searching when empty. |
-| Running | Marks the pressed row busy with a spinner and keeps the menu open until the Promise settles. |
-| Unavailable | Renders disabled actions with disabled text color and skips them on arrow navigation. |
 
 ### Tokens
 
@@ -127,34 +141,37 @@ Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sideb
 
 ## Examples
 
-- **Shortcuts** (Content). Actions can show a keyboard shortcut on the right that runs while the menu is open.
-- **Narrow space** (Size and layout). Fits inside tight containers without overflowing the frame.
-- **Suggested** (State). Before typing, suggested actions appear under group headings with the first row highlighted.
-- **Typing** (State). Typing hides group headings, filters across all actions, and marks matching text.
+- **Shortcuts** (Content). Give an action a shortcut when people should run it by key while the menu is open.
+- **Narrow space** (Size and layout). Expect the menu to fit a tight container without overflowing the frame.
+- **Suggested** (State). Before someone types, suggested actions show under group headings with the first row highlighted.
+- **Typing** (State). While someone types, headings hide, all actions are filtered and matching text is marked.
 - **No matches** (State). When nothing matches the query, a status message names the search text.
-- **Loading** (State). Shows a spinner in the search field and Searching while remote results are on their way.
-- **Running** (State). When an action returns a Promise, the row shows a spinner and the menu stays open until it settles.
-- **Unavailable** (State). Disabled actions stay visible, use disabled text color, and are skipped by keyboard movement.
-- **Long list** (Overflow). Long lists scroll inside the menu while the search field stays pinned at the top.
+- **Loading** (State). While remote results are on their way, the search field shows a spinner and Searching.
+- **Running** (State). While an action is still working, its row shows a spinner and the menu stays open.
+- **Unavailable** (State). When an action is disabled, it stays visible in muted text and arrow keys skip it.
+- **Long list** (Overflow). Expect a long list to scroll inside the menu while the search field stays pinned.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `open` | bool | `false` | Whether the command menu is open. Controlled by the page. |
-| `onOpenChange` | func | — | Called with `(open, details)` when the menu opens or closes from a shortcut, action press, Escape, or outside click. |
-| `actions` | arrayOf (required) | — | All actions that can be found by typing. |
-| `suggestedActions` | arrayOf | — | Actions shown before typing, in place of `actions`. |
-| `onAction` | func | — | Called with `(value, details)` when an action runs. Returning a Promise keeps the menu open with a row spinner until it settles. |
-| `shortcut` | string | — | Key combination such as `'mod+k'` that opens and closes the menu from anywhere. Without it, no global shortcut is registered. |
-| `loading` | bool | `false` | Shows a spinner in the search field and `'Searching'` when results are on their way. |
-| `filter` | bool | `true` | Filters `actions` as the person types. Set to `false` when the page supplies already-filtered results. |
-| `defaultQuery` | string | `''` | Initial search text when the menu opens. |
-| `onQueryChange` | func | — | Called with `(query, details)` whenever the search text changes. |
+| **Options**: what you set | | | |
 | `label` | string | `'Command menu'` | Accessible name for the command menu dialog. |
 | `placeholder` | string | `'Search actions and pages'` | Placeholder text and accessible name for the search field. |
-| `className` | string | `''` | Extra class name added to the modal surface. |
+| `actions` | arrayOf (required) | — | All actions that can be found by typing. |
+| `suggestedActions` | arrayOf | — | Actions shown before typing, in place of `actions`. |
+| `shortcut` | string | — | Key combination such as `'mod+k'` that opens and closes the menu from anywhere. Without it, no global shortcut is registered. |
+| `filter` | bool | `true` | Filters `actions` as the person types. Set to `false` when the page supplies already-filtered results. |
 | `inline` | enum | — | The Modal's `inline`: `'static'` draws the menu in the page, taking no focus, for a demo or a preview. |
+| `className` | string | `''` | Extra class name added to the modal surface. |
+| **State**: how it is now | | | |
+| `open` | bool | `false` | Whether the command menu is open. Controlled by the page. |
+| `loading` | bool | `false` | Shows a spinner in the search field and `'Searching'` when results are on their way. |
+| `defaultQuery` | string | `''` | Initial search text when the menu opens. |
+| **Events**: what changes it | | | |
+| `onOpenChange` | func | — | Called with `(open, details)` when the menu opens or closes from a shortcut, action press, Escape, or outside click. |
+| `onAction` | func | — | Called with `(value, details)` when an action runs. Returning a Promise keeps the menu open with a row spinner until it settles. |
+| `onQueryChange` | func | — | Called with `(query, details)` whenever the search text changes. |
 
 ## Variants
 

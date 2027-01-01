@@ -18,21 +18,95 @@ FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's
 
 ## Usage
 
-Use `FooterActions` inside Modal, Panel (`PanelFooter`) and the multi-step task footer to place one to three filled `Button` actions on a four-track grid with an optional leading action. Secondary buttons draw the `default` soft neutral fill (`--ds-background-neutral`) with no outline so pairs balance without heavy borders.
+Use `FooterActions` for one to three filled `Button` actions, and an optional leading action, in a Modal, Panel (`PanelFooter`) or multi-step task footer. A form on a page, a Card and a Popup keep buttons that hug their labels. See the footer rule on Common actions.
 
-What the footer finishes picks its layout, and this component is the answer for a Modal, a Panel and a multi-step task only. A form on a page, a Card and a Popup keep buttons that hug their labels; see the footer rule on Common actions. An action that leaves is a link and an action that does something is a button, so the leading slot is always a `link` or a `danger-link`, and Cancel never appears here.
+Do: Put the secondary action on the left and the primary on the right.
+Don't: Don't put two primary buttons in one footer.
 
-1. **Four equal tracks.** `FooterActions` divides the width inside container padding into four equal tracks separated by `--inline-md`; every filled track button is cloned with `spacing="spacious"` (`48` high) and `shouldFitContainer`.
-2. **One action.** Sits in the right half (tracks `3` and `4`). A single action fills the full width (all four tracks) only when the footer itself is `400` px wide or less (it then carries `data-narrow`) and there is no leading action.
-3. **Two actions.** Split `50/50` across tracks `1`–`2` and `3`–`4`: secondary on the left in the `default` soft neutral fill (`--ds-background-neutral`), `primary` on the right. When either label needs more than its half, they stack at full width with the secondary on top and the `primary` at the bottom.
-4. **Three actions.** Take one quarter each in tracks `2`, `3` and `4`; only the rightmost is `primary`. When a label needs more than its quarter, the first takes a full row and the last two share the next in halves.
-5. **Leading action.** The leading slot holds only a side action that is not one of the footer's two outcomes: a destructive action such as "Delete", or a `link` that leaves the task, such as "Save and exit". It is always drawn as text with no fill: a `danger` action there becomes a `danger-link`, and any other leading action a `link`. It hugs the left content edge when it is the first child (of two or more) or is passed as `leadingAction`. It is never "Not now", "Cancel" or "Back". An action that declines or postpones ("Not now", "Skip", "Keep editing", "Save for later") is a `default` secondary in the left half, beside the primary. Filled actions sit in tracks `3`–`4` (one filled), `3` and `4` (two filled), or `2`, `3` and `4` (three filled, clamping the leading action to track `1`).
-6. **Destructive confirmations.** Place the safer alternative (`default` secondary, such as "Archive instead") on the left and the `danger` action as the rightmost child, splitting `50/50` across tracks `1`–`2` and `3`–`4`.
-7. **No Cancel in footers.** `Modal` and `Panel` already carry a corner close button, so footers name real outcomes ("Discard", "Save", never Cancel).
-8. **Stacking.** When any label needs more than its place, the buttons stack before the label is cut: the leading action on its own row at the left edge, then the filled buttons, the last two in halves, or each at full width when a label needs more than its half. A single filled button takes the full width. The order stays, with the `primary` last.
-9. **Steps.** In a multi-step flow, "Back" (`default`) and "Next" (`primary`) split `50/50` across tracks `1`–`2` and `3`–`4`.
+## Alternatives
 
-**The Frame footer is the one exception.** `FooterActions` buttons are `48` high (`--footer-height`) in a `Modal` and a `Panel`. The Frame footer, including a multi-step task whose footer is the Frame footer, keeps `32` high buttons (`--control-md`). Do not raise them to `48` there.
+- For a single-page or full-page form with buttons hugging their labels on the left, use `Button`.
+- For switching between views of the same content, use `SegmentedControl`.
+- For a spaced row of related action buttons, use `ButtonGroup`.
+
+## Best practices
+
+### Keep the primary action on the right. {#keep-the-primary-action-on-the-right}
+
+Only the rightmost filled button takes `primary` or `danger`. Secondary actions sit to its left in the soft `default` fill, with no outline.
+
+### Put a side action in the leading slot, and a declining action in the left half. {#put-a-side-action-in-the-leading-slot-and-a-declining-action-in-the-left-half}
+
+A declining or postponing action is a `default` button left of the primary. Examples are "Not now", "Skip", "Keep editing" and "Save for later".
+
+Do: Put the destructive side action at the left edge and both outcomes on the right.
+Don't: Don't put "Not now" in the leading slot.
+
+### Pair a destructive confirmation with a safer alternative. {#pair-a-destructive-confirmation-with-a-safer-alternative}
+
+Put the safer alternative, such as "Archive instead", in the left half and the `danger` action rightmost. A `danger` button placed first of two moves to the leading slot as a `danger-link`.
+
+Do: Put the safer alternative on the left and danger rightmost.
+Don't: Don't place danger first of two; it moves to the leading slot.
+
+### Omit Cancel when the corner close button dismisses. {#omit-cancel-when-the-corner-close-button-dismisses}
+
+`Modal` and `Panel` already have a corner close button. Name the real secondary outcome instead, such as "Discard" or "Keep editing", as a `default` button in the left half.
+
+Do: Name real outcomes with verbs and let them split the footer.
+Don't: Don't add Cancel beside the corner close button, or use hugging buttons.
+
+### Split Back and Next across the footer in multi-step flows. {#split-back-and-next-across-the-footer-in-multi-step-flows}
+
+Keep "Back" in the `default` appearance, so the pair splits in halves. Don't move it to the leading slot.
+
+Do: Put Back in the left half and Next in the right half.
+Don't: Don't put Back in the leading slot, which leaves Next alone.
+
+### Shorten a label that ends in an ellipsis. {#shorten-a-label-that-ends-in-an-ellipsis}
+
+Only a label longer than the whole footer ends in an ellipsis. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+## Accessibility
+
+- **Focus order follows reading order.** The leading action receives focus first, followed by the secondary actions and the primary action last, in one row or stacked.
+- **Full-track hit targets.** Every filled action is `48` high and fills its track, or its row when stacked.
+
+## Related
+
+- `Button`: use when placing an action control inside each footer track, or directly on a page form.
+- `Modal`: use when a blocking dialog needs `FooterActions` for its bottom action bar.
+- `Panel`: use when pairing `PanelFooter` with `FooterActions` while editing or confirming in a Panel.
+
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup` · `Toolbar`
+
+## Parts
+
+1. **Grid container.** Four equal tracks inside the container padding.
+2. **Leading action** (optional). A side action, never one of the footer's two outcomes. It hugs the left edge and never stretches across a filled track.
+3. **Filled actions.** One to three buttons, `48` high, each filling its tracks.
+
+### Layout by number of actions
+
+| Filled actions | In one row | With a leading action | When a label does not fit |
+| --- | --- | --- | --- |
+| One | Tracks `3` and `4`, the right half. | Tracks `3` and `4`. | The button takes the full width. |
+| Two | Halves: secondary on the left, `primary` on the right. | Tracks `3` and `4`. | Halves; full width each when a label needs more than half, with the `primary` at the bottom. |
+| Three | Tracks `2`, `3` and `4`; only the rightmost is `primary`. | Tracks `2`, `3` and `4`; the leading action takes track `1`. | The first takes a full row and the last two share the next in halves. |
+
+A lone action also fills all four tracks when the footer is `400` px wide or less and has no leading action. The footer's own width decides this, not the screen's.
+
+### Leading action
+
+The leading slot holds a destructive action such as "Delete", or a link that leaves the task, such as "Save and exit". It is always text with no fill: a `danger` action becomes a `danger-link`, any other a `link`. It goes there when passed as `leadingAction`. The first of two or more buttons also goes there when it is `danger` or a link. An action that leaves is a link, and an action that does something is a button. It is never "Not now", "Cancel" or "Back".
+
+### Stacking
+
+When any label needs more than its place, the buttons stack before the label is cut. This holds however many buttons there are. The label decides, not a width, so a footer whose labels all fit keeps one row. A leading action takes its own row at the left edge. The order stays, with the `primary` last.
+
+### Frame footer
+
+The Frame footer is the one exception to `48` high buttons. It keeps `32` high buttons, also in a multi-step task. Do not raise them to `48` there.
 
 ### Hug or fill
 
@@ -49,72 +123,6 @@ Buttons fill in only two places: filled tracks inside `FooterActions`, stacked o
 | Button group | related actions in a spaced row; items hug their labels | Button group |
 | Inline with a field | same height as the field, `default` appearance | Forms |
 
-## Alternatives
-
-- For single-page or full-page forms where buttons hug their labels on the left, use `Button`.
-- For switching between views of the same content, use `SegmentedControl`.
-- For a spaced row of related action buttons, use `ButtonGroup`.
-
-## Best practices
-
-### Keep the primary action on the right. {#keep-the-primary-action-on-the-right}
-
-Only the rightmost filled button carries the `primary` (or `danger`) appearance; secondary actions sit to its left in the `default` soft neutral fill.
-
-Do: Secondary on the left, primary on the right.
-Don't: Two primary buttons competing in the same footer.
-
-### Put a side action in the leading slot, and a declining action in the left half. {#put-a-side-action-in-the-leading-slot-and-a-declining-action-in-the-left-half}
-
-The leading slot holds a `danger` destructive action or a `link` that leaves the task. A declining action such as "Not now" is a `default` secondary, left of the primary.
-
-Do: A destructive side action hugs the left edge while the two outcomes sit in the rightmost tracks.
-Don't: "Not now" in the leading slot instead of the left half.
-
-### Pair a destructive confirmation with a safer alternative. {#pair-a-destructive-confirmation-with-a-safer-alternative}
-
-Put the safer alternative in the left half and the `danger` action rightmost; a `danger` button placed first of two moves to the leading slot instead, drawn as a `danger-link`.
-
-Do: Safer alternative on the left and danger rightmost, splitting equally across both halves.
-Don't: Danger placed first of two moves to the leading slot instead of being the confirmation.
-
-### Omit Cancel when the corner close button dismisses. {#omit-cancel-when-the-corner-close-button-dismisses}
-
-`Modal` and `Panel` already provide a corner close control, so the footer names the real secondary outcome (`Discard`, `Keep editing`, `Archive instead`), as a `default` secondary in the left half, rather than a generic Cancel.
-
-Do: Real verbs split equally across both halves of the footer.
-Don't: Default-height hugging buttons and a Cancel label that duplicates the corner close button.
-
-### Split Back and Next across the footer in multi-step flows. {#split-back-and-next-across-the-footer-in-multi-step-flows}
-
-Keep `Back` in the `default` appearance so the step pair splits `50/50` across both halves rather than moving `Back` to the leading slot.
-
-Do: Back in the left half and Next in the right half, splitting the footer equally.
-Don't: Back in the leading slot, so Next stands alone instead of an equal step pair.
-
-### Shorten a label that ends in an ellipsis. {#shorten-a-label-that-ends-in-an-ellipsis}
-
-Buttons stack before a label is cut, however many there are and with or without a leading action. Only a label longer than the whole footer ends in an ellipsis. See [Overflow](?path=/docs/patterns-states-overflow--docs).
-
-## Accessibility
-
-- **Focus order follows reading order.** The leading action receives focus first, followed by the secondary actions and the primary action last, in one row or stacked.
-- **Full-track hit targets.** Every filled action uses `spacing="spacious"` (`48`) and fills its track, or its row when stacked.
-
-## Related
-
-- `Button`: use when placing an action control inside each footer track, or directly on a page form.
-- `Modal`: use when a blocking dialog needs `FooterActions` for its bottom action bar.
-- `Panel`: use when pairing `PanelFooter` with `FooterActions` while editing or confirming in a Panel.
-
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup` · `Toolbar`
-
-## Parts
-
-1. **Grid container.** Four equal tracks separated by `--inline-md`, and footers `400` px wide or narrower adapt automatically. `FooterActions` measures its own width and the labels and stacks the row when one does not fit.
-2. **Leading action** (`leadingAction`, or the first child of two or more when it is a `danger` action or a link). A side action, never one of the two outcomes. Hugs the left content edge and never stretches across a filled track.
-3. **Filled actions.** One to three `Button` children cloned at `spacing="spacious"` (`48`) with `shouldFitContainer`.
-
 ### States
 
 | State | What changes |
@@ -125,12 +133,29 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Stacked, a label needs more than its half | The last two filled buttons take the full width each: the secondary on top, the primary at the bottom. |
 | Leading action | Hugs its label on the left edge when passed as `leadingAction` or placed as the first child of two or more, while filled actions take the rightmost tracks. |
 
+## Setup
+
+```jsx
+import { Button, FooterActions } from '@/components';
+
+<FooterActions>
+    <Button text="Discard" onClick={discard} />
+    <Button appearance="primary" text="Save" onClick={save} />
+</FooterActions>
+```
+
+- Pass a side action as `leadingAction`.
+- Each filled button is cloned with `spacing="spacious"` and `shouldFitContainer`, unless it sets its own `spacing`.
+- `FooterActions` measures its own width and labels, and stacks the row when one does not fit.
+- A footer `400` px wide or less carries `data-narrow`.
+
 ### Tokens
 
 | Part | Token |
 | --- | --- |
 | Height | 48: `--footer-height`. |
 | Height in the Frame footer | 32: `--control-md`. |
+| Secondary fill | `--ds-background-neutral`, with no outline. |
 | Track gap | `--inline-md` between the 4 equal tracks, and between rows when stacked. |
 | Link leading action | `--ds-link` label and `--ds-icon-brand` icon with no fill, underlined on hover and `--ds-link-pressed` when pressed. Its start padding is `0`, so the text sits on the content edge. |
 | Danger-link leading action | `--ds-text-danger` label and `--ds-icon-danger` icon with no fill, underlined on hover and `--ds-text-danger-bolder` when pressed. |
@@ -144,17 +169,18 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Examples
 
-- **Three or two buttons and a side action** (Overflow). The side action takes its own row at the left edge. Three buttons put the first at full width and the last two in halves; two buttons take halves.
-- **Labels longer than half** (Overflow). The last two buttons also stack at full width when either label needs more than its half: the secondary on top, the primary at the bottom. A label longer than the whole footer ends in an ellipsis.
+- **Three or two buttons and a side action** (Overflow). When a label does not fit, the side action takes its own row and the buttons stack.
+- **Labels longer than half** (Overflow). When a label needs more than half, the last two buttons each take a full row.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `leadingAction` | node | — | Optional leading action hugging the left content edge without taking a filled track. It is drawn as a `link`, or a `danger-link` when it is a `danger` action. |
-| `children` | node | — | Filled action buttons placed across the 4 tracks. |
-| `className` | string | — | Extra class names added to the footer grid container. |
+| **Options**: what you set | | | |
 | `style` | object | — | Inline style overrides on the footer grid container. |
+| `children` | node | — | Filled action buttons placed across the 4 tracks. |
+| `leadingAction` | node | — | Optional leading action hugging the left content edge without taking a filled track. It is drawn as a `link`, or a `danger-link` when it is a `danger` action. |
+| `className` | string | — | Extra class names added to the footer grid container. |
 
 ## Tokens touched
 

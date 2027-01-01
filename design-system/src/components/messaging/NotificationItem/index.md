@@ -18,7 +18,11 @@
 
 ## Usage
 
-Use `NotificationItem` for updates that arrived over time: in the Inbox Notifications panel, in a recent-updates card on Home, or on a full notifications page. Every row says who, what, where and when in two compact lines and opens its destination as one link.
+Use `NotificationItem` for updates that arrived over time, in the Inbox Notifications panel, on a Home card or on a notifications page.
+Each row says who, what, where and when in two compact lines.
+
+Do: Name who and what, so one link opens the session.
+Don't: Don't drop the name and context, which forces people to open the update.
 
 ## Motion
 
@@ -38,27 +42,23 @@ NotificationItem reads these motion tokens and no literal duration or curve.
 
 ### Keep the whole row a single link. {#keep-the-whole-row-a-single-link}
 
-Put the destination on `href` and never nest links inside `title` or `meta`. A single link gives one clear target for pointers and one stop per row for keyboard users.
-
-Do: One link opens the session; Mark as read sits beside it as a sibling button.
-Don't: Missing actor name and context forces opening the notification to tell who and where.
+Put the destination on `href`, and never nest links inside `title` or `meta`. People get one clear target, and keyboard users one stop per row.
 
 ### Pair Avatar for people and Tile for the system. {#pair-avatar-for-people-and-tile-for-the-system}
 
-Circles represent people; rounded squares represent tools, reminders and system events.
+Circles stand for people. Rounded squares stand for tools, reminders and system events.
 
-Do: System reminder uses a 32px Tile so people and automated events scan apart.
-Don't: Person Avatar initials on an automated system reminder.
+Do: Use a Tile for a system reminder, so it scans apart from people.
+Don't: Don't give an automated reminder a person's initials.
 
 ## Accessibility
 
-- **Mark as read hands focus to the row's link** once the button is gone.
-- **One link per row.** `NotificationItem` renders a single `<a>` element for the row and keeps the `"Mark as read"` `IconButton` as a sibling outside the link so interactive controls never nest.
-- **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
-- **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
-- **Keyboard-reachable Mark as read.** Keyboard focus on the row link reveals `"Mark as read"` as the next Tab stop.
-- **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a touch screen it waits for the mouse or the keyboard: until then a tap anywhere on the row opens the update, and once it shows, a tap on it marks the update as read.
-- **Focus hand-off on Mark as read.** Activating `"Mark as read"` by keyboard hands focus off to the next unread item in an Unread list (or to the row's own link in an All list), never dropping focus to the document.
+- **One link per row.** The row is a single `<a>`. **Mark as read** sits beside it, outside the link, so controls never nest.
+- **Unread is said in words.** The dot is hidden from assistive technology, and the link includes the word "Unread". Status never relies on color or shape.
+- **The actor is not announced twice.** It is hidden from assistive technology, because the title names who acted.
+- **Keyboard reaches Mark as read.** Focus on the row link shows the button as the next Tab stop.
+- **A press lands on what shows.** A hidden **Mark as read** takes no press. On a touch screen it waits for the mouse or keyboard. Until then a tap opens the update; once it shows, a tap on it marks read.
+- **Focus never drops to the page.** Once the button is gone, focus moves to the row's link. In the Inbox's Unread list it moves to the next unread item.
 
 ## Related
 
@@ -71,10 +71,10 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Parts
 
-1. **Actor (`actor` at `start`).** A `32px` (`--image-md`) `Avatar` for a person or `Tile` for the system. Hidden from the link's accessible name because `title` already says who acted.
-2. **Title (`title` at `label`).** Who and what on `--body-default` in `--ds-text`, promoted to `--type-weight-medium` while `unread` is true.
-3. **Meta (`meta` at `description`).** Context and relative time separated by a middle dot (`"Sessions · 2m"`) on `--body-sm` in `--ds-text-subtle`.
-4. **Unread indicator and action (`end`).** An `8px` (`--count-tag-dot-size`) dot in `--ds-background-brand-bold` paired with visually hidden `"Unread"`, replaced on hover and keyboard focus by a compact `"Mark as read"` `IconButton` when `onMarkRead` is provided. A touch doesn't bring the button up: the dot stays.
+1. **Actor** (`actor`). An `Avatar` for a person or a `Tile` for the system, `32px` across. Screen readers skip it, because the title already says who acted.
+2. **Title** (`title`). Who and what. It turns medium weight while the row is unread.
+3. **Meta** (`meta`). Context and relative time with a middle dot, such as "Sessions · 2m".
+4. **Unread dot and action.** An `8px` brand dot, paired with the hidden word "Unread". With `onMarkRead`, a compact **Mark as read** icon button replaces it on hover and keyboard focus. A touch doesn't bring the button up.
 
 ### States
 
@@ -87,6 +87,23 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Focused | 2px `--ds-border-focused` ring on the row link, with `Mark as read` visible and reachable on the next Tab press. |
 | Pressed | `--ds-background-selected-pressed` (unread) or `--ds-background-neutral-subtle-pressed` (read). |
 
+## Setup
+
+```jsx
+import { Avatar, NotificationItem } from '@/components';
+
+<NotificationItem
+    actor={<Avatar name="Ana Ruiz" size={32} />}
+    title="Ana Ruiz moved Thursday's session"
+    meta="Sessions · 2m"
+    unread
+    href="/sessions"
+    onMarkRead={markRead}
+/>
+```
+
+Size the `Avatar` or `Tile` with `size={32}`.
+
 ### Tokens
 
 | Part | Token |
@@ -95,6 +112,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Row state fills | `--ds-background-selected` / `-hovered` / `-pressed` when unread; `--ds-background-neutral-subtle` / `-hovered` / `-pressed` when read. |
 | Actor and trailing slots | `--image-md` (`32px`) start slot; `--control-sm` (`24px`) end slot with `--count-tag-dot-size` (`8px`) dot in `--ds-background-brand-bold`. |
 | Title and meta | `--body-default` (`--type-weight-medium` when unread) in `--ds-text`; `--body-sm` in `--ds-text-subtle`; stack gap `--stack-sm`. |
+| Focus ring | `--ds-border-focused`, 2px. |
 
 ## Content guidelines
 
@@ -105,30 +123,33 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Examples
 
-- **Notification list** (Content). Each row is one link with who and what in `title`, context and relative time in `meta`, and a `Mark as read` button that swaps in for the unread dot on hover. On a touch screen the dot stays.
-- **Person and system actors** (Content). Pass an `Avatar` (`size={32}`) when a person triggered the update, or a `Tile` (`size={32}`) when the system sent it.
-- **Unread** (State). Selected fill (`--ds-background-selected`), medium title weight, an 8px brand dot, and the visually hidden word `Unread` announced with the link.
-- **Read** (State). Clear ground (`--ds-background-neutral-subtle`) and regular title weight, with no unread dot or `Mark as read` button.
-- **Hovered** (State). Steps to `--ds-background-selected-hovered` (or `--ds-background-neutral-subtle-hovered` when read) and reveals the compact `Mark as read` button over the trailing slot.
-- **Pressed** (State). Steps to `--ds-background-selected-pressed` on unread rows and `--ds-background-neutral-subtle-pressed` on read rows.
+- **Notification list** (Content). Use a list of rows for recent updates, each one a single link.
+- **Person and system actors** (Content). Use an Avatar when a person triggered the update and a Tile when the system did.
+- **Unread** (State). An update not read yet shows a selected fill, a medium title and a dot.
+- **Read** (State). A read update shows a clear ground, with no dot or Mark as read button.
+- **Hovered** (State). Under a pointer, an unread row swaps its dot for Mark as read.
+- **Pressed** (State). While the row is pressed, its fill steps again.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `actor` | node | — | Leading actor visual: an `Avatar` for a person or a `Tile` for the system. Hidden from the link's accessible name because `title` names who acted. |
+| **Options**: what you set | | | |
+| `style` | object | — | Inline style on the row container. |
 | `title` | node (required) | — | Who did what, such as `"Ana Ruiz moved Thursday's session"`. |
+| `actor` | node | — | Leading actor visual: an `Avatar` for a person or a `Tile` for the system. Hidden from the link's accessible name because `title` names who acted. |
 | `meta` | node | — | Context and relative time on one line, such as `"Sessions · 2m"`. |
-| `unread` | bool | `false` | Marks the row unread with the selected fill, an unread dot and an announced `"Unread"` state. |
 | `href` | string | `'#'` | Destination URL for the notification row. |
+| `id` | string | — | Optional `id` on the row container. |
+| `className` | string | — | Extra class names on the row container. |
+| `testId` | string | — | Maps to `data-testid` on the row container. |
+| **State**: how it is now | | | |
+| `unread` | bool | `false` | Marks the row unread with the selected fill, an unread dot and an announced `"Unread"` state. |
+| **Events**: what changes it | | | |
 | `onMarkRead` | func | — | Called when the user activates the `"Mark as read"` button on an unread item. The button shows on mouse hover and keyboard focus; a touch doesn't bring it up. |
 | `onClick` | func | — | Click handler forwarded to the row link. |
 | `onPointerEnter` | func | — | Pointer-enter handler on the row container. |
 | `onPointerLeave` | func | — | Pointer-leave handler on the row container. |
-| `id` | string | — | Optional `id` on the row container. |
-| `className` | string | — | Extra class names on the row container. |
-| `style` | object | — | Inline style on the row container. |
-| `testId` | string | — | Maps to `data-testid` on the row container. |
 
 ## Behavior
 

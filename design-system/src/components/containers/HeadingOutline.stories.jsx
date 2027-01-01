@@ -116,8 +116,8 @@ export const PopupTitle = () => (
     <div style={{ padding: 'var(--section-stack-lg) var(--pad-x-lg)' }}>
         <Popup
             title="Session notes"
-            triggerType="manual"
-            open
+            defaultOpen
+            initialFocus={false}
             placement="right"
             trigger={<Button>Notes</Button>}
         >

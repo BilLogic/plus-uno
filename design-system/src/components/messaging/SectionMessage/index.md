@@ -20,29 +20,12 @@ Also asked as: callout, inline alert, warning box.
 
 ## Usage
 
-Use `SectionMessage` for a message that belongs to the page and stays there
-until it is resolved or dismissed: why a session cannot be booked, a notice
-that a report is out of date, a confirmation that survives a scroll. It takes
-children, so the message can carry a link or emphasis, and up to two `actions`
-after the body. An action that sends something returns its promise from `onClick`:
-until it settles, the action is announced as busy, and another press on it does
-nothing.
+Use `SectionMessage` for a message that belongs to the page and stays until it is resolved or dismissed. Examples are why a session cannot be booked, or that a report is out of date. It also suits a confirmation that survives a scroll.
 
-A section message always says something about state, so it has six styles and
-no others. Each style sets the ground to its role's background token and a
-default leading icon in the style's icon color. There is no border or side
-stripe: the fill and the icon carry the style.
+Do: Use warning for a provisional schedule.
+Don't: Don't use danger for a caution.
 
-### Appearance guidance
-
-| Appearance | When to use | Default icon |
-| --- | --- | --- |
-| Primary | The default, for a general message. | `circle-info` |
-| Secondary | A plain, neutral notice. | `circle-info` |
-| Success | Something went well. | `circle-check` |
-| Danger | Something failed and needs attention. | `circle-exclamation` |
-| Warning | A caution before something goes wrong. | `triangle-exclamation` |
-| Info | Something worth knowing. | `circle-info` |
+A section message always says something about state, so it has six styles and no others. Each style sets the fill and a default leading icon. There is no border or side stripe.
 
 ## Motion
 
@@ -66,15 +49,12 @@ SectionMessage reads these motion tokens and no literal duration or curve.
 
 Warning for a caution; danger only when something failed.
 
-Do: Warning for a provisional schedule.
-Don't: Danger for a caution.
-
 ### Add a SectionMessage title only when the body needs a heading. {#add-a-sectionmessage-title-only-when-the-body-needs-a-heading}
 
 A short body speaks for itself.
 
-Do: A short body, no title.
-Don't: A title that repeats the body.
+Do: Leave the title off a short body.
+Don't: Don't repeat the body in a title.
 
 ### Let a long SectionMessage title or message wrap. {#let-a-long-sectionmessage-title-or-message-wrap}
 
@@ -85,16 +65,16 @@ A section message takes more lines and never ends in an ellipsis. See [Overflow]
 A blocking message stays until the problem is fixed. `dismissible` is on by
 default, so turn it off when the message must stay.
 
-Do: A blocking error cannot be dismissed.
-Don't: A blocking error that can be dismissed.
+Do: Keep a blocking error on the page.
+Don't: Don't let people dismiss a blocking error.
 
 ### Replace the SectionMessage icon through `icon`, not the children. {#replace-the-sectionmessage-icon-through-icon-not-the-children}
 
 A Font Awesome Free name or a node replaces the default; `false` removes
 it. An icon in the children adds a second one, in the text.
 
-Do: icon replaces the default icon.
-Don't: An icon in the children, beside the default one.
+Do: Replace the default icon with the icon prop.
+Don't: Don't add an icon in the children.
 
 ### Put field errors on the field, not in a SectionMessage. {#put-field-errors-on-the-field-not-in-a-sectionmessage}
 
@@ -123,8 +103,8 @@ a message back when it genuinely changes, remount it with a new `key`.
   `CloseButton`. The message passes focus on as it goes; a page may choose where.
 - **Say the meaning in the words.** The leading icon is `aria-hidden` and there
   is no text prefix, so `appearance="danger"` on its own does not say "error"
-  to a screen reader. The icon differs in shape per style, so danger and
-  warning do not rely on color alone to look different.
+  to a screen reader. Danger and warning icons differ in shape, so
+  they do not rely on color alone.
 - **Links keep the text color.** A link in the body is told from the text by
   its underline and medium weight.
 
@@ -137,22 +117,37 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Parts
 
-1. **Leading icon.** The appearance glyph on the first line, a filled shape in every appearance, decorative.
-2. **Title.** An optional heading; set `headingLevel` to fit the outline.
+1. **Leading icon.** The appearance glyph on the first line. It is a filled shape in every appearance, and decorative.
+2. **Title.** An optional heading. Set `headingLevel` to fit the outline.
 3. **Description.** What the person needs to act. A link in it keeps the text color and is underlined.
-4. **Actions.** Link buttons, separated by a divider.
+4. **Actions.** Up to two link buttons, separated by a divider.
 5. **Dismiss.** The shared `CloseButton`, centered on the first line.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | The fill and icon of the appearance, text in the default color. |
-| Hovered | The message does not react; Dismiss takes the subtle hovered step. |
+| Rest | The appearance's fill and icon show, with text in the default color. |
+| Hovered | The message does not react. Dismiss takes the subtle hovered step. |
 | Pressed | Dismiss takes the subtle pressed step. |
 | Focused | Dismiss and each action show the focus ring; see Border. |
 | Disabled | Not supported. |
 | Dismissed | The message is removed and the page keeps no copy. |
+
+## Setup
+
+```jsx
+import { SectionMessage } from '@/components';
+
+<SectionMessage
+    appearance="warning"
+    actions={[{ text: 'Reschedule', onClick: reschedule }]}
+>
+    This term's schedule is provisional.
+</SectionMessage>
+```
+
+The message takes `children`, so it can carry a link or emphasis. When an action sends something, return its promise from `onClick`. Until it settles, the action is announced as busy and another press does nothing.
 
 ### Tokens
 
@@ -175,36 +170,38 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Examples
 
-- **Primary** (Appearance). The default, on the brand's subtlest ground.
-- **Secondary** (Appearance). A neutral ground for a plain notice.
-- **Success** (Appearance). A confirmation, with the filled circle-check icon.
-- **Danger** (Appearance). Something failed, with the circle-exclamation icon.
-- **Warning** (Appearance). A caution, with the triangle-exclamation icon.
-- **Info** (Appearance). Something worth knowing, with the circle-info icon.
-- **Leading icon** (Appearance). The style's default icon, replaced by name or node, or removed with icon={false}.
-- **Ground and text** (Appearance). Each style's ground with the same text color for the title, body and link.
-- **Content structure** (Size and layout). The title and message layout inside the shell.
+- **Primary** (Appearance). The default: use it for a general message, on the brand's subtlest ground, with a circle-info icon.
+- **Secondary** (Appearance). Use it for a plain notice, on a neutral ground with a circle-info icon.
+- **Success** (Appearance). Use it when something went well; it shows the filled circle-check icon.
+- **Danger** (Appearance). Use it when something failed and needs attention; it shows the circle-exclamation icon.
+- **Warning** (Appearance). Use it to caution before something goes wrong; it shows the triangle-exclamation icon.
+- **Info** (Appearance). Use it for something worth knowing; it shows the circle-info icon.
+- **Leading icon** (Appearance). Replace the style's default icon by name or node, or remove it with icon={false}.
+- **Ground and text** (Appearance). Compare each ground: the title, body and link share one text color.
+- **Content structure** (Size and layout). Lay out the title and message inside the shell this way.
 - **Dismiss placement** (Size and layout). The × centers on the first line of text and stays there when the text wraps.
-- **Overflow** (Size and layout). Wrap: a title and a message longer than the section message take more lines and never end in an ellipsis; the dismiss button keeps its place.
-- **Content** (Behavior). With a title, body only, non-dismissible, rich content and actions.
-- **Actions** (Behavior). Up to two link-button actions after the body, with a divider between them.
-- **Dismiss button** (Behavior). The shared CloseButton, centered on the first line of text.
-- **Rest** (State). The warning ground, with the leading icon in the warning icon token.
+- **Overflow** (Size and layout). A long title or message wraps without an ellipsis, and the dismiss button keeps its place.
+- **Content** (Behavior). Compare a title, body only, non-dismissible, rich content and actions.
+- **Actions** (Behavior). Use up to two link-button actions after the body, with a divider between them.
+- **Dismiss button** (Behavior). The shared CloseButton centers on the first line of text.
+- **Rest** (State). At rest, the warning ground shows with the leading icon in the warning icon token.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Unique identifier for the section message element |
+| **Options**: what you set | | | |
 | `appearance` | enum | `'primary'` | Visual appearance |
 | `title` | string | — | Optional title/heading for the message |
-| `headingLevel` | enum | — | Heading level the title renders as, 1 through 6. Defaults to `h2`. |
 | `children` | node (required) | — | Message content - supports text, JSX, or React components |
 | `icon` | bool or string or node | `true` | Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. |
+| `headingLevel` | enum | — | Heading level the title renders as, 1 through 6. Defaults to `h2`. |
 | `actions` | arrayOf | — | Link-button actions after the body, in the order given. Avoid more than two. An `id` tells apart two actions with the same text when one message takes another's place. While `onClick`'s promise runs, the action is announced as busy and another press on it does nothing. `data-agent-confirm` says what an action does when only a person may press it. |
 | `dismissible` | bool | `true` | Whether the message can be dismissed |
-| `onDismiss` | func | — | Callback when the message is dismissed |
+| `id` | string | — | Unique identifier for the section message element |
 | `className` | string | `''` | Additional CSS classes |
+| **Events**: what changes it | | | |
+| `onDismiss` | func | — | Callback when the message is dismissed |
 
 ## Variants
 

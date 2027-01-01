@@ -20,35 +20,23 @@ Also asked as: no data, zero state, blank slate.
 
 ## Usage
 
-Use `EmptyState` when a view, panel, card or table has no content yet, in place
-of a blank area or a bare "No results". It carries a picture, a header, one line
-and one primary action.
+Use `EmptyState` for a view, panel, card or table that has no content yet. It replaces a blank area or a bare "No results". It carries a picture, a header, one line and one primary action. Use it too when content cannot be shown.
 
-Use `EmptyState` too when content cannot be shown. A view, panel or table that
-fails to load shows the failure in the same slot, with a filled **Try again**.
-A view the person may not open says so plainly and names who can help. A
-rejected form submit is not one of these: a danger `SectionMessage` at the top
-of the form summarizes it. A failure in the background is a `Flag`.
+Do: Say what goes here and what to do.
+Don't: Don't show a cold label with no way forward.
 
 ### Kind guidance
 
 | The view is | The slot says |
 | --- | --- |
 | Empty | What goes here and the action that fills it. Example: "No students yet", Add student. |
-| Failed to load | What failed and a filled Try again. Example: "Sessions didn't load". |
+| Failed to load (view, panel or table) | What failed and a filled Try again. Example: "Sessions didn't load". |
 | No access | The plain reason and who can help, with no action. Example: "Only supervisors can see session notes. Ask your supervisor to add you." |
-
-### Spacing guidance
-
-| Spacing | When to use |
-| --- | --- |
-| Default | A whole view or panel, with the header at `--heading-md`. |
-| Compact | A table body or a card, with the header at `--heading-sm` and a smaller picture. |
 
 ## Alternatives
 
-- For a rejected form submit at the top of a form, use `SectionMessage`.
-- For a background failure such as a sync or autosave that failed out of sight, use `Flag`.
+- For a summary of a rejected submit at the top of a form, use danger `SectionMessage`.
+- For notice of a sync or autosave that failed out of sight, use `Flag`.
 - For a view that is still fetching its data, use `Skeleton` or `Spinner`.
 
 ## Best practices
@@ -57,37 +45,34 @@ of the form summarizes it. A failure in the background is a `Flag`.
 
 Compact spacing is for a table body or a card.
 
-Do: Default spacing fills a view or panel.
-Don't: Compact spacing leaves a full view cramped.
+Do: Use default spacing to fill a view or panel.
+Don't: Don't use compact spacing on a full view; it looks cramped.
 
 ### Lead an EmptyState with one filled action. {#lead-an-emptystate-with-one-filled-action}
 
 The second action is a default Button and never stands alone.
 
-Do: A filled action leads.
-Don't: A default action with nothing to lead.
+Do: Lead with a filled action.
+Don't: Don't show a default action with nothing to lead.
 
 ### Make an EmptyState invite the next step. {#make-an-emptystate-invite-the-next-step}
 
 Say what goes here and what to do, in a warm voice. Never apologize.
-
-Do: What goes here and what to do.
-Don't: A cold label with no way forward.
 
 ### Show a load failure in the EmptyState slot, with Try again. {#show-a-load-failure-in-the-emptystate-slot-with-try-again}
 
 State what failed and offer the retry. Never leave the view blank or send the
 person to a message above it.
 
-Do: What failed, with Try again.
-Don't: An empty-view invitation when the load failed.
+Do: Say what failed and offer Try again.
+Don't: Don't show an empty-view invitation when the load failed.
 
 ### Replace a Table with an EmptyState, never stack it under one. {#replace-a-table-with-an-emptystate-never-stack-it-under-one}
 
 Pass `EmptyState` to `DynamicTable`'s `emptyView` (or the Table container's `emptyState` with `empty`) so it replaces the whole table, header row and footer included. Never stack an `EmptyState` under an empty Static table.
 
-Do: An EmptyState in DynamicTable's emptyView replaces the whole table.
-Don't: An EmptyState under a Static table with an empty body.
+Do: Pass an EmptyState to DynamicTable's emptyView to replace the whole table.
+Don't: Don't put an EmptyState under a Static table with an empty body.
 
 ## Accessibility
 
@@ -110,7 +95,7 @@ Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationIt
 
 ## Parts
 
-1. **Picture.** An `image` slot or a Font Awesome Free `icon`, which sits in a `Tile` 48 on the default spacing and a `Tile` 32 when compact. Decorative and hidden from assistive technology.
+1. **Picture.** An `image` slot or a Font Awesome Free `icon`. The icon sits in a `Tile` 48, or a `Tile` 32 when compact. Decorative and hidden from assistive technology.
 2. **Header.** A heading one level below the section that holds it.
 3. **Description.** One line on what goes here and what to do.
 4. **Actions.** One primary `Button` and an optional secondary one.
@@ -119,11 +104,24 @@ Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationIt
 
 | State | What changes |
 | --- | --- |
-| Rest | Header, description and picture on their text and icon tokens. |
-| Hovered | The message is not a control; its Buttons carry their own hovered state. |
-| Pressed | The message is not a control; its Buttons carry their own pressed state. |
-| Focused | Tab moves through the actions only. |
-| Disabled | Not supported on the message; disable an action Button instead. |
+| Rest | Header, description and picture show on their text and icon tokens. |
+| Hovered | The message is not a control, so nothing changes under a pointer. Its Buttons carry their own hovered state. |
+| Pressed | The message is not a control. Its Buttons carry their own pressed state. |
+| Focused | Tab moves through the actions only, and each Button carries its own ring. Without actions, nothing takes focus. |
+| Disabled | Not supported on the message. Disable an action Button instead. |
+
+## Setup
+
+```jsx
+import { Button, EmptyState } from '@/components';
+
+<EmptyState
+    icon="user-group"
+    header="No students yet"
+    description="Add a student to start scheduling sessions."
+    primaryAction={<Button appearance="primary" text="Add student" onClick={addStudent} />}
+/>
+```
 
 ### Tokens
 
@@ -148,27 +146,28 @@ Same group: `Banner` · `Dialog` · `Flag` · `InlineMessage` · `NotificationIt
 
 ## Examples
 
-- **Illustration** (Appearance). An Illustration in the image slot, with a primary and a secondary action.
-- **Icon** (Appearance). With no image, a Font Awesome Free icon stands in.
-- **Default** (Size and layout). For a view or panel.
-- **Compact** (Size and layout). For a table body or a card, with a smaller picture.
-- **In a table** (Size and layout). Passed to DynamicTable's emptyView (or the Table container's emptyState), it replaces the whole table with no header row or footer.
-- **Load failure** (Errors). Content that fails to load says what happened and offers Try again.
-- **No access** (Errors). The plain reason and who can help, with no action to retry.
+- **Illustration** (Appearance). Use it when a character Illustration fits the message, with a primary and a secondary action.
+- **Icon** (Appearance). Use it without an image; a Font Awesome Free icon stands in.
+- **Default** (Size and layout). Use it for a view or panel.
+- **Compact** (Size and layout). Use it for a table body or a card, with a smaller picture.
+- **In a table** (Size and layout). Pass it to DynamicTable's emptyView (or the Table container's emptyState) to replace the whole table, header row and footer included.
+- **Load failure** (Errors). Use it when content fails to load: say what happened and offer Try again.
+- **No access** (Errors). Use it when a person may not open the view: give the reason and who can help, with no retry.
 - **Error in a table** (Errors). Only loading and error states keep the table's header row; empty and no-results states replace the whole table.
-- **Rest** (State). The header and description visible, the icon hidden from assistive technology.
+- **Rest** (State). At rest, the header and description show, and the icon is hidden from assistive technology.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `header` | node | — | What this view is, as a heading: "No students yet". |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | `default` for a view or panel; `compact` for a table body or a card. |
 | `description` | node | — | One line on what goes here and what to do, in an inviting voice. |
-| `image` | node | — | Picture slot, such as an Illustration. Takes the place of `icon`. |
 | `icon` | string | — | A Font Awesome Free solid name, such as "user-group", shown when there is no `image`. |
+| `header` | node | — | What this view is, as a heading: "No students yet". |
+| `image` | node | — | Picture slot, such as an Illustration. Takes the place of `icon`. |
 | `primaryAction` | node | — | The one action that fills the view: a filled Button. |
 | `secondaryAction` | node | — | An optional second action: a default Button. |
-| `spacing` | enum | `'default'` | `default` for a view or panel; `compact` for a table body or a card. |
 | `className` | string | `''` | — |
 | `ref` | func or shape or any | — | The empty state's own element, for moving focus to it (give it `tabIndex={-1}` too). |
 

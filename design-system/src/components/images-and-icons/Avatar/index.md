@@ -20,9 +20,10 @@ Also asked as: user photo, initials, profile image, user picture, tutor photo, s
 
 ## Usage
 
-Use `Avatar` for a person's, an agent's or a team's profile picture, initials or icon
-wherever they are named in a row, a thread or a list of attendees. Set `type` to
-`agent` or `team` for those; a person is the default.
+Use `Avatar` for a person, agent or team in a row, thread or attendee list. It shows their profile picture, initials or icon. A person is the default, so set `type` to `agent` or `team` for the others.
+
+Do: A person, an agent and a team, each with its type's look.
+Don't: A person in a square, and an agent that looks like a person.
 
 ## Alternatives
 
@@ -34,21 +35,15 @@ wherever they are named in a row, a thread or a list of attendees. Set `type` to
 
 ### Say who it is with `type`, not with a shape and a color. {#say-who-it-is-with-type-not-with-a-shape-and-a-color}
 
-One look per type, in a list and in a tag, tells a person from an agent or a
-team at a glance.
-
-Do: A person, an agent and a team, each with its type's look.
-Don't: A person in a square, and an agent that looks like a person.
+One look per type tells people, agents and teams apart at a glance. Lists and tags share that look.
 
 ### Keep the name beside bare initials. {#keep-the-name-beside-bare-initials}
 
-Two people can share initials. The name tells them apart, so drop it only where
-the person is already named nearby.
+Two people can share initials, and the name tells them apart. Drop it only where the person is named nearby.
 
 ### Let `AvatarGroup` set the size in a stack. {#let-avatargroup-set-the-size-in-a-stack}
 
-`AvatarGroup` passes its `size` to every child avatar so the row stays even. Each
-keeps its type's shape and color.
+`AvatarGroup` gives every avatar its `size`, so the row stays even. Each keeps its type’s shape and color.
 
 ```jsx
 <AvatarGroup label="Session attendees" max={5}>
@@ -58,7 +53,7 @@ keeps its type's shape and color.
 
 ### Leave the color to the type. {#leave-the-color-to-the-type}
 
-Color shows whether it's a person, an agent or a team, never which person. So every person is blue. Green, yellow and red belong to the presence dot, so a green avatar reads as "online".
+Color shows a person, agent or team, never which person. So every person is blue. The presence dot owns green, yellow and red. A green avatar reads as "online".
 
 Do: One color for all people.
 Don't: Green and yellow read as online and away.
@@ -72,14 +67,10 @@ Don't: A dot on a byline, where presence is not the question.
 
 ## Accessibility
 
-- **Decorative by default.** An avatar with no `name` or `label` is hidden from
-  assistive technology (`aria-hidden="true"`), for use beside a name that
-  already says who it is.
-- **A name makes it one image.** With a `name` or `label` it becomes
-  `role="img"` with that name. A `status` is added to the name ("Jane Park,
-  online"), since the dot's color alone says nothing to a screen reader.
-- **Not a control.** An avatar has no hover or focus state of its own. To make
-  one clickable, wrap it in a button or link that carries the name.
+- **Decorative by default.** An avatar with no `name` or `label` is hidden from screen readers (`aria-hidden="true"`). Use it so beside a name that says who it is.
+- **A name makes it one image.** With a `name` or `label`, it becomes `role="img"` with that name.
+- **Status is spoken.** The `status` joins the name ("Jane Park, online"), since color alone says nothing.
+- **Not a control.** To make an avatar clickable, wrap it in a button or link that carries the name.
 
 ## Related
 
@@ -91,25 +82,35 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 
 ## Parts
 
-1. **Face.** The picture once it loads; until then, and if it fails, the initials, or an agent's robot, then the icon.
-2. **Frame.** A blue circle for a person, a purple square for an agent, a teal square for a team, the square with a radius of a quarter of its size, up to `--radius-xxl`.
-3. **Presence dot.** Optional, a quarter of the avatar's size and never under 6 px, at the bottom right, ringed in the surface color.
+1. **Face.** The picture, once it loads. Until then, or if it fails, the initials show, then the icon.
+2. **Frame.** A blue circle for a person. A purple square for an agent, and a teal square for a team. A square’s radius is a quarter of its size, up to `--radius-xxl`. A person, agent or team `Tag` has the same look.
+3. **Presence dot** (optional). A quarter of the avatar’s size, never under 6 px. It sits at the bottom right, ringed in the surface color. A 16 draws no dot.
+
+Initials are the first letters of the name’s first and last words. A 16 keeps one letter, even when set by hand. An agent shows a robot instead of initials. With no name, an avatar shows its type’s icon.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | The only state. The ground and ink come from the type; a picture covers them. |
-| Hovered, pressed | None. An avatar is a picture, not a control; wrap it in a button or link for a click. |
+| Rest | The only state. The type sets the background and text color, and a picture covers them. |
+| Hovered, pressed | None. An avatar is a picture, not a control. |
 | Focused | None. It is not in the tab order. |
-| Disabled | None. A person is never dimmed; a state for the account belongs in the name or the page. |
+| Disabled | None. A person is never dimmed. Put an account’s state in the name or on the page. |
 | Presence | The dot takes the success, warning, danger or neutral bold fill for online, away, busy and offline. |
+
+## Setup
+
+```jsx
+import { Avatar } from '@/components';
+
+<Avatar name="Jane Park" />
+```
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
-| Size | `--image-xxs` to `--image-lg` for 16 to 40; 96 and 128 are `--avatar-size-96` and `--avatar-size-128`. |
+| Size | `--image-xxs` to `--image-lg` for 16 to 40, the Media sizes. 96 and 128 are `--avatar-size-96` and `--avatar-size-128`. |
 | Ground and ink | `--ds-background-accent-blue-subtler` and `--ds-text-accent-blue` for a person, and the same pair in purple for an agent and in teal for a team. `color` also takes gray, green, magenta and yellow. |
 | Icon | `--icon-sm` at 16, `--icon-md` at 24 and 32, `--icon-lg` at 40; half the avatar at 96 (`--image-xl`, 48) and 128 (64). |
 | Initials | `--heading-xxs` at 16 and 24, `--heading-xs` at 32, `--heading-sm` at 40, `--heading-xxl` at 96, and the same style at a third of the avatar at 128. |
@@ -126,31 +127,32 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 
 ## Examples
 
-- **Sizes** (Overview). Six sizes. 16 to 40 are the Media sizes; 96 and 128 are for profiles, where the icon is half the avatar's width and the letters a third.
-- **Initials** (Initials, icons and pictures). Initials are the first letters of the first and last words of the name. A 16 keeps one, even set by hand. An agent shows a robot instead.
-- **Fallbacks** (Initials, icons and pictures). The picture shows once it loads. While it loads, or when it fails, the initials show, then the icon. An agent has a robot, and an avatar with no name its type's icon.
-- **Types** (Type, shape and color). `type` sets the shape and color together: a person is round and blue, an agent square and purple with a robot, a team square and teal. A person, agent or team `Tag` has the same look.
-- **Set by hand** (Type, shape and color). A `shape`, `color`, `initials` or `icon` of its own wins over the type's.
-- **Shapes** (Type, shape and color). A square takes a quarter of its size as its radius, up to `--radius-xxl`.
-- **Colors** (Type, shape and color). Seven of the Tag colors, as categories and never a status.
-- **Status** (Presence). A dot a quarter of the avatar's size and never under 6 px, at the bottom right. A 16 draws no dot. The status is also said in the avatar's accessible name.
-- **Rest** (State). The only state.
-- **Disabled** (State). Never dimmed.
+- **Sizes** (Overview). Use 16, 24, 32 or 40 in rows, and 96 or 128 on profiles.
+- **Initials** (Initials, icons and pictures). Initials stand in when there is no picture.
+- **Fallbacks** (Initials, icons and pictures). A fallback shows while a picture loads, or when it fails.
+- **Types** (Type, shape and color). Set `type` by who it is. A person is round and blue, an agent purple and square with a robot, a team teal and square.
+- **Set by hand** (Type, shape and color). A `shape`, `color`, `initials` or `icon` you set wins over the type’s.
+- **Shapes** (Type, shape and color). A square’s corner radius is a quarter of its size, up to `--radius-xxl`.
+- **Colors** (Type, shape and color). Colors mark categories, never status: blue, gray, green, purple, magenta, yellow and teal from the Tag set.
+- **Status** (Presence). Use a dot to show who is around: online, away, busy or offline.
+- **Rest** (State). The only state, since an avatar is not in the tab order.
+- **Disabled** (State). An avatar is never dimmed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `src` | string | — | The picture's URL. While it loads, and if it is missing or fails, the initials show. |
-| `name` | string | — | The person's, agent's or team's name. Gives the initials (an agent has none) and, unless `label` is set, the accessible name. |
-| `initials` | string | — | Overrides the initials taken from `name`. A 16 shows the first letter only. |
-| `icon` | string or node | — | The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to the type's own: `user`, `robot` or `user-group`. |
-| `type` | enum | `'person'` | Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal. |
+| **Options**: what you set | | | |
 | `size` | enum | `32` | 16 to 40 follow the Media sizes; 96 and 128 are for profiles. |
+| `icon` | string or node | — | The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to the type's own: `user`, `robot` or `user-group`. |
+| `label` | string | — | The accessible name when it should differ from `name`. Without a name or a label the avatar is decorative and hidden. |
+| `src` | string | — | The picture's URL. While it loads, and if it is missing or fails, the initials show. |
+| `initials` | string | — | Overrides the initials taken from `name`. A 16 shows the first letter only. |
 | `shape` | enum | — | Overrides the type's shape. Leave it out for a person, an agent or a team. |
 | `color` | enum | — | Overrides the type's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team. |
 | `status` | enum | — | A presence dot at the bottom right. It is said in the accessible name. A 16 draws no dot. |
-| `label` | string | — | The accessible name when it should differ from `name`. Without a name or a label the avatar is decorative and hidden. |
+| `name` | string | — | The person's, agent's or team's name. Gives the initials (an agent has none) and, unless `label` is set, the accessible name. |
+| `type` | enum | `'person'` | Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal. |
 | `className` | string | `''` | Extra class names added to the avatar element beside the component's own. |
 
 ## Variants

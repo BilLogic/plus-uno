@@ -18,12 +18,11 @@ Also asked as: key-value, details list.
 
 ## Usage
 
-Use `Facts` to show a few facts about one thing, such as a school's name and
-the date it was created, when the reader only needs to read them.
+Use `Facts` for a few read-only facts about one thing, such as a school's name and creation date.
 
 ## Alternatives
 
-- For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
+- For a value people can select and copy from a field, use `TextField` with `readOnly`.
 - For facts about many things in rows, use `Table`.
 
 ## Best practices
@@ -62,6 +61,14 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Focused | Not a control; Tab skips it. |
 | Disabled | Not applicable; never dimmed. |
 
+## Setup
+
+```jsx
+import { Facts } from '@/components';
+
+<Facts items={[{ label: 'School', value: 'Lincoln Middle School' }]} />
+```
+
 ### Tokens
 
 | Part | Token |
@@ -82,6 +89,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `items` | arrayOf | `[]` | The facts, in reading order. Each label is unique within the list. |
 | `className` | string | `''` | Extra classes for placement, such as spacing. |
 

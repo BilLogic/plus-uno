@@ -18,23 +18,9 @@ Also asked as: run steps, trace, step timing.
 
 ## Usage
 
-No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
+Use `Waterfall` for diagnostic views, such as showing why an uno-bot answer took six seconds. No PLUS screen uses it yet.
 
-Pass step start and duration times in milliseconds from the start of the run. Bars that overlap on the shared time axis ran at the same time.
-
-A step that is too short to see on a long axis is drawn at a minimum width so it stays easy to spot, and its exact time is always written next to the bar.
-
-```jsx
-const [selected, setSelected] = useState('search');
-
-<Waterfall
-    label="Answer a question"
-    items={steps}
-    value={selected}
-    onValueChange={(next) => setSelected(next)}
-    defaultExpanded={['answer', 'look-up']}
-/>;
-```
+A step too short to see on a long axis is drawn at a minimum width. Its exact time is always written beside the bar.
 
 ## Motion
 
@@ -46,19 +32,19 @@ Waterfall reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For dated events in chronological order, use `Timeline`.
+- For dated events in order, use `Timeline`.
 - For nested rows with several columns of data, use `TreeTable`.
-- For steps a person works through in order, use `ProgressTracker`.
+- For steps people work through in order, use `ProgressTracker`.
 
 ## Best practices
 
 ### Open only the groups that matter in a long trace. {#open-only-the-groups-that-matter-in-a-long-trace}
 
-Only open rows are drawn in the grid. Keep deep or noisy branches collapsed by default so people can scan the main phases first.
+Only open rows are drawn in the grid. Keep deep or noisy branches closed at first, so people scan the main phases.
 
 ### Mark parent groups failed when a child makes them fail. {#mark-parent-groups-failed-when-a-child-makes-them-fail}
 
-A closed group hides its child rows, so set the group's `status` to `'failed'` too when an inner failure caused the group to fail.
+A closed group hides its child rows. When an inner failure fails the group, set its `status` to `'failed'`.
 
 ### Use short names that start with a verb. {#use-short-names-that-start-with-a-verb}
 
@@ -70,8 +56,17 @@ Use `onValueChange` to show full metadata, logs, or error details for the chosen
 
 ## Accessibility
 
-- **One tab stop.** Tab enters the trace on one active row and Tab again leaves it. Removing a row or closing a group with focus inside it moves focus to the neighbor or parent row.
-- **Full keyboard navigation.** Up arrow and Down arrow move between rows; Right arrow opens a closed row or moves into its name cell and bar cell; Left arrow returns to the row, closes an open row, or moves to its parent; Home, End, Page Up, and Page Down jump across the trace; Enter or Space chooses the row; typing letters jumps to a matching step name.
+| Key | Result |
+| --- | --- |
+| Tab | Enters the trace on one active row. Tab again leaves it. |
+| Up Arrow, Down Arrow | Move between rows. |
+| Right Arrow | Opens a closed row, or moves into its name cell and bar cell. |
+| Left Arrow | Returns to the row, closes an open row, or moves to its parent. |
+| Home, End, Page Up, Page Down | Jump across the trace. |
+| Enter, Space | Chooses the row. |
+| Letters | Jump to a matching step name. |
+
+- **Removed or closed rows.** Focus inside moves to the neighbor or parent row.
 - **Spoken timing and status.** Each row announces its step name together with its start time, length, and failed or running status.
 - **Beyond color alone.** Failed steps show an exclamation icon and running steps display Running beside the bar, so status never relies on color alone.
 - **Full names when clipped.** A cut-off step name opens in a tooltip on pointer hover or when the name cell receives keyboard focus.
@@ -88,12 +83,12 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Parts
 
-1. **Header.** Shows the Step column label and the shared time axis, and stays in view while a long trace scrolls.
-2. **Row.** Holds one step's name cell and bar cell on a shared grid.
+1. **Header.** The Step column label and the shared time axis. It stays in view while a long trace scrolls.
+2. **Row.** One step's name cell and bar cell on a shared grid.
 3. **Caret.** Opens or closes a group without changing the chosen step.
-4. **Name cell.** Displays indentation, the caret or leaf space, the clipped step name, and an optional failure icon.
-5. **Bar and time.** Shows when the step started, how long it ran, and its written duration or Running status.
-6. **Loading row.** Sits below any visible steps with a spinner and status text when `isLoading` is true.
+4. **Name cell.** Indentation, the caret or leaf space, the step name and an optional failure icon.
+5. **Bar and time.** When the step started and how long it ran, with its duration or Running status.
+6. **Loading row.** A spinner and status text below any visible steps, shown when `isLoading` is true.
 
 ### States
 
@@ -103,9 +98,28 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Running | Bar that fades out at its end, with Running beside it. Without a `duration` it reaches the latest time in the trace. |
 | Failed | Danger bar with an exclamation icon beside the step name. |
 | Selected | Selected row fill and selected text color across the row. |
+| Hovered | The row highlights under the pointer. |
 | Focused | Inside focus ring on the active row, name cell, or bar cell. |
 | Loading | Spinner and loading label shown below any loaded steps; hides empty state. |
 | Empty | Shows the compact empty state when no steps exist and nothing is loading. |
+
+## Setup
+
+```jsx
+import { Waterfall } from '@/components';
+
+const [selected, setSelected] = useState('search');
+
+<Waterfall
+    label="Answer a question"
+    items={steps}
+    value={selected}
+    onValueChange={(next) => setSelected(next)}
+    defaultExpanded={['answer', 'look-up']}
+/>;
+```
+
+Pass each step's `start` and `duration` in milliseconds from the start of the run.
 
 ### Tokens
 
@@ -127,38 +141,41 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Examples
 
-- **Overlapping steps** (Content). Bars that overlap on the time axis ran at the same time.
-- **Longer runs in minutes** (Content). Runs over a minute switch the shared axis and times to minutes.
-- **Very short step** (Size and layout). A brief step keeps a visible minimum bar width and prints its exact time in a smaller unit.
-- **Narrow space** (Size and layout). Stacks each bar underneath its step name while keeping bars aligned with the axis. It fills its parent, so give it a width where the parent shrinks to its content, such as a table cell.
-- **Closed group** (Behavior). Groups hide their child steps until opened with the caret or keyboard.
-- **Selected** (State). Fills the chosen row with the selected background.
-- **Failed** (State). Marks a failed step with the danger bar color and an exclamation icon.
-- **Running** (State). Fades the bar at the end and prints Running until the step finishes.
-- **Loading** (State). Shows a spinner and status label while waiting for the first steps.
-- **Loading more steps** (State). Shows the loading indicator below steps that are already on screen.
-- **Empty** (State). Shows the compact empty state when no steps exist and nothing is loading.
-- **Long names** (Overflow). Clips long names with an ellipsis and shows the full name in a tooltip on hover or focus.
-- **Long trace** (Overflow). The time axis stays in view while a long trace scrolls.
+- **Overlapping steps** (Content). Overlapping bars show steps that ran at the same time.
+- **Longer runs in minutes** (Content). A run over a minute shows the axis and times in minutes.
+- **Very short step** (Size and layout). A very short step keeps a minimum bar width and shows its exact time in a smaller unit.
+- **Narrow space** (Size and layout). In a narrow space, each bar stacks under its step name and stays aligned with the axis.
+- **Closed group** (Behavior). Use a closed group to hide child steps until someone opens it.
+- **Selected** (State). The chosen row fills with the selected background.
+- **Failed** (State). A failed step shows a danger bar and an exclamation icon.
+- **Running** (State). Until a step finishes, its bar fades at the end and reads Running.
+- **Loading** (State). While the first steps load, a spinner and label show.
+- **Loading more steps** (State). While more steps load, the spinner shows below the ones on screen.
+- **Empty** (State). With no steps and nothing loading, a compact empty state shows.
+- **Long names** (Overflow). A long name ends in an ellipsis, with the full name in a tooltip on hover or focus.
+- **Long trace** (Overflow). In a long trace, the time axis stays in view while it scrolls.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `items` | arrayOf (required) | — | Steps shown in the trace, nested inside `children` when grouped. |
 | `label` | string (required) | — | Accessible name for the trace (`aria-label`). |
-| `value` | string | — | Controlled selected step value. |
-| `defaultValue` | string | — | Initial selected step value when uncontrolled. |
-| `onValueChange` | func | — | Called with `(value, details)` when the chosen step changes. |
-| `expanded` | arrayOf | — | Controlled array of open group step values. |
-| `defaultExpanded` | arrayOf | `[]` | Initial array of open group step values when uncontrolled. |
-| `onExpandedChange` | func | — | Called with `(expanded, details)` when groups open or close. |
-| `isLoading` | bool | `false` | Shows a loading status indicator below any steps already shown. |
 | `loadingLabel` | string | `'Loading steps'` | Status text shown while steps are loading. |
 | `emptyState` | node | `DEFAULT_EMPTY_STATE` | Content shown when there are no steps and nothing is loading. |
 | `controller` | object | — | Imperative controller created with `createWaterfallController()`. |
 | `className` | string | `''` | Additional class name on the outer waterfall container. |
 | `ref` | func or object | — | Ref forwarded to the underlying treegrid element when steps are present. |
+| **State**: how it is now | | | |
+| `value` | string | — | Controlled selected step value. |
+| `defaultValue` | string | — | Initial selected step value when uncontrolled. |
+| `expanded` | arrayOf | — | Controlled array of open group step values. |
+| `defaultExpanded` | arrayOf | `[]` | Initial array of open group step values when uncontrolled. |
+| `isLoading` | bool | `false` | Shows a loading status indicator below any steps already shown. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when the chosen step changes. |
+| `onExpandedChange` | func | — | Called with `(expanded, details)` when groups open or close. |
 
 ## Behavior
 

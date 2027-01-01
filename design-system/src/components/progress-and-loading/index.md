@@ -9,23 +9,23 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[ProgressBar](ProgressBar/index.md)** — Use `ProgressBar` with `type="progress"` (the default) for progress through a task moving toward completion: an upload, a course, a multi-step form. When the task's length is unknown, set `isIndeterminate`.
+- **[ProgressBar](ProgressBar/index.md)** — Use `ProgressBar` for progress through a task moving toward completion, such as an upload, a course or a multi-step form. It also shows a current reading in a fixed range that is not a task, such as minutes tutored out of 60, storage used or capacity.
   - For an indeterminate wait with no track at all, use `Spinner`.
   - For a compact determinate ring beside a title or a file row, use `ProgressRing`.
   - For the outcome when a task finishes, use `Flag` or `SectionMessage`.
   - For position in a hierarchy rather than progress through a task, use `Breadcrumb`.
   - For a value a person sets on a slider, use `Range`.
-- **[ProgressIndicator](ProgressIndicator/index.md)** — Use `ProgressIndicator` for a short sequence where position matters more than the name of each step — a carousel, an onboarding flight, a slide deck.
+- **[ProgressIndicator](ProgressIndicator/index.md)** — Use `ProgressIndicator` for a short sequence where position matters more than each step's name, such as a carousel, an onboarding flight or a slide deck. When steps move on by themselves, show the timed bar so people see the time left.
   - For steps with their own visible labels, use `ProgressTracker`.
   - For a single bar showing percent complete, use `ProgressBar`.
-- **[ProgressRing](ProgressRing/index.md)** — Use `ProgressRing` when a task has a known percent done and sits in an icon-sized slot, such as the lead of an uploading file row where a list of horizontal bars would crowd the view. A ring is never indeterminate.
+- **[ProgressRing](ProgressRing/index.md)** — Use `ProgressRing` for a task with a known percent done that sits in an icon-sized slot. An example is the lead of an uploading file row, where a list of horizontal bars would crowd the view. A ring is never indeterminate.
   - For a wait whose duration is unknown, use `Spinner`.
-  - For progress where a horizontal track fits (such as a card header or a form step), use `ProgressBar`.
+  - For progress where a horizontal track fits such as a card header or a form step, use `ProgressBar`.
   - For content loading into a layout that already has a shape, use `Skeleton`.
-- **[ProgressTracker](ProgressTracker/index.md)** — Use `ProgressTracker` when each step of a journey has its own name people need to see and, often, jump back to — a multi-page form, a setup flow, a reflection with named sections.
-  - For a short sequence where position matters more than each step's name, use `ProgressIndicator`.
+- **[ProgressTracker](ProgressTracker/index.md)** — Use `ProgressTracker` for a journey whose steps have names people need to see, such as a multi-page form, a setup flow or a reflection with sections. It suits journeys where people often jump back to a step.
+  - For a short sequence where position matters more than step names, use `ProgressIndicator`.
   - For a single bar showing percent complete, use `ProgressBar`.
-- **[Skeleton](Skeleton/index.md)** — Use `Skeleton` for a loading state while content loads, so the space it will fill is already on screen and the layout does not jump when it arrives.
+- **[Skeleton](Skeleton/index.md)** — Use `Skeleton` for a loading state, so the space content will fill is already on screen. The layout then does not jump when it arrives.
   - For an action in progress or a short wait with no layout shape yet, use `Spinner`.
   - For a wait whose percentage is known, use `ProgressBar` or `ProgressRing`.
 - **[Spinner](Spinner/index.md)** — Use `Spinner` for a short wait with no known length, when people can only wait. Examples are a submit being sent or a panel loading. For a wait under about 300 ms, show nothing, so the ring does not flicker.

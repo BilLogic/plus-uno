@@ -56,14 +56,14 @@ Keeps a saved choice, such as list or grid view, and lets styles follow it.
 ## Setup
 
 ```jsx
-import { Preferences, createSavedPreference, usePreference } from '@/components';
+import { Button, Preferences, createSavedPreference, usePreference } from '@/components';
 
 const view = createSavedPreference({ name: 'view', values: ['list', 'grid'] });
 const PREFERENCES = [view];
 
 function ViewSwitch() {
     const { value } = usePreference(view);
-    return <button type="button" onClick={() => view.set(value === 'list' ? 'grid' : 'list')}>{value}</button>;
+    return <Button text={value} onClick={() => view.set(value === 'list' ? 'grid' : 'list')} />;
 }
 
 <Preferences preferences={PREFERENCES}>

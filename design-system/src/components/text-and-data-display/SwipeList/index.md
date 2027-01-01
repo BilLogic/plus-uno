@@ -18,7 +18,7 @@ Also asked as: swipe actions, swipe to delete, swipeable row.
 
 ## Usage
 
-No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
+Use `SwipeList` for a list people clear on a phone, such as notifications or requests. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -30,7 +30,7 @@ SwipeList reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For actions that should always show, use `Table` or `DynamicTable`.
+- For actions that always show, use `Table` or `DynamicTable`.
 - For a few actions on one item, use `DropdownMenu`.
 
 ## Best practices
@@ -41,9 +41,15 @@ Swiping is hidden, so a screen that needs an action should also offer it in plai
 
 ### Ask before a destructive action. {#ask-before-a-destructive-action}
 
-`onAction` reports the press; the screen decides whether to confirm.
+`onAction` reports the press, and the screen decides whether to confirm.
 
 ## Accessibility
+
+| Key | Result |
+| --- | --- |
+| Up and down arrows | Go between rows. |
+| Left and right arrows | Open the actions on that side and move among them. |
+| Escape | Close the row. |
 
 - **Named buttons.** Each action is read with its row name.
 - **Hidden until open.** Closed actions are out of the tab order.
@@ -59,13 +65,15 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 1. **Row.** A name and a short second line.
 2. **Actions.** Buttons behind the start or end of the row.
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| Up and down arrows | Go between rows. |
-| Left and right arrows | Open the actions on that side and move among them. |
-| Escape | Close the row. |
+```jsx
+import { SwipeList } from '@/components';
+
+<SwipeList label="Requests" items={[{ id: 'swap', label: 'Swap request', description: 'Thursday' }]} endActions={[{ id: 'accept', label: 'Accept', appearance: 'primary' }]} onAction={handleAction} />
+```
+
+`startActions` and `endActions` put actions at each side of a row. `onAction` receives `(rowId, actionId)`.
 
 ### Tokens
 
@@ -77,20 +85,23 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Examples
 
-- **Actions showing** (State). One row is open at a time.
-- **Disabled** (State). No row opens.
+- **Actions showing** (State). One row shows its actions at a time.
+- **Disabled** (State). Use it when no row should open and no action should run.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string (required) | — | Accessible name of the list. |
 | `items` | arrayOf (required) | — | The rows. |
 | `startActions` | arrayOf | `[]` | Actions at the start of each row. |
 | `endActions` | arrayOf | `[]` | Actions at the end of each row. |
-| `onAction` | func | — | Called with `(rowId, actionId)` when an action is pressed. |
-| `disabled` | bool | `false` | No row opens and no action runs. |
 | `className` | string | `''` | Additional class name on the wrapper. |
+| **State**: how it is now | | | |
+| `disabled` | bool | `false` | No row opens and no action runs. |
+| **Events**: what changes it | | | |
+| `onAction` | func | — | Called with `(rowId, actionId)` when an action is pressed. |
 
 ## Behavior
 

@@ -41,6 +41,21 @@ export default {
     }),
 };
 
+/** A row that "Mark as read" reads. */
+const Readable = ({ unread, onMarkRead, ...props }) => {
+    const [isUnread, setIsUnread] = useState(Boolean(unread));
+    return (
+        <NotificationItem
+            {...props}
+            unread={isUnread}
+            onMarkRead={() => {
+                setIsUnread(false);
+                onMarkRead?.();
+            }}
+        />
+    );
+};
+
 const INITIAL_ITEMS = [
     {
         id: 'ana',
@@ -114,23 +129,21 @@ export const Overview = {
 export const Actors = {
     render: () => (
         <div style={listStyle}>
-            <NotificationItem
+            <Readable
                 actor={<Avatar name="Ana Ruiz" size={32} />}
                 title="Ana Ruiz moved Thursday's session"
                 meta="Sessions · 2m"
                 unread
                 href="#person-actor"
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
-            <NotificationItem
+            <Readable
                 actor={<Tile icon="calendar-check" size={32} color="blue" />}
                 title="Session notes are due Friday at 5:00 PM"
                 meta="Compliance · 1h"
                 unread
                 href="#system-actor"
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
         </div>
     ),
@@ -144,14 +157,13 @@ export const Actors = {
 export const Unread = {
     render: () => (
         <div style={listStyle}>
-            <NotificationItem
+            <Readable
                 actor={<Avatar name="Ana Ruiz" size={32} />}
                 title="Ana Ruiz moved Thursday's session"
                 meta="Sessions · 2m"
                 unread
                 href="#unread-item"
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
         </div>
     ),
@@ -171,14 +183,13 @@ export const Unread = {
 export const Read = {
     render: () => (
         <div style={listStyle}>
-            <NotificationItem
+            <Readable
                 actor={<Avatar name="Chloe Tran" size={32} />}
                 title="Chloe Tran confirmed Friday at 3:30 PM"
                 meta="Sessions · Yesterday"
                 unread={false}
                 href="#read-item"
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
         </div>
     ),
@@ -194,7 +205,7 @@ export const Read = {
 export const Hovered = {
     render: () => (
         <div style={listStyle}>
-            <NotificationItem
+            <Readable
                 data-hovered=""
                 actor={<Avatar name="Ben Okafor" size={32} />}
                 title="Ben Okafor mentioned you in a session note"
@@ -202,7 +213,6 @@ export const Hovered = {
                 unread
                 href="#hovered-item"
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
         </div>
     ),
@@ -221,14 +231,13 @@ export const Hovered = {
 export const Focused = {
     render: () => (
         <div style={listStyle}>
-            <NotificationItem
+            <Readable
                 actor={<Avatar name="Ana Ruiz" size={32} />}
                 title="Ana Ruiz moved Thursday's session"
                 meta="Sessions · 2m"
                 unread
                 href="#focused-item"
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
         </div>
     ),
@@ -246,7 +255,7 @@ export const Focused = {
 export const Pressed = {
     render: () => (
         <div style={listStyle}>
-            <NotificationItem
+            <Readable
                 data-pressed=""
                 actor={<Avatar name="Ana Ruiz" size={32} />}
                 title="Ana Ruiz moved Thursday's session"
@@ -254,7 +263,6 @@ export const Pressed = {
                 unread
                 href="#pressed-unread"
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
             <NotificationItem
                 data-pressed=""
@@ -277,14 +285,13 @@ export const Pressed = {
 export const Motion = {
     render: () => (
         <div style={listStyle}>
-            <NotificationItem
+            <Readable
                 actor={<Avatar name="Ana Ruiz" size={32} />}
                 title="Ana Ruiz moved Thursday's session"
                 meta="Sessions · 2m"
                 unread
                 href="#motion-item"
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
         </div>
     ),
@@ -315,11 +322,10 @@ export const Interactive = {
     },
     render: (args) => (
         <div style={listStyle}>
-            <NotificationItem
+            <Readable
                 {...args}
                 actor={<Avatar name="Ana Ruiz" size={32} />}
                 onClick={(event) => event.preventDefault()}
-                onMarkRead={() => {}}
             />
         </div>
     ),

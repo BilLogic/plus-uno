@@ -9,6 +9,7 @@ import FileItem, {
     FILE_ITEM_STATUSES,
 } from './FileItem';
 import { expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
+import { LiveFileItem } from '@/storybook-docs/lib/try-it.jsx';
 
 const wrap = { maxWidth: '640px' /* demo frame */ };
 const narrowWrap = { maxWidth: '320px' /* demo frame */ };
@@ -104,7 +105,7 @@ export default {
 export const Overview = {
     render: () => (
         <div style={wrap} className="plus-file-item-list">
-            <FileItem
+            <LiveFileItem
                 name="zoom_0.mp4"
                 status="done"
                 fileType="video"
@@ -112,18 +113,18 @@ export const Overview = {
                 href="#zoom-recording"
                 removal="remove"
             />
-            <FileItem
+            <LiveFileItem
                 name="audio_only.m4a"
                 status="uploading"
                 progress={64}
                 removal="cancel"
             />
-            <FileItem
+            <LiveFileItem
                 name="chat_transcript.txt"
                 status="queued"
                 removal="cancel"
             />
-            <FileItem
+            <LiveFileItem
                 name="whiteboard_export.pdf"
                 status="error"
                 error="That file is over 25 MB. Export a compressed PDF and retry."
@@ -173,7 +174,7 @@ export const Queued = {
 export const Uploading0 = {
     render: () => (
         <div style={wrap}>
-            <FileItem
+            <LiveFileItem
                 name="zoom_0.mp4"
                 status="uploading"
                 progress={0}
@@ -192,7 +193,7 @@ export const Uploading0 = {
 export const Uploading40 = {
     render: () => (
         <div style={wrap}>
-            <FileItem
+            <LiveFileItem
                 name="zoom_0.mp4"
                 status="uploading"
                 progress={40}
@@ -213,7 +214,7 @@ export const Uploading40 = {
 export const Uploading80 = {
     render: () => (
         <div style={wrap}>
-            <FileItem
+            <LiveFileItem
                 name="zoom_0.mp4"
                 status="uploading"
                 progress={80}
@@ -234,7 +235,7 @@ export const DoneRemove = {
         const onRemove = fn();
         return (
             <div style={wrap}>
-                <FileItem
+                <LiveFileItem
                     name="session_notes.pdf"
                     status="done"
                     fileType="pdf"
@@ -341,7 +342,7 @@ export const ErrorWithRetry = {
 export const FolderUploading = {
     render: () => (
         <div style={wrap}>
-            <FileItem
+            <LiveFileItem
                 name="Week 4 recordings"
                 kind="folder"
                 status="uploading"
@@ -362,7 +363,7 @@ export const FolderUploading = {
 export const FolderDone = {
     render: () => (
         <div style={wrap}>
-            <FileItem
+            <LiveFileItem
                 name="Week 4 recordings"
                 kind="folder"
                 status="done"
@@ -436,7 +437,7 @@ export const Overflow = {
         const longFileName = '2026-11-12-algebra-session-recording-with-jayden-final-edited-export.mp4';
         return (
             <div style={narrowWrap}>
-                <FileItem
+                <LiveFileItem
                     name={longFileName}
                     status="done"
                     fileType="video"
@@ -467,7 +468,7 @@ export const Overflow = {
 export const Interactive = {
     render: (args) => (
         <div style={wrap}>
-            <FileItem {...args} />
+            <LiveFileItem {...args} />
         </div>
     ),
     args: {

@@ -11,59 +11,59 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Accordion](Accordion/index.md)** — Use `Accordion` when a page carries several long, independent sections and only one of them matters at a time — a settings page or an FAQ. Required fields go inside only when each section is one person or item. Each item is collapsed until asked for, so the page keeps its shape and the headers stay a readable index of what is there. Closing a section keeps what someone typed or picked in it, so the words are there when it opens again. A video or a timer in a closed section keeps running, so pause it from `onValueChange`. A header stays where it was pressed while a section above it folds, as far as the page can scroll.
-  - For switching between alternative views of the same content, use `Tabs`.
-- **[Canvas](Canvas/index.md)** — No PLUS screen uses `Canvas` yet. It fits a small map of steps people arrange, such as a student journey.
+- **[Accordion](Accordion/index.md)** — Use `Accordion` for several long, independent sections where only one matters at a time, such as a settings page or an FAQ.
+  - For switching between views of the same content, use `Tabs`.
+- **[Canvas](Canvas/index.md)** — Use `Canvas` for a small map of steps people arrange and join, such as a student journey. No PLUS screen uses it yet.
   - For steps in a fixed order, use `ProgressTracker`.
   - For nested items people browse, use `Tree`.
-- **[Carousel](Carousel/index.md)** — Use `Carousel` for a few equal panels a person is invited to look through: what is new, a short tour, a handful of featured items. Every slide but one is hidden at any moment, so nothing a person must read or act on belongs in it.
-  - For switching between alternative views of the same content, use `Tabs`.
+- **[Carousel](Carousel/index.md)** — Use `Carousel` for a few equal panels people look through, such as what is new, a short tour or featured items.
+  - For switching between views of the same content, use `Tabs`.
   - For a short guided tour of a new feature, use `Spotlight`.
-- **[CellGrid](CellGrid/index.md)** — No PLUS screen uses `CellGrid` yet. It fits bulk entry, such as pasting a roster from a spreadsheet.
-  - For sortable or selectable rows that people act on, use `DynamicTable`.
+- **[CellGrid](CellGrid/index.md)** — Use `CellGrid` for bulk entry of many values, such as pasting a roster from a spreadsheet. No PLUS screen uses it yet.
+  - For rows that people sort or select and act on, use `DynamicTable`.
   - For one choice per row from fixed columns, use `ChoiceGrid`.
-- **[Code](Code/index.md)** — Use `Code` for a name, command, value or snippet that sits inside a sentence: a function, a file path, a flag, a token.
+- **[Code](Code/index.md)** — Use `Code` for a name, command, value or snippet inside a sentence, such as a function, file path, flag or token.
   - For several lines of code or a snippet with line numbers, use `CodeBlock`.
-- **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence, a config file.
+- **[CodeBlock](CodeBlock/index.md)** — Use `CodeBlock` for code a reader may copy or follow line by line: an example, a command sequence or a config file.
   - For a name or short phrase inside a sentence, use `Code`.
 - **[DynamicTable](DynamicTable/index.md)** — Use a Dynamic table when people sort, filter, search, select, page, expand rows or use row actions. For example, sessions or records that people work through.
-- **[Facts](Facts/index.md)** — Use `Facts` to show a few facts about one thing, such as a school's name and the date it was created, when the reader only needs to read them.
-  - For a value the reader can select and copy from a field, use `TextField` with `readOnly`.
+- **[Facts](Facts/index.md)** — Use `Facts` for a few read-only facts about one thing, such as a school's name and creation date.
+  - For a value people can select and copy from a field, use `TextField` with `readOnly`.
   - For facts about many things in rows, use `Table`.
-- **[Heading](Heading/index.md)** — Use `Heading` for every heading in the product: a page title, a section header, a card title. Never style plain text to look like a heading: a sighted-only "heading" breaks navigation by heading for anyone using assistive technology.
+- **[Heading](Heading/index.md)** — Use `Heading` for every heading in the product: a page title, a section header or a card title. Never style plain text to look like a heading. It breaks navigation by heading for people using assistive technology.
   - For a page's top title row with breadcrumbs and actions, use `PageHeader`.
-- **[SortableList](SortableList/index.md)** — No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.
-  - For options people reorder where they pick them, use `TagInput`.
-  - For rows people sort by a column, use `DynamicTable`.
-- **[SortableTree](SortableTree/index.md)** — No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such as the sections of a handbook or the lessons in a course.
-  - For a flat list people put in order, use `SortableList`.
-  - For nested items people pick or check, use `Tree`.
+- **[SortableList](SortableList/index.md)** — Use `SortableList` for a short sequence people arrange, such as the order of a tutor's lessons. No PLUS screen uses it yet.
+  - For reordering options in the field where people pick them, use `TagInput`.
+  - For sorting rows by a column, use `DynamicTable`.
+- **[SortableTree](SortableTree/index.md)** — Use `SortableTree` for an outline people arrange and re-nest, such as handbook sections or course lessons. No PLUS screen uses it yet.
+  - For a flat list that people put in order, use `SortableList`.
+  - For nested items that people pick or check, use `Tree`.
 - **[StaticTable](StaticTable/index.md)** — Use a Static table when people only read it. For example, a record, a summary or a rate card.
-- **[SwipeList](SwipeList/index.md)** — No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
-  - For actions that should always show, use `Table` or `DynamicTable`.
+- **[SwipeList](SwipeList/index.md)** — Use `SwipeList` for a list people clear on a phone, such as notifications or requests. No PLUS screen uses it yet.
+  - For actions that always show, use `Table` or `DynamicTable`.
   - For a few actions on one item, use `DropdownMenu`.
 - **[Table](Table/index.md)** — Use a table, or data grid, to compare records across the same columns, with sorting and paging when the list needs them. Place it in a Section, spanning its full width. See Section with a table.
   - For a few objects people scan one by one, use `Card`.
   - For the labels and values of one record, use `Facts`.
   - For rows people put in order by dragging, use `SortableList`.
   - For nested items with no columns of data, use `Tree`.
-- **[TimeTracks](TimeTracks/index.md)** — No PLUS screen uses `TimeTracks` yet. It fits ranges of time on a few named rows: sessions by room, shifts by tutor, or clips on a recording. Times are numbers in any unit, and `format` turns them into words.
+- **[TimeTracks](TimeTracks/index.md)** — Use `TimeTracks` for ranges of time on a few named rows: sessions by room, shifts by tutor or clips on a recording. No PLUS screen uses it yet.
   - For dated events in order, use `Timeline`.
   - For how long steps took, use `Waterfall`.
   - For one number picked by dragging, use `Range`.
-- **[Timeline](Timeline/index.md)** — No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
-  - For steps a person has to finish in sequence, use `ProgressTracker`.
+- **[Timeline](Timeline/index.md)** — Use `Timeline` for a chronological record of one person or item, such as a student's goal check-ins, reflections and missed sessions. No PLUS screen uses it yet.
+  - For steps people finish in sequence, use `ProgressTracker`.
   - For many records people sort or filter or compare, use `DynamicTable`.
-- **[Tree](Tree/index.md)** — No PLUS screen uses `Tree` yet. It fits a navigation or browsing panel where items nest inside groups, such as browsing lessons by skill.
+- **[Tree](Tree/index.md)** — Use `Tree` for a navigation or browsing panel where items nest inside groups, such as lessons by skill. No PLUS screen uses it yet.
   - For picking from nested options in a form, use `TreeSelect`.
   - For items that each have columns of data, use `TreeTable`.
-  - For expandable sections of content, use `Accordion`.
-  - For one path chosen one column per level, use `Cascader`.
+  - For sections of content that expand, use `Accordion`.
+  - For one path chosen with one column per level, use `Cascader`.
 - **[TreeTable](TreeTable/index.md)** — Use a Tree table when rows nest under another, up to three levels. Nesting wins, even when people also act on rows. For example, units and lessons, or a folder of sessions.
-- **[Waterfall](Waterfall/index.md)** — No PLUS screen uses `Waterfall` yet. It fits diagnostic views such as showing why an uno-bot answer took six seconds.
-  - For dated events in chronological order, use `Timeline`.
+- **[Waterfall](Waterfall/index.md)** — Use `Waterfall` for diagnostic views, such as showing why an uno-bot answer took six seconds. No PLUS screen uses it yet.
+  - For dated events in order, use `Timeline`.
   - For nested rows with several columns of data, use `TreeTable`.
-  - For steps a person works through in order, use `ProgressTracker`.
+  - For steps people work through in order, use `ProgressTracker`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|

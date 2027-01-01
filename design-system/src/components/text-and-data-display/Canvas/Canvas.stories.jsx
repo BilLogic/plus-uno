@@ -20,7 +20,11 @@ export default {
     component: Canvas,
     tags: ['!dev', '!autodocs'],
     parameters: {
-        docs: { description: { component: 'Labeled nodes people arrange and join on a surface that pans and zooms.' } },
+        docs: {
+            // The wheel pans the surface, which would hold the docs page still over every example.
+            pageKeepsWheel: true,
+            description: { component: 'Labeled nodes people arrange and join on a surface that pans and zooms.' },
+        },
     },
     argTypes: groupArgTypes(Canvas, {
         label: { control: 'text' },

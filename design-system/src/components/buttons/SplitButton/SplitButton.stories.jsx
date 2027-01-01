@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { Button, Icon, IconButton } from '@/components';
+import { Button, ButtonItem, DropdownMenu, Icon, IconButton } from '@/components';
 import SplitButton from './SplitButton';
 import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -11,6 +11,14 @@ import { groupArgTypes } from '@/lib/propGroups.js';
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inline-xl)', alignItems: 'center' };
 const title = (name) => name.charAt(0).toUpperCase() + name.slice(1);
 const angleDown = <Icon name="angle-down" size={12} />;
+
+/** The angle and the menu it opens. */
+const MoreMenu = (props) => (
+    <DropdownMenu placement="bottom-end" trigger={<IconButton icon={angleDown} {...props} />}>
+        <ButtonItem>Save as draft</ButtonItem>
+        <ButtonItem>Save and close</ButtonItem>
+    </DropdownMenu>
+);
 
 export default {
     title: 'Components/Buttons/Split button',
@@ -31,7 +39,7 @@ export const Overview = {
     render: () => (
         <SplitButton>
             <Button text="Save" />
-            <IconButton icon={angleDown} label="More save options" aria-haspopup="menu" aria-expanded={false} />
+            <MoreMenu label="More save options" />
         </SplitButton>
     ),
     play: async ({ canvasElement }) => {
@@ -57,7 +65,7 @@ export const Appearances = {
             {['default', 'primary'].map((appearance) => (
                 <SplitButton key={appearance}>
                     <Button text={title(appearance)} appearance={appearance} />
-                    <IconButton icon={angleDown} label={`More ${appearance} options`} appearance={appearance} aria-haspopup="menu" />
+                    <MoreMenu label={`More ${appearance} options`} appearance={appearance} />
                 </SplitButton>
             ))}
         </div>
@@ -74,11 +82,11 @@ export const Spacing = {
         <div style={row}>
             <SplitButton>
                 <Button text="Default" />
-                <IconButton icon={angleDown} label="More default options" aria-haspopup="menu" />
+                <MoreMenu label="More default options" />
             </SplitButton>
             <SplitButton>
                 <Button text="Compact" spacing="compact" />
-                <IconButton icon={angleDown} label="More compact options" spacing="compact" aria-haspopup="menu" />
+                <MoreMenu label="More compact options" spacing="compact" />
             </SplitButton>
         </div>
     ),
@@ -89,21 +97,12 @@ export const Spacing = {
     },
 };
 
-const WithMenuState = () => {
-    const [open, setOpen] = useState(false);
-    return (
-        <SplitButton>
-            <Button text="Publish" />
-            <IconButton
-                icon={angleDown}
-                label="More publish options"
-                aria-haspopup="menu"
-                aria-expanded={open}
-                onClick={() => setOpen(!open)}
-            />
-        </SplitButton>
-    );
-};
+const WithMenuState = () => (
+    <SplitButton>
+        <Button text="Publish" />
+        <MoreMenu label="More publish options" />
+    </SplitButton>
+);
 
 export const MenuState = {
     render: () => <WithMenuState />,
@@ -120,11 +119,11 @@ export const States = {
         <div style={row}>
             <SplitButton>
                 <Button text="Disabled" disabled />
-                <IconButton icon={angleDown} label="More disabled options" disabled aria-haspopup="menu" />
+                <MoreMenu label="More disabled options" disabled />
             </SplitButton>
             <SplitButton>
                 <Button text="Loading" isLoading />
-                <IconButton icon={angleDown} label="More loading options" aria-haspopup="menu" />
+                <MoreMenu label="More loading options" />
             </SplitButton>
         </div>
     ),
@@ -193,7 +192,7 @@ export const Interactive = {
     render: () => (
         <SplitButton>
             <Button text="Save" />
-            <IconButton icon={angleDown} label="More save options" aria-haspopup="menu" />
+            <MoreMenu label="More save options" />
         </SplitButton>
     ),
 };
@@ -204,7 +203,7 @@ export const Overflow = {
         <div style={{ width: '220px' /* demo frame */ }}>
             <SplitButton>
                 <Button text={LONG_SCHOOL} />
-                <IconButton icon={angleDown} label="More save options" aria-haspopup="menu" aria-expanded={false} />
+                <MoreMenu label="More save options" />
             </SplitButton>
         </div>
     ),

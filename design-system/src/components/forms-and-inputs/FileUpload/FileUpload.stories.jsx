@@ -10,6 +10,7 @@ import { groupArgTypes } from '@/lib/propGroups.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_FILE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { LiveFileItem } from '@/storybook-docs/lib/try-it.jsx';
 
 const formats = ['.zip', '.mp4', '.m4a', '.txt'];
 
@@ -322,7 +323,7 @@ export const WithFiles = {
                 accept={formats}
                 buttonText="Choose a file"
             >
-                <FileItem
+                <LiveFileItem
                     name="zoom_0.mp4"
                     status="done"
                     fileType="video"
@@ -330,18 +331,18 @@ export const WithFiles = {
                     href="#zoom-recording"
                     removal="remove"
                 />
-                <FileItem
+                <LiveFileItem
                     name="audio_only.m4a"
                     status="uploading"
                     progress={64}
                     removal="cancel"
                 />
-                <FileItem
+                <LiveFileItem
                     name="chat.txt"
                     status="queued"
                     removal="cancel"
                 />
-                <FileItem
+                <LiveFileItem
                     name="raw_capture.mp4"
                     status="error"
                     error="That file is over 500 MB. Trim or compress it and retry."
@@ -371,12 +372,12 @@ export const UploadingBatch = {
                 accept={formats}
                 allowFolders
             >
-                <FileItem name="session_1_zoom.mp4" status="done" fileType="video" meta="42.1 MB" />
-                <FileItem name="session_2_zoom.mp4" status="uploading" progress={64} />
-                <FileItem name="session_3_zoom.mp4" status="queued" />
-                <FileItem name="session_4_zoom.mp4" status="queued" />
-                <FileItem name="session_5_zoom.mp4" status="queued" />
-                <FileItem name="session_6_zoom.mp4" status="queued" />
+                <LiveFileItem name="session_1_zoom.mp4" status="done" fileType="video" meta="42.1 MB" />
+                <LiveFileItem name="session_2_zoom.mp4" status="uploading" progress={64} />
+                <LiveFileItem name="session_3_zoom.mp4" status="queued" />
+                <LiveFileItem name="session_4_zoom.mp4" status="queued" />
+                <LiveFileItem name="session_5_zoom.mp4" status="queued" />
+                <LiveFileItem name="session_6_zoom.mp4" status="queued" />
             </FileUpload>
         </div>
     ),
@@ -697,8 +698,8 @@ export const Overflow = {
     render: () => (
         <div style={{ width: '320px' /* demo frame */ }}>
             <FileUpload id="file-upload-overflow" label="Upload files" buttonText="Choose a file" accept={['.pdf', '.docx']}>
-                <FileItem name={LONG_FILE} status="done" fileType="pdf" meta="2.4 MB" removal="remove" />
-                <FileItem name="reflection.pdf" status="done" fileType="pdf" meta="120 KB" removal="remove" />
+                <LiveFileItem name={LONG_FILE} status="done" fileType="pdf" meta="2.4 MB" removal="remove" />
+                <LiveFileItem name="reflection.pdf" status="done" fileType="pdf" meta="120 KB" removal="remove" />
             </FileUpload>
         </div>
     ),

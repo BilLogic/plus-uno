@@ -16,37 +16,27 @@ Also asked as: scroll area.
 
 ## Usage
 
-Use `ScrollBar` when a region has to scroll inside a page that does not — a long
-list in a fixed panel, a wide table in a narrow column. It caps the height,
-and turns on overflow.
+Use `ScrollBar` when a region must scroll inside a page that does not, such as a long list in a fixed panel or a wide table in a narrow column.
 
-The scrollbar is the same everywhere in PLUS, here and in every other box that
-scrolls: the system's own, in its own size and place, with only its color set.
-It shows while someone points at the area, tabs to it or has scrolled it in the
-last second. Menus always show theirs, and so does everything for someone who
-asks for more contrast.
+Do: Use a single scrollbar.
+Don't: Don't nest one region in another; two scrollbars appear.
 
-`maxHeight` (default twice `--size-1000`) caps a vertical region. `horizontal`
-switches the axis, and in that mode `maxHeight` is ignored — the width comes
-from the container.
+The scrollbar matches every other scrolling box in PLUS: the system's own, with only its color set. It shows while someone points at the area, tabs to it or has scrolled it in the last second. Menus always show theirs. Everything does for someone who asks for more contrast.
 
 ## Alternatives
 
-- For a long list that should page rather than scroll, use `Pagination`.
-- For content the user opens rather than scrolls past, use `Accordion`.
+- For a long list that pages instead of scrolling, use `Pagination`.
+- For content people open instead of scrolling past, use `Accordion`.
 
 ## Best practices
 
 ### Use one scrollbar per region. {#use-one-scrollbar-per-region}
 
-Two bars side by side suggest two scrolling areas where there is one. Do not nest one region inside another on the same axis.
-
-Do: A single scrollbar.
-Don't: A region nested in another: two scrollbars on one region.
+Two bars side by side suggest two scrolling areas where there is one. Never nest one region inside another on the same axis.
 
 ### Leave the scrollbar as shipped. {#leave-the-scrollbar-as-shipped}
 
-Its size and place are the system's. Do not set a width or draw a bar of your own.
+Its size and place are the system's. Don't set a width or draw a bar of your own.
 
 ### Menus and Modals fade where there is more. {#menus-and-modals-fade-where-there-is-more}
 
@@ -56,15 +46,15 @@ Up to 28 at the top and bottom. Panels and Modal bodies keep the bar's place, so
 
 A region around content that already fits shows no bar and has nothing to scroll.
 
-Do: A region around a list that overflows.
-Don't: A region around two short items.
+Do: Wrap a list that overflows.
+Don't: Don't wrap two short items.
 
 ### Use `maxHeight` to cap height, not to fill a taller container. {#use-maxheight-to-cap-height-not-to-fill-a-taller-container}
 
 `maxHeight` is a cap. In a taller container, give the region the height you want it to take, such as `maxHeight="100%"`.
 
-Do: The region fills its container and scrolls.
-Don't: A smaller cap leaves the space below it empty.
+Do: Fill the container so the region scrolls.
+Don't: Don't set a small cap that leaves empty space below.
 
 ### Name each region. {#name-each-region}
 
@@ -80,16 +70,16 @@ Don't: A smaller cap leaves the space below it empty.
 
 ### Scroll on one axis, not both. {#scroll-on-one-axis-not-both}
 
-`horizontal` chooses which axis is styled and which cap applies. A table that
-needs horizontal scroll inside a page that scrolls vertically uses one axis on
-each container.
+`horizontal` chooses which axis scrolls and which cap applies. For a table that scrolls sideways on a scrolling page, give each container one axis.
 
 ## Accessibility
 
-- **A keyboard can always scroll it.** A region that scrolls and holds no
-  control is a tab stop, and the arrow keys scroll it. When it holds links,
-  buttons or fields, Tab goes to them instead and the arrow keys scroll from
-  there. A region whose content fits is no tab stop.
+| Key | Result |
+| --- | --- |
+| Tab | Lands on a scrolling region that holds no control. Otherwise it goes to the controls inside. |
+| Arrow keys | Scroll the region. |
+
+- **A keyboard can always scroll it.** With controls inside, the arrow keys scroll from there. A region whose content fits is no tab stop.
 - **Give multiple regions distinct names.** `aria-label` defaults to
   "Scrollable content". When a page has more than one scroll region, name each
   for what it holds.
@@ -121,6 +111,17 @@ Same group: `Preferences` · `Separator` · `SplitView` · `VisuallyHidden`
 | Focused | A region that scrolls and holds no control takes focus from Tab, named by `aria-label`, and shows the focus ring around it, clear of its text; see Border. Leave 4 px around it: a parent that clips would cut the ring. |
 | Disabled | A scroll region has no disabled state. |
 
+## Setup
+
+```jsx
+import { ScrollBar } from '@/components';
+
+<ScrollBar maxHeight="240px" aria-label="Session notes">{notes}</ScrollBar>
+```
+
+- `maxHeight` caps a vertical region. It defaults to twice `--size-1000`.
+- `horizontal` switches the axis. `maxHeight` is then ignored, and the width comes from the container.
+
 ### Tokens
 
 | Part | Token |
@@ -139,23 +140,24 @@ Same group: `Preferences` · `Separator` · `SplitView` · `VisuallyHidden`
 
 ## Examples
 
-- **Default** (Appearance). Vertical scrolling. The bar shows while you point at the region, tab to it or scroll it.
-- **Vertical and horizontal** (Size and layout). Vertical, capped by `maxHeight`, and horizontal.
-- **List panel** (Size and layout). Typical use: a list scrolling inside a bounded container.
-- **Rest** (State). A region capped at its height, scrolling inside.
+- **Default** (Appearance). Use the default to scroll a region up and down.
+- **Vertical and horizontal** (Size and layout). Use `maxHeight` to cap a vertical region, or scroll sideways with `horizontal`.
+- **List panel** (Size and layout). Use it for a list that scrolls inside a bounded panel.
+- **Rest** (State). At rest, the capped region scrolls inside and shows no scrollbar.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `ref` | func or object | — | The box that scrolls, for a caller that moves it. |
+| **Options**: what you set | | | |
+| `style` | object | — | — |
 | `children` | node | — | — |
 | `maxHeight` | string or number | `'var(--scroll-bar-max-height)'` | Maximum height before vertical scrolling begins (e.g., "240px") |
 | `horizontal` | bool | `false` | Scroll horizontally instead of vertically |
+| `ref` | func or object | — | The box that scrolls, for a caller that moves it. |
 | `id` | string | — | — |
 | `aria-label` | string | — | Names the scrollable region for assistive technology. Defaults to `Scrollable content`. |
 | `className` | string | `''` | — |
-| `style` | object | — | — |
 
 ## Behavior
 

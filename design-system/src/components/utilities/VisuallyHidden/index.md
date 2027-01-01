@@ -20,13 +20,10 @@ Also asked as: screen reader only, sr-only, assistive text, screen reader text, 
 
 ## Usage
 
-Use `VisuallyHidden` when the words a screen reader needs are not words a
-sighted person needs: the name of an icon-only button, the title of a table
-column that holds only checkboxes, the count in a status message, a table
-caption the layout already explains.
+Use `VisuallyHidden` for words only a screen reader needs: the name of an icon-only button, the title of a checkbox-only table column, the count in a status message or a table caption the layout already explains.
 
-It renders the `.visually-hidden` class on a `span`, which is one pixel
-square, clipped, out of the flow and kept in the accessibility tree. Existing markup that writes `className="visually-hidden"` is the same thing and can move to the component as it is touched.
+Do: Name the icon with hidden text.
+Don't: Don't leave an icon-only control unnamed.
 
 ## Alternatives
 
@@ -39,22 +36,19 @@ square, clipped, out of the flow and kept in the accessibility tree. Existing ma
 
 A control with no visible words still needs a name a screen reader can say.
 
-Do: Hidden text names the icon.
-Don't: An icon-only control left unnamed.
-
 ### Add the context the layout implies with VisuallyHidden. {#add-the-context-the-layout-implies-with-visuallyhidden}
 
 Sighted readers see the heading above a link; others need the words.
 
-Do: Hidden words complete the link.
-Don't: “Read more” repeated with no object.
+Do: Complete the link with hidden words.
+Don't: Don't repeat “Read more” with no object.
 
 ### Do not repeat what is visible in VisuallyHidden text. {#do-not-repeat-what-is-visible-in-visuallyhidden-text}
 
 Hidden text that duplicates visible text is read twice.
 
-Do: The visible label speaks for itself.
-Don't: The label echoed in hidden text.
+Do: Let the visible label speak for itself.
+Don't: Don't echo the label in hidden text.
 
 ### Hide with `VisuallyHidden`, not with `display: none`. {#hide-with-visuallyhidden-not-with-display-none}
 
@@ -107,7 +101,7 @@ Same group: `Preferences` · `ScrollBar` · `Separator` · `SplitView`
 
 ## Parts
 
-1. **Span.** The only part: a clipped `span` of text, out of the flow, that stays in the accessibility tree and paints nothing.
+1. **Span.** The only part: hidden text that stays in the accessibility tree.
 
 ### States
 
@@ -118,6 +112,18 @@ Same group: `Preferences` · `ScrollBar` · `Separator` · `SplitView`
 | Pressed | None. There is nothing on screen to press. |
 | Focused | None. It is not in the tab order; keep controls out of it. |
 | Disabled | None. It has no disabled state. |
+
+## Setup
+
+```jsx
+import { VisuallyHidden } from '@/components';
+
+<a href={sessionUrl}>
+    View<VisuallyHidden> session with Ana Ruiz</VisuallyHidden>
+</a>
+```
+
+It renders a `span` with the `.visually-hidden` class: one pixel square, clipped, out of the flow and kept in the accessibility tree. Existing `className="visually-hidden"` markup is the same thing. Move it to the component as you touch it.
 
 ### Tokens
 
@@ -135,15 +141,16 @@ Same group: `Preferences` · `ScrollBar` · `Separator` · `SplitView`
 
 ## Examples
 
-- **Added words** (Behavior). The sentence reads "Sessions completed: 12" on screen; a screen reader also says ", this term", the hidden span.
-- **Icon-only control** (Behavior). The trash icon is decorative and the hidden text is the button's name: "Delete session, button".
-- **Hidden column headers** (Behavior). Selection and actions columns have no visible title, but each has a header a screen reader announces with its cells.
-- **Role and id** (Behavior). `role` makes the span a live region; `id` lets a control point at it with `aria-describedby`.
+- **Added words** (Behavior). Add words a sighted reader infers: "Sessions completed: 12" is also read with ", this term".
+- **Icon-only control** (Behavior). Name an icon-only control: the trash icon is decorative, and the hidden text reads "Delete session, button".
+- **Hidden column headers** (Behavior). Give selection and actions columns a header that screen readers announce with their cells.
+- **Role and id** (Behavior). Use `role` for a live region, or `id` so a control can point at it with `aria-describedby`.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `children` | node | — | The text screen readers announce. |
 | `id` | string | — | An id other elements can point at with `aria-labelledby` or `aria-describedby`. |
 | `role` | string | — | An ARIA role for the span, such as `status` for a live region. |

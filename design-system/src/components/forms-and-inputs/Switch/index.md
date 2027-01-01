@@ -22,9 +22,12 @@ Also asked as: enable disable, on/off setting.
 
 ## Usage
 
-Use `Switch` to let a person turn a single setting on or off with immediate effect, such as making a resource public.
+Use `Switch` to turn a single setting on or off with immediate effect, such as making a resource public.
 
-Pick the size by the page: `size={16}` (default) where a page has many switches, such as a settings list, and `size={20}` to call attention to a single prominent setting.
+Do: Name the setting in the label.
+Don't: Don't label it "On"; that says nothing about what is on.
+
+Pick the size by the page. Use `size={16}` (default) for many switches, such as a settings list. Use `size={20}` to call attention to one setting.
 
 ## Motion
 
@@ -36,9 +39,9 @@ Switch reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For an option in a form that waits for a Save or Submit button to apply, use `Checkbox`.
-- For choosing one option from a short set of labeled choices, use `RadioGroup`.
-- For choosing one option from a list of six or more, use `Select`.
+- For a form option applied by a Save or Submit button, use `Checkbox`.
+- For one option from a short set of labeled choices, use `RadioGroup`.
+- For one option from a list of six or more, use `Select`.
 
 ## Best practices
 
@@ -46,22 +49,19 @@ Switch reads these motion tokens and no literal duration or curve.
 
 The label names the setting, not the switch position. It stays the same whether the switch is on or off.
 
-Do: The label names the setting.
-Don't: "On" says nothing about what is on.
-
 ### Keep the label neutral across both positions. {#keep-the-label-neutral-across-both-positions}
 
-A label that reads as a state, such as "Reminders on", contradicts the control when the switch is off; a noun phrase such as "Session reminders" reads accurately in both positions.
+A label such as "Reminders on" contradicts the switch when it is off. A noun phrase such as "Session reminders" reads right in both positions.
 
-Do: Off, and the setting's name still reads right.
-Don't: Off, but the label says on.
+Do: Use a name that still reads right when off.
+Don't: Don't say on in a label; the switch may be off.
 
 ### Say why a switch is disabled. {#say-why-a-switch-is-disabled}
 
-Disable a switch only for something the person can fix on the same screen, and state the reason in text next to it, never in a tooltip. A setting a role can never use is hidden. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+Disable a switch only for something the person can fix on the same screen. State the reason in text next to it, never in a tooltip. Hide a setting a role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
-Do: Disabled, with the reason beside it.
-Don't: Disabled with no reason, so nothing says what to fix.
+Do: Put the reason beside a disabled switch.
+Don't: Don't disable with no reason; nothing says what to fix.
 
 ### Apply the change immediately. {#apply-the-change-immediately}
 
@@ -69,11 +69,11 @@ A switch changes the setting as soon as it is flipped. If the change needs confi
 
 ### Name, value and id. {#name-value-and-id}
 
-`name` is a form key, not an id; two switches may share a name. `checked` controls the value and needs an `onCheckedChange`; `defaultChecked` sets the start.
+`name` is a form key, not an id, so two switches may share a name.
 
 ### Use read-only for fixed settings and disabled for unavailable ones. {#use-read-only-for-fixed-settings-and-disabled-for-unavailable-ones}
 
-`readOnly` shows a setting the person may read but not change: the switch stays in the tab order at full contrast, has no hover, says `aria-readonly` and ignores clicks. Say why beside it. `disabled` takes it out of the tab order and grays it, for a setting that does not apply right now. See [Read-only](?path=/docs/patterns-states-read-only--docs).
+`readOnly` shows a setting people may read but not change. It stays in the tab order at full contrast, with no hover. It says `aria-readonly` and ignores clicks; say why beside it. `disabled` grays it and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs).
 
 ### Let a `Switch` label longer than its line wrap. {#let-a-switch-label-longer-than-its-line-wrap}
 
@@ -81,11 +81,15 @@ The switch keeps its size and sits level with the first line, and the label is n
 
 ## Accessibility
 
+| Key | Result |
+| --- | --- |
+| `Space` | Flips the switch. |
+| `Enter` | Submits the form around it, as on a Checkbox. |
+
 - **Label every switch.** Use a visible `label`, or pass `aria-label` when the layout already names the setting.
-- **A button with `role="switch"`.** It says its state with `aria-checked`, and a hidden checkbox beside it submits with the form. A `role` prop on the switch replaces the role.
-- **Space flips the switch.** Enter submits the form around it, as on a Checkbox.
-- **Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the track.**
-- **Explain a disabled switch** in visible text beside it rather than a tooltip.
+- **A button with `role="switch"`.** It says its state with `aria-checked`. A hidden checkbox beside it submits with the form.
+- **Keyboard focus.** A 2px ring, 2px off the track.
+- **Disabled reason.** Explain a disabled switch in visible text beside it, not in a tooltip.
 
 ## Related
 
@@ -104,13 +108,27 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | State | What changes |
 | --- | --- |
-| Rest | Off: `--ds-background-neutral-bold`. On: `--ds-background-selected-bold`. |
-| Hovered | Off: `--ds-background-neutral-bold-hovered`. On: `--ds-background-selected-bold-hovered`. |
+| Rest | Off is a neutral bold track. On is a selected bold track. |
+| Hovered | The track steps to its hovered color, off or on. |
 | Pressed | No step of its own. The hovered fill holds while the pointer is down. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the track, for keyboard focus only. |
-| Disabled | `--ds-background-disabled` track, `--ds-icon-disabled` thumb, in both positions. Out of the tab order. |
-| Read-only | Full contrast, in the tab order, no hover, `aria-readonly`. Not changeable. |
-| Loading | A spinner sits between the track and the label and the track stays where it was; input is ignored. In a `SettingRow` it sits before the track, so the switch does not move. |
+| Focused | A 2px ring, 2px off the track, for keyboard focus only. |
+| Disabled | Muted track and thumb in both positions, and out of the tab order. |
+| Read-only | Full contrast, in the tab order, no hover and `aria-readonly`. Not changeable. |
+| Loading | A spinner sits between the track and label, and input is ignored. The track stays put. In a `SettingRow` it sits before the track, so the switch does not move. |
+
+## Setup
+
+```jsx
+import { Switch } from '@/components';
+
+<Switch
+    label="Session reminders"
+    checked={reminders}
+    onCheckedChange={setReminders}
+/>
+```
+
+`checked` controls the value and needs an `onCheckedChange`. `defaultChecked` sets the start. A `role` prop on the switch replaces the `switch` role.
 
 ### Tokens
 
@@ -121,6 +139,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Track fill | `--ds-background-neutral-bold` off; `--ds-background-selected-bold` on. |
 | Thumb | `--ds-icon-inverse`; `--ds-icon-disabled` when disabled. |
 | Row | `--control-sm` with a one-line label; gap `--stack-md`. |
+| Hovered track | `--ds-background-neutral-bold-hovered` off; `--ds-background-selected-bold-hovered` on. |
+| Focus ring | 2px `--ds-border-focused`. |
+| Disabled track | `--ds-background-disabled`. |
 
 ## Content guidelines
 
@@ -133,40 +154,43 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Label** (Content). The label names the setting and stays the same in both positions.
-- **Short and long labels** (Content). Name the setting in a few words. A long label wraps beside the track, which stays on its first line.
-- **Sizes** (Size). 16 is the default for pages with many switches. 20 calls attention to one setting.
-- **Off** (State). The neutral bold track with the thumb at the start.
-- **On** (State). The selected bold track with the thumb at the end.
-- **Loading** (State). A change is being saved. A spinner shows, input is ignored and the switch sets aria-busy.
-- **Read-only** (State). Focusable, full contrast, and the setting does not change.
-- **Disabled with a reason** (State). The reason is visible text beside the switch, never a tooltip.
-- **Disabled** (State). The disabled fill in both positions, with an `--ds-icon-disabled` thumb. The switch leaves the tab order.
-- **Wrap** (Overflow). A label longer than its line takes more lines beside the switch, which keeps its size and stays on the first line.
+- **Label** (Content). Name the setting with a label that stays the same in both positions.
+- **Short and long labels** (Content). Name the setting in a few words; a long label wraps beside the track.
+- **Sizes** (Size). Use 16, the default, where a page has many switches, and 20 for one prominent setting.
+- **Off** (State). Off shows a neutral bold track with the thumb at the start.
+- **On** (State). On shows a selected bold track with the thumb at the end.
+- **Loading** (State). While a change saves, a spinner shows, input is ignored and `aria-busy` is set.
+- **Read-only** (State). Use it to show a setting that stays focusable, full contrast and unchanged.
+- **Disabled with a reason** (State). Show the reason as text beside the switch, never in a tooltip.
+- **Disabled** (State). Use it for a setting that does not apply now; it is muted and leaves the tab order.
+- **Wrap** (Overflow). A long label wraps to more lines, and the switch keeps its size on the first line.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `size` | enum | `16` | Track height in pixels: `16` (default) or `20`. |
+| `style` | object | — | Inline style on the wrapper around the track and label. |
+| `label` | node | — | Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. |
 | `id` | string | — | Id of the switch, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key sent with the hidden checkbox. |
-| `label` | node | — | Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. |
+| `role` | string | — | Replaces the `switch` role, such as `checkbox` where that is how people know the setting. |
+| `className` | string | `''` | Extra class on the wrapper around the track and label. |
+| `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
 | `value` | string or number | `'on'` | Form value sent when the switch is on. Defaults to `on`. |
 | `checked` | bool | — | Controlled on or off state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. |
 | `defaultChecked` | bool | — | Starting state of an uncontrolled switch. |
-| `size` | enum | `16` | Track height in pixels: `16` (default) or `20`. |
 | `disabled` | bool | `false` | Prevents interaction and dims the switch. |
 | `isLoading` | bool | `false` | Shows a spinner while a change is being saved and ignores input. |
 | `readOnly` | bool | `false` | Shows the state without letting the user switch it. |
+| **Events**: what changes it | | | |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the switch is switched. Not called while it is read-only or loading. |
-| `role` | string | — | Replaces the `switch` role, such as `checkbox` where that is how people know the setting. |
 | `onFocus` | func | — | Called with the focus event when the switch gains focus. |
 | `onBlur` | func | — | Called with the blur event when the switch loses focus. |
 | `onClick` | func | — | Called with the click event on the switch. |
 | `onKeyDown` | func | — | Called with the key event on the switch, before the switch handles it. |
-| `className` | string | `''` | Extra class on the wrapper around the track and label. |
-| `style` | object | — | Inline style on the wrapper around the track and label. |
-| `testId` | string | — | Maps to `data-testid`, for test queries. |
 
 ## Variants
 

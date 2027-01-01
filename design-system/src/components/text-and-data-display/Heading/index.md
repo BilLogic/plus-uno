@@ -20,14 +20,10 @@ Also asked as: title, headline.
 
 ## Usage
 
-Use `Heading` for every heading in the product: a page title, a section
-header, a card title. Never style plain text to look like a heading: a
-sighted-only "heading" breaks navigation by heading for anyone using
-assistive technology.
+Use `Heading` for every heading in the product: a page title, a section header or a card title. Never style plain text to look like a heading. It breaks navigation by heading for people using assistive technology.
 
-Nest content in a `HeadingContextProvider`, or rely on the one a container like
-`Section` already provides, and `Heading` picks `h1` to `h6` from how deep it
-sits. Pass `size` for the look; reach for `as` only to break that link on purpose.
+Do: Pass the size the spot needs, and let the level pick the tag.
+Don't: Don't pick a tag to get a size; it breaks the outline.
 
 ## Alternatives
 
@@ -37,20 +33,21 @@ sits. Pass `size` for the look; reach for `as` only to break that link on purpos
 
 ### Choose `size` for the look. {#choose-size-for-the-look}
 
-`size` is required, and it is separate from the tag the context picks.
-
-Do: Pass the size the spot needs and let the level pick the tag.
-Don't: Pick a tag to get a size, which breaks the outline.
+`size` is required, and it is separate from the tag the context picks. Nest content in a `HeadingContextProvider`, or rely on the one a container like `Section` provides. `Heading` then picks `h1` to `h6` from how deep it sits. Use `as` only to break that link on purpose.
 
 ### Use `as="div"` for a label that is not a heading. {#use-as-div-for-a-label-that-is-not-a-heading}
 
-Do: Heading style with no heading meaning.
-Don't: A real heading that screen reader users meet in the outline.
+Screen reader users then skip it when they move by heading.
+
+Do: Give a label the heading style with no heading meaning.
+Don't: Don't make a label a real heading that joins the outline.
 
 ### Let the ground set the ink. {#let-the-ground-set-the-ink}
 
-Do: The inverse color on a dark ground.
-Don't: The default ink on a dark ground, which barely reads.
+The text color does not change with the ground on its own.
+
+Do: Use the inverse color on a dark ground.
+Don't: Don't leave the default ink on a dark ground; it barely reads.
 
 ## Accessibility
 
@@ -84,7 +81,15 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Rest | Default ink in the size's style. |
 | Hovered, pressed | A heading does not react. |
 | Focused | A heading is not a control; Tab skips it. |
-| Disabled | Not applicable. |
+| Disabled | Not applicable. A heading is never dimmed. |
+
+## Setup
+
+```jsx
+import { Heading } from '@/components';
+
+<Heading size="lg">Student progress</Heading>
+```
 
 ### Tokens
 
@@ -106,21 +111,22 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Examples
 
-- **Overrides the tag** (Tag and context). `as` overrides the tag directly: here a `div` carrying `xxs` text with no heading semantics.
-- **Nested context** (Tag and context). Without `as`, the tag tracks the ambient level from `HeadingContextProvider`: a heading nested one level deeper renders one tag level down.
-- **Inverse color** (Color). `color.text.inverse` and `color.text.warning.inverse` match the ink to the ground: pass `color` for a dark one.
-- **Rest** (State). The default ink in the size's text style.
+- **Overrides the tag** (Tag and context). Use `as` to break the level, such as a `div` with `xxs` text and no heading meaning.
+- **Nested context** (Tag and context). Without `as`, a heading one level deeper in `HeadingContextProvider` renders one tag level down.
+- **Inverse color** (Color). Pass `color.text.inverse` or `color.text.warning.inverse` when the ground is dark.
+- **Rest** (State). At rest, a heading shows the default ink in its text style.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `as` | enum | — | Overrides the HTML element the heading renders as. |
+| **Options**: what you set | | | |
 | `size` | enum (required) | — | The text style. Required: a heading with no size is not a heading. |
+| `children` | node (required) | — | — |
 | `color` | enum | — | The text color. Defaults to `color.text`; pass an inverse color when the heading sits on a dark or warning ground, since it does not change on its own. |
+| `as` | enum | — | Overrides the HTML element the heading renders as. |
 | `id` | string | — | — |
 | `testId` | string | — | — |
-| `children` | node (required) | — | — |
 
 ## Variants
 

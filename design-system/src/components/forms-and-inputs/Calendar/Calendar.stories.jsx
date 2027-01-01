@@ -49,13 +49,7 @@ export default {
 
 const sizeStory = (size) => ({
     render: () => (
-        <Calendar
-            size={size}
-            month="2026-10"
-            onMonthChange={() => {}}
-            value="2026-10-21"
-            onValueChange={() => {}}
-        />
+        <Calendar size={size} defaultMonth="2026-10" defaultValue="2026-10-21" />
     ),
 });
 
@@ -83,8 +77,7 @@ PickADay.play = async ({ canvasElement }) => {
 };
 
 export const ArrowKeys = () => {
-    const [month, setMonth] = useState('2026-10');
-    return <Calendar month={month} onMonthChange={setMonth} value="2026-10-21" onValueChange={() => {}} />;
+    return <Calendar defaultMonth="2026-10" defaultValue="2026-10-21" />;
 };
 ArrowKeys.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -144,13 +137,12 @@ export const TurnMonthsReduced = {
 
 /** One story per state, for the Examples tab. */
 const october = '2026-10';
-const none = () => {};
 const day = (canvasElement, name) => within(canvasElement).getByRole('gridcell', { name });
 // The day's own mark: the cell takes focus and carries the range, the disc inside is what is drawn.
 const disc = (cell) => cell.querySelector('.plus-calendar-day');
 
 export const Default = {
-    render: () => <Calendar month={october} onMonthChange={none} onValueChange={none} />,
+    render: () => <Calendar defaultMonth={october} />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByText('October 2026')).toBeVisible();
         // October 2026 spans five weeks: 35 cells, only the 31 days are gridcells, the rest stay empty.
@@ -161,7 +153,7 @@ export const Default = {
 };
 
 export const Selected = {
-    render: () => <Calendar month={october} onMonthChange={none} value="2026-10-21" onValueChange={none} />,
+    render: () => <Calendar defaultMonth={october} defaultValue="2026-10-21" />,
     play: async ({ canvasElement }) => {
         const picked = day(canvasElement, /October 21, 2026/);
         await expect(picked).toHaveAttribute('aria-selected', 'true');
@@ -171,7 +163,7 @@ export const Selected = {
 };
 
 export const Range = {
-    render: () => <Calendar month={october} onMonthChange={none} mode="range" value={['2026-10-12', '2026-10-16']} onValueChange={none} />,
+    render: () => <Calendar defaultMonth={october} mode="range" defaultValue={['2026-10-12', '2026-10-16']} />,
     play: async ({ canvasElement }) => {
         await expect(day(canvasElement, /October 12, 2026/)).toHaveAttribute('aria-selected', 'true');
         await expect(day(canvasElement, /October 16, 2026/)).toHaveAttribute('aria-selected', 'true');
@@ -183,7 +175,7 @@ export const Range = {
 };
 
 export const Disabled = {
-    render: () => <Calendar month={october} onMonthChange={none} min="2026-10-12" max="2026-10-25" onValueChange={none} />,
+    render: () => <Calendar defaultMonth={october} min="2026-10-12" max="2026-10-25" />,
     play: async ({ canvasElement }) => {
         const before = day(canvasElement, /October 5, 2026/);
         const inside = day(canvasElement, /October 14, 2026/);
@@ -202,7 +194,7 @@ export const Disabled = {
 /** A picked day outside the bounds takes the disabled fill, so its disabled text stays on a disabled surface. */
 export const SelectedOutOfBounds = {
     tags: ['!dev', '!autodocs'],
-    render: () => <Calendar month={october} onMonthChange={none} value="2026-10-05" min="2026-10-12" onValueChange={none} />,
+    render: () => <Calendar defaultMonth={october} defaultValue="2026-10-05" min="2026-10-12" />,
     play: async ({ canvasElement }) => {
         const picked = day(canvasElement, /October 5, 2026/);
         await expect(picked).toHaveAttribute('aria-disabled', 'true');
@@ -217,7 +209,7 @@ export const SelectedOutOfBounds = {
 /** Hover takes the neutral subtle hovered step on an enabled day. */
 export const HoveredState = {
     parameters: { docs: { disable: true } },
-    render: () => <Calendar month={october} onMonthChange={none} value="2026-10-21" onValueChange={none} />,
+    render: () => <Calendar defaultMonth={october} defaultValue="2026-10-21" />,
     play: async ({ canvasElement }) => {
         const plain = day(canvasElement, /October 14, 2026/);
         disc(plain).style.transition = 'none';
@@ -232,7 +224,7 @@ export const HoveredState = {
 /** Keyboard focus on a month button or a day draws the 2px ring, 2px off the edge. */
 export const KeyboardFocus = {
     parameters: { docs: { disable: true } },
-    render: () => <Calendar month={october} onMonthChange={none} onValueChange={none} />,
+    render: () => <Calendar defaultMonth={october} />,
     play: async ({ canvasElement }) => {
         const next = within(canvasElement).getByRole('button', { name: 'Next month' });
         next.style.transition = 'none';

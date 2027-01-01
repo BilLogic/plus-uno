@@ -121,10 +121,11 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `head` | shape (required) | — | An object, not a list: `{ cells }`, one `{ key, content, isSortable, width, align, isLabelHidden }` cell per column. Write `head={{ cells: [...] }}` |
-| `rows` | arrayOf | `[]` | One `{ key, cells, onClick }` per row; each cell `{ key, content }` |
+| `size` | enum | `40` | Row height: 32, 40 or 48. |
 | `caption` | node | — | A visible caption that names the table. |
 | `label` | string | — | The table's accessible name when there is no caption. |
+| `head` | shape (required) | — | An object, not a list: `{ cells }`, one `{ key, content, isSortable, width, align, isLabelHidden }` cell per column. Write `head={{ cells: [...] }}` |
+| `rows` | arrayOf | `[]` | One `{ key, cells, onClick }` per row; each cell `{ key, content }` |
 | `rowsPerPageOptions` | arrayOf | — | Page sizes offered in the footer's "25 / page" Select; with `onRowsPerPageChange`. |
 | `noun` | string | — | The table's noun in the footer range, "1–25 of 140 sessions". |
 | `totalRows` | number | — | The full count when `rows` is already one page, paged on a server. |
@@ -134,7 +135,6 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | `isFixedSize` | bool | `false` | Hold every column to its head cell's `width`. |
 | `verticalLines` | bool | `false` | Rules between the columns. |
 | `wrap` | bool | `false` | Every cell wraps instead of truncating. |
-| `size` | enum | `40` | Row height: 32, 40 or 48. |
 | `canSelectAllRows` | bool | `false` | Lets the bulk bar pick the rows on every page, not only the page shown. For a table that pages its own `rows`. |
 | `isSelectable` | bool | `false` | A checkbox column with select-all in the head. |
 | `bulkActions` | arrayOf | `[]` | The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it. |

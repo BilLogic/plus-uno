@@ -22,15 +22,10 @@ Also asked as: path, navigation trail.
 
 ## Usage
 
-Use `Breadcrumb` when a page sits inside a hierarchy the user needs to see and
-climb — a student inside a cohort inside a program, a lesson inside a unit. It
-answers two questions at once: where am I, and what is one level up. When the
-hierarchy is one level deep, a single "Back to X" `Link` says the same thing
-with less furniture.
+Use `Breadcrumb` for a page inside a hierarchy that people need to see and climb. Examples are a student inside a cohort inside a program, or a lesson inside a unit. It answers where am I, and what is one level up.
 
-It takes a single `items` array of parents, ordered root first. Each item is
-`{ text, href, onClick }` and renders as a link. The current record is not an
-item: the `PageHeader` title names it.
+Do: Every parent from the root down.
+Don't: The trail starts mid-hierarchy, so the top is missing.
 
 ## Motion
 
@@ -43,13 +38,16 @@ Breadcrumb reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
+- For a one-level return such as a Back to X line, use `Link`.
 - For progress through a sequence of steps, use `ProgressTracker`.
 - For moving between sibling views of the same subject, use `Tabs`.
-- For a persistent hierarchy the user browses rather than retraces, use `Sidebar`.
+- For a persistent hierarchy that people browse rather than retrace, use `Sidebar`.
 
 ## Best practices
 
 ### List parents only. {#list-parents-only}
+
+End the trail at the parent, since the page title names the current record.
 
 ```jsx
 // Incorrect — the last item is the current record. The page title already
@@ -67,6 +65,8 @@ Breadcrumb reads these motion tokens and no literal duration or curve.
 
 ### Pass `href` alongside `onClick` on ancestor items. {#pass-href-alongside-onclick-on-ancestor-items}
 
+Without `href`, a level is plain text rather than a link.
+
 ```jsx
 // Incorrect — with no href the item renders as a plain list item, not a link,
 // and its onClick is never attached: nothing happens on click.
@@ -83,35 +83,28 @@ Breadcrumb reads these motion tokens and no literal duration or curve.
 ]} />
 ```
 
-`onClick` runs on a plain click, a tap and Enter. With Cmd, Ctrl, Shift or
-Alt held, or on a middle click, the browser does what it does with any link: a new
-tab, a new window or a download of `href`. This page stays. The levels in the "…"
-menu do the same, by click and by Enter.
+With Cmd, Ctrl, Shift or Alt held, or on a middle click, the browser follows `href` as for any link. It opens a new tab or window, or downloads it. This page stays. Levels in the "…" menu do the same, by click and by Enter.
 
 ### Pass a string to `separator`, not a node. {#pass-a-string-to-separator-not-a-node}
 
-Despite the `node` prop type, the value is written into the breadcrumb's
-divider custom property, and a custom property holds text. A string is quoted
-for you and works; a React element is stringified by CSS and disappears. Pass
-`'/'`, `'›'`, `'—'`.
+The prop type says `node`, but the value goes into a CSS custom property, which holds text. A string is quoted for you and works. A React element is turned into a string and disappears. Pass `'/'`, `'›'` or `'—'`.
 
 Do: A string separator is quoted for you.
 Don't: A React element is stringified by CSS and disappears.
 
 ### Show the whole path, root first. {#show-the-whole-path-root-first}
 
-A trail that starts mid-hierarchy leaves people unsure where they are. List every parent from the top down to the page's own parent, and let a level too long end in an ellipsis rather than dropping it. A trail of five or more levels folds its middle levels into the menu, never drops them.
-
-Do: Every parent from the root down.
-Don't: The trail starts mid-hierarchy, so the top is missing.
+A trail that starts mid-hierarchy leaves people unsure where they are. List every parent, from the top down to the page's own parent. Let a long level end in an ellipsis rather than dropping it. Long trails fold their middle levels into the menu and never drop them.
 
 ### Keep the trail on one line and truncate each level. {#keep-the-trail-on-one-line-and-truncate-each-level}
 
-A level longer than its room ends in an ellipsis with its full text in a Tooltip while clipped; the trail never wraps. The root takes up to 40% of the row (never less than the label width of 160), or all of it when it is the only level. Five or more levels fold the middle into a "…" button named "Show hidden levels", which opens the hidden levels as links, in order; the root and the last two stay. If focus is on a level as it folds, it moves to "…"; if it is on "…" as the levels unfold, it moves to the first level that comes back. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A level longer than its room ends in an ellipsis, and the trail never wraps. A Tooltip shows the full text while it is clipped. The root takes up to 40% of the row, never less than the label width of 160. An only level takes the whole row.
+
+Five or more levels fold the middle into "Show hidden levels". It opens the hidden levels as links, in order, and the root and last two stay. Focus on a folding level moves to "…". Focus on "…" moves to the first level that unfolds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Use it for position, not for history. {#use-it-for-position-not-for-history}
 
-A breadcrumb shows where a page sits in the hierarchy, never the pages the person happened to visit. The trail for a page is the same whichever way they arrived.
+A breadcrumb shows where a page sits, never the pages a person visited. The trail is the same however they arrived.
 
 ### Name each level literally. {#name-each-level-literally}
 
@@ -122,18 +115,10 @@ Don't: Names that mean nothing out of context.
 
 ## Accessibility
 
-- **The landmark is handled.** It renders a `nav` around an `ol`, one link per
-  parent. The current record is the page's heading, not a crumb, so no item
-  carries `aria-current`.
-- **Every breadcrumb is named "breadcrumb" unless you say otherwise.** Pass
-  `label` to name the landmark when more than one breadcrumb appears on a page.
-- **Keep `text` short and literal.** It is the whole accessible name of the
-  link. "Fall 2026" navigates; "here" does not.
-- **The separator is generated content.** It is a `::before` on each item after
-  the first, not text in the list; the `ol` structure is what states the
-  nesting.
-- **`id` lands on the last item.** Not on the `nav`. If you need to point an
-  `aria-describedby` or a test at the trail as a whole, use `className`.
+- **The landmark is built in.** It renders a `nav` around an `ol`, one link per parent. The current record is the page's heading, so no item has `aria-current`.
+- **Name a second breadcrumb.** Each is named "breadcrumb" unless you pass `label`. Pass it when a page has more than one.
+- **Keep `text` short and literal.** It is the link's whole accessible name. "Fall 2026" says where it goes, and "here" does not.
+- **The separator is not read as list text.** It is drawn before each item after the first. The list itself states the nesting.
 
 ## Related
 
@@ -144,20 +129,32 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 
 ## Parts
 
-1. **Landmark and list.** A `nav` named by `label` around an ordered list, one item per level, root first. In a row it takes the free width and gives way before the controls beside it.
-2. **Parent link.** Every item, in the link color; an `onClick` takes a plain click for a router.
-3. **Separator.** A slash drawn between items; `separator` swaps the character.
-4. **Fold.** On a trail of five or more levels, the middle levels fold into a "…" icon button named "Show hidden levels", which opens them as a menu; the root and the last two parents stay visible.
+1. **Landmark and list.** A `nav` named by `label` around an ordered list. It has one item per level, root first. In a row, it takes the free width and gives way to the controls beside it.
+2. **Parent link.** Every item, in the link color. An `onClick` takes a plain click for a router.
+3. **Separator.** A slash between items. `separator` swaps the character.
+4. **Fold.** On five or more levels, the middle folds into a "…" icon button named "Show hidden levels". It opens them as a menu. The root and the last two parents stay visible.
 
 ### States
 
 | State | What changes |
 | --- | --- |
 | Rest | Parents in the link color with no underline. |
-| Hovered | Underline on an ancestor link; the ink stays the link color. |
-| Pressed | No change of its own. |
-| Focused | Shows the focus ring on the link for keyboard focus; see Border. |
+| Hovered | An ancestor link is underlined and keeps the link color. |
+| Pressed | No change of its own. The trail does not change under the pointer. |
+| Focused | Keyboard focus shows a ring on the link. See Border. |
 | Disabled | Not a state. A level the person cannot open is left out, never a dimmed link. |
+
+## Setup
+
+```jsx
+import { Breadcrumb } from '@/components';
+
+<Breadcrumb items={[{ text: 'Cohorts', href: '/cohorts' }]} />
+```
+
+- `items` is one array of parents, ordered root first. Each is `{ text, href, onClick }`.
+- `onClick` runs on a plain click, a tap and Enter.
+- `id` lands on the last item, not on the `nav`. To point `aria-describedby` or a test at the whole trail, use `className`.
 
 ### Tokens
 
@@ -180,25 +177,26 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 
 ## Examples
 
-- **Full trail** (Appearance). Every level is a link to a parent; the current record is the page title.
-- **Two levels** (Appearance). Two parents.
-- **One level** (Appearance). A single parent reads in full and may take the whole row. It ends in an ellipsis only when it is longer than the row.
-- **Page item** (Behavior). A link to a parent.
-- **Separator** (Behavior). A slash between items by default; `separator` swaps the character.
-- **Overflow** (Behavior). Truncate: the trail stays on one line and a level too long ends in an ellipsis; its full text opens in a Tooltip.
-- **Fold** (Behavior). Five or more levels keep the root and the last two; the middle folds behind a "…" button that opens the hidden levels as links, in order.
+- **Full trail** (Appearance). Use it to link every parent of the current page.
+- **Two levels** (Appearance). Use it when the page has two parents.
+- **One level** (Appearance). A single parent may fill the row, and ends in an ellipsis only when longer.
+- **Page item** (Behavior). Each item is a link to a parent.
+- **Separator** (Behavior). A slash sits between items, unless `separator` swaps the character.
+- **Overflow** (Behavior). A level too long is truncated, and a Tooltip shows its full text.
+- **Fold** (Behavior). Five or more levels keep the root and last two, and the middle folds behind a "…" button.
 - **Rest** (State). Every level is a parent link in the link color.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `items` | arrayOf (required) | `[]` | The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click or Enter with Cmd, Ctrl, Shift or Alt held, or a middle click, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". |
-| `id` | string | — | The `id` attribute of the last item. |
-| `separator` | node | `'/'` | What is drawn between items. A string is used as is; the default is `/`. |
-| `label` | string | `'breadcrumb'` | Accessible label for the nav region that wraps the breadcrumbs. |
-| `className` | string | `''` | Extra class names added to the `nav` element beside the component's own. |
+| **Options**: what you set | | | |
 | `style` | object | — | Inline styles for the `nav` element. |
+| `items` | arrayOf (required) | `[]` | The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click or Enter with Cmd, Ctrl, Shift or Alt held, or a middle click, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". |
+| `label` | string | `'breadcrumb'` | Accessible label for the nav region that wraps the breadcrumbs. |
+| `separator` | node | `'/'` | What is drawn between items. A string is used as is; the default is `/`. |
+| `id` | string | — | The `id` attribute of the last item. |
+| `className` | string | `''` | Extra class names added to the `nav` element beside the component's own. |
 
 ## Behavior
 

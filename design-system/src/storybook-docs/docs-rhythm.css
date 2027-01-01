@@ -603,3 +603,8 @@
 .sbdocs .sbdocs-preview .docs-story [data-popup-stage][data-popup-stage][data-popup-stage] {
     flex-direction: row !important;
 }
+
+/* A component example can be scrolled, and at its end the wheel goes on to the page. */
+.sbdocs [data-docs-example] * {
+    overscroll-behavior: auto !important;
+}

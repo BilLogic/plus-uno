@@ -20,16 +20,14 @@ Also asked as: heading with buttons, header actions, page heading.
 
 ## Usage
 
-A Page header names the page and carries the page's own actions and tabs; a Section header names one Section and carries that Section's views, search and filters.
+A Page header names the page and carries its actions and tabs. A Section header names one Section and carries its views, search and filters.
 
-Use `PageHeader` once per page layout, at the top of the Page container's body,
-to carry the page's title and primary action or page-level actions. A page
-that is one form has none: its page-level Section header is the title
-(Forms). Pass a
-`Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions`
-at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it.
-`disableTitleStyles` lets a custom node such as `InlineEdit` replace the default
-heading wrapper.
+Use `PageHeader` once per page layout, at the top of the Page container's body. A page that is one form has none, because its page-level Section header is the title (Forms).
+
+- Pass a `Breadcrumb` in `breadcrumbs`, above the title.
+- Pass page-level controls in `actions`, at the end of the title row.
+- Pass `Tabs` or a filter bar in `bottomBar`, below the title row.
+- Use `disableTitleStyles` so a custom node such as `InlineEdit` can replace the default heading.
 
 ## Motion
 
@@ -43,7 +41,7 @@ PageHeader reads these motion tokens and no literal duration or curve.
 
 ### Show the trail on nested pages. {#show-the-trail-on-nested-pages}
 
-Breadcrumbs tell the person where they are; on a page two levels down they are the way back.
+Breadcrumbs tell people where they are. On a page two levels down, they are the way back.
 
 Do: Breadcrumbs on a nested page.
 Don't: Nested page with no way back.
@@ -57,16 +55,14 @@ Don't: A title that wraps and pushes actions down.
 
 ### Use only the parts the page needs. {#use-only-the-parts-the-page-needs}
 
-Every extra row pushes content down; add a part only when the page uses it.
+Every extra row pushes content down. Add a part only when the page uses it.
 
 Do: Title and one action.
 Don't: Breadcrumbs, actions and bottom bar all on.
 
 ### Pass the title through `title` or `children`, not both. {#pass-the-title-through-title-or-children-not-both}
 
-Pass the title through `title`, or through `children` when that reads more
-naturally in the surrounding code; `children` is only used when `title` is
-not given.
+Use `children` when it reads more naturally in the code. It applies only when `title` is not given.
 
 ```jsx
 <PageHeader
@@ -78,23 +74,16 @@ not given.
 
 ### Pass `titleAs="h2"` when the header sits below another page title. {#pass-titleas-h2-when-the-header-sits-below-another-page-title}
 
-A page has one `h1`. When a `PageHeader` sits under an existing page heading or
-inside a dialog below its `h1` title, pass `titleAs="h2"` so the heading
-outline keeps one `h1`.
+A `PageHeader` may sit under a page heading, or in a dialog below its `h1` title. `titleAs="h2"` keeps one `h1` in the outline.
 
 ### Reach for `disableTitleStyles` only when the title is not plain text. {#reach-for-disabletitlestyles-only-when-the-title-is-not-plain-text}
 
-The default renders the title in a `Heading`. Turn styling off only when the
-title is a custom element already carrying its own heading semantics.
+The default renders the title in a `Heading`. Turn styling off only for a custom element with its own heading semantics.
 
 ## Accessibility
 
-- **A real heading.** The title renders as a `Heading` (`h1` by default),
-  giving the page one clear entry point for assistive technology navigating by
-  heading; see Best practices when a second header needs `titleAs="h2"`.
-- **Breadcrumbs keep their own semantics.** `PageHeader` does not wrap
-  `breadcrumbs` in extra markup — pass a `Breadcrumb` component, which
-  carries its own navigation landmark.
+- **A real heading.** The title renders as a `Heading` (`h1` by default), a clear entry point for heading navigation. A second header needs `titleAs="h2"`.
+- **Breadcrumbs keep their own semantics.** `PageHeader` adds no markup around `breadcrumbs`. Pass a `Breadcrumb`, which has its own navigation landmark.
 
 ## Parts
 
@@ -110,7 +99,7 @@ title is a custom element already carrying its own heading semantics.
 | Rest | A title row with its actions, no ground of its own. |
 | Hovered | Nothing changes. Hover belongs to the breadcrumbs, actions and tabs inside. |
 | Pressed | Nothing changes. |
-| Focused | Not focusable. Focus goes to the controls in the slots. |
+| Focused | Not focusable. Tab skips the header and lands on the controls in its slots. |
 | Disabled | A header has no disabled state. Disable the controls in it. |
 
 #### Tokens
@@ -126,6 +115,7 @@ title is a custom element already carrying its own heading semantics.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `title` | node | — | The page title. Drawn as an `xxl` `Heading` (at the ambient heading level, `h1` by default) unless `disableTitleStyles` is set. `children` is used when it is omitted. |
 | `children` | node | — | `children` is the title when `title` is not given. |
 | `breadcrumbs` | node | — | A breadcrumb trail shown above the title row. Pass a `Breadcrumb`. |

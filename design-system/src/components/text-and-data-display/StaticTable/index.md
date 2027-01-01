@@ -90,21 +90,21 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `id` | string | — | The `id` of the `table` element. The wrapper takes `{id}-wrapper`. |
+| `size` | enum | — | Row height in pixels, from the Row size tokens |
+| `style` | object | — | Inline styles for the table's wrapper element. |
 | `headers` | arrayOf | — | Column headers — a string, or { text, width, align } for control over layout; align is text, number or icon |
 | `rows` | arrayOf | — | Row data — each row is an array of cells; a cell is a node or { content, align, emphasis, overflow, secondary, elemBefore, state, loading, colSpan, className } |
 | `striped` | bool | — | Alternate row background |
 | `bordered` | bool | — | Frame the table and draw vertical lines |
 | `verticalLines` | bool | — | Vertical hairlines between columns |
 | `frame` | enum | — | Plain spans its section with no outer frame; framed draws its own edge |
-| `size` | enum | — | Row height in pixels, from the Row size tokens |
 | `titleColumn` | number | — | Index of the one column that names the record, set in medium weight |
 | `rowStates` | arrayOf | — | One state per row: rest, highlighted, selected or disabled |
 | `summary` | arrayOf | — | One calculation per column, in a muted row that closes the table |
 | `emptyState` | node | — | Shown as a message row spanning every column when there are no rows |
 | `footer` | node | — | A TableFooter under the rows |
+| `id` | string | — | The `id` of the `table` element. The wrapper takes `{id}-wrapper`. |
 | `className` | string | `''` | Extra class names added to the `table` element beside the component's own. |
-| `style` | object | — | Inline styles for the table's wrapper element. |
 
 ## Variants
 

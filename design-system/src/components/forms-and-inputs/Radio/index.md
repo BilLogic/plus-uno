@@ -20,7 +20,10 @@ Radio — single option within a named radio group. Supports controlled (`checke
 
 Use `Radio` directly only when options need custom layout, such as radio cells inside a table.
 
-If an option starts selected, make it the safest, lowest-risk one. If a person may decline all options, add a "None" option; if the list cannot be complete, add "Other".
+Do: Keep one radio selected in the group.
+Don't: Don't show two radios selected at once.
+
+If a person may decline all options, add a "None" option. If the list cannot be complete, add "Other".
 
 ## Motion
 
@@ -33,7 +36,7 @@ Radio reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a standard radio question with a shared legend and error, use `RadioGroup`.
-- For a question where several options may be chosen, use `CheckboxGroup` or `Checkbox`.
+- For several options chosen together, use `CheckboxGroup` or `Checkbox`.
 - For a list of six or more options, use `Select`.
 - For a setting that turns on or off immediately, use `Switch`.
 
@@ -41,17 +44,14 @@ Radio reads these motion tokens and no literal duration or curve.
 
 ### Reserve choice tiles for one big question with two to four pictured options. {#reserve-choice-tiles-for-one-big-question-with-two-to-four-pictured-options}
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists, and five or more options, in `plain` or `card`.
 
-Do: Two tiles with descriptions for one focal question.
-Don't: Bare one-word options drawn as tiles.
+Do: Use tiles with descriptions for one focal question.
+Don't: Don't draw bare one-word options as tiles.
 
 ### Show one answer selected at a time. {#show-one-answer-selected-at-a-time}
 
 A radio group holds exactly one answer. Never show two selected.
-
-Do: One radio selected in the group.
-Don't: Two radios selected at once.
 
 ### Never preselect a high-risk answer. {#never-preselect-a-high-risk-answer}
 
@@ -59,24 +59,26 @@ Leave consequential choices, such as ones about privacy or payment, for the
 person to make on purpose. When an option starts selected, make it the safe
 one.
 
-Do: The safe option, Keep my history, starts selected.
-Don't: The high-risk option, Delete my history, starts selected.
+Do: Start the safe option, Keep my history, selected.
+Don't: Don't preselect the high-risk option, Delete my history.
 
 ### Keep labels short and parallel. {#keep-labels-short-and-parallel}
 
 Short labels scan as a list; long ones wrap and blur the choices.
 
-Do: Short, parallel labels.
-Don't: Long labels that wrap, beside a one-word one.
+Do: Write short, parallel labels.
+Don't: Don't mix long, wrapping labels with a one-word one.
 
 ### Order options by likelihood or risk. {#order-options-by-likelihood-or-risk}
 
+Put the most likely or least risky option first.
+
 Do: Order options from most to least likely, or from least to most risk.
-Don't: Alphabetical order cannot be localized and says nothing about which option fits most people.
+Don't: Don't order alphabetically; it cannot be localized and hides the likely choice.
 
 ### A lone Radio is not a group. {#a-lone-radio-is-not-a-group}
 
-Radios that share a `name` hold one answer between them, and that is all they share: each is its own tab stop, with no group name or arrow keys. Use `RadioGroup` for a question. ARIA allows `aria-readonly` on a radiogroup and not on a radio, so a read-only question belongs in RadioGroup, which announces it.
+Radios that share a `name` hold one answer between them, and share nothing else. Each is its own tab stop, with no group name or arrow keys. Use `RadioGroup` for a question. Put a read-only question in `RadioGroup` too, because only a radiogroup can announce it.
 
 ### Avoid long lists and overlapping ranges. {#avoid-long-lists-and-overlapping-ranges}
 
@@ -92,10 +94,18 @@ The circle keeps its size, level with the first line of the label, and the label
 
 ## Accessibility
 
-- **Unique ids.** Each instance derives its own id so labels never resolve to the first radio of the group; pass `aria-label` only when there is no visible label.
-- **Required or invalid group.** Include an error message, for example "Select an option".
-- **Disabled options.** Disable an option only for something the person can fix on the same screen, and put the reason in `description` at full contrast, never a tooltip; a disabled option leaves the tab order. For a choice that must stay reachable, keep it enabled and use validation, so a screen reader user hears why it cannot be chosen. See [Disabled](?path=/docs/patterns-states-disabled--docs).
-- **Keyboard.** Tab reaches each standalone `Radio` and Space picks it. Arrow keys move between options only inside a `RadioGroup`. Focus is a 2px ring on `--ds-border-focused`, 2px off the radio.
+| Key | Result |
+| --- | --- |
+| `Tab` | Reaches each standalone `Radio`. |
+| `Space` | Picks the focused radio. |
+| Arrow keys | Move between options only inside a `RadioGroup`. |
+
+- **Focus.** A 2px ring, 2px off the radio.
+- **Unique ids.** Each instance makes its own id, so a label never resolves to the group's first radio.
+- **Label.** Pass `aria-label` only when there is no visible label.
+- **Required or invalid group.** Include an error message, such as "Select an option".
+- **Disabled options.** Disable an option only for something the person can fix on the same screen. Put the reason in `description` at full contrast, never in a tooltip. A disabled option leaves the tab order.
+- **Reachable choices.** To keep a choice reachable, leave it enabled and use validation. Screen reader users then hear why it cannot be chosen. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 ## Related
 
@@ -108,22 +118,39 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Radio.** A 16 circle with a 1px edge in `plain` and `card` appearances. Selected, it is open: a ring and an 8 dot with the surface between them. It is visually hidden in `soft` and `tile`, keeping native radio semantics, keyboard navigation, and form submission.
+1. **Radio.** A 16 circle with a 1px edge in `plain` and `card`. Selected, it shows a ring and an 8 dot, with the surface between. `soft` and `tile` hide it visually.
 2. **Label.** 14/20 text beside the radio in a 24 row. It names the option. An optional minority marker (`"(optional)"` or `"(required)"`) follows a standalone radio's label in plain text.
 3. **Description.** Optional 12/16 text under the label that describes the option. It does not name it.
-4. **Appearances.** `plain` draws the circle and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a radio dot (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card.
+4. **Appearances.** `plain` draws the circle and label inline. `card` wraps them in a bordered surface row. `soft` draws a neutral row with no dot; selected, it shows a fill, a 1px edge and a trailing check. `tile` draws a 224px pictured card.
+
+In a choice flow, `soft` suits the majority selection type. The minority type keeps its visible control.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Hovered | Unselected: `--ds-background-input-hovered` with a `--ds-border-brand` edge (or `--ds-background-neutral-hovered` in `soft`). Selected: the ring and the dot take the hovered step of the selected bold fill (or `--ds-background-selected-hovered` in `soft`). |
-| Pressed | No step of its own in plain/card. In `soft`, an unselected row takes `--ds-background-neutral-pressed` and a selected row takes `--ds-background-selected-pressed`. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the radio (or around the row in `soft` and `tile`), for keyboard focus only. The circle inside it does not change. |
-| Selected | A `--ds-border-selected` ring and a `--ds-background-selected-bold` dot, with no fill between them. In `soft`, `--ds-background-selected` fill, 1px `--ds-border-selected` edge, and a trailing check in `--ds-icon-selected`. |
-| Invalid | The unselected radio or tile takes `--ds-border-danger` (in `soft`, both unselected and selected rows take `--ds-border-danger`). |
-| Read-only | Full contrast, in the tab order, no hover; a radio takes the `--ds-background-neutral` fill, and a selected one keeps its ring and dot. Not changeable. In `soft`, the selected row keeps its selected fill, edge and trailing check. |
-| Disabled | `--ds-background-disabled` fill, `--ds-border-disabled` edge, `--ds-icon-disabled` dot or check. Out of the tab order. In `soft`, the row takes the disabled fill and edge, with the check in `--ds-icon-disabled`. |
+| Hovered | An unselected radio gets a hovered fill and a brand edge, or a hovered neutral row in `soft`. A selected one deepens its ring and dot together, or its row in `soft`. |
+| Pressed | No step of its own in plain and card. In `soft`, the row steps to the pressed fill, neutral or selected. |
+| Focused | A 2px ring, 2px off the radio, or around the row in `soft` and `tile`. Keyboard focus only. The circle does not change. |
+| Selected | A selected ring and a bold dot, with no fill between them. In `soft`, a selected fill, 1px edge and trailing check. |
+| Invalid | The unselected radio or tile gets a danger edge. In `soft`, both unselected and selected rows do. |
+| Read-only | Full contrast, in the tab order, no hover and not changeable. The radio takes a neutral fill, and a selected one keeps its ring and dot. A selected `soft` row keeps its fill, edge and check. |
+| Disabled | Muted fill, edge, dot and check, and out of the tab order. A `soft` row takes the muted fill and edge, with a muted check. |
+
+## Setup
+
+```jsx
+import { Radio } from '@/components';
+
+<Radio
+    name="cell-student-1"
+    value="present"
+    aria-label="Mark Ava present"
+    onCheckedChange={setPresent}
+/>
+```
+
+`soft` and `tile` keep native radio semantics, keyboard navigation and form submission. ARIA allows `aria-readonly` on a radiogroup and not on a radio.
 
 ### Tokens
 
@@ -137,6 +164,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Card | `--radius-control-md`, `--border-width-default` edge in `--ds-border`, `--ds-surface` fill. |
 | Soft row | `--radius-control-md`, `--ds-background-neutral` fill at rest; selected `--ds-background-selected` fill, `--border-width-default` `--ds-border-selected` edge, and `--icon-md` trailing check in `--ds-icon-selected`. |
 | Choice tile | `--choice-tile-width` (224px), `--radius-control-md`, `--ds-surface` fill; selected 2px `--ds-border-selected` and `--ds-background-selected`. |
+| Hovered | Unselected `--ds-background-input-hovered` with `--ds-border-brand`, or `--ds-background-neutral-hovered` in `soft`; selected, the hovered step of the selected bold fill, or `--ds-background-selected-hovered` in `soft`. |
+| Pressed, soft | `--ds-background-neutral-pressed`; selected `--ds-background-selected-pressed`. |
+| Focus ring | 2px `--ds-border-focused`. |
+| Soft check | `fa-solid fa-check`. |
+| Read-only | `--ds-background-neutral`. |
+| Disabled | `--ds-background-disabled`, `--ds-border-disabled`, and `--ds-icon-disabled` on the dot or check. |
 
 ## Content guidelines
 
@@ -150,46 +183,49 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Options** (Content). Concise labels in a logical order, stacked. Radios that share a name form a group.
-- **Description and card** (Content). A description under the label, and the card appearance for options that need more room.
-- **Soft** (Content). `appearance="soft"` draws a neutral row without a visible radio dot; selection shows the selected fill, 1px selected border, and trailing check.
-- **Choice tiles** (Tile appearance). `appearance="tile"` draws a 224px pictured tile; the chosen tile takes a 2px selected border and selected fill with no visible dot.
-- **Unselected** (State). The resting circle.
-- **Selected** (State). A ring and a dot in the selected color, with the surface between them.
-- **Required** (State). Draws the marker and requires an answer natively.
-- **Invalid** (State). A danger edge on the unselected radios. A selected radio keeps its ring and dot.
-- **Read-only** (State). Focusable, full contrast, and the answer does not change.
-- **Disabled** (State). The disabled fill. The radio leaves the tab order.
-- **Disabled with a reason** (State). The option's description says what to do first and stays at full contrast.
-- **Wrap** (Overflow). A label longer than its line takes more lines beside the circle, which keeps its size.
+- **Options** (Content). Use short labels in a logical order, stacked, with one shared `name` per group.
+- **Description and card** (Content). Add a description to explain an option, and use `card` when options need more room.
+- **Soft** (Content). Use `appearance="soft"` for neutral rows with no dot, marked when selected by fill, 1px edge and check.
+- **Choice tiles** (Tile appearance). Use `appearance="tile"` for a pictured 224px tile, marked by a 2px edge and fill with no dot.
+- **Unselected** (State). The circle at rest, before a person picks it.
+- **Selected** (State). A ring and a dot in the selected color show the chosen option.
+- **Required** (State). Use it when an answer is required, shown by the `(required)` marker.
+- **Invalid** (State). Unselected radios get a danger edge, and a selected radio keeps its ring and dot.
+- **Read-only** (State). Use it to show an answer that stays focusable, full contrast and unchanged.
+- **Disabled** (State). A disabled radio is muted and leaves the tab order.
+- **Disabled with a reason** (State). Put what to do first in the description, which stays at full contrast.
+- **Wrap** (Overflow). A long label wraps to more lines beside the circle, which keeps its size.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
+| `style` | object | — | Inline style on the wrapper around the radio and its label. |
+| `label` | node | — | The text that names this option. |
+| `description` | node | — | Secondary text under the label. It describes the option; it does not name it. |
+| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
+| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
+| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |
+| `grouped` | bool | `false` | Set by `RadioGroup`. Not for direct use. |
 | `id` | string | — | Id of the radio button, which the label points at. A generated id is used when omitted. |
 | `name` | string (required) | — | Form key of the radio group. Options that belong together share it. |
-| `label` | node | — | The text that names this option. |
+| `className` | string | `''` | Extra class on the wrapper around the radio and its label. |
+| `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
 | `value` | string or number | — | Form value of this option. |
 | `checked` | bool | — | Controlled selected state. Pair it with `onCheckedChange`; when it is set, `defaultChecked` is ignored. |
 | `defaultChecked` | bool | — | Whether an uncontrolled radio starts selected. |
 | `invalid` | bool | `false` | Draws the error state, for an option that fails validation. |
 | `disabled` | bool | `false` | Prevents interaction and dims this option. |
 | `readOnly` | bool | `false` | Shows the option without letting the user change it. |
-| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `required` | bool | `false` | Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `description` | node | — | Secondary text under the label. It describes the option; it does not name it. |
-| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
-| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |
-| `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
-| `grouped` | bool | `false` | Set by `RadioGroup`. Not for direct use. |
+| **Events**: what changes it | | | |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the option's checked state changes. |
 | `onFocus` | func | — | Called with the focus event when the radio gains focus. |
 | `onBlur` | func | — | Called with the blur event when the radio loses focus. |
 | `onClick` | func | — | Called with the click event on the radio button. |
-| `className` | string | `''` | Extra class on the wrapper around the radio and its label. |
-| `style` | object | — | Inline style on the wrapper around the radio and its label. |
-| `testId` | string | — | Maps to `data-testid`, for test queries. |
 
 ## Variants
 

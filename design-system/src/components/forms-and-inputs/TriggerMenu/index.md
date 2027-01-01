@@ -18,7 +18,7 @@ Also asked as: mention menu, slash command menu.
 
 ## Usage
 
-Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
+Use `TriggerMenu` for naming a student, session or tag while people keep writing. A pick writes the character and the item's label into the text.
 
 ## Motion
 
@@ -30,23 +30,28 @@ TriggerMenu reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
+- For writing to the AI, use `PromptInput` with `mentions` and `skills`.
 - For choosing one value for a form field, use `Select` or `PopupSelect`.
 
 ## Best practices
 
 ### Give every list a label. {#give-every-list-a-label}
 
-A label, such as Students, names the list for a screen reader.
+Name each list, such as Students, so screen readers can announce it.
 
 ### Wrap one field in each `TriggerMenu`. {#wrap-one-field-in-each-triggermenu}
 
-The list is placed by that field, and focus stays in it.
+Wrap one `TextArea` or `TextField`, because that field places the list.
 
 ## Accessibility
 
-- **Focus.** Stays in the field while the list is open, so typing goes on.
-- **Names.** Give each list a label, such as Students, which names it for a screen reader.
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move through the list. |
+| Enter | Picks the option. |
+| Escape | Closes the list. |
+
+- **Focus.** It stays in the field while the list is open, so typing goes on.
 
 ## Related
 
@@ -56,19 +61,31 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Field.** The wrapped text area or text field, which keeps focus.
-2. **List.** One for each character, placed by the field.
+1. **Field.** The text area or text field that people type in.
+2. **List.** Each character has its own list, placed by the field.
 3. **Option.** A label, with an icon and a description if given.
+
+## Setup
+
+```jsx
+import { TextArea, TriggerMenu } from '@/components';
+
+<TriggerMenu lists={[{ char: '@', label: 'Students', items: students }]}>
+    <TextArea label="Session note" value={note} onValueChange={setNote} />
+</TriggerMenu>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `children` | element (required) | — | The `TextArea` or `TextField` to type in. |
 | `lists` | arrayOf (required) | — | One list for each character: `{ char, label, items, insert?, defaultIcon? }`. |
+| `className` | string | `''` | Extra class names for the outer element. |
+| **Events**: what changes it | | | |
 | `onSelect` | func | — | Called with the picked item and ui-sdk's details, `trigger` among them. |
 | `onOpenChange` | func | — | Called with whether a list is open. |
-| `className` | string | `''` | Extra class names for the outer element. |
-| `children` | element (required) | — | The `TextArea` or `TextField` to type in. |
 
 ## Behavior
 

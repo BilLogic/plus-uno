@@ -24,22 +24,38 @@ Also asked as: surface.
 
 ## Usage
 
-Use Page for the content of every default Frame. It carries the page header, the one h1, and the Sections under it. The default type caps the grid at 1232; full width is for a page that fills the window, such as chat, a board or a wide table; reading caps it at 864 for text people read through. A page about progress, such as Onboarding, opens on the one thing to do next, with its Primary.
+Use `Page` for the content of every default Frame. It carries the page header, the one h1 and the Sections under it. A page about progress, such as Onboarding, opens on the one thing to do next, with its Primary.
 
-A Section shows its title row when the page, or the active page tab, holds several Sections, or when the Section has actions; the title then names the collection. A page or tab with one Section and no actions hides that Section's title (`isTitleHidden`). See Section.
+Do: The page header is the one h1; the Section under it opens at h2.
+Don't: Sections standing in for the page title: two page-title-sized headings and no page header.
+
+### Section titles
+
+- Show a Section's title row when the page or active tab holds several Sections, or when the Section has actions. The title names the collection.
+- Hide the title (`isTitleHidden`) when the page or tab has one Section with no actions. See Section.
+
+### Heading outline
+
+Headings step down one size at each nesting level, so sighted readers and assistive technology get the same structure. The outline applies to Page, Section, Card, Modal, Popup and Flag.
+
+- The page title is an h1, in Heading xxl (32).
+- A Section title is an h2, in Heading md (20).
+- A subsection title is an h3, in Heading sm (16).
+- Use one h1 per page.
+- Do not skip a level to get a different size.
+- Container titles keep their own sizes: Card, Modal and Popup.
+- A menu group label is Label/eyebrow (12 medium, uppercase), and a column head is Heading/xxsmall (12 medium). Neither is a heading or joins the outline.
 
 ### Page header usage
 
-A Page header names the page and carries the page's own actions and tabs; a Section header names one Section and carries that Section's views, search and filters.
+A Page header names the page and carries its actions and tabs. A Section header names one Section and carries its views, search and filters.
 
-Use `PageHeader` once per page layout, at the top of the Page container's body,
-to carry the page's title and primary action or page-level actions. A page
-that is one form has none: its page-level Section header is the title
-(Forms). Pass a
-`Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions`
-at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it.
-`disableTitleStyles` lets a custom node such as `InlineEdit` replace the default
-heading wrapper.
+Use `PageHeader` once per page layout, at the top of the Page container's body. A page that is one form has none, because its page-level Section header is the title (Forms).
+
+- Pass a `Breadcrumb` in `breadcrumbs`, above the title.
+- Pass page-level controls in `actions`, at the end of the title row.
+- Pass `Tabs` or a filter bar in `bottomBar`, below the title row.
+- Use `disableTitleStyles` so a custom node such as `InlineEdit` can replace the default heading.
 
 ## Motion
 
@@ -56,7 +72,7 @@ Page reads these motion tokens and no literal duration or curve.
 - For one task that takes the whole window, use `Frame`.
 - For a region of the page with its own heading, use `Section`.
 - For one object with an agreed shape, use `Card` inside a Section.
-- For a heading inside a region of the page rather than the page itself, use `Heading`.
+- For a heading inside a region rather than for the whole page, use `Heading`.
 
 ## Best practices
 
@@ -64,16 +80,13 @@ Page reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-Sections inside open at h2. A page that is one form is the one exception: its page-level Section header is the h1, by Forms.
-
-Do: The page header is the one h1; the Section under it opens at h2.
-Don't: Sections standing in for the page title: two page-title-sized headings and no page header.
+Sections inside open at h2. The one exception is a page that is one form: its page-level Section header is the h1. See Forms.
 
 ### Show the breadcrumb by the Navigation pattern. {#show-the-breadcrumb-by-the-navigation-pattern}
 
 **Checked:** Review
 
-When it shows and what it holds: the Navigation pattern.
+The Navigation pattern says when it shows and what it holds.
 
 Do: An area page: the title alone.
 Don't: A breadcrumb on a top-level area page, repeating the Sidebar's place.
@@ -82,7 +95,7 @@ Don't: A breadcrumb on a top-level area page, repeating the Sidebar's place.
 
 **Checked:** Review
 
-Page actions sit at the end of the title row and are about the page only. Where an add action goes: the Navigation pattern.
+Page actions sit at the end of the title row and are about the page only. For where an add action goes, see the Navigation pattern.
 
 Do: "Add" is the Section's one action, in its title row; the page header carries only page actions.
 Don't: The same Primary twice: in the page header and in the Section's title row.
@@ -100,7 +113,7 @@ Don't: A paragraph under the title pushes the first Section down.
 
 **Checked:** Review
 
-The rule and its reasons: the Navigation pattern. Page tabs name views of one subject; the Section under them has no views row, and a switch such as Status is a quick filter after Search.
+Page tabs name views of one subject, so the Section under them has no views row. A switch such as Status becomes a quick filter after Search. The Navigation pattern gives the reasons.
 
 Do: Under page tabs the Section has no views row; Status is a quick filter after Search.
 Don't: Pill views under page tabs: two tab systems on one page.
@@ -109,13 +122,13 @@ Don't: Pill views under page tabs: two tab systems on one page.
 
 **Checked:** Review
 
-Which tier a message belongs to: the Notifications pattern.
+The Notifications pattern says which tier a message belongs to.
 
 ### Show the trail on nested pages. {#show-the-trail-on-nested-pages}
 
 **Checked:** Review
 
-Breadcrumbs tell the person where they are; on a page two levels down they are the way back.
+Breadcrumbs tell people where they are. On a page two levels down, they are the way back.
 
 Do: Breadcrumbs on a nested page.
 Don't: Nested page with no way back.
@@ -133,7 +146,7 @@ Don't: A title that wraps and pushes actions down.
 
 **Checked:** Review
 
-Every extra row pushes content down; add a part only when the page uses it.
+Every extra row pushes content down. Add a part only when the page uses it.
 
 Do: Title and one action.
 Don't: Breadcrumbs, actions and bottom bar all on.
@@ -142,9 +155,7 @@ Don't: Breadcrumbs, actions and bottom bar all on.
 
 **Checked:** Review
 
-Pass the title through `title`, or through `children` when that reads more
-naturally in the surrounding code; `children` is only used when `title` is
-not given.
+Use `children` when it reads more naturally in the code. It applies only when `title` is not given.
 
 ```jsx
 <PageHeader
@@ -158,34 +169,30 @@ not given.
 
 **Checked:** Review
 
-A page has one `h1`. When a `PageHeader` sits under an existing page heading or
-inside a dialog below its `h1` title, pass `titleAs="h2"` so the heading
-outline keeps one `h1`.
+A `PageHeader` may sit under a page heading, or in a dialog below its `h1` title. `titleAs="h2"` keeps one `h1` in the outline.
 
 ### Reach for `disableTitleStyles` only when the title is not plain text. {#reach-for-disabletitlestyles-only-when-the-title-is-not-plain-text}
 
 **Checked:** Review
 
-The default renders the title in a `Heading`. Turn styling off only when the
-title is a custom element already carrying its own heading semantics.
+The default renders the title in a `Heading`. Turn styling off only for a custom element with its own heading semantics.
 
 ## Accessibility
 
-- The Page is the `main` landmark. Its header's title is the one h1, or its page-level Section's on a page that is one form (Forms); Sections open at h2.
+- The Page is the `main` landmark. Its header's title is the one h1, and Sections open at h2.
+- A page that is one form takes its h1 from its page-level Section (Forms).
+- Heading levels are real `h1` to `h3` elements, so screen reader users can move by heading.
 - The breadcrumb is a `nav` named "Breadcrumb".
-- Page tabs are a tablist; the selected tab names its panel. The two bodies slide together, and reduced motion swaps them in place.
+- Page tabs are a tablist, and the selected tab names its panel. The two bodies slide together. Reduced motion swaps them in place.
 - The StatusTag is text, never color alone.
 - A long title wraps, so its full text always shows: Overflow.
 - Text on a Page uses `--ds-text` at every level, in every color mode.
+- A press such as Try again, Reset filters or Save can remove the focused control. The Page then focuses the first control in its place, else the heading. A component that moves focus itself keeps its own behavior.
 
 ### Page header accessibility
 
-- **A real heading.** The title renders as a `Heading` (`h1` by default),
-  giving the page one clear entry point for assistive technology navigating by
-  heading; see Best practices when a second header needs `titleAs="h2"`.
-- **Breadcrumbs keep their own semantics.** `PageHeader` does not wrap
-  `breadcrumbs` in extra markup — pass a `Breadcrumb` component, which
-  carries its own navigation landmark.
+- **A real heading.** The title renders as a `Heading` (`h1` by default), a clear entry point for heading navigation. A second header needs `titleAs="h2"`.
+- **Breadcrumbs keep their own semantics.** `PageHeader` adds no markup around `breadcrumbs`. Pass a `Breadcrumb`, which has its own navigation landmark.
 
 ## Related
 
@@ -203,31 +210,27 @@ Same group: `Card` · `Frame` · `Modal` · `Panel` · `Popup` · `Section`
 - **Full width.** The content runs to the pad with no cap, for a page that fills it, such as chat, a board or a wide table.
 - **Reading.** The grid capped at 864, the readable measure: training lessons, help articles and policies. A multi-step task and sign-in use it too.
 
-The Frame's `width` sets the type: `default`, `full` or `reading`.
-
 ## Anatomy
 
-A record page one level down shows every header slot, with markers in the gutter beside each part.
+This record page, one level down, shows every header slot.
 
 1. **Breadcrumb** (optional). The record's parents on their own row, above the title.
 2. **Title.** The page's one h1, with its StatusTag after the text when the page is one record.
 3. **Description** (optional). One line under the title.
 4. **Page actions** (optional). At the end of the title row, about the page only.
-5. **Page tabs** (optional). At the bottom of the header; they switch the whole page.
+5. **Page tabs** (optional). At the bottom of the header. They switch the whole page.
 6. **Banner** (optional). Under the header, one at a time.
 7. **Content.** Sections on the grid, under the header.
 
 ## Width behavior
 
-Drag the width control. It sets the Frame's width, and the docked Sidebar takes 240 of it. From 1520 the content centers at its 1232 cap; below that, it fills the width beside the Sidebar. The header keeps one h1 at every width.
+Drag the width control to set the Frame's width. The docked Sidebar takes 240 of it. From 1520, the content centers at its 1232 cap. Below that, it fills the width beside the Sidebar. The header keeps one h1 at every width.
 
 ## Key states
 
-When the control that holds focus goes away with its own press (Try again, Reset filters, Save), the Page hands focus to what took its place: the first control there, else its heading. A component that moves focus itself keeps its own answer.
+- **Page banner.** Use a banner for a message about this page, under the header, scrolling with the content.
 
-- **Page banner.** A message about this page sits under the page header and scrolls with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview.
-
-- **Header and banner slots.** Page owns the spacing from its header to the banner and content, including when the banner is removed.
+- **Header and banner slots.** The Page keeps the spacing from header to banner and content, even after the banner is removed.
 
 ## Parts
 
@@ -245,7 +248,7 @@ When the control that holds focus goes away with its own press (Try again, Reset
 | Rest | A title row with its actions, no ground of its own. |
 | Hovered | Nothing changes. Hover belongs to the breadcrumbs, actions and tabs inside. |
 | Pressed | Nothing changes. |
-| Focused | Not focusable. Focus goes to the controls in the slots. |
+| Focused | Not focusable. Tab skips the header and lands on the controls in its slots. |
 | Disabled | A header has no disabled state. Disable the controls in it. |
 
 #### Tokens
@@ -256,6 +259,30 @@ When the control that holds focus goes away with its own press (Try again, Reset
 | Rows | `--page-header-stack` between breadcrumbs, title row and bottom bar. |
 | Title row | `--page-header-gap` between the title and its actions; `--inline-lg` between actions. |
 | Breadcrumbs | `--body-sm`. |
+
+## Setup
+
+```jsx
+import { Page, PageHeader } from '@/components';
+
+<Page header={<PageHeader title="Sessions" />}>
+    {sections}
+</Page>
+```
+
+The Frame's `width` sets the Page type: `default`, `full` or `reading`.
+
+### Sizes
+
+| Token | Used for |
+| --- | --- |
+| `--page-header-stack` | Between the breadcrumb, the title row and the page tabs. |
+| `--page-header-gap` | Between the title and the page actions. |
+| `--page-stack-md` | Header to the banner and the first Section; between Sections. |
+| `--heading-xxl`, `--body-default`, `--body-sm` | The title, the description, the breadcrumb. |
+| `--content-max-width`, `--content-max-width-reading`, `--content-min-width` | The default cap, the reading cap and the floor of the content grid. Full width has no cap. |
+| `--grid-columns`, `--grid-gutter`, `--page-pad` | The 12-column grid, its gutter and the pad. |
+| `--ds-surface` | The Page's one fill, with no shadow. |
 
 ## Slots
 
@@ -268,18 +295,6 @@ When the control that holds focus goes away with its own press (Try again, Reset
 | `banner` | One page `Banner`, below the header. Page separates the slots and content with `--page-stack-md`. |
 | Type | Set on the Frame's `width`: `default` (1232), `full` (no cap) or `reading` (864). |
 | `as` | The container element. |
-
-## Sizes
-
-| Token | Used for |
-| --- | --- |
-| `--page-header-stack` | Between the breadcrumb, the title row and the page tabs. |
-| `--page-header-gap` | Between the title and the page actions. |
-| `--page-stack-md` | Header to the banner and the first Section; between Sections. |
-| `--heading-xxl`, `--body-default`, `--body-sm` | The title, the description, the breadcrumb. |
-| `--content-max-width`, `--content-max-width-reading`, `--content-min-width` | The default cap, the reading cap and the floor of the content grid. Full width has no cap. |
-| `--grid-columns`, `--grid-gutter`, `--page-pad` | The 12-column grid, its gutter and the pad. |
-| `--ds-surface` | The Page's one fill, with no shadow. |
 
 ## Content guidelines
 
@@ -295,30 +310,31 @@ When the control that holds focus goes away with its own press (Try again, Reset
 
 ## Examples
 
-- **Area page, one collection** (Key scenarios). Title only. The collection's "Add student" sits in the Section's title row, so that row shows and its title names the collection. One view is no view, so there is no views row. Where the add action goes is the Navigation pattern's rule.
-- **Area page, several Sections** (Key scenarios). Each Section takes a title and its own actions, since the page holds one Primary at most.
-- **Record page under page tabs** (Key scenarios). One tab system per page: under page tabs a Section has no views row, and Status is a quick filter after Search. Each tab holds one Section with no actions, so its title is hidden.
-- **Two levels down** (Key scenarios). Every parent in order, each a link. With no page tabs the Sections take titles.
+- **Area page, one collection** (Key scenarios). Use a title alone, with "Add student" in the Section's title row, which names the collection.
+- **Area page, several Sections** (Key scenarios). Give each Section a title and its own actions when a page holds several.
+- **Record page under page tabs** (Key scenarios). Under page tabs, Status is a quick filter after Search, and each tab hides its one Section title.
+- **Two levels down** (Key scenarios). Two levels down, the breadcrumb links every parent in order, and Sections take titles.
 - **List with filters** (Reference screens). Search and quick filters sit in the Section header rows, and the empty result keeps them in place.
 - **Detail with panel** (Reference screens). The record stays visible under a floating Details Panel for editing.
-- **Title only** (Page header). A title on its own.
-- **All parts** (Page header). Breadcrumbs above the title, actions beside it, and a bottom bar below for anything that belongs to the whole page.
-- **Explicit level (h2)** (Page header). Pass `titleAs="h2"` when the header sits below another page title, such as inside a dialog body or nested view.
-- **Unstyled title** (Page header). `disableTitleStyles` renders the title as a plain node, for a caller that styles it itself.
-- **Rest** (Page header). A title, with the Schedule action beside it.
+- **Title only** (Page header). Use a title alone when the page needs nothing else.
+- **All parts** (Page header). Add breadcrumbs, actions and a bottom bar for what belongs to the whole page.
+- **Explicit level (h2)** (Page header). Use `titleAs="h2"` when the header sits below another page title, such as in a dialog body.
+- **Unstyled title** (Page header). Use `disableTitleStyles` when the caller styles the title itself.
+- **Rest** (Page header). At rest, a title sits with the Schedule action beside it.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id set on the page element. |
-| `as` | elementType | `'div'` | Render element / component |
+| **Options**: what you set | | | |
+| `style` | object | — | Inline styles on the page element. |
 | `title` | node | — | The page's title: its one h1, at Heading/xxlarge 32. Leave it unset on a Page that is not a whole page. |
+| `children` | node | — | Content slot |
 | `header` | node | — | One PageHeader with the page's h1, actions and tabs. Replaces title. |
 | `banner` | node | — | One page Banner below the header. Governed by Notifications (ds guide notifications). |
+| `id` | string | — | Id set on the page element. |
+| `as` | elementType | `'div'` | Render element / component |
 | `className` | string | `''` | Extra class names added to the page element beside the component's own. |
-| `style` | object | — | Inline styles on the page element. |
-| `children` | node | — | Content slot |
 
 ## Tokens touched
 

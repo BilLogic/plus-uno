@@ -329,7 +329,7 @@ export const TextThatIsNotATime = {
 };
 
 export const TwentyFourHourValueIsSplit = () => (
-    <TimePicker aria-label="Time" value="14:30" />
+    <TimePicker aria-label="Time" defaultValue="14:30" />
 );
 TwentyFourHourValueIsSplit.storyName = '24-hour value';
 TwentyFourHourValueIsSplit.parameters = {
@@ -355,7 +355,7 @@ export const Default = {
 };
 
 export const WithValue = {
-    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" value="14:30" /></div>,
+    render: () => <div style={wrap}><TimePicker aria-label="Reminder time" defaultValue="14:30" /></div>,
     play: async ({ canvasElement }) => {
         await expect(input(canvasElement)).toHaveValue('2:30 PM');
         // Opening the list brings the picked time into view, without scrolling the page.
@@ -433,7 +433,7 @@ Interactive.args = { 'aria-label': 'Reminder time', spacing: 'default', disabled
 export const Overflow = {
     render: () => (
         <div style={{ width: '84px' /* demo frame */ }}>
-            <TimePicker aria-label="Start time" value="11:45 PM" />
+            <TimePicker aria-label="Start time" defaultValue="11:45 PM" />
         </div>
     ),
     play: async ({ canvasElement }) => {

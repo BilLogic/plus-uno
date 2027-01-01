@@ -18,16 +18,16 @@ Also asked as: date pill.
 
 ## Usage
 
-Give it a `menu`, normally a `Calendar`, where a person changes the date in place: the
-tag becomes the trigger of a `Popup`. Leave `menu` off where nobody changes the date there.
+Use `DateTag` for a due or event date beside its assignment, session or report. Write the date as people say it, such as "Due tomorrow" or "2 days overdue". Never show a raw timestamp. Reserve its outline, icon and three appearances for dates.
 
-Use `DateTag` for a due or event date beside the thing it belongs to: an
-assignment, a session, a report. Write `children` as people say the date, such as "Due tomorrow" or "2 days overdue", never a raw timestamp. `DateTag`'s outline, icon and three
-appearances are reserved for dates.
+Do: Use danger when the date is overdue.
+Don't: Don't use danger on a date far ahead.
+
+Where people change the date in place, give it a `menu`, normally a `Calendar`. The tag then opens a `Popup`. Leave `menu` off where nobody changes the date.
 
 ### Appearance guidance
 
-The app derives `appearance` from the date and a due-soon window it defines.
+The app picks `appearance` from the date and its due-soon window, never the caller.
 
 | Appearance | When to use |
 | --- | --- |
@@ -46,49 +46,40 @@ The app derives `appearance` from the date and a due-soon window it defines.
 
 ### Reserve danger for overdue dates. {#reserve-danger-for-overdue-dates}
 
-The app picks the appearance from the date and its due-soon window, never from taste. Danger means the date has passed; a far-off date stays neutral.
-
-Do: Danger when it is overdue.
-Don't: Danger on a date far in the future.
+Danger means the date has passed. A far-off date stays neutral.
 
 ### Use warning for dates that are close. {#use-warning-for-dates-that-are-close}
 
 Warning tells people the date is near, before it turns overdue.
 
-Do: Warning when it is due soon.
-Don't: Neutral hides that it is due soon.
+Do: Use warning when the date is due soon.
+Don't: Don't stay neutral; it hides that the date is close.
 
 ### Show one date tag per row. {#show-one-date-tag-per-row}
 
-A row carries one date; extra tags compete for attention.
+Extra tags in a row compete for attention.
 
-Do: One date per row.
-Don't: Several dates in one row.
+Do: Show one date in each row.
+Don't: Don't stack several dates in one row.
 
 ### Add a calendar where the date changes in place. {#add-a-calendar-where-the-date-changes-in-place}
 
-Give the tag a `menu` holding a `Calendar` where a person moves a date in the row.
-Elsewhere, leave it a label.
+Give the tag a `menu` holding a `Calendar` where people move a date in the row. Elsewhere, leave it a label.
 
-Do: A calendar where the date is moved in the row.
-Don't: A name that does not say which field or record.
+Do: Add a calendar, and name the field and record.
+Don't: Don't use a name without the field or record.
 
 ### Leave the tag a label where nobody changes the date. {#leave-the-tag-a-label-where-nobody-changes-the-date}
 
-Without a `menu` it renders a `span` with no role and no click handler: `onClick`,
-`role` and `tabIndex` are dropped with a console warning in development. The one
-time it takes focus is when its text is truncated, so a keyboard user can still
-reach the tooltip holding the full date.
+Without a `menu` the tag is plain text that does nothing when pressed. It takes focus only when its text is cut off, so keyboard users reach the tooltip.
 
 ## Accessibility
 
-- **Without a menu, not a control.** No role, no tab stop, no click handler: assistive
-  technology reads it as plain text beside whatever it labels.
+- **Without a menu, not a control.** No role, no tab stop and no click handler. Assistive technology reads it as plain text beside what it labels.
 - **A button with a menu.** With a `menu` it is a `button` with `aria-haspopup` and
   `aria-expanded`. Its name is the `aria-label`, "field, record: date", and that
   name contains the date on the tag. A label that leaves the date out is led by it.
-- **Keyboard.** Enter and Space open the popup, and Escape closes it and returns
-  focus to the tag.
+- **Keyboard.** Enter and Space open the popup. Escape closes it and returns focus to the tag.
 - **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
   `aria-disabled`, so picking a date by keyboard leaves focus on the tag.
 - **Truncated text stays reachable.** When the label is clipped, the tag
@@ -115,12 +106,22 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `StatusTag` · `Tag`
 
 | State | What changes |
 | --- | --- |
-| Rest | Without a menu, the only state. The appearance (neutral, warning, danger) is chosen from the date and the due-soon window. |
-| Hovered, pressed | Without a menu, none: it is a label. With a menu, the neutral subtle hovered and pressed backgrounds. |
-| Focused | Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring. |
-| Open | With a menu only: drawn selected, on the pressed background, with the angle up. |
-| Loading | With a menu only: the content is hidden at `opacity: 0`, keeping its width, with one spinner centered over it. |
-| Disabled | Without a menu, none: a label is never dimmed. With a menu, the disabled text and edge, with no opacity. |
+| Rest | Without a menu, the only state. The appearance comes from the date and the due-soon window. |
+| Hovered, pressed | Without a menu, none, because it is a label. With a menu, subtle neutral hovered and pressed fills, and the outline stays. |
+| Focused | Without a menu, not in the tab order, unless the label is cut off. With a menu, or when cut off, the standard focus ring shows outside the edge. |
+| Open | With a menu only. Drawn selected, on the pressed fill, with the angle up. |
+| Loading | With a menu only. The content hides at `opacity: 0`, keeping its width, with one spinner centered over it. |
+| Disabled | Without a menu, none, because a label is never dimmed. With a menu, muted text and edge, with no opacity. |
+
+## Setup
+
+```jsx
+import { DateTag } from '@/components';
+
+<DateTag appearance="warning">Due tomorrow</DateTag>
+```
+
+Write the date as `children`. Without a `menu`, `DateTag` renders a `span`. It drops `onClick`, `role` and `tabIndex` with a console warning in development.
 
 ### Tokens
 
@@ -147,35 +148,38 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `StatusTag` · `Tag`
 
 ## Examples
 
-- **Neutral, warning and danger** (Appearance). Neutral (calendar) when the date is not close, warning (clock) when due soon, danger (triangle) when overdue; each icon is fixed, never a caller's choice.
-- **Spacing** (Size and layout). Every appearance at default (20) and spacious (32) spacing.
-- **Truncation** (Behavior). Past `maxWidth` the label ends in an ellipsis, and the full text becomes a tooltip reachable by hover or by Tab.
-- **Calendar trigger** (With a calendar). `menu` takes the popup's content, normally a `Calendar`, and the tag becomes a button that opens it in a `Popup`. It keeps its outline and adds an `angle-down` glyph, 12 on default spacing and 16 on spacious, with equal padding on both sides.
-- **Rest** (With a calendar). Outlined with no fill, and the angle down, in the tab order.
-- **Open** (With a calendar). The Calendar shows in a Popup with the current day picked. The tag is drawn selected, on the pressed background, and the angle points up.
-- **Loading** (With a calendar). `isLoading` hides the content at `opacity: 0` so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.
-- **Disabled** (With a calendar). `disabled` uses the disabled text and edge, with no opacity fade.
-- **Keyboard** (With a calendar). Enter and Space open the popup. Escape closes it and returns focus to the tag.
-- **Accessible name** (With a calendar). Name it `aria-label="&lt;field&gt;, &lt;record&gt;: &lt;date&gt;"`, such as "Due date, Session 12: Due tomorrow".
-- **Rest** (State). The only state: an outlined date with a fixed icon.
-- **Disabled** (State). Never dimmed.
+- **Neutral, warning and danger** (Appearance). Use neutral (calendar) when not close, warning (clock) when due soon, danger (triangle) when overdue.
+- **Spacing** (Size and layout). Use default, 20 high, in rows and lists, and spacious, 32, beside a heading.
+- **Truncation** (Behavior). Past `maxWidth` the label ends in an ellipsis, with the full text in a tooltip.
+- **Calendar trigger** (With a calendar). Use `menu`, normally holding a `Calendar`, where people change the date in place.
+- **Rest** (With a calendar). An outlined button with no fill and an angle down, in the tab order.
+- **Open** (With a calendar). While open, the tag looks selected, the angle points up and the current day is picked.
+- **Loading** (With a calendar). While a change saves, a spinner covers the tag, and pressing it does nothing.
+- **Disabled** (With a calendar). Use `disabled` to block date changes, with muted text and edge and no fade.
+- **Keyboard** (With a calendar). `Enter` or `Space` opens the popup, and `Escape` closes it.
+- **Accessible name** (With a calendar). Use `aria-label="&lt;field&gt;, &lt;record&gt;: &lt;date&gt;"`, such as "Due date, Session 12: Due tomorrow".
+- **Rest** (State). Without a menu, the tag only shows an outlined date with a fixed icon.
+- **Disabled** (State). A tag without a menu is never dimmed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `children` | node (required) | — | The date, as people say it: "Due tomorrow", "2 days overdue". |
+| **Options**: what you set | | | |
 | `appearance` | enum | `'neutral'` | `neutral` (not close), `warning` (due soon) or `danger` (overdue). Drives the fixed icon too. |
 | `spacing` | enum | `'default'` | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |
+| `children` | node (required) | — | The date, as people say it: "Due tomorrow", "2 days overdue". |
 | `maxWidth` | number or string | `200` | The widest the Date tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |
 | `menu` | node | — | The popup's content, normally a `Calendar`. With it the tag is a button that opens the popup; without it the tag is a label. Name it with `aria-label`: "Due date, Session 12: Due tomorrow". |
-| `open` | bool | — | Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected. |
-| `defaultOpen` | bool | — | Whether an uncontrolled popup starts open. |
-| `onOpenChange` | func | — | Called with the next open state when the popup opens or closes. |
-| `isLoading` | bool | `false` | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |
-| `disabled` | bool | `false` | Prevents opening the popup. Drawn in the disabled tokens, never faded. |
 | `className` | string | `''` | Extra class names added to the tag element beside the component's own. |
 | `id` | string | — | The `id` attribute of the tag element. |
+| **State**: how it is now | | | |
+| `open` | bool | — | Controlled open state of the popup. Pair it with `onOpenChange`. The open tag is drawn as selected. |
+| `defaultOpen` | bool | — | Whether an uncontrolled popup starts open. |
+| `isLoading` | bool | `false` | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |
+| `disabled` | bool | `false` | Prevents opening the popup. Drawn in the disabled tokens, never faded. |
+| **Events**: what changes it | | | |
+| `onOpenChange` | func | — | Called with the next open state when the popup opens or closes. |
 
 ## Variants
 

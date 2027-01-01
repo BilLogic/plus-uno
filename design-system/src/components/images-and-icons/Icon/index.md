@@ -18,20 +18,16 @@ One Font Awesome Free glyph, drawn from its name. - **name** is a Free name: reg
 
 ## Usage
 
-Pass the icon's name to the component that shows it. Where no component takes the name, draw it with `Icon`:
+Use `Icon` for a Font Awesome glyph that no component draws for you. Where a component takes the icon's name, pass it the name.
 
-```jsx
-import { Icon } from '@/components';
+Do: The icon beside the words it backs up.
+Don't: An icon alone with no label, so it has no name.
 
-<Icon name="calendar-days" size={16} color="subtle" />
-<Icon name="circle-check" size={16} color="success" label="Approved" />
-```
-
-Navigation icons are always outlined: a selected row shows a fill, not a filled icon, and brand marks (`fa-brands`) are the only exception. Pass a plain Font Awesome Free name in its current spelling (an alias is not in the regular list, so it draws solid) and set `iconStyle` only when a glyph must be solid outside navigation; never write `fa-solid` or `fa-regular` into the name. A `fa-brands` name carries its family: `fa-brands fa-figma`. When to use an icon, outline vs solid rules, and size steps live on Iconography.
+Keep navigation icons outlined. A selected row shows a fill behind the icon, never a solid icon. Brand marks (`fa-brands`) are the only exception.
 
 ## Alternatives
 
-- For AI actions such as generate or summarize or rewrite, use `AiIcon`.
+- For aI actions such as generate or summarize or rewrite, use `AiIcon`.
 - For an action shown as an icon alone, use `IconButton`.
 - For a mark bigger than 16 or a framed logo or thumbnail, use `Tile`.
 - For a typed record glyph such as a task or bug, use `Object`.
@@ -40,10 +36,7 @@ Navigation icons are always outlined: a selected row shows a fill, not a filled 
 
 ### Pair it with words, or give it a `label`. {#pair-it-with-words-or-give-it-a-label}
 
-Without `label` the icon is hidden from assistive technology, so the words beside it carry the meaning.
-
-Do: The icon beside the words it backs up.
-Don't: An icon alone with no label, so it has no name.
+An icon with no `label` is hidden from screen readers. The words beside it must carry the meaning.
 
 ### Color it with a role, never a picked color. {#color-it-with-a-role-never-a-picked-color}
 
@@ -52,8 +45,8 @@ Don't: The brand role on a status mark.
 
 ## Accessibility
 
-- **Labeled or hidden.** With `label` the icon is `role="img"` named by it. Without, it is `aria-hidden`.
-- **An icon-only control is named by the control.** `IconButton` takes a required `label`, and the glyph inside stays hidden.
+- **Labeled or hidden.** With `label`, the icon is `role="img"` with that name. Without it, the icon is `aria-hidden`.
+- **Name an icon-only control on the control.** `IconButton` requires a `label`, and the glyph inside stays hidden.
 
 ## Related
 
@@ -64,7 +57,9 @@ Same group: `Avatar` · `AvatarGroup` · `Illustration` · `Image` · `ImageCrop
 
 ## Parts
 
-1. **Glyph.** An `i` element with the family and name classes. With `size` it is a square box of that size; without, it takes 16 (`--icon-md`) from the global glyph rule, in a heading too, or the size the component around it sets.
+1. **Glyph.** One mark, drawn whole and centered. With `size`, it fills a square box of that size. Without `size`, it is 16 (`--icon-md`), even in a heading, or the size the component around it sets. Without `color`, it takes the color around it.
+
+A glyph wider than its square spills evenly to both sides. On a colored ground (Avatar, Tile, Tag) it shrinks to fit, so the space stays even.
 
 ### States
 
@@ -73,7 +68,23 @@ Same group: `Avatar` · `AvatarGroup` · `Illustration` · `Image` · `ImageCrop
 | Rest | The only state. An icon is a picture, not a control. |
 | Hovered, pressed, focused, disabled | None. Put the icon inside a control, which carries them. |
 
+## Setup
+
+```jsx
+import { Icon } from '@/components';
+
+<Icon name="calendar-days" size={16} color="subtle" />
+<Icon name="circle-check" size={16} color="success" label="Approved" />
+```
+
+- Pass a plain Font Awesome Free name in its current spelling. An alias is not in the regular list, so it draws solid.
+- Never write `fa-solid` or `fa-regular` into the name. Set `iconStyle` only when a glyph must be solid outside navigation.
+- `solid` always draws solid. `regular` falls back to solid where Free has no regular.
+- A brand name carries its family, such as `fa-brands fa-figma` or `fa-brands fa-slack`. It is kept as given and ignores `iconStyle`.
+
 ### Tokens
+
+The `default` color is `--ds-icon`. Every other role is `--ds-icon-<role>`.
 
 | Prop | Value | Token |
 | --- | --- | --- |
@@ -91,27 +102,28 @@ Same group: `Avatar` · `AvatarGroup` · `Illustration` · `Image` · `ImageCrop
 
 ## Examples
 
-- **From a name** (Overview). `name` draws regular where Font Awesome Free has a regular and solid where it does not. A name that carries its family, such as `fa-brands fa-slack`, is kept as given.
-- **In a component** (Overview). Button takes `iconBefore` and `iconAfter`, and Icon button takes `icon`. Pass the name, and the component draws it with Icon.
-- **Sizes** (Size). `size` is 12 or 16, each a square box on its icon size token. Anything bigger is a `Tile`.
-- **Without a size or color** (Size). Unset, the glyph takes the color around it and 16 (`--icon-md`) from the global glyph rule, in a heading too; a component that holds it sets its own size.
-- **Wide icons** (Size). Every icon is drawn whole and centered. One drawn wider than its square spills evenly to both sides, and on a colored ground (Avatar, Tile, Tag) it shrinks to fit, so the space around it stays even.
-- **Regular or solid** (Style). `iconStyle` is `regular` or `solid`. Unset, the glyph is regular where Font Awesome Free has a regular and solid where it does not. `solid` always draws solid, for a mark that is itself a filled glyph. A navigation row's selected state is a fill behind an outlined icon, never a solid icon. `regular` falls back to solid where Free has no regular. The `fa-brands` family is not a style: it rides in the name (`fa-brands fa-figma`), and such a name ignores `iconStyle`.
-- **Colors** (Appearance). `color` is an icon color role. `default` is `--ds-icon`; every other role is `--ds-icon-&lt;role&gt;`. The inverse roles sit on the bold ground each is made for.
-- **Labeled or decorative** (Content). `label` names the icon for assistive technology. Beside words that say the same thing, leave it out and the icon is hidden.
-- **Rest** (State). An icon is a picture, not a control, so rest is its one state.
+- **From a name** (Overview). Pass a `name` to get its regular glyph, or solid where Free has no regular.
+- **In a component** (Overview). Give Button `iconBefore` or `iconAfter`, and Icon button `icon`, to draw an Icon.
+- **Sizes** (Size). Use `size` 12 or 16, and a `Tile` for anything bigger.
+- **Without a size or color** (Size). Leave both unset when the component around the icon should set them.
+- **Wide icons** (Size). A wide glyph stays whole and centered, so no extra space is needed.
+- **Regular or solid** (Style). Set `iconStyle` to `solid` only for a mark that is itself a filled glyph, otherwise leave it `regular`.
+- **Colors** (Appearance). Set `color` to a role: default, subtle, subtlest, brand, selected, disabled, success, warning, danger, information or discovery. Use inverse or warning-inverse on a bold ground.
+- **Labeled or decorative** (Content). Add a `label` unless the words beside the icon already say it.
+- **Rest** (State). The only state, since an icon is a picture and not a control.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | string (required) | — | A Font Awesome Free name, such as `calendar-days`, or a name with its family. |
-| `iconStyle` | enum | — | `regular` or `solid`. Unset, regular where Font Awesome Free has a regular and solid where it does not; `regular` falls back to solid where Free has none. Ignored when the name carries its family. |
+| **Options**: what you set | | | |
 | `size` | enum | — | The size in px, bound to an icon size token. Unset, the glyph is 16, or the size the component around it sets. |
-| `color` | enum | — | An icon color role. Unset, the glyph takes the color around it. |
-| `label` | string | — | An accessible name. Without it the icon is hidden from assistive technology. |
-| `className` | string | — | More classes for the glyph, beside the family and name classes. |
 | `style` | object | — | Inline styles for the glyph. |
+| `iconStyle` | enum | — | `regular` or `solid`. Unset, regular where Font Awesome Free has a regular and solid where it does not; `regular` falls back to solid where Free has none. Ignored when the name carries its family. |
+| `label` | string | — | An accessible name. Without it the icon is hidden from assistive technology. |
+| `color` | enum | — | An icon color role. Unset, the glyph takes the color around it. |
+| `name` | string (required) | — | A Font Awesome Free name, such as `calendar-days`, or a name with its family. |
+| `className` | string | — | More classes for the glyph, beside the family and name classes. |
 
 ## Variants
 

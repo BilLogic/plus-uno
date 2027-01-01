@@ -22,7 +22,10 @@ Also asked as: icon only button, icon action.
 
 ## Usage
 
-Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a card header, or the More menu at the end of a table row.
+Use `IconButton` for an icon-only action where space is limited and the glyph clearly matches it. Common places are a toolbar, a card header and the More menu at the end of a table row.
+
+Do: Use one primary icon button, with the other actions subtle.
+Don't: Don't make all three primary; they compete for attention.
 
 ## Motion
 
@@ -44,12 +47,12 @@ IconButton reads these motion tokens and no literal duration or curve.
 
 Leave a gap so neighboring icon buttons read as separate targets.
 
-Do: A clear gap between icon buttons.
-Don't: Icon buttons touching.
+Do: Leave a clear gap between icon buttons.
+Don't: Don't let icon buttons touch.
 
 ### Give every icon button an accessible name. {#give-every-icon-button-an-accessible-name}
 
-Every icon button carries a `label` that is its accessible name and its tooltip. Name the action and the object acted on: "Edit page", not a bare "Edit".
+Name the action and the object in `label`: "Edit page", not a bare "Edit".
 
 ```jsx
 // Incorrect: a bare verb.
@@ -61,11 +64,11 @@ Every icon button carries a `label` that is its accessible name and its tooltip.
 
 ### Keep it square. {#keep-it-square}
 
-Icon buttons stay square at `--control-md` (`default`) or `--control-sm` (`compact`), and round only in top navigation (`shape="circle"`). Never stretch one to fill a row; only a filter trigger's `trailingMetric` widens the button.
+Keep icon buttons square at `--control-md` (`default`) or `--control-sm` (`compact`). Round them only in top navigation (`shape="circle"`). Never stretch one to fill a row. Only a filter trigger's `trailingMetric` widens the button.
 
 ### Show the applied count on a filter trigger. {#show-the-applied-count-on-a-filter-trigger}
 
-When filters are on, pass their number as `trailingMetric`. A positive count draws the selected fill by itself; omit it when no filter is active.
+When filters are on, pass their number as `trailingMetric`. A positive count draws the selected fill by itself. Omit it when no filter is active.
 
 ```jsx
 <IconButton icon="filter" label="Filters" trailingMetric={applied} />
@@ -73,29 +76,27 @@ When filters are on, pass their number as `trailingMetric`. A positive count dra
 
 ### Use primary sparingly. {#use-primary-sparingly}
 
-Primary marks the main action of a small area. The other icon buttons beside it stay default or subtle.
-
-Do: One primary icon button, with the other actions subtle.
-Don't: Three primary icon buttons compete for attention.
+Keep the other icon buttons beside a primary one default or subtle.
 
 ### Pick a glyph people recognize at a glance. {#pick-a-glyph-people-recognize-at-a-glance}
 
-If you cannot find a suitable glyph in five seconds, it probably will not communicate the action. Check the meaning holds across cultures and languages, and do not reuse one glyph for different actions.
+A glyph you cannot find in five seconds probably will not communicate the action. Check that its meaning holds across cultures and languages. Do not reuse one glyph for different actions.
 
 ### Group icon buttons that act together. {#group-icon-buttons-that-act-together}
 
 Put related icon buttons in a `ButtonGroup`. For a choice between views, use `SegmentedControl` with icon-only segments instead of selected icon buttons.
 
-Do: Grid and list views in one segmented control, with the current view selected.
-Don't: The same two views as loose buttons read as unrelated actions.
+Do: Put grid and list views in one segmented control.
+Don't: Don't split the two views into loose buttons; they read as unrelated.
 
 ## Accessibility
 
-- `label` is required and provides both the accessible name and the tooltip (`isTooltipDisabled` suppresses the tooltip when the surface already makes the action clear). A missing label fails `check:icon-button-name`.
+- `label` is required. It gives both the accessible name and the tooltip. A missing label fails `check:icon-button-name`.
 - A disabled icon button leaves the tab order and drops its tooltip and `title`. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 - `isSelected` sets `aria-pressed`, never color alone. A menu trigger reports `aria-expanded` only, so it never carries `aria-pressed`.
-- The focus ring is 2px in `--ds-border-focused`. Never remove it. The glyph is decoration once the button has a name, so it is hidden from assistive technology.
-- With `trailingMetric`, the accessible name includes the count ("Filters, 2 applied"; a count of zero adds nothing) and hides the visual digits from assistive technology so the count is not read twice.
+- The focus ring is 2px in `--ds-border-focused`. Never remove it.
+- The glyph is decoration once the button has a name, so assistive technology does not read it.
+- With `trailingMetric`, the accessible name includes the count ("Filters, 2 applied"). A count of zero adds nothing. The drawn digits are hidden, so the count is not read twice.
 
 ## Related
 
@@ -106,20 +107,11 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Parts
 
-1. **Container.** A square, 32 at default spacing and 24 at compact. `shape="circle"` rounds it for top navigation.
-2. **Icon.** A Font Awesome Free glyph at 16. Use an existing system glyph; do not draw custom icons.
-3. **Label.** Not drawn. It is the accessible name and the browser's own tooltip, which opens on hover. Pass `tooltip` for a PLUS Tooltip, which also opens on focus. `isTooltipDisabled` turns either off when the surface already makes the control obvious, such as the close button in a Modal or Spotlight.
-4. **Spinner** (loading only). Replaces the icon while the button is busy.
-5. **Count** (filter triggers only). `trailingMetric`, the number of filters applied, after the icon. The button keeps its height and the icon keeps its place; the count widens it.
-
-### Appearance
-
-| Appearance | When to use |
-| --- | --- |
-| Default | Most icon buttons: an action with a clear, familiar glyph. Examples: Edit page; the More (…) button in a page, Section or Card header. |
-| Subtle | Toolbars and table rows, where items already read as interactive. Example: More actions in a table row. Not a header's More, which is default. |
-| Primary | The main action of a small area when space allows no label. Use sparingly. Example: Send comment. |
-| Discovery | The call to action for a new experience. Example: Try the new view. |
+1. **Container.** A square, 32 at default spacing and 24 at compact.
+2. **Icon.** A Font Awesome Free glyph at 16. Use an existing system glyph. Do not draw custom icons.
+3. **Label.** Not drawn. It is the accessible name and the browser's own tooltip, which opens on hover. Pass `tooltip` for a PLUS Tooltip, which also opens on focus. `isTooltipDisabled` turns either off when the surface makes the control obvious, such as the close button in a Modal or Spotlight.
+4. **Spinner** (loading only). It takes the icon's place.
+5. **Count** (filter triggers only). `trailingMetric`, the number of filters applied, after the icon. The button keeps its height and the icon keeps its place. The count widens it.
 
 ### States
 
@@ -128,11 +120,19 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Hovered | The container takes the appearance's hovered fill. |
 | Pressed | The container takes the appearance's pressed fill. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |
-| Selected | The selected role fill, 1px `--ds-border-selected` edge and icon. Applies to default and subtle, and sets `aria-pressed`. |
-| Disabled | The disabled fill and icon. Avoid disabling icon buttons. |
+| Selected | The selected role fill, 1px `--ds-border-selected` edge and icon. Applies to default and subtle. |
+| Disabled | The disabled fill and icon: a change of color, not of opacity. |
 | Selected and disabled | The disabled fill and icon, with a 1px `--ds-border-bold` edge. Default and subtle look the same. |
 | Loading | A spinner replaces the icon. The container keeps its fill, blocks interaction and sets `aria-busy`. |
 | Count changes | The first count opens the button to its width; set at the end of a toolbar, the right edge stays put and it grows left. Each new count fades in; it never counts up. With reduced motion the button takes its new width at once and the count still fades. |
+
+## Setup
+
+```jsx
+import { IconButton } from '@/components';
+
+<IconButton icon="pen" label="Edit page" onClick={editPage} />
+```
 
 ### Tokens
 
@@ -157,37 +157,40 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Examples
 
-- **Default** (Appearance). Most icon buttons: an action with a clear, familiar glyph, and the More (…) button at the end of a page, Section or Card header.
-- **Subtle** (Appearance). Toolbars and table rows where it is already clear they are interactive, such as More actions in a row. A header's More stays default.
-- **Primary** (Appearance). The main action of a small area when space allows no label, such as a Section's Primary under 768. Use sparingly.
-- **Discovery** (Appearance). The call to action for a new experience.
-- **Compact** (Size and shape). Spacing compact draws 24, for table rows and inline toolbars. Default draws 32.
-- **Circle** (Size and shape). Round, for top navigation.
-- **Selected** (State). Sets aria-pressed.
-- **Disabled** (State). A change of color, not of opacity. Avoid disabling icon buttons.
-- **Selected and disabled** (State). Keeps an edge, so it still shows which one is on. List view and Favorite are selected.
-- **Disabled with a reason** (State). A disabled icon button drops its tooltip. The reason is text beside it.
-- **Loading** (State). A spinner replaces the icon while the button is busy.
-- **Filter count** (State). A filter trigger with filters on shows how many after the icon, on the selected fill. The button keeps its height and grows by the count.
+- **Default** (Appearance). Use it for most actions with a familiar glyph, such as Edit page or the More (…) button in page, Section and Card headers.
+- **Subtle** (Appearance). Use it in toolbars and table rows that already read as interactive, such as More actions, never a header's More.
+- **Primary** (Appearance). Use it sparingly for the main action of a small area with no room for a label, such as Send comment or a Section's Primary under 768.
+- **Discovery** (Appearance). Use it as the call to action for a new experience, such as Try the new view.
+- **Compact** (Size and shape). Use compact, 24 instead of the default 32, in table rows and inline toolbars.
+- **Circle** (Size and shape). Use the round shape for top navigation.
+- **Selected** (State). The button is a toggle that is on.
+- **Disabled** (State). The action is unavailable, though you should avoid disabling icon buttons.
+- **Selected and disabled** (State). An edge still shows which option is on, here List view and Favorite.
+- **Disabled with a reason** (State). A disabled icon button drops its tooltip, so write the reason as text beside it.
+- **Loading** (State). The button is busy, so a spinner replaces the icon.
+- **Filter count** (State). A filter trigger with filters on shows how many after the icon, on the selected fill.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `icon` | string or node (required) | — | A Font Awesome Free glyph name (`trash`) or a node. |
-| `label` | string (required) | — | The accessible name and tooltip. Sentence case; name the object acted on ("Edit page"). |
-| `trailingMetric` | number or string | — | The count of filters applied, drawn after the icon; the accessible name becomes "Filters, 2 applied". Zero or absent draws no count, and a count above zero draws the selected fill by itself. |
+| **Options**: what you set | | | |
 | `appearance` | enum | `'default'` | The visual style. `default` suits most actions, `subtle` low-emphasis toolbar actions, `primary` the main action and `discovery` something new. |
 | `spacing` | enum | `'default'` | `default` draws 32. `compact` draws 24. |
+| `icon` | string or node (required) | — | A Font Awesome Free glyph name (`trash`) or a node. |
+| `label` | string (required) | — | The accessible name and tooltip. Sentence case; name the object acted on ("Edit page"). |
+| `title` | string | — | Sets the native `title` tooltip. Defaults to `label`; `tooltip` or `isTooltipDisabled` suppresses that default. |
+| `trailingMetric` | number or string | — | The count of filters applied, drawn after the icon; the accessible name becomes "Filters, 2 applied". Zero or absent draws no count, and a count above zero draws the selected fill by itself. |
 | `shape` | enum | `'default'` | Square by default; `circle` is for top navigation. |
+| `tooltip` | node | — | Overrides the tooltip content shown on hover/focus; defaults to `label` when set. |
+| `isTooltipDisabled` | bool | `false` | Suppresses the tooltip and native title entirely. |
+| `className` | string | — | Extra class names added to the button element beside the component's own. |
+| **State**: how it is now | | | |
 | `isSelected` | bool | — | Marks the button selected and sets `aria-pressed` (leave it unset and the button reports none), except on a menu trigger, which reports `aria-expanded` only. Use it for a toggle such as a list or grid view switch. |
 | `disabled` | bool | `false` | Prevents interaction and drops the tooltip and `title`. Leave an action enabled and explain what is missing when it is pressed; disable only while it is sending. |
 | `isLoading` | bool | — | Shows a spinner in place of the icon and blocks interaction. |
+| **Events**: what changes it | | | |
 | `onClick` | func | — | Called with the click event when the button is activated. It does not fire while `disabled` or `isLoading` is set. |
-| `className` | string | — | Extra class names added to the button element beside the component's own. |
-| `title` | string | — | Sets the native `title` tooltip. Defaults to `label`; `tooltip` or `isTooltipDisabled` suppresses that default. |
-| `tooltip` | node | — | Overrides the tooltip content shown on hover/focus; defaults to `label` when set. |
-| `isTooltipDisabled` | bool | `false` | Suppresses the tooltip and native title entirely. |
 
 ## Variants
 

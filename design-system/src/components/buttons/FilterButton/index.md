@@ -24,6 +24,9 @@ Also asked as: filter chip, filter control.
 
 Use `FilterButton` for a filter trigger in a Section header that opens a filter's options or toggles a filter on and off.
 
+Do: Show Subject's three applied values, and no count on Grade.
+Don't: Don't hide the count when Subject has three values applied.
+
 ## Motion
 
 FilterButton reads these motion tokens and no literal duration or curve.
@@ -36,7 +39,7 @@ FilterButton reads these motion tokens and no literal duration or curve.
 
 - For a single-list filter menu that applies on pick, use `PopupSelect`.
 - For several filter categories staged and applied together from one trigger, use `FilterMenu`.
-- For showing a chosen filter value that can be removed directly, use `Tag`.
+- For a chosen filter value that people can remove directly, use `Tag`.
 - For a general action that is not a filter, use `Button`.
 
 ## Best practices
@@ -45,32 +48,20 @@ FilterButton reads these motion tokens and no literal duration or curve.
 
 Leave a gap so neighboring filter buttons read as separate targets.
 
-Do: A clear gap between filter buttons.
-Don't: Filter buttons touching.
+Do: Leave a clear gap between filter buttons.
+Don't: Don't let filter buttons touch.
 
 ### Show the active count. {#show-the-active-count}
 
-When a filter is applied, the trailing count says how many values are
-active. Pass `trailingMetric` once at least one value is selected, and leave
-it out when none is: `0` renders as a visible count of zero, not an empty
-state.
-
-Do: Subject shows its three applied values; Grade, with none, shows no count.
-Don't: Subject has three values applied but shows no count.
-
-```jsx
-<FilterButton text="Status" trailingMetric={selected.length || undefined} />
-```
+When a filter is applied, the trailing count says how many values are active. Pass `trailingMetric` once at least one value is selected. Leave it out when none is. `0` renders as a visible count of zero, not an empty state.
 
 ### Let it hug its label. {#let-it-hug-its-label}
 
-Keep the natural width, so the angle stays right after the name. Filter
-button has no prop to fill its container; don't stretch it across a wide row
-with your own styles.
+Keep the natural width, so the angle stays right after the name. Filter button has no prop to fill its container. Don't stretch it across a wide row with your own styles.
 
 ### Fold into one menu on narrow screens. {#fold-into-one-menu-on-narrow-screens}
 
-Below the desktop breakpoint (`768px`), a row of filter buttons does not fit. Fold them into one filter `IconButton` whose `FilterMenu` stacks the categories, and pass the total applied count as `trailingMetric`.
+Below the desktop breakpoint (`768px`), a row of filter buttons does not fit. Fold them into one filter `IconButton` whose `FilterMenu` stacks the categories. Pass the total applied count as `trailingMetric`.
 
 ```jsx
 <IconButton icon="filter" label="Filters" trailingMetric={applied} />
@@ -78,27 +69,25 @@ Below the desktop breakpoint (`768px`), a row of filter buttons does not fit. Fo
 
 ### Use the filter's name as the label. {#use-the-filter-s-name-as-the-label}
 
-Do: The label is the filter's name.
-Don't: A verb phrase repeats what the button already does.
+Write the name itself, not an action about it.
+
+Do: Use the filter's name as the label.
+Don't: Don't write a verb phrase; the button already says it.
 
 ### Turn off the angle only when the button doesn't open a menu. {#turn-off-the-angle-only-when-the-button-doesn-t-open-a-menu}
 
-`hasChevronDown` defaults to `true`. Set it `false` only for a filter that
-toggles directly on click, with nothing to open.
+`hasChevronDown` defaults to `true`. Set it `false` only for a filter that toggles directly on click, with nothing to open.
 
 ### Let a `FilterButton` value longer than the button end in an ellipsis. {#let-a-filterbutton-value-longer-than-the-button-end-in-an-ellipsis}
 
-The name and the count keep their places, and the Tooltip is on only while the value is clipped. A filter button shows one value; a menu that picks several shows its choice as a count in `trailingMetric`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The name and the count keep their places. The Tooltip is on only while the value is clipped. A filter button shows one value. A menu that picks several shows its choice as a count in `trailingMetric`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **A real button, unchanged.** `FilterButton` renders a `Button`
-  underneath, so focus, activation and disabled/loading states all follow
-  `Button`'s own contract.
-- **The angle is decorative.** It signals that a menu opens, but the
-  accessible name comes from `label` when set, `text` and the applied count.
-- **A Filter button that opens a menu** reports `aria-expanded` only. It keeps
-  the selected fill while a filter is on and never carries `aria-pressed`.
+- **A real button, unchanged.** `FilterButton` renders a `Button` underneath. Focus, activation, disabled and loading all follow `Button`.
+- **The angle is decorative.** The accessible name comes from `label` when set, `text` and the applied count.
+- **Selected.** A button that opens nothing sets `aria-pressed`.
+- **Opens a menu.** The button reports `aria-expanded` only. It keeps the selected fill while a filter is on and never carries `aria-pressed`.
 
 ## Related
 
@@ -109,10 +98,10 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Foo
 ## Parts
 
 1. **Container.** A Button, 32 at default spacing and 24 at compact.
-2. **Label** (optional). The field the filter narrows, in subtle text before the text; the button then reads "Field: value".
+2. **Label** (optional). The field the filter narrows, in subtle text before the text. The button then reads "Field: value".
 3. **Text.** The filter's name, or its value when there is a label, in ink.
-4. **Metric** (optional). The count of applied values, after the name. `0` shows; leave it out to hide it.
-5. **Angle** (optional). Drawn by default; turn it off when the button toggles instead of opening a menu.
+4. **Metric** (optional). The count of applied values, after the name.
+5. **Angle** (optional). It shows that a menu opens.
 
 ### States
 
@@ -121,9 +110,17 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Foo
 | Hovered | The container takes the hovered fill of its appearance. |
 | Pressed | The container takes the pressed fill of its appearance. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |
-| Selected | The selected role fill and a 1px `--ds-border-selected` edge; the metric takes the label color. Sets `aria-pressed` only on a button that opens nothing; one that opens a menu reports `aria-expanded`. |
+| Selected | The selected role fill and a 1px `--ds-border-selected` edge. The metric takes the label color. |
 | Disabled | The disabled fill, label and icon: a change of color, not of opacity. |
 | Loading | A spinner replaces the label. Blocks interaction and sets `aria-busy`. |
+
+## Setup
+
+```jsx
+import { FilterButton } from '@/components';
+
+<FilterButton text="Status" trailingMetric={selected.length || undefined} onClick={openStatusFilter} />
+```
 
 ### Tokens
 
@@ -144,32 +141,35 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Foo
 
 ## Examples
 
-- **Default** (Content). A filter's name with an angle.
-- **Label** (Content). The field and its value, "Status: Upcoming": the field in subtle text, the value in ink. Use it when the button names a field and shows what it is set to.
-- **Metric** (Content). The count of applied values, shown only once something is applied.
-- **Appearance** (Appearance and size). Default and subtle.
-- **Spacing** (Appearance and size). Default draws 32; compact draws 24.
-- **Selected** (State). The filter is on. Sets aria-pressed, unless the button opens a menu.
-- **Disabled** (State). A change of color, not of opacity.
-- **Loading** (State). A spinner replaces the label while the button is busy.
-- **Truncate** (Overflow). A chosen value longer than the button ends in an ellipsis; the name and the count keep their places and the full text opens in a Tooltip.
+- **Default** (Content). Use a filter's name with an angle to open its options.
+- **Label** (Content). Use a label when the button names a field and its value, as in "Status: Upcoming", with the field in subtle text and the value in ink.
+- **Metric** (Content). Add the count of applied values once something is applied.
+- **Appearance** (Appearance and size). Choose between the default and subtle appearances.
+- **Spacing** (Appearance and size). Pick default spacing for a 32 button, or compact for 24.
+- **Selected** (State). The filter is on.
+- **Disabled** (State). The button cannot be used, and its color changes without fading.
+- **Loading** (State). The button is busy, so a spinner replaces the label.
+- **Truncate** (Overflow). A long value ends in an ellipsis, while the name and count stay and a Tooltip shows the full text.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `label` | string | — | The field the filter narrows, such as "Status". With it the button reads "Status: Upcoming": the label quiet, `text` the value in ink. |
-| `text` | string (required) | — | The filter's name, or its value when `label` is set. |
-| `trailingMetric` | number or string | — | The count shown after the name. `0` shows; leave it out to hide it. |
-| `iconBefore` | string or node | — | The icon before the name, passed to Button: a Font Awesome name or a node. |
-| `hasChevronDown` | bool | `true` | The angle that says a menu opens. |
+| **Options**: what you set | | | |
 | `appearance` | enum | `'default'` | — |
 | `spacing` | enum | — | `default` draws 32. `compact` draws 24. |
+| `label` | string | — | The field the filter narrows, such as "Status". With it the button reads "Status: Upcoming": the label quiet, `text` the value in ink. |
+| `text` | string (required) | — | The filter's name, or its value when `label` is set. |
+| `iconBefore` | string or node | — | The icon before the name, passed to Button: a Font Awesome name or a node. |
+| `trailingMetric` | number or string | — | The count shown after the name. `0` shows; leave it out to hide it. |
+| `hasChevronDown` | bool | `true` | The angle that says a menu opens. |
+| `className` | string | — | — |
+| **State**: how it is now | | | |
 | `isSelected` | bool | — | — |
 | `disabled` | bool | — | Prevents interaction. Leave the filter enabled where you can, and say what is missing beside it. |
 | `isLoading` | bool | — | — |
+| **Events**: what changes it | | | |
 | `onClick` | func | — | — |
-| `className` | string | — | — |
 
 ## Variants
 

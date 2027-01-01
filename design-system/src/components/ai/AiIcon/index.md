@@ -16,12 +16,15 @@ An icon for an AI action: generate, ask, rewrite, summarize, plan, suggest or st
 
 ## Usage
 
-Use `AiIcon` for AI actions. For other actions, use a plain Font Awesome Free glyph.
+Use `AiIcon` for AI actions, such as generate, summarize or rewrite.
+
+Do: Use the sparkle to mark something generative.
+Don't: Don't put the sparkle on an action that is not AI.
 
 ## Alternatives
 
-- For an action that is not an AI action, use `Icon`.
-- For the border that shows generation in progress, use `GenerativeBorder`.
+- For a plain Font Awesome Free glyph for an action that is not AI, use `Icon`.
+- For a border that shows generation in progress, use `GenerativeBorder`.
 
 ## Best practices
 
@@ -29,27 +32,24 @@ Use `AiIcon` for AI actions. For other actions, use a plain Font Awesome Free gl
 
 Without `label` the icon is hidden from assistive technology.
 
-Do: The icon beside the verb it stands for.
-Don't: A bare icon with no text and no label, so it has no name.
+Do: Put the icon beside the verb it stands for.
+Don't: Don't show a bare icon with no text and no label.
 
 ### Pick `name` from the set. {#pick-name-from-the-set}
 
-`generate`, `ask`, `rewrite`, `summarize`, `plan`, `suggest` and `stop-generating`.
+Choose `generate`, `ask`, `rewrite`, `summarize`, `plan`, `suggest` or `stop-generating`.
 
-Do: One icon for each action it names.
-Don't: One icon reused for different actions.
+Do: Use one icon for each action it names.
+Don't: Don't reuse one icon for different actions.
 
 ### Use it for AI actions only. {#use-it-for-ai-actions-only}
 
-An AI icon marks something generative. Use a plain Font Awesome icon for an action that is not.
-
-Do: The sparkle marks something generative.
-Don't: The sparkle on an action that is not AI.
+An AI icon marks something generative.
 
 ## Accessibility
 
 - **Labeled or hidden.** With `label` the icon is `role="img"` named by it. Without, it is `aria-hidden`.
-- **Color follows the text.** It fills with `currentColor`, so it keeps contrast with its surroundings.
+- **Color follows the text.** The icon takes the text color around it, so it keeps contrast with its surroundings.
 
 ## Related
 
@@ -59,7 +59,7 @@ Same group: `AiChat` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 
 ## Parts
 
-1. **Glyph.** A Font Awesome Free shape for the action: generate, ask, rewrite, summarize, plan, suggest or stop generating.
+1. **Glyph.** A Font Awesome Free shape for the action.
 2. **Sparkle.** One four-point sparkle at the top right, with a gap cut around it. Generate is the sparkle alone; stop generating has none.
 3. **Size.** 12 (generate and stop generating only) or 16.
 
@@ -69,6 +69,16 @@ Same group: `AiChat` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 | --- | --- |
 | Rest | The only state. An icon is a picture, not a control. |
 | Hovered, pressed, focused, disabled | None. Put the icon inside a button, which carries them. |
+
+## Setup
+
+```jsx
+import { AiIcon } from '@/components';
+
+<AiIcon name="summarize" label="Summarize" />
+```
+
+The shapes fill with `currentColor`. `size` is 16 by default. Asking an icon without a 12 size for 12 draws it at 16 and warns.
 
 ### Tokens
 
@@ -86,21 +96,22 @@ Same group: `AiChat` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 
 ## Examples
 
-- **All icons** (Overview). Every icon at every size it is drawn in, light and dark.
-- **Close up** (Size). `size` is 16 by default. Generate and stop generating also have 12; another icon asked for 12 is drawn at 16 and warns.
-- **Labeled** (Content). `label` names the icon for assistive technology.
-- **Color** (Appearance). The shapes fill with `currentColor`; set the CSS `color` on the icon or its parent to change it.
-- **Rest** (State). Rest. An AI icon is a picture, not a control, so this is its one state.
+- **All icons** (Overview). Pick from generate, ask, rewrite, summarize, plan, suggest and stop generating, shown in light and dark.
+- **Close up** (Size). Use 16 by default, and 12 only for generate and stop generating.
+- **Labeled** (Content). Give a lone icon a `label`, which names it for assistive technology.
+- **Color** (Appearance). Set the CSS `color` on the icon or its parent to change it.
+- **Rest** (State). An AI icon is a picture, not a control, so rest is its one state.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | enum | `'generate'` | Which action the icon stands for. |
+| **Options**: what you set | | | |
 | `size` | enum | `16` | The icon's size in px. 12 exists for generate and stop-generating only. |
-| `label` | string | — | An accessible name. Without it the icon is hidden from assistive technology. |
-| `className` | string | `''` | — |
 | `style` | object | — | — |
+| `label` | string | — | An accessible name. Without it the icon is hidden from assistive technology. |
+| `name` | enum | `'generate'` | Which action the icon stands for. |
+| `className` | string | `''` | — |
 
 ## Variants
 

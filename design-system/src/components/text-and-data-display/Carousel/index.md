@@ -18,17 +18,12 @@ Also asked as: slideshow, gallery.
 
 ## Usage
 
-Use `Carousel` for a few equal panels a person is invited to look through: what is
-new, a short tour, a handful of featured items. Every slide but one is hidden at
-any moment, so nothing a person must read or act on belongs in it.
+Use `Carousel` for a few equal panels people look through, such as what is new, a short tour or featured items.
 
-`slides` takes `{ media, title, description }`. `media` is the card; `title`
-and `description` fill the caption under the controls and name each step in the
-progress indicator. Autoplay is on by default (`interval` `5000`), and loops.
-`peek` shows the neighbors; turn it off to show the current slide alone.
-`page` and `defaultPage` are 1-based, and `onPageChange(page, details)` runs on
-every change. Give the region a
-name with `aria-label` or `aria-labelledby`.
+Do: Show three slides, each worth seeing.
+Don't: Don't add ten slides and a long progress indicator to match.
+
+Only one slide shows at a time. Never put anything people must read or act on in a slide. A drag or a sideways scroll moves the row, and it settles on the nearest slide.
 
 ## Motion
 
@@ -42,7 +37,7 @@ Carousel reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For switching between alternative views of the same content, use `Tabs`.
+- For switching between views of the same content, use `Tabs`.
 - For a short guided tour of a new feature, use `Spotlight`.
 
 ## Best practices
@@ -51,25 +46,27 @@ Carousel reads these motion tokens and no literal duration or curve.
 
 The progress indicator is the map. Past six, nobody gets to the end.
 
-Do: Three slides, each worth seeing.
-Don't: Ten slides and a long progress indicator to match.
-
 ### Give every slide a title. {#give-every-slide-a-title}
 
-The title is the caption a sighted reader sees and the name a screen reader hears on each step button.
+The title is the caption people see and the name screen readers hear on each step button.
 
-Do: A title and one line for each slide.
-Don't: No titles: the step buttons say only the slide number.
+Do: Give each slide a title and one line.
+Don't: Don't skip titles; the step buttons then say only the slide number.
 
 ### Keep the caption to one line. {#keep-the-caption-to-one-line}
 
-The caption holds two lines of room so the page does not jump. A paragraph pushes the page down every time the slide changes.
+The caption holds two lines of room, so the page does not jump. A paragraph pushes the page down on every slide change.
 
 ### Leave autoplay to slides that can be missed. {#leave-autoplay-to-slides-that-can-be-missed}
 
-Autoplay moves on whether or not a person finished. Turn it off with `autoplay={false}` when a slide asks someone to read closely.
+Autoplay moves on whether or not people have finished. Turn it off with `autoplay={false}` when a slide needs close reading.
 
 ## Accessibility
+
+| Key | Result |
+| --- | --- |
+| ArrowLeft, ArrowRight | With focus on the viewport, moves one slide either way. |
+| Home, End | With focus on the viewport, jumps to the first or last slide. |
 
 - **The region needs a name.** It is a `region` announced as a carousel; pass
   `aria-label` or `aria-labelledby`.
@@ -85,8 +82,6 @@ Autoplay moves on whether or not a person finished. Turn it off with `autoplay={
 - **Keyboard focus stops rotation.** Tabbing into the carousel stops
   autoplay so nothing moves under a keyboard user; pressing Play starts it
   again.
-- **Arrow keys move the stage.** With focus on the viewport, ArrowLeft and
-  ArrowRight move a slide either way, and Home and End jump to the ends.
 - **The caption speaks only when asked.** It is a polite live region while the
   carousel is paused or does not autoplay, and silent while it plays, so it
   never talks over a screen reader on its own.
@@ -103,10 +98,10 @@ Same group: `Accordion` · `Canvas` · `CellGrid` · `Code` · `CodeBlock` · `D
 ## Parts
 
 1. **Stage.** Full width, with the edges fading out.
-2. **Slide.** A card, centered. A neighbor on each side sits in the same row, scaled down, faded, desaturated and turned toward the center; clicking one brings it to the front.
-3. **Play button.** A subtle circle `IconButton`, Pause while playing and Play while paused, inside a ring whose arc fills over the slide's time.
-4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar (`--control-md`) whose fill slides in from the start edge over the slide's time. Choosing a step moves to its slide and stops rotation until Play.
-5. **Arrows.** Circle `IconButton`s, shown when the carousel does not autoplay, in place of the play button.
+2. **Slide.** A centered card. A neighbor on each side sits smaller, faded, desaturated and turned toward the center in depth. Clicking a neighbor brings it to the front.
+3. **Play button.** A subtle circle `IconButton`, showing Pause while playing and Play while paused. A ring around it fills over the slide's time, then the next slide comes to the front.
+4. **Progress indicator.** A selectable `ProgressIndicator`, one step per slide. The current step stretches into a bar that fills from the start edge, on the same clock as the ring. Choosing a step moves to its slide and stops rotation until Play.
+5. **Arrows.** Circle `IconButton`s that replace the play button when the carousel does not autoplay.
 6. **Caption.** The active slide's title as a `Heading` and one line of body text, centered under the controls.
 
 ### States
@@ -119,6 +114,20 @@ Same group: `Accordion` · `Canvas` · `CellGrid` · `Code` · `CodeBlock` · `D
 | Hovered, pressed, focused | The play button and the arrows keep the states of `IconButton`. The indicator steps keep the states of `ProgressIndicator`. |
 | Reduced motion or no autoplay | No ring; the bar shows full. |
 | Disabled arrow | Without `loop`, at the first or last slide; stays focusable with `aria-disabled`. |
+
+## Setup
+
+```jsx
+import { Carousel } from '@/components';
+
+<Carousel aria-label="New this month" slides={[{ title: 'Track a goal', description: 'See progress at a glance.', media: goalCard }]} />
+```
+
+- `slides` takes `{ media, title, description }`. `media` is the card. `title` and `description` fill the caption and name each step in the progress indicator.
+- Autoplay is on by default, with `interval` `5000`, and `loop` is on.
+- `peek` shows the neighbors. Turn it off to show the current slide alone.
+- `page` and `defaultPage` are 1-based. `onPageChange(page, details)` runs on every change.
+- Give the region a name with `aria-label` or `aria-labelledby`.
 
 ### Tokens
 
@@ -144,28 +153,31 @@ Same group: `Accordion` · `Canvas` · `CellGrid` · `Code` · `CodeBlock` · `D
 ## Examples
 
 - **Two slides** (Content). With two slides nothing wraps round, so one side of the stage stays open.
-- **Autoplay** (Behavior). The default. The ring round the play button fills over each slide's time, then the next slide comes to the front.
-- **Autoplay off** (Behavior). With `autoplay={false}`, arrows sit either side of the progress indicator and the slides wait to be chosen.
-- **No loop** (Behavior). Without `loop`, the arrows stop at the first and last slide.
-- **Reduced motion** (Behavior). When the viewer asks for less motion: no autoplay, no play button, arrows shown, and every move a fade in place.
+- **Autoplay** (Behavior). Use the default autoplay for slides that people can miss.
+- **Autoplay off** (Behavior). Set `autoplay={false}` so slides wait to be chosen, with arrows beside the progress indicator.
+- **No loop** (Behavior). Turn off `loop` when the arrows should stop at the first and last slide.
+- **Reduced motion** (Behavior). A viewer who asks for less motion gets no autoplay or play button, shown arrows and fades in place.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `style` | object | — | Inline styles on the root. |
 | `slides` | arrayOf | `[]` | The slides, in order. `media` is the card; `title` and `description` fill the caption and name the slide's dot. A string `media` renders as text, or as an image when it is a path ending in an image extension (`alt` describes it). |
 | `autoplay` | bool | `true` | Moves to the next slide on its own, with a play button to stop it. Off under reduced motion, where arrows show instead. Defaults to `true`. |
 | `interval` | number | `5000` | Milliseconds each slide shows before the next. Defaults to `5000`. |
 | `peek` | bool | `true` | Shows the neighbors at each side, smaller and faded. Off, only the current slide shows. Defaults to `true`. |
 | `loop` | bool | `true` | Lets the arrows and arrow keys wrap from the last slide to the first. Autoplay always wraps. Defaults to `true`. |
 | `aspectRatio` | number | `16 / 10` | Width over height of a slide. Defaults to `16 / 10`. |
-| `page` | number | — | The current page, 1-based. Pass it to control the carousel. |
-| `defaultPage` | number | `1` | The page shown first, 1-based, when uncontrolled. Defaults to `1`. |
-| `onPageChange` | func | — | Called with `(page, details)` whenever the page changes. |
 | `className` | string | — | Extra class names on the root, beside `plus-carousel`. |
-| `style` | object | — | Inline styles on the root. |
 | `aria-label` | requireName | — | Names the carousel region. This or `aria-labelledby` is required. |
 | `aria-labelledby` | requireName | — | Names the carousel region by another element's id. This or `aria-label` is required. |
+| **State**: how it is now | | | |
+| `page` | number | — | The current page, 1-based. Pass it to control the carousel. |
+| `defaultPage` | number | `1` | The page shown first, 1-based, when uncontrolled. Defaults to `1`. |
+| **Events**: what changes it | | | |
+| `onPageChange` | func | — | Called with `(page, details)` whenever the page changes. |
 
 ## Behavior
 

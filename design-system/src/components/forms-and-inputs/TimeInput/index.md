@@ -18,7 +18,7 @@ Also asked as: typed time, segmented time.
 
 ## Usage
 
-Use `TimeInput` when a person already knows the exact time and typing is fastest. Value and `onValueChange(value, details)` use a 24-hour time, `14:30`, whatever clock is shown.
+Use `TimeInput` when a person already knows the exact time and typing is fastest.
 
 ## Motion
 
@@ -30,7 +30,7 @@ TimeInput reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For choosing a time where that is easier than typing, use `TimePicker`.
+- For a time that is easier to choose than to type, use `TimePicker`.
 - For a date and a time chosen together, use `DateTimePicker`.
 
 ## Best practices
@@ -41,12 +41,20 @@ Name the time itself, such as a start time, so the person knows which one to typ
 
 ### Store the 24-hour time that `onValueChange` returns. {#store-the-24-hour-time-that-onvaluechange-returns}
 
-It keeps one form, whatever clock is shown.
+The value is a 24-hour time, such as `14:30`, whatever clock the field shows.
 
 ## Accessibility
 
-- **Label every field.** A press on the label focuses the first part.
-- **Keyboard.** Digits fill a part and move on; `Up Arrow` and `Down Arrow` step it; `Left Arrow` and `Right Arrow` move between parts; the Backspace key empties it.
+A press on the label focuses the first part.
+
+| Key | Result |
+| --- | --- |
+| Digits | Fill a part and move on. |
+| Up Arrow, Down Arrow | Step the part. |
+| Left Arrow, Right Arrow | Move between parts. |
+| Backspace | Empties the part. |
+
+- **Label every field.** The label names the group of parts.
 - **Agents** set the whole value at once, under the label.
 
 ## Related
@@ -68,45 +76,62 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | State | What changes |
 | --- | --- |
 | Rest | The field box, as Text field draws it. |
-| Focused | The box rings; the part with the cursor takes the selected fill. |
-| Invalid | Danger border and icon, with the reason under the box. |
-| Read only, disabled | As every field: neutral fill, or disabled colors and out of the tab order. |
+| Focused | The box rings. The part with the cursor takes the selected fill. |
+| Invalid | A danger border and icon, with the reason under the box. |
+| Read only, disabled | As every field: a neutral fill when read only. Disabled takes disabled colors and leaves the tab order. |
+
+## Setup
+
+`onValueChange` receives `(value, details)`, and both use the 24-hour form.
+
+```jsx
+import { TimeInput } from '@/components';
+
+<TimeInput
+    label="Start time"
+    value={startTime}
+    onValueChange={setStartTime}
+/>
+```
 
 ## Examples
 
-- **Filled** (Content). The value is hour, minute and AM or PM, each its own part.
-- **Right to left** (Size and layout). The field mirrors; the parts keep the order the locale writes.
-- **States** (State). Empty, help, outside the allowed times, read only, disabled and compact.
+- **Filled** (Content). Use it for a known exact time: hour, minute and AM or PM are separate parts.
+- **Right to left** (Size and layout). In a right-to-left page, the field mirrors and the parts keep the locale's order.
+- **States** (State). Compare the empty, help, out-of-range, read only, disabled and compact fields.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id of the group of parts. A generated id is used when omitted. |
-| `name` | string | — | Submits the value with a form. |
+| **Options**: what you set | | | |
+| `spacing` | enum | — | `default` is 40; `compact` is 32. |
+| `style` | object | — | Inline style on the field's wrapper. |
 | `label` | node | — | Visible label above the field. It names the group, and a press on it focuses the first part. |
+| `caption` | node | — | Standing help under the field. A message takes its place. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label. |
-| `required` | bool | — | A form does not submit while the field is empty or half typed. |
 | `isLabelHidden` | bool | — | Hides the label visually. It still names the field. |
 | `info` | node | — | Text for an info tooltip beside the label. |
-| `caption` | node | — | Standing help under the field. A message takes its place. |
 | `locale` | string | — | The language whose order, separators and clock it shows. The page's when left out. |
-| `spacing` | enum | — | `default` is 40; `compact` is 32. |
+| `min` | string | — | The earliest time allowed, `09:00`. |
+| `max` | string | — | The latest time allowed, `17:30`. |
+| `granularity` | enum | — | The smallest part shown. |
+| `hourCycle` | enum | — | A 12 or 24 hour clock. The locale's when left out. |
+| `id` | string | — | Id of the group of parts. A generated id is used when omitted. |
+| `name` | string | — | Submits the value with a form. |
+| `className` | string | — | Extra class on the field's wrapper. |
+| **State**: how it is now | | | |
+| `required` | bool | — | A form does not submit while the field is empty or half typed. |
 | `disabled` | bool | — | Dims the field and takes it out of the tab order and the form. |
 | `readOnly` | bool | — | Shows the value without letting it change. |
 | `invalid` | bool | — | Draws the error border; `errorMessage` says why. A value outside `min` and `max` does this by itself. |
 | `errorMessage` | node | — | Why the value is not accepted, under the box. |
 | `warningMessage` | node | — | A caution under the box; the value still stands. |
 | `successMessage` | node | — | Confirmation under the box. |
-| `onValueChange` | func | — | `(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one. |
-| `className` | string | — | Extra class on the field's wrapper. |
-| `style` | object | — | Inline style on the field's wrapper. |
 | `value` | string | — | A 24-hour time, `14:30`, or `null` for empty. `02:30 PM` is read too. |
 | `defaultValue` | string | — | The time an uncontrolled field starts with. |
-| `min` | string | — | The earliest time allowed, `09:00`. |
-| `max` | string | — | The latest time allowed, `17:30`. |
-| `granularity` | enum | — | The smallest part shown. |
-| `hourCycle` | enum | — | A 12 or 24 hour clock. The locale's when left out. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | `(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one. |
 
 ## Variants
 

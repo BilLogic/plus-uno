@@ -9,19 +9,19 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[ChangeTag](ChangeTag/index.md)** — Use `ChangeTag` beside a number to say how it moved since the last period: in a card header, a table cell or a chart tooltip. For the number itself, use plain text.
+- **[ChangeTag](ChangeTag/index.md)** — Use `ChangeTag` beside a number to say how it moved since the last period. It fits a card header, a table cell or a chart tooltip. For the number itself, use plain text.
   - For a count on its own, use `CountTag`.
   - For the condition something is in, use `StatusTag`.
-- **[CompetencyTag](CompetencyTag/index.md)** — Use `CompetencyTag` wherever training content, a tutor's strengths or a feedback item is tagged by competency area. `CompetencyTag` fixes the color and icon per subject and delegates every other behavior to `Tag`.
+- **[CompetencyTag](CompetencyTag/index.md)** — Use `CompetencyTag` to tag training content, a tutor's strengths or a feedback item by competency area.
   - For a category outside the five competency areas, use `Tag`.
   - For a workflow condition such as "Completed" or "Needs review", use `StatusTag`.
-- **[CountTag](CountTag/index.md)** — Use `CountTag` for a number on its own: unread messages on a nav item, results on a tab, errors in a section header, a notification on a bell. It is always `16` tall, including inside `Button`, `Tabs`, `Sidebar` rows, `StatusTag` (`trailingMetric`) and selectable `Tag` (`trailingMetric`).
+- **[CountTag](CountTag/index.md)** — Use `CountTag` for a number on its own: unread messages, tab results, section errors or a bell notification. It stays `16` tall inside `Button`, `Tabs`, `Sidebar` rows, `StatusTag` and selectable `Tag` (`trailingMetric`).
   - For the condition something is in, use `StatusTag`.
   - For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
   - For a due or event date, use `DateTag`.
   - For a category or subject or person, use `Tag`.
   - For progress toward a total, use `ProgressBar`.
-- **[DateTag](DateTag/index.md)** — Give it a `menu`, normally a `Calendar`, where a person changes the date in place: the tag becomes the trigger of a `Popup`. Leave `menu` off where nobody changes the date there.
+- **[DateTag](DateTag/index.md)** — Use `DateTag` for a due or event date beside its assignment, session or report. Write the date as people say it, such as "Due tomorrow" or "2 days overdue". Never show a raw timestamp. Reserve its outline, icon and three appearances for dates.
   - For a date inside a form that a Save button submits, use `DatePicker`.
   - For a workflow condition such as "Completed" or "Needs review", use `StatusTag`.
   - For a category or subject or person, use `Tag`.
@@ -33,15 +33,15 @@ authored half, counted rather than assumed.
   - For a due or event date, use `DateTag`.
   - For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
   - For a category or subject or person, use `Tag` or `CompetencyTag`.
-- **[Tag](Tag/index.md)** — Use `Tag` for a subject, a focus area, a person, an agent, a team or a category. A tag is outlined and a status is filled, so a reader tells a category from a workflow state without reading the words.
+- **[Tag](Tag/index.md)** — Use `Tag` for a subject, a focus area, a person, an agent, a team or a category. A tag is outlined and a status is filled. People tell a category from a workflow state without reading it.
   - For one of the five competency areas, use `CompetencyTag`.
-  - For the condition something is in when that condition can change, use `StatusTag`.
+  - For a condition something is in that can change, use `StatusTag`.
   - For a number on its own, use `CountTag`.
   - For a due or event date, use `DateTag`.
-  - For a labeled field where the person picks and removes tags, use `TagInput`.
-- **[TagGroup](TagGroup/index.md)** — Use `TagGroup` wherever more than one `Tag` appears together: the subjects on a profile, the filters above a table, the recipients on a message. It is the right wrapper even when the set is short, because the spacing, wrapping, alignment and disabled state belong to the set rather than to any tag in it. `Suggestion` items offered for the field go in the same group; they always sit at the end of the row, after the tags and `+n`.
+  - For a labeled field where people pick and remove tags, use `TagInput`.
+- **[TagGroup](TagGroup/index.md)** — Use `TagGroup` wherever more than one `Tag` appears together: profile subjects, table filters or message recipients. Use it even for a short set, because spacing, wrapping, alignment and disabled state belong to the set. Put a field's offered `Suggestion` items in the same group, after the tags and `+n`.
   - For one value rather than a set, use `Tag`.
-  - For a labeled field where the person picks and removes tags, use `TagInput`.
+  - For a labeled field where people pick and remove tags, use `TagInput`.
   - For a long list that needs paging rather than an overflow count, use `Pagination`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |

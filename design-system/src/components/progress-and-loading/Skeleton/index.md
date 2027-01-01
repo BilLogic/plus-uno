@@ -22,12 +22,13 @@ Also asked as: loading placeholder, shimmer, ghost.
 
 ## Usage
 
-Use `Skeleton` for a loading state while content loads, so the space it will
-fill is already on screen and the layout does not jump when it arrives.
+Use `Skeleton` for a loading state, so the space content will fill is already on screen. The layout then does not jump when it arrives.
 
-- **One label loading on its own** (a status calculated after the row appears, a
-  tag group fetched separately): the matching preset.
-- **A thumbnail, avatar or header:** a rectangle or circle with its own size.
+Do: Use the paragraph preset for a paragraph.
+Don't: Don't use a rectangle to stand in for text.
+
+- **One label loading on its own** (a status calculated after the row appears, a tag group fetched separately): use the matching preset.
+- **A thumbnail, avatar or header:** use a rectangle or circle with its own size.
 
 ## Motion
 
@@ -48,35 +49,31 @@ Skeleton reads these motion tokens and no literal duration or curve.
 
 A paragraph placeholder promises lines of text; a block promises an image.
 
-Do: Paragraph preset for a paragraph.
-Don't: A rectangle standing in for text.
-
 ### Pair a circle with text for people. {#pair-a-circle-with-text-for-people}
 
 An avatar placeholder is round; a square one misleads about what will load.
 
-Do: Circle beside a text line.
-Don't: Rectangle beside a text line.
+Do: Put a circle beside a text line.
+Don't: Don't put a rectangle beside a text line for a person.
 
 ### Keep the shimmer on while loading. {#keep-the-shimmer-on-while-loading}
 
-The shimmer tells the person the content is still coming; a frozen skeleton
-reads as a broken page. Leave `isShimmering` at its default.
+The shimmer tells the person the content is still coming. A frozen skeleton reads as a broken page. Leave `isShimmering` at its default.
 
 ### Use a label preset when one label loads after its row is on screen. {#use-a-label-preset-when-one-label-loads-after-its-row-is-on-screen}
 
 A preset has the label's height and corners, so nothing moves when the value arrives.
 
-Do: The status preset, the size of the Status tag it stands in for.
-Don't: A free rectangle at its default size, so the row jumps when the status arrives.
+Do: Use the status preset to match the Status tag's size.
+Don't: Don't use a default rectangle; the row jumps when the status arrives.
 
 ### Use plain text bars inside a loading table or card. {#use-plain-text-bars-inside-a-loading-table-or-card}
 
 The container owns the skeleton. Labels become the same text bars as the rest,
 so a loading table does not fill with dozens of label shapes.
 
-Do: Text bars throughout the row.
-Don't: Label shapes inside a loading container.
+Do: Use text bars throughout the row.
+Don't: Don't put label shapes inside a loading container.
 
 ### Skip the skeleton on a count in a button, tab or nav item. {#skip-the-skeleton-on-a-count-in-a-button-tab-or-nav-item}
 
@@ -104,19 +101,6 @@ own spinner (`isLoading`), so saving and loading look different.
   mounted, and update its text when content arrives ("Students loaded"). `aria-busy` alone is not announced by every screen reader.
 - **Contrast in any theme.** The fill is `--ds-skeleton` and the shimmer
   `--skeleton-subtle`, both theme tokens.
-
-```jsx
-const [message, setMessage] = useState('');
-useEffect(() => {
-  setMessage(loading ? 'Loading students…' : 'Students loaded');
-}, [loading]);
-
-<div role="status" className="visually-hidden">{message}</div>
-<section aria-labelledby="students" aria-busy={loading || undefined}>
-  <h3 id="students">Students</h3>
-  {loading ? <Skeleton shape="text" lines={3} /> : renderStudents(students)}
-</section>
-```
 - **Reduced motion.** Under `prefers-reduced-motion: reduce` the shimmer stops
   and the fill is flat.
 
@@ -131,7 +115,7 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 ## Parts
 
 1. **Bar.** A flat fill in the skeleton color: a rectangle, a circle, a text line or a label shape.
-2. **Shimmer.** A band that sweeps across. Off, it is a flat fill.
+2. **Shimmer.** A band that sweeps across. When off, the bar is a flat fill.
 3. **Group.** Lines and tag groups are columns or rows of bars.
 
 ### States
@@ -144,6 +128,24 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 | Pressed | None. |
 | Focused | None. It never takes focus. |
 | Disabled | None. A placeholder has no disabled state. |
+
+## Setup
+
+```jsx
+import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components';
+
+const [message, setMessage] = useState('');
+useEffect(() => {
+  setMessage(loading ? 'Loading students…' : 'Students loaded');
+}, [loading]);
+
+<div role="status" className="visually-hidden">{message}</div>
+<section aria-labelledby="students" aria-busy={loading || undefined}>
+  <h3 id="students">Students</h3>
+  {loading ? <Skeleton shape="text" lines={3} /> : renderStudents(students)}
+</section>
+```
 
 ### Tokens
 
@@ -168,31 +170,32 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 ## Examples
 
 - **Rect** (Appearance). The default shape, sized by `width` and `height`, with `radius` as a token name.
-- **Circle** (Appearance). For avatars and round counts, 32 unless given a size.
-- **Text** (Appearance). A 16-tall bar that can repeat as `lines`.
-- **Label presets** (Appearance). Each preset beside the label it stands in for, with the label's height and corners and a stand-in width.
+- **Circle** (Appearance). Use it for avatars and round counts; it is 32 unless given a size.
+- **Text** (Appearance). Use it for text: a 16-tall bar that can repeat as `lines`.
+- **Label presets** (Appearance). Use the matching preset for a lone label; it has the label's height, corners and a stand-in width.
 - **Shape presets** (Appearance). `preset="rect"`, `"circle"` and `"text"` draw what `shape` does and resize the same way.
 - **Lines** (Size and layout). `lines` repeats the text bar 8 apart with a shorter last line; `preset="paragraph"` is three lines.
-- **Tag group** (Size and layout). `preset="tag-group"` is three tag shapes at the TagGroup gap, for a tag group that loads on its own.
-- **Loading table** (Size and layout). The region carries `aria-busy` with a status beside it; **Finish loading** shows the students arriving.
-- **Loading card** (Size and layout). A loading card; **Finish loading** shows the content arriving.
+- **Tag group** (Size and layout). Use `preset="tag-group"`, three tag shapes at the TagGroup gap, for a tag group loading on its own.
+- **Loading table** (Size and layout). Put `aria-busy` on the loading region with a status beside it; **Finish loading** shows students arriving.
+- **Loading card** (Size and layout). Use this for a loading card; **Finish loading** shows the content arriving.
 - **Preset wins over shape** (Behavior). A preset sets shape, height and corners together and wins over `shape` and `lines`, with a warning in development.
 - **Shimmer** (Behavior). On by default; `isShimmering={false}` is a flat fill.
-- **Rest** (State). A status label placeholder with the shimmer.
+- **Rest** (State). At rest, a status label placeholder shimmers.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `shape` | enum | — | `rect` by default; `circle` for avatars and round counts; `text` is a 16-tall bar that can repeat as `lines`. The same three are also `preset` values, as Figma names them. A preset wins over it, with a warning when they disagree. |
-| `preset` | enum | — | Every value of Figma's `preset`. `rect`, `circle` and `text` name a shape and resize freely, exactly as `shape` does. The rest are sized to a label (`status`, `status-spacious`, `count`, `tag`, `tag-person`), a loading TagGroup (`tag-group`) or three lines of text (`paragraph`), set shape, height and corners together, and win over them. |
+| **Options**: what you set | | | |
 | `width` | number or string | — | Any CSS length, or a number of pixels. Text bars fill the line by default; a label preset has a stand-in width. Ignored by `count` and `tag-group`. A circle takes one size: `width`, or `height` when no width is given. |
 | `height` | number or string | — | Any CSS length, or a number of pixels. Ignored, with a warning, by presets and by several text `lines`, which are always 16 tall. |
+| `style` | object | — | — |
+| `shape` | enum | — | `rect` by default; `circle` for avatars and round counts; `text` is a 16-tall bar that can repeat as `lines`. The same three are also `preset` values, as Figma names them. A preset wins over it, with a warning when they disagree. |
+| `preset` | enum | — | Every value of Figma's `preset`. `rect`, `circle` and `text` name a shape and resize freely, exactly as `shape` does. The rest are sized to a label (`status`, `status-spacious`, `count`, `tag`, `tag-person`), a loading TagGroup (`tag-group`) or three lines of text (`paragraph`), set shape, height and corners together, and win over them. |
 | `radius` | enum | — | A radius token name, such as `element-radius-md` or `card-radius-sm`. Ignored, with a warning, by presets, by `circle` (always round) and by several text `lines`, which keep the text bar's radius. |
 | `lines` | number | — | `text` (and `paragraph`) only: how many bars. The last of several is shorter. Ignored, with a warning, on any other shape or preset. |
 | `isShimmering` | bool | `true` | The shimmer sweep. Off, it is a flat fill, which is also what reduced motion gets. |
 | `className` | string | `''` | — |
-| `style` | object | — | — |
 
 ## Variants
 

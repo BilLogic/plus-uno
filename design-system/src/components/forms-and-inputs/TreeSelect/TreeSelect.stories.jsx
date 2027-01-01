@@ -159,15 +159,21 @@ MultiSelect.play = async ({ canvasElement }) => {
     await expect(box.getBoundingClientRect().height).toBe(40);
 };
 
+/** A TreeSelect that keeps what the reader picks. */
+const Picking = (props) => {
+    const [value, setValue] = useState([]);
+    return <TreeSelect {...props} value={value} onValueChange={setValue} />;
+};
+
 export const SpacingDefault = () => (
     <div style={fieldWrap}>
-        <TreeSelect id="tree-select-default" label="Topics" value={[]} options={sampleOptions} onValueChange={() => {}} multiple />
+        <Picking id="tree-select-default" label="Topics" options={sampleOptions} multiple />
     </div>
 );
 
 export const SpacingCompact = () => (
     <div style={fieldWrap}>
-        <TreeSelect id="tree-select-compact" label="Topics" spacing="compact" value={[]} options={sampleOptions} onValueChange={() => {}} multiple />
+        <Picking id="tree-select-compact" label="Topics" spacing="compact" options={sampleOptions} multiple />
     </div>
 );
 
@@ -226,7 +232,7 @@ const controlOf = (canvasElement) => within(canvasElement).getByRole('combobox',
 const wrap = { maxWidth: '400px' /* demo frame */, minHeight: '40px' /* demo frame */ };
 
 export const Rest = {
-    render: () => <div style={wrap}><TreeSelect id="treeselect-ex-rest" label="Topic" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Picking id="treeselect-ex-rest" label="Topic" options={sampleOptions} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => {
         await expectRest(canvasElement, controlOf(canvasElement));
         await expect(px(getComputedStyle(canvasElement.querySelector('.plus-tree-select-arrow')).fontSize), 'tree select caret is --icon-sm').toBe(tokenLength(canvasElement, '--icon-sm'));
@@ -234,12 +240,12 @@ export const Rest = {
 };
 
 export const Hovered = {
-    render: () => <div style={wrap}><TreeSelect id="treeselect-ex-hover" label="Topic" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Picking id="treeselect-ex-hover" label="Topic" options={sampleOptions} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => expectHovered(canvasElement, controlOf(canvasElement)),
 };
 
 export const Focused = {
-    render: () => <div style={wrap}><TreeSelect id="treeselect-ex-focus" label="Topic" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" /></div>,
+    render: () => <div style={wrap}><Picking id="treeselect-ex-focus" label="Topic" options={sampleOptions} placeholder="Please select" /></div>,
     play: async ({ canvasElement }) => expectFocused(canvasElement, controlOf(canvasElement)),
 };
 
@@ -249,7 +255,7 @@ export const FieldDisabled = {
 };
 
 export const FieldInvalid = {
-    render: () => <div style={wrap}><TreeSelect id="treeselect-ex-invalid" label="Topic" options={sampleOptions} value={[]} onValueChange={() => {}} placeholder="Please select" invalid errorMessage="Pick a topic." /></div>,
+    render: () => <div style={wrap}><Picking id="treeselect-ex-invalid" label="Topic" options={sampleOptions} placeholder="Please select" invalid errorMessage="Pick a topic." /></div>,
     play: async ({ canvasElement }) => expectInvalid(canvasElement, controlOf(canvasElement)),
 };
 

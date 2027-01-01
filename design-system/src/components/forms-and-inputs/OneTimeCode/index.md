@@ -16,7 +16,7 @@ Separate boxes for a short code sent by email or text. One real input lies over 
 
 ## Usage
 
-No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
+Use `OneTimeCode` for a short numeric code sent to confirm an email address or phone number. No PLUS screen uses it yet, because people log in with Google or Clever.
 
 ## Motion
 
@@ -28,62 +28,40 @@ OneTimeCode reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For an ID or any other text that is not a code sent to the person, use `TextField`.
+- For an ID or other text that is not a code sent to the person, use `TextField`.
 - For a password, use `TextField` with `type="password"`.
 
 ## Best practices
 
 ### Check the code as soon as it is full. {#check-the-code-as-soon-as-it-is-full}
 
-Use `onValueCommit` to verify the code right away, and still keep a submit button so people can retry or submit manually.
+Verify with `onValueCommit` right away. Keep a submit button, so people can retry or submit themselves.
 
 ### Keep the digits when a code is wrong. {#keep-the-digits-when-a-code-is-wrong}
 
-Leave the entered digits in the boxes after an error so people can compare what they typed and fix a single digit.
+Leave the digits in the boxes after an error. People compare what they typed and fix one digit.
 
 ### Offer a way to send a new code. {#offer-a-way-to-send-a-new-code}
 
-Include a link or button near the field to resend the code when an email or text takes too long or expires.
+Put a resend link or button near the field. Use it when an email or text is slow or expires.
 
 ### Tell people where the code went. {#tell-people-where-the-code-went}
 
-Name the email address or phone number above the field so people know which inbox or device to check.
-
-```jsx
-const [code, setCode] = useState('');
-const [isLoading, setIsLoading] = useState(false);
-const [invalid, setInvalid] = useState(false);
-
-const handleCommit = async (nextCode) => {
-    setIsLoading(true);
-    setInvalid(false);
-    const ok = await verifyCode(nextCode);
-    setIsLoading(false);
-    if (!ok) setInvalid(true);
-};
-
-<OneTimeCode
-    label="Code"
-    value={code}
-    onValueChange={(next) => {
-        setInvalid(false);
-        setCode(next);
-    }}
-    onValueCommit={handleCommit}
-    isLoading={isLoading}
-    invalid={invalid}
-    errorMessage="That code didn't work. Check it, or send a new one."
-/>
-```
+Name the email address or phone number above the field. People then know which inbox or device to check.
 
 ## Accessibility
 
-- **One field for a screen reader, not six.** One real input sits over the decorative boxes so screen readers announce a single code field instead of six separate inputs.
-- **Full keyboard movement.** Supports Backspace, left and right arrows, Home, and End to move through digits and replace them.
-- **Paste cleanup.** Pasting a code with a dash or spaces strips separators and fills the boxes in order.
-- **Mobile autofill and keypad.** Uses one-time-code autofill and a numeric input mode so phones offer the incoming code and show the number keyboard.
-- **Live status and focus.** Checking and errors are announced through live regions, and focus stays on the field while checking so keyboard users do not lose their place.
-- **The digits stay private.** An AI assistant can fill or clear the code, and never reads the digits a person typed.
+| Key | Result |
+| --- | --- |
+| Backspace | Moves back through the digits to replace them. |
+| Left or Right arrow | Moves one digit. |
+| Home or End | Moves to the first or last digit. |
+
+- **One field for a screen reader.** One real input sits over the decorative boxes, so it is announced as one code field, not six.
+- **Paste cleanup.** A pasted code loses its dashes or spaces and fills the boxes in order.
+- **Autofill and keypad.** One-time-code autofill and numeric input mode let phones offer the code and show number keys.
+- **Live status and focus.** Live regions announce checking and errors. Focus stays on the field while checking.
+- **Private digits.** An AI assistant can fill or clear the code, and never reads typed digits.
 
 ## Related
 
@@ -109,6 +87,38 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Checking | Boxes switch to the neutral background, edits pause, and the spinner with Checking appears beside them. |
 | Invalid | Every box border and the active focus ring use the danger border color, and the message is announced when it appears. |
 | Disabled | Boxes use the disabled background, border, and text colors, and the input ignores edits. |
+
+## Setup
+
+```jsx
+import { useState } from 'react';
+import { OneTimeCode } from '@/components';
+
+const [code, setCode] = useState('');
+const [isLoading, setIsLoading] = useState(false);
+const [invalid, setInvalid] = useState(false);
+
+const handleCommit = async (nextCode) => {
+    setIsLoading(true);
+    setInvalid(false);
+    const ok = await verifyCode(nextCode);
+    setIsLoading(false);
+    if (!ok) setInvalid(true);
+};
+
+<OneTimeCode
+    label="Code"
+    value={code}
+    onValueChange={(next) => {
+        setInvalid(false);
+        setCode(next);
+    }}
+    onValueCommit={handleCommit}
+    isLoading={isLoading}
+    invalid={invalid}
+    errorMessage="That code didn't work. Check it, or send a new one."
+/>
+```
 
 ### Tokens
 
@@ -136,42 +146,45 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Four digits** (Size and layout). Any length other than six sits in one even row with no dash.
-- **Narrow space** (Size and layout). Boxes shrink evenly inside tight containers without overflowing.
-- **Empty** (State). At rest with six boxes split by a dash.
-- **Full** (State). Every box holds one digit.
-- **Checking** (State). Keeps the digits visible and focused while waiting for the server.
-- **Invalid** (State). Danger border and message when the code is wrong or incomplete.
-- **Disabled** (State). Boxes in the disabled colors, which ignore typing and do not submit.
+- **Four digits** (Size and layout). Use it for any length other than six, in one even row with no dash.
+- **Narrow space** (Size and layout). In a tight container, the boxes shrink evenly without overflowing.
+- **Empty** (State). Before typing, six boxes sit split by a dash.
+- **Full** (State). After the last digit, every box holds one.
+- **Checking** (State). While the server checks, the digits stay visible and focused.
+- **Invalid** (State). A wrong or incomplete code draws a danger border and message.
+- **Disabled** (State). When unavailable, the boxes use disabled colors, ignore typing and do not submit.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `style` | object | — | Inline style on the outer field wrapper. |
 | `label` | node | — | Visible label above the boxes. |
+| `caption` | node | — | Standing help shown under the boxes when no error message is active. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `isLabelHidden` | bool | `false` | Hides the label visually while keeping it in the DOM to name the input. |
 | `info` | node | — | Text for an info tooltip beside the label. |
-| `caption` | node | — | Standing help shown under the boxes when no error message is active. |
 | `maxLength` | number | `6` | Number of digits in the code, rendered as one box each. |
-| `value` | string | — | Controlled code value. |
-| `defaultValue` | string | — | Starting value of an uncontrolled code input. |
-| `onValueChange` | func | — | Called with `(value, details)` whenever the entered digits change. |
-| `onValueCommit` | func | — | Called with `(value, details)` when every box is filled. |
+| `loadingLabel` | string | `'Checking'` | Status text shown beside the spinner while `isLoading` is true. |
 | `name` | string | — | Form key used when submitting the code. |
 | `id` | string | — | Id of the input, which the label points at. A generated id is used when omitted. |
+| `autoFocus` | bool | — | Focuses the input on mount. |
+| `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-one-time-code`. |
+| `testId` | string | — | Maps to `data-testid` on the root of the boxes. |
+| `aria-label` | string | — | Accessible name for the input when no visible label is provided. |
+| `aria-describedby` | string | — | Extra element ids describing the input; the caption message id is appended. |
+| **State**: how it is now | | | |
+| `value` | string | — | Controlled code value. |
+| `defaultValue` | string | — | Starting value of an uncontrolled code input. |
 | `required` | bool | `false` | Marks the code required so an empty or half-filled submit draws invalid. |
 | `disabled` | bool | `false` | Disables the input and dims the boxes. |
 | `invalid` | bool | `false` | Draws the error border and focus ring and sets `aria-invalid`. |
 | `errorMessage` | node | — | Error message shown under the boxes when `invalid` is true. |
-| `autoFocus` | bool | — | Focuses the input on mount. |
 | `isLoading` | bool | `false` | Keeps the digits visible and focused while blocking edits during verification. |
-| `loadingLabel` | string | `'Checking'` | Status text shown beside the spinner while `isLoading` is true. |
-| `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-one-time-code`. |
-| `style` | object | — | Inline style on the outer field wrapper. |
-| `testId` | string | — | Maps to `data-testid` on the root of the boxes. |
-| `aria-label` | string | — | Accessible name for the input when no visible label is provided. |
-| `aria-describedby` | string | — | Extra element ids describing the input; the caption message id is appended. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` whenever the entered digits change. |
+| `onValueCommit` | func | — | Called with `(value, details)` when every box is filled. |
 
 ## Variants
 

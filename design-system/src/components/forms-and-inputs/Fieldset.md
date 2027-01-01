@@ -18,19 +18,22 @@ Also asked as: form layout, form section, field group.
 
 ## Usage
 
-Use `Fieldset` when a set of mixed controls shares one legend and one validation message, such as related text fields asked together.
+Use `Fieldset` for mixed controls that share one legend and one validation message, such as related text fields asked together.
+
+Do: Write a legend that names what the fields share.
+Don't: Don't write a generic legend that says nothing about the fields.
 
 ## Alternatives
 
-- For a group of radio buttons under one question, use `RadioGroup`.
-- For a group of checkboxes under one question, use `CheckboxGroup`.
+- For radio buttons under one question, use `RadioGroup`.
+- For checkboxes under one question, use `CheckboxGroup`.
 - For a single field with its own label and caption, use `TextField` or `Select`.
 
 ## Best practices
 
 ### One `error` covers the whole group. {#one-error-covers-the-whole-group}
 
-Pass `error` on the Fieldset, not on each field inside it, when the validation applies to the set as a whole: "Choose at least one", for example, rather than a field-by-field message.
+When validation applies to the whole set, pass `error` on the Fieldset. Do not repeat it on each field. "Choose at least one" is one such message.
 
 ```jsx
 <Fieldset legend="Notify me by" required error={error}>
@@ -41,38 +44,35 @@ Pass `error` on the Fieldset, not on each field inside it, when the validation a
 
 ### Build on a fieldset rather than reimplementing it. {#build-on-a-fieldset-rather-than-reimplementing-it}
 
-`RadioGroup` and `CheckboxGroup` already compose `Fieldset` with `Radio` and `Checkbox` children. Reach for those directly for single-question choice sets, and use `Fieldset` on its own when grouping custom or mixed fields.
+`RadioGroup` and `CheckboxGroup` are already built from `Fieldset` with `Radio` and `Checkbox`. Use them for one question with a set of choices. Use `Fieldset` on its own for custom or mixed fields.
 
-Do: A fieldset with one legend for the set.
-Don't: Loose boxes in a plain container, with no legend.
+Do: Give the set of checkboxes one legend.
+Don't: Don't leave loose checkboxes in a plain container with no legend.
 
 ### Group related fields under one legend. {#group-related-fields-under-one-legend}
 
-The legend names what the fields have in common. Without it a screen reader hears loose, unrelated fields.
-
-Do: The legend names the group.
-Don't: A legend that says nothing.
+The legend names what the fields have in common. Without it, screen readers announce loose, unrelated fields.
 
 ### Keep the legend to a few words. {#keep-the-legend-to-a-few-words}
 
-A legend is a label, not an instruction. Two or three words stay on one line.
+A legend is a label, not an instruction. Two or three words fit on one line.
 
-Do: One short line.
-Don't: A whole sentence as the legend.
+Do: Keep the legend to one short line.
+Don't: Don't use a whole sentence as the legend.
 
 ### Name the group, not the action. {#name-the-group-not-the-action}
 
 The legend says what the fields are. The button says what to do with them.
 
-Do: A noun phrase.
-Don't: An instruction.
+Do: Write the legend as a noun phrase.
+Don't: Don't write the legend as an instruction.
 
 ## Accessibility
 
-- **A real `fieldset`, named by its legend.** The legend text is tied to the group with `aria-labelledby`, so a screen reader says the question on the way in.
-- **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there. A blocked submit moves focus to a control in the group instead. While that control has focus the message describes it rather than the group, so it is read once and not announced as well: [Forms](?path=/docs/patterns-forms--docs).
-- **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
-- **A disabled group keeps your place.** If focus was in a list or menu that closes because the group is disabled, it stays beside that field, so Tab goes on from there.
+- **A real `fieldset`, named by its legend.** `aria-labelledby` ties the legend to the group. Screen readers say the question on the way in.
+- **The error is announced once.** `role="alert"` announces it as soon as it appears, without moving focus. A blocked submit instead moves focus to a control in the group. While that control has focus, the message describes it, not the group. It is then read once and not announced as well: [Forms](?path=/docs/patterns-forms--docs).
+- **`required` is spoken even when unmarked.** With no `labelMarker`, a hidden `"(required)"` joins the legend's name. With `labelMarker="required"`, the visible text already says it.
+- **A disabled group keeps your place.** A disabled group closes an open list or menu inside it. Focus stays beside that field, so Tab goes on from there.
 
 ## Related
 
@@ -82,19 +82,30 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Legend.** Names the group, in body default. An optional `"(optional)"` or `"(required)"` minority marker follows it in the same type style.
+1. **Legend.** Names the group, in body default. An `"(optional)"` or `"(required)"` marker can follow it, in the same type style.
 2. **Fields.** The grouped fields, stacked with `--stack-md` between them.
-3. **Error.** One message under the fields, in body small: words alone, with no sign.
+3. **Error.** One message under the fields, in body small. It is words alone, with no sign.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Required | `required` adds a visually hidden `"(required)"` to the legend's accessible name when no visible `labelMarker="required"` is shown; pass `labelMarker="required"` only when required fields are the minority in the form. |
-| Invalid | The error shows in `--ds-text-danger`, announced with `role="alert"` and linked with `aria-describedby`. |
-| Disabled | The native `disabled` attribute disables every field inside, and the legend takes `--ds-text-disabled`. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes and stays closed when the group is enabled again. It does the same when every field inside is disabled one by one; one that is still on keeps it `--ds-text`. A button is not a field, so a disabled button, or a filter button such as a Date picker with a `label`, never turns the legend pale by itself. |
+| Required | With no visible `labelMarker="required"`, `required` adds a hidden `"(required)"` to the legend's name. Pass `labelMarker="required"` only when required fields are the minority in the form. |
+| Invalid | The error shows in `--ds-text-danger`. It is announced with `role="alert"` and linked with `aria-describedby`. |
+| Disabled | Every field inside is disabled by the native `disabled` attribute. The legend turns `--ds-text-disabled`. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes, and stays closed when the group is enabled again. Disabling every field one by one does the same. One field still on keeps the legend `--ds-text`. A button is not a field. A disabled button, or a filter button such as a Date picker with a `label`, never turns the legend pale by itself. |
 
 A fieldset has no hover, pressed or focus state of its own. The fields inside carry theirs.
+
+## Setup
+
+```jsx
+import { Checkbox, Fieldset } from '@/components';
+
+<Fieldset legend="Notify me by" required error={error}>
+    <Checkbox label="Email" />
+    <Checkbox label="Text" />
+</Fieldset>
+```
 
 ### Tokens
 
@@ -115,25 +126,27 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 
 ## Examples
 
-- **Default** (Content). A legend over a set of fields.
-- **Checkbox group** (Content). The same composition groups a set of checkboxes.
-- **Required** (State). Appends "(required)" in plain text when required fields are the minority; required announces the group to screen readers either way.
-- **Invalid** (State). One error message for the whole group, announced when it appears.
-- **Disabled** (State). Nothing in the group can be used, by a person or an agent. The rule: Disabled.
+- **Default** (Content). Use it to put one legend over related fields.
+- **Checkbox group** (Content). Use the same layout to group a set of checkboxes.
+- **Required** (State). The legend shows "(required)" when required fields are the minority, and screen readers hear it either way.
+- **Invalid** (State). The whole group fails validation, so one error message shows and is announced.
+- **Disabled** (State). No person or agent can use anything in the group. The rule: Disabled.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id of the fieldset. The legend and error ids derive from it. A generated id is used when omitted. |
+| **Options**: what you set | | | |
+| `style` | object | — | Inline style on the `<fieldset>`. |
+| `children` | node | — | The fields the legend groups. |
 | `legend` | node | — | Labels the fieldset's contents. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
+| `id` | string | — | Id of the fieldset. The legend and error ids derive from it. A generated id is used when omitted. |
+| `className` | string | `''` | Extra class on the `<fieldset>`, beside `plus-fieldset`. |
+| **State**: how it is now | | | |
 | `disabled` | bool | `false` | Disables the fieldset and every control inside it. |
 | `required` | bool | `false` | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `error` | node | — | One error for the group, announced when it appears, or read with the focused control when a blocked submit focuses the group. |
-| `children` | node | — | The fields the legend groups. |
-| `className` | string | `''` | Extra class on the `<fieldset>`, beside `plus-fieldset`. |
-| `style` | object | — | Inline style on the `<fieldset>`. |
 
 ## Variants
 

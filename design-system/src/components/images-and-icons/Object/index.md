@@ -20,12 +20,10 @@ Object: a fixed Font Awesome glyph that marks the kind of thing a row or referen
 
 ## Usage
 
-Use an `Object` icon (`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`,
-`GoalIcon` or `NoteIcon`) beside the name of the record it represents: a
-session in a list, a student in a reference, a note in a breadcrumb. Each kind is its
-own fixed Font Awesome Free glyph (`size` is `12` or `16`, and `label` defaults
-to the kind's name unless `label=""` marks it decorative) — there is no `icon`
-prop to swap it for another kind.
+Use `Object` icons beside the name of a record, such as a session in a list. It also marks a student in a reference or a note in a breadcrumb.
+
+Do: The Session glyph beside the session name.
+Don't: The Student glyph on a session.
 
 ## Alternatives
 
@@ -38,36 +36,26 @@ prop to swap it for another kind.
 
 ### Pick the component for the kind. {#pick-the-component-for-the-kind}
 
-`SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` and
-`NoteIcon` each draw a fixed glyph. Reach for the component that names the
-record rather than passing a custom glyph name.
-
-Do: The Session glyph beside the session name.
-Don't: The Student glyph on a session.
+Each component draws one fixed glyph. Choose the one that names the record, and never pass your own glyph name.
 
 ### Override `label` only when the default name does not fit. {#override-label-only-when-the-default-name-does-not-fit}
 
-Each kind defaults its accessible name to its kind ("Session", "Student"). Set
-`label=""` when the kind is already stated in visible text beside it, so
-assistive technology does not hear it twice.
+Each icon is named for its kind, such as "Session" or "Student". Set `label=""` when visible text beside it says the kind. Screen readers then hear it once.
 
 Do: An empty label when the kind is written beside it.
 Don't: Both the default name and the visible kind, so it reads twice.
 
 ### Keep the glyph at its kind and put status in `StatusTag`. {#keep-the-glyph-at-its-kind-and-put-status-in-statustag}
 
-Each kind has one glyph and one color. Do not swap the glyph to indicate workflow state; pair it with `StatusTag`.
+Each kind has one glyph and one color. Never swap the glyph to show workflow state. Pair it with `StatusTag`.
 
 Do: The kind stays a Session; the status goes in a Status tag.
 Don't: A second glyph to hint at a status.
 
 ## Accessibility
 
-- **Named by default.** Each icon's default `label` makes it `role="img"`
-  with that name, read by assistive technology.
-- **Decorative with an empty label.** `label=""` sets `aria-hidden="true"`
-  and drops the accessible name, for use beside visible text that already
-  names the kind.
+- **Named by default.** The default `label` makes each icon `role="img"` with that name.
+- **Decorative with an empty label.** `label=""` sets `aria-hidden="true"` and drops the name. Use it beside visible text that names the kind.
 
 ## Related
 
@@ -78,7 +66,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 ## Parts
 
-1. **Glyph.** A fixed Font Awesome Free glyph for the kind: session, student, reflection, lesson, goal or note.
+1. **Glyph.** One fixed Font Awesome Free glyph per kind: session, student, reflection, lesson, goal or note. No `icon` prop swaps it.
 2. **Size.** `12` or `16`, in the kind's accent color.
 
 ### States
@@ -87,6 +75,14 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | --- | --- |
 | Rest | The only state. An object icon is a picture, not a control. |
 | Hovered, pressed, focused, disabled | None. It sits beside the name of the thing, which carries any interaction. |
+
+## Setup
+
+```jsx
+import { SessionIcon } from '@/components';
+
+<SessionIcon label="" />
+```
 
 ### Tokens
 
@@ -104,15 +100,16 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 ## Examples
 
-- **Kinds** (Overview). Each kind is its own component — `SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon`, `NoteIcon` — not a shared component taking a glyph name.
-- **Sizes** (Size). `12` for inline text; `16` (the default) beside a title.
-- **Decorative** (Content). `label=""` marks the glyph decorative, for when the kind is already named beside it.
-- **Rest** (State). An object icon is a picture, not a control, so rest is its one state.
+- **Kinds** (Overview). Use the component named for the record: `SessionIcon`, `StudentIcon`, `ReflectionIcon`, `LessonIcon`, `GoalIcon` or `NoteIcon`.
+- **Sizes** (Size). Use `12` inline in text, and `16`, the default, beside a title.
+- **Decorative** (Content). Set `label=""` when the kind is already named beside the icon.
+- **Rest** (State). The only state, since an object icon is a picture and not a control.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `size` | enum | — | `12` or `16` (the default), in pixels. |
 | `label` | string | — | The accessible name. An empty string marks the glyph decorative. |
 | `testId` | string | — | — |

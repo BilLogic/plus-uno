@@ -352,7 +352,7 @@ export const ErrorState = {
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours of a session."
                 error="SMS alerts didn't save. Check your connection and try again."
-                control={<Switch checked={false} onCheckedChange={() => {}} />}
+                control={<Switch />}
             />
         </div>
     ),
@@ -473,7 +473,7 @@ export const Overflow = {
                 label={LONG_SCHOOL}
                 description={LONG_SENTENCE}
                 status={<StatusTag appearance="success">Connected</StatusTag>}
-                control={<Switch checked onCheckedChange={() => {}} />}
+                control={<Switch defaultChecked />}
             />
         </div>
     ),

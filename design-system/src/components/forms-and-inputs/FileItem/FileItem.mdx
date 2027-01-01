@@ -64,7 +64,11 @@ A file item is a fixed-height row for one chosen file or folder. People check it
 
 <ComponentExample of={FileItemStories.Queued} title="Queued" description={<>The file waits in line with a subtle clock, <code>Waiting</code> and a cancel X, so it does not look stalled.</>} />
 
+<ComponentExample of={FileItemStories.Uploading0} title="Uploading, just started" description={<>Nothing has transferred yet, so the row reads <code>Uploading · 0%</code>.</>} />
+
 <ComponentExample of={FileItemStories.Uploading40} title="Uploading" description={<>The file is transferring, so a <code>ProgressRing</code> and <code>Uploading · 40%</code> advance together beside a cancel X.</>} />
+
+<ComponentExample of={FileItemStories.Uploading80} title="Uploading, nearly done" description={<>The ring is almost closed and the row reads <code>Uploading · 80%</code>.</>} />
 
 <ComponentExample of={FileItemStories.DoneRemove} title="Done (remove)" description="The upload finished in an unsaved form, showing a file type icon, size, optional link and compact X." />
 

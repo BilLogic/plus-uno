@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { guardBoundaryMountFocus, isDocsView, keepDocsAtTop } from './docs-open-at-top.js';
+import { EXAMPLE_ATTRIBUTE, guardBoundaryMountFocus, isDocsView, keepDocsAtTop } from './docs-open-at-top.js';
 
 const docsWindow = (viewMode) => ({
     HTMLElement: window.HTMLElement,
@@ -53,6 +53,48 @@ describe('keepDocsAtTop', () => {
         rearm();
         el.focus({ preventScroll: false });
         expect(seen.pop()).toEqual({ preventScroll: true });
+    });
+
+    it('lets focus() into a component example only while the reader is using it', () => {
+        release = keepDocsAtTop(docsWindow('docs'));
+        const examples = [0, 1].map(() => {
+            const example = document.createElement('div');
+            example.setAttribute(EXAMPLE_ATTRIBUTE, '');
+            example.appendChild(document.createElement('button'));
+            document.body.append(example);
+            return example;
+        });
+        const [first, second] = examples.map((example) => example.firstChild);
+        try {
+            first.focus();
+            expect(seen).toEqual([]);
+            first.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+            first.focus();
+            expect(seen).toEqual([undefined]);
+            second.focus();
+            expect(seen).toEqual([undefined]);
+            // A press in what the example portaled, outside it, does not end its use.
+            document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+            first.focus();
+            expect(seen).toEqual([undefined, undefined]);
+        } finally {
+            examples.forEach((example) => example.remove());
+        }
+    });
+
+    it('takes back focus an example got without focus(), as autofocus does', () => {
+        HTMLElement.prototype.focus = original;
+        release = keepDocsAtTop(docsWindow('docs'));
+        const example = document.createElement('div');
+        example.setAttribute(EXAMPLE_ATTRIBUTE, '');
+        const inside = example.appendChild(document.createElement('input'));
+        document.body.append(example);
+        try {
+            original.call(inside);
+            expect(document.activeElement).toBe(document.body);
+        } finally {
+            example.remove();
+        }
     });
 
     it('removes the guard on release', () => {

@@ -24,9 +24,69 @@ Also asked as: page section, section header, card group, block, region.
 
 ## Usage
 
-Use `Section` when content has a heading, shares actions, shows or hides as a unit, or takes its own span of the grid; otherwise the content belongs to the Section above it. The header is the Section's, not the Table's: the title row names it and carries its actions, and the header rows under it hold the views, then Search and the filters, so switching views can swap a table for cards while the rows stay put.
+Use `Section` when content has a heading, shares actions, shows or hides as a unit, or takes its own span of the grid. Otherwise, the content belongs to the Section above it.
 
-A Section takes no fill and no pad, and has five parts: header, body, side, detail and footer. The detail is an inline expand, drawn as a sunken Card, that opens in place inside the Section and pushes the content below it down.
+Do: A card with its own title stands on its own in the page.
+Don't: A Section whose heading repeats its only card's title: two headings for one thing.
+
+### Header and parts
+
+A Section has five parts: header, body, side, detail and footer. The header spans the full width, and body and side split under it. It takes no fill and no pad. The header belongs to the Section, not the Table. So switching views can swap a table for cards while the header rows stay put.
+
+### Header rows
+
+A header has up to three rows, all on one 32 line. The rows are `--section-stack-sm` apart and `--section-stack-md` above the body.
+
+| Row | Holds |
+| --- | --- |
+| Title | Title and actions: usually one Primary, with a `…` Icon button (`appearance="default"`) beside it. |
+| Views | Views at the start and the format switch at the end. With no views, the row goes and the switch ends the Search row. |
+| Search | Search, then filter triggers reading "Field: value". With nothing to search or filter, the row goes. |
+
+- Show the title row when the page or active tab has several Sections, or the Section has actions. The title names the collection.
+- Give a lone Section with no actions `isTitleHidden`. Keep only the rows it needs, or no header at all. The title stays its heading and accessible name.
+- Show two or more views, never a lone pill.
+- Under page tabs, use no views row. Make a switch such as Status a quick filter after Search.
+- Every header control is 32. Buttons, Icon buttons and Filter buttons use default spacing. Search and text fields use compact spacing. A Tag beside them is 20.
+- A collapsible Search stays open while it holds text.
+- While loading, title, description, pills, actions, Search and triggers draw as skeleton shapes with no text. Nothing shows as disabled, and the height matches the loaded header.
+
+Each control's states live on its page: Icon button, Filter button and Tabs. For which filters a header takes, see Filtering. For search behavior, see Patterns.
+
+### Header filters
+
+- Applied filters are selected.
+- With Search, the row ends with the `count`, filtered or not. Reset filters joins it once a filter is on.
+- The Section cannot see what a Filter menu applies. Pass its `count` once a value is applied.
+- Use "Field: value" triggers for one to three categories. Put four or more in one Filter menu (`filterMenu`), never three triggers and More filters.
+- A trigger can open a list. Give its `filters` entry a `menu` that hands the trigger to a Popup select.
+- The header is always two lines. Search stays 240 wide, the triggers follow, and the count and Reset filters end the row.
+- When two or more triggers do not fit, they fold into one Filter button with the same triggers and Clear. With room again, they return.
+- Narrower still, Search fills up to the button, Reset filters drops and the count is only announced.
+- Under 768 page width, the triggers always fold. The Primary becomes an icon-only Icon button named by its text. Outside a Frame, the page counts as wide.
+- In a narrow Section, such as 600 wide, the title row stays one line and the format switch stays. Search takes row 3, and the triggers fold into one Filter button with a count.
+- A filter side shows "Reset filters" at the top and a count beside each category. Filtering has the tiers.
+
+### Rows selected
+
+The Dynamic table's head row becomes the bulk bar at its 40 height. It holds the part-ticked select-all, "3 selected", up to three subtle compact actions and a "…", all at the start. The checkboxes clear the selection, so it has no Clear. Common actions names the actions and their words.
+
+### Section with a table
+
+- A table spans its Section. Its first and last cells sit flush with the Section edge.
+- The record count ends the filter row, counting the same rows as the range in the footer.
+- The bulk bar never sits in the header, so the header rows stay put.
+- Empty and no results replace the whole table, column headers and footer too, so the header stays usable.
+- Loading and error states happen inside the table, under its head row.
+- Paging stays under the rows, inside the same Section.
+
+For which table to use, see Table.
+
+### Forms and details
+
+- A form under a page-level Section uses one Fieldset with its legend, in one column, on the Forms pattern.
+- Check a required field when it loses focus. Name the submit for its outcome and put it at the start under the last field.
+- Pointing at a detail's row lifts the whole Card, open or closed.
 
 ## Motion
 
@@ -42,8 +102,8 @@ Section reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For one object with an agreed shape, use `Card` inside a Section.
-- For a queue page or a quick look at a row from a table, use `Panel`.
-- For the page's own title, use `PageHeader`, with Sections under it; a page that is one form takes its title from a page-level Section instead (Forms).
+- For a queue page or a quick look at a table row, use `Panel`.
+- For the page's own title, use `PageHeader` with Sections under it.
 
 ## Best practices
 
@@ -51,16 +111,13 @@ Section reads these motion tokens and no literal duration or curve.
 
 **Checked:** Review
 
-A Section earns its own heading, its own actions or its own place in the grid. When its heading would repeat its only card's title, drop the Section and let the card stand on its own.
-
-Do: A card with its own title stands on its own in the page.
-Don't: A Section whose heading repeats its only card's title: two headings for one thing.
+Give a Section its own heading, actions or place in the grid. When its heading would repeat its only card's title, drop the Section.
 
 ### Put the title row first and the header rows under it. {#put-the-title-row-first-and-the-header-rows-under-it}
 
 **Checked:** Automatic
 
-The title row sits `--section-stack-sm` above the header rows, and the header sits `--section-stack-md` above the body. The title, the first pill's box and the first table row's box share one left edge; the pill's label and the first cell's text sit inside their boxes. Actions that do not fit beside the heading drop under it, still at the end of the row. At every width the two stay separate rows. In a narrow Section the filters fold into one Filter button and the views scroll sideways.
+Actions that do not fit beside the heading drop under it, still at the end of the row. At every width, the title row and header rows stay separate. In a narrow Section the filters fold into one Filter button and the views scroll sideways.
 
 Do: The title row first, the header rows under it, sharing one left edge.
 Don't: The title pushed into the views row: the heading and the pills fight for the start, and the description has nowhere to go.
@@ -69,7 +126,7 @@ Don't: The title pushed into the views row: the heading and the pills fight for 
 
 **Checked:** Review
 
-Actions sit at the end of the title row, More then the labeled Primary, whether or not the Section has views. The views row is for views and the format switch, the third for Search and filters, so an action there is a second home. A Section with actions therefore always shows its title row, and its title names the collection.
+Put actions at the end of the title row, whether or not the Section has views. An action in the views or Search row is a second home.
 
 Do: The actions at the end of the title row, with the views under it.
 Don't: Add students in the title row and again in the views row: one action, two homes.
@@ -78,13 +135,13 @@ Don't: Add students in the title row and again in the views row: one action, two
 
 **Checked:** Review
 
-Views are a fixed set the product defines, two or more: with one view the Section has no views row, and never a lone pill. The strip stays on one line and scrolls sideways when the pills do not fit. Under page tabs there is no views row, so the page keeps one tab system; a switch such as Status is a quick filter after Search.
+Views are a fixed set the product defines. The strip stays on one line and scrolls sideways when the pills do not fit. This keeps one tab system on a page with page tabs.
 
 ### Order the header: actions, then views and format, then Search and filters. {#order-the-header-actions-then-views-and-format-then-search-and-filters}
 
 **Checked:** Review
 
-The title row ends with More, then the labeled Primary, which is last. The views row holds the views at the start and the format switch at the end. The filters row holds a compact `SearchField` (`spacing="compact"`, and `isCollapsible` where the row is tight), then one to three filter triggers or one Filter menu; a trigger that opens a list takes a `menu`. More is an Icon button at `appearance="default"` with a Tooltip. Fold extras into More.
+End the title row with More, then the labeled Primary. Lead the filter row with a compact `SearchField` (`spacing="compact"`, `isCollapsible` where tight). More is an Icon button at `appearance="default"` with a Tooltip. Fold extra actions into it.
 
 Do: More and the labeled Primary in the title row; the format switch ends the views row; Search, then the filter, lead the filters row.
 Don't: Five controls in no order, the Primary first, a second labeled button and a Filter icon in the title row: fold extras into More and give the filter its own row.
@@ -93,25 +150,25 @@ Don't: Five controls in no order, the Primary first, a second labeled button and
 
 **Checked:** Automatic
 
-The part-ticked select-all, the count of selected rows, then the actions, all at the start. The checkboxes clear the selection, so the bar carries no Cancel. Only rows still in the table count as selected. Selected rows take the selected fill and the header rows stay put. Only the Dynamic table selects rows.
+The bar carries no Cancel. Only rows still in the table count as selected. Selected rows take the selected fill, and the header rows stay put. Only the Dynamic table selects rows.
 
 ### Drop the Filter icon while a filter side shows. {#drop-the-filter-icon-while-a-filter-side-shows}
 
 **Checked:** Review
 
-Each control has one home. The Filter button returns with its count once the side hides, below `SECTION_DETAIL_FLOOR`. Your screen hides the side and brings the button back; the Section does not.
+Each control has one home. The Filter button returns with its count once the side hides, below `SECTION_DETAIL_FLOOR`.
 
 ### Use a Section detail as an inline expand, never on a queue page. {#use-a-section-detail-as-an-inline-expand-never-on-a-queue-page}
 
 **Checked:** Review
 
-A **Section detail** is an inline expand: a row or card opens in place inside its Section and pushes the content below it down. It is never the detail view on a queue page — a queue page opens a floating `Panel` over the list instead, and the record opens on demand.
+A **Section detail** opens a row or card in place and pushes the content below it down. On a queue page, open a floating `Panel` over the list instead, on demand.
 
 ### Keep the footer for paging and "View all". {#keep-the-footer-for-paging-and-view-all}
 
 **Checked:** Review
 
-A form's submit sits at the start under its last field. It never goes in the Section footer, and never in a Card footer, which holds only a link or a compact pair with no Primary.
+Keep a form's submit out of the Section footer and any Card footer. A Card footer holds only a link or a compact pair with no Primary.
 
 Do: The submit under the last field; the Section footer is for paging and "View all".
 Don't: Cancel and Save in the Section footer, away from the fields they commit.
@@ -120,7 +177,7 @@ Don't: Cancel and Save in the Section footer, away from the fields they commit.
 
 **Checked:** Review
 
-A padded box with a fill is a Card. A Section takes no fill and no pad, so a part that stands apart from its neighbor, such as a detail, is a sunken Card.
+A padded box with a fill is a Card. A part that stands apart from its neighbor, such as a detail, is a sunken Card.
 
 ### Nest a Section once at most. {#nest-a-section-once-at-most}
 
@@ -128,11 +185,13 @@ A padded box with a fill is a Card. A Section takes no fill and no pad, so a par
 
 A subsection is an h3. A Section that already has views holds subsections without them.
 
-The table's empty state replaces the whole table, by the Empty pattern; elevation and fills follow Elevation.
+The table's empty state follows the Empty pattern. Elevation and fills follow Elevation.
 
 ### Put nothing between the Section header and a table's head row. {#put-nothing-between-the-section-header-and-a-table-s-head-row}
 
 **Checked:** Review
+
+A table has no toolbar of its own.
 
 Do: Search and filters live in the Section header rows, with the record count at the end of the Search row; the head row follows directly.
 Don't: A second toolbar sits between the Section header and the head row; the table has no toolbar of its own.
@@ -148,12 +207,18 @@ Don't: Two tables share one Section and one header; search and filters no longer
 
 ## Accessibility
 
+| Key | Result |
+| --- | --- |
+| Esc in Search | Clears the field. A second Esc closes a collapsible Search. |
+| Enter or Space on the detail button | Opens or closes the detail. |
+| Escape inside an open detail | Closes it and returns focus to its button. |
+
 - **Reset filters hands focus to the first filter** once the button is gone.
 - The title is a heading whose level follows nesting: h2 for a Section, h3 for a subsection. With a custom header the title stays in the page, hidden from sight.
-- The pill views are a tablist; the selected tab says which rows the body shows. Views swap in place.
+- The pill views are a tablist, and the selected tab says which rows the body shows. Views swap in place.
 - Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A filter that is on is heard in its name.
-- The table announces a selection politely, "2 selected", and the bulk bar's actions follow the select-all checkbox in the tab order.
-- The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button. Closing keeps what was typed in it, hidden and out of reach until it opens again.
+- The table announces a selection politely, "2 selected". The bulk bar's actions follow the select-all checkbox in the tab order.
+- The detail is a collapsible region named by its title. Closing keeps what was typed in it, hidden and out of reach until it opens again.
 
 ## Related
 
@@ -168,7 +233,7 @@ Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Popup`
 
 ## Types
 
-Each Section type combines a header and body, with an optional side or detail. These are starting layouts of the same component.
+Each type is a starting layout of the same component: a header and body, with an optional side or detail.
 
 - **List.** The views alone, one table, paging. The default for an area page.
 - **Detail.** A list with a detail that opens an item in place.
@@ -181,23 +246,48 @@ Each Section type combines a header and body, with an optional side or detail. T
 
 ## Anatomy
 
-A Section with its header rows, a detail and a footer. The title, the first pill's box and the first table row's box share one left edge; the pill's label and the first cell's text sit inside their boxes.
+This Section has header rows, a detail and a footer. The title, the first pill's box and the first table row's box share one left edge. The pill label and first cell text sit inside their boxes.
 
-1. **Title row.** The h2, an optional one-line description, and the actions at the end: More and the labeled Primary. It shows when the page or tab has several Sections, or when the Section has actions.
-2. **Header rows** (optional). Row 2 holds the pill views, two or more, at the start and the format switch at the end. Row 3 holds Search, then one to three filter triggers or one Filter menu.
+1. **Title row.** The h2, an optional one-line description and, at the end, More and the labeled Primary.
+2. **Header rows** (optional). Row 2 holds the views and format switch. Row 3 holds Search, then the filters.
 3. **Body.** A Table, a card grid, a list, a form or subsections. A Table's head row follows the header rows with nothing between.
-4. **Detail** (optional). An inline expand, drawn as a sunken Card, that opens in place inside the Section and pushes the content below it down. Never use it for a queue page, which opens a floating `Panel` over the list.
+4. **Detail** (optional). An inline expand inside the Section, drawn as a sunken Card.
 5. **Footer** (optional). Paging or "View all".
 
 ## Width behavior
 
-Drag the width through 960 and 768. From 960 the filter side sits at the start. Below it the side hides and the Filter button returns with its count; pressing it gives the filters the Section's whole width, and "Show results" goes back. The screen that sets the side does this; the Section does not do it for you. The title row and the header rows stay separate rows at every width.
+Drag the width through 960 and 768. From 960, the filter side sits at the start. Below 960, the side hides and the Filter button returns with its count. Pressing it gives the filters the Section's whole width, and "Show results" goes back. The title row and header rows stay separate at every width.
 
 ## Key states
 
-- **Empty, in a table.** The empty state replaces the whole table, column headers and footer too, and offers "Reset filters". The rule is the Empty pattern's.
+- **Empty, in a table.** When nothing matches, the empty state replaces the whole table and offers "Reset filters".
 
-Loading, errors and the search field follow their patterns and components: Loading, Errors and Search, listed in Patterns.
+Loading, errors and search follow the Loading, Errors and Search patterns, listed in Patterns.
+
+## Setup
+
+```jsx
+import { Section, Button } from '@/components';
+
+<Section title="Upcoming sessions" actions={<Button appearance="primary" text="Add session" />}>
+    {table}
+</Section>
+```
+
+- The screen that sets a filter side hides it and brings the Filter button back. The Section does not do this.
+- `side` sits at the end, so set a filter side at the start inside the body.
+
+### Sizes
+
+| Token | Used for |
+| --- | --- |
+| `--section-stack-sm` | Title row to header rows, and between the rows: 8. |
+| `--section-stack-md` | Header to body; body to footer. |
+| `--section-stack-lg` | Between subsections. |
+| `--section-min-width-main`, `--section-min-width-side` | The main and side columns of a split. |
+| `--card-pad`, `--card-radius` | The detail, which is a sunken Card, on `--ds-surface-sunken`. Pointing at its row lifts it as a clickable Card lifts: `--ds-surface-raised` with `--ds-shadow-raised`, and `--ds-surface-raised-pressed` while pressed. |
+| `--heading-md`, `--heading-sm` | A Section title (20) and a subsection title (16). |
+| `--body-default` | The description under the title: 14. |
 
 ## Slots
 
@@ -223,18 +313,6 @@ Loading, errors and the search field follow their patterns and components: Loadi
 
 The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, and the Section holds nothing for it: Dynamic table.
 
-## Sizes
-
-| Token | Used for |
-| --- | --- |
-| `--section-stack-sm` | Title row to header rows, and between the rows: 8. |
-| `--section-stack-md` | Header to body; body to footer. |
-| `--section-stack-lg` | Between subsections. |
-| `--section-min-width-main`, `--section-min-width-side` | The main and side columns of a split. |
-| `--card-pad`, `--card-radius` | The detail, which is a sunken Card, on `--ds-surface-sunken`. Pointing at its row lifts it as a clickable Card lifts: `--ds-surface-raised` with `--ds-shadow-raised`, and `--ds-surface-raised-pressed` while pressed. |
-| `--heading-md`, `--heading-sm` | A Section title (20) and a subsection title (16). |
-| `--body-default` | The description under the title: 14. |
-
 ## Content guidelines
 
 | Do | Don't |
@@ -246,61 +324,64 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 
 ## Examples
 
-- **Full** (Header rows). Title and actions, views and the format switch, then Search and three triggers.
-- **Filters applied** (Header rows). Applied triggers take the selected state; the row ends with the count and Reset filters.
-- **No views** (Header rows). Row 2 goes; the format switch joins the end of row 3.
-- **Views only** (Header rows). Nothing to search or filter, so row 3 goes.
-- **Title hidden** (Header rows). With one Section on the page and no actions, the page title is enough. The title stays as the Section's heading and accessible name but is not drawn, so the Section starts at its header rows. Pages with several Sections, and a Section with actions, keep the title row.
-- **Loading** (Header rows). The title, description, pills, actions, Search and triggers draw as skeleton shapes at their real size and position, with no text and nothing shown as disabled. The loaded header, above, is the same height.
-- **Many filters** (Header rows). Four or more categories go in one Filter menu after Search, never three triggers and More filters. Pass the count once a value is applied, and the row ends with it and Reset filters.
-- **Folded filters** (Header rows). When the triggers do not fit beside Search they fold into one Filter button that holds them; with room again they return beside Search.
-- **Rows selected** (Header rows). The header stays. The Dynamic table's head row becomes the bulk bar at its 40 height: the part-ticked select-all, "3 selected", up to three subtle compact actions and a …, all at the start. The checkboxes clear it, so it has no Clear. Which actions go in the bar, and their words, are the Common actions pattern.
-- **Narrow** (Header rows). At 600 wide the Primary is an icon-only primary Icon button named by its text, so the title row stays one row. The views scroll sideways and the format switch stays; Search takes row 3 and the triggers fold into one Filter button with a count.
-- **Subsection** (Header rows). Any header nests once. The title drops to the subsection size and its primary acts on it alone.
-- **Header combinations** (Header rows). Every case from the real Page header and Section: S1–S6 with several Sections, O1–O9 with one, and the modifiers M1–M3.
-- **Search** (Header rows). The Search field, a collapsible compact `SearchField`, grows left into a field. Esc clears it, a second Esc closes it, and it stays open while it holds text.
-- **Side at the end** (Side and detail). A summary beside the body with no fill. The header spans the full width; body and side split under it.
-- **Filter side at the start** (Side and detail). When filtering is the main job: "Reset filters" at the top and a count beside each category. The tiers are the Filtering pattern.
-- **Detail** (Side and detail). An inline expand: the disclosure row opens in place inside the Section and pushes the content below it down. Pointing at the row lifts the whole Card, open or closed. Queue pages open a floating Panel over the list instead.
-- **Header and table** (Section with a table). The Section header carries the title, the action, Search, the filters and the count; the table spans the Section under it and keeps no toolbar of its own.
+- **Full** (Header rows). Use every row when the Section has actions, views, search and filters.
+- **Filters applied** (Header rows). Once a filter is on, its trigger is selected and the row ends with the count and Reset filters.
+- **No views** (Header rows). With fewer than two views, the format switch moves to the Search row.
+- **Views only** (Header rows). With nothing to search or filter, the Search row goes.
+- **Title hidden** (Header rows). With one Section and no actions, hide the title and start at the header rows.
+- **Loading** (Header rows). While loading, skeleton shapes hold each control at its real size and position.
+- **Many filters** (Header rows). With four or more categories, put one Filter menu after Search.
+- **Folded filters** (Header rows). When triggers do not fit beside Search, they fold into one Filter button.
+- **Rows selected** (Header rows). While rows are selected, the Dynamic table's head row becomes the bulk bar.
+- **Narrow** (Header rows). At 600 wide, the Primary is icon-only, views scroll and the filters fold.
+- **Subsection** (Header rows). Nest a header once when a part needs its own title and primary.
+- **Header combinations** (Header rows). Compare every real case: S1–S6 with several Sections, O1–O9 with one, and modifiers M1–M3.
+- **Search** (Header rows). Use a collapsible compact `SearchField`, which grows left into a field.
+- **Side at the end** (Side and detail). Use a side with no fill for a summary beside the body.
+- **Filter side at the start** (Side and detail). Use it when filtering is the main job.
+- **Detail** (Side and detail). Use a detail to open an item in place, pushing the content below it down.
+- **Header and table** (Section with a table). Use a Section header for the title, action, Search and filters of the table under it.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id set on the section element. |
+| **Options**: what you set | | | |
+| `layout` | enum | `'single'` | Body layout: the content alone, content beside `side`, or stacked subsections |
+| `spacing` | enum | `'default'` | Space between the header, the body and the footer (Section/stack tokens); `default` is the Figma value |
+| `style` | object | — | Inline styles on the section element. |
 | `title` | node | — | Section title: an h2 at Heading/medium 20, or an h3 at Heading/small 16 inside another section |
 | `description` | node | — | Optional description under the title, Body/default |
+| `children` | node | — | Content slot; with `layout="split"`, the main column |
 | `actions` | node | — | Actions slot, aligned to the end of the title row: More (an IconButton at `appearance="default"`), then the labeled Primary, last. Actions live only here, so a Section with actions shows its title row. Under 768 a primary Button with an `iconBefore` draws as an icon-only primary IconButton named by its text, keeping its other props, so the title row stays one row. The Primary must be a `Button` placed directly here, or inside a Fragment; a component that renders one is not folded. |
 | `header` | node | — | Free-form header in place of title and description (header type `custom`) |
-| `type` | enum | — | Header type: `default` (title and description) or `custom` (your own `header`). Read from the slots when left off. |
 | `views` | node | — | Row 2, at the start: the views, Tabs in the pill appearance, two or more of them; with one view leave the slot empty. Under page tabs there is no views row: a switch such as Status is a quick filter after Search. It scrolls sideways when it does not fit. Tabs here make the content below their tab panel. |
 | `format` | node | — | Row 2, at the end: the format switch (Table / Cards), a `SegmentedControl`. With no `views` it moves to the end of row 3. |
 | `search` | node | — | Row 3, at the start: the Search field at compact spacing, which draws 32. |
 | `filters` | arrayOf | — | Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button, never three and a "More filters". Two or more fold the same way under 768, or when they do not fit beside Search; the button calls `onOpenFilters` if given, and otherwise opens these same triggers in a menu. |
 | `filterMenu` | node | — | Row 3, after Search, in place of `filters`: one `FilterMenu`, for four or more filter categories. Its Filter icon button is the one trigger at every width. The Section cannot see what the menu applies, so pass `count` once a value is applied: the row then ends with the count and Reset filters. |
 | `count` | node | — | Row 3, at the end: how many rows match, such as "3 of 12". The count ends the Search row whenever Search is present, zero included; Reset filters joins it once a filter is applied. |
-| `onClearAll` | func | — | Runs when "Reset filters" is pressed. The button shows once a filter is applied. |
-| `hasNoMatches` | bool | `false` | True while the content is a No matches empty state, which offers its own "Reset filters": the header hides its button so one control remains. |
-| `onOpenFilters` | func | — | Runs when the one Filter button is pressed: a narrow Section's, or the fold of four or more `filters`. |
-| `isLoading` | bool | `false` | Draws a skeleton shape at each header control's real size and position, with no text, and marks the section busy |
-| `layout` | enum | `'single'` | Body layout: the content alone, content beside `side`, or stacked subsections |
 | `side` | node | — | Side column of `layout="split"` |
 | `footer` | node | — | Footer, for "View all" or paging only; aligned to the end |
 | `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down. Closing keeps what was typed inside; give it the record's `key` when it can show another record. |
 | `detailTitle` | node | — | Title on the detail disclosure button; also names the detail region |
 | `detailDescription` | node | — | Optional description on the detail disclosure button |
 | `detailFooter` | node | — | Detail footer, such as "Open full review" |
-| `detailOpen` | bool | — | Controlled open state of the inline detail expand |
-| `defaultDetailOpen` | bool | `false` | Whether an uncontrolled inline detail expand starts open |
-| `onDetailOpenChange` | func | — | Called with the next open boolean when the inline detail expand toggles |
 | `level` | enum | — | `page` makes the title the page's h1 at Heading/xxlarge 32, on a page that is one form only (Forms pattern); by default it nests one level down |
-| `spacing` | enum | `'default'` | Space between the header, the body and the footer (Section/stack tokens); `default` is the Figma value |
 | `isTitleHidden` | bool | `false` | Hides the title visually and keeps it as the Section's heading and accessible name. Set it when the page (or the active page tab) has one Section with no actions: the page title is enough, so the Section starts at the rows it needs. Several Sections, or a Section with actions, show the title row. |
 | `named` | bool | `false` | Makes the section a region named by its title, for a section that stands apart as a landmark |
+| `id` | string | — | Id set on the section element. |
+| `type` | enum | — | Header type: `default` (title and description) or `custom` (your own `header`). Read from the slots when left off. |
 | `className` | string | `''` | Extra class names added to the section element beside the component's own. |
-| `style` | object | — | Inline styles on the section element. |
-| `children` | node | — | Content slot; with `layout="split"`, the main column |
+| **State**: how it is now | | | |
+| `hasNoMatches` | bool | `false` | True while the content is a No matches empty state, which offers its own "Reset filters": the header hides its button so one control remains. |
+| `isLoading` | bool | `false` | Draws a skeleton shape at each header control's real size and position, with no text, and marks the section busy |
+| `detailOpen` | bool | — | Controlled open state of the inline detail expand |
+| `defaultDetailOpen` | bool | `false` | Whether an uncontrolled inline detail expand starts open |
+| **Events**: what changes it | | | |
+| `onClearAll` | func | — | Runs when "Reset filters" is pressed. The button shows once a filter is applied. |
+| `onOpenFilters` | func | — | Runs when the one Filter button is pressed: a narrow Section's, or the fold of four or more `filters`. |
+| `onDetailOpenChange` | func | — | Called with the next open boolean when the inline detail expand toggles |
 
 ## Variants
 

@@ -20,20 +20,10 @@ Also asked as: field error, helper error, inline error, form validation.
 
 ## Usage
 
-Use `InlineMessage` for a note that explains or qualifies something right
-beside it, such as why a field is required or what a score means, without
-taking up space until someone asks. Pass `defaultOpen` when the message popup
-should start open on first render. It is built on `Popup`, so placement,
-dismissal and focus return are shared with every other popup in the system.
+Use `InlineMessage` for a note that explains or qualifies something beside it, such as why a field is required or what a score means. The note takes no space until someone asks.
 
-### Appearance guidance
-
-| Appearance | When to use |
-| --- | --- |
-| Info | The default, for a neutral explanation. |
-| Warning | The note is cautionary: say what happens if they proceed. |
-| Danger | The note explains something that failed or is blocked. |
-| Success | The note confirms an outcome. |
+Do: Write one short sentence.
+Don't: Don't put a paragraph beside a field.
 
 ## Motion
 
@@ -46,7 +36,7 @@ InlineMessage reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a message that belongs to a page or section and should always be visible, use `SectionMessage`.
+- For a message that belongs to a page or section and always shows, use `SectionMessage`.
 - For a short plain-text label on hover or focus over a control, use `Tooltip`.
 
 ## Best practices
@@ -56,22 +46,19 @@ InlineMessage reads these motion tokens and no literal duration or curve.
 Info for a neutral note; danger only when something failed. The icon is a
 second cue, not a style choice.
 
-Do: Info for a neutral note.
-Don't: Danger for a neutral note.
+Do: Use info for a neutral note.
+Don't: Don't use danger for a neutral note.
 
 ### Keep an InlineMessage to one short line. {#keep-an-inlinemessage-to-one-short-line}
 
 It opens in a small popup over the page, to be read at a glance. Longer help belongs in the page.
 
-Do: One short sentence.
-Don't: A paragraph beside a field.
-
 ### Show one InlineMessage per field. {#show-one-inlinemessage-per-field}
 
 Two messages on one field leave no clear next step.
 
-Do: A single message.
-Don't: An info note and a warning together.
+Do: Show a single message.
+Don't: Don't pair an info note with a warning.
 
 ### Write the InlineMessage label as the question its popup answers. {#write-the-inlinemessage-label-as-the-question-its-popup-answers}
 
@@ -81,12 +68,15 @@ accessible name and its tooltip. Write "Why this field is required", not
 
 ## Accessibility
 
-- **The trigger is a real button.** It is reached with Tab and opens with
-  Enter or Space, same as any `IconButton`.
-- **`label` is required.** It is the trigger's only accessible name; a vague
-  label like "info" tells a screen reader nothing about what the popup holds.
-- **Focus and dismissal follow `Popup`.** Opening moves focus into the popup;
-  Escape or a click outside closes it and returns focus to the trigger.
+| Key | Result |
+| --- | --- |
+| Tab | Reaches the trigger. |
+| Enter or Space | Opens the popup and moves focus into it. |
+| Escape | Closes the popup and returns focus to the trigger. |
+
+- **The trigger is a real button.** It behaves like any `IconButton`.
+- **`label` is required.** It is the trigger's only accessible name. A vague label like "info" tells a screen reader nothing about the popup.
+- **Focus and dismissal follow `Popup`.** A click outside also closes it and returns focus to the trigger.
 
 ## Related
 
@@ -98,18 +88,30 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `NotificationItem`
 ## Parts
 
 1. **Trigger.** A subtle, compact icon button with the appearance's filled icon in its color, named by `label`.
-2. **Popup.** Opens on press — or on first render with `defaultOpen` — with a `title`, optional `secondaryText` and body `children`, positioned by `placement`.
+2. **Popup.** Opens on press, or on first render with `defaultOpen`. It holds a `title`, optional `secondaryText` and body `children`, positioned by `placement`.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | The icon in its appearance color; the popup closed. |
-| Hovered | The subtle neutral fill behind the icon button. |
-| Pressed | A stronger neutral fill. |
-| Focused | Shows the focus ring on the trigger for keyboard focus; see Border. |
+| Rest | The icon shows in its appearance color, with the popup closed. |
+| Hovered | The subtle neutral fill appears behind the icon button. |
+| Pressed | The fill turns a stronger neutral. |
+| Focused | A focus ring shows on the trigger for keyboard focus; see Border. |
 | Disabled | Not supported. |
-| Open | The Popup is shown with its own fill, shadow and radius. |
+| Open | The Popup shows with its own fill, shadow and radius. |
+
+## Setup
+
+```jsx
+import { InlineMessage } from '@/components';
+
+<InlineMessage label="What this score means" title="Why this matters">
+    Sessions are scored on the rubric agreed at intake.
+</InlineMessage>
+```
+
+`defaultOpen` opens the popup on first render. `placement` sets where it opens. It is built on `Popup`, so placement, dismissal and focus return match every other popup.
 
 ### Tokens
 
@@ -133,28 +135,31 @@ The popup surface is Popup's; see `Popup`.
 
 ## Examples
 
-- **Info** (Appearance). The default, for a neutral explanation. Press the icon to open the popup.
-- **Warning** (Appearance). A note that is cautionary, with the warning icon.
-- **Danger** (Appearance). A note about something that is blocked or failed, with the danger icon.
-- **Success** (Appearance). A note that confirms something, with the success icon.
-- **Secondary text** (Behavior). secondaryText adds a second line under the title, such as what to try instead.
-- **Rest** (State). An icon trigger named by its label, popup closed.
+- **Info** (Appearance). The default: use it for a neutral explanation, and press the icon to open the popup.
+- **Warning** (Appearance). Use it for a cautionary note, with the warning icon.
+- **Danger** (Appearance). Use it when something is blocked or failed, with the danger icon.
+- **Success** (Appearance). Use it to confirm an outcome, with the success icon.
+- **Secondary text** (Behavior). Add secondaryText for a second line under the title, such as what to try instead.
+- **Rest** (State). At rest, the icon trigger is named by its label, and the popup is closed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `appearance` | enum | `'info'` | The trigger's icon and tint. |
+| `placement` | enum | `'bottom-start'` | Where the popup opens relative to the trigger. |
 | `label` | string (required) | — | The trigger icon's accessible name and tooltip. Required: it is the only visible part before the popup opens. |
 | `title` | node | — | Bolded first line of the popup. |
-| `secondaryText` | node | — | A second line, when the title alone does not say enough. |
-| `placement` | enum | `'bottom-start'` | Where the popup opens relative to the trigger. |
-| `defaultOpen` | bool | `false` | Whether the message popup starts open. |
-| `open` | bool | — | Controls whether the popup is open. Pair with `onOpenChange`. |
-| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. |
 | `children` | node | — | The popup's body content. |
+| `secondaryText` | node | — | A second line, when the title alone does not say enough. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |
+| **State**: how it is now | | | |
+| `defaultOpen` | bool | `false` | Whether the message popup starts open. |
+| `open` | bool | — | Controls whether the popup is open. Pair with `onOpenChange`. |
+| **Events**: what changes it | | | |
+| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details, `onOpenChange(isOpen, details)`, when a press, Escape or an outside press changes it. `details.cancel()` keeps the popup as it is. |
 
 ## Variants
 

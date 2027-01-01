@@ -57,22 +57,44 @@ const calloutCanvas = {
 };
 const calloutCanvasTall = { ...calloutCanvas, minHeight: '480px' /* demo frame */ };
 
+/**
+ * A spotlight that starts open and closes on Dismiss, Escape or one of its actions,
+ * and opens again from its target. A press elsewhere on the docs page leaves it open.
+ */
+const Tour = ({ target, canvas = calloutCanvas, primaryAction, secondaryAction, onOpenChange, ...props }) => {
+    const [open, setOpen] = useState(true);
+    const closes = (action) => (action && !action.props.href
+        ? React.cloneElement(action, { onClick: () => setOpen(false) })
+        : action);
+    return (
+        <SpotlightProvider>
+            <div style={canvas}>
+                <SpotlightTarget>{React.cloneElement(target, { onClick: () => setOpen(true) })}</SpotlightTarget>
+                <Spotlight
+                    {...props}
+                    open={open}
+                    onOpenChange={(next, details) => {
+                        if (details?.reason !== 'outside-press') setOpen(next);
+                        onOpenChange?.(next, details);
+                    }}
+                    primaryAction={closes(primaryAction)}
+                    secondaryAction={closes(secondaryAction)}
+                />
+            </div>
+        </SpotlightProvider>
+    );
+};
+
 export const Basic = () => (
-    <SpotlightProvider>
-        <div style={calloutCanvas}>
-            <SpotlightTarget>
-                <Button id="spotlight-target-basic" text="Create" />
-            </SpotlightTarget>
-            <Spotlight
-                headline="Create a new board"
-                stepCount="1 of 3"
-                primaryAction={<SpotlightAction appearance="primary">Next</SpotlightAction>}
-                secondaryAction={<SpotlightAction appearance="secondary">Skip</SpotlightAction>}
-            >
-                Start a new board from here.
-            </Spotlight>
-        </div>
-    </SpotlightProvider>
+    <Tour
+        target={<Button id="spotlight-target-basic" text="Create" />}
+        headline="Create a new board"
+        stepCount="1 of 3"
+        primaryAction={<SpotlightAction appearance="primary">Next</SpotlightAction>}
+        secondaryAction={<SpotlightAction appearance="secondary">Skip</SpotlightAction>}
+    >
+        Start a new board from here.
+    </Tour>
 );
 
 Basic.play = async () => {
@@ -86,45 +108,38 @@ Basic.play = async () => {
 };
 
 export const WithMedia = () => (
-    <SpotlightProvider>
-        <div style={calloutCanvasTall}>
-            <SpotlightTarget><Button text="Session prep" /></SpotlightTarget>
-            <Spotlight
-                headline="See session prep in action"
-                media={(
-                    <svg
-                        viewBox="0 0 295 135"
-                        aria-hidden="true"
-                        style={{ width: '100%', height: '100%', display: 'block', background: 'var(--ds-surface-raised)' }}
-                    >
-                        <rect x="20" y="20" width="140" height="14" rx="4" fill="var(--ds-background-brand-subtlest)" />
-                        <rect x="20" y="46" width="255" height="10" rx="4" fill="var(--ds-background-neutral)" />
-                        <rect x="20" y="64" width="215" height="10" rx="4" fill="var(--ds-background-neutral)" />
-                        <rect x="20" y="88" width="96" height="26" rx="6" fill="var(--ds-background-brand-bold)" />
-                        <rect x="124" y="88" width="84" height="26" rx="6" fill="var(--ds-background-neutral)" />
-                    </svg>
-                )}
-                primaryAction={<SpotlightAction appearance="primary">Got it</SpotlightAction>}
+    <Tour
+        target={<Button text="Session prep" />}
+        canvas={calloutCanvasTall}
+        headline="See session prep in action"
+        media={(
+            <svg
+                viewBox="0 0 295 135"
+                aria-hidden="true"
+                style={{ width: '100%', height: '100%', display: 'block', background: 'var(--ds-surface-raised)' }}
             >
-                A short preview of the session prep view.
-            </Spotlight>
-        </div>
-    </SpotlightProvider>
+                <rect x="20" y="20" width="140" height="14" rx="4" fill="var(--ds-background-brand-subtlest)" />
+                <rect x="20" y="46" width="255" height="10" rx="4" fill="var(--ds-background-neutral)" />
+                <rect x="20" y="64" width="215" height="10" rx="4" fill="var(--ds-background-neutral)" />
+                <rect x="20" y="88" width="96" height="26" rx="6" fill="var(--ds-background-brand-bold)" />
+                <rect x="124" y="88" width="84" height="26" rx="6" fill="var(--ds-background-neutral)" />
+            </svg>
+        )}
+        primaryAction={<SpotlightAction appearance="primary">Got it</SpotlightAction>}
+    >
+        A short preview of the session prep view.
+    </Tour>
 );
 
 export const LinkAction = () => (
-    <SpotlightProvider>
-        <div style={calloutCanvas}>
-            <SpotlightTarget><Button text="Session guide" /></SpotlightTarget>
-            <Spotlight
-                headline="Read the session guide"
-                primaryAction={<SpotlightAction appearance="primary" href="#session-guide">Learn more</SpotlightAction>}
-                id="spotlight-link-action"
-            >
-                Follow the step-by-step guide on this page.
-            </Spotlight>
-        </div>
-    </SpotlightProvider>
+    <Tour
+        target={<Button text="Session guide" />}
+        headline="Read the session guide"
+        primaryAction={<SpotlightAction appearance="primary" href="#session-guide">Learn more</SpotlightAction>}
+        id="spotlight-link-action"
+    >
+        Follow the step-by-step guide on this page.
+    </Tour>
 );
 
 LinkAction.play = async () => {
@@ -133,18 +148,10 @@ LinkAction.play = async () => {
 };
 
 export function Dismissible() {
-    const [isOpen, setIsOpen] = useState(true);
     return (
-        <SpotlightProvider>
-            <div style={calloutCanvas}>
-                <SpotlightTarget><Button text="Session tips" /></SpotlightTarget>
-                {isOpen && (
-                    <Spotlight headline="Warm-up notes added" onOpenChange={(open) => !open && setIsOpen(false)}>
-                        See what your student practiced before the session. Select the close button to dismiss it.
-                    </Spotlight>
-                )}
-            </div>
-        </SpotlightProvider>
+        <Tour target={<Button text="Session tips" />} headline="Warm-up notes added">
+            See what your student practiced before the session. Select the close button to dismiss it.
+        </Tour>
     );
 }
 
@@ -223,35 +230,27 @@ export const Interactive = {
         secondaryActionText: 'Skip',
     },
     render: ({ primaryActionText, secondaryActionText, ...args }) => (
-        <SpotlightProvider>
-            <div style={calloutCanvas}>
-                <SpotlightTarget><Button text="Create" /></SpotlightTarget>
-                <Spotlight
-                    {...args}
-                    primaryAction={<SpotlightAction appearance="primary">{primaryActionText}</SpotlightAction>}
-                    secondaryAction={secondaryActionText ? <SpotlightAction appearance="secondary">{secondaryActionText}</SpotlightAction> : undefined}
-                />
-            </div>
-        </SpotlightProvider>
+        <Tour
+            {...args}
+            target={<Button text="Create" />}
+            primaryAction={<SpotlightAction appearance="primary">{primaryActionText}</SpotlightAction>}
+            secondaryAction={secondaryActionText ? <SpotlightAction appearance="secondary">{secondaryActionText}</SpotlightAction> : undefined}
+        />
     ),
 };
 
 /* ------------------------------------------------------------------- states */
 
 const StateSpotlight = ({ headline }) => (
-    <SpotlightProvider>
-        <div style={calloutCanvas}>
-            <SpotlightTarget><Button text="Create" /></SpotlightTarget>
-            <Spotlight
-                headline={headline}
-                stepCount="1 of 3"
-                primaryAction={<SpotlightAction appearance="primary">Next</SpotlightAction>}
-                secondaryAction={<SpotlightAction appearance="secondary">Skip</SpotlightAction>}
-            >
-                Start a new board from here.
-            </Spotlight>
-        </div>
-    </SpotlightProvider>
+    <Tour
+        target={<Button text="Create" />}
+        headline={headline}
+        stepCount="1 of 3"
+        primaryAction={<SpotlightAction appearance="primary">Next</SpotlightAction>}
+        secondaryAction={<SpotlightAction appearance="secondary">Skip</SpotlightAction>}
+    >
+        Start a new board from here.
+    </Tour>
 );
 // ui-sdk renders into document.body, outside canvasElement, and
 // every story on a docs page portals its own popup, so each story names its popup

@@ -20,7 +20,10 @@ Also asked as: multi-select, checklist, tick box.
 
 ## Usage
 
-Use `Checkbox` when a person needs to select one or more options from a list of related items, or when a setting needs an explicit confirmation before it applies. Checkboxes let a person choose many options, or none, from a short list they can see whole, and a parent checkbox shows the mixed (`isIndeterminate`) state while some of its children are selected.
+Use `Checkbox` for picking one or more related options, or confirming a setting before it applies. People choose many options, or none, from a short list they can see whole.
+
+Do: Name the agreement in the label.
+Don't: Don't use a label that hides what is accepted.
 
 ## Motion
 
@@ -33,9 +36,9 @@ Checkbox reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a question offering a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
-- For a setting that takes effect immediately without submitting a form, use `Switch`.
-- For mutually exclusive answers where only one may be chosen, use `RadioGroup` or `Radio`.
+- For a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
+- For a setting that takes effect at once without submitting a form, use `Switch`.
+- For only one answer from mutually exclusive choices, use `RadioGroup` or `Radio`.
 - For a long list of multi-select options, use `Select` with `multiple`.
 - For a rows-by-columns matrix of checkboxes, use `ChoiceGrid`.
 
@@ -43,49 +46,52 @@ Checkbox reads these motion tokens and no literal duration or curve.
 
 ### Reserve choice tiles for one big question with two to four pictured options. {#reserve-choice-tiles-for-one-big-question-with-two-to-four-pictured-options}
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists, and sets of five or more options, in `plain` or `card`.
 
-Do: Two described tiles, each with its checkbox at the top end, for one focal question.
-Don't: Bare one-word options drawn as tiles.
+Do: Use two described tiles, each with a checkbox, for one focal question.
+Don't: Don't draw bare one-word options as tiles.
 
 ### Say what is being agreed to. {#say-what-is-being-agreed-to}
 
-The label states the commitment in a full phrase. "Yes" or "OK" hides what the person is accepting.
-
-Do: The label names the agreement.
-Don't: The label says nothing about what is accepted.
+State the commitment in a full phrase. "Yes" or "OK" hides what the person is accepting.
 
 ### Keep the label beside the box, in sentence case. {#keep-the-label-beside-the-box-in-sentence-case}
 
 Sentence case reads as a statement. All caps and a trailing period read as a warning.
 
-Do: Sentence case, no period.
-Don't: All caps with a period.
+Do: Write sentence case with no period.
+Don't: Don't use all caps or a period.
 
 ### Keep each label to one line. {#keep-each-label-to-one-line}
 
-A checkbox lines up with the first line of its label, however many lines follow. Keep each label short so a list of choices is easy to scan.
+A checkbox lines up with the first line of its label, however many lines follow. Short labels keep a list of choices easy to scan.
 
-Do: One short line.
-Don't: A label that wraps into a paragraph.
+Do: Keep the label to one short line.
+Don't: Don't let a label wrap into a paragraph.
 
 ### Name the choice, not the instruction. {#name-the-choice-not-the-instruction}
 
-Do: The label names the choice.
-Don't: The label tells the person what to do with the box.
+Write what the person gets, not what to do with the box.
+
+Do: Name the choice in the label.
+Don't: Don't tell people what to do with the box.
 
 ### Explain an invalid box; do not disable it. {#explain-an-invalid-box-do-not-disable-it}
 
-Do: The invalid box keeps full contrast and stays in the tab order.
-Don't: A disabled box cannot be tabbed to.
+A disabled box cannot be reached, so people never learn what is wrong.
+
+Do: Keep the invalid box at full contrast and in the tab order.
+Don't: Don't disable it; a disabled box cannot be tabbed to.
 
 ### Use read-only for fixed answers and disabled for unavailable ones. {#use-read-only-for-fixed-answers-and-disabled-for-unavailable-ones}
 
-`readOnly` shows an answer that cannot be changed: the box stays in the tab order at full contrast with no hover (`aria-readonly`), ignores clicks and Space, and takes the neutral fill when unchecked. `disabled` removes it from the tab order and grays it when a prerequisite on the same screen is unmet. Put the reason in `description`, which stays at full contrast, never a tooltip. When it blocks the main action or several boxes, add a warning `SectionMessage` above that says how to turn them on. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Use `readOnly` for an answer that cannot be changed. The box stays in the tab order at full contrast, with no hover. It sets `aria-readonly`, ignores clicks and Space, and takes the neutral fill when unchecked.
+
+Use `disabled` when a prerequisite on the same screen is unmet. It grays the box and removes it from the tab order. Put the reason in `description`, never a tooltip; it stays at full contrast. When the box blocks the main action, or several boxes are disabled, add a warning `SectionMessage` above. Say there how to turn them on. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 ### Keep extra detail in `description`. {#keep-extra-detail-in-description}
 
-`description` renders under the label and is wired with `aria-describedby`, so it is read after the name.
+It renders under the label. `aria-describedby` wires it, so screen readers read it after the name.
 
 ### Pick controlled or uncontrolled and stay there. {#pick-controlled-or-uncontrolled-and-stay-there}
 
@@ -100,19 +106,21 @@ Don't: A disabled box cannot be tabbed to.
 
 ### Treat `isIndeterminate` as display only. {#treat-isindeterminate-as-display-only}
 
-The underlying value is still checked or unchecked. Clicking a mixed box resolves it like any other, so it cannot be used as a third stored value.
+The underlying value is still checked or unchecked. A click on a mixed box resolves it like any other. Do not use it as a third stored value.
 
 ### Let a `Checkbox` label longer than its line wrap. {#let-a-checkbox-label-longer-than-its-line-wrap}
 
-The box keeps its size, level with the first line of the label, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The box keeps its size, level with the first line of the label. The label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **Label association.** The component derives an id for the input and label automatically; pass `aria-label` only when there is no visible label.
-- **Do not disable a box that must stay reachable.** Use `invalid` with a message linked by `aria-describedby`, so a screen reader user hears why the option cannot be chosen. Include an error message for a required or invalid box, for example "Select an option".
-- **`required` sets `aria-required` on the checkbox**, whether or not `labelMarker="required"` is shown for a minority required field.
-- **`isIndeterminate` is set on the DOM node** and announced as "mixed".
-- **Keyboard.** `Space` toggles the focused checkbox; `Enter` does not. Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the box; pointer focus draws none.
+- **Label association.** The component creates an id for the input and label. Pass `aria-label` only when there is no visible label.
+- **Reachability.** Do not disable a box that must stay reachable. Use `invalid` with a message linked by `aria-describedby`, so screen reader users hear why.
+- **Errors.** Give a required or invalid box an error message, for example "Select an option".
+- **Required.** `required` sets `aria-required`, with or without `labelMarker="required"` for a minority required field.
+- **Mixed.** `isIndeterminate` is set on the DOM node and announced as "mixed".
+- **Keyboard.** `Space` toggles the focused checkbox; `Enter` does not.
+- **Focus.** Keyboard focus shows the ring. Pointer focus draws none.
 
 ## Related
 
@@ -126,10 +134,18 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 
 ## Parts
 
-1. **Box.** A 16 square with a 1px edge in `plain`, `card` and `tile`. Selected, it fills and shows a thin check with round ends; mixed, a dash of the same weight. It is visually hidden in `soft`, keeping native checkbox semantics, keyboard navigation, and form submission.
+1. **Box.** A 16 square with a 1px edge in `plain`, `card` and `tile`. Selected, it fills and shows a thin check with round ends. Mixed, it shows a dash of the same weight.
 2. **Label.** 14/20 text beside the box in a 24 row. It names the checkbox. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
 3. **Description.** Optional 12/16 text under the label that describes the choice. It does not name it.
-4. **Appearances.** `plain` draws the box and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a checkbox box (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card with the checkbox at the top end.
+
+The appearance changes what surrounds the parts:
+
+- `plain` draws the box and label inline.
+- `card` wraps them in a bordered surface row.
+- `soft` draws a `--ds-background-neutral` row without a checkbox box. Use it for the majority selection type in a choice flow. The minority selection type keeps its visible box.
+- A selected `soft` row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge and a trailing `fa-solid fa-check` icon.
+- `soft` hides the box visually but keeps native checkbox semantics, keyboard navigation and form submission.
+- `tile` draws a 224px pictured card with the checkbox at the top end.
 
 ### States
 
@@ -142,8 +158,16 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Selected | `--ds-background-selected-bold` fill and `--ds-border-selected` edge; the check is `--ds-icon-inverse`. In `soft`, `--ds-background-selected` fill, 1px `--ds-border-selected` edge, and a trailing check in `--ds-icon-selected`. |
 | Mixed | The same fill and edge as selected; the mark is a dash in `--ds-icon-inverse` (or `fa-solid fa-minus` in `--ds-icon-selected` in `soft`). |
 | Invalid | The unselected box or tile takes `--ds-border-danger` (in `soft`, both unselected and selected rows take `--ds-border-danger`). |
-| Read-only | Full contrast, in the tab order, `aria-readonly`, no hover; an unchecked box takes the `--ds-background-neutral` fill. Ignores clicks and Space. In `soft`, a checked row keeps its selected fill, edge and trailing check. |
+| Read-only | Full contrast, in the tab order, `aria-readonly`, no hover. An unchecked box takes the `--ds-background-neutral` fill. Ignores clicks and Space. In `soft`, a checked row keeps its selected fill, edge and trailing check. |
 | Disabled | `--ds-background-disabled` fill, `--ds-border-disabled` edge, `--ds-icon-disabled` mark. Out of the tab order. In `soft`, the row takes the disabled fill and edge, with the check in `--ds-icon-disabled`. |
+
+## Setup
+
+```jsx
+import { Checkbox } from '@/components';
+
+<Checkbox label="Email me a summary" checked={sendSummary} onCheckedChange={setSendSummary} />
+```
 
 ### Tokens
 
@@ -170,30 +194,41 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 
 ## Examples
 
-- **Label** (Content). A long label wraps inside its row. A minority marker follows the label in plain text.
-- **Description** (Content). Text under the label that describes the choice. It is read after the name.
-- **Card** (Content). The choice drawn as a bordered row, for choices that need more room.
-- **Soft** (Content). `appearance="soft"` draws a neutral row without a visible checkbox box; selection shows the selected fill, 1px selected border, and trailing check.
-- **Choice tiles** (Tile appearance). `appearance="tile"` draws a 224px pictured tile with the Checkbox at its top end.
-- **Unselected** (State). The resting box.
-- **Selected** (State). The selected bold fill with a check.
-- **Mixed** (State). A dash, for a parent of partly selected children. Display only.
-- **Required** (State). Draws the marker and requires the box natively.
-- **Invalid** (State). A danger edge on the unselected box. A selected box keeps its fill.
-- **Read-only** (State). Focusable, full contrast, and the answer does not change.
-- **Disabled** (State). The disabled fill. The box leaves the tab order.
+- **Card** (Appearance). Use a bordered row for choices that need more room.
+- **Soft** (Appearance). Use a row with no visible box for the majority selection type in a choice flow.
+- **Tile** (Appearance). Use `appearance="tile"`, a 224px pictured tile with its checkbox at the top end, for one focal question.
+- **Label** (Content). A long label wraps inside its row, and a minority marker follows it in plain text.
+- **Description** (Content). Add text under the label to describe the choice; it is read after the name.
+- **Unselected** (State). The box rests like this before a person picks it.
+- **Selected** (State). The box takes the selected bold fill and a check.
+- **Mixed** (State). A parent of partly selected children shows a dash, for display only.
+- **Required** (State). The box shows the marker and is required natively.
+- **Invalid** (State). An unselected box takes a danger edge, while a selected box keeps its fill.
+- **Read-only** (State). The answer cannot change, but the box stays focusable at full contrast.
+- **Disabled** (State). The box takes the disabled fill and leaves the tab order.
 - **Disabled with a reason** (State). The description says what to do first and stays at full contrast.
-- **Select all** (Grouped checkboxes). A parent box shows the mixed state while some, not all, children are selected.
-- **Checkbox group** (Grouped checkboxes). Checkboxes inside a Fieldset with a legend, for picking any number of answers.
+- **Select all** (Grouped checkboxes). Use a parent box to select every child; it shows mixed while only some are selected.
+- **Checkbox group** (Grouped checkboxes). Put checkboxes in a Fieldset with a legend when people pick any number of answers.
 - **Wrap** (Overflow). A label longer than its line takes more lines beside the box, which keeps its size.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
+| `style` | object | — | Inline styles for the field wrapper. |
+| `label` | node | — | Text that names the checkbox |
+| `description` | node | — | Secondary text under the label. It describes the box and does not name it. |
+| `labelMarker` | enum | — | Minority marker after the label |
+| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
+| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |
+| `grouped` | bool | `false` | Set by `CheckboxGroup`. Not for direct use. |
 | `id` | string | — | The `id` of the checkbox; the label points at it. Generated when omitted. |
 | `name` | string | — | The form key the box submits under. |
-| `label` | node | — | Text that names the checkbox |
+| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
+| `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
 | `value` | string or number | — | The value submitted with a form when the box is selected. |
 | `checked` | bool | — | Whether the box is selected. Pass it, with `onCheckedChange`, to control the checkbox. |
 | `defaultChecked` | bool | — | Whether the box starts selected, when `checked` is not controlling it. |
@@ -201,20 +236,12 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | `invalid` | bool | `false` | Marks the unselected box as failing validation |
 | `disabled` | bool | `false` | Disable the checkbox |
 | `readOnly` | bool | `false` | Shown and announced, not changeable |
-| `labelMarker` | enum | — | Minority marker after the label |
 | `required` | bool | `false` | Set aria-required on the checkbox |
-| `description` | node | — | Secondary text under the label. It describes the box and does not name it. |
-| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |
-| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |
-| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
-| `grouped` | bool | `false` | Set by `CheckboxGroup`. Not for direct use. |
+| **Events**: what changes it | | | |
 | `onCheckedChange` | func | — | Called with `(checked, details)` when the box is toggled. |
 | `onFocus` | func | — | Called with the focus event when the checkbox gains focus. |
 | `onBlur` | func | — | Called with the blur event when the checkbox loses focus. |
 | `onClick` | func | — | Called with the click event on the checkbox. |
-| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
-| `style` | object | — | Inline styles for the field wrapper. |
-| `testId` | string | — | Maps to `data-testid`, for test queries. |
 
 ## Variants
 

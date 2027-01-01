@@ -20,7 +20,7 @@ Also asked as: always-open list, selection list.
 
 ## Usage
 
-Use `Listbox` when a short or medium list of options should stay in view while a person chooses, such as beside a preview. It grows to 320 and then scrolls.
+Use `Listbox` for a short or medium list of options that stays in view while choosing. It can sit beside a preview. It grows to 320 and then scrolls.
 
 ## Motion
 
@@ -40,17 +40,23 @@ Listbox reads these motion tokens and no literal duration or curve.
 
 ### Keep the options in view only when seeing them helps the choice. {#keep-the-options-in-view-only-when-seeing-them-helps-the-choice}
 
-When the list only needs to be open while choosing, a `Select` saves the space.
+Use a `Select` to save space when the list only needs to open while choosing.
 
 ### Name the list with a label. {#name-the-list-with-a-label}
 
-A screen reader and an agent find the list by that name.
+Screen readers and agents find the list by that name.
 
 ## Accessibility
 
-- **One tab stop.** `Tab` enters on the picked row; arrows, `Home`, `End` and typing move.
-- **Several choices:** the space bar toggles, `Shift` with an arrow picks a run, `Ctrl` or `Cmd` with `A` picks all.
-- **Agents** read and set the choice under the label.
+| Key | Result |
+| --- | --- |
+| `Tab` | Enters the list on the picked row. |
+| Arrows, `Home`, `End` or typing | Moves between rows. |
+| Space | Toggles a row when several can be picked. |
+| `Shift` with an arrow | Picks a run of rows. |
+| `Ctrl` or `Cmd` with `A` | Picks all rows. |
+
+- **One tab stop.** The whole list takes one stop in the tab order.
 
 ## Related
 
@@ -61,10 +67,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** Names the list.
-2. **Box.** A field border around the rows.
-3. **Row.** The option row Select draws.
-4. **Message.** Help, or why the choice is not accepted.
+1. **Label.** It names the list.
+2. **Box.** A field border surrounds the rows.
+3. **Row.** It is the same option row that Select draws.
+4. **Message.** It shows help, or why the choice is not accepted.
 
 ### States
 
@@ -75,43 +81,57 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Invalid | Danger border and the reason under the list. |
 | Disabled | Disabled colors and out of the tab order. |
 
+## Setup
+
+```jsx
+import { Listbox } from '@/components';
+
+<Listbox label="Subject" options={subjects} value={subject} onValueChange={setSubject} />
+```
+
+- Use `onHighlight` to update a preview beside the list.
+- Agents read and set the choice under the label.
+
 ## Examples
 
-- **Groups** (Content). Headings over related rows, with descriptions and a disabled row.
-- **Right to left** (Size and layout). Rows mirror.
-- **One choice** (Behavior). The selection follows the arrow keys.
-- **Several choices** (Behavior). Checkboxes; Space toggles and Shift picks a run.
-- **States** (State). Invalid, read only, disabled and empty.
+- **Groups** (Content). Use headings to group related rows, which can carry descriptions or be disabled.
+- **Right to left** (Size and layout). On a right-to-left page, the rows mirror.
+- **One choice** (Behavior). Use it for one pick, where the selection follows the arrow keys.
+- **Several choices** (Behavior). Use checkboxes for several picks, where Space toggles and Shift picks a run.
+- **States** (State). Compare the invalid, read only, disabled and empty lists.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id of the list. A generated id is used when omitted. |
-| `name` | string | — | Submits the choice with a form, one entry per pick. |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | `default` draws 32 rows; `compact` draws 24 rows. |
+| `style` | object | — | Inline style on the field wrapper. |
 | `label` | node | — | Visible label above the list. It names the list. |
-| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label. |
-| `required` | bool | `false` | A form does not submit with nothing picked. |
-| `isLabelHidden` | bool | `false` | Hides the label visually. It still names the list. |
-| `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the list. A message takes its place. |
 | `options` | array | `[]` | Strings, or objects with `value`, `label`, `description`, `disabled`, `group`, `elemBefore` and `elemAfter`, as Select takes. |
+| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label. |
+| `isLabelHidden` | bool | `false` | Hides the label visually. It still names the list. |
+| `info` | node | — | Text for an info tooltip beside the label. |
 | `multiple` | bool | `false` | Several options can be picked; the value is then a list. |
+| `marker` | enum | `'check'` | How a single pick is marked: a check at the row's end, a radio before it, or the fill alone. A `multiple` list shows checkboxes. |
+| `emptyMessage` | node | `'No options'` | Shown when `options` is empty. |
+| `id` | string | — | Id of the list. A generated id is used when omitted. |
+| `name` | string | — | Submits the choice with a form, one entry per pick. |
+| `className` | string | `''` | Extra class on the field wrapper. |
+| **State**: how it is now | | | |
+| `required` | bool | `false` | A form does not submit with nothing picked. |
 | `value` | arrayOf | — | The picked option's `value`, a list with `multiple`, or `null` for none. |
 | `defaultValue` | arrayOf | — | The choice an uncontrolled list starts with. |
-| `onValueChange` | func | — | `(value, details)`; `details.cancel()` keeps the old choice. |
-| `onHighlight` | func | — | `(item, details)` as the arrows or the pointer reach a row, for a preview beside the list. |
-| `marker` | enum | `'check'` | How a single pick is marked: a check at the row's end, a radio before it, or the fill alone. A `multiple` list shows checkboxes. |
-| `spacing` | enum | `'default'` | `default` draws 32 rows; `compact` draws 24 rows. |
 | `disabled` | bool | `false` | Dims the list and takes it out of the tab order and the form. |
 | `readOnly` | bool | `false` | The list can be browsed but the choice stays. |
 | `invalid` | bool | `false` | Draws the error border; `errorMessage` says why. |
 | `errorMessage` | node | — | Why the choice is not accepted. |
 | `warningMessage` | node | — | Draws the warning border and says this. |
 | `successMessage` | node | — | Says the choice is confirmed. |
-| `emptyMessage` | node | `'No options'` | Shown when `options` is empty. |
-| `className` | string | `''` | Extra class on the field wrapper. |
-| `style` | object | — | Inline style on the field wrapper. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | `(value, details)`; `details.cancel()` keeps the old choice. |
+| `onHighlight` | func | — | `(item, details)` as the arrows or the pointer reach a row, for a preview beside the list. |
 
 ## Variants
 

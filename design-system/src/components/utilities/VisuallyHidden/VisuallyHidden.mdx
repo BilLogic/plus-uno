@@ -93,10 +93,9 @@ Text that screen readers announce and nobody sees. It takes no space and paints 
 ```jsx
 import { VisuallyHidden } from '@/components';
 
-<button type="button">
-    <i className="fa-solid fa-trash" aria-hidden="true" />
-    <VisuallyHidden>Delete session</VisuallyHidden>
-</button>
+<a href={sessionUrl}>
+    View<VisuallyHidden> session with Ana Ruiz</VisuallyHidden>
+</a>
 ```
 
 It renders a `span` with the `.visually-hidden` class: one pixel square, clipped, out of the flow and kept in the accessibility tree. Existing `className="visually-hidden"` markup is the same thing. Move it to the component as you touch it.

@@ -20,7 +20,10 @@ Also asked as: single choice, radio buttons, single select, multiple choice, rad
 
 ## Usage
 
-Use `RadioGroup` for one question with mutually exclusive answers visible all at once: a handful of options someone picks by scanning, not searching. The group owns the `legend`, the `value` and a single group `error` on `Fieldset`.
+Use `RadioGroup` for one question with mutually exclusive answers, all visible at once. Offer a handful of options that people pick by scanning, not searching.
+
+Do: Give the group a visible question.
+Don't: Don't show options with no visible question.
 
 ## Motion
 
@@ -34,17 +37,17 @@ RadioGroup reads these motion tokens and no literal duration or curve.
 
 - For a question where several answers may be chosen, use `CheckboxGroup`.
 - For a list of six or more options, use `Select`.
-- For asking the same radio question across multiple rows, use `ChoiceGrid`.
-- For a single radio placed in a custom layout such as a table, use `Radio`.
+- For the same radio question across multiple rows, use `ChoiceGrid`.
+- For a single radio in a custom layout such as a table, use `Radio`.
 
 ## Best practices
 
 ### Mark the minority selection type in a flow of choice questions. {#mark-the-minority-selection-type-in-a-flow-of-choice-questions}
 
-In a flow of choice questions (onboarding, quizzes, check-ins, surveys), pick one default selection type for the flow: the majority type uses `appearance="soft"` without a visible radio dot or checkbox box, while the minority type keeps its visible control (`card` or `plain`) so people notice when a question switches between single-select and multi-select, following the same exception-marking rule as required and optional fields on [Forms](?path=/docs/patterns-forms--docs).
+In a flow of choice questions, such as onboarding, quizzes, check-ins or surveys, pick one majority selection type. Give it `appearance="soft"`, with no visible radio dot or checkbox box. Keep the minority type's visible control (`card` or `plain`). People then notice when a question switches between single-select and multi-select. Required and optional fields on [Forms](?path=/docs/patterns-forms--docs) mark the exception the same way.
 
-Do: Two single-select questions use soft rows without radio indicators; the one multi-select question keeps its visible checkboxes.
-Don't: The two majority single-select questions keep their radio indicators while the minority multi-select question goes soft without checkboxes.
+Do: Use soft rows for the majority single-select questions, and visible checkboxes for multi-select.
+Don't: Don't hide checkboxes on the minority question while the majority keeps radio dots.
 
 ### Name the question with a group label. {#name-the-question-with-a-group-label}
 
@@ -52,16 +55,12 @@ The `legend` tells people what the options answer. A group with no visible
 legend needs its own `aria-label` or `aria-labelledby`; the caller's wins over
 the legend.
 
-Do: The group has a visible question.
-Don't: Options with no visible question.
-
 ### Stack three or more answers. {#stack-three-or-more-answers}
 
-A stacked list scans faster than a row once options multiply. Keep `inline`
-for short labels or a scale.
+A stacked list scans faster than a row once options multiply. Keep `inline` for short labels or a scale.
 
-Do: A stacked list for several options.
-Don't: A long row of options.
+Do: Stack several options in a list.
+Don't: Don't stretch several options into a long row.
 
 ### Keep a scale on one row. {#keep-a-scale-on-one-row}
 
@@ -69,16 +68,14 @@ A scale (`leadingText` and `trailingText`) keeps its answers on one line. The wo
 
 ### Explain an error under the group. {#explain-an-error-under-the-group}
 
-One message under the group says what went wrong and what to do; a bare error
-state does not. Don't disable the group to block an answer instead: that hides
-why and removes it from the tab order.
+Show one message under the group that says what went wrong and what to do. A bare error state does not. Don't disable the group to block an answer. That hides why and removes it from the tab order.
 
-Do: The error is explained in one message.
-Don't: The error state with no explanation.
+Do: Explain the error in one message.
+Don't: Don't show the error state with no explanation.
 
 ### Leave the group unanswered until the person answers. {#leave-the-group-unanswered-until-the-person-answers}
 
-`value` tells "answered zero" apart from "answered the first option." An unanswered group is `null` or `undefined` and never falls back to the first option. Check for that explicitly before treating the group as answered.
+An unanswered group has a `value` of `null` or `undefined`. It never falls back to the first option, so "answered zero" differs from "answered the first option." Check for that explicitly before treating the group as answered.
 
 ```jsx
 <RadioGroup
@@ -97,14 +94,14 @@ When the page checks the pick, as in a lesson, say whether it was right and why,
 
 ### Reserve choice tiles for one big question with two to four pictured options. {#reserve-choice-tiles-for-one-big-question-with-two-to-four-pictured-options}
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
-Do: Two pictured options for one focal question.
-Don't: An ordinary five-item list drawn as tiles.
+Do: Use two pictured options for one focal question.
+Don't: Don't draw an ordinary five-item list as tiles.
 
 ### Use `reveal` instead of a separate conditional field. {#use-reveal-instead-of-a-separate-conditional-field}
 
-When choosing one option should show an extra field, such as "Other, please specify", pass that field as the option's `reveal`. It opens under the option and hides when another is chosen, keeping what was typed. In an `inline` group the option is too narrow for a field, so put the field under the group, at full width.
+When choosing one option should show an extra field, such as "Other, please specify", pass that field as the option's `reveal`. It opens under the option. It hides when another is chosen and keeps what was typed. In an `inline` group the option is too narrow for a field, so put the field under the group, at full width.
 
 ### Let a `RadioGroup` legend and options longer than their line wrap. {#let-a-radiogroup-legend-and-options-longer-than-their-line-wrap}
 
@@ -112,10 +109,14 @@ The group grows by lines and nothing in it is clipped. In a scale the numbers st
 
 ## Accessibility
 
-- **One real `radiogroup`, named by the legend.** The outer `Fieldset` and the inner group both point at the legend with `aria-labelledby`.
-- **Roving tabindex.** Tab enters and leaves the group as a single stop; arrow keys move the checked state between options, matching native radio button behavior.
-- **A caller's own `aria-label` or `aria-labelledby` wins over the legend**, for the rare case where the question is named another way.
-- **One error, announced once.** `error` renders a single message tied to the group via `aria-describedby`, rather than repeating it per option. It is announced when it appears, unless a blocked submit focuses an option, which then reads it once.
+| Key | Result |
+| --- | --- |
+| Tab | Enters and leaves the group as one stop, entering at the chosen option. |
+| Arrow keys | Move the checked state between options, like native radio buttons. |
+
+- **Group name.** One real `radiogroup`, named by the legend. The outer `Fieldset` and the inner group both point at it with `aria-labelledby`.
+- **Your own name.** A caller's `aria-label` or `aria-labelledby` wins over the legend, when the question is named another way.
+- **One error.** `error` renders one message tied to the group through `aria-describedby`, not one per option. It is announced when it appears. If a blocked submit focuses an option, it is read once then.
 
 ## Related
 
@@ -126,8 +127,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 ## Parts
 
 1. **Legend.** The question. It names the group and carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text.
-2. **Options.** Radios in a stacked or inline set (`plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`). Each has a label and an optional description.
-3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options. The answers stay on one row and the words at the ends wrap.
+2. **Options.** Radios in a stacked or inline set, as `plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`. Each has a label and an optional description.
+3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options.
 4. **Reveal.** Optional content under an option, shown only while that option is chosen.
 5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
 
@@ -136,13 +137,23 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | State | What changes |
 | --- | --- |
 | Rest | As Radio; in `soft`, `--ds-background-neutral` fill with no edge and no radio dot. |
-| Hovered | As Radio. Unselected: `--ds-background-input-hovered` with a `--ds-border-brand` edge (or `--ds-background-neutral-hovered` in `soft`). Selected: the ring and the dot take the hovered step of the selected bold fill (or `--ds-background-selected-hovered` in `soft`). |
+| Hovered | As Radio. Unselected: `--ds-background-input-hovered` with a `--ds-border-brand` edge (or `--ds-background-neutral-hovered` in `soft`). Selected: the ring and the dot take the hovered step of the selected bold fill (or `--ds-background-selected-hovered` in `soft`, keeping its edge and check). In `tile`: the hovered surface fill and a brand border. |
 | Selected | As Radio: a `--ds-border-selected` ring and a `--ds-background-selected-bold` dot; in `soft`, `--ds-background-selected` fill, 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon in `--ds-icon-selected`. |
 | Pressed | No step of its own in plain/card; in `soft`, an unselected option steps to `--ds-background-neutral-pressed` and a selected option steps to `--ds-background-selected-pressed`. |
-| Focused | A 2px ring in `--ds-border-focused` on the one tab stop (around the row in `soft` and `tile`). |
+| Focused | A 2px ring in `--ds-border-focused` on the one tab stop (around the row in `soft`, outside the tile in `tile`), for keyboard focus. |
 | Invalid | Unselected options take `--ds-border-danger` (and in `soft`, selected options do too), with one message for the group. |
 | Read-only | Full contrast, focusable, no hover, `aria-readonly` on the group; radios take the `--ds-background-neutral` fill and the answer does not change. In `soft`, the selected row keeps `--ds-background-selected`, its `--ds-border-selected` edge and the trailing check in `--ds-icon-selected`; unselected rows stay `--ds-background-neutral`, with no hover or pressed step and a default cursor. |
 | Disabled | Every option takes the disabled fill and edge and leaves the tab order, and the legend and scale ends take `--ds-text-disabled`. Disabling each option does the same; with one still on, the legend keeps `--ds-text`. In `soft`, every row takes `--ds-background-disabled` and a `--ds-border-disabled` edge; a selected row keeps its trailing check, in `--ds-icon-disabled`. |
+
+## Setup
+
+```jsx
+import { RadioGroup } from '@/components';
+
+<RadioGroup legend="Did the session happen?" options={['Yes', 'No']} value={answer} onValueChange={setAnswer} />
+```
+
+The group owns the `legend`, the `value` and one group `error` on `Fieldset`.
 
 ### Tokens
 
@@ -152,7 +163,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Soft row | `--ds-background-neutral` fill at rest; selected `--ds-background-selected` fill, `--border-width-default` `--ds-border-selected` edge, and `--icon-md` trailing check in `--ds-icon-selected`. |
 | Choice tile width | `--choice-tile-width` (224px), inline and wrapping. |
 | Radio size | `--radio-control-size`. |
-| Scale ends | `--ds-text`, body default; gap `--inline-md`, so each word sits by its end answer. The answers stay on one row and the end words wrap; on a narrow screen the answers draw in, to `--inline-lg` at 375. |
+| Scale ends | `--ds-text`, body default; gap `--inline-md`, so each word sits by its end answer. On a narrow screen the answers draw in, to `--inline-lg` at 375. |
 | Reveal indent | The radio width plus `--stack-md`. |
 
 ## Content guidelines
@@ -167,60 +178,63 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Stacked** (Layout). A legend over a stacked set of options. The default.
-- **Orientation** (Layout). `stacked` (default) or `inline`.
-- **Linear scale** (Content). `leadingText` and `trailingText` label the scale's ends, for a Likert-style question. The answers stay on one row, including on a phone, and the words at the ends wrap.
-- **Descriptions** (Content). Each option can carry a `description` under its label.
-- **Reveal** (Content). An option's `reveal` content shows only while that option is chosen.
-- **Soft options** (Soft appearance). `appearance="soft"` draws neutral option rows without a visible radio dot; selection is carried by the selected fill, 1px selected border, and trailing check.
-- **Soft rest** (Soft appearance). Neutral fill, no edge, no check.
-- **Soft selected** (Soft appearance). Selected fill, 1px selected edge, and the trailing check.
-- **Soft invalid** (Soft appearance). One group error under the rows, with every unselected row edged in danger.
-- **Soft invalid, selected** (Soft appearance). The selected row keeps its fill and check but takes the danger edge.
-- **Soft read-only** (Soft appearance). Selected answer and check stay visible, no hover, still focusable, and the answer is locked.
-- **Soft disabled** (Soft appearance). Disabled fill and edge on every row, the check in the disabled icon color, and out of the tab order.
-- **Soft choice flow** (Soft appearance). Soft single-select questions in the majority; the multi-select question keeps its visible checkboxes.
-- **Choice tiles** (Tile appearance). `appearance="tile"` lays out 224px pictured tiles inline and wrapping; the chosen tile takes a 2px selected border and selected fill with no visible dot.
-- **Tiles that fit the container** (Tile appearance). `shouldFitContainer` puts the tiles on one row at equal widths, filling the group. Use it for two choices in a narrow card.
-- **Tile rest** (Tile appearance). Surface fill, default border, centered label and description.
-- **Tile selected** (Tile appearance). Selected fill and 2px selected border, with no visible dot.
-- **Tile invalid** (Tile appearance). One group error under the tiles, with unselected tiles edged in danger.
-- **Tile read-only** (Tile appearance). Full contrast, focusable, neutral fill on unselected tiles, and not changeable.
-- **Tile disabled** (Tile appearance). Disabled fill and border across every tile.
-- **Unanswered** (State). No option is chosen and none is chosen for the person.
-- **Selected** (State). One option shows its ring and dot.
-- **Required** (State). Draws the marker on the legend and requires an answer natively.
-- **Invalid** (State). `error` renders one message for the group and marks the unselected options invalid.
-- **Read-only** (State). Announced, focusable, and the answer does not change.
-- **Disabled** (State). `disabled` on the group overrides every option's own.
-- **Arrow keys** (Keyboard). Arrow keys move the roving tab stop between options. Tab enters and leaves the group as one stop.
-- **Wrap** (Overflow). A legend and options longer than their line take more lines; the group stays inside its well.
+- **Stacked** (Layout). Use a legend over a stacked set of options; this is the default.
+- **Orientation** (Layout). Choose `stacked`, the default, or `inline`.
+- **Linear scale** (Content). Use `leadingText` and `trailingText` to label the ends of a Likert-style scale.
+- **Descriptions** (Content). Give an option a `description` under its label when the label needs more.
+- **Reveal** (Content). Use an option's `reveal` for content that shows only while it is chosen.
+- **Soft options** (Soft appearance). Use `appearance="soft"` for neutral option rows without a visible radio dot.
+- **Soft rest** (Soft appearance). A resting row has a neutral fill, no edge and no check.
+- **Soft selected** (Soft appearance). A chosen row takes the selected fill, a 1px selected edge and the trailing check.
+- **Soft invalid** (Soft appearance). One group error shows under the rows, and every unselected row takes a danger edge.
+- **Soft invalid, selected** (Soft appearance). An invalid selected row keeps its fill and check but takes the danger edge.
+- **Soft read-only** (Soft appearance). A locked answer keeps its check, stays focusable and shows no hover.
+- **Soft disabled** (Soft appearance). Every row takes the disabled fill and edge, a disabled check, and leaves the tab order.
+- **Soft choice flow** (Soft appearance). Use soft for the single-select majority, and keep checkboxes visible for multi-select.
+- **Choice tiles** (Tile appearance). Use `appearance="tile"` for 224px pictured tiles that sit inline and wrap.
+- **Tiles that fit the container** (Tile appearance). Use `shouldFitContainer` to fill the group with equal tiles, for two choices in a narrow card.
+- **Tile rest** (Tile appearance). A resting tile has a surface fill, a default border and a centered label and description.
+- **Tile selected** (Tile appearance). A chosen tile takes a selected fill and 2px selected border, with no visible dot.
+- **Tile invalid** (Tile appearance). One group error shows under the tiles, and unselected tiles take a danger edge.
+- **Tile read-only** (Tile appearance). A locked tile stays focusable at full contrast, and unselected tiles take a neutral fill.
+- **Tile disabled** (Tile appearance). Every tile takes the disabled fill and border.
+- **Unanswered** (State). No option is chosen, and none is chosen for the person.
+- **Selected** (State). The chosen option shows its ring and dot.
+- **Required** (State). The legend shows the marker, and an answer is required natively.
+- **Invalid** (State). `error` shows one group message and marks unselected options invalid.
+- **Read-only** (State). The group is announced and focusable, and the answer does not change.
+- **Disabled** (State). `disabled` on the group overrides every option's own setting.
+- **Arrow keys** (Keyboard). Arrow keys move between options, while Tab enters and leaves the group as one stop.
+- **Wrap** (Overflow). A legend and options longer than their line wrap, and the group stays inside its well.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Base for every id in the group. Generated when omitted. |
-| `name` | string | — | The form key the choices submit under. Defaults to the group's id. |
-| `legend` | node | — | The question. Names the group. |
+| **Options**: what you set | | | |
 | `orientation` | enum | `'stacked'` | `stacked` (default) puts one option per line; `inline` lays them in a row, for short labels or a scale. |
+| `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
+| `style` | object | — | Inline styles for the fieldset. |
 | `options` | arrayOf (required) | `[]` | The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is chosen. |
-| `value` | optionValueType | — | The answer: one option value, or `null`/`undefined` while unanswered. |
-| `defaultValue` | optionValueType | — | The option value chosen at the start, when the group is uncontrolled. Leave it out for no answer. |
-| `onValueChange` | func | — | Called with `(value, details)` when the chosen option changes. |
+| `legend` | node | — | The question. Names the group. |
 | `leadingText` | node | — | Scale end before the options, e.g. "Not at all". Describes the group. The words wrap when the row is narrow. |
 | `trailingText` | node | — | Scale end after the options, e.g. "Very". Describes the group. The words wrap when the row is narrow. |
-| `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
 | `shouldFitContainer` | bool | `false` | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |
 | `minOptionWidth` | string | — | Lays the answers in equal columns at least this wide (a CSS length or a width token), as many as fit, so a narrow group stacks them. For the plain and card appearances; set it instead of styling the group's insides. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
+| `id` | string | — | Base for every id in the group. Generated when omitted. |
+| `name` | string | — | The form key the choices submit under. Defaults to the group's id. |
+| `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
+| **State**: how it is now | | | |
+| `value` | optionValueType | — | The answer: one option value, or `null`/`undefined` while unanswered. |
+| `defaultValue` | optionValueType | — | The option value chosen at the start, when the group is uncontrolled. Leave it out for no answer. |
 | `required` | bool | `false` | Sets `aria-required` on the radiogroup. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `disabled` | bool | `false` | Overrides every Radio's own `disabled`. |
 | `readOnly` | bool | `false` | Shown and focusable, not changeable. |
 | `invalid` | bool | — | Marks every Radio as failing validation. Defaults to whether `error` is set. |
 | `error` | node | — | One error for the group, announced when it appears. |
-| `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
-| `style` | object | — | Inline styles for the fieldset. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when the chosen option changes. |
 
 ## Variants
 

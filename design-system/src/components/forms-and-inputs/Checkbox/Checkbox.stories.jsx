@@ -375,7 +375,11 @@ export const Selected = {
 };
 
 export const Mixed = {
-    render: () => <Checkbox id="cb-ex-mixed" label="All days" isIndeterminate />,
+    render: function Render() {
+        // Mixed until the reader answers it, as a box over a partly picked list is.
+        const [checked, setChecked] = useState(null);
+        return <Checkbox id="cb-ex-mixed" label="All days" isIndeterminate={checked === null} checked={Boolean(checked)} onCheckedChange={setChecked} />;
+    },
     play: async ({ canvasElement }) => {
         await expect(box(canvasElement, 'All days')).toHaveAttribute('aria-checked', 'mixed');
     },

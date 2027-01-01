@@ -20,7 +20,10 @@ Also asked as: calendar input, date field, date selector.
 
 ## Usage
 
-Use `DatePicker` for a single date or a date range typed or chosen from a popup calendar, such as a session date or a billing period. The form value is ISO `YYYY-MM-DD` (`start/end` for a range); the field shows it as MM/DD/YYYY.
+Use `DatePicker` for a single date or a date range, such as a session date or billing period. People type it or choose it from a popup calendar. The field shows MM/DD/YYYY.
+
+Do: Keep the placeholder that shows the date format.
+Don't: Don't replace the format with a prompt.
 
 ## Motion
 
@@ -36,58 +39,52 @@ DatePicker reads these motion tokens and no literal duration or curve.
 
 - For a time of day with no date, use `TimePicker`.
 - For a combined date and time answer, use `DateTimePicker`.
-- For an always-visible month grid on the page, use `Calendar`.
+- For a month grid that is always visible on the page, use `Calendar`.
 
 ## Best practices
 
 ### Let the field check what people type. {#let-the-field-check-what-people-type}
 
-People can type the date in six ways: `10/21/2026`, `10-21-2026`, `10212026`, `2026-10-21`, `Oct 21, 2026` or `October 21, 2026`, with the year in four digits. A date with dots is refused, because people who write dots put the day first. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY; anything else is kept exactly as typed and marked invalid, and `onValueChange` is not called until the text reads as a real date.
+People can type the date in six ways, with a four-digit year:
 
-```jsx
-<DatePicker
-    value={date}
-    onValueChange={setDate}
-    minDate="2026-01-01"
-    maxDate="2026-12-31"
-/>
-```
+- `10/21/2026`, `10-21-2026` or `10212026`
+- `2026-10-21`
+- `Oct 21, 2026` or `October 21, 2026`
+
+A date with dots is refused, because people who write dots put the day first. A real day inside `minDate` to `maxDate` is picked and shown as MM/DD/YYYY. Anything else stays exactly as typed and is marked invalid. `onValueChange` is not called until the text reads as a real date.
 
 ### Pick a range with two clicks, not a drag. {#pick-a-range-with-two-clicks-not-a-drag}
 
-The first click sets the first day, the second sets the last day, and `onValueChange` receives `[start, end]` once both are picked. A click before the first day ends the range with the two days in order rather than erroring. Escape drops a first day picked alone; pressed again, it closes the popup.
+The first click sets the first day and the second sets the last. `onValueChange` receives `[start, end]` once both are picked. A click before the first day orders the two days instead of erroring. Escape drops a first day picked alone; pressed again, it closes the popup.
 
 ### Name the field. {#name-the-field}
 
-`label` does not name a plain field: it is the filter trigger's text and turns `DatePicker` into the filter popup. Name a plain field with `aria-label` or `aria-labelledby` (both go straight to the input), or a visible label tied to its `id` with `htmlFor`.
+Name a plain field with `aria-label`, `aria-labelledby` or a visible label. Tie a visible label to the field's `id` with `htmlFor`. `label` does not name a plain field. It is the filter trigger's text and turns `DatePicker` into the filter popup.
 
 ### Show the date format as a hint. {#show-the-date-format-as-a-hint}
 
-The field says how to type the date before anyone types it. Without a hint people guess the order. The placeholder is MM/DD/YYYY unless you replace it, so leave it.
-
-Do: The format is shown.
-Don't: No format given.
+Without a hint, people guess the order. The placeholder is MM/DD/YYYY unless you replace it, so leave it.
 
 ### Write the date in full in a message. {#write-the-date-in-full-in-a-message}
 
 The field shows MM/DD/YYYY. In text, write the month out, so the date reads the same in every locale.
 
-Do: The date is written in full in the message.
-Don't: An all-numeric date in the message reads differently by locale.
+Do: Write the date in full in the message.
+Don't: Don't use an all-numeric date; it reads differently by locale.
 
 ### Use one range field, not two dates. {#use-one-range-field-not-two-dates}
 
-A range picks start and end in one field and one calendar. Two separate fields split one decision in two.
+One field and one calendar pick start and end. Two separate fields split one decision in two.
 
-Do: One range field.
-Don't: Two separate fields.
+Do: Use one range field for a start and end.
+Don't: Don't split one range into two fields.
 
 ### Use read-only for fixed dates and disabled for unavailable ones. {#use-read-only-for-fixed-dates-and-disabled-for-unavailable-ones}
 
-`readOnly` keeps the date focusable, selectable and at full contrast (`aria-readonly`); `disabled` removes the field from the tab order when it does not apply yet. Never swap one for the other, and never clip a read-only value; content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Read-only (`aria-readonly`) keeps the date focusable, selectable and at full contrast. Disabled takes the field out of the tab order while it does not apply yet. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
-Do: Read-only keeps the date readable.
-Don't: Disabled dims a value people need to read.
+Do: Use read-only to keep a fixed date readable.
+Don't: Don't disable a value people need to read.
 
 ### Let a `DatePicker` value wider than its field end in an ellipsis. {#let-a-datepicker-value-wider-than-its-field-end-in-an-ellipsis}
 
@@ -95,16 +92,29 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **The input is the named control.** `aria-label`, `aria-labelledby` and `aria-describedby` are forwarded to the text input (`role="combobox"`), which tracks the popup with `aria-expanded` and `aria-haspopup`.
-- **Name a plain field with `aria-label` or a tied label.** `label` is the filter trigger's text, not the plain field's name: it turns `DatePicker` into the filter popup. Give a plain field `aria-label`, or a visible label tied to its `id` with `htmlFor`.
-- **The calendar moves like a date grid.** One day is in the tab order; the arrow keys move by day and week, Home and End go to the start and end of the week, and Page Up and Page Down change month (with Shift, year). `Enter` picks the focused day.
-- **Tab goes into the open calendar.** From the field it reaches the calendar's first control, and past its last one, whatever follows the field (in a Modal, its first control if nothing does); the calendar then closes. After typing in the field with the calendar open, Tab finishes the date instead: it goes to the next field and the calendar closes. Shift+Tab goes back to the field. A pick, Escape or a mouse press outside any control returns focus from the calendar to the field; dragging across the page selects its text instead.
+- **The input is the named control.** `aria-label`, `aria-labelledby` and `aria-describedby` go to the text input (`role="combobox"`). It tracks the popup with `aria-expanded` and `aria-haspopup`.
 - **The popup is a labeled dialog.** It opens as `role="dialog"` with `aria-label` "Choose a date" or "Choose dates".
-- **Clearing by keyboard and screen reader.** When a live field holds a value or typed text, the field's plain ✕ `IconButton` (`xmark` at `--icon-sm`) is named `"Clear <noun>"` in lowercase (such as `"Clear start date"`, `"Clear date"` or `"Clear dates"`) and sets `tabIndex={-1}` so `Tab` moves past the field in one stop, while the popup footer's subtle "Clear" `Button` stays in the tab order. Keyboard users clear the text and press `Enter`, or `Tab` through the open calendar dialog to the footer "Clear" button; pointer and screen-reader users can activate either button. Both empty the field, call `onValueChange` with `''` (or `[null, null]` with `range`) when a pick was set, and return focus to the input.
-- **The field shows what the page holds.** With `value`, a date the page turns down or moves goes from the field, whether it was typed or picked, and the field reads the page's date. For a typed date a screen reader hears so: "10/30/2026 is not saved. The value is 10/21/2026." A page that answers late changes the field when it answers, and never takes away what is being typed. To start on a date and let the field keep its own, pass `defaultValue`.
-- **A form's Reset puts the starting date back** in a field that keeps its own
-  (`defaultValue`), and drops typed text. With `value`, the page resets it.
-- **Invalid input stays editable.** An invalid typed date keeps the typed text and sets `aria-invalid` so the person can correct it.
+- **One day is in the tab order.** The preset rows take arrow keys too.
+
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move by day and week in the calendar, or between preset rows. |
+| Home, End | Go to the start or end of the week. |
+| Page Up, Page Down | Change month. With Shift, change year. |
+| Enter | Picks the focused day, or commits the typed date. |
+| Enter, Space | Select the focused preset. |
+| Tab in the open calendar | Reaches its first control. Past its last, focus goes to what follows the field, and the calendar closes. In a Modal with nothing after the field, it goes to the first control. |
+| Tab after typing | Finishes the date, goes to the next field and closes the calendar. |
+| Shift+Tab | Goes back to the field. |
+| Escape | Closes the calendar and returns focus to the field. |
+
+- **Focus returns to the field.** A pick, Escape or a mouse press outside any control returns it from the calendar. Dragging across the page selects its text instead.
+- **Clearing by keyboard and screen reader.** The field's ✕ button is named `"Clear <noun>"` in lowercase, such as `"Clear start date"`, `"Clear date"` or `"Clear dates"`. It sets `tabIndex={-1}`, so Tab passes the field in one stop. The footer's "Clear" button stays in the tab order.
+- **Both Clear buttons do the same.** Keyboard users can also clear the text and press Enter. Pointer and screen reader users can use either button. Clearing calls `onValueChange` with `''` (or `[null, null]` with `range`) when a pick was set. Focus returns to the input.
+- **The field shows what the page holds.** With `value`, a typed or picked date the page turns down or moves leaves the field. The field then reads the page's date. For a typed date, a screen reader hears "10/30/2026 is not saved. The value is 10/21/2026."
+- **Late answers keep typing safe.** A page that answers late changes the field then, and never removes what is being typed. To start on a date the field keeps itself, pass `defaultValue`.
+- **Form Reset restores the starting date.** A field with `defaultValue` also drops typed text. With `value`, the page resets it.
+- **Invalid input stays editable.** An invalid typed date keeps its text and sets `aria-invalid`, so the person can correct it.
 
 ## Related
 
@@ -117,10 +127,19 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 ## Parts
 
 1. **Field.** A 40 box (32 at compact) on the input fill, with the date as text.
-2. **Clear button.** A subtle `IconButton` (`xmark` at `--icon-sm`) before the calendar icon when a date, range or typed text is in a live field (not read-only or disabled).
-3. **Calendar icon.** Opens the calendar. Decoration for assistive technology; the input is the control.
-4. **Calendar.** A month grid of only the weeks the month spans, with 24px day markers (`--calendar-day-sm`) centered in 28px cells (`--calendar-cell-sm`), in a popup `--stack-sm` below the field, flipped above when there is no room. On a short screen the popup scrolls. It is as wide as its calendar, not the field. A picked day or range end is a filled square; days between form one continuous band across the cells that rounds where a week starts or ends.
-5. **Presets and footer.** With `presets`, the popup has no padding of its own. A 160px (`--field-width-sm`) column of 32px radio rows (`All time`, `Today`, `Last 7 days`, `Last 30 days`), padded like a dropdown menu (`--dropdown-menu-pad`), sits left of a full-height 1px `--ds-border` divider, with arrow-key navigation and `Enter`/`Space` selection; the selected row shows its fill and a check mark, and presets outside `minDate`–`maxDate` are disabled. To the right, the calendar column holds the calendar and then a footer with compact `Clear` (subtle) and `Apply` (primary), right-aligned in `--pad-x-sm` (the calendar's own side pad) on top, sides and bottom, with no rule above: `Clear` commits `[null, null]` immediately while `Apply` stays disabled until an in-bounds complete range (or `All time` over a non-empty filter) is ready. Otherwise, a compact subtle "Clear" `Button` sits at the end of the popup footer while a value or typed text is in the field.
+2. **Clear button.** A subtle `IconButton` (`xmark` at `--icon-sm`) before the calendar icon. It shows when a live field holds a date, range or typed text. Read-only and disabled fields have none.
+3. **Calendar icon.** Opens the calendar. It is decoration for assistive technology; the input is the control.
+4. **Calendar.** A month grid of only the weeks the month spans, in a popup below the field.
+   - Day marks are 24px (`--calendar-day-sm`), centered in 28px cells (`--calendar-cell-sm`).
+   - A picked day or range end is a filled square. Days between form one band that rounds where a week starts or ends.
+   - The popup sits `--stack-sm` below the field and flips above when there is no room. On a short screen it scrolls.
+   - It is as wide as its calendar, not the field.
+5. **Presets and footer.** Without `presets`, a compact subtle "Clear" `Button` ends the footer while the field holds a value or typed text. With `presets`, the popup hugs its content and has no padding of its own:
+   - A 160px (`--field-width-sm`) column of 32px radio rows, padded like a dropdown menu (`--dropdown-menu-pad`): `All time`, `Today`, `Last 7 days`, `Last 30 days`.
+   - A full-height 1px `--ds-border` divider separates the rows from the calendar.
+   - The selected row shows its fill and a check mark. Presets outside `minDate`–`maxDate` are disabled.
+   - Below the calendar, compact `Clear` (subtle) and `Apply` (primary) sit right-aligned, with no rule above. Top, sides and bottom are padded `--pad-x-sm`, the calendar's own side pad.
+   - `Clear` commits `[null, null]` at once. `Apply` stays disabled until the range is complete and in bounds, or `All time` would empty a filter.
 
 ### States
 
@@ -129,10 +148,26 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | `--ds-background-input` fill with a `--ds-border-input` border. |
 | Hovered | The border takes `--ds-border-focused`. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the box. |
-| Invalid | The border takes `--ds-border-danger`, a danger icon sits first in the trailing icons (before the clear button and the calendar icon), and the input sets `aria-invalid`. A read-only field keeps the danger border but draws no icon. |
+| Invalid | The border takes `--ds-border-danger`, and the input sets `aria-invalid`. A danger icon sits first in the trailing icons, before the clear button and calendar icon. A read-only field keeps the danger border but draws no icon. |
 | Valid | With `isValid`, the border takes `--ds-border-success`. |
-| Read-only | The box takes `--ds-background-neutral`, at full contrast with no hover. The clear button and calendar icon are not drawn and a press opens no calendar (nor does a read-only filter trigger). The date can be read, selected and copied. |
-| Disabled | The box takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, hides the clear button, and leaves the tab order. |
+| Read-only | The box takes `--ds-background-neutral`, at full contrast with no hover. The clear button and calendar icon are not drawn. A press opens no calendar, and neither does a read-only filter trigger. The date can be read, selected and copied. |
+| Disabled | `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade. The clear button is hidden and the field leaves the tab order. |
+
+## Setup
+
+The form value is ISO `YYYY-MM-DD` (`start/end` for a range).
+
+```jsx
+import { DatePicker } from '@/components';
+
+<DatePicker
+    aria-label="Session date"
+    value={date}
+    onValueChange={setDate}
+    minDate="2026-01-01"
+    maxDate="2026-12-31"
+/>
+```
 
 ### Tokens
 
@@ -157,48 +192,51 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Default** (Content). An empty field that shows the date format. The calendar opens from the icon or the field.
-- **With a value** (Content). A chosen date, written MM/DD/YYYY.
-- **Pick a date** (Content). Typing a date with its full year and pressing Enter, or clicking a day, both commit a pick. A date outside `minDate` to `maxDate`, or one that does not read as a date, is kept as typed and marked invalid.
-- **Range** (Content). With `range`, the first click sets the first day and the second sets the last; a click before the first day ends the range with the two days in order. The field shows both ends joined by a dash.
-- **Range presets and filter trigger** (Content). With `presets` and `label`, a filter button opens a popup that hugs its content: preset rows on the left, a divider, then a 24px range calendar with compact Clear and Apply buttons below it.
-- **Earliest and latest dates** (Content). Days before `minDate` or after `maxDate` are disabled in the calendar and rejected if typed.
-- **Compact** (Size). Compact spacing draws the field at 32, for dense forms. Default draws 40. The popup is the same at either size.
-- **Invalid** (State). A danger edge and icon. Pair it with a message that says how to fix the date.
-- **Read-only** (State). Shows a date the person may read but not change.
-- **Disabled** (State). A date that does not apply right now. Avoid disabling where an explanation would help.
-- **Truncate** (Overflow). In a field narrower than its date, the value keeps one line and the clear button keeps its place.
+- **Default** (Content). Use it for an empty field; it shows the date format and opens the calendar from icon or field.
+- **With a value** (Content). A chosen date reads MM/DD/YYYY.
+- **Pick a date** (Content). Type a full date and press Enter, or click a day; unreadable or out-of-range text stays, marked invalid.
+- **Range** (Content). Use `range` for a start and end: two clicks, shown in order and joined by a dash.
+- **Range presets and filter trigger** (Content). Use `presets` and `label` for a filter: a button opens preset rows, a 24px range calendar, Clear and Apply.
+- **Earliest and latest dates** (Content). Use `minDate` and `maxDate` to disable days outside them and reject typed ones.
+- **Compact** (Size). Use Compact in dense forms for a 32 field instead of 40; the popup stays the same size.
+- **Invalid** (State). A date needs fixing: a danger edge and icon show, so pair them with a message saying how.
+- **Read-only** (State). The person may read the date but not change it.
+- **Disabled** (State). The date does not apply right now; avoid it where an explanation would help.
+- **Truncate** (Overflow). In a field narrower than its date, the value keeps one line and the clear button stays.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id of the input. Falls back to `name`, then to a generated id. |
-| `name` | string | — | Form key. A hidden input under it submits the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), whatever text the field shows. |
+| **Options**: what you set | | | |
+| `placement` | enum | `'bottom-start'` | Popup placement relative to a filter trigger. |
+| `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
+| `style` | object | — | Inline style on the field frame. |
 | `placeholder` | string | — | Placeholder text |
-| `value` | string or arrayOf | — | ISO `YYYY-MM-DD`; with `range`, `[start, end]`, either end may be `null`. |
-| `defaultValue` | string or arrayOf | — | Initial value when uncontrolled. |
+| `label` | string | — | Filter trigger label for the preset range popup |
 | `range` | bool | `false` | Pick a first and a last day |
 | `presets` | bool or arrayOf or shape or string or func | `false` | Show preset ranges beside the calendar with Clear and Apply actions |
-| `label` | string | — | Filter trigger label for the preset range popup |
 | `trigger` | node or func | — | Custom trigger element or `({ open, value, summary }) => node` for the filter popup. |
-| `placement` | enum | `'bottom-start'` | Popup placement relative to a filter trigger. |
 | `today` | string or instanceOf | — | The day that counts as today, for presets and `lookBack`. The calendar marks it, and Tab lands on it in the days until a day is picked. Defaults to the computer's own date. |
 | `lookBack` | bool | — | Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. |
-| `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
-| `disabled` | bool | `false` | Disable the picker |
-| `readOnly` | bool | `false` | Make read-only |
-| `invalid` | bool | `false` | Draw the field invalid |
-| `isValid` | bool | `false` | Draw the field valid |
 | `minDate` | string or instanceOf | — | Optional minimum allowed date |
 | `maxDate` | string or instanceOf | — | Optional maximum allowed date |
 | `calendarAlign` | enum | `'left'` | Calendar dropdown alignment |
 | `container` | object | — | Where a filter popup portals to; defaults to the page overlay layer. |
+| `id` | string | — | Id of the input. Falls back to `name`, then to a generated id. |
+| `name` | string | — | Form key. A hidden input under it submits the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), whatever text the field shows. |
+| `className` | string | `''` | Extra class on the field frame, beside `plus-date-picker`. |
+| **State**: how it is now | | | |
+| `value` | string or arrayOf | — | ISO `YYYY-MM-DD`; with `range`, `[start, end]`, either end may be `null`. |
+| `defaultValue` | string or arrayOf | — | Initial value when uncontrolled. |
+| `disabled` | bool | `false` | Disable the picker |
+| `readOnly` | bool | `false` | Make read-only |
+| `invalid` | bool | `false` | Draw the field invalid |
+| `isValid` | bool | `false` | Draw the field valid |
+| **Events**: what changes it | | | |
 | `onValueChange` | func | — | `(iso)`, or `([start, end])` with `range`; `''` or nulls when cleared. |
 | `onFocus` | func | — | Called with the focus event when the input gains focus. |
 | `onBlur` | func | — | Called with the blur event when the input loses focus, after any typed text has been checked. |
-| `className` | string | `''` | Extra class on the field frame, beside `plus-date-picker`. |
-| `style` | object | — | Inline style on the field frame. |
 
 ## Variants
 

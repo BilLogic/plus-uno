@@ -22,6 +22,9 @@ Also asked as: multi-line, multiline text, long text input, notes field, comment
 
 Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
 
+Do: Hint at what the answer should say.
+Don't: Don't write a hint that only describes the control.
+
 ## Motion
 
 TextArea reads these motion tokens and no literal duration or curve.
@@ -33,7 +36,7 @@ TextArea reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a single-line answer, use `TextField`.
-- For multi-line text that requires formatting such as lists or links, use `RichTextEditor`.
+- For multi-line text with formatting such as lists or links, use `RichTextEditor`.
 
 ## Best practices
 
@@ -41,72 +44,64 @@ TextArea reads these motion tokens and no literal duration or curve.
 
 A placeholder shows what a good answer looks like.
 
-Do: Hint names the answer.
-Don't: Hint describes the control.
-
 ### Show an error on the field itself. {#show-an-error-on-the-field-itself}
 
-The field carries the invalid state. Use `invalid` only when the form cannot go on.
+Let the field carry the invalid state. Use `invalid` only when the form cannot go on.
 
-Do: The field shows the invalid state.
-Don't: A default field gives no sign of the problem.
+Do: Show the invalid state and message on the field.
+Don't: Don't leave a default field with no sign of the problem.
 
 ### Put help in the caption. {#put-help-in-the-caption}
 
-Do: Put help in the caption, where it stays after the person types.
-Don't: Help in the placeholder disappears when the person starts typing.
+Help in the caption stays on screen while people type.
+
+Do: Write help in the caption, where it stays.
+Don't: Don't put help in the placeholder, which disappears on typing.
 
 ### Match `rows` to the expected answer. {#match-rows-to-the-expected-answer}
 
-One or three rows fit a short note; six rows fit a longer paragraph. The box starts at `--field-min-height-sm` (`80px`), or taller when `rows` needs more. A subtle text area starts at two lines whatever `rows` says, or one line with `rows={1}`.
+Use one or three rows for a short note, and six for a longer paragraph. The box starts at `--field-min-height-sm` (`80px`), or taller when `rows` needs more. A subtle text area starts at two lines whatever `rows` says, or one line with `rows={1}`.
 
 ### Set a count only for a real limit. {#set-a-count-only-for-a-real-limit}
 
-Set `maxLength` when something downstream truncates; do not add a limit just to show a count.
+Set `maxLength` when something downstream truncates. Do not add a limit just to show a count.
 
 ### Hold the text through one callback. {#hold-the-text-through-one-callback}
 
-A page that holds the text can take it from `onValueChange` or from `onChange`. Every letter arrives either way, however fast they come: from a quick typist, a slow computer or a text expander. Don't keep the text in one and other state in the other. `onValueChange` runs first, so what it sets is drawn before `onChange` brings the new text, and the field goes back to its old text.
+Take the text from `onValueChange` or from `onChange`, not both. Every letter arrives either way.
 
 ### Use subtle for editing in place. {#use-subtle-for-editing-in-place}
 
-`appearance="subtle"` shows Save and Cancel while editing and does not save when focus leaves the field, so a click elsewhere in the middle of a paragraph does not publish half a thought.
-
-Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice; confirming newer text queues it to go out one at a time, in order, with the handler captured when confirmed, and a failed save is reported even when a newer one is waiting. Escape and Cancel do nothing until the save is done.
-
-Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
-
-- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
-- **A save that fails late** shows its message, and the text it was for, on the new record.
-
-With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
+A subtle text area looks like plain text until hovered or edited. `appearance="subtle"` shows Save and Cancel while editing. The field stays open and does not save when focus leaves, so a click elsewhere does not publish half a thought. Give each record its own field with a React `key`, such as `key={student.id}`. Without one, unsaved text can be written to the wrong record.
 
 ### Let a warning accept the value. {#let-a-warning-accept-the-value}
 
-`warningMessage` draws the warning edge and `successMessage` the success edge, each with its message. The value is accepted in both.
+`warningMessage` draws the warning edge, and `successMessage` the success edge, each with its message. Both accept the value.
 
 ### Use read-only for fixed values and disabled for unavailable ones. {#use-read-only-for-fixed-values-and-disabled-for-unavailable-ones}
 
-`readOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `disabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Use `readOnly` for a value someone could change but this person cannot right now. It stays in the tab order at full contrast and can be selected and copied. It takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. Use `disabled` for a field that does not apply yet, which leaves the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
-Do: Read-only keeps the value readable, and the caption says why.
-Don't: Disabled dims a value people need to read.
+Do: Use read-only to keep the value readable, and say why.
+Don't: Don't disable a value people need to read.
 
 ### Let a `TextArea` note longer than its rows wrap and scroll inside the field. {#let-a-textarea-note-longer-than-its-rows-wrap-and-scroll-inside-the-field}
 
-The field keeps its width and grows with the text to its tallest, given under Parts, then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The field keeps its width and grows with the text to its tallest, given under Parts. It then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **The label is associated whether you pass `id` or not**, and `isLabelHidden`
-  clips it out of sight without removing the name.
-- **`required` sets `required` and `aria-required`.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid. The first letter clears the message and stays in the field.
-- **An error is announced.** `invalid` sets `aria-invalid` and renders the
-  message with `role="alert"`; a warning, a success message and standing help are
-  described. A count is part of the description.
+| Key | Result |
+| --- | --- |
+| Tab | Reaches the field, then Save and Cancel when subtle. |
+| Escape | Cancels a subtle edit. |
+| Ctrl or Cmd with Enter | Saves a subtle edit. |
+
+- **The label is associated with or without `id`.** `isLabelHidden` clips it out of sight without removing the name.
+- **`required` sets `required` and `aria-required`.** An empty required field fails the form's own check. Submit is blocked and the field draws itself invalid. The first letter clears the message and stays in the field.
+- **An error is announced.** `invalid` sets `aria-invalid` and renders the message with `role="alert"`. A warning, a success message and standing help are described. A count is part of the description.
 - **Focus is a ring**, with no change of fill.
-- **Save and Cancel are real buttons**, reached in the tab order after the field.
-  Esc cancels, and Ctrl or Cmd with Enter saves.
+- **Save and Cancel are real buttons**, reached after the field in the tab order.
 
 ## Related
 
@@ -117,8 +112,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text, and an info tooltip sits beside it.
-2. **Box.** 80 high at least, or taller with `rows`. It grows with the text to 10 lines, then scrolls.
+1. **Label.** Names the field. An `"(optional)"` or `"(required)"` marker can follow it in plain text, and an info tooltip can sit beside it.
+2. **Box.** At least 80 high, or taller with `rows`. It grows with the text to 10 lines, then scrolls.
 3. **Control.** The native textarea, with no resize handle.
 4. **Caption.** A message on the left and, with `maxLength`, a count on the right.
 5. **Save and Cancel** (subtle only). Shown below a subtle text area while it is edited.
@@ -135,6 +130,25 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Invalid | The edge takes `--ds-border-danger` and the message `--ds-text-danger`. |
 | Warning, success | The edge takes `--ds-border-warning` or `--ds-border-success`, with the message in the matching text color. |
 | Read-only | The `--ds-background-neutral` fill, full contrast, ignoring the pointer. The value can be read, selected and copied. |
+
+## Setup
+
+```jsx
+import { TextArea } from '@/components';
+
+<TextArea label="Session notes" rows={3} value={notes} onValueChange={setNotes} />
+```
+
+Hold the text with `onValueChange` or `onChange`. Every letter arrives either way, from a quick typist, a slow computer or a text expander. Do not keep the text in one and other state in the other. `onValueChange` runs first. What it sets is drawn before `onChange` brings the new text, so the field goes back to its old text.
+
+**Saving in the subtle appearance.** Return the promise from `onSave`, so the field knows when the save is done. Until then, typing goes on. If more was typed, the field stays open with it. The same text is never sent twice. Confirming newer text queues it. Saves go out one at a time, in order, with the handler captured when confirmed. A failed save is reported even when a newer one is waiting. Escape and Cancel do nothing until the save is done.
+
+**One field, many records.** Remount with a React `key` per record (`key={student.id}`). That is the only supported way to switch records, which are not guessed from `id`, handler or value. Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when it is created. Reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting. Give its request a timeout.
 
 ### Tokens
 
@@ -159,55 +173,58 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Standard** (Appearance). A labeled text area, 80 high at least, sharing its box, label, caption and states with Text field.
-- **Subtle** (Appearance). Plain text until hovered or edited; Save and Cancel show while editing, and the field stays open when focus leaves it.
-- **1 row** (Size and layout). The box starts at 80 whatever rows says.
-- **3 rows** (Size and layout). Three rows still fit in the 80 minimum.
-- **6 rows** (Size and layout). Six rows grow the box past 80.
-- **Default** (Size and layout). The default spacing draws the corners 10.
-- **Count** (Behavior). With maxLength, a count sits on the right of the caption, beside any error.
-- **Rest** (State). The input fill and edge.
-- **Filled** (State). The value in the field's text color.
-- **Success** (State). successMessage draws the success edge with its message.
-- **Warning** (State). warningMessage draws the warning edge with its message, and the value is accepted.
-- **Invalid** (State). The danger edge with the message under the field.
-- **Read-only** (State). The read-only fill; the value can be read, selected and copied.
-- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
-- **Grow** (Overflow). A long note wraps inside the field's width and grows the box to 10 lines, then scrolls inside it. It never scrolls sideways.
+- **Standard** (Appearance). Use it for most multi-line entry, at least 80 high and styled like Text field.
+- **Subtle** (Appearance). Use it to edit text in place, with Save and Cancel while editing.
+- **1 row** (Size and layout). The answer is a short note, and the box still starts at 80.
+- **3 rows** (Size and layout). The answer is a short note, and three rows fit the 80 minimum.
+- **6 rows** (Size and layout). The answer is a longer paragraph, so six rows grow the box past 80.
+- **Default** (Size and layout). Use the default spacing for a box with 10 corners.
+- **Count** (Behavior). Set `maxLength` for a real limit, and a count shows right of the caption, beside any error.
+- **Rest** (State). Nobody is using the field, so it shows the input fill and edge.
+- **Filled** (State). The field holds a value, shown in its text color.
+- **Success** (State). A value is confirmed, so `successMessage` draws a success edge and message.
+- **Warning** (State). A value is accepted but worth checking, so `warningMessage` draws a warning edge and message.
+- **Invalid** (State). The value blocks the form, so a danger edge and message show.
+- **Read-only** (State). This person cannot change the value now, but can read, select and copy it.
+- **Disabled** (State). The field does not apply yet, so it takes disabled colors and leaves the tab order.
+- **Grow** (Overflow). A long note wraps and grows the box to 10 lines, then scrolls inside, never sideways.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | The `id` of the `textarea`; the label points at it. Generated when omitted. |
-| `name` | string | — | The form key the text submits under. |
-| `label` | node | — | The visible label above the field. Hide it with `isLabelHidden`. |
-| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | `false` | Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `isLabelHidden` | bool | `false` | Hides the label without removing it. |
-| `info` | node | — | Text for an info tooltip beside the label. |
-| `caption` | node | — | Standing help under the field. A message takes its place. |
-| `value` | string | — | The text. Pass it, with `onValueChange` or `onChange`, to control the field. |
-| `defaultValue` | string | — | The text to start with when the field is uncontrolled. |
-| `placeholder` | string | — | Hint text shown while the field is empty. |
-| `rows` | number | `3` | Lines of text the field starts with. It grows from there to 10 lines, or to `rows` when that is more. |
+| **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |
 | `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |
+| `style` | object | — | Inline styles for the field wrapper. |
+| `label` | node | — | The visible label above the field. Hide it with `isLabelHidden`. |
+| `caption` | node | — | Standing help under the field. A message takes its place. |
+| `placeholder` | string | — | Hint text shown while the field is empty. |
+| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
+| `isLabelHidden` | bool | `false` | Hides the label without removing it. |
+| `info` | node | — | Text for an info tooltip beside the label. |
+| `rows` | number | `3` | Lines of text the field starts with. It grows from there to 10 lines, or to `rows` when that is more. |
+| `maxLength` | number | — | Limits the length and shows a count on the right of the caption. |
+| `id` | string | — | The `id` of the `textarea`; the label points at it. Generated when omitted. |
+| `name` | string | — | The form key the text submits under. |
+| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
+| **State**: how it is now | | | |
+| `required` | bool | `false` | Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `value` | string | — | The text. Pass it, with `onValueChange` or `onChange`, to control the field. |
+| `defaultValue` | string | — | The text to start with when the field is uncontrolled. |
 | `disabled` | bool | `false` | Dims the field and blocks focus and editing. |
 | `readOnly` | bool | `false` | Shows the text and keeps it focusable, but it cannot be changed. |
 | `invalid` | bool | `false` | Draws the error border and sets `aria-invalid`; `errorMessage` says why. |
 | `errorMessage` | node | — | The caption shown under the field while `invalid` is set. It replaces `caption`. |
 | `warningMessage` | node | — | Draws the warning border. Does not set `aria-invalid`: the value is accepted. |
 | `successMessage` | node | — | Draws the confirmation border. |
-| `maxLength` | number | — | Limits the length and shows a count on the right of the caption. |
+| **Events**: what changes it | | | |
 | `onSave` | func | — | Subtle only: called by Save (or Ctrl/⌘+Enter). Throw or reject to keep the field open in `invalid`. |
 | `onValueChange` | func | — | Called with `(value, details)` on each edit, reset, or clear. |
 | `onChange` | func | — | Called with the change event on each edit. |
 | `onFocus` | func | — | Called with the focus event when the field gains focus. |
 | `onBlur` | func | — | Called with the blur event when the field loses focus. |
 | `onKeyDown` | func | — | Called with the keydown event. Call `preventDefault` to stop the subtle appearance's own key handling. |
-| `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
-| `style` | object | — | Inline styles for the field wrapper. |
 
 ## Variants
 

@@ -132,6 +132,7 @@ import { Spinner } from '@/components';
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `size` | enum | `24` | A pixel diameter |
 | `appearance` | enum | `'inherit'` | inherit takes the surrounding text color; invert is for a bold background |
 | `label` | string | `'Loading'` | Read by assistive tech; never shown. |

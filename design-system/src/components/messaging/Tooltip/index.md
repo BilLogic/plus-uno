@@ -242,18 +242,20 @@ import { Button, Tooltip } from '@/components';
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `text` | node (required) | — | Tooltip text |
+| **Options**: what you set | | | |
 | `placement` | enum | `'top'` | Tooltip placement |
-| `trigger` | string or arrayOf | `['hover', 'focus']` | An empty array or a falsy value turns the tooltip off, for a caller that wants one only when its trigger is truncated. Any other value leaves hover and focus active. |
+| `text` | node (required) | — | Tooltip text |
 | `children` | node (required) | — | The single element that triggers the tooltip. Anything that is not an element is wrapped in a span. |
-| `id` | string | — | Id set on the tooltip popup. |
-| `className` | string | `''` | Extra class on the tooltip popup. |
-| `open` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |
+| `trigger` | string or arrayOf | `['hover', 'focus']` | An empty array or a falsy value turns the tooltip off, for a caller that wants one only when its trigger is truncated. Any other value leaves hover and focus active. |
 | `delayShow` | number | `600` | Milliseconds the pointer must stay before the tooltip shows. Keyboard focus shows it at once. Defaults to 600. |
 | `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |
 | `toggleable` | bool or enum | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. `'in-place'`, which ClippedTooltip uses for clipped text, makes `children` the button itself, so its box never changes: a pointer press reaches the row or card around it, and Enter or Space opens the tip. |
 | `anchor` | object | — | Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`. |
 | `controller` | object | — | A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`. |
+| `id` | string | — | Id set on the tooltip popup. |
+| `className` | string | `''` | Extra class on the tooltip popup. |
+| **State**: how it is now | | | |
+| `open` | bool | — | Opens or closes the tooltip from outside. Leave it out to open on hover and focus; set back to undefined, it stays open only while keyboard focus is on its trigger. |
 
 ## Variants
 

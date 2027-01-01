@@ -18,18 +18,14 @@ Also asked as: mascot.
 
 ## Usage
 
-Use `Illustration` with `scene` on a full view a person meets once (an empty or
-error state), an empty table or list, or one card or notice that names a single
-moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so
-small slots take an icon. In an empty state, the header and action do the work;
-the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on Illustrations.
+Use `Illustration` for an empty or error view a person meets once, an empty list or table, or one card.
+The card or notice names a single moment. Show the scene at 240, or 160 where space is tight.
+Below 160 a scene stops reading, so a small slot takes an icon.
+In an empty state, the header and action do the work, so the scene stays decorative.
+Which scene fits which moment is on Illustrations.
 
-```jsx
-import { Illustration } from '@/components';
-
-<Illustration scene="couldnt-load" size={240} />
-<Illustration scene="no-access" size={160} title="No access" />
-```
+Do: Keep the scene decorative beside a heading that already says it.
+Don't: Don't title it like the heading; it is read twice.
 
 ## Alternatives
 
@@ -41,13 +37,12 @@ import { Illustration } from '@/components';
 
 ### Keep scenes decorative unless they carry meaning. {#keep-scenes-decorative-unless-they-carry-meaning}
 
-Do: Decorative beside a heading that already says it.
-Don't: A title that repeats the heading, so it is read twice.
+Pass a `title` only when the picture sits alone with no heading beside it.
 
 ## Accessibility
 
-- **Decorative by default.** Without a `title` a scene is hidden from
-  assistive technology (`aria-hidden="true"`), since it sits beside words that
+- **Decorative by default.** Without a `title`, a scene is hidden from
+  assistive technology (`aria-hidden="true"`). The words beside it
   already say what the page is about.
 - **`title` makes it one image with a name.** The scene becomes
   `role="img"` with that name, so it is announced once. Give it a title only
@@ -55,7 +50,7 @@ Don't: A title that repeats the heading, so it is read twice.
 - **Never put required information in the drawing alone.** The drawing is
   decorative art; state any meaning in visible text or `title`.
 - **Every mode.** A scene keeps its own colors in Light, Dark and increased
-  contrast; an empty or error scene's blob follows the page's sunken surface.
+  contrast; a scene's soft blob follows the page's sunken surface.
 
 ## Related
 
@@ -67,7 +62,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 ## Parts
 
 1. **Frame.** The layout box, `size` wide, its height from the drawing.
-2. **Picture.** The drawn scene, with its own colors. An empty or error scene's soft blob takes `--ds-surface-sunken`; other scenes carry no blob.
+2. **Picture.** The drawn scene, with its own colors. The soft blob behind an empty or error scene, and behind Module complete, takes `--ds-surface-sunken`; other scenes carry no blob.
 
 ### States
 
@@ -76,6 +71,22 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 | Rest | The only state. A scene is a picture, not a control. |
 | Hovered, pressed, focused | None. Wrap the scene in a button or link that carries the name and the focus. |
 | Disabled | None. Dim the control around it. |
+
+## Setup
+
+`size` is the width in pixels and defaults to `240`. The height follows the drawing's proportions.
+
+```jsx
+import { Illustration } from '@/components';
+
+<Illustration scene="couldnt-load" size={240} />
+```
+
+### Tokens
+
+| Part | Token |
+| --- | --- |
+| Soft blob on empty and error scenes | `--ds-surface-sunken` |
 
 ## Content guidelines
 
@@ -86,21 +97,22 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 
 ## Examples
 
-- **160** (Size). A card or notice, or an empty table or list.
-- **240** (Size). Full-view empty and error states, and covers. The default.
-- **Titled** (Content). `title` makes the scene one image with that name.
-- **Decorative** (Content). Without `title`, the scene is hidden from assistive technology.
+- **160** (Size). Use 160 on a card or notice, or in an empty table or list.
+- **240** (Size). Use 240, the default, on full-view empty and error states and covers.
+- **Titled** (Content). Add a `title` when the scene stands alone, which makes it one image with that name.
+- **Decorative** (Content). Leave the `title` off beside a heading, which hides the scene from assistive technology.
 - **Rest** (State). A scene is a picture, not a control, so rest is its one state.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `scene` | enum (required) | — | Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. |
+| **Options**: what you set | | | |
 | `size` | number | `240` | The picture's width in pixels, 160 or 240; its height follows its own proportions. |
-| `title` | string | — | Makes the scene an image with this name. Without it the scene is decorative and hidden. |
-| `className` | string | `''` | Extra class names added to the scene's frame element beside the component's own. |
 | `style` | object | — | Inline styles for the frame element. They are applied after its width, so they can override `size`. |
+| `title` | string | — | Makes the scene an image with this name. Without it the scene is decorative and hidden. |
+| `scene` | enum (required) | — | Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. |
+| `className` | string | `''` | Extra class names added to the scene's frame element beside the component's own. |
 
 ## Tokens touched
 
@@ -108,4 +120,6 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 
 From `design-system/src/components/images-and-icons/Illustration/Illustration.scss`. Override these through the token layer, never with a literal.
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
+
+> Authored guidance is partial: missing correct/incorrect.

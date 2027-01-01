@@ -16,13 +16,16 @@ RichTextEditor: a text field with a formatting toolbar, for where the formatting
 
 ## Usage
 
-Use `RichTextEditor` when formatting such as emphasis, lists or links is part of the content's meaning. `toolbarPreset` is `compact` or `full` (or pass `toolbarButtons` by name, which implies the full toolbar); `value` and `onValueChange` are HTML strings. Giving it a `name` also renders a hidden input, so the HTML posts with a plain form.
+Use `RichTextEditor` for text where formatting such as emphasis, lists or links is part of the meaning.
+
+Do: Use the compact toolbar on a short note.
+Don't: Don't put the full toolbar on a short note.
 
 ## Alternatives
 
 - For plain multi-line text with no formatting toolbar, use `TextArea`.
-- For single-line text, use `TextField`.
-- For a threaded discussion entry with an author and timestamp, use `Comment`.
+- For a single line of text, use `TextField`.
+- For a threaded discussion entry with an author and time, use `Comment`.
 
 ## Best practices
 
@@ -30,28 +33,27 @@ Use `RichTextEditor` when formatting such as emphasis, lists or links is part of
 
 Fewer tools keep a short field light.
 
-Do: The compact toolbar on a short note.
-Don't: The full toolbar on a short note.
-
 ### Use the full toolbar for long content. {#use-the-full-toolbar-for-long-content}
 
-Long-form writing needs the full set of tools.
+Give long-form writing the full set of tools.
 
-Do: The full toolbar for a long summary.
-Don't: Long-form writing limited to the compact toolbar.
+Do: Use the full toolbar for a long summary.
+Don't: Don't limit long-form writing to the compact toolbar.
 
 ### Use read-only for content people read. {#use-read-only-for-content-people-read}
 
-Set `readOnly` on content people need to read: it stays in the tab order at full contrast, so it can be selected and copied. Keep `disabled` for an editor that is unavailable; it takes the disabled colors and leaves the tab order.
+Set `readOnly` on content people need to read. It stays in the tab order at full contrast, so people can select and copy it. Keep `disabled` for an editor that is unavailable. It takes the disabled colors and leaves the tab order.
 
 ### Use the placeholder for a hint. {#use-the-placeholder-for-a-hint}
 
-Do: The placeholder hints at what to write.
-Don't: The placeholder repeats the label.
+Hint at what to write, not at the field's name.
+
+Do: Hint at what to write in the placeholder.
+Don't: Don't repeat the label in the placeholder.
 
 ### Clear or change the text through `value`. {#clear-or-change-the-text-through-value}
 
-A new `value` shows at once, also while someone is writing: set it to `''` or `null` after a note is sent, and the editor is empty and ready for the next one. When only the markup changed and the words are the same, the caret stays where it was. A page that stores the text late doesn't lose newer letters.
+A new `value` shows at once, even while someone is writing. After a note is sent, set it to `''` or `null` to empty the editor for the next one. When only the markup changed and the words are the same, the caret stays put. A page that stores the text late does not lose newer letters.
 
 ### Sanitize `value` before it reaches the editor. {#sanitize-value-before-it-reaches-the-editor}
 
@@ -64,20 +66,22 @@ A new `value` shows at once, also while someone is writing: set it to `''` or `n
 <RichTextEditor value={sanitize(note.bodyFromApi)} onValueChange={(html) => setBody(sanitize(html))} />
 ```
 
-The same applies to what you receive: `onValueChange` hands you whatever the browser produced, which is markup from a paste as much as from the toolbar.
+Sanitize what you receive too. `onValueChange` gives whatever the browser produced, including markup from a paste.
 
 ### Store the HTML as given; do not depend on its shape. {#store-the-html-as-given-do-not-depend-on-its-shape}
 
-Formatting runs through `document.execCommand`, which every engine now documents as deprecated. It works today and its exact output differs between browsers: one may wrap a line in `<div>`, another in `<p>`. Do not depend on the shape of the HTML; store it and render it, or convert it once on save.
+Formatting runs through `document.execCommand`, which every engine now documents as deprecated. It works today, but its exact output differs between browsers. One may wrap a line in `<div>`, another in `<p>`. Do not depend on the shape of the HTML. Store and render it, or convert it once on save.
 
 ### Leave out Link and Image where a browser prompt will not do. {#leave-out-link-and-image-where-a-browser-prompt-will-not-do}
 
-Pressing those buttons opens the platform `prompt()` dialog for a URL. It is unstyled, it is not translatable, and some environments suppress it. Where that matters, leave those two buttons out of `toolbarButtons`.
+Pressing those buttons opens the platform `prompt()` dialog for a URL. It is unstyled and cannot be translated. Some environments suppress it. Where that matters, leave those two buttons out of `toolbarButtons`.
 
 ### Label the editor. {#label-the-editor}
 
-Do: A label names the editor on screen and for assistive technology.
-Don't: No label, only a placeholder, which disappears as soon as someone types.
+Give every editor a visible label.
+
+Do: Label the editor so it is named on screen and for assistive technology.
+Don't: Don't rely on a placeholder, which disappears as soon as someone types.
 
 ### Let a `RichTextEditor` note longer than its area grow the area by whole lines. {#let-a-richtexteditor-note-longer-than-its-area-grow-the-area-by-whole-lines}
 
@@ -85,15 +89,21 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 
 ## Accessibility
 
-- **The editable region announces itself as a multi-line textbox.** `role="textbox"` with `aria-multiline`, and `aria-readonly` while it is read-only and `aria-disabled` while it is disabled.
-- **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` a screen reader says only that there is a text box, not what it is for.
-- **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
-- **A toolbar works on its own editor.** With several editors on a page, a button formats the text last selected in the editor it belongs to, by mouse, touch or keyboard, wherever focus is. If nothing was selected there, it starts at the end of the text.
-- **Undo stays in its editor.** The browser keeps one undo list for the whole page. When the last change was made somewhere else, the Undo button leaves it alone. Ctrl+Z (Cmd+Z on a Mac) is the browser's own, and takes back the page's last change.
-- **A form's Reset puts the starting text back** in an editor that keeps its own
-  (`defaultValue`). With `value`, the page resets it.
-- **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
-- **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
+| Key | Result |
+| --- | --- |
+| Tab | Reaches the toolbar as one tab stop. |
+| Left and Right | Moves between the toolbar buttons. |
+| Home and End | Moves to the first or last toolbar button. |
+| Ctrl+Z (Cmd+Z on a Mac) | The browser's own undo, which takes back the page's last change. |
+
+- **The editable region announces itself as a multi-line textbox.** It has `role="textbox"` with `aria-multiline`. It adds `aria-readonly` while read-only and `aria-disabled` while disabled.
+- **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label`, screen readers say only that there is a text box, not its purpose.
+- **Format buttons report `aria-pressed`.**
+- **A toolbar works on its own editor.** With several editors, a button formats the text last selected in its own editor, by mouse, touch or keyboard, wherever focus is. With nothing selected there, it starts at the end of the text.
+- **Undo stays in its editor.** The browser keeps one undo list for the whole page. When the last change was made elsewhere, the Undo button leaves it alone.
+- **A form's Reset puts the starting text back** in an editor that keeps its own (`defaultValue`). With `value`, the page resets it.
+- **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute. It is not part of the accessible name and may not be announced.
+- **Keep the formatting optional.** People listening to the page miss anything shown only by bold or color. Structure it with lists and headings instead.
 
 ## Related
 
@@ -107,8 +117,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Label.** Text above the box that names it.
 2. **Box.** One edge around the toolbar and the writing area together.
-3. **Toolbar.** Flat formatting buttons along the top of the box. `compact` has a block style menu, bold, italic, underline, link and a bulleted list; `full` has a heading button in place of the menu and adds strikethrough, numbered lists, images, code, quotes, alignment and undo. A keyline separates it from the writing area.
-4. **Writing area.** The editable region, with a placeholder at the start of its first line while it is empty.
+3. **Toolbar.** Flat formatting buttons along the top of the box, set off from the writing area by a keyline. `compact` has a block style menu, bold, italic, underline, link and a bulleted list. `full` has a heading button in place of the menu, and adds strikethrough, numbered lists, images, code, quotes, alignment and undo.
+4. **Writing area.** The editable region. While empty, it shows a placeholder at the start of its first line.
 
 ### States
 
@@ -119,9 +129,24 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Pressed | Toolbar buttons take `--ds-background-neutral-subtle-pressed`. |
 | Active format | The button takes `--ds-background-selected` with `--ds-text-selected` and `--ds-icon-selected`. |
 | Focused | A 2px ring in `--ds-border-focused` wraps the box while the writing area has focus. On a toolbar button the ring hugs the button. |
-| Read-only | `--ds-background-neutral` box, `--ds-text` text at full contrast, the writing area in the tab order, the toolbar inert, its buttons in their disabled colors. |
-| Disabled | The box takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and the label `--ds-text-disabled`. The writing area leaves the tab order, and the toolbar is inert, its buttons disabled. A disabled `Fieldset` around it does the same. |
+| Read-only | A `--ds-background-neutral` box with `--ds-text` text at full contrast. The writing area stays in the tab order. The toolbar is inert, with buttons in disabled colors. |
+| Disabled | The box takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade. The label also takes `--ds-text-disabled`. The writing area leaves the tab order. The toolbar is inert and its buttons are disabled. A disabled `Fieldset` around it does the same. |
 | Invalid | Not drawn. Mark the surrounding field and explain the error beside it. |
+
+## Setup
+
+```jsx
+import { RichTextEditor } from '@/components';
+
+<RichTextEditor
+    label="Session notes"
+    placeholder="What did you cover?"
+    value={sanitize(note)}
+    onValueChange={(html) => setNote(sanitize(html))}
+/>
+```
+
+`value` and `onValueChange` are HTML strings. `toolbarPreset` is `compact` or `full`. Passing `toolbarButtons` by name implies the full toolbar. A `name` also renders a hidden input, so the HTML posts with a plain form.
 
 ### Tokens
 
@@ -146,33 +171,35 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Default** (Toolbar). The default toolbar over an empty writing area with a placeholder.
-- **Full** (Toolbar). `toolbarPreset` set to `full` shows every formatting button, in the same flat toolbar as the compact preset.
-- **Compact spacing** (Toolbar). `spacing` set to `compact` tightens the writing area's padding.
-- **Empty** (State). The placeholder shows until something is typed.
+- **Default** (Toolbar). Use it for most notes, where a placeholder shows until something is typed.
+- **Full** (Toolbar). Set `toolbarPreset` to `full` when writers need every formatting button.
+- **Compact spacing** (Toolbar). Set `spacing` to `compact` when the writing area needs tighter padding.
 - **Filled** (State). The writing area holds formatted content.
-- **Read-only** (State). The content shows at full contrast on the neutral fill and cannot be edited. The toolbar is inactive.
-- **Disabled** (State). The box, content and toolbar take their disabled colors and leave the tab order.
-- **Grow** (Overflow). Text longer than the writing area wraps and grows the area by whole lines; the toolbar wraps instead of scrolling.
+- **Read-only** (State). People need to read the content, which keeps full contrast but cannot be edited.
+- **Disabled** (State). The editor is unavailable, so it takes disabled colors and leaves the tab order.
+- **Grow** (Overflow). Long text wraps and grows the writing area by whole lines.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
-| `name` | string | — | — |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | `default` or `compact`. |
+| `style` | object | — | — |
 | `label` | node | — | The editor's name, rendered above it and pointed at by the region. |
 | `placeholder` | string | — | Hint text shown while the editor is empty. |
-| `value` | string | — | The content as HTML, when the page holds it. A new value replaces the text, also while someone is writing. `null` is empty. |
-| `defaultValue` | string | `''` | The starting content as HTML, when the editor holds it itself. |
-| `spacing` | enum | `'default'` | `default` or `compact`. |
-| `readOnly` | bool | `false` | Shows the content without letting the user edit it, and disables the toolbar. |
-| `disabled` | bool | `false` | Prevents interaction, disables the toolbar and dims the editor. |
 | `minHeight` | number | — | Minimum height of the editing area, in pixels. |
 | `toolbarButtons` | arrayOf | — | — |
 | `toolbarPreset` | enum | `'compact'` | `compact` (default) is the short toolbar for messages; `full` is the extended set of formatting controls. Passing `toolbarButtons` uses the full toolbar with those buttons. |
+| `id` | string | — | — |
+| `name` | string | — | — |
 | `className` | string | `''` | — |
-| `style` | object | — | — |
+| **State**: how it is now | | | |
+| `value` | string | — | The content as HTML, when the page holds it. A new value replaces the text, also while someone is writing. `null` is empty. |
+| `defaultValue` | string | `''` | The starting content as HTML, when the editor holds it itself. |
+| `readOnly` | bool | `false` | Shows the content without letting the user edit it, and disables the toolbar. |
+| `disabled` | bool | `false` | Prevents interaction, disables the toolbar and dims the editor. |
+| **Events**: what changes it | | | |
 | `onValueChange` | func | — | Called with the new content as HTML after each edit. |
 | `onFocus` | func | — | — |
 | `onBlur` | func | — | — |

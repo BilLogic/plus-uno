@@ -49,6 +49,8 @@ export default {
     tags: ['!dev', '!autodocs'],
     parameters: {
         docs: {
+            // The wheel zooms the picture, which would hold the docs page still over every example.
+            pageKeepsWheel: true,
             description: {
                 component: 'Choose the part of a picture to keep by dragging, zooming or using the keyboard.',
             },

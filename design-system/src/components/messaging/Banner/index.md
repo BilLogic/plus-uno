@@ -22,9 +22,11 @@ Also asked as: announcement, top of page, system message, outage.
 
 ## Usage
 
-Use `Banner` for a condition that applies to the whole page, for as long as it
-holds: scheduled maintenance, an outage, an account-wide notice. It has no
-timeout and no dismiss, so only mount it while the condition is true.
+Use `Banner` for a condition that applies to the whole page, such as scheduled maintenance, an outage or an account-wide notice.
+Show it only while the condition is true, because it has no timeout and no dismiss.
+
+Do: Use danger when people must act now, as after a canceled session.
+Don't: Don't use danger to announce a feature.
 
 ### Appearance guidance
 
@@ -45,7 +47,7 @@ Banner reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a message scoped to one region of the page that stays until resolved or dismissed, use `SectionMessage`.
+- For a message for one region of the page until resolved or dismissed, use `SectionMessage`.
 - For a timed confirmation that something already happened, use `Flag`.
 - For a short note tied to one control or field, use `Popup` or `Tooltip`.
 
@@ -55,35 +57,27 @@ Banner reads these motion tokens and no literal duration or curve.
 
 Routine news belongs in an announcement.
 
-Do: Danger for a canceled session.
-Don't: Danger for a feature announcement.
-
 ### Show one banner at a time. {#show-one-banner-at-a-time}
 
 Stacked banners compete and push the page down.
 
-Do: A single announcement.
-Don't: A warning and a danger banner stacked.
+Do: Show a single banner.
+Don't: Don't stack a warning and a danger banner.
 
 ### Keep a Banner to one line. {#keep-a-banner-to-one-line}
 
-A banner is read at a glance; long copy belongs on the page.
+People read a banner at a glance. Put long copy on the page.
 
-Do: One short sentence.
-Don't: A paragraph in the banner.
+Do: Write one short sentence.
+Don't: Don't put a paragraph in a banner.
 
 ## Accessibility
 
-- **Announced as a status.** The banner's role is `status`, so assistive
-  technology reports its content without interrupting the current task.
-- **Severity needs more than color.** `warning` and `danger` pair their fill
-  with a leading icon, but the icon is decorative, so say the severity in the
-  words of the message. `announcement` has no icon, which suits a notice with
-  no severity; `icon={false}` takes the icon off the other two as well.
-- **No focus trap.** A banner never captures focus or keyboard navigation; it
-  sits in the page's reading order like any other content.
-- **A banner link takes focus like any link.** It shows the focus ring and
-  its text names the destination.
+- **Announced as a status.** The banner's role is `status`. Screen readers report it without interrupting the current task.
+- **Severity needs more than color.** Warning and danger pair their fill with an icon. The icon is decorative, so say the severity in the message.
+- **Icon-free banners.** Announcement has no icon, which suits a notice with no severity. `icon={false}` takes the icon off the other two.
+- **No focus trap.** A banner never captures focus or keyboard navigation. It sits in the page's reading order like other content.
+- **Links take focus.** A link in a banner shows the focus ring. Its text names the destination.
 
 ## Related
 
@@ -94,8 +88,8 @@ Same group: `Dialog` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 
 ## Parts
 
-1. **Icon.** Leading glyph for `warning` and `danger`; `announcement` has none.
-2. **Message.** Short text that fits on one line. A link inside inherits the banner's text color and is underlined, so it stays visible on every fill.
+1. **Icon.** Leads a warning or danger banner. An announcement has none.
+2. **Message.** Short text that fits on one line. A link inside takes the banner's text color and an underline, so it shows on every fill.
 
 ### States
 
@@ -107,6 +101,14 @@ Same group: `Dialog` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 | Focused | Tab skips the banner; a link inside shows the focus ring. |
 | Disabled | Not supported. Unmount the banner once the condition clears. |
 | Truncated | Not supported. Keep the message short enough to fit. |
+
+## Setup
+
+```jsx
+import { Banner } from '@/components';
+
+<Banner appearance="warning">Scheduled maintenance begins tonight.</Banner>
+```
 
 ### Tokens
 
@@ -129,16 +131,17 @@ Same group: `Dialog` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 
 ## Examples
 
-- **Warning** (Appearance). The default, cautionary form, with a leading icon in the warning color.
-- **Danger** (Appearance). Something that needs immediate attention, with a leading icon in the danger color.
-- **Announcement** (Appearance). A general notice on a neutral fill, with no icon.
-- **Without icon** (Appearance). icon={false} drops the appearance's default icon.
-- **Rest** (State). The warning ground and text, from their role tokens.
+- **Warning** (Appearance). Use the default warning for a caution, marked by a warning-colored icon.
+- **Danger** (Appearance). Use danger for something that needs immediate attention, marked by a danger-colored icon.
+- **Announcement** (Appearance). Use announcement for a general notice, on a neutral fill with no icon.
+- **Without icon** (Appearance). Use `icon={false}` to drop the appearance's default icon.
+- **Rest** (State). The only visual state: nothing changes on hover or press.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `appearance` | enum | `'warning'` | `warning` (default form), `danger` (critical, needs immediate attention) or `announcement` (general, no icon). |
 | `icon` | string or node or enum | — | A Font Awesome Free solid glyph name or a node. `false` removes the appearance's default icon. |
 | `children` | node (required) | — | Message content. Typically text, optionally with a link. |

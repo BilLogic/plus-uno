@@ -16,9 +16,9 @@ Form field for choosing a single color from presets or custom controls. ui-sdk m
 
 ## Usage
 
-No PLUS screen uses `ColorPicker` yet. Use it when a form needs to store a specific color as data, such as a partner school's color.
+Use `ColorPicker` for a specific color a form stores as data, such as a partner school's color. No PLUS screen uses it yet.
 
-A picked color is saved as it is and does not change in dark mode, unlike a color token. Because it stays fixed across color modes, never use a picked color for text or for status.
+A picked color is saved as it is. Unlike a color token, it does not change in dark mode. Never use a picked color for text or status.
 
 ## Motion
 
@@ -30,51 +30,49 @@ ColorPicker reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a tag's color, use `TagInput`, whose option menu offers the ten named tag colors.
+- For a tag's color chosen from ten named colors in the option menu, use `TagInput`.
 - For a named category that happens to have a color, use `Select` or `RadioGroup`.
 
 ## Best practices
 
 ### Pass `null` when no color is set. {#pass-null-when-no-color-is-set}
 
-A picker is always on some color, so with `null` it shows black, where it starts, and the form gets nothing until a color is picked.
+A picker is always on some color, so `null` shows black, where it starts. The form gets nothing until someone picks a color.
 
 ### Show presets first. {#show-presets-first}
 
-Start on the preset swatches so most people can pick a balanced color in one click without opening sliders.
+Start on the preset swatches. Most people then pick a balanced color in one click, without opening sliders.
 
 ### Save on commit, not on every step. {#save-on-commit-not-on-every-step}
 
-Use `onValueChange` to update preview state while dragging, and save to the server in `onValueCommit` once the drag or typed entry finishes.
+Preview the color while someone drags. Save it only when the drag or typed entry finishes.
 
 ### Show the color's effect near the field. {#show-the-color-s-effect-near-the-field}
 
-Preview how the color looks on a tag, avatar, or card beside the field so people can judge contrast before saving.
+Preview the color on a tag, avatar or card beside the field. People can then judge contrast before saving.
 
 ### Do not give meaning by color alone. {#do-not-give-meaning-by-color-alone}
 
-Always pair a chosen color with a visible name or label so information stays clear without relying on color perception.
-
-```jsx
-const [color, setColor] = useState('#2a6fb0');
-
-<ColorPicker
-    label="School color"
-    value={color}
-    onValueChange={setColor}
-    onValueCommit={(nextColor) => saveSchoolColor(nextColor)}
-/>
-```
+Always pair a chosen color with a visible name or label.
 
 ## Accessibility
 
-- **Named color and hex.** The field button announces the label, a plain-language color name, and the hex code.
-- **Preset navigation.** Arrow keys move between preset swatches without changing the value, and Enter picks the focused preset.
-- **Area and hue controls.** In the area, Left and Right change saturation while Up and Down change brightness. On the hue slider, arrow keys step through the spectrum.
-- **Larger steps and jumps.** Holding Shift makes bigger steps, and Page Up, Page Down, Home, and End jump further or to the ends.
-- **Escape behavior.** Pressing Escape in Hex puts the previous valid text back; pressing Escape again closes the popup and returns focus to the field.
-- **Escape during a drag.** The popup closes and the drag ends. The last color stays, and `onValueCommit` gets it once.
-- **The field shows what the page holds.** With `value`, a typed color or a preset the page turns down is not shown, and a screen reader hears that it is not saved.
+- **Named color and hex.** The field button announces the label, a plain-language color name and the hex code.
+
+| Key | Result |
+| --- | --- |
+| Arrow keys on presets | Move between swatches without changing the value. |
+| Enter on a preset | Picks the focused preset. |
+| Left, Right in the area | Change saturation. |
+| Up, Down in the area | Change brightness. |
+| Arrow keys on hue | Step through the spectrum. |
+| Shift with arrows | Makes bigger steps. |
+| Page Up, Page Down, Home, End | Jump further or to the ends. |
+| Escape in Hex | Puts the previous valid text back. |
+| Escape again | Closes the popup and returns focus to the field. |
+| Escape during a drag | Closes the popup and ends the drag. The last color stays, and `onValueCommit` gets it once. |
+
+- **The field shows what the page holds.** With `value`, the field does not show a typed color or preset the page turns down. A screen reader hears that it is not saved.
 - **Invalid entry announcement.** Text that is not an opaque color reverts to the last valid color, and ui-sdk's announcer says so.
 
 ## Related
@@ -85,22 +83,41 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Field.** A button showing the color swatch, uppercase hex text, and an angle, the one Select draws.
-2. **Presets** (`presets`). A row or grid of color swatches shown at the top of the popup.
+1. **Field.** A button with the color swatch, uppercase hex text and the same angle Select draws.
+2. **Presets** (`presets`). A row or grid of color swatches at the top of the popup.
 3. **Custom color.** A button below the presets that reveals the custom color controls.
 4. **Area.** A two-dimensional surface for picking saturation and brightness.
 5. **Hue.** A horizontal slider for picking the base hue.
-6. **Hex.** A text field with a live color swatch for typing or copying a hex code.
+6. **Hex.** A text field with a live color swatch, for typing or copying a hex code.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Standard field border and fill with the current color in the swatch. |
-| Open | The field shows the focus state and the popup opens below with preset swatches. |
-| Custom | Pressing Custom color replaces the button with the area, hue slider, and Hex input. |
-| Invalid | Danger border, focus ring, and danger icon on the field with the error message below. |
-| Disabled | The field and swatch take the disabled colors; clicks do not open the popup and forms omit the value. |
+| Rest | Standard field border and fill, with the current color in the swatch. |
+| Focused | A focus ring appears around the field button. |
+| Open | The field shows the focus state, and the popup opens below with preset swatches. |
+| Custom | Pressing Custom color replaces the button with the area, hue slider and Hex input. |
+| Invalid | Danger border, focus ring and danger icon on the field, with the error message below. |
+| Disabled | The field and swatch take the disabled colors. Clicks do not open the popup, and forms omit the value. |
+
+## Setup
+
+Use `onValueChange` to update a preview while dragging. Save to the server in `onValueCommit`.
+
+```jsx
+import { useState } from 'react';
+import { ColorPicker } from '@/components';
+
+const [color, setColor] = useState('#2a6fb0');
+
+<ColorPicker
+    label="School color"
+    value={color}
+    onValueChange={setColor}
+    onValueCommit={(nextColor) => saveSchoolColor(nextColor)}
+/>
+```
 
 ### Tokens
 
@@ -126,41 +143,44 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Custom presets** (Content). Accepts a smaller or tailored list of presets, switching to a dark check on light colors.
-- **Narrow space** (Size and layout). Wraps the ten presets into two even rows of five inside narrow containers.
-- **Closed** (State). At rest showing the color swatch, hex value, and angle.
-- **Presets** (State). Opens to the ten PLUS preset colors in one row with the picked one checked.
-- **Custom color** (State). Expands to the saturation and brightness area, hue slider, and Hex field.
-- **Invalid** (State). Danger border, danger icon, and error message below the field.
-- **Disabled** (State). The field and its swatch take the disabled colors, ignore clicks and do not submit.
+- **Custom presets** (Content). Use your own list for fewer or tailored presets; light colors get a dark check.
+- **Narrow space** (Size and layout). In a narrow container, the ten presets wrap into two even rows of five.
+- **Closed** (State). At rest, the field shows the color swatch, hex value and angle.
+- **Presets** (State). Opening shows the ten PLUS preset colors in one row, with the picked one checked.
+- **Custom color** (State). Use Custom color for a shade outside the presets: an area, hue slider and Hex field.
+- **Invalid** (State). An error shows a danger border, a danger icon and a message below the field.
+- **Disabled** (State). When the color cannot change, the field ignores clicks and is not submitted.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `style` | object | — | Inline style on the outer field wrapper. |
 | `label` | node | — | Visible label above the field. |
+| `caption` | node | — | Standing help shown under the field when no error message is active. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `isLabelHidden` | bool | `false` | Hides the label visually while keeping it in the DOM to name the field. |
 | `info` | node | — | Text for an info tooltip beside the label. |
-| `caption` | node | — | Standing help shown under the field when no error message is active. |
-| `invalid` | bool | `false` | Draws the error border, focus ring, and alert icon on the field. |
-| `errorMessage` | node | — | Error message shown under the field when `invalid` is true. |
-| `disabled` | bool | `false` | Disables the field and stops the popup from opening. |
+| `presets` | arrayOf | `COLOR_PRESETS` | List of `{ value, label }` preset swatches shown at the top of the popup. |
 | `id` | string | — | Id of the field button, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key used when submitting the selected hex color. |
-| `value` | string | — | Controlled hex color value. `null` shows black and submits nothing. |
-| `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked. |
-| `onValueChange` | func | — | Called with `(value, details)` on every step of a drag, key press, or preset pick. |
-| `onValueCommit` | func | — | Called with `(value, details)` once a drag, key press, or typed color finishes. |
-| `presets` | arrayOf | `COLOR_PRESETS` | List of `{ value, label }` preset swatches shown at the top of the popup. |
-| `open` | bool | — | Controlled open state of the color popup. |
-| `defaultOpen` | bool | `false` | Starting open state for an uncontrolled popup. |
-| `onOpenChange` | func | — | Called with `(open, details)` when the popup opens or closes. |
 | `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-color-picker`. |
-| `style` | object | — | Inline style on the outer field wrapper. |
 | `testId` | string | — | Maps to `data-testid` on the field button. |
 | `aria-label` | string | — | Accessible name for the field when no visible label is provided. |
 | `aria-describedby` | string | — | Extra element ids describing the field; the caption message id is appended. |
+| **State**: how it is now | | | |
+| `invalid` | bool | `false` | Draws the error border, focus ring, and alert icon on the field. |
+| `errorMessage` | node | — | Error message shown under the field when `invalid` is true. |
+| `disabled` | bool | `false` | Disables the field and stops the popup from opening. |
+| `value` | string | — | Controlled hex color value. `null` shows black and submits nothing. |
+| `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked. |
+| `open` | bool | — | Controlled open state of the color popup. |
+| `defaultOpen` | bool | `false` | Starting open state for an uncontrolled popup. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` on every step of a drag, key press, or preset pick. |
+| `onValueCommit` | func | — | Called with `(value, details)` once a drag, key press, or typed color finishes. |
+| `onOpenChange` | func | — | Called with `(open, details)` when the popup opens or closes. |
 
 ## Variants
 
