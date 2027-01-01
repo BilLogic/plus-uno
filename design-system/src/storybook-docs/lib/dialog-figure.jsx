@@ -8,12 +8,17 @@ import { FitStage } from './fit-stage.jsx';
  * is narrower than it. The stage holds a 6-col Dialog of the figure screen with
  * a little room for its shadow.
  */
+const STAGE_WIDTH = 424;
+
 export const DialogFigure = ({ short = false, children }) => (
-    <FitStage width={424} reflow={false}>
-        <FigureScreen short={short}>
-            <div style={{ display: 'flex', justifyContent: 'center' }}>{children}</div>
-        </FigureScreen>
-    </FitStage>
+    // Held to the stage's width: in a wider well the stage would otherwise sit at its left edge.
+    <div style={{ inlineSize: '100%', maxInlineSize: STAGE_WIDTH, marginInline: 'auto' }}>
+        <FitStage width={STAGE_WIDTH} reflow={false}>
+            <FigureScreen short={short}>
+                <div style={{ display: 'flex', justifyContent: 'center' }}>{children}</div>
+            </FigureScreen>
+        </FitStage>
+    </div>
 );
 
 DialogFigure.propTypes = {
