@@ -16,12 +16,12 @@ As a tutor, I want to open a student's modal and type a note that saves automati
    - **State:** `StudentPopupOpened`
    - **Parts:** Student table, Student modal
 
-2. Focus Today's note, under the line that says rough is fine, and that fellow tutors and supervisors see it with your name once you submit your reflection. The empty field shows "Notes save as you type".
+2. Focus Today's note, under the line that says rough is fine, and that fellow tutors and supervisors see it with your name once you submit your reflection. The foot of the pop-up reads "Notes save as you type".
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupNoteEmpty`
    - **Parts:** Student modal
 
-3. Type your note about the student during the session; the "Notes save as you type" caption stays until "Saved" takes its place.
+3. Type your note about the student during the session; "Notes save as you type" stays at the foot of the pop-up until "Saved" takes its place.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupTyping`
    - **Parts:** Student modal

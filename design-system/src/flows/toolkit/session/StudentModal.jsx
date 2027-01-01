@@ -119,6 +119,9 @@ const TAGS = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-
 // More and Close sit together at the row's end.
 const END = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', marginInlineStart: 'auto' };
 const END_EDITING = { ...END, marginBlockStart: 'calc(var(--stack-xl) + var(--stack-sm))' };
+const FOOTER_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-sm)', inlineSize: '100%' };
+// Room under the note, clear of the scroll area's fade and its focus ring, when it is scrolled to the foot.
+const NOTE_FIELD = { paddingBlockEnd: 'var(--section-stack-lg)' };
 const PANEL = { display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' };
 const STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' };
 const AI_LINE = { display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' };
@@ -665,6 +668,7 @@ const StudentModal = ({
     const reportBody = useRef(null);
     const reportProblem = useBlockedSubmit(reportBody);
     const sublineId = `${idPrefix}-report-subline`;
+    const noteStatusId = `${idPrefix}-note-status`;
     // The choice the group's tab stop is on: the one picked, or the first.
     const changeRadio = () => reportBody.current?.querySelector('[role="radio"][aria-checked="true"]') ?? reportBody.current?.querySelector('[role="radio"]');
     // The draft holds while the pop-up is open, so Not now and back finds it as it was; `onReportChange`
@@ -787,15 +791,16 @@ const StudentModal = ({
             </span>
         );
     }
-    // The line under the field always holds something, so the page below never jumps as a note saves.
-    const caption = saved
+    // Said at the foot of the pop-up, which never scrolls away.
+    const noteStatus = saved
         ? <span style={INLINE}><Icon name="check" size={12} color="success" />Saved</span>
         : 'Notes save as you type';
 
     // What went wrong with the note comes into view, over the pop-up's footer in a short window.
     const noteProblem = long || failed;
     useEffect(() => {
-        if (noteProblem) showInPopup(noteField.current);
+        // A frame later: a long note is still growing its field when the message appears.
+        if (noteProblem) requestAnimationFrame(() => showInPopup(noteField.current));
     }, [noteProblem]);
 
     const authors = new Set(notes.map((n) => n.author)).size;
@@ -944,7 +949,7 @@ const StudentModal = ({
                 description={NOTE_SHARED_ON_SUBMIT}
                 actions={notes.length ? <Button text="See all notes" appearance="subtle" spacing="compact" onClick={seeAll} /> : undefined}
             >
-                <div ref={noteField}>
+                <div ref={noteField} style={NOTE_FIELD}>
                     <TextArea
                         // Open, focus goes here, the first field, unless a story opens on the name editor or the More menu.
                         data-autofocus={initialNameEdit || initialMoreOpen ? undefined : true}
@@ -957,7 +962,9 @@ const StudentModal = ({
                             onNoteChange?.(event.target.value);
                             change(event.target.value);
                         }}
-                        caption={caption}
+                        aria-describedby={noteProblem ? undefined : noteStatusId}
+                        // With the line outside the scroll area, the field brings itself into view.
+                        onFocus={() => requestAnimationFrame(() => showInPopup(noteField.current))}
                         invalid={long || failed}
                         errorMessage={errorMessage}
                     />
@@ -1081,6 +1088,16 @@ const StudentModal = ({
         );
     }
 
+    // The note saves by itself, and the line saying so stays in view under the tab that holds the note.
+    // A note that didn't save says why under its field, so the line gives way to it.
+    const onNoteTab = view === 'main' && tab === 'tips' && !noteProblem;
+    const footerWithStatus = onNoteTab ? (
+        <div style={FOOTER_STACK}>
+            <p id={noteStatusId} className="body-sm" style={SUBLINE} data-note-status>{noteStatus}</p>
+            {footer}
+        </div>
+    ) : footer;
+
     const modal = (
         <Modal
             open={show}
@@ -1105,7 +1122,7 @@ const StudentModal = ({
                 }
                 handleClose(details.event);
             }}
-            footer={footer}
+            footer={footerWithStatus}
         >
             {view === 'notes' ? allNotes : null}
             {inGoalReport ? (

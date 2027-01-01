@@ -208,6 +208,8 @@ export const Scopes = {
         const scope = canvas.getByRole('combobox', { name: 'Search scope' });
         await expect(scope).toHaveTextContent('All');
         await expect(canvas.getByTestId('scope')).toHaveTextContent('all');
+        // "All" is the cleared value, so the scope offers no clear button on it.
+        await expect(canvas.queryByRole('button', { name: /^Clear/ })).toBeNull();
     },
 };
 

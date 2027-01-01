@@ -554,6 +554,8 @@ const SearchField = ({
                             spacing={spacing}
                             isSearchable={false}
                             disabled={disabled}
+                            // "All" is already the cleared value, so it has nothing to clear.
+                            clearable={scope !== ALL}
                             options={scopeOptions}
                             value={scope}
                             onValueChange={(next) => {

@@ -72,7 +72,7 @@ export const Overview = () => (
             label="Tutor email"
             placeholder="name@school.edu"
             required
-            elemAfterInput={icon('icons')}
+            elemAfterInput={icon('envelope')}
         />
     </div>
 );
@@ -104,11 +104,11 @@ export const Success = () => (
 );
 
 export const SpacingDefault = () => (
-    <div style={fieldWrap}><TextField label="Your name" placeholder="Maya Johnson" spacing="default" elemAfterInput={icon('icons')} /></div>
+    <div style={fieldWrap}><TextField label="Your name" placeholder="Maya Johnson" spacing="default" /></div>
 );
 
 export const SpacingCompact = () => (
-    <div style={fieldWrap}><TextField label="Your name" placeholder="Maya Johnson" spacing="compact" elemAfterInput={icon('icons')} /></div>
+    <div style={fieldWrap}><TextField label="Your name" placeholder="Maya Johnson" spacing="compact" /></div>
 );
 
 /** Spacing: 40 by default, 32 compact. */
@@ -123,7 +123,6 @@ export const Spacing = () => (
                     isLabelHidden
                     placeholder="Maya Johnson"
                     spacing={spacing}
-                    elemAfterInput={icon('icons')}
                 />
             </div>
         ))}
