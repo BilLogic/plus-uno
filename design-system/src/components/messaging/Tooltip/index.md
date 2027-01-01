@@ -22,15 +22,10 @@ Also asked as: hover hint, hover text, hint.
 
 ## Usage
 
-Use `Tooltip` for a short label on a control whose purpose is not obvious from
-what you can see — an icon-only `IconButton`, a truncated cell, an abbreviation.
-It wraps a single trigger element and shows on hover and focus by default,
-after `600` ms of hover, at once on keyboard focus, and hides when you leave.
+Use `Tooltip` for a short label on a control whose purpose you cannot see. Examples are an icon-only `IconButton`, a cut-off cell or an abbreviation.
 
-`open` opens or closes it from outside. Set `open` back to undefined to hand
-the tooltip back to hover and focus: it stays open while keyboard focus is on
-its trigger and closes otherwise. A pointer resting on the trigger does not
-keep it open.
+Do: A few words on what the control does.
+Don't: Repeats the label the control already shows.
 
 ## Motion
 
@@ -43,12 +38,106 @@ Tooltip reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For anything the user must click or focus inside the overlay, use `Popup`.
-- For a transient confirmation after an action, use `Flag`.
+- For content people click or focus inside the overlay, use `Popup`.
+- For a brief confirmation after an action, use `Flag`.
 
 ## Best practices
 
 ### Let the component drive hover and focus rather than passing `open`. {#let-the-component-drive-hover-and-focus-rather-than-passing-open}
+
+Leave `open` unset, so hover, focus and their delays keep working. Use `Flag` for a brief confirmation.
+
+### Let a long tooltip wrap at its maximum width. {#let-a-long-tooltip-wrap-at-its-maximum-width}
+
+The text wraps and stays whole; a tooltip never cuts it off. Keep it short. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Say what the control does. {#say-what-the-control-does}
+
+Add what the visible label does not already say.
+
+### Keep it to one short line. {#keep-it-to-one-short-line}
+
+Write one short sentence.
+
+Do: One line, sentence case, no closing period.
+Don't: Two sentences that wrap, with a closing period.
+
+### Never put a tooltip on a control that can't take focus. {#never-put-a-tooltip-on-a-control-that-can-t-take-focus}
+
+A disabled button takes no focus, so its tooltip never opens for a keyboard. Touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception. A locked step of a task in the Sidebar stays in the tab order, so its tooltip opens on hover and focus. The whole rule: Disabled.
+
+### Put anything the user can click in a `Popup`. {#put-anything-the-user-can-click-in-a-popup}
+
+Keep links and buttons out of the tooltip.
+
+Do: A popup holds content the user can reach.
+Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip hides.
+
+## Accessibility
+
+| Key | Result |
+| --- | --- |
+| Tab | Moves to the trigger and opens the tooltip. Focus never enters the tooltip. |
+| Esc | Hides the tooltip and keeps focus on the trigger. |
+| Enter or Space on a toggletip | Shows or hides its tip. |
+
+- **Focus shows it.** The default `trigger` is `['hover', 'focus']`. An empty array or a falsy value turns the tooltip off for everyone.
+- **It is a description.** The overlay has `role="tooltip"`, and the trigger points at it with `aria-describedby`.
+- **Touch has no hover.** A touch device shows no tooltip, so never put the only copy of anything in it. A toggletip opens on a press, so a tablet shows it.
+- **Name the trigger.** ui-sdk warns when a trigger has no role or name. A plain `span` or `div` is never named by its text, so a screen reader hears no tip. Put the tooltip on the control, or on an `Icon` with its `label`, not on a wrapper.
+
+### A tooltip describes; it does not name.
+
+Give an icon-only button its own `label`, then describe it.
+
+### Text or a tag that says more is a toggletip.
+
+Set `toggleable`, which draws a button around the tag and keeps its look. A press only shows the tip and reaches no row or card around it.
+
+### Do not put anything reachable inside it.
+
+Moving the pointer to a link leaves the trigger, and the tooltip hides. Use a `Popup`.
+
+## Related
+
+- `IconButton`: use when pairing an icon-only button's required `label` with a tooltip on hover and focus.
+- Disabled: use when explaining unavailable actions in visible page text rather than a tooltip.
+
+Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight`
+
+## Parts
+
+1. **Trigger.** The single control the tooltip describes.
+2. **Surface.** One line of text (`--body-sm`) on the inverse fill (`--ds-background-neutral-bold`), with no arrow. It wraps past `--tooltip-max-width`.
+
+### States
+
+| State | What changes |
+| --- | --- |
+| Hidden | Only the trigger shows. |
+| Shown | After `delayShow` (600 ms) of hover, or at once on keyboard focus; hides after `delayHide` once both leave. Stays shut on the focus a blocked submit makes, where it would cover the question. |
+| Hovered, pressed | The tooltip does not react. |
+| Focused | The trigger shows the focus ring, a toggletip’s text or tag included; the tooltip is never a focus stop. |
+| Disabled | An empty `trigger` list turns it off, for a trigger that only needs one when its text is truncated. |
+
+## Setup
+
+```jsx
+import { Button, Tooltip } from '@/components';
+
+<Tooltip text="Save this draft">
+  <Button appearance="primary" text="Save" />
+</Tooltip>
+```
+
+### Opening and closing
+
+- It shows on hover after `600` ms and at once on keyboard focus (`delayShow`). It hides after `delayHide` once both leave.
+- `open` opens or closes it from outside. Once `open` is set, `trigger`, `delayShow` and `delayHide` are ignored.
+- Set `open` back to undefined to return to hover and focus. It stays open while keyboard focus is on its trigger, and closes otherwise. A pointer resting on the trigger does not keep it open.
+- Any non-empty `trigger` value leaves hover and focus both active.
+
+### Passing `open` for hover
 
 ```jsx
 // Incorrect — once `open` is defined, `trigger`, `delayShow` and `delayHide`
@@ -62,23 +151,7 @@ Tooltip reads these motion tokens and no literal duration or curve.
 <Tooltip text="Save this draft"><Button appearance="primary" text="Save" /></Tooltip>
 ```
 
-### Let a long tooltip wrap at its maximum width. {#let-a-long-tooltip-wrap-at-its-maximum-width}
-
-The text wraps and stays whole; a Tooltip never truncates. Keep it short. See [Overflow](?path=/docs/patterns-states-overflow--docs).
-
-### Say what the control does. {#say-what-the-control-does}
-
-Do: A few words on what the control does.
-Don't: Repeats the label the control already shows.
-
-### Keep it to one short line. {#keep-it-to-one-short-line}
-
-Do: One line, sentence case, no closing period.
-Don't: Two sentences that wrap, with a closing period.
-
-### Never put a tooltip on a control that can't take focus. {#never-put-a-tooltip-on-a-control-that-can-t-take-focus}
-
-A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked step of a task in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: Disabled.
+### A tooltip on a disabled button
 
 ```jsx
 // Incorrect: the disabled button cannot show the tooltip.
@@ -90,33 +163,7 @@ A disabled button takes no focus, so its tooltip never opens for a keyboard, and
 <Button appearance="primary" text="Save notes" onClick={explainWhatIsMissing} />
 ```
 
-### Put anything the user can click in a `Popup`. {#put-anything-the-user-can-click-in-a-popup}
-
-Do: A popup holds content the user can reach.
-Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip hides.
-
-## Accessibility
-
-- **Focus shows it.** The default trigger is `['hover', 'focus']`, so a keyboard
-  user tabbing to the control gets the tooltip. Any other non-empty value leaves
-  hover and focus both active; an empty array or a falsy value turns the
-  tooltip off, for everyone.
-- **It is wired as a description.** The overlay renders with `role="tooltip"`,
-  and the positioning layer adds `aria-describedby` on the trigger pointing at
-  it. That is a description, which is why an `IconButton` still needs its own
-  `label`.
-- **Touch has no hover.** On a touch device the tooltip is absent, so never let
-  it carry the only copy of anything. A toggletip (below) opens on a press, so
-  a tablet shows it.
-- **The trigger is named.** ui-sdk warns when a trigger has no role or name: a
-  plain `<span>` or `<div>` is never named by the text inside it, so a screen
-  reader is told of no tip. Put the tooltip on the control, or on the `Icon`
-  with its `label`, not on a wrapper around them.
-- **Escape closes it, and focus never enters it.** Escape hides the tooltip and
-  leaves focus on the trigger. There is no way to move focus into the tooltip,
-  so its content must stay non-interactive.
-
-### A tooltip describes; it does not name.
+### An icon button with no name
 
 ```jsx
 // Incorrect — the icon-only button has no accessible name of its own, so it is
@@ -131,7 +178,7 @@ Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip
 </Tooltip>
 ```
 
-### Text or a tag that says more is a toggletip.
+### A focusable span instead of a toggletip
 
 ```jsx
 // Incorrect — a span that takes focus has no role, so a screen reader reads
@@ -147,7 +194,7 @@ Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip
 </Tooltip>
 ```
 
-### Do not put anything reachable inside it.
+### A link inside a tooltip
 
 ```jsx
 // Incorrect — the link cannot be clicked. Moving the pointer toward it leaves
@@ -161,28 +208,6 @@ Don't: A link in a tooltip: moving toward it leaves the trigger, and the tooltip
   <a href="/help">Read the guide</a>
 </Popup>
 ```
-
-## Related
-
-- `IconButton`: use when pairing an icon-only button's required `label` with a tooltip on hover and focus.
-- Disabled: use when explaining unavailable actions in visible page text rather than a tooltip.
-
-Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` · `NotificationItem` · `SectionMessage` · `Spotlight`
-
-## Parts
-
-1. **Trigger.** The control the tooltip describes.
-2. **Surface.** One line of text (`--body-sm`) on the inverse fill (`--ds-background-neutral-bold`), wrapping past `--tooltip-max-width`, with no arrow.
-
-### States
-
-| State | What changes |
-| --- | --- |
-| Hidden | Only the trigger shows. |
-| Shown | After `delayShow` of hover, or at once on keyboard focus; hides after `delayHide` once both leave. Stays shut on the focus a blocked submit makes, where it would cover the question. |
-| Hovered, pressed | The tooltip does not react. |
-| Focused | The trigger shows the focus ring, a toggletip’s text or tag included; the tooltip is never a focus stop. |
-| Disabled | An empty `trigger` list turns it off, for a trigger that only needs one when its text is truncated. |
 
 ### Tokens
 
@@ -205,13 +230,13 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Examples
 
-- **Overflow** (Size and layout). Wrap: text wraps at the maximum width and never ends in an ellipsis. Keep it to one line.
-- **Rest** (State). The inverse neutral fill with inverse text, no shadow.
-- **Hovered** (State). The tooltip itself does not react to a pointer.
-- **Pressed** (State). A press changes nothing.
-- **Focused** (State). The trigger shows the focus ring and the tooltip opens with it.
-- **Disabled** (State). An empty `trigger` list turns the tooltip off.
-- **Toggletip** (Accessibility). A tag that says more. A press, hover or focus shows its tip.
+- **Toggletip** (Appearance). Use it for text or a tag that says more; a press, hover or focus shows the tip.
+- **Overflow** (Size and layout). Text past the maximum width wraps and never ends in an ellipsis.
+- **Rest** (State). Open, it shows inverse text on the inverse neutral fill, with no shadow.
+- **Hovered** (State). Pointing at the tooltip changes nothing.
+- **Pressed** (State). Pressing the tooltip changes nothing.
+- **Focused** (State). Keyboard focus on the trigger shows its ring and opens the tooltip.
+- **Disabled** (State). With an empty `trigger` list, the tooltip never opens.
 
 ## Props
 

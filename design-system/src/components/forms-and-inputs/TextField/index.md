@@ -20,7 +20,10 @@ Also asked as: search box, single-line, text box.
 
 ## Usage
 
-Use `TextField` for single-line text entry: names, emails and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
+Use `TextField` for one line of text, such as a name, email or number. It holds its own label, state and message. So show its error on the field, not in a `SectionMessage` at the top of the form.
+
+Do: The label names the field.
+Don't: An instruction where the name should be reads badly in a list of fields.
 
 ## Motion
 
@@ -32,11 +35,11 @@ TextField reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For multi-line text, use `TextArea`.
+- For several lines of text, use `TextArea`.
 - For a short code sent by email or text, use `OneTimeCode`.
 - For finding a record in a list by typing, use `SearchField`.
 - For picking a value from a list of options, use `Select`.
-- For dates or times, use `DatePicker`, `TimePicker` or `DateTimePicker`.
+- For a date or a time, use `DatePicker`, `TimePicker` or `DateTimePicker`.
 
 ## Best practices
 
@@ -44,12 +47,9 @@ TextField reads these motion tokens and no literal duration or curve.
 
 The label says what the field is, not what to do.
 
-Do: The label names the field.
-Don't: An instruction where the name should be reads badly in a list of fields.
-
 ### Put one element on each side, at most. {#put-one-element-on-each-side-at-most}
 
-A leading icon or a trailing action, not both crowding the text.
+Use a leading icon or a trailing action, not both crowding the text.
 
 Do: One element before the text.
 Don't: Elements on both sides squeeze the value.
@@ -70,16 +70,18 @@ Don't: A default field gives no sign of the problem.
 
 ### Say what to do about an error. {#say-what-to-do-about-an-error}
 
+Write the fix in the field's own caption.
+
 Do: Say what to do about the error, in the field's own caption.
 Don't: A fact that there is an error, with no way forward.
 
 ### Keep slots to decoration. {#keep-slots-to-decoration}
 
-A string is a text affix; an icon is hidden from assistive technology. Anything the reader must know belongs in the label or the message, not in the glyph. Do not nest interactive elements in a slot, other than the Button the field is built for: a control with its own focus is announced apart from the field.
+Put anything people must know in the label or message, not in an icon. Screen readers skip a slot icon. A string in a slot is a text affix. The only control allowed in a slot is the button the field is built for. Any other control takes focus and is announced apart from the field.
 
 ### Let the message follow the state. {#let-the-message-follow-the-state}
 
-`errorMessage` shows with `invalid`; `warningMessage` and `successMessage` show on their own; otherwise `caption` shows. `maxLength` adds a count on the right beside any of them. A warning accepts the value: use it when the entry is allowed but worth a second look, and `invalid` only when the form cannot go on.
+The caption shows one message at a time. `errorMessage` shows when invalid. `warningMessage` and `successMessage` show on their own. Otherwise the helper `caption` shows. A `maxLength` count sits beside any of them. Use a warning when the entry is allowed but worth a second look. Use `invalid` only when the form cannot go on.
 
 ### Set `autoComplete` on every field the browser can fill. {#set-autocomplete-on-every-field-the-browser-can-fill}
 
@@ -87,18 +89,11 @@ Login email is `email`, the password is `current-password`, and an access code i
 
 ### Hold the text through one callback. {#hold-the-text-through-one-callback}
 
-A page that holds the text can take it from `onValueChange` or from `onChange`. Every letter arrives either way, however fast they come: from a quick typist, a slow computer or a text expander. Don't keep the text in one and other state in the other. `onValueChange` runs first, so what it sets is drawn before `onChange` brings the new text, and the field goes back to its old text.
+Read the text from one change callback, never split between two. See the Code tab.
 
 ### Use subtle for editing in place. {#use-subtle-for-editing-in-place}
 
-`appearance="subtle"` is for record and profile pages, never in a form someone fills from top to bottom. Pass `onSave`, and return its promise so the field knows when the save is done. Until then typing goes on, and text typed meanwhile stays. The same text is never sent twice; confirming newer text queues it to go out one at a time, in order, with the handler captured when confirmed, and a failed save is reported even when a newer one is waiting. Escape does nothing until then.
-
-Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
-
-- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
-- **A save that fails late** shows its message, and the text it was for, on the new record.
-
-With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
+Use `appearance="subtle"` on record and profile pages, never in a form filled from top to bottom. It saves when people leave the field or press Enter.
 
 ### Pick the spacing by the row it sits in. {#pick-the-spacing-by-the-row-it-sits-in}
 
@@ -106,42 +101,37 @@ Use `default` in forms and `compact` in toolbars, filter bars and table rows.
 
 ### Use `type="number"` for quantities you step. {#use-type-number-for-quantities-you-step}
 
-Use `type="number"` for stepped quantities such as seats; for an ID, phone number or ZIP code, use `type="text"` with `inputMode`.
+Use it for a quantity such as seats. For an ID, phone number or ZIP code, use `type="text"` with `inputMode`.
 
 ### Use read-only for fixed values and disabled for unavailable ones. {#use-read-only-for-fixed-values-and-disabled-for-unavailable-ones}
 
-`readOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `disabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Use `readOnly` for a value someone could change, but this person cannot right now. It stays in the tab order at full contrast and can be selected and copied. It takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. Use `disabled` for a field that does not apply yet; it leaves the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: Read-only keeps the value readable, and the caption says why.
 Don't: Disabled dims a value people need to read.
 
 ### Let a `TextField` value longer than the field end in an ellipsis. {#let-a-textfield-value-longer-than-the-field-end-in-an-ellipsis}
 
-The box keeps its height and the elements in its slots keep their places. Focus is how the rest of the value is reached: the caret walks to the end and the field scrolls with it. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The box keeps its height, and slot elements keep their places. Focus the field to reach the rest: the cursor walks to the end and the text scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **The label is associated whether you pass `id` or not.** One id is derived
-  once and used for both the label's `htmlFor` and the input.
-- **`isLabelHidden` hides the label, it does not remove it.** The label is
-  rendered either way and clipped out of sight. A field that has a `label` has an
-  accessible name whether or not you show it. If the visible label is rendered
-  by the caller instead, point it at the input with `htmlFor`; if there is no
-  text anywhere, pass `aria-label`.
-- **`required` sets `required` and `aria-required` regardless of the label marker.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid. The first letter clears the message and stays in the field. Pair it
-  with `labelMarker="required"` only when required fields are the minority in
-  the form; when most fields are required, mark the optional ones with
-  `labelMarker="optional"` instead.
-- **An error is announced.** The message gets an id, the input points at it with
-  `aria-describedby`, and `invalid` sets `aria-invalid` and renders the message
-  with `role="alert"`. A warning, a success message and standing help are
-  described without being announced. Your own `aria-describedby` is kept and the
-  message id is appended.
-- **Focus is a ring**, with no change of fill, so it reads in Light, Dark and
-  More contrast.
-- **The number field is a text input**, so the scroll wheel never changes the
-  value. The steppers are named for the field they change: "Decrease Seats" and "Increase Seats", and ArrowUp/ArrowDown, PageUp/PageDown, Home/End step from the input.
-- **The password field adds a Show password toggle button** with a fixed `"Show password"` name and `aria-pressed` state (`eye` when hidden, `eye-slash` when shown). Tab moves from the input to the toggle, Space or Enter toggles visibility, and Enter in the input submits the form.
+| Key | Result |
+| --- | --- |
+| Tab | Moves to the field. In a password field, Tab again reaches Show password. |
+| Enter | Submits the form. In a subtle field, saves. |
+| Esc | In a subtle field, cancels the edit. It waits while a save is running. |
+| Space or Enter on Show password | Shows or hides the password. |
+| ArrowUp, ArrowDown, PageUp, PageDown, Home, End | In a number field, steps the value. |
+
+- **Label.** The label stays tied to the input whether or not you pass `id`. One id serves both the label's `htmlFor` and the input.
+- **Hidden label.** `isLabelHidden` hides the label but keeps the field's name. If you draw your own label, point it at the input with `htmlFor`. With no visible text anywhere, pass `aria-label`.
+- **Required.** `required` sets `required` and `aria-required`, with or without a marker. An empty required field blocks submit and draws itself invalid. The first letter clears the message and stays in the field.
+- **Markers.** Use `labelMarker="required"` only when few fields are required. When most are, mark the optional ones with `labelMarker="optional"`.
+- **Errors.** The input points at the message with `aria-describedby`. `invalid` sets `aria-invalid` and announces the message (`role="alert"`). Warnings, success messages and helper text are described but not announced. Your own `aria-describedby` is kept, with the message id added.
+- **Focus.** Focus draws a ring with no fill change, so it reads in Light, Dark and More contrast.
+- **Number field.** It is a text input, so the scroll wheel never changes the value. The steppers are named for the field, such as "Decrease Seats" and "Increase Seats".
+- **Password field.** The toggle is named "Show password" and sets `aria-pressed`. Its icon is `eye` when hidden and `eye-slash` when shown.
 
 ## Related
 
@@ -156,10 +146,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text, and an info tooltip sits beside it.
-2. **Before.** An icon, a text affix or a Button before the control.
-3. **Control.** The native input.
-4. **After.** An icon, a text affix, a Button or the number steppers.
+1. **Label.** Names the field. An optional marker, "(optional)" or "(required)", follows it in plain text, and an info tooltip sits beside it.
+2. **Before** (optional). An icon, a text affix or a button before the control.
+3. **Control.** The native input, inside one box shared by text-like inputs.
+4. **After** (optional). An icon, a text affix, a button or the number steppers.
 5. **Caption.** A message on the left and, with `maxLength`, a count on the right.
 
 ### States
@@ -171,9 +161,49 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Pressed | No step of its own. The hovered edge holds while the pointer is down. |
 | Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. On a button inside, such as Show password, the ring hugs the button. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
-| Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
+| Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads the After slot, and the message takes `--ds-text-danger`. |
 | Warning, success | The edge takes `--ds-border-warning` or `--ds-border-success`, with the message in the matching text color. |
 | Read-only | The `--ds-background-neutral` fill, full contrast, no hover. The value can be read, selected and copied; number steppers are not drawn. An invalid read-only field keeps its danger edge and message but draws no danger icon. |
+
+## Setup
+
+```jsx
+import { TextField } from '@/components';
+
+<TextField label="Email address" type="email" autoComplete="email" value={email} onValueChange={setEmail} />
+```
+
+### Holding the text
+
+Take the text from `onValueChange` or from `onChange`. Every letter arrives either way, however fast: from a quick typist, a slow computer or a text expander. Don't keep the text in one and other state in the other. `onValueChange` runs first, so what it sets is drawn before `onChange` brings the new text. The field then goes back to its old text.
+
+### Number fields
+
+- The steppers are named for the field they change. They move along multiples of `step`, counted from `min` or 0.
+- An empty field stays empty. Stepping from it starts at 0 or the nearest bound.
+- A typed value outside `min` and `max` is brought inside on blur, and rounded to `step`. Set `step` to 0.1 or 0.5 to allow decimals.
+
+### Subtle saving
+
+- A subtle field reads as plain text until hovered or edited. It saves on blur or Enter, and Esc cancels.
+- A failed save stays open as invalid.
+- Pass `onSave` and return its promise, so the field knows when the save is done. Until then typing goes on, and text typed meanwhile stays. Escape does nothing until then.
+- The same text is never sent twice. Newer confirmed text queues and goes out one at a time, in order, with the handler captured when confirmed.
+- A failed save is reported even when a newer one is waiting.
+- A save that never settles holds later saves and keeps Escape and Cancel waiting. Give its request a timeout.
+
+### Switching records
+
+Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another. That is the only supported way to switch records; the field does not guess from `id`, handler or value. Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created. Reading a ref or store inside it writes waiting text to the wrong record.
+
+### Other props
+
+`autoComplete` reaches the input, for the browser and password managers.
 
 ### Tokens
 
@@ -182,8 +212,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |
 | Height | 40: `--control-lg`. Compact 32: `--control-md`. |
 | Radius | 10: `--radius-control-lg`. Compact 8: `--radius-control-md`. |
-| Side padding | `--pad-x-md`; a Button in a slot sits `--pad-x-xs` from the edge. |
-| Slot button | `--control-md` in the 40 field, `--control-sm` in the 32 field. |
+| Side padding | `--pad-x-md`; a Button in a slot sits `--pad-x-xs` (4) from the edge. |
+| Slot button | `--control-md` in the 40 field, `--control-sm` in the 32 field. So it is 32 or 24 high. Its radius is the field radius minus the 4 inset, 6 or 4, so it does not follow height ÷ 4. |
 | Number steppers | An `IconButton` each, `--pad-x-xs` apart and from the edge. |
 | Slots | `--ds-text-subtle`, `--stack-sm` inside a slot; `--field-gap` between slot and control. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
@@ -201,29 +231,29 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Standard** (Appearance). A labeled field with a placeholder and an element after the control, built on the one box behind every text-like input.
-- **Subtle** (Appearance). Plain text until hovered or edited; it saves on blur or Enter, Esc cancels, and a failed save stays open as invalid.
-- **Default** (Size and layout). The default spacing draws the field 40 high with 10 corners.
-- **Compact** (Size and layout). Compact spacing draws the field 32 high with 8 corners.
-- **All parts** (Size and layout). A label row, the box with its before, control and after slots, and a caption with a count.
-- **Element before** (Size and layout). An icon before the control.
-- **Text affix** (Size and layout). A string in a slot is a text affix.
-- **Button inside** (Size and layout). A Button in a slot is 32 in the 40 field and 24 in the 32 field, 4 from the edge. Its radius is the field radius minus that 4, which is why buttons are 6 and 4 and do not follow height ÷ 4.
-- **Number** (Behavior). With type number the steppers sit after the control, minus before plus, named for the field they change. They move along multiples of step, counted from min or 0.
-- **Empty number** (Behavior). An empty field stays empty, and stepping from it starts at 0 or the nearest bound.
-- **Clamp on blur** (Behavior). A typed value outside min and max is brought inside when the field loses focus, and rounded to step. Set step to 0.1 or 0.5 to allow decimals.
-- **Search** (Behavior). The magnifier goes in the before slot, with a visually hidden label.
-- **Autofill** (Behavior). autoComplete reaches the input, for the browser and password managers.
-- **Rest** (State). The input fill and edge.
-- **Filled** (State). The value in the field's text color.
-- **Helper text** (State). Standing help in the caption.
-- **Success** (State). successMessage draws the success edge with its message.
-- **Warning** (State). A warning accepts the value: it is described, not announced, and does not set aria-invalid.
-- **Invalid** (State). The danger edge and icon with the message under the field.
-- **Error and count** (State). An error and a count share the caption, and neither replaces the other.
-- **Read-only** (State). The read-only fill; the value can be read, selected and copied.
-- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
-- **Truncate** (Overflow). A value longer than the field stays on one line and ends in an ellipsis; focusing the field reaches the rest.
+- **Standard** (Appearance). Use it in forms.
+- **Subtle** (Appearance). Use it to edit a value in place on a record or profile page.
+- **Default** (Size and layout). Use it in forms; the field is 40 high with 10 corners.
+- **Compact** (Size and layout). Use it in toolbars, filter bars and table rows; 32 high with 8 corners.
+- **Element before** (Size and layout). Put an icon before the text to show what the field is for.
+- **Text affix** (Size and layout). Put a short text in a slot, such as a unit.
+- **Button inside** (Size and layout). Put a button in a slot when its action belongs to the field.
+- **Number** (Behavior). Use it for a quantity people step; minus and plus sit after the text.
+- **Empty number** (Behavior). An empty number field stays empty until people type or step.
+- **Clamp on blur** (Behavior). When people leave the field, an out-of-range number moves inside the limits.
+- **Password** (Behavior). Use it for a password; a button shows or hides the text.
+- **Search** (Behavior). Put a magnifier before the text and hide the label visually.
+- **Autofill** (Behavior). The browser or a password manager can fill the field.
+- **Rest** (State). The field waits for input.
+- **Filled** (State). The field holds a value.
+- **Helper text** (State). Standing help shows under the field.
+- **Success** (State). A success message confirms the value.
+- **Warning** (State). The value is accepted but worth a second look.
+- **Invalid** (State). The form cannot go on until the value is fixed.
+- **Error and count** (State). An error and a character count show together under the field.
+- **Read-only** (State). People can read and copy the value but not change it.
+- **Disabled** (State). The field does not apply yet.
+- **Truncate** (Overflow). A value longer than the field ends in an ellipsis on one line.
 
 ## Props
 

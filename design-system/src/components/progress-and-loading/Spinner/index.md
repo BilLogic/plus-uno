@@ -20,16 +20,10 @@ Also asked as: loading, busy indicator, wait indicator, loading indicator.
 
 ## Usage
 
-Use `Spinner` when the wait is short, indeterminate, and the user has nothing
-to do but wait: a submit in flight, a panel fetching on open. For a wait under
-about 300 ms, show nothing so the indicator does not flicker.
+Use `Spinner` for a short wait with no known length, when people can only wait. Examples are a submit being sent or a panel loading. For a wait under about 300 ms, show nothing, so the ring does not flicker.
 
-### Appearance guidance
-
-| Appearance | When to use |
-| --- | --- |
-| Inherit | The default. The ring takes the surrounding text color, so it matches a label, a panel or a disabled control. |
-| Invert | On a bold or colored background. |
+Do: A single spinner.
+Don't: A spinner on every block.
 
 ## Motion
 
@@ -41,7 +35,7 @@ Spinner reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a wait whose percentage is known, use `ProgressBar` or `ProgressRing`.
+- For a wait with a known percentage, use `ProgressBar` or `ProgressRing`.
 - For content loading into a layout that already has a shape, use `Skeleton`.
 - For a result once the wait ends, use `SectionMessage` or `Flag`.
 
@@ -49,47 +43,40 @@ Spinner reads these motion tokens and no literal duration or curve.
 
 ### Size the spinner to its container. {#size-the-spinner-to-its-container}
 
-A small control takes the `size={16}` spinner, and a 20-tall tag the `size={12}` one; `size={48}` dwarfs the label it replaces.
+Give a small control the `size={16}` spinner, and a 20-tall tag the `size={12}` one. A `size={48}` spinner dwarfs the label it replaces.
 
 Do: Small spinner in a compact row.
 Don't: Large spinner in a compact row.
 
 ### Use invert on dark surfaces. {#use-invert-on-dark-surfaces}
 
-Inherit takes the text color around it; on a dark ground use invert so it
-stays visible. There is no color prop: a spinner is not a status color.
+The default takes the text color around it. Use invert on a dark ground, so the ring stays visible. A spinner has no color prop, because it is not a status color.
 
 Do: Invert on a dark surface.
 Don't: Inherit on a dark surface.
 
 ### Show one spinner per wait. {#show-one-spinner-per-wait}
 
-Several spinners on one view compete for attention; show one for the whole load.
-
-Do: A single spinner.
-Don't: A spinner on every block.
+Several spinners on one view compete for attention. Show one for the whole load.
 
 ### Show a busy button with its own loading state. {#show-a-busy-button-with-its-own-loading-state}
+
+Set `isLoading` on the button instead of placing a loose spinner beside it.
 
 Do: isLoading puts the spinner inside the button and blocks it.
 Don't: A loose spinner beside a button that can still be pressed.
 
 ## Accessibility
 
-- **It announces itself as a status.** `role="status"` is the default, with a
-  visually hidden label: "Loading" unless `label` names something more
-  specific.
-- **A status region is only announced when it changes.** A spinner rendered
-  into a region that was already on the page is announced; one that arrives
-  with a whole new screen usually is not. If the wait matters, put the live
-  region where it will still be there afterward and swap its contents.
-- **Say what is loading when it is not obvious.** "Loading" beside a form is
-  fine; "Loading" as the only thing on a page needs a specific `label`.
-- **Reduced motion is handled.** The ring holds still under `prefers-reduced-motion: reduce`, and the hidden status label still names the wait.
+- **Status.** A screen reader announces the spinner as a status (`role="status"`). The hidden label is "Loading" unless `label` names something more specific.
+- **Only changes are announced.** A spinner added to a page already open is announced. One that arrives with a whole new screen usually is not.
+- **Waits that matter.** Put the live region where it stays after the wait, and swap its contents.
+- **Unclear waits.** "Loading" beside a form is fine. When it is the only thing on a page, give a specific `label`.
+- **Reduced motion.** The ring holds still under `prefers-reduced-motion: reduce`. The hidden label still names the wait.
 
 ## Related
 
-- `Button`: use when a button is busy by setting its `isLoading` prop rather than placing a loose `Spinner` beside it.
+- `Button`: use when the thing that is busy is a button.
 - Loading: use when choosing wait thresholds and loading states across a view.
 
 Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skeleton`
@@ -97,7 +84,7 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 ## Parts
 
 1. **Ring.** A circle with one side open, turning. Its stroke is an eighth of the diameter.
-2. **Label.** Visually hidden text read as a status, "Loading" unless `label` names more.
+2. **Label.** Hidden text that screen readers read as a status. It says "Loading" unless `label` says more.
 
 ### States
 
@@ -108,6 +95,14 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 | Pressed | None. |
 | Focused | None. It is not in the tab order. |
 | Disabled | None. Inside a disabled control, `inherit` takes that control's color. |
+
+## Setup
+
+```jsx
+import { Spinner } from '@/components';
+
+<Spinner size={16} label="Loading session plans" />
+```
 
 ### Tokens
 
@@ -125,13 +120,13 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 
 ## Examples
 
-- **Inherit** (Appearance). The default: the ring takes the surrounding text color.
-- **Invert** (Appearance). `invert` is for a bold or colored background.
-- **12** (Size and layout). Inside a small tag or a line of 12-point text, where it stands in for an icon at the same size.
-- **16** (Size and layout). For a small control or a line of text.
-- **24** (Size and layout). The default.
-- **48** (Size and layout). The largest; size is a pixel diameter with nothing in between.
-- **Rest** (State). The default 24 ring, inheriting the text color.
+- **Inherit** (Appearance). Use it by default, so the ring matches the text around it, such as a label or panel.
+- **Invert** (Appearance). Use `invert` on a bold or colored background.
+- **12** (Size and layout). Use it in a small tag or a 12-point line, in place of an icon.
+- **16** (Size and layout). Use it in a small control or a line of text.
+- **24** (Size and layout). Use it by default.
+- **48** (Size and layout). Use it when you need the largest ring; there are no other sizes between these four.
+- **Rest** (State). The ring turns while the work runs.
 
 ## Props
 

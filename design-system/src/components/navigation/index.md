@@ -32,11 +32,11 @@ authored half, counted rather than assumed.
 - **[Sidebar](Sidebar/index.md)** — Use `Sidebar` for the app's main areas. `Sidebar` (`@/components`) fills the rail from the role's config (`user`), and a prototype passes `groups` to add or override its own areas by `id` while keeping the role's navigation. The Frame decides whether it docks, collapses or floats; this page covers what is inside it. Every default Frame passes one, `sidebar={<Sidebar user activeId />}`, even when the brief names no navigation: see Frame.
   - For switching between views of a single subject inside a page, use `Tabs`.
   - For showing position inside a deep hierarchy above the page title, use `Breadcrumb`.
-- **[Tabs](Tabs/index.md)** — Use `Tabs` for the tab bar that switches between sibling views on the same page — a student's Overview / Sessions / Progress, or the sections of an admin page. Compose it from `Tabs.Tab` children, and declare a `Tabs.Panel` alongside each one when the tab's content should be owned by the component rather than rendered separately.
-  - For navigating to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
-  - For a long list of options or one that grows with the data, use `Select`.
+- **[Tabs](Tabs/index.md)** — Use `Tabs` to switch between sibling views on one page. Examples are a student's Overview, Sessions and Progress, or the sections of an admin page.
+  - For going to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
+  - For a long or growing list of options, use `Select`.
   - For a second-level choice inside a view, use `PopupSelect` as a quick filter after Search.
-  - For filtering a list rather than switching between views, use `FilterMenu` or `RadioGroup`.
+  - For filtering a list rather than switching views, use `FilterMenu` or `RadioGroup`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|

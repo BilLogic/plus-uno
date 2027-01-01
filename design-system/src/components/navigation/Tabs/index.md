@@ -22,20 +22,10 @@ Also asked as: switch views, tab bar, segmented, view switcher.
 
 ## Usage
 
-Use `Tabs` for the tab bar that switches between sibling views on the same page
-— a student's Overview / Sessions / Progress, or the sections of an admin page.
-Compose it from `Tabs.Tab` children, and declare a `Tabs.Panel` alongside each
-one when the tab's content should be owned by the component rather than rendered
-separately.
+Use `Tabs` to switch between sibling views on one page. Examples are a student's Overview, Sessions and Progress, or the sections of an admin page.
 
-It can be uncontrolled (`defaultValue`) or controlled (`value` plus
-`onValueChange`). `alignment` covers left, center, right and `justified`, which
-stretches the tabs to fill the bar. `appearance` is `default` (an underline) or
-`pill` (a filled, rounded selected tab). There is one size: a 32 tab
-(`--control-md`). `overflow` is `auto` by default: extra tabs fold into More,
-and on a narrow page (a Frame under 768) an underline strip scrolls sideways
-while a pill strip becomes one pill that opens a menu of every view. `collapse`, `scroll`, `menu` and
-`wrap` hold one form at every width.
+Do: Short nouns for views of the same subject.
+Don't: Mixed verbs and phrases that do not scan.
 
 ## Motion
 
@@ -50,14 +40,125 @@ Tabs reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For navigating to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
-- For a long list of options or one that grows with the data, use `Select`.
+- For going to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
+- For a long or growing list of options, use `Select`.
 - For a second-level choice inside a view, use `PopupSelect` as a quick filter after Search.
-- For filtering a list rather than switching between views, use `FilterMenu` or `RadioGroup`.
+- For filtering a list rather than switching views, use `FilterMenu` or `RadioGroup`.
 
 ## Best practices
 
 ### Pass `onValueChange` whenever `value` is controlled. {#pass-onvaluechange-whenever-value-is-controlled}
+
+Without it, the selected tab never changes.
+
+### Give every `Tabs.Tab` a `value`. {#give-every-tabs-tab-a-value}
+
+Without one, the tab never shows as selected, and `onValueChange` reports nothing useful.
+
+### Keep the labels short and parallel. {#keep-the-labels-short-and-parallel}
+
+Name each view in one or two words about the same subject: Overview, Sessions, Progress. Parallel wording lets people scan the strip without reading it.
+
+### Choose the appearance by weight, not taste. {#choose-the-appearance-by-weight-not-taste}
+
+Use the underline above page content. Use the pill inside a card or toolbar, where a filled tab reads as a control.
+
+Do: A pill strip inside a card reads as a control.
+Don't: The page-level underline inside a card, where it reads as a stray rule.
+
+### Keep labels the same across visits. {#keep-labels-the-same-across-visits}
+
+A label names a view. A count or status in the text changes the name and breaks the parallel wording.
+
+Do: The label names the view.
+Don't: Counts and status in the label.
+
+### Let a tab label longer than its cap end in an ellipsis with a Tooltip. {#let-a-tab-label-longer-than-its-cap-end-in-an-ellipsis-with-a-tooltip}
+
+The full label opens on hover and focus, only while it is cut off. Tabs that do not fit fold into a More tab, which names how many it holds. Its menu lists them by name; picking one selects it, and More holds the selection. `overflow="wrap"` flows them onto more rows instead. On a narrow page nothing folds: underline tabs scroll and pill views become one menu. A `justified` strip shares the row and never folds or narrows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+### Keep one tab system per page and use `PopupSelect` for a second-level choice. {#keep-one-tab-system-per-page-and-use-popupselect-for-a-second-level-choice}
+
+Use the underline strip under the page header for the page's sections. Use a pill strip inside a card for that card's views. Never stack two strips of the same kind. A pill strip is a fixed set of views of one subject, decided at design time. So people cannot add, rename, reorder or remove its tabs. For options that grow with the data, use a list or `Select`. For a second-level choice, put a `FilterButton` ("Status: Upcoming") after Search that opens a `PopupSelect`.
+
+Do: One strip for the sections; a quick filter for the choice inside one.
+Don't: A second strip under the first, so two tab systems compete.
+
+### Slide page tabs and swap pill views in place. {#slide-page-tabs-and-swap-pill-views-in-place}
+
+Switching is frequent, so the selected marker moves quickly and nothing fades through. Page tab bodies slide together toward the chosen tab. Pill views swap their content in place. Reduced motion removes both, and the marker changes at once.
+
+## Accessibility
+
+| Key | Result |
+| --- | --- |
+| Tab | Enters the strip. The whole strip is one stop. |
+| Left, Right | Moves focus and selection to the next tab. A disabled tab takes focus only. |
+| Home | Moves to the first tab. |
+| End | Moves to the last tab, or to More when tabs are folded. In the open More menu, stays in the menu. |
+| Enter or Space on the narrow pill | Opens the view menu, with focus on the checked row. |
+
+- **A real tab widget.** The strip has `role="tablist"`, and each tab has `role="tab"` and `aria-selected`. Tabs are `button` elements, so pressing one adds no history entry and does not scroll.
+- **Panels.** A tab points at its panel with `aria-controls` only when a panel is declared.
+- **Disabled tab.** Arrow keys still reach it, so people can find it, but it is never selected.
+- **More.** It is named with its count, such as "More, 5 more tabs". The count stays a separate word from More.
+- **Focus recovery.** A focused tab that folds away hands focus to More. When More unfolds or a tab is removed, focus moves to what took its place.
+- **Narrow pill views.** The pill is a menu button with `aria-haspopup="menu"` and `aria-expanded`. It is named from the strip's `aria-label` and the selected view ("Views: Active"). It also opens on a click. Each view is a `menuitemradio` row, the selected one `aria-checked`, and each panel is labeled by the pill.
+- **Scrolling tabs.** They stay a tablist, and the focus ring draws inside the tab so the edge never clips it.
+
+## Related
+
+- `PageHeader`: use when placing a page-level `Tabs` strip in the header's `bottomBar` slot.
+
+Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Sidebar`
+
+## Parts
+
+1. **Tab strip.** A row of tabs, aligned left, center, right or justified.
+2. **Tab.** A button that names a view, on one line. The selected one has an underline on the baseline, or a filled pill.
+3. **Baseline.** The hairline under an underline strip, where the selected bar sits. It keeps one shade under every tab state, and a wrapped strip has one under each row. A pill strip has none.
+4. **Panel.** The content one tab controls, below the strip.
+
+### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Subtle ink on a clear ground. |
+| Hovered | The subtle neutral hovered fill. A selected tab takes it too and keeps its bar and ink. |
+| Pressed | The subtle neutral pressed fill. |
+| Focused | Shows the focus ring on the tab with no fill; see Border. |
+| Selected | Selected ink with the underline bar, or the neutral fill with the default ink in `pill`. |
+| Disabled | Disabled ink; the tab cannot be pressed or selected. |
+
+## Setup
+
+```jsx
+import { Tabs } from '@/components';
+
+<Tabs aria-label="Student pages" value={tab} onValueChange={setTab}>
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
+  <Tabs.Panel value="overview">{overview}</Tabs.Panel>
+  <Tabs.Panel value="sessions">{sessions}</Tabs.Panel>
+</Tabs>
+```
+
+### Composing tabs
+
+- Compose the strip from `Tabs.Tab` children. Declare a `Tabs.Panel` beside each one when the component should own its content.
+- It can be uncontrolled (`defaultValue`) or controlled (`value` plus `onValueChange`).
+- `alignment` takes `left`, `center`, `right` or `justified`. `appearance` takes `default` or `pill`.
+- `overflow` is `auto` by default: extra tabs fold into More. On a narrow page an underline strip scrolls sideways, and a pill strip becomes one pill that opens a menu.
+- `collapse`, `scroll`, `menu` and `wrap` hold one form at every width.
+
+### Narrow pages
+
+- The strip reads the page's width, not its own box, through `usePageNarrow()` from `@/lib/pageWidth`. Page tabs and Section views get it without a prop, and a strip outside a Frame stays wide.
+- A story stages a narrow page with a Frame at narrow width or `<PageWidthContext.Provider value={{ narrow: true }}>`.
+- A scrolling underline strip keeps its bar, scrolls the selected tab into view and folds nothing into More. `overflow="scroll"` holds this form at every width.
+- The pill menu shows a 12 angle-down, and the selected view is checked. `overflow="menu"` holds this form at every width.
+
+### A controlled value with no handler
 
 ```jsx
 // Incorrect — value pins the bar and nothing updates it.
@@ -73,7 +174,7 @@ Tabs reads these motion tokens and no literal duration or curve.
 </Tabs>
 ```
 
-### Give every `Tabs.Tab` a `value`. {#give-every-tabs-tab-a-value}
+### A tab with no value
 
 ```jsx
 // Incorrect — with no value, there is no key to compare against value,
@@ -87,89 +188,6 @@ Tabs reads these motion tokens and no literal duration or curve.
   <Tabs.Tab value="overview">Overview</Tabs.Tab>
 </Tabs>
 ```
-
-### Keep the labels short and parallel. {#keep-the-labels-short-and-parallel}
-
-Each label is one or two words naming a view of the same subject: Overview, Sessions, Progress. Parallel wording lets people scan the strip without reading it.
-
-Do: Short nouns for views of the same subject.
-Don't: Mixed verbs and phrases that do not scan.
-
-### Choose the appearance by weight, not taste. {#choose-the-appearance-by-weight-not-taste}
-
-The underline suits a strip that sits above page content. The pill suits a strip inside a card or toolbar, where a filled selected tab reads as a control.
-
-Do: A pill strip inside a card reads as a control.
-Don't: The page-level underline inside a card, where it reads as a stray rule.
-
-### Keep labels the same across visits. {#keep-labels-the-same-across-visits}
-
-A label names a view. A count or status in it changes the name and breaks the parallel wording.
-
-Do: The label names the view.
-Don't: Counts and status in the label.
-
-### Let a tab label longer than its cap end in an ellipsis with a Tooltip. {#let-a-tab-label-longer-than-its-cap-end-in-an-ellipsis-with-a-tooltip}
-
-The Tooltip is on only while the label is clipped. Tabs that do not fit fold into a More tab that opens a menu of them; `overflow="wrap"` lets them flow onto more rows instead. On a narrow page nothing folds: underline tabs scroll and pill views become one menu. A `justified` strip shares the row and never folds or narrows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
-
-### Keep one tab system per page and use `PopupSelect` for a second-level choice. {#keep-one-tab-system-per-page-and-use-popupselect-for-a-second-level-choice}
-
-A `pill` strip is a fixed set of views of one subject, decided when the page is designed, so it has no add-view control and people cannot create, rename, reorder or remove a tab. A strip that must grow with the data is a list or a `Select`, not tabs. A page has one tab system: the underline strip under the page header switches the page's sections, and a pill strip inside a card switches that card's views, without stacking two strips of the same kind. For a second-level choice inside a view, use a quick filter after Search: a `FilterButton` ("Status: Upcoming") that opens a `PopupSelect`.
-
-Do: One strip for the sections; a quick filter for the choice inside one.
-Don't: A second strip under the first, so two tab systems compete.
-
-### Slide page tabs and swap pill views in place. {#slide-page-tabs-and-swap-pill-views-in-place}
-
-Switching tabs is a frequent action, so the selected marker moves quickly and nothing fades through. Under page tabs, both tab bodies slide together toward the chosen tab; under pill views, the content swaps in place. Reduced motion removes both transitions and the marker changes at once.
-
-## Accessibility
-
-- **More names its count after the word More.** The folded tab is "More, 5 more tabs", and the count stays a separate word from More.
-- **Focus recovery when tabs fold, unfold or leave.** When a focused tab folds into More, focus moves to the More tab. When More unfolds, focus moves to what took its place in the strip. When a tab is removed, focus moves to what took its place. In the open More menu, pressing End stays within the menu.
-- **A real tab widget, always.** `role="tablist"` on the strip, `role="tab"`
-  and `aria-selected` on each tab, `aria-controls` pointing at the panel when
-  one is declared, and roving tabindex: one stop for the whole strip, with
-  Left, Right, Home and End moving selection and focus together. Tabs are real
-  `<button>` elements, so activating one pushes no history entry and moves no
-  scroll position.
-- **A disabled tab stays reachable by the arrow keys**, so its existence is
-  discoverable, but is never selected — `disabled` keeps it out of
-  `value` contention without removing it from the strip's keyboard path.
-- **`aria-controls` is omitted rather than dangled.** A `Tabs.Tab` with no
-  matching `Tabs.Panel` gets no pointer at all.
-- **Narrow pill views are a menu button.** The selected pill carries
-  `aria-haspopup="menu"` and `aria-expanded`, and is named from the strip's
-  `aria-label` and the selected view ("Views: Active"). It opens from Enter,
-  Space or a click with focus on the checked row; each view is a
-  `menuitemradio` row, the selected one `aria-checked`, and each panel is
-  labeled by the trigger. Underline tabs that scroll stay a tablist, and the focused
-  tab's ring is drawn inside it so the strip's edge never clips it.
-
-## Related
-
-- `PageHeader`: use when placing a page-level `Tabs` strip in the header's `bottomBar` slot.
-
-Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Sidebar`
-
-## Parts
-
-1. **Tab strip.** A `tablist` of buttons, aligned left, center, right or justified.
-2. **Tab.** A button whose label names a view, on one line; the selected one is marked by an underline on the strip's baseline (`default`) or a filled pill (`pill`), whose strip has no baseline.
-3. **Baseline.** The hairline under an underline strip that the selected bar sits on. The strip draws it once, so it keeps one shade under every tab: selected, hovered, pressed or disabled. A strip that wraps has one under each row.
-4. **Panel.** The content one tab controls, shown below the strip.
-
-### States
-
-| State | What changes |
-| --- | --- |
-| Rest | Subtle ink on a clear ground. |
-| Hovered | The subtle neutral hovered fill. |
-| Pressed | The subtle neutral pressed fill. |
-| Focused | Shows the focus ring on the tab with no fill; see Border. |
-| Selected | Selected ink with the underline bar, or the neutral fill with the default ink in `pill`. |
-| Disabled | Disabled ink; the tab cannot be pressed or selected. |
 
 ### Tokens
 
@@ -197,19 +215,19 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagi
 
 ## Examples
 
-- **Underline and pill** (Appearance). `default` draws an underline and `pill` a filled selected tab. Tabs have one size: 32 high, padded `--pad-x-lg`.
-- **With count** (Appearance). A trailing `CountTag` renders at 16 inside the 32 tab.
-- **Alignment** (Size and layout). `left`, `center` and `right` place the strip in its container.
-- **Justified** (Size and layout). `justified` splits the full row equally between the tabs, each label on one line.
-- **With panels** (Size and layout). Each tab wired to a panel; a disabled tab is still reachable with the arrow keys.
-- **Overflow** (Size and layout). Truncate: a label longer than its cap ends in an ellipsis, and its full text opens in a Tooltip on hover and focus, only while it is clipped.
-- **Overflow: More** (Size and layout). Tabs keep one row: the tabs that fit show, and the rest fold into a More tab that names how many it holds. Its menu lists them by name; picking one selects it and More holds the selection. `overflow="wrap"` lets extra tabs flow onto more rows instead.
-- **Underline: scroll** (Narrow). Page tabs keep the underline bar and scroll sideways, the end fading while more lies past it. The selected tab scrolls into view, and nothing folds into More. `overflow="scroll"` holds this form at every width.
-- **Pill: menu** (Narrow). Views collapse to the selected pill with a 12 angle-down. It opens a menu of every view, the selected one checked; picking one selects it. `overflow="menu"` holds this form at every width.
-- **Rest** (State). An unselected tab is subtle ink on a clear ground; the selected tab carries the bar and the selected ink.
-- **Selected** (State). The selected ink over the selected bar; no fill.
-- **Selected pill** (State). The neutral fill with the default ink; its hover and press step the neutral fill.
-- **Disabled** (State). Disabled ink and no pointer events; never selected.
+- **Underline and pill** (Appearance). Pick the underline (`default`) or the filled `pill`; tabs have one size, 32 high.
+- **With count** (Appearance). Add a trailing `CountTag`, 16 high, to show how many items a view holds.
+- **Alignment** (Size and layout). Place the strip `left`, `center` or `right` in its container.
+- **Justified** (Size and layout). Use `justified` to split the full row equally, each label on one line.
+- **With panels** (Size and layout). Use panels when the tabs component should own each tab's content.
+- **Overflow** (Size and layout). A label longer than its cap ends in an ellipsis.
+- **Overflow: More** (Size and layout). When tabs do not fit one row, the extra ones fold into a More tab.
+- **Underline: scroll** (Narrow). Page tabs scroll sideways, and the end fades while more lies past it.
+- **Pill: menu** (Narrow). Views collapse into the selected pill, which opens a menu of every view.
+- **Rest** (State). A tab rests while its view is not chosen.
+- **Selected** (State). The chosen underline tab shows selected ink over a bar, with no fill.
+- **Selected pill** (State). The chosen pill tab shows a neutral fill.
+- **Disabled** (State). The view cannot be selected.
 
 ## Props
 

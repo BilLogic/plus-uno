@@ -40,9 +40,9 @@ authored half, counted rather than assumed.
   - For a message that stays in the page until resolved, use `SectionMessage`.
   - For a short label on hover or focus over a control, use `Tooltip`.
   - For an interactive anchored overlay with arbitrary content, use `Popup`.
-- **[Tooltip](Tooltip/index.md)** — Use `Tooltip` for a short label on a control whose purpose is not obvious from what you can see — an icon-only `IconButton`, a truncated cell, an abbreviation. It wraps a single trigger element and shows on hover and focus by default, after `600` ms of hover, at once on keyboard focus, and hides when you leave.
-  - For anything the user must click or focus inside the overlay, use `Popup`.
-  - For a transient confirmation after an action, use `Flag`.
+- **[Tooltip](Tooltip/index.md)** — Use `Tooltip` for a short label on a control whose purpose you cannot see. Examples are an icon-only `IconButton`, a cut-off cell or an abbreviation.
+  - For content people click or focus inside the overlay, use `Popup`.
+  - For a brief confirmation after an action, use `Flag`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|

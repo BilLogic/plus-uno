@@ -135,12 +135,12 @@ authored half, counted rather than assumed.
 - **[TextArea](TextArea/index.md)** — Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
   - For a single-line answer, use `TextField`.
   - For multi-line text that requires formatting such as lists or links, use `RichTextEditor`.
-- **[TextField](TextField/index.md)** — Use `TextField` for single-line text entry: names, emails and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
-  - For multi-line text, use `TextArea`.
+- **[TextField](TextField/index.md)** — Use `TextField` for one line of text, such as a name, email or number. It holds its own label, state and message. So show its error on the field, not in a `SectionMessage` at the top of the form.
+  - For several lines of text, use `TextArea`.
   - For a short code sent by email or text, use `OneTimeCode`.
   - For finding a record in a list by typing, use `SearchField`.
   - For picking a value from a list of options, use `Select`.
-  - For dates or times, use `DatePicker`, `TimePicker` or `DateTimePicker`.
+  - For a date or a time, use `DatePicker`, `TimePicker` or `DateTimePicker`.
 - **[ThemeControl](ThemeControl/index.md)** — No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account menu. The choice is stored in the browser, and `colorMode` from the same module reads or sets it in code.
   - For other choices among a few options, use `SegmentedControl`.
 - **[TimeInput](TimeInput/index.md)** — Use `TimeInput` when a person already knows the exact time and typing is fastest. Value and `onValueChange(value, details)` use a 24-hour time, `14:30`, whatever clock is shown.

@@ -28,8 +28,8 @@ authored half, counted rather than assumed.
 - **[Skeleton](Skeleton/index.md)** — Use `Skeleton` for a loading state while content loads, so the space it will fill is already on screen and the layout does not jump when it arrives.
   - For an action in progress or a short wait with no layout shape yet, use `Spinner`.
   - For a wait whose percentage is known, use `ProgressBar` or `ProgressRing`.
-- **[Spinner](Spinner/index.md)** — Use `Spinner` when the wait is short, indeterminate, and the user has nothing to do but wait: a submit in flight, a panel fetching on open. For a wait under about 300 ms, show nothing so the indicator does not flicker.
-  - For a wait whose percentage is known, use `ProgressBar` or `ProgressRing`.
+- **[Spinner](Spinner/index.md)** — Use `Spinner` for a short wait with no known length, when people can only wait. Examples are a submit being sent or a panel loading. For a wait under about 300 ms, show nothing, so the ring does not flicker.
+  - For a wait with a known percentage, use `ProgressBar` or `ProgressRing`.
   - For content loading into a layout that already has a shape, use `Skeleton`.
   - For a result once the wait ends, use `SectionMessage` or `Flag`.
 
