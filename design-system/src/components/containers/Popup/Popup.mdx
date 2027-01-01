@@ -520,16 +520,16 @@ It hugs the longest item. The width is set once, on open, so it holds still whil
     dontCaption="A menu narrower than the trigger it hangs off: the edges no longer line up."
 />
 
-### Cap a Popup at 4-col, and keep it a short aside.
+### Keep a Popup a short aside.
 
 <RuleTag kind="review" />
 
-Move anything wider or longer to a Panel or a Modal. Inputs the person must finish, steps or a long scroll belong in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger.
+A Popup is 4-col wide at most. Move anything wider or longer to a Panel or a Modal. Inputs the person must finish, steps or a long scroll belong in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger.
 
 <DoDontPair
     doExample={<AtCap />}
     doCode={CODE.AtCap}
-    doCaption="A content Popup at 4-col, the cap, holding a short explanation."
+    doCaption="A short explanation, read at a glance."
     dontExample={<LongReadInPopup />}
     dontCode={CODE.LongReadInPopup}
     dontCaption="A long read in a Popup: anything this long is a Panel or a Modal."
