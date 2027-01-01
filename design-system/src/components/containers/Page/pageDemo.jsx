@@ -180,11 +180,11 @@ export const PageBanner = () => <Banner appearance="warning">Tutoring sessions m
 
 /** The record page's parts, as the anatomy figure and its play name them, in Parts-list order. */
 export const ANATOMY_PARTS = [
-    { selector: '.plus-page-header-breadcrumbs', label: 'Breadcrumb' },
-    { selector: '[data-part="title-block"] > div', label: 'Title with its StatusTag' },
-    { selector: '[data-part="description"]', label: 'Description' },
-    { selector: '.plus-page-header-actions', label: 'Page actions' },
-    { selector: '.plus-page-header-bottom-bar', label: 'Page tabs' },
-    { selector: '.plus-banner', label: 'Banner' },
-    { selector: '.plus-container-section', label: 'Content' },
+    { selector: '.plus-page-header-breadcrumbs', label: 'Breadcrumb', outsetX: 6 },
+    { selector: '[data-part="title-block"] > div', label: 'Title with its StatusTag', outset: -2, outsetX: 6 },
+    { selector: '[data-part="description"]', label: 'Description', outset: -1, outsetX: 6 },
+    { selector: '.plus-page-header-actions', label: 'Page actions', outsetX: 6 },
+    { selector: '.plus-page-header-bottom-bar', label: 'Page tabs', outsetX: 6 },
+    { selector: '.plus-banner', label: 'Banner', outsetX: 6 },
+    { selector: '.plus-container-section', label: 'Content', outsetX: 6 },
 ];

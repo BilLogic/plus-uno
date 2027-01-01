@@ -104,6 +104,15 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Name the thing it turns on in one or two words: "Pin", "Bold". | A question or a sentence. |
 | Use the same words pressed and not pressed. | A pair such as "Pin" and "Unpin". |
 
+## Examples
+
+- **Label** (Content). The label names what the button turns on, and stays the same while it is pressed.
+- **Icon only** (Content). The accessible name comes from aria-label. Add a title so the name shows on hover.
+- **Appearances** (Appearance). Default has a fill at rest. Subtle has none, for toolbars. Both take the selected fill while pressed.
+- **Spacing** (Appearance). Default is 32 high. Compact is 24.
+- **Disabled** (State). It keeps the state it had, pressed or not, and leaves the tab order. A pressed one keeps an edge: Pinned note and Italic are on.
+- **Truncate** (Overflow). A label longer than its container ends in an ellipsis.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -116,6 +116,25 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | Order tags by importance or by the order the person added them. | Sort them arbitrarily. |
 | Name the overflow by what is hidden: "+3 focus areas". | Say "More" with no count. |
 
+## Examples
+
+- **Wrap** (Size and layout). The default: tags flow onto as many lines as they need, spaced in both directions, and the set announces itself as a list.
+- **Collapse** (Size and layout). One line: as many tags as fit, then a `+n` for the rest, with the count following the width of the container.
+- **Max visible** (Size and layout). `maxVisible` caps the count even when more would fit.
+- **Cap never squeezes** (Size and layout). `maxVisible={0}` puts every tag behind `+n`, and a cap of 1 with room shows its tag whole.
+- **No overflow when it fits** (Size and layout). A set short enough to fit shows no overflow tag at all.
+- **End alignment** (Size and layout). `alignment="end"` lines every row, and the `+n` of a collapsed row, up on the end edge, for a right-aligned table column.
+- **Overflow menu** (Behavior). Pressing `+n` opens a menu of the hidden tags: Enter or Space opens it, the arrow keys move between the tags, Escape closes it.
+- **Suggestions stay on the row** (Behavior). Suggestions are never counted into `+n` or put in its menu; they stay on the row after it.
+- **Menu keeps actions** (Behavior). A hidden tag keeps its action in the menu: a selectable tag toggles, a link is a link, a saving tag is busy, and remove stays on the row.
+- **Overflow tag** (Behavior). The `+n` is a gray selectable tag with no swatch, named by its label and count ("+3 more tags").
+- **Conditional children** (Behavior). Conditional children are skipped rather than counted, so `+n` stays right about the screen.
+- **Removable set** (Behavior). The group holds the gaps; the tags hold the values.
+- **Custom overflow action** (Behavior). `onOverflowClick` replaces the menu, for opening a picker instead.
+- **Disabled** (Behavior). `disabled` disables every Tag and Suggestion in the group, as a disabled field does: no ×, nothing to focus, nothing to press.
+- **Rest** (State). A named list; each tag keeps its own state.
+- **Disabled** (State). The set's, passed to every tag and suggestion.
+
 ## Props
 
 | Prop | Type | Default | Description |

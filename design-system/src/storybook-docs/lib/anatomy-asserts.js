@@ -30,6 +30,10 @@ export const markersLevelWithParts = async (canvasElement, parts) => {
         const box = rect(target);
         if (side === 'top') {
             expect(rect(marker).bottom, `marker ${i + 1} (${label}) sits above its part`).toBeLessThanOrEqual(box.top);
+            // The line drops onto its own part, or at most just outside its edge (an outline drawn clear of it, or an elbow's start).
+            const x = rect(canvasElement.querySelector(`[data-anatomy-leader="${i + 1}"]`)).left;
+            expect(x, `leader ${i + 1} (${label}) lands on its part`).toBeGreaterThanOrEqual(box.left - 8);
+            expect(x, `leader ${i + 1} (${label}) lands on its part`).toBeLessThanOrEqual(box.right + 8);
             return;
         }
         // No clear way in: the marker sits on a corner of its part, with no gutter and no leader.

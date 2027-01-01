@@ -133,6 +133,13 @@ Same group: `Preferences` · `ScrollBar` · `Separator` · `SplitView`
 | Add only the words the layout implies: "Read more about the spring schedule". | Repeat words that are already visible. |
 | Write for the ear: complete words, in the page's language. | Hide instructions a sighted person also needs. |
 
+## Examples
+
+- **Added words** (Behavior). The sentence reads "Sessions completed: 12" on screen; a screen reader also says ", this term", the hidden span.
+- **Icon-only control** (Behavior). The trash icon is decorative and the hidden text is the button's name: "Delete session, button".
+- **Hidden column headers** (Behavior). Selection and actions columns have no visible title, but each has a header a screen reader announces with its cells.
+- **Role and id** (Behavior). `role` makes the span a live region; `id` lets a control point at it with `aria-describedby`.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -9,11 +9,15 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Button](Button/index.md)** — Use `Button` for an action on the current page: submit a form, mark attendance, close a dialog.
-  - For navigation to another page or site in the look of a button, use `LinkButton`.
+- **[Button](Button/index.md)** — Use `Button` for an action on the current page, such as submitting a form, marking attendance or closing a dialog.
+  - For going to another page or site in the look of a button, use `LinkButton`.
   - For an action shown as an icon with no visible label, use `IconButton`.
   - For a primary action joined to a menu of related variations, use `SplitButton`.
   - For a menu of actions behind one trigger, use `DropdownMenu`.
+  - For a setting people turn on and off in place, use `Toggle`.
+  - For toggles that answer one question together, use `ToggleGroup`.
+  - For closing a modal or message with ×, use `CloseButton`.
+  - For opening or toggling a filter, use `FilterButton`.
 - **[ButtonGroup](ButtonGroup/index.md)** — Use `ButtonGroup` for a short row of related actions that work on the same object. It spaces the buttons and names the row for assistive technology; it does not join them or track a selection.
   - For switching how the same content is shown, use `SegmentedControl`.
   - For a single standalone action, use `Button`.

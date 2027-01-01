@@ -103,6 +103,15 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Say who and what in `title`: "Ana Ruiz moved Thursday's session". | "New update" or "Session notification". |
 | Pair where and when in `meta`: "Sessions · 2m", "Notes · Yesterday". | Full timestamps down to the second on every row. |
 
+## Examples
+
+- **Notification list** (Content). Each row is one link with who and what in `title`, context and relative time in `meta`, and a `Mark as read` button that swaps in for the unread dot on hover. On a touch screen the dot stays.
+- **Person and system actors** (Content). Pass an `Avatar` (`size={32}`) when a person triggered the update, or a `Tile` (`size={32}`) when the system sent it.
+- **Unread** (State). Selected fill (`--ds-background-selected`), medium title weight, an 8px brand dot, and the visually hidden word `Unread` announced with the link.
+- **Read** (State). Clear ground (`--ds-background-neutral-subtle`) and regular title weight, with no unread dot or `Mark as read` button.
+- **Hovered** (State). Steps to `--ds-background-selected-hovered` (or `--ds-background-neutral-subtle-hovered` when read) and reveals the compact `Mark as read` button over the trailing slot.
+- **Pressed** (State). Steps to `--ds-background-selected-pressed` on unread rows and `--ds-background-neutral-subtle-pressed` on read rows.
+
 ## Props
 
 | Prop | Type | Default | Description |

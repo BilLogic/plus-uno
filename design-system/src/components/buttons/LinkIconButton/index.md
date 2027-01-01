@@ -136,6 +136,13 @@ A link icon button has no disabled or loading state.
 | Say where the link goes: "Open Help Center". | A bare "Help", or "Link". |
 | Use sentence case. | Title case. |
 
+## Examples
+
+- **Default** (Appearance and size). Navigates with an icon alone; the label is the accessible name.
+- **Appearance** (Appearance and size). The same appearances as Icon button.
+- **Spacing** (Appearance and size). Default draws 32; compact draws 24.
+- **Selected** (State). Draws the selected role fill and sets aria-current.
+
 ## Props
 
 | Prop | Type | Default | Description |

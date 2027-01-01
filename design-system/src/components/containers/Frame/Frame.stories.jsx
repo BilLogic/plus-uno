@@ -2241,22 +2241,29 @@ const SkeletonSection = ({ title }) => (
     </Section>
 );
 
+/** "Open chat", for once the AI panel's Close has put it away. */
+const ReopenChat = () => (usePanelControl()?.open ? null : <ChatToggle />);
+
 /** The default type: the Sidebar, the Page, and the AI panel as its own region. */
-const DefaultType = ({ withPanel = false, address = 'app.plus.org/dashboard', ...args }) => (
-    <BrowserWindow address={address} height={WINDOW_HEIGHT}>
-        <InAppFrame
-            height="100%"
-            panelKind="ai"
-            panelLabel="AI chat"
-            panelStorageKey={null}
-            {...(withPanel ? { panel: <ChatPanel />, panelOpen: true } : {})}
-            {...args}
-        >
-            <SkeletonSection title="Upcoming sessions" />
-            <SkeletonSection title="Students" />
-        </InAppFrame>
-    </BrowserWindow>
-);
+const DefaultType = ({ withPanel = false, address = 'app.plus.org/dashboard', ...args }) => {
+    const [panelOpen, setPanelOpen] = useState(true);
+    return (
+        <BrowserWindow address={address} height={WINDOW_HEIGHT}>
+            <InAppFrame
+                height="100%"
+                panelKind="ai"
+                panelLabel="AI chat"
+                panelStorageKey={null}
+                {...(withPanel ? { panel: <ChatPanel />, panelOpen, onPanelOpenChange: setPanelOpen } : {})}
+                {...args}
+            >
+                {withPanel && <ReopenChat />}
+                <SkeletonSection title="Upcoming sessions" />
+                <SkeletonSection title="Students" />
+            </InAppFrame>
+        </BrowserWindow>
+    );
+};
 
 /** Default: Sidebar, Page and the AI panel region, docked at 1440. */
 export const TypeDefault = {
@@ -2413,8 +2420,8 @@ export const TypeBare = {
 /** The default anatomy's parts, in the Parts list's order: the figure and its play read this one list. */
 const ANATOMY_DEFAULT_PARTS = [
     { selector: '.plus-frame__sidebar', label: 'Sidebar', at: 'middle' },
-    { selector: '.plus-frame__head', label: 'Header row', side: 'top', at: 'start' },
-    { selector: '.plus-frame__content', label: 'Content', side: 'top', at: 'end' },
+    { selector: '.plus-frame__head', label: 'Header row', side: 'top', at: 'start', outsetX: 6 },
+    { selector: '.plus-frame__content', label: 'Content', side: 'top', at: 'end', outsetX: 6 },
     { selector: '.plus-frame__panel', label: 'AI panel', side: 'end' },
 ];
 

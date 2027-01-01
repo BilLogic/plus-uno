@@ -708,7 +708,7 @@ a.sbdocs-a {
  * Padding lives on this row (often the same node as div[scale=1]); do not zero it out below
  * for component canvases or widgets sit flush against the card edge.
  */
-.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story > *:first-child {
+.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story:not([data-anatomy-figure] *) > *:first-child {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
@@ -779,7 +779,7 @@ a.sbdocs-a {
 }
 
 /* ActionBar strip under attached previews: match card sides + bottom radius when code collapsed */
-.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story > *:last-child:not(:only-child) {
+.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story:not([data-anatomy-figure] *) > *:last-child:not(:only-child) {
     border-left: var(--border-width-default) solid var(--ds-border) !important;
     border-right: var(--border-width-default) solid var(--ds-border) !important;
     border-top: var(--border-width-default) solid var(--ds-border) !important;
@@ -841,7 +841,7 @@ a.sbdocs-a {
  * Attached component canvases: first-child IS often div[scale=1]. Keep the card padding
  * from the first-child rule above — do NOT zero it (that caused flush widgets).
  */
-.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story > div[scale="1"] {
+.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story:not([data-anatomy-figure] *) > div[scale="1"] {
   padding: calc(var(--pad-x-lg) * 2) !important;
   background: var(--ds-surface-raised) !important;
   border: var(--border-width-default) solid var(--ds-border) !important;
@@ -1296,14 +1296,9 @@ html[data-color-mode="dark"] .docs-story {
 
 
 /*
- * A small anatomy figure marks its own stage `.docs-story` (for the page outline), so the attached-canvas card
- * rules above reach into it and draw a card with no bottom edge. A stage marked bare takes no card.
+ * A parts figure marks its own stage `.docs-story` (for the page outline). The card rules above skip it
+ * (`[data-anatomy-figure]`): a card there paints over the part it frames, such as the Blanket's dim.
  */
-.sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root figure .docs-story > [data-anatomy-bare]:first-child {
-    background: transparent !important;
-    border: 0 !important;
-}
-
 /* A product story shown on a component page (ComponentExample fit="dialog"): the dialog sits over
    grey page blocks, and the box is only as tall as the dialog needs. */
 .sbdocs .sb-ds-fit-dialog [style*='min-height'] {
@@ -1334,4 +1329,18 @@ html[data-color-mode="dark"] .docs-story {
 
 .sbdocs .sb-ds-fit-center .plus-container-card {
     margin-inline: auto;
+}
+
+/* A Dialog shown on its own sits in the middle of its canvas, as it does on a Blanket. */
+.sbdocs .docs-story .plus-dialog {
+    margin-inline: auto;
+}
+
+/* A menu that opens by a canvas edge keeps its whole shadow: the canvas clips a little way out, not at its edge.
+   A narrow screen keeps the canvas's sideways scroll instead. */
+@media (min-width: 992px) {
+    .sbdocs .sb-ds-docs-canvas-shell--source-attached .sb-ds-docs-canvas-attached-root .docs-story:has(.plus-dropdown-menu, .plus-popup) {
+        overflow: clip !important;
+        overflow-clip-margin: 12px; /* docs-literal: the reach of a menu shadow, not spacing; a token calc here reads as 0 in Chromium */
+    }
 }

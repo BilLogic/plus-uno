@@ -147,9 +147,24 @@ Focused.play = async ({ canvasElement }) => {
   });
 };
 
+/** A list that drops the row whose remove button is pressed. */
+const Removing = ({ items: initial, onRemove, ...props }) => {
+  const [items, setItems] = useState(initial);
+  return (
+    <SortableList
+      {...props}
+      items={items}
+      onRemove={(id) => {
+        setItems((prev) => prev.filter((item) => item.id !== id));
+        onRemove?.(id);
+      }}
+    />
+  );
+};
+
 export const Disabled = () => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-    <SortableList
+    <Removing
       label="One disabled lesson"
       items={[
         lessonItems[0],
@@ -157,7 +172,6 @@ export const Disabled = () => (
         lessonItems[2],
       ]}
       numbered
-      onRemove={() => {}}
     />
     <SortableList
       label="Disabled lesson list"
@@ -358,7 +372,7 @@ LongText.play = async ({ canvasElement }) => {
 /* --------------------------------------------------------------- playground */
 
 export const Interactive = (args) => (
-  <SortableList {...args} items={lessonItems} />
+  <Removing {...args} items={lessonItems} />
 );
 Interactive.args = {
   label: "The order of a tutor's lessons",

@@ -87,7 +87,7 @@ The container (`@/components`) for content that takes over the screen until it i
 _Avoid_: "Modal dialog" for the container, "ModalDialog", "PatternModal", "popup" for a blocking dialog
 
 **Part**:
-A named building block of a Screen reading like a component name in sentence case `<subject> <kind>` with its kind last, where the display name equals the export name. An internal piece only its parent uses is a `_`-prefixed part living inside its parent.
+A named piece of a component or of a Screen. A component's parts are the pieces you can see, such as a Button's container, label and icons, listed under Parts on its Usage tab. A Screen's part is a named building block reading like a component name in sentence case `<subject> <kind>` with its kind last, where the display name equals the export name. An internal piece only its parent uses is a `_`-prefixed part living inside its parent.
 _Avoid_: "sub-component" for a part, "element"
 
 **Slot**:
@@ -229,6 +229,10 @@ _Avoid_: "density", "small/medium/large"
 **size**:
 The prop that scales the whole component in pixels bound to a token, such as `size=32`.
 _Avoid_: "small", "medium", "large" as sizes
+
+**Options**:
+What you set to shape a component, which stays as you set it, such as a Button's `appearance`. With **State**, **Event** and **Part**, one of the four words component docs group by; a value the component reports or the screen changes is **State**.
+_Avoid_: "variant" for an option, "settings", "config"
 
 **State**:
 How something is (such as `open`, `disabled` or `selected`). Docs, glossary and agent descriptions use state and **Event** instead of "variant".

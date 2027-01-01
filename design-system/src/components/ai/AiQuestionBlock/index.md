@@ -101,6 +101,15 @@ Under reduced motion the icon holds still and each state fades in briefly.
 | Name the source being read: "Reading your notes". | "Thinking...", with nothing to show for it. |
 | Leave the answer optional. | Make the answer required to submit. |
 
+## Examples
+
+- **Generating** (Appearance). A sunken Card. The AI icon pulses, a status line names what is being read and the source trail shows one source at a time.
+- **Ready** (Appearance). The question, then an answer field. "Thought through 4 sources" opens what each source showed.
+- **Empty** (Appearance). A compact Empty state. No error role and no retry.
+- **Read, then ask** (Behavior). Each source is read in turn, then the question appears word by word. Play again starts over.
+- **Gives up quietly** (Behavior). Generating ends in the empty state after `timeoutMs` and calls `onTimeout`.
+- **Never blocks Submit** (Behavior). The answer is not required, so a form around the block submits with it empty.
+
 ## Props
 
 | Prop | Type | Default | Description |

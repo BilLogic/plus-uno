@@ -138,6 +138,16 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Keep a prompt to a few words that read as a request: "Summarize". | Send a whole paragraph as the label. |
 | Offer a few. Three to five fit a row. | Fill a row with suggestions until the real tags are lost. |
 
+## Examples
+
+- **Insert and prompt** (Appearance). `insert` adds a value to the field and leads with a plus; `prompt` sends or fills text and leads with a sparkle wand.
+- **In a tag row** (Layout). The same 20-tall box as Tag, with its words on the same baseline, after the tags already in the field.
+- **Accept into tags** (Behavior). Accepted, an insert suggestion becomes a Tag: the field adds the value and drops the suggestion.
+- **Disabled beside tags** (Behavior). It follows the field or `disabled`: the disabled ground, a dashed neutral edge and disabled words, and it cannot be focused or accepted.
+- **State layers** (State). Rest is a dashed edge on a clear ground, hovered the discovery ground and pressed its hovered step.
+- **Rest** (State). A dashed discovery edge on a clear ground.
+- **Disabled** (State). A native disabled button, never accepted.
+
 ## Props
 
 | Prop | Type | Default | Description |

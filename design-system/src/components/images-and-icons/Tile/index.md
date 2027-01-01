@@ -101,6 +101,14 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Label a tile that stands alone with the thing it shows: "Khan Academy". | "Logo" or "Icon", which names the picture. |
 | Leave the label off a tile beside its name. | Repeat the name in both places. |
 
+## Examples
+
+- **Sizes** (Overview). Six sizes, from 16 to 48, for every kind of content. The icon scales with the tile: 12 in a 16 tile, 24 in a 48.
+- **Icon subtle** (Icon colors). Subtle is the color's subtler accent ground with its accent icon. Gray is the neutral ground with the subtle icon.
+- **Icon bold** (Icon colors). Bold is the bolder accent ground with the inverse icon. Gray bold is the bold neutral fill.
+- **With border** (Border). `hasBorder` adds an inset border (`--border-width-default`), for a logo or image whose edge fades into the page.
+- **Rest** (State). A tile is a picture, not a control, so rest is its one state.
+
 ## Props
 
 | Prop | Type | Default | Description |

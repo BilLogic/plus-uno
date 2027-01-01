@@ -123,6 +123,16 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `ProgressT
 | Say what is loading when it is not obvious: "Loading session plans". | Leave a bare "Loading" as the only thing on a page. |
 | Keep the label to a few words. | Write a sentence in the label. |
 
+## Examples
+
+- **Inherit** (Appearance). The default: the ring takes the surrounding text color.
+- **Invert** (Appearance). `invert` is for a bold or colored background.
+- **12** (Size and layout). Inside a small tag or a line of 12-point text, where it stands in for an icon at the same size.
+- **16** (Size and layout). For a small control or a line of text.
+- **24** (Size and layout). The default.
+- **48** (Size and layout). The largest; size is a pixel diameter with nothing in between.
+- **Rest** (State). The default 24 ring, inheriting the text color.
+
 ## Props
 
 | Prop | Type | Default | Description |

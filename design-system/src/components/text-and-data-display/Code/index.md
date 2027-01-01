@@ -96,6 +96,11 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `CodeBlock` �
 | Write the code exactly as the reader would type it. | Add punctuation or a trailing period inside the element. |
 | Keep it to a short phrase. | Put several lines in it; use a code block. |
 
+## Examples
+
+- **Wraps at the edge** (Long values). A token with no spaces breaks inside the span instead of overflowing the line.
+- **Rest** (State). The neutral fill and the code ink.
+
 ## Props
 
 | Prop | Type | Default | Description |

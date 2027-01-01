@@ -84,6 +84,14 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 | Title a scene that stands alone with the idea it stands for: "No matches". | Title it with the drawing, such as "Illustration" or "A student at a desk". |
 | Leave the title off a scene beside a heading that says it. | Repeat the heading in both places. |
 
+## Examples
+
+- **160** (Size). A card or notice, or an empty table or list.
+- **240** (Size). Full-view empty and error states, and covers. The default.
+- **Titled** (Content). `title` makes the scene one image with that name.
+- **Decorative** (Content). Without `title`, the scene is hidden from assistive technology.
+- **Rest** (State). A scene is a picture, not a control, so rest is its one state.
+
 ## Props
 
 | Prop | Type | Default | Description |

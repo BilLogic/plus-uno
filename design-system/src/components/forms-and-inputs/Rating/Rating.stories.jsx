@@ -222,9 +222,15 @@ PropsRender.play = async ({ canvasElement }) => {
 /** One story per state, for the Examples tab. */
 const frame = { maxWidth: '480px' /* demo frame */ };
 
+/** A rating that keeps the reader's choice: `value` is where it starts. */
+const Picked = ({ value: first, onValueChange, ...props }) => {
+    const [value, setValue] = useState(first);
+    return <Rating {...props} value={value} onValueChange={(next, details) => { setValue(next); onValueChange?.(next, details); }} />;
+};
+
 const stateRender = (id, type, props) => () => (
     <div style={frame}>
-        <Rating id={id} label="How was the session?" type={type} onValueChange={fn()} {...props} />
+        <Picked id={id} label="How was the session?" type={type} onValueChange={fn()} {...props} />
     </div>
 );
 
@@ -322,7 +328,7 @@ export const RatedThumbsUp = state('rating-ex-thumbs', 'comments', { value: 3, i
 export const Required = {
     render: () => (
         <div style={frame}>
-            <Rating id="rating-ex-required" label="How was the session?" required labelMarker="required" value={0} onValueChange={fn()} />
+            <Picked id="rating-ex-required" label="How was the session?" required labelMarker="required" value={0} onValueChange={fn()} />
         </div>
     ),
     play: async ({ canvasElement }) => {

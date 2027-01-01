@@ -145,6 +145,21 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `StatusTag` · `Tag`
 | Keep one date to a tag. | Pack a range or a time zone into one tag. |
 | Let the app turn the tag warning or danger from the date. | Pick a color for emphasis. |
 
+## Examples
+
+- **Neutral, warning and danger** (Appearance). Neutral (calendar) when the date is not close, warning (clock) when due soon, danger (triangle) when overdue; each icon is fixed, never a caller's choice.
+- **Spacing** (Size and layout). Every appearance at default (20) and spacious (32) spacing.
+- **Truncation** (Behavior). Past `maxWidth` the label ends in an ellipsis, and the full text becomes a tooltip reachable by hover or by Tab.
+- **Calendar trigger** (With a calendar). `menu` takes the popup's content, normally a `Calendar`, and the tag becomes a button that opens it in a `Popup`. It keeps its outline and adds an `angle-down` glyph, 12 on default spacing and 16 on spacious, with equal padding on both sides.
+- **Rest** (With a calendar). Outlined with no fill, and the angle down, in the tab order.
+- **Open** (With a calendar). The Calendar shows in a Popup with the current day picked. The tag is drawn selected, on the pressed background, and the angle points up.
+- **Loading** (With a calendar). `isLoading` hides the content at `opacity: 0` so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.
+- **Disabled** (With a calendar). `disabled` uses the disabled text and edge, with no opacity fade.
+- **Keyboard** (With a calendar). Enter and Space open the popup. Escape closes it and returns focus to the tag.
+- **Accessible name** (With a calendar). Name it `aria-label="&lt;field&gt;, &lt;record&gt;: &lt;date&gt;"`, such as "Due date, Session 12: Due tomorrow".
+- **Rest** (State). The only state: an outlined date with a fixed icon.
+- **Disabled** (State). Never dimmed.
+
 ## Props
 
 | Prop | Type | Default | Description |

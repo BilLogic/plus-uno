@@ -491,6 +491,9 @@ function elementText(el) {
       return `\n\n## ${valueText(attrs.title)}\n\n${sectionBody(el)}\n\n`;
     case 'FoundationSubsection':
       return `\n\n### ${valueText(attrs.title)}\n\n${sectionBody(el)}\n\n`;
+    // The label of a folded block on the page; the headings inside say the same in the agent file.
+    case 'summary':
+      return '';
     case 'FoundationHero':
       return attrs.summary ? block(valueText(attrs.summary)) : '';
     case 'DocsLanding':
@@ -710,6 +713,40 @@ function linesOf(text) {
   return text.split(/\n\s*\n/).map(inline).filter((p) => p && !/^(#|\|)/.test(p));
 }
 
+/**
+ * The Alternatives section's routes. A two-column table headed `When you need`
+ * and `Use` reads as the same lines the list form gives: `For <need>, use <name>.`
+ */
+function routeLinesOf(text) {
+  const rows = String(text ?? '').split('\n').filter((l) => l.startsWith('|')).map((l) => l.slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim()));
+  if (rows[0]?.[0] !== 'When you need' || rows[0]?.[1] !== 'Use') return linesOf(text);
+  return rows.slice(2).map(([need, use]) => `For ${need.charAt(0).toLowerCase()}${need.slice(1)}, use ${use}.`);
+}
+
+/**
+ * Each captioned live example on the page, `{section, title, description}`, in
+ * page order. The demos themselves do not travel to an agent; what each caption
+ * says about picking that option does.
+ */
+function examplesOf(src) {
+  const out = [];
+  let section = null;
+  let at = 0;
+  for (const m of String(src).matchAll(/^## +(.+?)\s*$|<ComponentExample\b/gm)) {
+    if (m[1]) section = m[1];
+    else if (m.index >= at) {
+      const el = readElement(src, m.index);
+      at = el.end;
+      const attrs = attrsOf(el.attrs);
+      const title = valueText(attrs.title);
+      // A JSX attribute spells a quote as an entity; an agent reads the character.
+      const description = inline(valueText(attrs.description)).replace(/&quot;/g, '"').replace(/&(apos|#39);/g, "'").replace(/&amp;/g, '&');
+      if (title && description) out.push({ section, title, description });
+    }
+  }
+  return out;
+}
+
 /** A heading's slug: lowercase words joined by hyphens. */
 export const slugOf = (title) =>
   title
@@ -796,9 +833,10 @@ export function readDocsPage(source, { kind, root, file } = {}) {
     title: src.match(/<(?:FoundationHero|DocsLanding)\b[^>]*?\btitle=["']([^"']*)["']/s)?.[1] ?? src.match(/<Title>([^<]+)<\/Title>/)?.[1].trim() ?? heads.find((h) => h.level === 1)?.title ?? null,
     intro: before.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => p && !p.startsWith('#')).join('\n\n'),
     sections,
-    alternatives: linesOf(sectionNamed(sections, 'Alternatives')?.text).map((text) => ({ text, routesTo: routeOf(text) })),
+    alternatives: routeLinesOf(sectionNamed(sections, 'Alternatives')?.text).map((text) => ({ text, routesTo: routeOf(text) })),
     rules: (best?.subsections ?? []).map((r) => ({ id: slugOf(r.title), sentence: r.title, text: r.text, tag: tags[slugOf(r.title)] ?? null })),
     related: linesOf(sectionNamed(sections, 'Related')?.text),
+    examples: examplesOf(src),
     aliases: aliasesOf(src),
     figmaMeta: figmaMetaOf(src),
     foldedFigmaMeta: foldedFigmaMetaOf(src),
@@ -816,6 +854,39 @@ export function sectionText(page, title) {
   return sectionNamed(page.sections, title)?.text ?? null;
 }
 
+/** The first heading titled `title` at any depth, with the text under it: `{level, text}`, or null. */
+function headingBlock(page, title) {
+  const lines = pageText(page).split('\n');
+  const heads = headingsOf(lines);
+  const at = heads.find((h) => h.title.toLowerCase() === title.toLowerCase());
+  if (!at) return null;
+  const end = heads.find((h) => h.line > at.line && h.level <= at.level)?.line ?? lines.length;
+  return { level: at.level, text: lines.slice(at.line + 1, end).join('\n').trim() };
+}
+
+/** The text without the headings in `titles` (lowercase) and what sits under each. */
+function withoutBlocks(text, titles) {
+  const lines = text.split('\n');
+  const heads = headingsOf(lines);
+  const drop = new Set();
+  for (const at of heads.filter((h) => titles.has(h.title.toLowerCase()))) {
+    const end = heads.find((h) => h.line > at.line && h.level <= at.level)?.line ?? lines.length;
+    for (let i = at.line; i < end; i++) drop.add(i);
+  }
+  return drop.size ? lines.filter((_, i) => !drop.has(i)).join('\n').trim() : text;
+}
+
+/** A folded view with no usage section of its own reads its row of the page's type table. */
+function typeRow(page, prefix) {
+  const text = page.sections.find((s) => s.title === 'Usage');
+  const all = [text?.text, ...(text?.subsections ?? []).map((s) => s.text)].join('\n');
+  const row = all.split('\n').map((l) => l.split('|').map((c) => c.trim())).find((c) => c[2] === prefix);
+  if (!row) return null;
+  const example = `${row[3].charAt(0).toLowerCase()}${row[3].slice(1)}`;
+  const when = row[1].replace(/^Otherwise: /, '');
+  return { title: 'Usage', level: 2, text: `Use a ${prefix} when ${when.charAt(0).toLowerCase()}${when.slice(1)} For example, ${example}.`, subsections: [] };
+}
+
 /**
  * A component whose docs page folded into another page reads that page through
  * its own `view`, so its doc and its rank are its own sections and not the
@@ -829,9 +900,13 @@ export function sectionText(page, title) {
 export function foldedViewOf(page, name) {
   const view = page.foldedFigmaMeta?.[name]?.view;
   if (!view) return page;
+  // The subsection may sit anywhere on the page, such as under the Code tab, so it reads as a `##` section wherever it is.
   const own = (title, suffix) => {
-    const sub = sectionNamed(page.sections, title)?.subsections.find((x) => x.title.toLowerCase() === `${view.prefix} ${suffix}`.toLowerCase());
-    return sub ? { title, level: sub.level - 1, text: sub.text, subsections: [] } : null;
+    const block = headingBlock(page, `${view.prefix} ${suffix}`);
+    if (!block) return null;
+    const shift = block.level - 3;
+    const text = shift > 0 ? block.text.replace(new RegExp(`^#{${shift}}(?=#{3,} )`, 'gm'), '') : block.text;
+    return { title, level: 2, text, subsections: [] };
   };
   const rules = page.rules.filter((r) => view.rules.includes(r.sentence));
   const best = rules.length
@@ -840,8 +915,9 @@ export function foldedViewOf(page, name) {
   return {
     ...page,
     title: view.prefix,
-    sections: [own('Usage', 'usage'), own('Parts', 'parts'), best, own('Accessibility', 'accessibility')].filter(Boolean),
+    sections: [own('Usage', 'usage') ?? typeRow(page, view.prefix), own('Parts', 'parts'), best, own('Accessibility', 'accessibility')].filter(Boolean),
     alternatives: [],
+    examples: [],
     rules,
     related: [],
     intro: '',
@@ -863,9 +939,10 @@ export function withoutFolded(page) {
   const foldedRules = new Set(folded.flatMap((v) => v.rules));
   const sections = page.sections.map((section) => {
     const subsections = section.subsections.filter((sub) => !ownTitles.has(sub.title.toLowerCase()) && !(section.title === 'Best practices' && foldedRules.has(sub.title)));
-    if (subsections.length === section.subsections.length) return section;
+    const trimmed = subsections.map((sub) => ({ ...sub, text: withoutBlocks(sub.text, ownTitles) }));
+    if (trimmed.length === section.subsections.length && trimmed.every((sub, i) => sub.text === section.subsections[i].text)) return section;
     const lead = section.text.split(/(?:^|\n)#{3,} /)[0];
-    return { ...section, subsections, text: [lead, ...subsections.map((sub) => `${'#'.repeat(sub.level)} ${sub.title}\n\n${sub.text}`)].join('\n\n').trim() };
+    return { ...section, subsections: trimmed, text: [lead, ...trimmed.map((sub) => `${'#'.repeat(sub.level)} ${sub.title}\n\n${sub.text}`)].join('\n\n').trim() };
   });
   return { ...page, sections, rules: page.rules.filter((r) => !foldedRules.has(r.sentence)) };
 }

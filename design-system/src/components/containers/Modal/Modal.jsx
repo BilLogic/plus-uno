@@ -445,6 +445,7 @@ Modal.propTypes = {
     showBottomButtons: PropTypes.bool,
     /** Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout.
      * @ds-context Used in: Modal.footer (ds guide modal)
+     * @ds-context Governed by: Common actions (ds guide common-actions)
      */
     footer: PropTypes.node,
     /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. */

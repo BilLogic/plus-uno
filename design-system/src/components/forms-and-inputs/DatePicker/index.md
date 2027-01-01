@@ -155,6 +155,20 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Say how to fix an invalid date: "Enter a date between October 5 and October 23". | "Invalid date". |
 | Use sentence case in labels and messages. | Title case: "Session Date". |
 
+## Examples
+
+- **Default** (Content). An empty field that shows the date format. The calendar opens from the icon or the field.
+- **With a value** (Content). A chosen date, written MM/DD/YYYY.
+- **Pick a date** (Content). Typing a date with its full year and pressing Enter, or clicking a day, both commit a pick. A date outside `minDate` to `maxDate`, or one that does not read as a date, is kept as typed and marked invalid.
+- **Range** (Content). With `range`, the first click sets the first day and the second sets the last; a click before the first day ends the range with the two days in order. The field shows both ends joined by a dash.
+- **Range presets and filter trigger** (Content). With `presets` and `label`, a filter button opens a popup that hugs its content: preset rows on the left, a divider, then a 24px range calendar with compact Clear and Apply buttons below it.
+- **Earliest and latest dates** (Content). Days before `minDate` or after `maxDate` are disabled in the calendar and rejected if typed.
+- **Compact** (Size). Compact spacing draws the field at 32, for dense forms. Default draws 40. The popup is the same at either size.
+- **Invalid** (State). A danger edge and icon. Pair it with a message that says how to fix the date.
+- **Read-only** (State). Shows a date the person may read but not change.
+- **Disabled** (State). A date that does not apply right now. Avoid disabling where an explanation would help.
+- **Truncate** (Overflow). In a field narrower than its date, the value keeps one line and the clear button keeps its place.
+
 ## Props
 
 | Prop | Type | Default | Description |

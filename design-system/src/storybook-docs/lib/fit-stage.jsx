@@ -41,6 +41,9 @@ const useMeasuredHeight = () => {
     return [ref, height];
 };
 
+/** How far past a stage a shadow may paint; the widest one, a Modal's, reaches 80px. A literal: Chromium reads a token calc here as 0. */
+const SHADOW_ROOM = 80;
+
 /**
  * The one stage both wrappers draw: `children(layout, reflow)` laid out at the
  * width `useStageLayout` gives and scaled to fit. With `scaleOutside` false a
@@ -51,7 +54,8 @@ const Stage = ({ width, allowReflow, scaleOutside, children }) => {
     const [inner, height] = useMeasuredHeight();
     if (!reflow && !scaleOutside) return <div ref={ref}><div ref={inner}>{children(width, false)}</div></div>;
     return (
-        <div ref={ref} data-fit-stage style={{ inlineSize: '100%', blockSize: height * scale, overflow: 'hidden' }}>
+        // `clip` with a margin, not `hidden`: a layer's shadow fades out past the stage instead of ending in a straight line.
+        <div ref={ref} data-fit-stage style={{ inlineSize: '100%', minInlineSize: 0, blockSize: height * scale, display: 'flow-root', overflow: 'clip', overflowClipMargin: SHADOW_ROOM }}>
             <div ref={inner} data-stage-layout={layout} style={{ inlineSize: layout, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
                 {children(layout, reflow)}
             </div>

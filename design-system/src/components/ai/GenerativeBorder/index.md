@@ -106,6 +106,12 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | --- | --- |
 | Say what is being made beside the border: "Drafting the session summary…". | Show the border with no text about what is happening. |
 
+## Examples
+
+- **Radius** (Size and layout). `radius` names the radius token the ring follows; match the content it wraps.
+- **Generating** (Behavior). With `isActive`, the ring lies over the content's edge and turns clockwise.
+- **Rest** (State). Idle: the content alone, no ring, not busy.
+
 ## Props
 
 | Prop | Type | Default | Description |

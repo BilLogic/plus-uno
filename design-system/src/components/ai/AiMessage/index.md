@@ -132,6 +132,16 @@ Same group: `AiChat` · `AiIcon` · `AiNoteCleanup` · `AiQuestionBlock` · `AiS
 | Put a table or a list the reply needs in a part that `renderPart` draws. | Draw a table out of characters inside the text. |
 | Let the AI icon mark the reply. | Add a second icon beside the message. |
 
+## Examples
+
+- **Message** (Appearance). A finished reply: the AI icon, then the text.
+- **Typed out** (Behavior). A finished reply typed out as it arrives.
+- **With parts** (Behavior). Text parts and a part the caller draws.
+- **With sources** (Behavior). Sources start collapsed under a finished answer. Expand the counted toggle to see linked titles and types.
+- **With feedback** (Behavior). Thumbs up and down under a finished answer; one stays chosen at a time, and thumbs down asks for an optional comment. A comment half written stays through Escape, an outside press or a change of rating, until Send or Skip.
+- **Streaming** (State). Text still arriving: a caret follows the last character.
+- **Thinking** (State). The AI icon pulses beside “AI is writing” before any text exists.
+
 ## Props
 
 | Prop | Type | Default | Description |

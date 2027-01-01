@@ -119,10 +119,53 @@ A Part reads like a component name: sentence case, `<subject> <kind>`, kind last
 
 A moved page keeps a redirect, as the tree's Foundations rule above sets out.
 
-## The benchmark: Atlassian
+## Writing
 
-atlassian.design is the benchmark for every Figma and Storybook docs page. Take
-Atlassian's structure, guidance, do and don'ts and wording, then adapt them to
+The text on a docs page is written for a designer who is new to the system and
+scanning for two things: which one to use, and what not to do. The references,
+in order: Uber Base and Material 3, then IBM Carbon and Atlassian. Use them for
+how to write; no page cites, links or names them. Where they differ, the first
+pair wins, and the choices below settle the rest.
+
+**Sentences**
+- One idea each. Aim for 14 words; split anything over 25.
+- Every sentence makes sense on its own. State the condition ("When a row is removed, …"); never lean on "such", "still" or a bold label to carry it.
+- Tell the reader what to do with a verb first: "Use one primary button per area."
+- Describe the component in the present tense and active voice. The person using the product is "people" or the role ("the tutor"). No "we".
+- Give a reason only when the rule is not obvious, in one short clause.
+- No "simply", "easy", "just", or words that praise the component.
+
+**Who reads what**
+- Usage and Examples are for choosing and designing. Props, code, state shapes and developer behavior go in Code.
+- Say what a person sees before what the code calls it. Outside Code, Parts and Tokens, print a number as a number; keep its constant in the MDX expression, out of the text.
+- Explain a team term on first use or link it.
+
+**Page**
+- Open with one or two sentences: what the thing is and what people do with it.
+- Say each fact once per page. One demo per variant or state.
+- Choosing between components that overlap takes a table, with a limit that decides it.
+- Three or more options compared by "use when" go in a table, not in prose.
+- Say when not to use it, and name what to use instead.
+- A variant's description says when to use it, a state's says when it happens, and each is one sentence. A demo with nothing to add has no description.
+- Accessibility lists keys in a table (Key, Result) when the component takes more than Tab, Enter and Space.
+- A heading is a short noun phrase. A rule heading is a command of eight words or fewer.
+- A Do or Don't caption is one sentence of about 15 words, and it instructs.
+
+### What each tab holds
+
+The four tabs and their order were agreed on 31 December 2026. Component pages only. Base and Material have no Code tab or snippet, so Code and demos follow Atlassian and Carbon.
+
+- **Above the tabs.** At most two lines where a component is easy to confuse: "Use it when…" and "Use something else when…", with links.
+- **Examples.** One demo per variant or state, each with one short sentence on when to use it ("Use X for Y"). Every variant and size is named here, so someone checking properties needs no other tab.
+- **Usage.** A do and don't picture pair near the top (a rule that lends its pair keeps a sentence), then when and when not, rules, anatomy, content and accessibility. A rule's text does not repeat its captions. Fold what most readers skip, such as state tables and agent behavior.
+- **Code.** The import and one snippet of the common case that can be copied as it is, then props, then keyboard and screen reader behavior, then tokens and other developer detail. No usage advice.
+- **Harness.** The same words as the other tabs, generated. A rule written on any tab reaches the agent file; a fact is never only in a picture.
+
+## The structure benchmark: Atlassian
+
+atlassian.design is the structure benchmark for every Figma and Storybook docs
+page; wording follows [Writing](#writing). Take Atlassian's structure, guidance
+and do and don'ts, then adapt them to
 PLUS: the tutoring context, PLUS component names, our tokens. Read the
 benchmark silently — the page never cites atlassian.design, links to it, or
 names it.
@@ -160,7 +203,7 @@ pair in `design-system/src/storybook-docs/foundation-blocks.jsx`.
 
 ## The four tabs
 
-A component page has four faces below its title — **Examples · Code · Usage ·
+A component page has four faces below its title — **Examples · Usage · Code ·
 Harness** — as tabs inside the page, not sidebar entries. Four entries per
 component would fragment the sidebar, which is the one place the tree above is
 spoken out loud.
@@ -168,8 +211,8 @@ spoken out loud.
 **The component page template.** Every component page has the same four faces, in this order:
 
 - **Examples:** one story per appearance, state and size, each as a `ComponentExample` (an h3 and a one-line description over the live canvas), then the interactive playground.
-- **Code:** generated. The import line (from the `@/components` barrel) and the props table, read from the component's generated file, so neither is authored. A container page adds its Slots table between them.
 - **Usage:** the Usage spine below, with parts (anatomy and tokens) and content guidelines after its Usage section.
+- **Code:** generated. The import line (from the `@/components` barrel) and the props table, read from the component's generated file, so neither is authored. A container page adds its Slots table between them.
 - **Harness:** generated. The component's generated file, byte for byte — what agents read, with a raw-text view, Copy, and a "Report a problem" link that opens a GitHub issue. Author nothing for it: the page and the source are its inputs.
 
 `Button/Button.mdx` is the reference page.
@@ -178,7 +221,7 @@ spoken out loud.
 `patterns/<Name>/<Name>.mdx`, has the same four faces, and its Harness shows
 the `design-system/agent-views/patterns/<Name>.md` the generator writes. A docs-only pattern page with no
 component of its own (Containers, Popups) has no generated file, so it shows
-Examples · Code · Usage. The flat reading pages directly under `patterns/` have no Usage spine and stay untabbed.
+Examples · Usage · Code. The flat reading pages directly under `patterns/` have no Usage spine and stay untabbed.
 
 **One generated file per component is the agent's whole answer.** Agents read
 `<Name>/index.md` (`<Name>.md` when filed flat), never the `.mdx`: one file per
@@ -198,10 +241,12 @@ the generated `index.md` renders the same sentences for agents with rule ids
 added. Five `##` sections carry it, in this order:
 
 1. **Usage:** what the component is for, led by its glossary term: "Use `Modal` when the next step has to happen before anything else can."
-2. **Alternatives:** one route per bullet, each naming a component the components index lists: "For a short notice, use `Flag`." A route names the component to reach for instead.
+2. **Alternatives:** one route per bullet, or one row of a `When you need` and `Use` table, each naming a component the components index lists: "For a short notice, use `Flag`." A route names the component to reach for instead.
 3. **Best practices:** one rule per `###` heading, written as one sentence of glossary term, condition and rule. The heading's slug is the rule id (`### Give the Modal footer a button.` is `give-the-modal-footer-a-button`). The body under it explains the rule, and each picture there has its rule sentence. A number in a rule comes from a code constant imported into the page, or names that constant in backticks.
 4. **Accessibility:** keyboard, focus and naming, as the component behaves today.
 5. **Related:** one bullet per neighbor, each with its "use when": "`SectionMessage`: use when the message stays in the page."
+
+Parts is anatomy: the labeled picture and its key. On Button, Modal and Table it comes straight after the Usage section, ahead of Alternatives, so Usage there holds only when to use it; its longer task sections come after Parts (agreed 31 December 2026; other component pages follow once these are approved). Those three pages also file their props table and playground under Options, State and Events (`src/lib/propGroups.js`); Examples headings keep their subject (Appearance, Types) for options and use State and Events for the rest.
 
 Parts and Content guidelines sit after Usage. A container page whose Examples tab already has an Anatomy section (Frame, Modal, Page, Popup, Section) carries no separate `## Parts` in Usage; Card, Panel and Table keep one for the parts their Anatomy does not cover. Each section states current
 behavior; a known gap lives in a GitHub issue, so the page carries no `TODO`,

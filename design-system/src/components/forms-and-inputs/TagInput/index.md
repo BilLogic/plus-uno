@@ -12,7 +12,7 @@ Also asked as: token input.
 
 **Source:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, TabLeavesAnOpenList, PressOutsideCloses, ComingBackOpensTheList, HeldBackspaceKeepsTheTags, FailedSave, NotAdded, FailedSavesDroppedOrTypedAgain, LeavingKeepsThePress, EachFailureIsHeard, SameTextTwice, CreatedAgainWithPlainText, CreatedAgainAfterARename, EscapeInAModal, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
+**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, TabLeavesAnOpenList, TabLeavesAListBesideTheField, PressOutsideCloses, ComingBackOpensTheList, HeldBackspaceKeepsTheTags, FailedSave, NotAdded, FailedSavesDroppedOrTypedAgain, LeavingKeepsThePress, EachFailureIsHeard, SameTextTwice, CreatedAgainWithPlainText, CreatedAgainAfterARename, EscapeInAModal, TabOutOfARowStaysInAModal, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.mdx`
 
@@ -253,6 +253,28 @@ The tags take Tag's own tokens.
 | Reuse existing tags before creating a new one. | Near-duplicates: "Fraction" and "Fractions". |
 | Say what to do in an error: "Pick at least one topic". | "Required" or "Invalid". |
 | Keep tags to a few words. | A tag that wraps. |
+
+## Examples
+
+- **Default** (Size and layout). The field is 40 high with one row of tags, and grows as they wrap.
+- **Compact** (Size and layout). Compact spacing draws the field 32 high.
+- **Collapse** (Size and layout). Without focus, tags past one line collapse into +n; with focus, they wrap up to three rows, then scroll.
+- **Pick and create** (Behavior). Two tags at rest; focus the field to type, pick and create.
+- **Typing filters** (Behavior). Typing filters the list and highlights the first match, and Enter or a click adds it.
+- **Create** (Behavior). When nothing matches, Enter adds the text as a new tag in a random Tag color.
+- **Backspace** (Behavior). Backspace in an empty entry removes the last tag, and Esc clears only the typed text.
+- **Remove tags by key** (Behavior). ← from the entry reaches the tags, Delete removes one, and focus moves to the tag beside it.
+- **Pick limit** (Behavior). At maxTags, Create hides and the list says why.
+- **Option menu** (Behavior). With onRename, onDelete or onColorChange, a row's … opens a menu to rename, delete or recolor the option.
+- **Reordering** (Behavior). With onReorder, each row has a handle to drag, or to pick up with Space and move with the arrows.
+- **Controlled** (Behavior). With onValueChange or onRemove the × removes the tag; with neither there is no ×.
+- **Rest** (State). The input fill and edge.
+- **Invalid** (State). The danger edge and icon with the message under the field, which is announced.
+- **Not added** (State). Create a tag: its first save fails, so it stays with a danger icon, and the message under the field offers Retry.
+- **Read-only** (State). The tags on the read-only fill, with no × and no list.
+- **Disabled** (State). Every tag is disabled, with no × and no entry.
+- **Collapse** (Overflow). At rest the tags keep one line and the rest count as +n; clicking +n shows every tag.
+- **Grow** (Overflow). With focus the field grows by whole tag rows with no blank line, and past three rows it scrolls inside the field.
 
 ## Props
 

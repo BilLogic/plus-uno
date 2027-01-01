@@ -4,8 +4,10 @@ import { removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import Table, { TABLE_KINDS } from './Table';
+import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { Button, ButtonItem, DropdownMenu, IconButton, ListRow, Modal, ROW_ACTION_MENU_WIDTH, RowAction, RowLink, StaticTable, StatusTag } from '@/components';
 import PlusEmptyState from '../../messaging/EmptyState';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const MEMBERS = [
     { id: 'jordan', name: 'Jordan Blake', role: 'Tutor', status: 'Active', sessions: 12 },
@@ -86,7 +88,7 @@ export default {
     title: 'Components/Text and data display/Table',
     component: Table,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Table, {
         children: { table: { disable: true } },
         tableProps: { table: { disable: true } },
         footer: { table: { disable: true } },
@@ -96,15 +98,15 @@ export default {
         kind: {
             control: 'inline-radio',
             options: TABLE_KINDS,
-            table: { category: 'Design' },
+            table: { },
         },
         empty: {
             control: 'boolean',
-            table: { category: 'State' },
+            table: { },
         },
-        title: { control: 'text', table: { category: 'Design' } },
+        title: { control: 'text', table: { } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 /** A Static table: people only read it. The footer sits under the rows. */
@@ -134,6 +136,24 @@ export const StaticKind = {
 };
 
 /** A Dynamic table: people sort, page or act on it. It draws its own footer. */
+export const Anatomy = {
+    name: 'Anatomy',
+    render: () => (
+        <LiveAnatomy
+            live
+            width={1024}
+            title="A table with its parts numbered"
+            parts={[
+                { selector: 'thead', label: 'Head row', at: 'start', outset: -4, outsetX: 4, widthOf: 'thead' },
+                { selector: 'tbody', label: 'Rows', at: 'middle', outset: -4, outsetX: 4, widthOf: 'thead' },
+                { selector: '.plus-table-footer', label: 'Footer', at: 'end', outsetX: 4, widthOf: 'thead' },
+            ]}
+        >
+            <Table title="Team members" kind="dynamic" tableProps={dynamicProps} />
+        </LiveAnatomy>
+    ),
+};
+
 export const DynamicKind = {
     name: 'Dynamic table',
     render: () => (

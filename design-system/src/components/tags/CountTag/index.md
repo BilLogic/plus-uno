@@ -119,6 +119,19 @@ Same group: `ChangeTag` · `CompetencyTag` · `DateTag` · `StatusTag` · `Tag` 
 | Leave a zero out. An empty tab needs no count tag. | Show "0" unless the zero is the news. |
 | Give a dot a `label` that says what it marks: "New message". | Ship a dot with no name. |
 
+## Examples
+
+- **Subtle, bold, inverse and dot** (Appearance). Subtle by default; `isBold` when it asks for action now; `isInverse` on filled buttons and dark surfaces; `isDot` for presence without a number.
+- **Appearances** (Appearance). Neutral, success, warning, danger, info and discovery, subtle and bold. Use an appearance only when the number carries it.
+- **Size** (Size and layout). Always 16 high and at least 24 wide, so one digit is a small rectangle and more digits grow the tag from the trailing edge.
+- **Ring** (Size and layout). `hasRing` adds a ring in the surface color, for a count pinned to an icon or an avatar.
+- **Max** (Behavior). `max` caps the number with a `+`. The default is 99.
+- **Zero** (Behavior). A count of 0 renders nothing, unless `showZero` is set.
+- **Labeled number** (Behavior). With `label`, a screen reader reads the number as information rather than a bare digit.
+- **Dot label** (Behavior). A dot needs `label`. Without one it warns in development.
+- **Rest** (State). The only state: a number in a near-square pill.
+- **Disabled** (State). Never dimmed.
+
 ## Props
 
 | Prop | Type | Default | Description |

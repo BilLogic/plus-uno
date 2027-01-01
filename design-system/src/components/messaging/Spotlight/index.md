@@ -148,6 +148,16 @@ The step count and the actions share a footer. With neither, there is no footer 
 | Use one or two short lines in the body. | Explain the whole feature. |
 | Label actions with verbs: "Next", "Skip", "Got it". | Use "OK" for every step. |
 
+## Examples
+
+- **Step in a tour** (Behavior). A headline, a step count and two actions, anchored below the target button.
+- **With media** (Behavior). media adds an image or illustration above the body.
+- **No footer** (Behavior). With no step count and no action, the spotlight ends under the body.
+- **Primary action** (Behavior). SpotlightAction appearance primary: the overlay surface on the brand ground.
+- **Secondary action** (Behavior). SpotlightAction appearance secondary: an inverse outline.
+- **Link action** (Behavior). A SpotlightAction with href renders as a link; without it, a button.
+- **Rest** (State). The popup on the brand bold ground with an inverse headline.
+
 ## Props
 
 | Prop | Type | Default | Description |

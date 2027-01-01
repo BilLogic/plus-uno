@@ -125,6 +125,18 @@ Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sideb
 | Name a destination page by its own name, like "Sessions". | Pad navigation items with extra words like "Go to Sessions page". |
 | Use sentence case for labels and group headings. | Use title case or all caps for rows and headings. |
 
+## Examples
+
+- **Shortcuts** (Content). Actions can show a keyboard shortcut on the right that runs while the menu is open.
+- **Narrow space** (Size and layout). Fits inside tight containers without overflowing the frame.
+- **Suggested** (State). Before typing, suggested actions appear under group headings with the first row highlighted.
+- **Typing** (State). Typing hides group headings, filters across all actions, and marks matching text.
+- **No matches** (State). When nothing matches the query, a status message names the search text.
+- **Loading** (State). Shows a spinner in the search field and Searching while remote results are on their way.
+- **Running** (State). When an action returns a Promise, the row shows a spinner and the menu stays open until it settles.
+- **Unavailable** (State). Disabled actions stay visible, use disabled text color, and are skipped by keyboard movement.
+- **Long list** (Overflow). Long lists scroll inside the menu while the search field stays pinned at the top.
+
 ## Props
 
 | Prop | Type | Default | Description |

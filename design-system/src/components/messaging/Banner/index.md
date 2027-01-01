@@ -127,6 +127,14 @@ Same group: `Dialog` · `EmptyState` · `Flag` · `InlineMessage` · `Notificati
 | Say the severity, what is affected and what to do. | Leave out what the person should do next. |
 | Own the problem when it is ours: "We lost the connection." | Blame the person: "Something is wrong with your connection." |
 
+## Examples
+
+- **Warning** (Appearance). The default, cautionary form, with a leading icon in the warning color.
+- **Danger** (Appearance). Something that needs immediate attention, with a leading icon in the danger color.
+- **Announcement** (Appearance). A general notice on a neutral fill, with no icon.
+- **Without icon** (Appearance). icon={false} drops the appearance's default icon.
+- **Rest** (State). The warning ground and text, from their role tokens.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -153,17 +153,17 @@ export const TypeContent = {
 /* --------------------------------------------------------------- anatomy */
 
 const ANATOMY_PARTS = [
-    { selector: '.plus-filter-menu__trigger', label: 'Trigger', side: 'end', at: 'middle' },
+    { selector: '.plus-filter-menu__trigger', label: 'Trigger', side: 'end', at: 'middle', outset: -3 },
     { selector: '.plus-filter-menu', label: 'Layer', side: 'end', at: 'start', holds: true },
-    { selector: '.plus-filter-menu__categories', label: 'Categories', side: 'end', at: 'middle' },
-    { selector: '.plus-filter-menu__footer', label: 'Footer', side: 'end', at: 'end' },
+    { selector: '.plus-filter-menu__categories', label: 'Categories', side: 'end', at: 'middle', outset: 4 },
+    { selector: '.plus-filter-menu__footer', label: 'Footer', side: 'end', at: 'end', outset: 4 },
 ];
 
 export const AnatomyFilterMenu = {
     name: 'Anatomy: Filter menu',
     render: () => (
         <LiveAnatomy live scrollable width={TYPE_STAGE} title="A filter menu off the Filter icon with its parts numbered" parts={ANATOMY_PARTS}>
-            <Demo.PopupStage height={HEIGHT.filter} side="end">{(mount) => <Demo.FilterMenuLayer mount={mount} />}</Demo.PopupStage>
+            <Demo.PopupStage height={HEIGHT.filter} side="end">{(mount) => <Demo.FilterMenuLayer mount={mount} open onOpenChange={() => {}} />}</Demo.PopupStage>
         </LiveAnatomy>
     ),
     play: async ({ canvasElement }) => {
@@ -234,8 +234,7 @@ export const WidthSteps = {
                         {(mount) => (
                             <Popup
                                 id={`popup-width-${width}`}
-                                open
-                                triggerType="manual"
+                                defaultOpen
                                 container={mount}
                                 width={width}
                                 style={READ_AT}
@@ -393,7 +392,7 @@ export const KeyFilterApplied = {
     name: 'Key: Filter applied',
     render: () => (
         <Demo.PopupStage height={96} side="end">
-            {(mount) => <Demo.FilterMenuLayer mount={mount} open={false} defaultValue={{ status: ['Upcoming'], subject: ['Math'] }} />}
+            {(mount) => <Demo.FilterMenuLayer mount={mount} defaultOpen={false} defaultValue={{ status: ['Upcoming'], subject: ['Math'] }} />}
         </Demo.PopupStage>
     ),
     play: async ({ canvas, canvasElement }) => {

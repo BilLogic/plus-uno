@@ -87,6 +87,14 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Keep the label short: "AI", "Research team", "Supervisor". | Write the sentence on screen: "This was suggested by the AI". |
 | Pass a name when the person or team matters: "Ms. Rivera". | Pass a role or a title in `name`. |
 
+## Examples
+
+- **Sources** (Appearance). The AI is a Tag led by the generate icon, the Research team a team Tag and a supervisor a person Tag.
+- **Named** (Content). `name` replaces "Research team" or "Supervisor" with the team's or the person's own name.
+- **Decisions** (Behavior). An approved or edited item keeps its source and gains a note beside it.
+- **A supervisor's own suggestion** (Behavior). It never shows a decision note, whatever `decision` says.
+- **Rest** (State). A label, not a control, so rest is its one state.
+
 ## Props
 
 | Prop | Type | Default | Description |

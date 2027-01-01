@@ -104,6 +104,13 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Keep a heading to a short phrase. | Write a heading that wraps past two lines. |
 | Choose `size` for the look and let the level pick the tag. | Pick a larger size to make a heading seem more important than its level. |
 
+## Examples
+
+- **Overrides the tag** (Tag and context). `as` overrides the tag directly: here a `div` carrying `xxs` text with no heading semantics.
+- **Nested context** (Tag and context). Without `as`, the tag tracks the ambient level from `HeadingContextProvider`: a heading nested one level deeper renders one tag level down.
+- **Inverse color** (Color). `color.text.inverse` and `color.text.warning.inverse` match the ink to the ground: pass `color` for a dark one.
+- **Rest** (State). The default ink in the size's text style.
+
 ## Props
 
 | Prop | Type | Default | Description |

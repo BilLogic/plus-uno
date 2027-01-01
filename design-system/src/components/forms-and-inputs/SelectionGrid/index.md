@@ -78,6 +78,11 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Selected | `--ds-background-selected`, `--ds-border-selected`, `--ds-icon-selected` |
 | Second line | `--body-sm`, `--ds-text-subtle` |
 
+## Examples
+
+- **Selected** (State). A selected tile has a fill, a border and a check.
+- **Disabled** (State). Nothing can be picked.
+
 ## Props
 
 | Prop | Type | Default | Description |

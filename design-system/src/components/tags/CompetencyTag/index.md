@@ -117,6 +117,15 @@ Same group: `ChangeTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` · `T
 | Use a competency tag only for a competency area. | Use one as a general colored label. Use Tag. |
 | Write a custom label only where the context needs it, in the same register. | Shorten it to an abbreviation nobody has met. |
 
+## Examples
+
+- **Subjects** (Appearance). All five competency areas, each with its own fixed color and icon.
+- **Spacious** (Size and layout). `spacing="spacious"` draws 32 beside a heading, with 14/20 text and a 16 icon.
+- **Custom label** (Behavior). `children` or `text` overrides the default label.
+- **Tag props** (Behavior). Every other `Tag` prop passes straight through; here `isRemovable` and `isSelected`, unchanged.
+- **Rest** (State). A span with its subject's hue on the border and a fixed icon.
+- **Disabled** (State). The disabled ground and words, as any Tag.
+
 ## Props
 
 | Prop | Type | Default | Description |

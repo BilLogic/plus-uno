@@ -89,6 +89,18 @@ Same group: `Avatar` · `AvatarGroup` · `Illustration` · `Image` · `ImageCrop
 | Write `label` as what the icon means here: "Approved". | The name of the glyph: "Circle check". |
 | Leave `label` out when the words beside the icon already say it. | A `label` that repeats the words beside it, so they are read twice. |
 
+## Examples
+
+- **From a name** (Overview). `name` draws regular where Font Awesome Free has a regular and solid where it does not. A name that carries its family, such as `fa-brands fa-slack`, is kept as given.
+- **In a component** (Overview). Button takes `iconBefore` and `iconAfter`, and Icon button takes `icon`. Pass the name, and the component draws it with Icon.
+- **Sizes** (Size). `size` is 12 or 16, each a square box on its icon size token. Anything bigger is a `Tile`.
+- **Without a size or color** (Size). Unset, the glyph takes the color around it and 16 (`--icon-md`) from the global glyph rule, in a heading too; a component that holds it sets its own size.
+- **Wide icons** (Size). Every icon is drawn whole and centered. One drawn wider than its square spills evenly to both sides, and on a colored ground (Avatar, Tile, Tag) it shrinks to fit, so the space around it stays even.
+- **Regular or solid** (Style). `iconStyle` is `regular` or `solid`. Unset, the glyph is regular where Font Awesome Free has a regular and solid where it does not. `solid` always draws solid, for a mark that is itself a filled glyph. A navigation row's selected state is a fill behind an outlined icon, never a solid icon. `regular` falls back to solid where Free has no regular. The `fa-brands` family is not a style: it rides in the name (`fa-brands fa-figma`), and such a name ignores `iconStyle`.
+- **Colors** (Appearance). `color` is an icon color role. `default` is `--ds-icon`; every other role is `--ds-icon-&lt;role&gt;`. The inverse roles sit on the bold ground each is made for.
+- **Labeled or decorative** (Content). `label` names the icon for assistive technology. Beside words that say the same thing, leave it out and the icon is hidden.
+- **Rest** (State). An icon is a picture, not a control, so rest is its one state.
+
 ## Props
 
 | Prop | Type | Default | Description |

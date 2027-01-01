@@ -172,6 +172,45 @@ category.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest edge</td><td><code>--ds-border-accent-blue-subtle</code>, and the same step for each hue; gray for a person, an agent or a team.</td></tr>
+<tr><td>Hovered, pressed</td><td><code>--ds-background-accent-blue-subtlest</code> and <code>--ds-background-accent-blue-subtlest-pressed</code>.</td></tr>
+<tr><td>Selected</td><td><code>--ds-background-accent-blue-subtler</code> with a <code>--ds-border-accent-blue</code> edge.</td></tr>
+<tr><td>Words</td><td><code>--ds-text</code> on every hue.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code>, <code>--ds-text-disabled</code>, <code>--ds-icon-disabled</code>.</td></tr>
+<tr><td>Padding, gap, corner</td><td><code>--pad-x-xs</code>, <code>--stack-sm</code>, <code>--radius-md</code>; a person tag is <code>--radius-full</code>.</td></tr>
+<tr><td>Icon</td><td><code>--icon-sm</code> in <code>--ds-icon-accent-blue</code>, and the same step for each hue; <code>--ds-icon-disabled</code> when disabled.</td></tr>
+<tr><td>Padding with an icon</td><td><code>--tag-pad-x-end-compact</code> before its square, 3 to the words, and <code>--tag-pad-x-end</code> after them.</td></tr>
+<tr><td>Avatar</td><td>Blue, purple or teal: <code>--ds-background-accent-blue-subtler</code> with <code>--ds-text-accent-blue</code>, and the same pair for the other two. Its corner is the tag's less the border and the 1 around it.</td></tr>
+<tr><td>Padding with an avatar</td><td>1 before it; <code>--tag-pad-x-end</code> after the words, or <code>--pad-x-sm</code> on a round tag.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -229,25 +268,6 @@ category from a workflow state without reading the words.
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest edge</td><td><code>--ds-border-accent-blue-subtle</code>, and the same step for each hue; gray for a person, an agent or a team.</td></tr>
-<tr><td>Hovered, pressed</td><td><code>--ds-background-accent-blue-subtlest</code> and <code>--ds-background-accent-blue-subtlest-pressed</code>.</td></tr>
-<tr><td>Selected</td><td><code>--ds-background-accent-blue-subtler</code> with a <code>--ds-border-accent-blue</code> edge.</td></tr>
-<tr><td>Words</td><td><code>--ds-text</code> on every hue.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-background-disabled</code>, <code>--ds-text-disabled</code>, <code>--ds-icon-disabled</code>.</td></tr>
-<tr><td>Padding, gap, corner</td><td><code>--pad-x-xs</code>, <code>--stack-sm</code>, <code>--radius-md</code>; a person tag is <code>--radius-full</code>.</td></tr>
-<tr><td>Icon</td><td><code>--icon-sm</code> in <code>--ds-icon-accent-blue</code>, and the same step for each hue; <code>--ds-icon-disabled</code> when disabled.</td></tr>
-<tr><td>Padding with an icon</td><td><code>--tag-pad-x-end-compact</code> before its square, 3 to the words, and <code>--tag-pad-x-end</code> after them.</td></tr>
-<tr><td>Avatar</td><td>Blue, purple or teal: <code>--ds-background-accent-blue-subtler</code> with <code>--ds-text-accent-blue</code>, and the same pair for the other two. Its corner is the tag's less the border and the 1 around it.</td></tr>
-<tr><td>Padding with an avatar</td><td>1 before it; <code>--tag-pad-x-end</code> after the words, or <code>--pad-x-sm</code> on a round tag.</td></tr>
-</tbody>
-</DocsTable>
 
 </div>
 

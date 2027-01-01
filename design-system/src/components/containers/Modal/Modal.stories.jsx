@@ -20,6 +20,7 @@ import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '..
 import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './ModalCases.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /** The stand-in screen the docs draw the overlay at: the Large mode, and a short page. */
 const SCREEN = { width: 1024, height: 520 };
@@ -72,7 +73,7 @@ export default {
     title: 'Components/Containers/Modal',
     component: Modal,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Modal, {
         children: { table: { disable: true } },
         style: { table: { disable: true } },
         onOpenChange: { table: { disable: true } },
@@ -81,19 +82,19 @@ export default {
         secondaryButton: { table: { disable: true } },
         title: {
             control: 'text',
-            table: { category: 'Slots' },
+            table: { },
         },
         width: {
             // The prop also takes a number or a CSS length; the options are the named widths.
             optionsUnchecked: true,
             control: 'inline-radio',
             options: MODAL_WIDTHS,
-            table: { category: 'Design' },
+            table: { },
         },
         height: {
             control: 'inline-radio',
             options: MODAL_HEIGHTS,
-            table: { category: 'Design' },
+            table: { },
         },
         id: {
             control: false,
@@ -103,7 +104,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 /** A 6-col, hug modal in its Blanket: the blanket, the pads and the modal centered. */
@@ -861,9 +862,10 @@ export const TypeSteps = {
 
 const ANATOMY_PARTS = [
     { selector: '.plus-modal-blanket', label: 'Blanket', side: 'end', at: 'start', holds: true },
-    { selector: '.plus-dialog-header', label: 'Header', at: 'start' },
-    { selector: '.plus-dialog-body', label: 'Body', at: 'middle' },
-    { selector: '[data-probe="footer"]', label: 'Footer', at: 'end' },
+    { selector: '.plus-dialog-header', label: 'Header', at: 'start', outset: 2, outsetX: 6 },
+    // The content, not `.plus-dialog-body`: the scroll area reaches the panel's edges, so its outline would double them.
+    { selector: '.plus-dialog-content', label: 'Body', at: 'middle', outset: 2, outsetX: 6, widthOf: '.plus-dialog-header' },
+    { selector: '[data-probe="footer"]', label: 'Footer', at: 'end', outset: 2, outsetX: 6 },
 ];
 
 export const AnatomyActive = {
@@ -1292,7 +1294,11 @@ export const StackConfirmOverPanel = {
         await expect(cover.left, 'the confirm’s Blanket covers the Panel').toBeLessThanOrEqual(panel.left + 0.5);
         await expect(cover.right, 'the confirm’s Blanket covers the Panel').toBeGreaterThanOrEqual(panel.right - 0.5);
         await expect(canvas.getByText('Ana Ruiz'), 'the Panel is open under the confirm').toBeInTheDocument();
-        await userEvent.click(canvas.getByRole('button', { name: 'Archive instead' }));
+        canvas.getByRole('button', { name: 'Archive instead' }).focus();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(canvas.queryByRole('alertdialog', { name: 'Delete student?' }), 'Escape closes the confirm drawn on load').toBeNull());
+        await userEvent.click(canvas.getByRole('button', { name: 'Delete student' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Archive instead' }));
         await waitFor(() => expect(canvas.queryByRole('alertdialog', { name: 'Delete student?' })).toBeNull());
         await expect(canvasElement.ownerDocument.activeElement, 'focus returns to the Panel').toBe(canvas.getByRole('button', { name: 'Delete student' }));
 
@@ -1367,7 +1373,7 @@ export const BlanketInline = {
 
 export const BlanketPads = {
     render: () => (
-        <div style={{ position: 'relative', width: 768, maxWidth: '100%' }}>
+        <div style={{ position: 'relative', width: 768, maxWidth: '100%', marginInline: 'auto' }}>
             <Modal inline="static" open screenWidth={768} screenHeight={520} width="6-col" title="Move session" onOpenChange={() => {}} footer={footerWithAction('Move session')}>
                 {bodyCopy}
             </Modal>

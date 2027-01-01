@@ -18,28 +18,7 @@ Also asked as: table tree, nested table.
 
 ## Usage
 
-Use `TreeTable` for records that nest up to three levels: a curriculum of units
-and lessons, a folder of sessions.
-
-`head` is one object with `cells`, never a list of columns:
-
-```jsx
-<TreeTable
-    label="Schools"
-    head={{
-        cells: [
-            { key: 'name', content: 'Name' },
-            { key: 'students', content: 'Students', align: 'number' },
-        ],
-    }}
-    items={[
-        {
-            id: 'lincoln',
-            cells: [{ content: 'Lincoln Middle' }, { content: '412' }],
-        },
-    ]}
-/>
-```
+Use a Tree table when rows nest under another, up to three levels. Nesting wins, even when people also act on rows. For example, units and lessons, or a folder of sessions.
 
 ## Motion
 
@@ -53,28 +32,41 @@ TreeTable reads these motion tokens and no literal duration or curve.
 
 ### Keep every column at every level. {#keep-every-column-at-every-level}
 
-Do: Each level indents one step and keeps both columns.
-Don't: Levels that drop a column, so the type column goes ragged.
+Do: Keep the same columns at each level.
+Don't: Don’t drop a column at a deeper level.
 
 ### Load children late for a long tree. {#load-children-late-for-a-long-tree}
 
-Do: `hasChildren` with `loadChildren` fetches a branch the first time it opens.
-Don't: `hasChildren` with nothing to load them, so the branch opens onto the empty message.
+Do: Fetch a branch when its row first opens.
+Don't: Don’t show a parent that opens to nothing.
 
 ### Leave the row press for rows without controls. {#leave-the-row-press-for-rows-without-controls}
 
-`shouldExpandOnClick` never fires from a button or link in the row. A row that carries controls reads better with the chevron alone.
+On rows with links or buttons, let only the chevron open them.
 
-Do: A row of plain text opens on a press anywhere.
-Don't: A link in the row, where a press means two things.
+Do: Open a plain text row with a press anywhere.
+Don't: Don’t add a row press where the row holds a link.
 
 ## Accessibility
 
-- **A treegrid.** Each row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`, so depth and state are announced.
-- **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
-- **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
-- **Loading is busy.** A parent whose children are loading is `aria-busy`.
-- **A failed load is announced.** The announcer says "Roosevelt K-8 didn't load. Try again.", and the parent is described by "Didn’t load." while it stays open. Try again is a pointer and touch target; Right on the parent is its keyboard route.
+| Key | Result |
+| --- | --- |
+| Tab | Enters the table as one stop. |
+| Up, Down | Moves between rows. |
+| Home, End | Goes to the first or last row. |
+| Right | Opens a row, then moves to its first child. Retries a failed load. |
+| Left | Closes a row, then moves to its parent. |
+| Enter | Opens or closes a parent. |
+
+Right and Left swap in right-to-left layouts.
+
+- **Lost focus.** If a whole row had focus when removed, the next row takes it.
+- **Treegrid.** Screen readers announce each row’s level, position and open state.
+- **Scrolling.** An overflowing table adds a named Tab stop for the scroll area, since arrows open and close rows.
+- **Chevron.** For pointers only; keyboard users use the arrows.
+- **Try again.** For pointers and touch; keyboard users press Right on the parent.
+- **Loading.** A loading parent is `aria-busy`.
+- **Failed load.** It is announced: “Roosevelt K-8 didn't load. Try again.” The parent is described by “Didn’t load.” while open.
 
 ## Related
 
@@ -82,48 +74,41 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Parts
 
-1. **Head cell.** A label, as in the other tables.
-2. **Chevron.** `12` tall in a `24` hit area, leading a parent's title cell; a spinner while children load.
+1. **Head cell.** A text label.
+2. **Chevron.** `12` tall in a `24` hit area, before a parent’s name. A spinner while children load.
 3. **Indent.** One `--table-indent` step per level, up to three levels.
-4. **Count.** An optional count beside a parent's name.
-5. **Message row.** Under an open parent that is loading, did not load or has nothing in it. One that did not load offers Try again.
+4. **Count.** Optional, beside a parent’s name.
+5. **Message row.** Under an open parent that is loading, failed or empty. A failed one offers Try again.
 
 #### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Clear rows; depth shows as indentation. |
-| Hovered, pressed | The row takes the subtle hovered and pressed steps. |
-| Focused | Shows the focus ring inset on the row; focus is never a fill. |
-| Expanded, collapsed, loading | The chevron points down or right, or turns into a spinner. |
-| Disabled | Not applicable. |
-
-#### Tokens
-
-| Part | Token |
-| --- | --- |
-| Indent per level | `--table-indent` |
-| Chevron, hit area | `--icon-sm`, `--control-sm` |
-| Ring | `--ds-border-focused`, `--focus-ring-width` |
-| Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
-| Hairlines | `--ds-border` |
+| Rest | No fill. Indentation shows depth. |
+| Hovered, pressed | The row fills lightly, then more strongly. |
+| Focused | A ring shows inside the row, with no fill. |
+| Expanded, collapsed, loading | The chevron points down or right, or becomes a spinner. |
+| Disabled | No disabled rows. |
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `head` | shape (required) | — | An object, not a list: `{ cells }`, one `{ key, content, width, align }` cell per column. Write `head={{ cells: [...] }}` |
 | `items` | arrayOf | `[]` | One `{ id, cells, children, hasChildren, count }` per row |
 | `label` | string | — | The treegrid's accessible name. |
 | `loadChildren` | func | — | Returns a row's children, or a promise of them, the first time it opens. If it throws or rejects, the row says the load failed and asks again on Try again. |
 | `shouldExpandOnClick` | bool | `false` | A press anywhere on a parent row toggles it; never a press on a control in the row. |
-| `expanded` | arrayOf | — | The open rows' ids, owned by the page. |
-| `defaultExpanded` | arrayOf | `[]` | The rows open at first when the table holds its own expansion. |
-| `onExpandedChange` | func | — | Called with every open row's id when a row opens or closes. |
 | `emptyMessage` | node | `'Nothing in here yet'` | The message under an open parent with nothing in it. |
 | `size` | enum | `40` | Row height: 32, 40 or 48. |
 | `className` | string | `''` | Extra class names added to the table's wrapper beside the component's own. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
+| `expanded` | arrayOf | — | The open rows' ids, owned by the page. |
+| `defaultExpanded` | arrayOf | `[]` | The rows open at first when the table holds its own expansion. |
+| **Events**: what changes it | | | |
+| `onExpandedChange` | func | — | Called with every open row's id when a row opens or closes. |
 
 ## Variants
 

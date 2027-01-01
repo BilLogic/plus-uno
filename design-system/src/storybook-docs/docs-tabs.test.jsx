@@ -37,16 +37,16 @@ describe('DocsTabs', () => {
         await user.tab();
         expect(tab('Examples')).toHaveFocus();
         await user.keyboard('{ArrowRight}');
-        expect(tab('Code')).toHaveFocus();
-        expect(tab('Code')).toHaveAttribute('aria-selected', 'true');
-        await user.keyboard('{End}');
         expect(tab('Usage')).toHaveFocus();
+        expect(tab('Usage')).toHaveAttribute('aria-selected', 'true');
+        await user.keyboard('{End}');
+        expect(tab('Code')).toHaveFocus();
         await user.keyboard('{ArrowRight}');
         expect(tab('Examples')).toHaveFocus();
         await user.keyboard('{ArrowLeft}');
-        expect(tab('Usage')).toHaveFocus();
+        expect(tab('Code')).toHaveFocus();
         await user.tab();
-        expect(screen.getByRole('tabpanel', { name: 'Usage' })).toHaveFocus();
+        expect(screen.getByRole('tabpanel', { name: 'Code' })).toHaveFocus();
     });
 
     it('draws only the open panel, so a page has one set of headings', async () => {

@@ -22,21 +22,10 @@ Also asked as: cta, submit.
 
 ## Usage
 
-Use `Button` for an action on the current page: submit a form, mark attendance, close a dialog.
+Use `Button` for an action on the current page, such as submitting a form, marking attendance or closing a dialog.
 
-### Appearance guidance
-
-| Appearance | When to use |
-| --- | --- |
-| Default | Most actions that are not the main call to action of a page or area, and the secondary half of a footer. Draws a soft neutral fill with no outline. Example: "Reschedule session". |
-| Primary | The main call to action or a form submission. One per page or area. Example: "Book session". |
-| Subtle | Secondary actions in headers, toolbars and button groups. Example: "Learn more" in a toolbar. Never "Not now": a declining action is a Default secondary in the left half of a footer. |
-| Warning | Confirms an action that may cause a significant change or a loss of data, often in a confirmation modal. Example: "Remove from this week". |
-| Danger | The final confirmation of a destructive, irreversible action. Example: "Delete session recording". |
-| Link | An action that leaves: text in the brand color with no fill, underlined on hover. It fills a footer's leading slot. Use it on a `LinkButton` to go to another page, such as "Open profile", or on a `Button` that does something first, such as "Save and exit". |
-| Danger link | A footer's leading destructive action: danger-colored text with no fill, so every leading action lines up as text. Example: "Delete", "Discard". Use Danger for the final confirmation. |
-| Discovery | The call to action for a new experience. Example: "Try the new schedule view". |
-| AI | The one primary AI action in a region. Draws the sparkle before its label. Example: "Generate summary". |
+Do: Use one primary button, with a default button beside it.
+Don't: Don't put two primary buttons in one area; they compete.
 
 ## Motion
 
@@ -48,59 +37,70 @@ Button reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For navigation to another page or site in the look of a button, use `LinkButton`.
+- For going to another page or site in the look of a button, use `LinkButton`.
 - For an action shown as an icon with no visible label, use `IconButton`.
 - For a primary action joined to a menu of related variations, use `SplitButton`.
 - For a menu of actions behind one trigger, use `DropdownMenu`.
+- For a setting people turn on and off in place, use `Toggle`.
+- For toggles that answer one question together, use `ToggleGroup`.
+- For closing a modal or message with ×, use `CloseButton`.
+- For opening or toggling a filter, use `FilterButton`.
 
 ## Best practices
 
 ### Use one primary action per area. {#use-one-primary-action-per-area}
 
-Do: One primary button, with the secondary action subtle beside it.
-Don't: Two primary buttons in one area compete for attention.
+Make every other action in that area default or subtle, so the next step is obvious.
 
-### Use one primary AI action per region. {#use-one-primary-ai-action-per-region}
+### Use one AI button per region. {#use-one-ai-button-per-region}
 
-The `ai` appearance marks the main AI action in a region, such as "Generate summary" on session notes. Use it only for actions that call AI, and leave its look as shipped (the sparkle is always drawn and a label is required). Every other AI action in the region is a `default` or `subtle` button with an AI icon.
+Give the `ai` appearance to the region's main action that calls AI, such as "Generate summary" on session notes. Keep its sparkle and give it a text label. Style every other AI action as default or subtle, with an AI Icon.
 
-Do: One AI button for the region's main AI action, with the other actions subtle.
-Don't: A second AI button competes with the first, and Save notes is not an AI action.
+Do: Give one AI button to the region's main AI action.
+Don't: Don't add a second AI button for an action that calls no AI.
 
 ### Pick the spacing for the surrounding space. {#pick-the-spacing-for-the-surrounding-space}
 
-Use `default` spacing in most places, `compact` where Dimensions § Accessibility lists it (inline toolbars, Section, Card, Modal and Panel headers, a component's own action bar, Card footers and inline popups), and `spacious` in modal and panel footers.
+Use default spacing in most places and spacious in modal and panel footers. Use compact only in these places:
+
+- Table rows (through `RowAction`), list rows and inline toolbars.
+- Section, Card, Modal and Panel headers.
+- A component's own action bar, Card footers and inline popups.
 
 ### Keep an action enabled and explain on press. {#keep-an-action-enabled-and-explain-on-press}
 
-An action that is not ready stays enabled. When pressed, move focus to the first field that needs attention and show the reason there, or in a warning `SectionMessage` above when it blocks the main action. Disable a button only while its action, or the one beside it, is sending, or when the reason is self-evident, such as Danger until the typed name matches. A button for something a role can never do is left out. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+When someone presses an action that is not ready, move focus to the first field that needs attention. Show the reason there, or in a warning `SectionMessage` above if it blocks the main action.
 
-Do: Enabled, with the reason shown as text when the button is pressed.
-Don't: A disabled submit button gives no direction and leaves the tab order.
+Disable a button only while it, or the action beside it, is sending, or when the reason is self-evident. For example, Danger stays disabled until the typed name matches. Leave out actions a role can never take. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+
+Do: Keep the button enabled and show the reason as text when pressed.
+Don't: Don't disable a submit button; it gives no direction.
 
 ### Align the primary button with its group. {#align-the-primary-button-with-its-group}
 
-In Modal and Panel footers, `FooterActions` places the primary action last: on the right, or at the bottom when the buttons stack. On single-page forms and full-page tasks, left-align buttons with the primary first.
+In modal and panel footers, pass the primary action to `FooterActions` last, so it draws on the right or at the bottom. On single-page forms and full-page tasks, left-align the buttons with the primary first.
 
-### Let a `Button` label longer than its room end in an ellipsis. {#let-a-button-label-longer-than-its-room-end-in-an-ellipsis}
+### Let `FooterActions` size footer buttons. {#let-footeractions-size-footer-buttons}
 
-The button keeps its height, its icons stay at their ends and it never leaves its slot. Shorten the label rather than rely on the ellipsis: a clipped button label has no Tooltip, and the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+`FooterActions` makes buttons spacious and fills its columns with them, unless a button sets its own spacing. Elsewhere, buttons hug their labels.
 
-### Keep one AI button to a region, for an action that calls the AI. {#keep-one-ai-button-to-a-region-for-an-action-that-calls-the-ai}
+- Put an action that declines or postpones ("Not now", "Skip", "Keep editing") in the left half, as a default button.
+- Keep the leading place for one side action, such as "Delete" or "Save and exit". It draws as text with no fill, even a destructive one.
+- In a footer `400` px wide or less, a lone action with no leading action spans the full width.
 
-An action such as "Generate summary" on session notes takes the `ai` appearance, with its built-in sparkle and a label. Other AI actions use a default or subtle button with an AI Icon.
+### Shorten a label that would be clipped. {#shorten-a-label-that-would-be-clipped}
 
-Do: One AI button for the region's main AI action, with the other actions subtle.
-Don't: A second AI button competes with the first, and Save notes is not an AI action.
+A long label ends in an ellipsis. The button keeps its height and icons, and stays inside its slot. A clipped button label has no tooltip, though screen readers still read all of it. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **Action vs. navigation.** `Button` renders a `<button>`; use `LinkButton` for navigation so screen readers announce the right role.
-- **Disabled state.** A disabled button leaves the tab order, receives no events and never takes a tooltip. A disabled link does the same through `aria-disabled`. See [Disabled](?path=/docs/patterns-states-disabled--docs).
-- **Icon-only buttons.** A button with no visible label is an `IconButton`, which requires a `label`.
-- **Focus.** The focus ring is 2px in `--ds-border-focused`. Never remove it.
-- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy` and `aria-disabled`, keeps keyboard focus on the button, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`. An `onClick` that returns a promise does the same as `isLoading` until it settles, on a button with `isSelected` too.
-- **One press, one action.** A key held down presses once. A quick second press on the same button counts, so stepping and undo keep up with the person. A save returns its promise, and the button takes no press until it settles.
+- **Action or navigation.** Screen readers announce `Button` as a button. To go somewhere, use `LinkButton`, which is announced as a link.
+- **Disabled.** A disabled button leaves the tab order unless `focusableWhenDisabled` is set. It takes no press and shows no tooltip. A disabled link sets `aria-disabled`.
+- **Icon only.** Use `IconButton`, which requires a `label`.
+- **Focus.** Keep the focus ring. It shows keyboard users where they are.
+- **Loading.** The button keeps focus and its name, and is announced as busy and unavailable. An `onClick` that returns a promise does the same until it settles, with or without `isSelected`.
+- **Selected.** `isSelected` sets `aria-pressed`, or `aria-current` with `role="link"`.
+- **One press, one action.** A held key presses once. A quick second press on the same button counts, so stepping and undo keep up.
 
 ## Related
 
@@ -112,25 +112,32 @@ Same group: `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` �
 
 ## Parts
 
-1. **Container.** Soft neutral fill (`--ds-background-neutral`) with no border on `default`, transparent on `subtle`, and bold semantic fills on `primary`, `warning`, `danger`, `discovery` and `ai`. Draws `32` high (`--control-md`) at `default` spacing, `24` (`--control-sm`) at `compact`, and `48` (`--control-xl`) at `spacious` inside `FooterActions`. Stretches to its parent's width with `shouldFitContainer`, keeping the label centered.
-2. **Icon before** (optional). A Font Awesome Free glyph at `16` (`--icon-md`), before the label (`ai` always draws its sparkle).
-3. **Label.** Body/default at the medium weight, centered in the container; truncates with an ellipsis when constrained.
-4. **Icon after** (optional). A Font Awesome Free glyph at `16` (`--icon-md`), or `12` (`--icon-sm`) for a trailing chevron or angle.
-5. **Spinner** (loading only). A `16` `Spinner` in the label color that replaces the label and icons while the button is busy.
+1. **Container.** Its fill shows the appearance. No border at rest.
+2. **Icon before** (optional). The `ai` appearance always shows its sparkle here.
+3. **Label.** One line. It ends in an ellipsis when it does not fit.
+4. **Icon after** (optional). A chevron or a `CountTag`.
 
-Most buttons need no icon. Add one only when the glyph has an established meaning, such as `plus` for add.
+While loading, a spinner takes the place of 2 to 4. Most buttons need no icon. Add one only when its meaning is established, such as `plus` for add.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Hovered | The container takes the appearance's hovered fill. The label and icon keep their colors. |
-| Pressed | The container takes the appearance's pressed fill. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |
-| Selected | The selected role fill, 1px `--ds-border-selected` edge, label and icon. Applies to default and subtle, and sets `aria-pressed`. |
-| Disabled | The disabled fill, label and icon: a change of color, not of opacity. Subtle stays transparent. |
-| Selected and disabled | The disabled fill, label and icon, with a 1px `--ds-border-bold` edge. Default and subtle look the same. |
-| Loading | A 16 `Spinner` replaces the label and icons. The container keeps its fill, blocks interaction and sets `aria-busy`. |
+| Hovered | The fill changes to the appearance's hovered color. The label and icon keep their colors. Link and danger link underline instead. |
+| Pressed | The fill changes to the appearance's pressed color. Link and danger link darken the label instead. |
+| Focused | A ring appears just outside the edge, for keyboard focus only. |
+| Selected | A selected fill, edge, label and icon. Applies to default and subtle. |
+| Disabled | The colors turn muted, without fading. Subtle, link and danger link stay clear. |
+| Selected and disabled | Muted colors with a bold edge. Default and subtle look the same. |
+| Loading | A spinner replaces the label and icons. The button keeps its fill and takes no press. |
+
+## Setup
+
+```jsx
+import { Button } from '@/components';
+
+<Button appearance="primary" text="Book session" onClick={bookSession} />
+```
 
 ### Tokens
 
@@ -140,39 +147,61 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | Fill: primary, warning, danger, discovery | `--ds-background-brand-bold`, `-warning-bold`, `-danger-bold`, `-discovery-bold`, each with hovered and pressed steps. |
 | Fill: AI | `--ds-ai-background-bold`, with hovered and pressed steps. |
 | Fill: selected, disabled | `--ds-background-selected` with hovered and pressed steps and a 1px `--ds-border-selected` edge; `--ds-background-disabled`, with a 1px `--ds-border-bold` edge while also selected. |
-| Label and icon | `--ds-text` and `--ds-icon` (default); `--ds-text-subtle` and `--ds-icon-subtle` (subtle); `--ds-text-inverse` and `--ds-icon-inverse` (primary, danger, discovery, ai); `--ds-text-warning-inverse` (warning); the selected and disabled roles. |
+| Label and icon | `--ds-text` and `--ds-icon` (default); `--ds-text-subtle` and `--ds-icon-subtle` (subtle); `--ds-text-inverse` and `--ds-icon-inverse` (primary, danger, discovery, ai); `--ds-text-warning-inverse` and `--ds-icon-warning-inverse` (warning); the selected and disabled roles. |
+| Label and icon: link, danger link | `--ds-link` and `--ds-icon-brand`, `--ds-link-pressed` when pressed; `--ds-text-danger` and `--ds-icon-danger`, `--ds-text-danger-bolder` when pressed. |
 | Focus ring | `--ds-border-focused`, 2px, 2px offset. |
 | Height | Default 32: `--control-md`. Compact 24: `--control-sm`. Spacious 48: `--control-xl`. |
 | Padding | Default 12: `--pad-x-md`. Compact 8: `--pad-x-sm`. Spacious 16: `--pad-x-lg`. |
 | Radius | Default 6: `--button-radius-default`. Compact 4: `--button-radius-compact`. Spacious 10: `--button-radius-spacious`. |
 | Icon-to-label gap | 4: `--inline-sm`. |
-| Label | Body/default at the medium weight; icons at 16 (`--icon-md`), chevrons and angles at 12 (`--icon-sm`). |
+| Label | Body/default at the medium weight. |
+| Icon size | 16: `--icon-md`, also the spinner. Chevrons and angles 12: `--icon-sm`. |
 
 ## Content guidelines
 
 | Do | Don't |
 | --- | --- |
 | Use sentence case: "Add student". | Title case or all capitals: "Add Student", "ADD STUDENT". |
-| Keep the label short and free of punctuation: "Save notes". | "Save the notes for this session." |
+| Keep the label short, with no punctuation: "Save notes". | Full sentences: "Save the notes for this session." |
 | Start with a verb and name what is acted on: "Confirm session time". | Vague labels such as "OK", "Yes" or "Submit". |
 | Use the same words as the heading and related text in view. | Different words for the same action within one view. |
+
+## Examples
+
+- **Default** (Appearance). The second action beside a Primary, and most standalone actions. Declines such as "Not now" stay Default. Example: "Reschedule session".
+- **Primary** (Appearance). The main action or a form submission, one per page or area. Example: "Book session".
+- **Subtle** (Appearance). Low-weight actions in headers, toolbars and button groups, and Cancel on a page form. Example: "Learn more".
+- **Warning** (Appearance). A change with a cost that is not a delete, often confirmed in a modal. Example: "Remove from this week".
+- **Danger** (Appearance). The final confirmation of an action that destroys something and cannot be undone. Example: "Delete session recording".
+- **Link** (Appearance). An action that leaves. Use LinkButton to open another page ("Open profile"), and Button to act first ("Save and exit").
+- **Danger link** (Appearance). A footer’s leading destructive action, such as "Delete" or "Discard". Use Danger for the final confirmation.
+- **Discovery** (Appearance). Inviting people into a new experience. Example: "Try the new schedule view".
+- **AI** (Appearance). The main action that calls AI in a region. Example: "Generate summary".
+- **Compact** (Size and layout). Use it in tight places, such as inline toolbars and card headers.
+- **Spacious** (Size and layout). Use it in modal and panel footers.
+- **Icons** (Size and layout). Put an icon before or after the label.
+- **Count** (Size and layout). A `CountTag` after the label counts the items the action covers, using the inverse count on a filled button.
+- **Fit container** (Size and layout). Use it when the button should span its container, with the label centered.
+- **Truncation** (Size and layout). A label that does not fit ends in an ellipsis, while the height and icons stay.
+- **Selected** (State). A default or subtle button stays on, such as a chosen view.
+- **Explains on press** (State). The action is not ready, so a press says what is missing.
+- **Disabled** (State). Use it while this action or the one beside it is sending, or when the reason is self-evident.
+- **Selected and disabled** (State). An edge still shows which option is on, here Month and Goals.
+- **Loading** (State). The action is sending, so the button takes no second press.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `text` | string | — | The label. Children work too. |
+| **Options**: what you set | | | |
+| `text` | string | — | The label. `children` works too, and `text` wins if both are set. |
 | `children` | node | — | The label, used when `text` is not given. Omit both for an icon-only button. |
 | `title` | string | — | The `title` attribute, a native tooltip on hover. It is left off while the button is disabled or loading. |
 | `appearance` | enum | `'default'` | The visual style. |
-| `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers. |
+| `spacing` | enum | `'default'` | Height and padding. `default` is 32 high, `compact` 24 for tight places, and `spacious` 48 for modal and panel footers. |
 | `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |
-| `onClick` | func | — | Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |
-| `disabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |
 | `focusableWhenDisabled` | bool | — | Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. |
-| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |
-| `isLoading` | bool | `false` | Shows a spinner in place of the label and blocks interaction. |
 | `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |
 | `as` | elementType | — | Renders the button as this element or component instead, such as a router link. Without it the button is an anchor when `href`, `target` or `rel` is set, otherwise a `button`. |
 | `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |
@@ -184,6 +213,12 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `id` | string | — | The `id` attribute of the rendered element. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | `ref` | func or shape or any | — | The rendered element, for moving focus to this button: pass a ref instead of looking for it by class. |
+| **State**: how it is now | | | |
+| `disabled` | bool | `false` | Stops the button taking a press. Prefer leaving it enabled and explaining what is missing when pressed. |
+| `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`, or `aria-current` with `role="link"`. |
+| `isLoading` | bool | `false` | Shows a spinner in place of the label and takes no press. |
+| **Events**: what changes it | | | |
+| `onClick` | func | — | Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |
 
 ## Variants
 

@@ -107,6 +107,13 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Write a label of a few words that reads as a request: "Summarize this session". | Put a whole paragraph on the tag. |
 | Name the group for what it offers: "Suggested prompts". | Leave the group unnamed. |
 
+## Examples
+
+- **Starters** (Appearance). A wrapping row of prompt tags, each a short label standing for a longer prompt.
+- **Select** (Behavior). Pressing a tag calls `onSelect` with the whole starter (`id`, `label` and `text`) and nothing else.
+- **Fills the prompt input** (Behavior). The common pattern: `onSelect` puts the starter's `text` into a `PromptInput` for a person to read and send.
+- **Empty** (Behavior). An empty `starters` array renders nothing: no empty group, no placeholder.
+
 ## Props
 
 | Prop | Type | Default | Description |

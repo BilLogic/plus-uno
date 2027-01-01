@@ -166,6 +166,27 @@ Docked, collapsed, peeking and overlay are the Frame's states (peeking or overla
 | Label a tab with its time and the teacher: "4:00 PM · Ms. Ortiz". | The whole record in the label. |
 | Use Font Awesome Free icons on rows. | Pro-only icons, which render as blanks. |
 
+## Examples
+
+- **Supervisor** (Appearance). Home and Slack, Training, the Toolkit and Admin, with two Sessions tabs and one Students tab.
+- **Tutor** (Appearance). Home and Slack, Training and the Toolkit, with no Admin: which groups a role sees is the caller's config.
+- **Prototype areas** (Appearance). A prototype passes groups to Sidebar to add its own area to the role's config and select it.
+- **Section titles** (Behavior). Each titled group has a 32 title row; the collapse angle shows after the title on hover and focus.
+- **No tabs** (Behavior). Sessions and Students are plain rows.
+- **A few tabs** (Behavior). Each open tab sits under its row on the thread, and only the last one turns.
+- **Many tabs** (Behavior). Three tabs show, then Show n more, which takes the turn.
+- **Overflow** (Behavior). Truncate: an open tab whose label is longer than the row ends in an ellipsis, and its full text opens in a Tooltip on hover and focus, only while it is clipped.
+- **Inner sidebar** (Behavior). A record with stages (a session) or a multi-step task swaps the Sidebar's content: one full-width Back button with the area name centered, an optional context menu, then text-only rows.
+- **Open row** (Behavior). Back shows the main Sidebar. What you left sits as one open row under its area, a task under Home with its progress. The page stays put.
+- **Student breadcrumb** (Behavior). A record without stages keeps the main Sidebar. The student sits as an open row under Students, and the page's Breadcrumb says where they are.
+- **Steps of a task** (Behavior). A done step ticks and stays pressable; a step past your answers takes the disabled color, does nothing, and says why in a tooltip. The layout around it is on Frame.
+- **Account row** (Behavior). The initials avatar and the name open the account menu, headed by the name and the role; the bell, with its unread count, opens the Inbox.
+- **Tab at rest** (State). An open tab shows its count or live dot in its trailing slot and no Close. Close takes that place on hover and keyboard focus.
+- **Tab selected** (State). The tab takes the selected fill, and its row goes to ink without the fill. On touch, which has no hover, the selected tab keeps Close.
+- **Collapsed with a selected tab** (State). The row takes the fill and shows its tab count.
+- **Locked** (State). Mid-onboarding, the Toolkit is locked, not hidden: a line under its title says what unlocks it, and its rows take the subtlest text, with no tabs.
+- **Unlocked** (State). Onboarding done: the line goes, the lock becomes the caret and the Toolkit collapses like the other groups.
+
 ## Props
 
 | Prop | Type | Default | Description |

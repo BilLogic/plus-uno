@@ -168,7 +168,7 @@ TypeCard.propTypes = {
  * @param {object} props
  * @param {number} [props.width]  the stage width the story lays out at when scaled
  * @param {boolean} [props.live=false]  render at full size without inert scaling so controls remain interactive
- * @param {{selector: string, label: string, side?: 'start'|'top'|'end', at?: 'start'|'middle'|'end'}[]} props.parts
+ * @param {{selector: string, label: string, side?: 'start'|'top'|'end', at?: 'start'|'middle'|'end', outset?: number, outsetX?: number, widthOf?: string}[]} props.parts
  *   each part's CSS selector inside the story, in Parts-list order, and its
  *   name for the figure's accessible description. `side` picks the gutter
  *   (start by default; top puts the marker above the part with a short vertical
@@ -179,6 +179,8 @@ const MARKER = 24; // docs-literal: the marker's own size, --control-sm, in px f
 const ELBOW = 8; // docs-literal: how far outside a part's edge an elbow leader drops, px for the layout math
 const COLUMN_RISE = 6; // docs-literal: how far a column marker rides above the table's top edge, px for the layout math
 const GUTTER = 'var(--control-lg)';
+const OVER_PICTURE = 'var(--layer-blanket)'; // an outline shows over a Panel or other raised part of its picture
+const OUTLINE_ROOM = 'var(--section-stack-sm)'; // room above and below the picture for an outline drawn outside its part
 
 /**
  * Each marker's place, in Parts-list order. Top markers sit above their part,
@@ -194,13 +196,16 @@ const GUTTER = 'var(--control-lg)';
  * @param {{rect: object|null, part: object, blockers: object[]}[]} items  rects are in the figure box's coordinates
  * @param {number} boxWidth
  */
-const placeMarkers = (items, boxWidth) => {
+const placeMarkers = (items, boxWidth, zoom = 1) => {
+    // Markers keep their size in a zoomed figure, so two of them need more of the picture's own px between their centers.
+    const apart = MARKER / Math.min(zoom, 1);
     const taken = { start: [], end: [], top: [], column: [] };
     // The leaders already drawn in the gutters: a later part's element must not sit under one, or the leader would read as pointing at it.
     const lines = [];
     // A marker above the part with a leader straight down (`elbow`: down the part's trailing edge, then into it); null when a part or region above would sit in the leader's way.
     const above = ({ rect: r, blockers }, at, elbow, strict) => {
-        let left = elbow ? r.left + r.width + ELBOW - MARKER / 2 : at === 'middle' ? r.left + (r.width - MARKER) / 2 : r.left + MARKER / 2;
+        // A part narrower than a marker takes the line down its own middle, or the line lands on its neighbor.
+        let left = elbow ? r.left + r.width + ELBOW - MARKER / 2 : at === 'middle' || r.width < MARKER ? r.left + (r.width - MARKER) / 2 : r.left + MARKER / 2;
         taken.top.forEach((l) => { if (Math.abs(l - left) < MARKER * 1.5) left = l + MARKER * 1.5; });
         const x = left + MARKER / 2;
         if (strict && blockers.some((g) => g.top < r.top - 1 && g.bottom > 0 && g.left < x && g.right > x)) return null;
@@ -227,7 +232,7 @@ const placeMarkers = (items, boxWidth) => {
         const wanted = at === 'end' ? Math.max(low, high - MARKER / 2) : at === 'middle' ? Math.max(low, r.top + r.height / 2) : low;
         const slot = (side) => {
             let center = wanted;
-            taken[side].slice().sort((x, y) => x - y).forEach((t) => { if (Math.abs(t - center) < MARKER) center = t + MARKER; });
+            taken[side].slice().sort((x, y) => x - y).forEach((t) => { if (Math.abs(t - center) < apart) center = t + apart; });
             const clear = !blockers.some((g) => {
                 const level = g.bottom > center + 1 && g.top < center - 1;
                 return side === 'start' ? level && g.left < r.left - 1 && g.right > 0 : level && g.right > r.left + r.width + 1 && g.left < boxWidth;
@@ -395,11 +400,15 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                         ...texts.filter((t) => !el.contains(t.holder)).map((t) => t.g),
                     ];
                     const l = local(g);
-                    return { rect: { top: l.top, left: l.left, width: l.right - l.left, height: l.bottom - l.top }, blockers };
+                    // The outline: the part's box, `outset` px clear of it, taking its sides from `widthOf` when parts should share one width.
+                    const sides = part.widthOf ? local(root.querySelector(part.widthOf).getBoundingClientRect()) : l;
+                    const out = part.outset ?? 0;
+                    const outX = part.outsetX ?? out;
+                    return { rect: { top: l.top - out, left: sides.left - outX, width: sides.right - sides.left + 2 * outX, height: l.bottom - l.top + 2 * out }, blockers };
                 });
                 return { part, candidates, head: headOf(found[i]) };
             });
-            setMarks(placeMarkers(placed, localWidth));
+            setMarks(placeMarkers(placed, localWidth, docsZoom));
         };
         read();
         root.addEventListener('animationend', read);
@@ -422,18 +431,22 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
             observer.disconnect();
             mutations?.disconnect();
         };
-    }, [parts]);
+    }, [parts, docsZoom]);
     const figure = (
         <figure
+            data-anatomy-figure=""
             role={live ? undefined : 'img'}
             aria-label={`${title}: ${parts.map((p, i) => `${i + 1}, ${p.label}`).join('; ')}`}
             className="not-prose"
             style={{
                 margin: 0,
                 position: 'relative',
+                isolation: 'isolate',
                 ...(scrollable && width ? { inlineSize: `calc(${width}px + 2 * ${GUTTER})`, boxSizing: 'border-box' } : undefined),
                 paddingInline: GUTTER,
-                paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top' || m?.markerTop < 0) ? GUTTER : 0,
+                // An outline draws just outside its part: room for it at the figure's own edges, which a scroll box would cut.
+                paddingBlockEnd: OUTLINE_ROOM,
+                paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top' || m?.markerTop < 0) ? GUTTER : OUTLINE_ROOM,
             }}
         >
             <div ref={holdBox} style={{ position: 'relative' }}>
@@ -465,6 +478,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                                 outline: 'var(--border-width-default) dashed var(--ds-border-brand)',
                                 borderRadius: 'var(--radius-sm)',
                                 pointerEvents: 'none',
+                                zIndex: OVER_PICTURE,
                             }}
                         />
                         <span
@@ -475,6 +489,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                             style={{
                                 position: 'absolute',
                                 pointerEvents: 'none',
+                                zIndex: OVER_PICTURE,
                                 ...(m.side === 'column'
                                     ? {
                                         left: m.leaderX,
@@ -511,6 +526,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                             style={{
                                 position: 'absolute',
                                 pointerEvents: 'none',
+                                zIndex: OVER_PICTURE,
                                 ...(m.side === 'top' ? { top: `calc(-1 * (${GUTTER} + ${MARKER}px) / 2)`, left: m.markerLeft } : { top: m.markerTop }),
                                 ...(m.side === 'top' ? {} : m.side === 'column' || m.side === 'corner' ? { left: m.markerLeft } : m.side === 'end' ? { left: `calc(${boxWidth}px + (${GUTTER} - ${MARKER}px) / 2)` } : { left: `calc(-1 * (${GUTTER} + ${MARKER}px) / 2)` }),
                                 width: 'var(--control-sm)',

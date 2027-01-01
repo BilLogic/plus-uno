@@ -137,6 +137,13 @@ Same group: `Preferences` · `Separator` · `SplitView` · `VisuallyHidden`
 | Give a horizontal region a width its content cannot fit. | Wrap content that already fits. |
 | Keep the label short and specific. | Start it with "Scrollable". |
 
+## Examples
+
+- **Default** (Appearance). Vertical scrolling. The bar shows while you point at the region, tab to it or scroll it.
+- **Vertical and horizontal** (Size and layout). Vertical, capped by `maxHeight`, and horizontal.
+- **List panel** (Size and layout). Typical use: a list scrolling inside a bounded container.
+- **Rest** (State). A region capped at its height, scrolling inside.
+
 ## Props
 
 | Prop | Type | Default | Description |

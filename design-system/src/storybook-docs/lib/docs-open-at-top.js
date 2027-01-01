@@ -8,6 +8,11 @@
  * for `false` (ui-sdk's focus manager does). That covers our own calls and the
  * ones inside ui-sdk, whichever component makes them.
  *
+ * A component example (`EXAMPLE_ATTRIBUTE`) goes further: a `focus()` call into
+ * it lands only while it is the example the reader last pressed or typed in. So
+ * no demo holds the reader's focus or ring on load, and one that hears Escape
+ * from across the page cannot pull the reader to itself.
+ *
  * The stories keep real focus behavior: each call checks that the preview is
  * showing a docs page. The manager swaps stories and docs pages inside one
  * iframe without a reload, so the guard stays installed and `onNavigate` hands
@@ -16,6 +21,10 @@
  * reader's and focus moves the way the browser normally moves it.
  */
 const INPUT_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+
+/** Marks a component example on a docs page (set by `DocsOverlayBoundary`). */
+export const EXAMPLE_ATTRIBUTE = 'data-docs-example';
+const exampleOf = (node) => node?.closest?.(`[${EXAMPLE_ATTRIBUTE}]`) ?? null;
 
 /** True when the preview iframe is showing a docs page. */
 export const isDocsView = (win = window) => new URLSearchParams(win.location.search).get('viewMode') === 'docs';
@@ -29,20 +38,35 @@ export const keepDocsAtTop = (win = window, subscribe = () => {}) => {
     const proto = win.HTMLElement.prototype;
     const original = proto.focus;
     let touched = false;
+    // The example the reader is using. A press elsewhere leaves it, since what an example portals is outside it.
+    let engaged = null;
 
     const guarded = function focus(options) {
-        const hold = !touched && isDocsView(win);
+        const docs = isDocsView(win);
+        const example = docs ? exampleOf(this) : null;
+        if (example && example !== engaged) return undefined;
+        const hold = !touched && docs;
         return original.call(this, hold ? { ...options, preventScroll: true } : options);
     };
     proto.focus = guarded;
 
-    const onInput = () => { touched = true; };
+    const onUse = (event) => { engaged = exampleOf(event.target) ?? engaged; };
+    const onInput = (event) => { touched = true; onUse(event); };
     for (const type of INPUT_EVENTS) win.addEventListener(type, onInput, true);
-    subscribe(() => { touched = false; });
+    // A screen reader's press can be a click alone.
+    win.addEventListener('click', onUse, true);
+    // The browser's own `autofocus` calls no `focus()`.
+    const onFocusIn = (event) => {
+        if (!touched && isDocsView(win) && exampleOf(event.target)) event.target.blur();
+    };
+    win.addEventListener('focusin', onFocusIn, true);
+    subscribe(() => { touched = false; engaged = null; });
 
     return () => {
         if (proto.focus === guarded) proto.focus = original;
         for (const type of INPUT_EVENTS) win.removeEventListener(type, onInput, true);
+        win.removeEventListener('focusin', onFocusIn, true);
+        win.removeEventListener('click', onUse, true);
     };
 };
 

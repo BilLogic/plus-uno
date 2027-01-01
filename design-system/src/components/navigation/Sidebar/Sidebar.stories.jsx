@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 
-import { Breadcrumb, Button, Frame, VisuallyHidden } from '@/components';
+import { Breadcrumb, Button, Frame, IconButton, VisuallyHidden } from '@/components';
 import Sidebar, {
     createOpenTabsStore,
     OpenTabsProvider,
@@ -98,15 +98,30 @@ const TAB_SETS = {
     },
 };
 
-/** The 240 Sidebar on the sunken fill, full height of its box, as the Frame docks it. */
-const Box = ({ children, height = 760 }) => (
-    <div
-        className="plus-frame__sidebar plus-frame__sidebar--docked"
-        style={{ height }}
-    >
-        {children}
-    </div>
-);
+/** Closes the sidebar in the box around it. */
+const CloseBox = React.createContext(undefined);
+
+/** The 240 Sidebar on the sunken fill, full height of its box, as the Frame docks it. "Close sidebar" swaps it for a button that opens it again. */
+const Box = ({ children, height = 760 }) => {
+    const [open, setOpen] = useState(true);
+    return (
+        <CloseBox.Provider value={() => setOpen(false)}>
+            <div
+                className="plus-frame__sidebar plus-frame__sidebar--docked"
+                style={{ height }}
+            >
+                <div style={{ display: open ? 'contents' : 'none' }}>{children}</div>
+                {open ? null : <IconButton appearance="subtle" icon="angles-right" label="Open sidebar" onClick={() => setOpen(true)} />}
+            </div>
+        </CloseBox.Provider>
+    );
+};
+
+/** A Sidebar whose "Close sidebar" closes it, for the examples that stand outside a Frame. */
+const ClosableSidebar = ({ onToggle, ...props }) => {
+    const close = React.useContext(CloseBox);
+    return <Sidebar {...props} onToggle={() => { close?.(); onToggle?.(); }} />;
+};
 
 /** A live sidebar: selection, tab close and close all keep their own state. */
 const Live = ({ view = 'supervisor', tabSet = 'few', boxHeight, account, ...args }) => {
@@ -114,13 +129,12 @@ const Live = ({ view = 'supervisor', tabSet = 'few', boxHeight, account, ...args
     const [tabs, setTabs] = useState(TAB_SETS[tabSet]);
     return (
         <Box height={boxHeight}>
-            <Sidebar
+            <ClosableSidebar
                 groups={groups(view)}
                 account={account ?? (view === 'tutor' ? TUTOR : ACCOUNT)}
                 helpHref="https://www.notion.so/"
                 inboxCount={3}
                 onInbox={() => {}}
-                onToggle={() => {}}
                 {...args}
                 tabs={tabs}
                 activeId={active}
@@ -386,7 +400,7 @@ export const Tutor = {
 export const DefaultRole = {
     render: () => (
         <Box>
-            <Sidebar account={TUTOR} storageKey={null} onToggle={() => {}} />
+            <ClosableSidebar account={TUTOR} storageKey={null} />
         </Box>
     ),
     play: async ({ canvasElement }) => {
@@ -1068,11 +1082,10 @@ const InnerSession = ({ startInner = true, ...args }) => {
     return (
         <Box height={520}>
             <div data-page="session" style={{ position: 'absolute', insetBlockStart: 0, insetInlineEnd: 0 }}><VisuallyHidden>Session page</VisuallyHidden></div>
-            <Sidebar
+            <ClosableSidebar
                 groups={groups('tutor')}
                 account={TUTOR}
                 storageKey={null}
-                onToggle={() => {}}
                 tabs={tabs}
                 activeId={inner ? stage : sessionId}
                 onSelect={(id) => { if (inner) setStage(id); args.onSelect?.(id); }}
@@ -1094,11 +1107,10 @@ const InnerTask = ({ startInner = true, ...args }) => {
     const [step, setStep] = useState('step-availability');
     return (
         <Box height={520}>
-            <Sidebar
+            <ClosableSidebar
                 groups={groups('tutor')}
                 account={TUTOR}
                 storageKey={null}
-                onToggle={() => {}}
                 tabs={{ home: [{ id: 'task-onboarding', label: 'Finish your profile', progress: '2 of 3' }] }}
                 activeId={inner ? step : 'task-onboarding'}
                 onSelect={(id) => { if (inner) setStep(id); }}
@@ -1245,27 +1257,32 @@ export const InnerTaskOpenRow = {
     },
 };
 
-/** A student has no stages, so the Sidebar stays the main one: the student sits as an open row under Students and the page's Breadcrumb names where they are. */
-export const StudentBreadcrumb = {
-    render: () => (
+/** The student's page beside the Sidebar; the selected row follows the reader. */
+const StudentPage = () => {
+    const [active, setActive] = useState('t-st1');
+    return (
         <div style={{ display: 'flex' }}>
             <Box height={520}>
-                <Sidebar
+                <ClosableSidebar
                     groups={groups('tutor')}
                     account={TUTOR}
                     storageKey={null}
-                    onToggle={() => {}}
                     tabs={{ students: STUDENT_TABS.slice(0, 1) }}
-                    activeId="t-st1"
-                    onSelect={() => {}}
-                    onSelectTab={() => {}}
+                    activeId={active}
+                    onSelect={setActive}
+                    onSelectTab={(tab) => setActive(tab.id)}
                 />
             </Box>
             <div data-page="student" style={{ padding: 'var(--page-pad)' }}>
                 <Breadcrumb items={[{ text: 'Students', href: '#students' }]} />
             </div>
         </div>
-    ),
+    );
+};
+
+/** A student has no stages, so the Sidebar stays the main one: the student sits as an open row under Students and the page's Breadcrumb names where they are. */
+export const StudentBreadcrumb = {
+    render: () => <StudentPage />,
     play: async ({ canvasElement }) => {
         await expect(canvasElement.querySelector('.plus-container-sidebar__inner'), 'no inner sidebar: Back never shows').toBeNull();
         await expect(within(nav(canvasElement)).getByRole('list', { name: 'Open Students' }), 'the main Sidebar lists the open student').toBeVisible();
@@ -1281,6 +1298,7 @@ export const StudentBreadcrumb = {
 export const InnerStepsDoneAndOff = {
     render: () => {
         const [step, setStep] = useState('step-availability');
+        const [inner, setInner] = useState(true);
         const order = TASK_STEPS.map((row) => row.id);
         const at = order.indexOf(step);
         const rows = TASK_STEPS.map((row, i) => ({
@@ -1291,15 +1309,16 @@ export const InnerStepsDoneAndOff = {
         }));
         return (
             <Box height={520}>
-                <Sidebar
+                <ClosableSidebar
                     groups={groups('tutor')}
                     account={TUTOR}
                     storageKey={null}
-                    onToggle={() => {}}
-                    activeId={step}
-                    onSelect={setStep}
-                    inner={{ areaLabel: 'Home', rows, label: 'Steps' }}
-                    onBack={() => {}}
+                    tabs={{ home: [{ id: 'task-onboarding', label: 'Finish your profile' }] }}
+                    activeId={inner ? step : 'task-onboarding'}
+                    onSelect={(id) => { if (inner) setStep(id); }}
+                    onSelectTab={() => setInner(true)}
+                    inner={inner ? { areaLabel: 'Home', rows, label: 'Steps' } : undefined}
+                    onBack={() => setInner(false)}
                 />
             </Box>
         );

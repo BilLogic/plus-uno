@@ -84,6 +84,16 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Use the three words as written: Helpful, Not helpful, Inaccurate. | Rename them per screen: "Good", "Bad", "Wrong". |
 | Ask one question after a negative rating. | Ask for a reason on every rating. |
 
+## Examples
+
+- **Ratings** (Appearance). Three compact subtle toggles in a named group.
+- **One at a time** (Behavior). At most one is chosen, and a second press clears it. `aria-pressed` follows.
+- **Not helpful** (Behavior). Opens "What would have helped?" in place, marked optional, with Send.
+- **Inaccurate** (Behavior). Opens "What is inaccurate?". Send works with the field left empty.
+- **Changing the rating** (Behavior). The comment stays and focus moves to the new question. It goes once it is sent.
+- **Controlled** (Behavior). Pass `value` and the page owns the rating. A rating passed in is one already sent, so nothing opens.
+- **Rest** (State). Three unchosen toggles. Hover, press and focus are the Toggle's own.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -129,6 +129,22 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Give a short, specific `label` naming what the picture is for, like "Profile photo". | Put keyboard instructions inside the accessible label. |
 | Write clear `alt` text describing the picture when it adds context. | Leave error recovery without a clear retry action. |
 
+## Examples
+
+- **Frame mode** (Appearance). A circle frame stays centered while the photo pans, zooms, and rotates underneath.
+- **Box mode** (Appearance). Eight handles resize and move a selection box over the whole still picture.
+- **Locked aspect ratio** (Appearance). Keeps a fixed proportion while resizing and offers a Reset button to return to the start.
+- **Very wide picture** (Size and layout). Scales wide pictures down to fit the available width while keeping their shape.
+- **Very tall picture** (Size and layout). Caps tall pictures at the maximum height and narrows the box to match.
+- **Tall photo in a circle frame** (Size and layout). Centers a tall portrait inside the fixed frame so it can pan and zoom.
+- **Narrow space** (Size and layout). Keeps both frame and box croppers, handles, and toolbar controls inside a narrow column.
+- **Export with cropImage** (Behavior). Passes the chosen crop and circle shape to cropImage to produce a file.
+- **Moving** (State). Shows the rule-of-thirds grid lines while dragging.
+- **Loading** (State). Shows a spinner and status message while the picture address or image loads.
+- **Failed to load** (State). Shows an error message and a Try again button that reloads the picture.
+- **Disabled circle** (State). Locks the cropper and toolbar controls against pointer and keyboard input.
+- **Disabled box** (State). Disables dragging, resizing, and handle interactions while keeping the picture visible.
+
 ## Props
 
 | Prop | Type | Default | Description |

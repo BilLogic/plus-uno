@@ -180,6 +180,14 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | Say "AI can make mistakes. Check important info." once, under the prompt input. | A warning on each message. |
 | Name a source by its record: "Session notes, Oct 24". | Bare links or ids. |
 
+## Examples
+
+- **App** (Appearance). Chat closed: the floating action button at the bottom right of the Page.
+- **Popup** (Behavior). The default mode: the popup opens anchored to the button, over the Page.
+- **Panel** (Behavior). Only the AI panel docks: the same chat docked beside the Page, or floating over it when there is no room.
+- **Long conversation** (Behavior). The message box floats, and messages run on behind it. Scroll up, and an arrow above the box goes back to the newest message.
+- **Couldn't answer** (Behavior). A reply that fails says so in its place. Try again asks the same question once more.
+
 ## Props
 
 | Prop | Type | Default | Description |

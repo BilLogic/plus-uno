@@ -970,12 +970,15 @@ Interactive.args = {
 
 /* ------------------------------------------------------------------- states */
 
-const Group = (props) => (
-    <TagGroup label="Focus areas" {...props}>
-        <Tag color="blue">Science</Tag>
-        <Tag isSelected={false} color="blue">Selectable</Tag>
-    </TagGroup>
-);
+const Group = (props) => {
+    const [selected, setSelected] = useState(false);
+    return (
+        <TagGroup label="Focus areas" {...props}>
+            <Tag color="blue">Science</Tag>
+            <Tag isSelected={selected} onClick={() => setSelected((was) => !was)} color="blue">Selectable</Tag>
+        </TagGroup>
+    );
+};
 
 /** Rest: a named list; each tag keeps its own state. */
 export const Rest = {

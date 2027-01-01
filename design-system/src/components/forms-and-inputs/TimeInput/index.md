@@ -72,6 +72,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Invalid | Danger border and icon, with the reason under the box. |
 | Read only, disabled | As every field: neutral fill, or disabled colors and out of the tab order. |
 
+## Examples
+
+- **Filled** (Content). The value is hour, minute and AM or PM, each its own part.
+- **Right to left** (Size and layout). The field mirrors; the parts keep the order the locale writes.
+- **States** (State). Empty, help, outside the allowed times, read only, disabled and compact.
+
 ## Props
 
 | Prop | Type | Default | Description |

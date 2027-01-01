@@ -2069,7 +2069,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The label. Children work too.",
+          "description": "The label. `children` works too, and `text` wins if both are set.",
           "deprecated": null
         },
         {
@@ -2119,7 +2119,7 @@
             "compact",
             "spacious"
           ],
-          "description": "Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers.",
+          "description": "Height and padding. `default` is 32 high, `compact` 24 for tight places, and `spacious` 48 for modal and panel footers.",
           "deprecated": null
         },
         {
@@ -2155,7 +2155,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Prevents interaction. Avoid it; see Usage.",
+          "description": "Stops the button taking a press. Prefer leaving it enabled and explaining what is missing when pressed.",
           "deprecated": null
         },
         {
@@ -2173,7 +2173,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Marks the button selected and sets `aria-pressed`.",
+          "description": "Marks the button selected and sets `aria-pressed`, or `aria-current` with `role=\"link\"`.",
           "deprecated": null
         },
         {
@@ -2182,7 +2182,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Shows a spinner in place of the label and blocks interaction.",
+          "description": "Shows a spinner in place of the label and takes no press.",
           "deprecated": null
         },
         {
@@ -22663,6 +22663,7 @@
       ],
       "stories": [
         "StaticKind",
+        "Anatomy",
         "DynamicKind",
         "TreeKind",
         "TableAsChild",
@@ -23882,6 +23883,7 @@
         "DragDropsWherePointerIs",
         "DragHandleRemovedMidDrag",
         "TabLeavesAnOpenList",
+        "TabLeavesAListBesideTheField",
         "PressOutsideCloses",
         "ComingBackOpensTheList",
         "HeldBackspaceKeepsTheTags",
@@ -23894,6 +23896,7 @@
         "CreatedAgainWithPlainText",
         "CreatedAgainAfterARename",
         "EscapeInAModal",
+        "TabOutOfARowStaysInAModal",
         "NoTidyingWithoutHandlers",
         "OptionMenu",
         "Reordering",

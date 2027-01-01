@@ -195,6 +195,22 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagi
 | Keep the same labels across visits. | Rename a tab to show a count or status. |
 | Order tabs by how often people open them, most used first. | Hide the most used view in the last tab. |
 
+## Examples
+
+- **Underline and pill** (Appearance). `default` draws an underline and `pill` a filled selected tab. Tabs have one size: 32 high, padded `--pad-x-lg`.
+- **With count** (Appearance). A trailing `CountTag` renders at 16 inside the 32 tab.
+- **Alignment** (Size and layout). `left`, `center` and `right` place the strip in its container.
+- **Justified** (Size and layout). `justified` splits the full row equally between the tabs, each label on one line.
+- **With panels** (Size and layout). Each tab wired to a panel; a disabled tab is still reachable with the arrow keys.
+- **Overflow** (Size and layout). Truncate: a label longer than its cap ends in an ellipsis, and its full text opens in a Tooltip on hover and focus, only while it is clipped.
+- **Overflow: More** (Size and layout). Tabs keep one row: the tabs that fit show, and the rest fold into a More tab that names how many it holds. Its menu lists them by name; picking one selects it and More holds the selection. `overflow="wrap"` lets extra tabs flow onto more rows instead.
+- **Underline: scroll** (Narrow). Page tabs keep the underline bar and scroll sideways, the end fading while more lies past it. The selected tab scrolls into view, and nothing folds into More. `overflow="scroll"` holds this form at every width.
+- **Pill: menu** (Narrow). Views collapse to the selected pill with a 12 angle-down. It opens a menu of every view, the selected one checked; picking one selects it. `overflow="menu"` holds this form at every width.
+- **Rest** (State). An unselected tab is subtle ink on a clear ground; the selected tab carries the bar and the selected ink.
+- **Selected** (State). The selected ink over the selected bar; no fill.
+- **Selected pill** (State). The neutral fill with the default ink; its hover and press step the neutral fill.
+- **Disabled** (State). Disabled ink and no pointer events; never selected.
+
 ## Props
 
 | Prop | Type | Default | Description |

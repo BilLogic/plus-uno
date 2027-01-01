@@ -169,6 +169,26 @@ In the composer the tag sits above the text, one per message. Typing "/" at the 
 | Name the field for what it sends: "Message to AI chat". | A generic name such as "Text" or "Input". |
 | Hint at what can be asked: "Ask about a student, a session or a lesson". | Describe the control: "Type here". |
 
+## Examples
+
+- **Layout** (Size and layout). Staged files sit above the text and the toolbar below it: startSlot at its start, actions beside send at its end.
+- **Overflow** (Size and layout). Grow, then scroll: the field grows from one line to five, then scrolls inside itself. The send button stays at the bottom.
+- **Enter sends** (Behavior). Enter sends, and an uncontrolled field clears itself.
+- **Earlier messages** (Behavior). With history, ArrowUp on the first line brings back the last message, and ArrowDown returns to what was being typed.
+- **Shift and Enter** (Behavior). Shift and Enter start a new line instead of sending.
+- **Empty** (Behavior). Nothing sends without text, a skill or an uploaded file.
+- **AI skills** (Behavior). With skills, "/" at the start of a word or the Skills button opens a list above the composer. The button types the "/" in the text. Arrows move, Enter or Tab picks, Escape keeps the text and keeps the list shut until the next "/". The list closes when nothing matches, so Enter sends again. Backspace at the start removes the picked skill. If the list changes while it is open, Enter picks only what is on show. The names here are examples.
+- **Mentions** (Behavior). With mentions, "@" at the start of a word lists the people or records a person can name. A pick writes the name in the text. The names here are made up.
+- **Attachments** (Behavior). With onAddFiles, files come in by drop, paste or the attach button. A file of the wrong type or past the limit is left out, and named in a line below. Pasted text stays text, however long, even with a picture of it beside it.
+- **Drag-over, wrong type** (Behavior). The whole field looks disabled while a file it doesn't take is over it. Dropping it there does nothing. The draft and focus stay.
+- **A file alone** (Behavior). An uploaded file can send without text.
+- **Uploading** (Behavior). Send waits while a file uploads.
+- **Composing** (Behavior). Enter is ignored while an input method is mid-composition.
+- **Rest** (State). A growing text area with a send button, held back until there is text.
+- **Focused** (State). The focus ring, drawn here with state="focus".
+- **Loading** (State). isLoading turns the send button into Stop and rings the field in a GenerativeBorder.
+- **Disabled** (State). The field and the send button take their disabled colors and no input.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -129,6 +129,18 @@ Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` �
 | Give the group a `label` that says what it tracks: "Carousel slides". | Keep the default "Progress" when a page holds two indicators. |
 | Use it where steps have no labels of their own. | Use it where each step needs a title; use Progress tracker. |
 
+## Examples
+
+- **Default** (Appearance). Four steps, the second one current.
+- **Appearances** (Appearance). `default`, `primary` and `help` for light surfaces; `inverted` for a dark one.
+- **Size** (Size and spacing). `size` sets the marker diameter, 8 or 12.
+- **Spacing** (Size and spacing). `spacing` sets the gap between markers: `spacious` 12, `default` 8 (the default) or `compact` 4.
+- **Progress** (Timed bar). With `progress`, the current pill draws a bar whose fill slides in to that fraction, from 0 to 1. A step with no clock passes `1`, so the bar shows full.
+- **On a clock** (Timed bar). A clock drives `progress`: the bar fills over the step's time, then the next marker becomes the pill and starts over. A carousel that moves on its own works this way.
+- **Timed and selectable** (Timed bar). With `onSelect` as well, every marker is a button a person can press to jump there.
+- **Rest** (State). Markers on the bold border ground; the current step is a brand pill.
+- **Disabled** (State). No disabled state. Without `onSelect` the markers are not buttons and Tab skips them.
+
 ## Props
 
 | Prop | Type | Default | Description |
