@@ -3,6 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import Field from './Field';
 import Listbox from '../Listbox';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const ROOMS = ['Room 101', 'Room 204', 'Library'];
 
@@ -23,7 +24,7 @@ export default {
     parameters: {
         docs: { description: { component: 'A label, caption and error around a control PLUS has no field for.' } },
     },
-    argTypes: { children: { control: false }, className: { control: false } },
+    argTypes: groupArgTypes(Field, { children: { control: false }, className: { control: false } }),
 };
 
 export const InUse = () => (

@@ -7,6 +7,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px } from '@/storybook-docs/lib/style-probes.js';
 import { Button, DynamicTable, Illustration, StaticTable } from '@/components';
 import EmptyState from './EmptyState';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `EmptyState` -- what a view shows when it has nothing to show yet.
@@ -31,7 +32,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(EmptyState, {
         header: { control: 'text' },
         description: { control: 'text' },
         icon: { control: 'text' },
@@ -40,7 +41,7 @@ export default {
         primaryAction: { control: false },
         secondaryAction: { control: false },
         className: { control: false },
-    },
+    }),
 };
 
 const primary = <Button text="Add student" appearance="primary" />;

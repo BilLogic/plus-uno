@@ -32,7 +32,7 @@ export const figmaMeta = {
 <Meta of={ImageStories} tags={['dev']} />
 
 <Title />
-A bitmap, with a dark variant that follows the app's color mode.
+An image shows a photo, screenshot or other bitmap. It can swap to a dark version with the app's color mode.
 
 <DocsTabs of={ImageStories}>
 
@@ -49,7 +49,7 @@ A bitmap, with a dark variant that follows the app's color mode.
 
 ## Overview
 
-<ComponentExample of={ImageStories.Fits} title="Fit" description={<><code>natural</code> keeps the image's natural size; <code>container</code> scales it to fill its container.</>} />
+<ComponentExample of={ImageStories.Fits} title="Fit" description={<>Use <code>container</code> to fill the width around it, or <code>natural</code> to keep its own size.</>} />
 
 </div>
 
@@ -57,7 +57,7 @@ A bitmap, with a dark variant that follows the app's color mode.
 
 ## Dark mode
 
-<ComponentExample of={ImageStories.DarkVariant} title="Dark variant" description={<><code>srcDark</code> renders a second image that shows when the app's color mode is dark, or when it is auto and the system is dark. CSS picks which one shows, so there is no re-render and no flash.</>} />
+<ComponentExample of={ImageStories.DarkVariant} title="Dark variant" description={<>Set <code>srcDark</code> when the picture needs its own version in dark mode.</>} />
 
 </div>
 
@@ -65,7 +65,7 @@ A bitmap, with a dark variant that follows the app's color mode.
 
 ## State
 
-<ComponentExample of={ImageStories.Rest} title="Rest" description="An image is a picture, not a control, so rest is its one state." />
+<ComponentExample of={ImageStories.Rest} title="Rest" description="The only state, since an image is not a control." />
 
 </div>
 
@@ -84,6 +84,45 @@ A bitmap, with a dark variant that follows the app's color mode.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Image } from '@/components';
+
+<Image src={photo} alt="Two tutors reviewing a lesson plan" />
+```
+
+CSS picks the dark or light image, so there is no re-render.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Container</td><td>Width 100% of the container, height auto.</td></tr>
+<tr><td>Natural</td><td>Natural width and height; no max width.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -92,18 +131,14 @@ A bitmap, with a dark variant that follows the app's color mode.
 
 ## Usage
 
-Use `Image` for a bitmap — a photo, a screenshot or a raster graphic — especially when it has a dark-mode asset to swap via `srcDark`.
+Use `Image` for a bitmap, such as a photo, screenshot or raster graphic. It matters most when `srcDark` holds a dark-mode version.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a square picture of a school or tool or lesson, use `Tile`.
-- For a typed glyph standing in for a kind of record, use `Object`.
-- For a person or an agent's picture or initials, use `Avatar`.
-- For a vector PLUS character, use `Illustration`.
+<DoDontPair
+    doExample={<Image src={sessionSummaryLight} srcDark={sessionSummaryDark} alt="" />}
+    doCaption="One image with a dark variant, picked before paint."
+    dontExample={<Image src={sessionSummaryLight} alt="" />}
+    dontCaption="A light image alone on a dark surface."
+/>
 
 </div>
 
@@ -111,8 +146,11 @@ Use `Image` for a bitmap — a photo, a screenshot or a raster graphic — espec
 
 ## Parts
 
-1. **Picture.** An `img`; with `srcDark` set, a second `img` for the dark variant.
-2. **Fit.** `container` fills its container's width and keeps the aspect ratio; `natural` keeps its natural size.
+1. **Picture.** An `img` element. With `srcDark`, a second `img` holds the dark version.
+2. **Fit.** `container` fills its container's width and keeps the aspect ratio. `natural` keeps its natural size.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -127,15 +165,23 @@ Use `Image` for a bitmap — a photo, a screenshot or a raster graphic — espec
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Container</td><td>Width 100% of the container, height auto.</td></tr>
-<tr><td>Natural</td><td>Natural width and height; no max width.</td></tr>
+<tr><td>A square picture of a school or tool or lesson</td><td><code>Tile</code></td></tr>
+<tr><td>A typed glyph standing in for a kind of record</td><td><code>Object</code></td></tr>
+<tr><td>A person or an agent's picture or initials</td><td><code>Avatar</code></td></tr>
+<tr><td>A vector PLUS character</td><td><code>Illustration</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -147,16 +193,7 @@ Use `Image` for a bitmap — a photo, a screenshot or a raster graphic — espec
 
 ### Pass `srcDark` instead of swapping `src` yourself.
 
-The dark variant is a second image that CSS shows when the app's color mode
-is dark, or when it is auto and the system is dark. Both load up front, so
-there is no flash of the light image.
-
-<DoDontPair
-    doExample={<Image src={sessionSummaryLight} srcDark={sessionSummaryDark} alt="" />}
-    doCaption="One image with a dark variant, picked before paint."
-    dontExample={<Image src={sessionSummaryLight} alt="" />}
-    dontCaption="A light image alone on a dark surface."
-/>
+The dark version shows when the app is in dark mode, or auto on a dark system. Both images load up front, so the light one never flashes.
 
 ### Leave `alt` empty when nearby text already states the meaning.
 
@@ -173,7 +210,7 @@ already states.
 
 ### Size the container, not the image.
 
-Use `container` and let the container set the width, so one image works from phone to desktop. Reach for `natural` only for a picture that must stay at its natural size.
+Use `container`, so one image works from phone to desktop. Use `natural` only when a picture must keep its own size.
 
 <DoDontPair
     doExample={<FigureStack width="narrow"><Image src={sessionSummaryLight} alt="" /></FigureStack>}
@@ -204,12 +241,9 @@ Use `container` and let the container set the width, so one image works from pho
 
 ## Accessibility
 
-- **Decorative by default.** `alt=""` hides the image from assistive
-  technology when a caption or heading nearby already says what it shows.
-- **Meaningful images need real alt text.** Describe what the image
-  communicates, not what it depicts pixel for pixel.
-- **The dark swap has no accessibility impact.** CSS hides the image that
-  does not apply, so a screen reader meets one image.
+- **Decorative by default.** `alt=""` hides the image from screen readers. Use it when a nearby caption or heading says what it shows.
+- **Give meaningful images real alt text.** Say what the image tells people, not what it looks like pixel by pixel.
+- **The dark swap changes nothing for screen readers.** CSS hides the unused image, so they meet one image.
 
 </div>
 

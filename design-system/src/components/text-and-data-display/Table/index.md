@@ -597,27 +597,27 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `kind` | enum | — | The kind of table to draw when no table is passed as `children` |
-| `tableProps` | object | — | Props for the table a `kind` draws: its head, rows, label and state |
 | `children` | node | — | The table itself, a `StaticTable`, `DynamicTable` or `TreeTable`; wins over `kind` |
-| `footer` | node | — | Footer slot under a Static table (range, page-size Select, Pagination); the Table draws no default. Not drawn around a Dynamic or Tree table, which has its own; hidden while the empty state shows |
-| `emptyState` | node | — | Empty-state slot: replaces a Static table and its footer when `empty` is true; a Dynamic or Tree table draws its own |
 | `label` | string | — | The table's accessible name, kept on the empty state box when the table is replaced |
-| `className` | string | `''` | Extra class names added to the table wrapper beside the component's own. |
 | `title` | node | — | The Section title above the table; passed to the Section |
 | `description` | node | — | Optional description under the title; passed to the Section |
+| `tableProps` | object | — | Props for the table a `kind` draws: its head, rows, label and state |
+| `footer` | node | — | Footer slot under a Static table (range, page-size Select, Pagination); the Table draws no default. Not drawn around a Dynamic or Tree table, which has its own; hidden while the empty state shows |
+| `emptyState` | node | — | Empty-state slot: replaces a Static table and its footer when `empty` is true; a Dynamic or Tree table draws its own |
 | `actions` | node | — | Actions slot in the Section's title row; passed to the Section |
-| `style` | object | — | Inline styles on the Section; passed to the Section |
 | `views` | node | — | The views row of the Section header, usually Tabs in the pill appearance; passed to the Section |
 | `format` | node | — | The format switch at the end of the views row (Table / Cards), a `SegmentedControl`; passed to the Section |
 | `search` | node | — | The Search field in the Section header, at compact spacing; passed to the Section |
 | `filters` | arrayOf | — | The filter triggers in the Section header, one `{ key, label, text, isSelected, onClick, menu }` each; passed to the Section, which reads them as Section does |
 | `filterMenu` | node | — | One `FilterMenu` in the Section header, in place of `filters`, for four or more filter categories; pass `count` once a value is applied; passed to the Section |
 | `count` | node | — | How many rows match, such as "12 sessions" or "3 of 12": it ends the Search row whenever Search is present, and Reset filters joins it once a filter is applied; passed to the Section |
-| `hasNoMatches` | bool | — | Hides the header's "Reset filters" while the empty state shows its own; passed to the Section |
 | `isTitleHidden` | bool | — | Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section |
 | `level` | enum | — | `page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section |
+| `className` | string | `''` | Extra class names added to the table wrapper beside the component's own. |
+| `style` | object | — | Inline styles on the Section; passed to the Section |
 | **State**: how it is now | | | |
 | `empty` | bool | `false` | Replace the table with the `emptyState` slot; with `empty` and no `emptyState`, the table renders normally |
+| `hasNoMatches` | bool | — | Hides the header's "Reset filters" while the empty state shows its own; passed to the Section |
 | **Events**: what changes it | | | |
 | `onClearAll` | func | — | Runs when "Reset filters" is pressed; the button shows once a filter is applied; passed to the Section |
 

@@ -20,9 +20,11 @@ Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
 ## Usage
 
-Use `ProgressTracker` when each step of a journey has its own name people
-need to see and, often, jump back to — a multi-page form, a setup flow, a
-reflection with named sections.
+Use `ProgressTracker` for a journey whose steps have names people need to see, such as a multi-page form, a setup flow or a reflection with sections.
+It suits journeys where people often jump back to a step.
+
+Do: Let a finished step open again and disable one not yet reachable.
+Don't: Don't lock a finished step while opening one not yet ready.
 
 ## Motion
 
@@ -35,75 +37,58 @@ ProgressTracker reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a short sequence where position matters more than each step's name, use `ProgressIndicator`.
+- For a short sequence where position matters more than step names, use `ProgressIndicator`.
 - For a single bar showing percent complete, use `ProgressBar`.
 
 ## Best practices
 
 ### Set an item's status and its action separately. {#set-an-item-s-status-and-its-action-separately}
 
-`status` alone decides how a step looks. Give any non-`disabled` item an `href` or `onClick`, or pass `onValueChange` to the tracker, to make steps reachable. The current step is already open, so its own `href` or `onClick` does nothing. When no step can open and `onValueChange` is omitted, the tracker is read-only and every step renders as plain text.
-
-```jsx
-<ProgressTracker
-    items={[
-        { id: 'info', label: 'Session information', status: 'visited', onClick: goTo('info') },
-        { id: 'reflection', label: 'Student reflection', status: 'current' },
-        { id: 'feedback', label: 'Form feedback', status: 'disabled' },
-    ]}
-/>
-```
+`status` alone decides how a step looks. To make a step open, give it an `href` or `onClick`, or give the tracker `onValueChange`. A `disabled` step stays closed. The current step is already open, so its own action does nothing. When no step can open, the tracker is read-only plain text.
 
 ### Let people go back to a step they finished. {#let-people-go-back-to-a-step-they-finished}
 
 Give a `visited` step an action so it can be reopened. Leave a step that cannot be reached yet `disabled`.
 
-Do: A finished step opens again; a step not yet reachable is disabled.
-Don't: A finished step is plain text, while a step not yet ready can be opened.
-
 ### Show a finished task under review as done and current. {#show-a-finished-task-under-review-as-done-and-current}
 
-When a submitted task opens again to be read, mark the step in view `visited-current` and the others `visited`. Leave every step without an action while it is read-only.
+Mark the step in view `visited-current` and the others `visited`. Leave every step without an action while the task is read-only.
 
-Do: Every step done, and the one in view on the selected ground.
-Don't: The step in view loses its check, so a finished task reads as unfinished.
+Do: Show every step done, with the one in view selected.
+Don't: Don't drop the check in view, or the task looks unfinished.
 
 ### Keep labels short. {#keep-labels-short}
 
-One line per step, a few words. A long label truncates with an ellipsis.
+Use one line of a few words per step. A long label ends in an ellipsis.
 
-Do: Each label names the task in a word or two.
-Don't: Sentence-length labels that cut off mid-word.
+Do: Name each task in a word or two.
+Don't: Don't write sentence-length labels that cut off mid-word.
 
 ### Use the vertical orientation when the row will not fit. {#use-the-vertical-orientation-when-the-row-will-not-fit}
 
-Stack the steps in a narrow column such as a sidebar; keep the row when there is width for it.
+Stack the steps in a narrow column such as a sidebar. Keep the row when there is width for it.
 
-Do: Vertical steps in a narrow column, each label readable.
-Don't: A row squeezed into a narrow column, so every label truncates.
+Do: Stack steps vertically in a narrow column.
+Don't: Don't squeeze a row into a narrow column; labels truncate.
 
 ### Mark unreachable steps `disabled`. {#mark-unreachable-steps-disabled}
 
-A `disabled` item cannot be opened regardless of what `href` or `onClick` is passed. In an interactive tracker it stays reachable by arrow keys with `aria-disabled="true"` so people hear what steps lie ahead, while Tab enters only the current step.
+A `disabled` step cannot be opened, even with an `href` or `onClick`. In an interactive tracker, arrow keys still reach it, so people hear what lies ahead. Tab enters only the current step.
 
 ## Accessibility
 
-- **A named landmark.** The tracker is a `nav` with `label` as its accessible
-  name ("Progress tracker" by default), and its steps are an ordered list.
-- **The current step is `aria-current="step"`.** Screen readers announce it
-  as the one in progress.
-- **A done step says so.** The check on every `visited` and `visited-current`
-  step is named "Completed"; a `visited-current` step is current too, so it
-  is announced as completed and current.
-- **Keyboard navigation.** An interactive tracker has one Tab stop on the
-  current step (or the first reachable step when none is current). Arrow keys
-  move between steps, Home and End jump to the first and last steps, and
-  Enter or Space opens a reachable step. Steps that cannot open carry
-  `aria-disabled="true"`, are announced as unavailable, and do nothing when
-  pressed.
-- **Read-only trackers are plain text.** When no step can open and
-  `onValueChange` is omitted, every step renders as plain text with no Tab
-  stop.
+| Key | Result |
+| --- | --- |
+| `Tab` | Enters the tracker on the current step, or the first reachable step when none is current. |
+| Arrow keys | Move between steps. |
+| `Home` / `End` | Jump to the first or last step. |
+| `Enter` / `Space` | Opens a reachable step. |
+
+- **A named landmark.** The tracker is a `nav` named by `label`, "Progress tracker" by default. Its steps are an ordered list.
+- **The current step is `aria-current="step"`.** Screen readers announce it as the one in progress.
+- **A done step says so.** The check on `visited` and `visited-current` steps is named "Completed". A `visited-current` step is announced as completed and current.
+- **Closed steps say so.** A step that cannot open has `aria-disabled="true"`. It is announced as unavailable and does nothing when pressed.
+- **Read-only trackers are plain text.** When no step can open and `onValueChange` is omitted, there is no Tab stop.
 
 ## Related
 
@@ -113,10 +98,10 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton`
 
 ## Parts
 
-1. **Marker.** A circle for unvisited, current and disabled steps; a success check for a visited or visited-current step. Both take the check's `--icon-sm` width, so labels line up under each other.
-2. **Label.** One line, truncating with an ellipsis.
-3. **Step.** A link, a button or plain text (when the tracker is read-only), with `aria-current="step"` on the current one.
-4. **Rule.** A hairline joining horizontal steps, with the gap on both sides of it.
+1. **Marker.** A dot for unvisited, current and disabled steps. A success check for visited and visited-current steps. Both are the same width, so labels line up.
+2. **Label.** One line, ending in an ellipsis when it does not fit.
+3. **Step.** A link, a button or plain text when the tracker is read-only. The current one has `aria-current="step"`.
+4. **Rule.** A hairline joining horizontal steps, with the gap on both sides.
 
 ### States
 
@@ -128,6 +113,20 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton`
 | Focused | A step in an interactive tracker shows the focus ring inset in the step; see Border. |
 | Disabled | Disabled ink and icon; rendered as a focusable button with `aria-disabled="true"` in an interactive tracker (or plain text with `aria-disabled` when read-only) so screen readers announce it as unavailable. |
 
+## Setup
+
+```jsx
+import { ProgressTracker } from '@/components';
+
+<ProgressTracker
+    items={[
+        { id: 'info', label: 'Session information', status: 'visited', onClick: goTo('info') },
+        { id: 'reflection', label: 'Student reflection', status: 'current' },
+        { id: 'feedback', label: 'Form feedback', status: 'disabled' },
+    ]}
+/>
+```
+
 ### Tokens
 
 | Part | Token |
@@ -137,6 +136,7 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton`
 | Hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
 | Visited check | `--ds-icon-success` |
 | Marker, rule | `--ds-icon-subtle`, `--ds-border` |
+| Marker width | `--icon-sm` |
 | Gap, and each side of the rule | `--stack-lg`, `--stack-md`, `--stack-sm` |
 | Ring | `--ds-border-focused`, `--focus-ring-width` |
 
@@ -151,25 +151,27 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton`
 
 ## Examples
 
-- **Default** (Status). Four steps: one visited, one current, one unvisited, one disabled.
-- **Clickable** (Status). Clicking a reachable step runs its action. Disabled steps are announced as unavailable and do nothing when pressed.
-- **Links** (Status). Steps with href render as real links while keeping arrow-key navigation across the tracker.
-- **Keyboard** (Status). One Tab stop enters the current step; arrow keys move between steps, and Enter or Space opens a reachable step.
-- **Completed** (Status). Every step visited but the last, which is current.
-- **Done and current** (Status). A finished task opened for review: `visited-current` marks the step in view as done, and the other steps stay `visited`.
-- **Orientation** (Size and layout). `orientation="vertical"` stacks the steps instead of laying them in a row.
-- **Spacing** (Size and layout). `spacing` sets the gap between steps: `spacious`, `default` or `compact`. In a row, the same gap sits on each side of the line.
-- **Rest** (State). The current step on the selected ground; a visited step carries the success check.
-- **Disabled** (State). The step takes the disabled ink and can't be opened.
+- **Default** (Status). Set each step's status: visited, current, unvisited or disabled.
+- **Clickable** (Status). Give a step an action when people may open it.
+- **Links** (Status). Give a step an href when it opens another page.
+- **Keyboard** (Status). Use one Tab stop to enter the tracker, then arrow keys between steps.
+- **Completed** (Status). Use it when every step is visited except the current last one.
+- **Done and current** (Status). Use `visited-current` for the step in view when a finished task is reviewed.
+- **Orientation** (Size and layout). Use `orientation="vertical"` to stack the steps instead of a row.
+- **Spacing** (Size and layout). Set `spacing` to `spacious`, `default` or `compact` to change the gap between steps.
+- **Rest** (State). Nothing is pointed at; the current step sits on the selected ground.
+- **Disabled** (State). A step that cannot be opened takes the disabled ink.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `items` | arrayOf (required) | — | — |
+| **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | — |
 | `orientation` | enum | `'horizontal'` | — |
+| `items` | arrayOf (required) | — | — |
 | `label` | string | `'Progress tracker'` | — |
+| **Events**: what changes it | | | |
 | `onValueChange` | func | — | Called with `(id, details)` when a reachable step is opened. |
 
 ## Variants

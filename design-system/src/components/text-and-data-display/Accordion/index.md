@@ -20,21 +20,12 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 
 ## Usage
 
-Use `Accordion` when a page carries several long, independent sections and only
-one of them matters at a time — a settings page or an FAQ. Required fields go inside only when each section is one person or item.
-Each item is collapsed until asked for, so the page keeps its
-shape and the headers stay a readable index of what is there. Closing a section
-keeps what someone typed or picked in it, so the words are there when it opens again.
-A video or a timer in a closed section keeps running, so pause it from `onValueChange`.
-A header stays where it was pressed while a section above it folds, as far as the page can scroll.
+Use `Accordion` for several long, independent sections where only one matters at a time, such as a settings page or an FAQ.
 
-It is uncontrolled by default: give it `defaultValue` and it tracks the open
-item itself. Pass `value` and `onValueChange` together to control it. `multiple`
-lets more than one item stay open at once. Each item is its own container by
-default (`appearance="separated"`); use `appearance="grouped"` for one bordered box with
-dividers, and `flush` to drop that box when the accordion sits inside a card or panel.
-An item takes `elemBefore` (an avatar or icon) and `summary` (one line of subtle text
-under the title) for a list of people or records.
+Do: Keep one section open and the rest closed.
+Don't: Don't open every section at once.
+
+Items start closed, so the headers read as an index of the page. A closed section keeps what someone typed or picked in it. A header stays where it was pressed while a section above it folds, as far as the page can scroll.
 
 ## Motion
 
@@ -46,43 +37,43 @@ Accordion reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For switching between alternative views of the same content, use `Tabs`.
+- For switching between views of the same content, use `Tabs`.
 
 ## Best practices
 
 ### Put only content people can skip in a body. {#put-only-content-people-can-skip-in-a-body}
 
-- Allowed: body text, short lists, links, small read-only groups of facts.
-- Not allowed: anything needed to finish the task: errors, the main action, the only copy of a key fact, and required fields, except with one section for each person or item. There, Next opens the first section with a gap and puts focus on it.
-- If a form does put a required field in a section, don't leave it to the browser: a native `required` field in a closed section stops the submit and shows nothing. Set `noValidate` on the form, and on a submit with a gap open its section and move focus to the first field left, as the reflection's Wrap-up step does.
-- Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
-- A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
-- A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
-- Headers say what's inside, at a heading level that fits the page.
+- Allow body text, short lists, links and small read-only groups of facts.
+- Keep out anything needed to finish the task: errors, the main action, the only copy of a key fact, and required fields.
+- Required fields may go inside only when each section is one person or item. Then Next opens the first section with a gap and focuses it.
+- If a form has a required field in a section, don't rely on the browser. A native `required` field in a closed section stops the submit and shows nothing.
+- Set `noValidate` on that form. On a submit with a gap, open its section and focus the first field left, as the reflection's Wrap-up step does.
+- Never put an accordion inside an accordion, or mix it with Tabs. Put hierarchy in a Tree table.
+- Keep a body to a few lines or a short section, and never let it scroll inside itself.
+- Put a one-line body inline. Give a body that needs subsections its own page.
+- Keep a link or secondary button clear of the header. Never put the main action in a body.
+- Write headers that say what is inside, at a heading level that fits the page.
 
 ### Open one section at a time. {#open-one-section-at-a-time}
 
-A stack answers one question at a time; leaving every item open turns it into a long page.
-
-Do: One section open, the rest closed.
-Don't: Every section open at once.
+A stack answers one question at a time. With every item open, it becomes a long page.
 
 ### Keep titles to a few words. {#keep-titles-to-a-few-words}
 
-The title is the only thing visible when closed, so it has to name the content at a glance.
+A closed item shows its title, so the title must name the content at a glance.
 
-Do: A short noun title.
-Don't: A title that runs on and wraps.
+Do: Use a short noun title.
+Don't: Don't write a title that runs on and wraps.
 
 ### Use separated on a page, grouped inside a card. {#use-separated-on-a-page-grouped-inside-a-card}
 
-Separated reads as a list of records on the bare page. Inside a card or panel a container within a container is noisy, so use grouped.
+Separated reads as a list of records on the bare page. Inside a card or panel, separate boxes add noise.
 
-Do: Grouped inside a card: one box with dividers.
-Don't: Separated containers nested in a card.
+Do: Use grouped inside a card, as one box with dividers.
+Don't: Don't nest separated containers in a card.
 
-Do: Separated on the page, for a list of people.
-Don't: Grouped on the bare page, where a list of people reads as one block.
+Do: Use separated on the page for a list of people.
+Don't: Don't group a list of people on the bare page; it reads as one block.
 
 ### Author items with either `items` or `children`; `children` wins. {#author-items-with-either-items-or-children-children-wins}
 
@@ -108,9 +99,7 @@ Don't: Grouped on the bare page, where a list of people reads as one block.
 
 ### Use `appearance="grouped"` or `flush` inside another bordered surface. {#use-appearance-grouped-or-flush-inside-another-bordered-surface}
 
-`grouped` keeps one box with dividers, and `flush` also removes the outer
-border and corner radius so the rows sit flat against a bordered container such
-as a card. On the bare page, keep the default separated look.
+`grouped` keeps one box with dividers. `flush` also removes the outer border and corner radius, so rows sit flat against a card.
 
 ## Accessibility
 
@@ -144,11 +133,11 @@ Same group: `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `Dy
 
 ## Parts
 
-1. **Container.** Separated: each item has its own surface, one border and the card corner radius, with a gap between items. Grouped: one border round the group, with the card corner radius on the first and last item. `flush` drops it for a divider line.
-2. **Leading slot.** Optional avatar or icon before the title.
-3. **Trigger.** The full-width button: the title, an optional summary line under it, and the chevron on the right.
+1. **Container.** Separated items each have a surface, a border and rounded corners, with a gap between them. A grouped accordion has one border, rounded on the first and last item. `flush` removes it and leaves divider lines.
+2. **Leading slot** (optional). An avatar or icon before the title.
+3. **Trigger.** A full-width button with the title, an optional summary line and the chevron on the right.
 4. **Chevron.** Turns up when the section is open, so the state reads without the body.
-5. **Body.** The content under an open trigger, indented to the title's start when there is a leading slot.
+5. **Body.** The content under an open header. With a leading slot, a separated body indents to the title.
 
 ### States
 
@@ -160,6 +149,18 @@ Same group: `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `Dy
 | Focused | Shows the focus ring with no fill change; see Border. |
 | Expanded | Separated: the header stays on the surface. Grouped: `--ds-background-selected`, and `--ds-background-selected-hovered` under the pointer. The chevron turns up. |
 | Disabled | The header's text takes `--ds-text-disabled` and its icons `--ds-icon-disabled`, never an opacity fade; a body that is already open stays readable. The trigger carries `aria-disabled="true"`, stays in the tab order, and a press never opens it. |
+
+## Setup
+
+```jsx
+import { Accordion } from '@/components';
+
+<Accordion label="Session details" items={[{ value: 'notes', header: 'Session notes', body: notes }]} />
+```
+
+The accordion is uncontrolled by default. `defaultValue` sets the items open at first. To control it, pass `value` and `onValueChange` together. `onValueChange` receives `(value, details)`.
+
+A video or timer in a closed section keeps running. Pause it from `onValueChange`.
 
 ### Tokens
 
@@ -185,33 +186,36 @@ Same group: `Canvas` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · `Dy
 
 ## Examples
 
-- **Default** (Appearance). Separated: each item is its own container, with the first one open.
-- **Separated, grouped and flush** (Appearance). The default separated accordion; `appearance="grouped"`, one bordered box with dividers; and `flush`, which drops the box for an accordion inside a card or panel.
-- **With a leading slot and summary** (Appearance). `elemBefore` puts an avatar or icon before the title, and `summary` adds one line of subtle text under it. In the separated appearance the open body indents to the title.
-- **Overflow** (Appearance). A long title wraps; a long summary stays on one line and is cut with an ellipsis.
-- **Children** (Behavior). Items composed as children, beside the `items` array API.
-- **Always open and all collapsed** (Behavior). `multiple` lets several items stay open; with no default active key, every item starts collapsed.
-- **Disabled item** (State). A single item set to `disabled`. Which items are open is disclosure state, separate from the header's own states.
-- **Rest** (State). A closed trigger on the surface, chevron down.
-- **Expanded** (State). The header stays plain on the surface, chevron turned up. Press again to close.
-- **Expanded, grouped** (State). The grouped look keeps the selected ground under an open header.
-- **Disabled** (State). The header takes the disabled colors, is announced as disabled, and never opens.
+- **Default** (Appearance). Use separated items for a list of records on a page.
+- **Separated, grouped and flush** (Appearance). Use separated on a page, `grouped` or `flush` inside a card or panel.
+- **With a leading slot and summary** (Appearance). Use `elemBefore` and `summary` for a list of people or records.
+- **Overflow** (Appearance). A long title wraps, while a long summary stays on one line and ends in an ellipsis.
+- **Children** (Behavior). Compose items as children when the `items` array cannot express them.
+- **Always open and all collapsed** (Behavior). Set `multiple` to keep several items open, or omit the default value to start closed.
+- **Disabled item** (State). Set `disabled` on one item when it cannot open yet.
+- **Rest** (State). A closed header sits on the surface with its chevron down.
+- **Expanded** (State). An open header stays on the surface with its chevron up, and a press closes it.
+- **Expanded, grouped** (State). A grouped accordion fills the open header with the selected color.
+- **Disabled** (State). The header looks disabled, is announced as disabled and never opens.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `appearance` | enum | `'separated'` | Separated gives each item its own container; grouped is one bordered box with dividers |
 | `items` | arrayOf | `[]` | Array of accordion item configurations |
 | `children` | node | — | Child AccordionItem components (alternative to items array) |
-| `defaultValue` | string or number or array | — | Initially expanded item(s) - single key or array with `multiple` |
-| `value` | string or number or array | — | Controlled open item key(s), or `null` for none |
-| `appearance` | enum | `'separated'` | Separated gives each item its own container; grouped is one bordered box with dividers |
+| `label` | string | — | What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text. |
 | `flush` | bool | `false` | Grouped look without the outer border, for an accordion inside a card or panel |
 | `multiple` | bool | `false` | Allow multiple items to be open simultaneously |
-| `onValueChange` | func | — | Callback `(value, details)` when open items change |
-| `label` | string | — | What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text. |
 | `className` | string | `''` | Additional CSS classes |
 | `id` | string | — | HTML ID attribute |
+| **State**: how it is now | | | |
+| `defaultValue` | string or number or array | — | Initially expanded item(s) - single key or array with `multiple` |
+| `value` | string or number or array | — | Controlled open item key(s), or `null` for none |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Callback `(value, details)` when open items change |
 
 ## Variants
 
@@ -227,13 +231,15 @@ Implemented as `AccordionItem`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | string or number | — | Unique key for this accordion item |
+| **Options**: what you set | | | |
+| `children` | node | — | Body content when expanded |
 | `header` | node (required) | — | Header content (title text or node) |
 | `summary` | node | — | One line of subtle text under the title, such as a status or a count. A longer line is cut with an ellipsis. |
 | `elemBefore` | node | — | An avatar or an icon before the title. In the separated appearance the open body indents to the title's start. |
-| `children` | node | — | Body content when expanded |
-| `disabled` | bool | — | Disable this item |
 | `className` | string | — | Additional CSS classes |
+| **State**: how it is now | | | |
+| `value` | string or number | — | Unique key for this accordion item |
+| `disabled` | bool | — | Disable this item |
 
 ## Behavior
 

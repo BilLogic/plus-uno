@@ -6,6 +6,7 @@ import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import Rating from './Rating';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Rating',
@@ -18,7 +19,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Rating, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -55,7 +56,7 @@ export default {
         onValueChange: {
             table: { disable: true, category: 'Development' }
         }
-    }
+    }),
 };
 
 /** The drawn star under a radio: the radio lies unseen over it. */

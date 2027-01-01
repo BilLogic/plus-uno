@@ -79,6 +79,7 @@ The logomark's glows and fills use fixed `--ds-logo-*` brand tokens (`Logo.scss`
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `appearance` | enum | `'colored'` | One of six appearances |
 | `size` | enum | `32` | Height of the mark in pixels |
 | `wordmark` | bool | `false` | Show the lockup. From size 24; below that the mark stands alone |

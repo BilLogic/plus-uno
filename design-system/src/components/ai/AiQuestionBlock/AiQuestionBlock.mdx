@@ -57,7 +57,7 @@ The AI's follow-up question inside a form: it shows what it reads, then the ques
 
 <div className="sb-ds-doc-section">
 
-## Appearance
+## State
 
 <ComponentExample of={AiQuestionBlockStories.Generating} title="Generating" description={<>A sunken Card. The AI icon pulses, a status line names what is being read and the source trail shows one source at a time.</>} />
 
@@ -65,17 +65,19 @@ The AI's follow-up question inside a form: it shows what it reads, then the ques
 
 <ComponentExample of={AiQuestionBlockStories.Empty} title="Empty" description={<>A compact Empty state. No error role and no retry.</>} />
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Behavior
-
 <ComponentExample of={AiQuestionBlockStories.Sequence} title="Read, then ask" description={<>Each source is read in turn, then the question appears word by word. Play again starts over.</>} />
 
 <ComponentExample of={AiQuestionBlockStories.GivesUp} title="Gives up quietly" description={<>Generating ends in the empty state after <code>timeoutMs</code> and calls <code>onTimeout</code>.</>} />
 
 <ComponentExample of={AiQuestionBlockStories.NeverBlocksSubmit} title="Never blocks Submit" description={<>The answer is not required, so a form around the block submits with it empty.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onAnswerChange` runs when the answer is typed. `onTimeout` runs when generating gives up.
 
 </div>
 
@@ -99,6 +101,47 @@ The AI's follow-up question inside a form: it shows what it reads, then the ques
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { AiQuestionBlock } from '@/components';
+
+<AiQuestionBlock name="Maya" status={status} sources={sources} read={read} question={question} />
+```
+
+Pass `sources` while generating, and move `read` as each one is finished. `timeoutMs` sets how long generating lasts. Each source stays on screen for at least `stepMs`, so a question that arrives early waits for the trail to finish. Setting `status` back to `generating`, or changing `name`, starts over.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Surface</td><td>The sunken Card's own.</td></tr>
+<tr><td>Icon and status line</td><td><code>--ds-icon-discovery</code>, and <code>--ds-text-discovery</code> in <code>--body-sm</code>.</td></tr>
+<tr><td>Words</td><td>Title in <code>--heading-xs</code>, question in <code>--body-lg</code>, both <code>--ds-text</code>. Acknowledgment in <code>--ds-text-subtle</code>, <code>--body-default</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-md</code> between blocks, <code>--inline-md</code> in the header.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -107,7 +150,16 @@ The AI's follow-up question inside a form: it shows what it reads, then the ques
 
 ## Usage
 
-Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it: in the reflection form, the page adds the card once Goal progress and Effort are answered. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+Use `AiQuestionBlock` for an AI-written follow-up question inside a form. The answer is optional, so the form can always be submitted.
+
+<DoDontPair
+    doExample={<AiQuestionBlock name="Maya" status="empty" />}
+    doCaption="Show a quiet empty state when there is no question."
+    dontExample={<AiQuestionBlock name="Maya" status="ready" acknowledgment="Something went wrong." question="Can you try asking again?" />}
+    dontCaption="Don't dress up a failure as a question."
+/>
+
+The question can be a reflection question for a student, for the session or for the tutor's own practice.
 
 ### Status guidance
 
@@ -116,13 +168,11 @@ Use `AiQuestionBlock` for an AI-written question inside a form, such as the refl
 <tr><th>Status</th><th>When to use</th></tr>
 </thead>
 <tbody>
-<tr><td>Generating</td><td>While the AI reads and writes. Pass <code>sources</code> and move <code>read</code> as each one is finished. Without sources the card shows only its pulsing header and "Writing a question about {'{name}'}".</td></tr>
+<tr><td>Generating</td><td>While the AI reads and writes, for 20 seconds at most. A question that comes later is not shown. Without sources the card shows only its pulsing header and "Writing a question about {'{name}'}".</td></tr>
 <tr><td>Ready</td><td>The question has arrived. Ready with no <code>question</code> shows the empty state.</td></tr>
 <tr><td>Empty</td><td>There is no question. The block also lands here when generating times out.</td></tr>
 </tbody>
 </DocsTable>
-
-Generating lasts 20 seconds at most (<code>timeoutMs</code>), and a question that comes later is not shown. Each source stays on screen for at least <code>stepMs</code>, so a question that arrives early waits for the trail to finish. Setting <code>status</code> back to generating, or changing <code>name</code>, starts over.
 
 </div>
 
@@ -130,9 +180,16 @@ Generating lasts 20 seconds at most (<code>timeoutMs</code>), and a question tha
 
 ## Alternatives
 
-- For a plain field with no AI behavior, use `TextArea`.
-- For a chat with the AI, use `AiChat`.
-- For a proposed value in a field, use `Suggestion`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A plain field with no AI behavior</td><td><code>TextArea</code></td></tr>
+<tr><td>A chat with the AI</td><td><code>AiChat</code></td></tr>
+<tr><td>A proposed value in a field</td><td><code>Suggestion</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -146,6 +203,9 @@ Generating lasts 20 seconds at most (<code>timeoutMs</code>), and a question tha
 4. **Question.** One optional line of acknowledgment, then the question, ending "(optional)".
 5. **Answer.** A TextArea labeled by the question above it, "(optional)" included.
 6. **Empty.** A compact Empty state: "No question for {'{name}'}".
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -162,19 +222,7 @@ Generating lasts 20 seconds at most (<code>timeoutMs</code>), and a question tha
 
 Under reduced motion the icon holds still and each state fades in briefly.
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Surface</td><td>The sunken Card's own.</td></tr>
-<tr><td>Icon and status line</td><td><code>--ds-icon-discovery</code>, and <code>--ds-text-discovery</code> in <code>--body-sm</code>.</td></tr>
-<tr><td>Words</td><td>Title in <code>--heading-xs</code>, question in <code>--body-lg</code>, both <code>--ds-text</code>. Acknowledgment in <code>--ds-text-subtle</code>, <code>--body-default</code>.</td></tr>
-<tr><td>Gaps</td><td><code>--stack-md</code> between blocks, <code>--inline-md</code> in the header.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -184,7 +232,7 @@ Under reduced motion the icon holds still and each state fades in briefly.
 
 ### Add the block only when there is something to ask about.
 
-The page decides. Nothing in the form offers a question first.
+The page decides, and nobody has to accept the question. Nothing in the form offers a question first. In the reflection form, the card appears once Goal progress and Effort are answered.
 
 ### Move `read` only as real work finishes.
 
@@ -193,13 +241,6 @@ The trail tells the person what the AI has read, so it must not run ahead of the
 ### End in the empty state, never an error.
 
 A failed or empty question is not the person's problem. Say there is no question and move on.
-
-<DoDontPair
-    doExample={<AiQuestionBlock name="Maya" status="empty" />}
-    doCaption="A quiet empty state."
-    dontExample={<AiQuestionBlock name="Maya" status="ready" acknowledgment="Something went wrong." question="Can you try asking again?" />}
-    dontCaption="A failure dressed up as a question."
-/>
 
 </div>
 

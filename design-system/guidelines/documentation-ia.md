@@ -246,7 +246,7 @@ added. Five `##` sections carry it, in this order:
 4. **Accessibility:** keyboard, focus and naming, as the component behaves today.
 5. **Related:** one bullet per neighbor, each with its "use when": "`SectionMessage`: use when the message stays in the page."
 
-Parts is anatomy: the labeled picture and its key. On Button, Modal and Table it comes straight after the Usage section, ahead of Alternatives, so Usage there holds only when to use it; its longer task sections come after Parts (agreed 31 December 2026; other component pages follow once these are approved). Those three pages also file their props table and playground under Options, State and Events (`src/lib/propGroups.js`); Examples headings keep their subject (Appearance, Types) for options and use State and Events for the rest.
+Parts is anatomy: the labeled picture and its key. It comes straight after the Usage section, ahead of Alternatives, so Usage there holds only when to use it; longer task sections come after Parts. Every component page files its props table and playground under Options, State and Events (`src/lib/propGroups.js`), each read as looks, content, then technical settings last; Examples headings keep their subject (Appearance, Types) for options and use State and Events for the rest.
 
 Parts and Content guidelines sit after Usage. A container page whose Examples tab already has an Anatomy section (Frame, Modal, Page, Popup, Section) carries no separate `## Parts` in Usage; Card, Panel and Table keep one for the parts their Anatomy does not cover. Each section states current
 behavior; a known gap lives in a GitHub issue, so the page carries no `TODO`,

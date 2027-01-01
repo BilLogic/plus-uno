@@ -18,7 +18,10 @@ Cascader: a field that picks one path through nested options, one level at a tim
 
 ## Usage
 
-Use `Cascader` when a single path through a hierarchy is chosen one level at a time in sequence, such as district, then school, then grade.
+Use `Cascader` for picking one path through a hierarchy, such as district, then school, then grade. People choose one level at a time, in order.
+
+Do: Show the whole chosen path in the field.
+Don't: Don't leave the field empty after a choice.
 
 ## Motion
 
@@ -32,63 +35,56 @@ Cascader reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a hierarchy where someone may pick or view several nodes across branches at once, use `TreeSelect`.
+- For picking or viewing several nodes across branches at once, use `TreeSelect`.
 - For a flat list of options with no hierarchy, use `Select`.
 
 ## Best practices
 
 ### Show the path while choosing. {#show-the-path-while-choosing}
 
-An open cascader shows each level beside the last, so the path stays visible. Reopening a field with a path reveals every column up to its level, so any step can be changed without starting from the top. When closed before reaching a leaf level (by Escape, a press outside, Tab, or scrolling away), the field returns to the previous complete choice, or to empty if there was none.
+An open cascader shows each level beside the last, so the path stays visible. Reopening a filled field shows every column up to its level. People can change any step without starting from the top.
+
+Closing before the last level restores the previous complete choice. The field is empty if there was none. Escape, a press outside, Tab and scrolling away all close it.
 
 ### Disable a field that has nothing to offer yet. {#disable-a-field-that-has-nothing-to-offer-yet}
 
-A dependent field stays disabled until its earlier answer exists.
+Keep a dependent field disabled until its earlier answer exists.
 
-Do: Disabled until the earlier answer is set.
-Don't: An enabled field with no options to show.
+Do: Disable the field until the earlier answer is set.
+Don't: Don't enable a field that has no options to show.
 
 ### Show the chosen path in the field. {#show-the-chosen-path-in-the-field}
 
-A filled field shows the choice; an empty one cannot confirm it. `value` is the whole path, outermost value first, and `onValueChange` fires with the whole path once the last level is picked. Pass and read the whole array, since the levels between are part of the answer.
-
-Do: The field shows the whole chosen path.
-Don't: An empty field after a choice cannot confirm it.
+Keep every level in the field, so people can confirm their choice.
 
 ### Mark a failed pick on the field. {#mark-a-failed-pick-on-the-field}
 
-With `invalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
+Show the error at the field, with the message in place of the caption.
 
-Do: A failed pick draws the danger border, so the error is seen at the field.
-Don't: A failed pick still draws the normal border, so nothing marks the error.
+Do: Mark the field invalid, so people see the error there.
+Don't: Don't report an error only in the caption.
 
 ### Let a `Cascader` path longer than the field end in an ellipsis. {#let-a-cascader-path-longer-than-the-field-end-in-an-ellipsis}
 
-The full path opens in a Tooltip on hover and focus, only while it is clipped. The field keeps its height and the arrow keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A clipped path shows in full in a Tooltip on hover and focus. The field keeps its height and the arrow keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **The field states the full path**, not just the deepest choice, so its
-  accessible value matches what's visibly shown.
-- **Without a visible label, name the field explicitly** with `aria-label`
-  or `aria-labelledby`. The first column takes the same name.
-- **Keyboard:** Down, Enter or Space on the field opens it; Up, Down, Home, End
-  and typing a letter move in a column; Right or Enter opens the next column;
-  Left goes back; Enter or Space picks; Tab moves between columns; Escape
-  closes.
-- **Focus comes back to the field** after a pick, Escape or a mouse press
-  outside any control; dragging across the page selects its text instead. Tab
-  from the field goes into the open columns, and past the last one to whatever
-  follows the field, or in a Modal back to its first control.
-- **The field shows what the page holds.** With `value`, a path the page turns
-  down or changes is never shown: the field reads the page's path once the
-  menu closes. Leave `value` out to let the field keep its own.
-- **Disabled nodes are skipped, not just dimmed** — they take no focus and
-  can't be chosen at any column.
-- **Leaving halfway restores the previous choice:** closing by Escape, a press
-  outside, Tab or scrolling away before finishing a choice restores the last
-  complete choice (or the empty placeholder). `onValueChange` is not
-  called for it.
+| Key | Result |
+| --- | --- |
+| Down, Enter or Space on the field | Opens the columns. |
+| Up, Down, Home, End or a letter | Moves within a column. |
+| Right or Enter | Opens the next column. |
+| Left | Goes back a column. |
+| Enter or Space | Picks the option. |
+| Tab | Moves from the field into the columns and between them. |
+| Escape | Closes the columns. |
+
+- **Full path.** The field announces the whole path, matching what people see.
+- **Name.** Without a visible label, pass `aria-label` or `aria-labelledby`. The first column takes the same name.
+- **Focus return.** Focus returns to the field after a pick, Escape or a mouse press outside any control. Dragging across the page selects its text instead.
+- **Tab order.** Tab past the last column moves to whatever follows the field. In a Modal, it returns to the first control.
+- **Disabled options.** They are dimmed, take no focus and cannot be chosen in any column.
 
 ## Related
 
@@ -98,10 +94,10 @@ Same group: `Calendar` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 
 ## Parts
 
-1. **Field.** The box that shows the chosen path, its levels joined with a slash.
-2. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
-3. **Columns.** One column per level, opening to the right of the last.
-4. **Caption.** Helper text, or the error that replaces it.
+1. **Field.** The box shows the chosen path, with a slash between levels.
+2. **Label.** It names the field. Plain text after it can mark the minority case: `"(optional)"` or `"(required)"`.
+3. **Columns.** Each level gets one column, to the right of the last.
+4. **Caption.** Helper text. An error message replaces it.
 
 ### States
 
@@ -112,7 +108,20 @@ Same group: `Calendar` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Pressed | No step of its own. The hovered edge holds while the pointer is down, and the press opens the columns. |
 | Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
-| Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
+| Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) shows before the arrow, and the message takes `--ds-text-danger`. |
+
+## Setup
+
+```jsx
+import { Cascader } from '@/components';
+
+<Cascader label="Location" options={locations} value={path} onValueChange={setPath} />
+```
+
+- `value` is the whole path, outermost value first. Pass and read the whole array, including the middle levels.
+- `onValueChange` fires with the whole path once the last level is picked. Leaving halfway does not call it.
+- With `value`, the field reads the page's path once the menu closes. A path the page turns down or changes never shows.
+- Leave `value` out to let the field keep its own path.
 
 ### Tokens
 
@@ -139,36 +148,39 @@ Same group: `Calendar` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 
 ## Examples
 
-- **Default** (Size and layout). The default spacing draws the field 40 high.
-- **Compact** (Size and layout). Compact spacing draws the field 32 high, for dense forms and tables.
-- **Build a path** (Behavior). Opening an empty field builds the path column by column.
-- **Chosen path** (Behavior). A chosen path shows in the field, and opening reveals the columns up to its level.
-- **Rest** (State). The input fill and edge.
-- **Invalid** (State). The danger edge and icon with the message under the field.
-- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
-- **Truncate** (Overflow). A chosen path longer than the field keeps one line and ends in an ellipsis.
+- **Default** (Size and layout). Use the 40 high field in most forms.
+- **Compact** (Size and layout). Use the 32 high field in dense forms and tables.
+- **Build a path** (Behavior). An empty field opens to build the path column by column.
+- **Chosen path** (Behavior). A filled field shows the path and reopens every column up to its level.
+- **Rest** (State). The field waits for a choice, with its input fill and edge.
+- **Invalid** (State). A failed pick draws the danger edge and icon, with a message underneath.
+- **Disabled** (State). The field is unavailable, so it turns muted and leaves the tab order.
+- **Truncate** (Overflow). A path longer than the field stays on one line and ends in an ellipsis.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
-| `name` | string | — | Submitted with a form through hidden inputs, one per path segment. |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
-| `info` | node | — | Text for the info tooltip beside the label. |
-| `value` | arrayOf | — | The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own. |
 | `options` | arrayOf | `[]` | The first level. An option with `children` opens the next column. |
-| `onValueChange` | func | — | Called with the whole path and ui-sdk's details when a person or an agent picks a last level. |
 | `placeholder` | string | `'Please select'` | Hint text shown in the field while no path is selected. Defaults to `Please select`. |
-| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |
+| `info` | node | — | Text for the info tooltip beside the label. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
+| `id` | string | — | — |
+| `name` | string | — | Submitted with a form through hidden inputs, one per path segment. |
+| `className` | string | `''` | — |
+| `style` | object | — | — |
+| **State**: how it is now | | | |
+| `value` | arrayOf | — | The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own. |
+| `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |
 | `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `invalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
 | `errorMessage` | node | — | — |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with the whole path and ui-sdk's details when a person or an agent picks a last level. |
 
 ## Variants
 

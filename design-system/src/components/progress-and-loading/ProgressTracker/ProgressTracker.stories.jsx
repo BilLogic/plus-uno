@@ -8,6 +8,7 @@ import ProgressTracker, {
     PROGRESS_TRACKER_ORIENTATIONS,
     PROGRESS_TRACKER_SPACINGS,
 } from './ProgressTracker';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `ProgressTracker` — the steps of a journey, each done, current or upcoming.
@@ -25,10 +26,10 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ProgressTracker, {
         orientation: { control: 'select', options: PROGRESS_TRACKER_ORIENTATIONS },
         spacing: { control: 'select', options: PROGRESS_TRACKER_SPACINGS },
-    },
+    }),
 };
 
 const ITEMS = [

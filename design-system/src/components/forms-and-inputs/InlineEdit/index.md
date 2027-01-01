@@ -18,9 +18,10 @@ InlineEdit — one line of text that reads as text and becomes a field when it i
 
 ## Usage
 
-Use `InlineEdit` for a one-line value that is read far more often than it is changed
-and that can be saved on its own: a title, a name or a level on a record or a
-profile page.
+Use `InlineEdit` for a one-line value that is read far more than changed and saves on its own. Examples are a title, name or level on a record or profile page. Keep it out of forms: it has no say in the form's submit.
+
+Do: Let Enter or leaving the field save the title.
+Don't: Don't add a separate Save button beside an inline edit.
 
 ## Motion
 
@@ -33,88 +34,82 @@ InlineEdit reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a field in a form where a Save button submits every field together, use `TextField`: an inline edit saves when confirmed and has no say in the form's submit, so placing one in a form leaves two ways to save.
-- For several lines, use `TextArea`: `appearance="subtle"` edits them in place, grows with the text, and Enter starts a new line.
+- For a field that the form's Save button submits with the others, use `TextField`.
+- For editing several lines in place, use `TextArea` with `appearance="subtle"`.
 
 ## Best practices
 
 ### Keep the InlineEdit read view plain text. {#keep-the-inlineedit-read-view-plain-text}
 
-The whole read view is one button. A link or a button inside it cannot be
-reached or pressed, so put those beside it.
+The whole read view is one button. People cannot reach or press a link or button inside it. Put those beside it.
 
-Do: Plain text in the read view.
-Don't: A link inside the read view, which cannot be reached or pressed.
+Do: Keep the read view to plain text.
+Don't: Don't put a link in the read view; people cannot press it.
 
 ### Confirm an InlineEdit on Enter and on leaving. {#confirm-an-inlineedit-on-enter-and-on-leaving}
 
-Both save; Escape cancels. A value that did not change closes without saving again. One edit sends one save: while it runs, Enter and Escape do nothing, and more typing keeps the edit open. The inline edit saves itself, so it needs no Save button of its own.
-
-Do: Enter or leaving the field saves the title.
-Don't: A separate Save step beside an inline edit.
+Both save, and Escape cancels. An unchanged value closes without saving again. One edit sends one save. While it runs, Enter and Escape do nothing, and more typing keeps the edit open. The inline edit saves itself.
 
 ### Use compact InlineEdit spacing in dense lists. {#use-compact-inlineedit-spacing-in-dense-lists}
 
-`spacing="compact"` draws both views at `--control-md`, to sit in a table cell or a dense row.
+Use `spacing="compact"` in a table cell or a dense row. It draws both views at `--control-md`.
 
-Do: Compact rows in a dense list.
-Don't: The default height spreads a dense list out.
+Do: Use compact rows in a dense list.
+Don't: Don't spread a dense list out with the default height.
 
 ### Let the parent hold the InlineEdit value. {#let-the-parent-hold-the-inlineedit-value}
 
-`defaultValue` is what the edit view starts with each time it opens. Update it
-in `onConfirm`, or the next edit starts from the old value.
+The edit view starts with `defaultValue` each time it opens. Update it in `onConfirm`, or the next edit starts from the old value.
 
 ### Say why an InlineEdit value was refused. {#say-why-an-inlineedit-value-was-refused}
 
-Return the reason from `validate`, in the words a tutor would use. A refused
-value leaves the editor open, so the person can fix it without retyping.
+Return the reason from `validate`, in words a tutor would use. A refused value leaves the editor open, so people fix it without retyping.
 
 ### Let a long InlineEdit read view end in an ellipsis with a Tooltip. {#let-a-long-inlineedit-read-view-end-in-an-ellipsis-with-a-tooltip}
 
-The Tooltip is on only while the text is clipped, and the read view keeps its height. The edit view follows the field it holds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The Tooltip appears only while the text is clipped. The read view keeps its height. The edit view follows the field it holds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Let people keep typing while an InlineEdit saves. {#let-people-keep-typing-while-an-inlineedit-saves}
 
-Return the save's promise from `onConfirm`, so the inline edit knows when it is done. Until then:
+Return the save's promise from `onConfirm`, so the inline edit knows when it ends. Until then:
 
-- **Typing goes on.** If more was typed when the save is done, the edit stays open with it.
-- **One edit is sent once.** Confirming the same text again does nothing. Confirming newer text, with Enter or by leaving, queues it to go out one at a time, in order, with the handler captured when confirmed; a failed save is reported even when a newer one is waiting.
-- **Escape and the cross do nothing.** The save is already on its way, so there is nothing to stop. Once it is done, Escape cancels what was typed since.
+- **Typing goes on.** Text typed during the save keeps the edit open.
+- **One edit is sent once.** Confirming the same text again does nothing. Confirming newer text, with Enter or by leaving, queues it. Queued saves go out one at a time, in order. Each uses the handler captured at confirm. A failed save is reported even when a newer one waits.
+- **Escape and the cross do nothing.** The save is already sent. When it ends, Escape cancels what was typed since.
 
 A subtle `TextField`, `TextArea`, and `InlineEditableTextfield` follow the same rules.
 
 ### Give an InlineEdit or InlineEditableTextfield a `key` for its record. {#give-an-inlineedit-or-inlineeditabletextfield-a-key-for-its-record}
 
-Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
+When one field shows records in turn, remount it with a React `key` per record (`key={student.id}`). This is the only supported way to switch records. It is not guessed from `id`, handler or value. Without a `key`:
 
 - **Unsaved text stays** when the record changes, and saving then writes it to the new record.
-- **A save that fails late** shows its message, and the text it was for, on the new record.
+- **A save that fails late** shows its message, and its text, on the new record.
 
-With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount, with their captured handler. Their failures still report. A save handler must say which record it saves when it is created. Reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves. Escape and Cancel keep waiting, so give the request a timeout.
 
 ### Leave the InlineEdit editor open where a stray click would do harm. {#leave-the-inlineedit-editor-open-where-a-stray-click-would-do-harm}
 
-Set `keepEditViewOpenOnBlur` where saving a half-typed value would reach someone
-else, and keep the buttons so there is a clear way out.
+Set `keepEditViewOpenOnBlur` where saving a half-typed value would reach someone else. Keep the buttons, so there is a clear way out.
 
 ## Accessibility
 
-- **The read view is a button.** It is named by the label and the text ("Display
-  name Ada Lovelace") and described as "Edit" (`editLabel`).
-- **The keyboard opens it.** Enter, Space or F2 on the read view opens the field with its text selected, so typing replaces it and an arrow key keeps it.
-- **Focus follows the editor.** Enter, the check or Escape returns focus to the
-  read view. Leaving the field confirms and leaves focus where the person sent it.
-  Moving into a list or popup the edit view opened is not leaving.
-- **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. With a list open in the editor, Escape closes the list first. During a save, Escape does nothing. Tab moves to the check and the cross, then out, which confirms.
-- **Refusals are announced.** The message is in the field's caption with
-  `role="alert"`, and the field is `aria-invalid`.
-- **The buttons are named.** The check and the cross are icon-only, named by
-  `confirmLabel` and `cancelLabel`.
+| Key | Result |
+| --- | --- |
+| Enter, Space or F2 on the read view | Opens the field with its text selected, so typing replaces it and an arrow key keeps it. |
+| Enter in the editor | Confirms and returns focus to the read view. |
+| Escape | Closes an open list first, then cancels and returns focus to the read view. Does nothing during a save. |
+| Tab | Moves to the check and the cross, then out, which confirms. |
+
+- **The read view is a button.** The label and the text name it ("Display name Ada Lovelace"). It is described as "Edit" (`editLabel`).
+- **Focus follows the editor.** The check returns focus to the read view. Leaving the field confirms and leaves focus where the person sent it. Moving into a list or popup the editor opened is not leaving.
+- **Modals stay open.** Escape stays inside the editor, so a Modal around it does not close.
+- **Refusals are announced.** The message is in the field's caption with `role="alert"`, and the field is `aria-invalid`.
+- **The buttons are named.** The check and cross are icon-only, named by `confirmLabel` and `cancelLabel`.
 
 ## Related
 
-- `TextArea`: use when a longer note is edited in place, with `appearance="subtle"`.
+- `TextArea`: use when a longer note is edited in place, with `appearance="subtle"`. It grows with the text, and Enter starts a new line.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DateInput` · `DatePicker` · `DateTimePicker` · `Field` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEditableTextfield` · `Listbox` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SelectionGrid` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `ThemeControl` · `TimeInput` · `TimePicker` · `TreeSelect` · `TriggerMenu` · `WheelPicker` · `XYPad`
 
@@ -129,14 +124,22 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | State | What changes |
 | --- | --- |
-| Rest | The read view: text on a transparent box with a transparent `--border-width-default` edge. |
-| Hovered | The read view takes `--ds-background-neutral-subtle-hovered`. |
+| Rest | The read view shows text on a transparent box and edge. |
+| Hovered | The read view takes a subtle hovered fill. |
 | Pressed | Pressing the read view opens the edit view in the same box, with its text selected. |
 | Focused | The read view draws the focus ring; see Border. |
 | Disabled | An inline edit has no disabled state of its own. In a disabled `Fieldset` it can't be opened, saved or canceled. |
-| Editing | The field's fill and `--border-width-default` input edge appear; nothing else moves. |
+| Editing | The field's fill and input edge appear, and nothing else moves. |
 | Invalid | The field stays open with the danger edge and the message in its caption. |
-| Placeholder | An empty read view shows the placeholder in `--ds-text-subtlest`. |
+| Placeholder | An empty read view shows the placeholder in the subtlest text color. |
+
+## Setup
+
+```jsx
+import { InlineEditableTextfield } from '@/components';
+
+<InlineEditableTextfield label="Name" defaultValue={name} onConfirm={saveName} />
+```
 
 ### Tokens
 
@@ -147,6 +150,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Read view text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Read view hovered | `--ds-background-neutral-subtle-hovered`. |
 | Actions | `--ds-surface-overlay` with `--ds-shadow-overlay`, `--popup-radius`, compact 8, `--stack-sm` padding and gap. `--stack-md` below the field, clear of its focus ring. |
+| Edges at rest and while editing | `--border-width-default`: transparent at rest, an input edge while editing. |
 | Gap under the label | `--stack-sm`. |
 
 The edit view takes the field's own tokens: see Text field.
@@ -161,44 +165,47 @@ The edit view takes the field's own tokens: see Text field.
 
 ## Examples
 
-- **Default** (Size and layout). The read view is drawn on the field's own box, 40 high, so the text does not move when the editor opens.
-- **Compact** (Size and layout). `spacing="compact"` draws both views 32 high.
-- **Overflow: read view** (Size and layout). Truncate: the read view keeps one line and ends in an ellipsis; its full text opens in a Tooltip on hover and focus, only while it is clipped.
-- **Overflow: edit view** (Size and layout). The edit view is the Text field: one line, no Tooltip, and focus reaches the whole value.
-- **Buttons over the page** (Size and layout). The buttons hang under the field over whatever follows it, so showing them does not push the page down.
-- **Edit and confirm** (Behavior). Press the name to edit it; Enter or the check confirms, and Escape or the cross cancels.
+- **Default** (Size and layout). Use it in most places; both views are 40 high, so the text does not move.
+- **Compact** (Size and layout). Use `spacing="compact"` in dense places, where both views are 32 high.
+- **Overflow: read view** (Size and layout). A value too long to fit ends in an ellipsis, with a Tooltip on hover and focus.
+- **Overflow: edit view** (Size and layout). Editing a long value keeps one line with no Tooltip, and focus reaches the whole value.
+- **Buttons over the page** (Size and layout). The buttons hang under the field over what follows, so the page does not move.
+- **Edit and confirm** (Behavior). Press the name to edit, then confirm with Enter or the check, or cancel with Escape or the cross.
 - **Leaving confirms** (Behavior). Leaving the field confirms, as Enter does, and focus goes where the person sent it.
-- **Keep open on blur** (Behavior). keepEditViewOpenOnBlur makes leaving do nothing, so only Enter and the check confirm.
-- **Without buttons** (Behavior). hideActionButtons leaves the buttons off; Enter, Escape and leaving still work.
-- **Starts open** (Behavior). startWithEditViewOpen opens in the field with the caret in it.
-- **Another edit view** (Behavior). InlineEdit takes any edit view as a function, given the value, an onChange and the validation to show.
-- **Escape with a list open** (Behavior). One Escape closes the list. The next one cancels the edit.
-- **Placeholder** (State). With no text the read view shows the placeholder in the subtlest text color, so there is still something to press.
-- **Refused value** (State). validate returns a message to refuse a value; the field stays open, marked invalid, and typing clears it.
-- **Failed confirm** (State). An onConfirm that throws or rejects shows its message the same way and keeps what was typed.
+- **Keep open on blur** (Behavior). Use `keepEditViewOpenOnBlur` when only Enter or the check should confirm, not leaving.
+- **Without buttons** (Behavior). Use `hideActionButtons` when Enter, Escape and leaving are enough.
+- **Starts open** (Behavior). Use `startWithEditViewOpen` to open in the field with the caret in it.
+- **Another edit view** (Behavior). Use `InlineEdit` with any edit view function, which gets the value, `onChange` and validation.
+- **Escape with a list open** (Behavior). With a list open, one Escape closes the list and the next cancels the edit.
+- **Placeholder** (State). With no text, a subtlest placeholder shows, so there is still something to press.
+- **Refused value** (State). `validate` refuses a value with a message, and the invalid field stays open until typing clears it.
+- **Failed confirm** (State). An `onConfirm` that throws or rejects shows its message and keeps what was typed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Base id for the edit view's control; the label points at it while editing. |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | Field and button height: `default` (40) or `compact` (32). |
 | `label` | node | — | Shown above both views. |
-| `defaultValue` | any | — | What the edit view starts with each time it opens. The parent updates it after a confirm. |
 | `readView` | func (required) | — | Returns the read view's content. Keep it to plain text: the whole view is one button. |
 | `editView` | func (required) | — | Returns the edit view, given `{ id, value, onChange, validation, validationMessage, isSaving }`. `onChange` takes a value or a change event. |
-| `onConfirm` | func | — | Called with the value on Enter, on leaving the editor and on the confirm button. Throw or reject to keep the editor open with the error. |
-| `onCancel` | func | — | Called when Escape or the cancel button closes the editor. |
-| `onEdit` | func | — | Called when the editor opens. |
 | `validate` | func | — | Returns a message to refuse the value, or nothing to accept it. May be async. |
 | `keepEditViewOpenOnBlur` | bool | `false` | Leaving the editor no longer confirms; only Enter and the confirm button do. |
 | `startWithEditViewOpen` | bool | `false` | Opens in the edit view and puts the caret in it. |
 | `hideActionButtons` | bool | `false` | Leaves off the confirm and cancel buttons. Enter, Escape and leaving the editor still work. |
-| `spacing` | enum | `'default'` | Field and button height: `default` (40) or `compact` (32). |
 | `readViewFitContainerWidth` | bool | `false` | The read view fills its container, so the whole row is one press target. |
 | `editLabel` | string | `'Edit'` | What a screen reader hears after the read view, naming what pressing does. |
 | `confirmLabel` | string | `'Confirm'` | — |
 | `cancelLabel` | string | `'Cancel'` | — |
+| `id` | string | — | Base id for the edit view's control; the label points at it while editing. |
 | `className` | string | `''` | — |
+| **State**: how it is now | | | |
+| `defaultValue` | any | — | What the edit view starts with each time it opens. The parent updates it after a confirm. |
+| **Events**: what changes it | | | |
+| `onConfirm` | func | — | Called with the value on Enter, on leaving the editor and on the confirm button. Throw or reject to keep the editor open with the error. |
+| `onCancel` | func | — | Called when Escape or the cancel button closes the editor. |
+| `onEdit` | func | — | Called when the editor opens. |
 
 ## Variants
 

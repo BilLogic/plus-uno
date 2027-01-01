@@ -20,10 +20,12 @@ Also asked as: ai chip.
 
 ## Usage
 
-Use `Suggestion` when the system proposes a value and a person decides whether
-to take it: an AI-suggested focus area beside the ones already chosen, or a
-suggested question beside a chat box. Put it in the row where the accepted
-value will land, after the tags already there.
+Use `Suggestion` for a value the system proposes that a person decides whether to take.
+
+Do: Start a label with a short verb.
+Don't: Don't put a sentence in the tag.
+
+For example, offer an AI-suggested focus area beside the ones already chosen, or a suggested question beside a chat box. Put it in the row where the accepted value will land, after the tags already there.
 
 ### Type guidance
 
@@ -31,9 +33,6 @@ value will land, after the tags already there.
 | --- | --- |
 | Insert | The default. Adds a value to the field, in place; `onAccept` hands back the `value`. Leads with a plus. Example: "Fractions". |
 | Prompt | Sends or fills text, starting a conversation; `onAccept` hands back the `text`. Leads with a sparkle wand. Example: "Summarize". |
-
-Use `Tag` for a value that is already in the field. Use `Button` for an action
-that is not a proposed value.
 
 ## Motion
 
@@ -56,23 +55,20 @@ Suggestion reads these motion tokens and no literal duration or curve.
 Name an insert suggestion for its value. Start a prompt label with a short verb
 and pass the full request as `text`.
 
-Do: A short verb.
-Don't: A sentence in the tag.
-
 ### Pick a Suggestion's insert or prompt behavior by outcome. {#pick-a-suggestion-s-insert-or-prompt-behavior-by-outcome}
 
 Insert changes the content in place; prompt starts a conversation.
 
-Do: Insert for an in-place edit.
-Don't: Prompt for an in-place edit.
+Do: Use insert for an in-place edit.
+Don't: Don't use prompt for an in-place edit.
 
 ### Show an unavailable Suggestion as disabled. {#show-an-unavailable-suggestion-as-disabled}
 
 Keep unavailable suggestions visible and disabled. `disabled` disables one;
 a disabled field or `TagGroup` disables all through `TagContext`, shared with Tag.
 
-Do: Disabled when unavailable.
-Don't: Active with nothing to do.
+Do: Disable a suggestion that is unavailable.
+Don't: Don't leave it active with nothing to do.
 
 ### Let the field decide what a Suggestion does next. {#let-the-field-decide-what-a-suggestion-does-next}
 
@@ -81,7 +77,7 @@ sends a message or fills the text box, then removes the suggestion; the suggesti
 does not change itself.
 
 Do: Insert hands back the value; the field turns it into a Tag.
-Don't: A Tag styled as a suggestion is not a button, so nobody can accept it with a keyboard.
+Don't: Don't style a Tag as a suggestion; no keyboard can accept it.
 
 ## Accessibility
 
@@ -119,6 +115,16 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Focused | A 2px ring 2px off the dashed edge. The ground stays clear, so focus never reads as pressed. |
 | Disabled | Disabled ground and words, no focus, and `onAccept` never fires. A disabled field or tag group disables every suggestion in it. |
 
+## Setup
+
+```jsx
+import { Suggestion } from '@/components';
+
+<Suggestion label="Fractions" onAccept={addTag} />
+```
+
+`onAccept` receives the value (insert) or the text (prompt), then the click event. `onClick` fires on press, before `onAccept`, and never replaces it.
+
 ### Tokens
 
 | Part | Token |
@@ -142,25 +148,28 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 - **Insert and prompt** (Appearance). `insert` adds a value to the field and leads with a plus; `prompt` sends or fills text and leads with a sparkle wand.
 - **In a tag row** (Layout). The same 20-tall box as Tag, with its words on the same baseline, after the tags already in the field.
-- **Accept into tags** (Behavior). Accepted, an insert suggestion becomes a Tag: the field adds the value and drops the suggestion.
-- **Disabled beside tags** (Behavior). It follows the field or `disabled`: the disabled ground, a dashed neutral edge and disabled words, and it cannot be focused or accepted.
 - **State layers** (State). Rest is a dashed edge on a clear ground, hovered the discovery ground and pressed its hovered step.
 - **Rest** (State). A dashed discovery edge on a clear ground.
 - **Disabled** (State). A native disabled button, never accepted.
+- **Disabled beside tags** (State). It follows the field or `disabled`: the disabled ground, a dashed neutral edge and disabled words, and it cannot be focused or accepted.
+- **Accept into tags** (Events). Accepted, an insert suggestion becomes a Tag: the field adds the value and drops the suggestion.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string (required) | — | The proposed value's words. The accessible name is built from it. |
-| `type` | enum | `'insert'` | `insert` adds a value to the field; `prompt` sends or fills text. |
-| `value` | any | — | `insert` only: what `onAccept` receives. Defaults to `label`. |
 | `text` | string | — | `prompt` only: the text `onAccept` receives. Defaults to `label`. |
-| `onAccept` | func | — | Called with the value (insert) or the text (prompt), then the click event. |
-| `disabled` | bool | `false` | Disables this suggestion. A disabled field or TagGroup disables all of its suggestions through `TagContext`. |
-| `onClick` | func | — | Fires on press, before `onAccept`. It never replaces `onAccept`. |
+| `type` | enum | `'insert'` | `insert` adds a value to the field; `prompt` sends or fills text. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |
+| **State**: how it is now | | | |
+| `value` | any | — | `insert` only: what `onAccept` receives. Defaults to `label`. |
+| `disabled` | bool | `false` | Disables this suggestion. A disabled field or TagGroup disables all of its suggestions through `TagContext`. |
+| **Events**: what changes it | | | |
+| `onAccept` | func | — | Called with the value (insert) or the text (prompt), then the click event. |
+| `onClick` | func | — | Fires on press, before `onAccept`. It never replaces `onAccept`. |
 
 ## Variants
 

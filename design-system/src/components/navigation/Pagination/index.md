@@ -20,20 +20,12 @@ Also asked as: paging, pager, next page, page numbers.
 
 ## Usage
 
-Use `Pagination` when a list is split into numbered pages and the user needs to
-move between them or jump to a known one — admin tables of sessions, students,
-tutors. Pass `page` and `onPageChange` to hold the page yourself, or
-`defaultPage` to let the row hold its own. `pageCount` is required.
+Use `Pagination` for a list split into numbered pages, such as admin tables of sessions, students or tutors. People move between pages or jump to a known one.
 
-Reach for it to page through results too many for one screen: a table's rows,
-a search's matches, a long history. A continuously loading feed takes no pages, so it takes no `Pagination`.
+Do: The total beside the row.
+Don't: Only some of the numbers, with no total.
 
-The numbers are computed for you: the current page, one page either side, and
-the first and last page, with an ellipsis for each gap. The row keeps its length
-on every page, so Previous and Next hold their places and people can press
-either one repeatedly.
-
-Below 768 the row shows Previous, "Page 1 of 10" and Next instead of the numbers, so it fits a phone. Both `navigator` values show the words there.
+Use it when results are too many for one screen, such as table rows, search matches or a long history. A feed that keeps loading has no pages, so it takes no `Pagination`.
 
 ## Motion
 
@@ -52,6 +44,8 @@ Pagination reads these motion tokens and no literal duration or curve.
 
 ### Pass `onPageChange` with `page`. {#pass-onpagechange-with-page}
 
+A page you hold only changes when `onPageChange` updates it.
+
 ```jsx
 // Incorrect — nothing happens on click. With `page` the caller holds the page,
 // and without onPageChange a click changes nothing.
@@ -62,6 +56,8 @@ Pagination reads these motion tokens and no literal duration or curve.
 ```
 
 ### Use `navigator="text"` to show visible Previous and Next labels. {#use-navigator-text-to-show-visible-previous-and-next-labels}
+
+The default carets never show your label words.
 
 ```jsx
 // Incorrect — in the default `icon` navigator, previousLabel and nextLabel are used only
@@ -75,6 +71,8 @@ Pagination reads these motion tokens and no literal duration or curve.
 ```
 
 ### Name the navigation when there is more than one on the page. {#name-the-navigation-when-there-is-more-than-one-on-the-page}
+
+Give each a `label`, so screen readers can tell the two apart.
 
 ```jsx
 // Incorrect — two paginated tables produce two landmarks both called
@@ -92,36 +90,20 @@ Don't: Two landmarks with the default name are indistinguishable to a screen rea
 
 ### Say how many pages there are. {#say-how-many-pages-there-are}
 
-When the total matters, such as a table of sessions, show it beside the pagination. The row alone shows only some of the pages.
-
-Do: The total beside the row.
-Don't: Only some of the numbers, with no total.
+When the total matters, such as in a table of sessions, show it beside the pagination. The row shows only some pages.
 
 ## Accessibility
 
-- **The structure is right.** A `nav` labeled by `label` (default "Page
-  navigation") wraps a `ul` of `li`s, and the current page carries
-  `aria-current="page"`.
-- **Every page has a name.** Each page button is labeled "Page 3", "Page 4", so
-  a screen reader never reads a bare number. Naming the `nav` says which list
-  the pages belong to.
-- **Parts are buttons.** Tab reaches each page, Previous and Next; Enter and
-  Space press it, and none follows a link.
-- **Focus stays put.** A pressed page, Previous or Next keeps focus while the
-  numbers move around it.
-- **Focus recovery when a page goes.** When the page someone is on goes away (for example when total pages decrease), focus moves to what took its place: the current page or the last available page.
-- **Below 768 the new page is announced.** Pressing Previous or Next says "Page 2
-  of 10", since no numbered button is there to read.
-- **A disabled Navigator stays reachable.** At the first or last page the
-  Previous or Next control keeps its tab stop and carries `aria-disabled="true"`;
-  activating it does nothing. It is announced as unavailable rather than
-  disappearing, which keeps the row from reflowing.
-- **The ellipsis is hidden.** It is `aria-hidden`: the pinned first and last
-  pages beside it carry the meaning.
-- **Pages are not destinations.** If page numbers should be linkable or
-  shareable, render your own anchors with real URLs.
-- **Focus is a ring inside the segment** (`--focus-ring-width`), and the current page keeps an
-  outline in forced-colors mode.
+- **Structure.** A `nav` named by `label` (default "Page navigation") wraps a list. The current page has `aria-current="page"`.
+- **Every page has a name.** Buttons are labeled "Page 3", "Page 4", never a bare number. The `nav` name says which list they page.
+- **Pages are buttons.** Tab reaches each page, Previous and Next. Enter and Space press them, and none follows a link.
+- **Focus stays put.** A pressed page, Previous or Next keeps focus while the numbers move around it.
+- **Focus recovers when a page goes.** If the page that has focus disappears, such as when the total drops, focus moves to what replaced it. That is the current page or the last one available.
+- **Below 768 the new page is announced.** Previous or Next says "Page 2 of 10", since no numbered button is there to read.
+- **A disabled Previous or Next stays reachable.** At either end it keeps its tab stop, has `aria-disabled="true"` and does nothing. It is announced as unavailable, and the row does not reflow.
+- **The ellipsis is hidden.** It is `aria-hidden`, since the first and last pages beside it carry the meaning.
+- **Pages are not destinations.** For linkable or shareable page numbers, render your own links with real URLs.
+- **Focus is a ring inside the segment.** Its width is `--focus-ring-width`. The current page keeps an outline in forced-colors mode.
 
 ## Related
 
@@ -132,21 +114,37 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Side
 
 ## Parts
 
-1. **Navigator.** Previous and Next, as a caret alone (named by its label) or as the label text. Below 768 it is always the label text.
-2. **Page.** A numbered button; the current one is selected.
-3. **Gap.** An ellipsis where the row skips pages; hidden from assistive technology.
+1. **Navigator.** Previous and Next, as a caret alone or as the label text.
+2. **Page.** A numbered button, and the current one is selected.
+3. **Gap.** An ellipsis where the row skips pages.
 4. **Pill.** One bordered, fully rounded row holding every segment, divided by a hairline.
+
+The row shows the current page, one page either side, and the first and last pages. It keeps its length on every page, so people can press Previous or Next repeatedly.
+
+Below 768, the row shows Previous, "Page 1 of 10" and Next instead of numbers, so it fits a phone. Both `navigator` values show the words there.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Subtle ink on the surface. |
-| Hovered | The subtle neutral hovered fill. |
+| Rest | Subtle text on the surface. |
+| Hovered | The subtle neutral hovered fill on a page and on an enabled Previous or Next. |
 | Pressed | The subtle neutral pressed fill. |
-| Focused | Shows the focus ring inside the segment; see Border. |
-| Current | The selected fill and ink, medium weight; hover and press do not change it. |
-| Disabled | The disabled ground, ink and caret; the control keeps its tab stop with `aria-disabled`. |
+| Focused | Shows the focus ring inside the segment, so a neighbor never covers it. See Border. |
+| Current | The selected fill and text, medium weight. Hover and press do not change it. |
+| Disabled | The disabled fill, text and caret. The control keeps its tab stop with `aria-disabled`. |
+
+## Setup
+
+```jsx
+import { Pagination } from '@/components';
+
+<Pagination page={page} pageCount={12} onPageChange={setPage} />
+```
+
+- `pageCount` is required.
+- Pass `page` and `onPageChange` to hold the page yourself, or `defaultPage` to let the row hold it.
+- Call `details.cancel()` in `onPageChange` to keep the current page.
 
 ### Tokens
 
@@ -173,29 +171,32 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Side
 
 ## Examples
 
-- **Icon and text** (Appearance). Previous and Next as a caret (`navigator="icon"`) or as their labels (`navigator="text"`).
-- **Spacing** (Size and layout). Default draws 32 high; compact draws 24.
-- **Steps in place** (Size and layout). Every number is as wide as the last page's, so Previous and Next hold their places on every page.
-- **Rest** (State). Pages in subtle ink on the surface; the current page is named by `aria-current`.
-- **Current** (State). The selected fill and ink in medium weight; no hover step of its own.
-- **Disabled** (State). Previous on the first page keeps its tab stop, takes the disabled ground and ink, and does nothing.
-- **First, middle and last page** (State). Previous is disabled on the first page and Next on the last; both are enabled between.
+- **Icon and text** (Appearance). Use `navigator="icon"` for carets, or `navigator="text"` to show the words Previous and Next.
+- **Spacing** (Size and layout). Choose default for a row 32 high, or compact for 24.
+- **Steps in place** (Size and layout). Previous and Next hold their places, since every number is as wide as the last page’s.
+- **Rest** (State). Other pages read in subtle text on the surface.
+- **Current** (State). The selected fill marks the page a person is on.
+- **Disabled** (State). Previous on the first page is disabled, stays in the tab order and does nothing.
+- **First, middle and last page** (State). Previous is disabled on the first page and Next on the last.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `page` | number | — | The current page, from 1 |
-| `defaultPage` | number | — | The page it starts on when `page` is not passed |
-| `pageCount` | number (required) | — | How many pages there are |
-| `onPageChange` | func | — | Called with the page to move to and ui-sdk's `details`; `details.cancel()` keeps the page. |
-| `navigator` | enum | `'icon'` | Previous and Next as a caret (icon) or as their labels (text) |
+| **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | Row height: default is 32, compact is 24 |
+| `label` | string | `'Page navigation'` | Accessible label of the navigation region. |
+| `pageCount` | number (required) | — | How many pages there are |
+| `navigator` | enum | `'icon'` | Previous and Next as a caret (icon) or as their labels (text) |
 | `previousLabel` | string | `'Previous'` | Accessible name of the Previous control. |
 | `nextLabel` | string | `'Next'` | Accessible name of the Next control. |
-| `label` | string | `'Page navigation'` | Accessible label of the navigation region. |
 | `id` | string | — | Id set on the `<nav>` element. |
 | `className` | string | `''` | Extra class on the page list, beside `plus-pagination`. |
+| **State**: how it is now | | | |
+| `page` | number | — | The current page, from 1 |
+| `defaultPage` | number | — | The page it starts on when `page` is not passed |
+| **Events**: what changes it | | | |
+| `onPageChange` | func | — | Called with the page to move to and ui-sdk's `details`; `details.cancel()` keeps the page. |
 
 ## Variants
 

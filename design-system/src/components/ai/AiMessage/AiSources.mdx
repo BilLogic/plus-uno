@@ -59,7 +59,7 @@ Sources an AI answer read, collapsed under the message. Each row links the title
 
 <div className="sb-ds-doc-section">
 
-## Behavior
+## State
 
 <ComponentExample of={AiSourcesStories.Repeated} title="Repeated sources" description="The same address twice shows once, and the count says so." />
 
@@ -77,6 +77,49 @@ Sources an AI answer read, collapsed under the message. Each row links the title
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { AiSources } from '@/components';
+
+<AiSources sources={[{ title: 'Session notes, Oct 24', href: '#notes', type: 'Session' }]} />
+```
+
+Pass one `{ title, href, type }` per source. Duplicate addresses appear once, and no sources renders nothing. The toggle shows the count.
+
+Inside a frame, pass `target`, such as `_top`, to open links outside it. Without `target`, external links open in a new window. `AiMessage` draws sources under a finished answer for you.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Toggle</td><td><code>--ds-text-subtle</code>, pulled in by <code>--pad-x-sm</code> so its label lines up with the reply's text.</td></tr>
+<tr><td>Title</td><td>The Link's own color, in <code>--body-default</code>.</td></tr>
+<tr><td>Type</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-sm</code> above the toggle, under it and between rows, <code>--inline-md</code> between a title and its type.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -85,12 +128,7 @@ Sources an AI answer read, collapsed under the message. Each row links the title
 
 ## Usage
 
-Place `AiSources` under its AI message with one `{ title, href, type }` per source.
-Duplicate addresses appear once; no sources renders nothing. The toggle shows
-the count and starts closed.
-
-Inside a frame, pass `target`, such as `_top`, to open links outside it.
-Without `target`, external links open in a new window.
+Use `AiSources` for listing the records an AI answer read, under its message. The list starts closed.
 
 </div>
 
@@ -98,8 +136,15 @@ Without `target`, external links open in a new window.
 
 ## Alternatives
 
-- For the reply the sources belong to, use `AiMessage`, which draws sources under a finished answer for you.
-- For a single link in running text, use `Link`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>The reply the sources belong to</td><td><code>AiMessage</code></td></tr>
+<tr><td>A single link in running text</td><td><code>Link</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -111,6 +156,9 @@ Without `target`, external links open in a new window.
 2. **List.** One row per address, in the order they came.
 3. **Title.** The source's name, as a link to it.
 4. **Type** (optional). What kind of record it is, beside the title.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -127,19 +175,7 @@ Without `target`, external links open in a new window.
 
 Hover, pressed and focus belong to the toggle and the links: <a href="?path=/docs/components-buttons-button--docs">Button</a> and <a href="?path=/docs/components-navigation-link--docs">Link</a>.
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Toggle</td><td><code>--ds-text-subtle</code>, pulled in by <code>--pad-x-sm</code> so its label lines up with the reply's text.</td></tr>
-<tr><td>Title</td><td>The Link's own color, in <code>--body-default</code>.</td></tr>
-<tr><td>Type</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>.</td></tr>
-<tr><td>Gaps</td><td><code>--stack-sm</code> above the toggle, under it and between rows, <code>--inline-md</code> between a title and its type.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 

@@ -6,6 +6,7 @@ import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import Calendar from './Calendar';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Calendar',
@@ -18,7 +19,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Calendar, {
         className: { table: { disable: true } },
         size: {
             control: 'select',
@@ -43,7 +44,7 @@ export default {
         disabled: { control: 'boolean', table: { category: 'State' } },
         readOnly: { control: 'boolean', table: { category: 'State' } },
         'aria-label': { control: 'text', table: { category: 'Behavior' } },
-    },
+    }),
 };
 
 const sizeStory = (size) => ({

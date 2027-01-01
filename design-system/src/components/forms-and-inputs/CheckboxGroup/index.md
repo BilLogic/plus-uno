@@ -18,7 +18,10 @@ CheckboxGroup — one question and its checkbox answers, any number of which may
 
 ## Usage
 
-Use `CheckboxGroup` for one question where a person may pick several answers — or none — from a short list visible all at once. It mirrors `RadioGroup` on `Fieldset`, owning the `legend`, the array `value`, and a single group `error` so each option stays a plain `Checkbox`.
+Use `CheckboxGroup` for one question where a person may pick several answers, or none, from a short list. Every option is visible at once.
+
+Do: Name the question with a visible legend.
+Don't: Don't show checkboxes with no visible question.
 
 ## Motion
 
@@ -30,39 +33,37 @@ CheckboxGroup reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a single standalone confirmation or a select-all tree, use `Checkbox`.
-- For mutually exclusive answers where only one may be chosen, use `RadioGroup`.
+- For a single standalone confirmation, use `Checkbox`.
+- For a select-all tree, use `Checkbox`.
+- For only one answer out of several, use `RadioGroup`.
 - For a long list of multi-select options, use `Select` with `multiple`.
 
 ## Best practices
 
 ### Mark the minority selection type in a flow of choice questions. {#mark-the-minority-selection-type-in-a-flow-of-choice-questions}
 
-In a flow of choice questions (onboarding, quizzes, check-ins, surveys), pick one default selection type for the flow: the majority type uses `appearance="soft"` without a visible radio dot or checkbox box, while the minority type keeps its visible control (`card` or `plain`) so people notice when a question works differently, following the same exception-marking rule as required and optional fields on [Forms](?path=/docs/patterns-forms--docs).
+Choice flows are onboarding, quizzes, check-ins and surveys. Give the majority selection type `appearance="soft"`, with no radio dot or checkbox box. Keep the visible control (`card` or `plain`) for the minority type, so people notice the difference. Required and optional fields on [Forms](?path=/docs/patterns-forms--docs) mark the exception the same way.
 
-Do: In a mostly single-select flow, the minority multi-select question keeps its visible checkboxes so multi-select is unmistakable.
-Don't: Both the majority single-select questions and the minority multi-select question hide their controls, so nothing signals that multiple answers work here.
+Do: In a single-select flow, keep visible checkboxes on the multi-select question.
+Don't: Don't hide the controls on both types; nothing signals multi-select.
 
 ### Name the question with a legend. {#name-the-question-with-a-legend}
 
 The `legend` tells people what the checkboxes answer and names the `<fieldset>` for assistive technology.
 
-Do: A visible legend names the question.
-Don't: Checkboxes with no visible question.
-
 ### Reserve choice tiles for one big question with two to four pictured options. {#reserve-choice-tiles-for-one-big-question-with-two-to-four-pictured-options}
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists, and five or more options, in `plain` or `card`.
 
-Do: Two pictured options for one focal question.
-Don't: An ordinary list drawn as tiles.
+Do: Use tiles for two pictured options on one focal question.
+Don't: Don't draw an ordinary list as tiles.
 
 ### Explain an error once under the group. {#explain-an-error-once-under-the-group}
 
 Pass `error` on `CheckboxGroup` so one message explains what to fix, rather than repeating an error under every box.
 
-Do: One error explains what to select.
-Don't: Invalid borders with no explanation.
+Do: Explain what to select in one error.
+Don't: Don't show invalid borders with no explanation.
 
 ### Let a `CheckboxGroup` legend and options longer than their line wrap. {#let-a-checkboxgroup-legend-and-options-longer-than-their-line-wrap}
 
@@ -70,10 +71,11 @@ The group grows by lines and nothing in it is clipped. See [Overflow](?path=/doc
 
 ## Accessibility
 
-- **Native `<fieldset>` grouping.** `Fieldset` wires the `legend` to name the group so screen readers announce the question when entering the checkboxes.
-- **Standard checkbox keyboard behavior.** `Tab` moves between checkboxes in the group and `Space` toggles the focused checkbox, in every appearance.
-- **Decorative illustrations.** In `tile` appearance, `illustration` is marked `aria-hidden="true"` so each tile is announced by its `label`, `description` (`aria-describedby`), and checked state.
-- **One error, announced once.** `error` renders a single `role="alert"` message linked to the `<fieldset>` via `aria-describedby`, unless a blocked submit focuses a checkbox, which then reads it once.
+- **Grouping.** A native `<fieldset>` is named by the `legend`, so screen readers announce the question.
+- **Keyboard.** `Tab` moves between checkboxes and `Space` toggles the focused one, in every appearance.
+- **Tooltip.** An option's `tooltip` belongs to its checkbox. Keyboard focus opens it and screen readers read it with the option. It opens over the label, which also opens it on hover. A touch on the label still selects the option.
+- **Decorative illustrations.** A tile `illustration` is `aria-hidden`. The tile is announced by its `label`, `description` (`aria-describedby`) and checked state.
+- **One error, announced once.** `error` renders one `role="alert"` message, linked to the `<fieldset>` with `aria-describedby`. When a blocked submit focuses a checkbox, that checkbox reads it once instead.
 
 ## Related
 
@@ -96,14 +98,30 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 
 | State | What changes |
 | --- | --- |
-| Rest | Plain/card as Checkbox; `soft` uses `--ds-background-neutral` with no border; tile uses `--ds-surface` fill and 1px `--ds-border` edge. |
-| Hovered | Plain/card as Checkbox; unselected `soft` uses `--ds-background-neutral-hovered`; unselected tile uses `--ds-surface-hovered` and `--ds-border-brand`; selected `soft` and tile use `--ds-background-selected-hovered`. |
-| Selected | Each selected Checkbox takes `--ds-background-selected-bold`; a selected `soft` row takes `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon in `--ds-icon-selected`; a selected tile takes `--ds-background-selected` and a 2px `--ds-border-selected` edge. |
-| Pressed | In `soft`, an unselected row steps to `--ds-background-neutral-pressed` and a selected row steps to `--ds-background-selected-pressed`. |
-| Focused | 2px ring in `--ds-border-focused`: around the box in plain/card, and outside the row or tile in `soft` and `tile` appearances. |
-| Invalid | Unselected options take `--ds-border-danger` (and in `soft`, selected options do too), with one error message announced for the group. |
-| Read-only | Full contrast, focusable, no hover, `aria-readonly` on each Checkbox; unchecked controls and tiles take `--ds-background-neutral`. In `soft`, the selected row keeps `--ds-background-selected`, its `--ds-border-selected` edge and the trailing check in `--ds-icon-selected`; unselected rows stay `--ds-background-neutral`, with no hover or pressed step and a default cursor. |
-| Disabled | Every option takes the disabled fill and edge and leaves the tab order, and the legend takes `--ds-text-disabled`. Disabling each option does the same; with one still on, the legend keeps `--ds-text`. In `soft`, every row takes `--ds-background-disabled` and a `--ds-border-disabled` edge; a selected row keeps its trailing check, in `--ds-icon-disabled`. |
+| Rest | Plain and card look like Checkbox. Soft rows have a neutral fill and no border. Tiles have a surface fill and a 1px edge. |
+| Hovered | Plain and card look like Checkbox. Unselected soft rows step to the hovered neutral fill. Unselected tiles get a hovered fill and a brand edge. Selected soft rows and tiles step to the hovered selected fill and keep their edge and check. |
+| Selected | Each selected Checkbox fills bold. A selected soft row gets a selected fill, a 1px edge and a trailing check. A selected tile gets a selected fill and a 2px edge. |
+| Pressed | Soft rows step to the pressed fill, neutral or selected. |
+| Focused | A 2px ring, for keyboard focus. It sits around the box in plain and card, and outside the row or tile in soft and tile. |
+| Invalid | Unselected options get a danger edge, as do selected soft options. One error is announced for the group. |
+| Read-only | Full contrast, focusable and no hover. Each Checkbox sets `aria-readonly`. Unchecked controls and tiles are neutral. A selected soft row keeps its fill, edge and check. Unselected soft rows have no hover or pressed step and a default cursor. |
+| Disabled | Every option is muted and leaves the tab order, and the legend is muted. Disabling each option does the same, but with one still on the legend stays at full color. A selected soft row keeps its muted check. |
+
+## Setup
+
+```jsx
+import { CheckboxGroup } from '@/components';
+
+<CheckboxGroup
+    name="subjects"
+    legend="Which subjects can you tutor?"
+    options={['Math', 'Reading', 'Science']}
+    value={subjects}
+    onValueChange={setSubjects}
+/>
+```
+
+`CheckboxGroup` is built on `Fieldset`, like `RadioGroup`. It owns the `legend`, the array `value` and one group `error`, so each option stays a plain `Checkbox`.
 
 ### Tokens
 
@@ -114,6 +132,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 | Choice tile width | `--choice-tile-width` (224px), inline and wrapping. |
 | Tile surface and edge | `--ds-surface` and `--ds-border`; selected `--ds-background-selected` and 2px `--ds-border-selected`; radius `--radius-control-md`. |
 | Reveal indent | `--checkbox-control-size` plus `--stack-md`. |
+| Hovered | Unselected soft `--ds-background-neutral-hovered`; unselected tile `--ds-surface-hovered` and `--ds-border-brand`; selected soft and tile `--ds-background-selected-hovered`. |
+| Pressed, soft | `--ds-background-neutral-pressed`; selected `--ds-background-selected-pressed`. |
+| Selected checkbox and soft check | `--ds-background-selected-bold`; the soft check is a `fa-solid fa-check` icon in `--ds-icon-selected`. |
+| Focus ring | 2px `--ds-border-focused`. |
+| Invalid | `--ds-border-danger`. |
+| Read-only | `--ds-background-neutral` on unchecked controls, tiles and unselected soft rows; a selected soft row keeps `--ds-background-selected`, `--ds-border-selected` and `--ds-icon-selected`. |
+| Disabled | Soft rows `--ds-background-disabled` with a `--ds-border-disabled` edge and the check in `--ds-icon-disabled`; legend `--ds-text-disabled`, or `--ds-text` while one option is still on. |
 
 ## Content guidelines
 
@@ -126,53 +151,56 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 
 ## Examples
 
-- **Stacked** (Layout). A legend over a stacked set of checkboxes, reporting an array of selected values.
-- **Orientation** (Layout). `stacked` (default) or `inline`. Side-by-side choices sit `--inline-xl` apart, twice the gap between a box and its label.
-- **Descriptions and card** (Content). Each option can carry a `description` under its label, plain or in `card` appearance.
-- **Option tooltip** (Content). An option's `tooltip` is one line of help about it. It belongs to the option's checkbox, so keyboard focus opens it and a screen reader reads it with the option, and it opens over the label, which a mouse can hover too. A touch on the label still selects the option.
-- **Reveal** (Content). An option's `reveal` content shows while that option is selected.
-- **Soft options** (Soft appearance). `appearance="soft"` draws neutral option rows without a visible checkbox box; selection is carried by the selected fill, 1px selected border, and trailing check.
+- **Stacked** (Layout). Use a stacked list under one legend when people may pick several.
+- **Orientation** (Layout). Use `inline` for a few short options side by side; `stacked` is the default.
+- **Descriptions and card** (Content). Add a `description` when a label needs explaining; `card` gives each option a border.
+- **Option tooltip** (Content). Use an option `tooltip` for one line of help about that option.
+- **Reveal** (Content). Use `reveal` for follow-up content that shows while its option is selected.
+- **Soft options** (Soft appearance). Use `appearance="soft"` for neutral rows with no visible box, marked when selected by fill, 1px edge and check.
 - **Soft rest** (Soft appearance). Neutral fill, no edge, no check.
-- **Soft selected** (Soft appearance). Selected fill, 1px selected edge, and the trailing check.
-- **Soft invalid** (Soft appearance). One group error under the rows, with every unselected row edged in danger.
+- **Soft selected** (Soft appearance). A selected row has a selected fill, a 1px selected edge and a trailing check.
+- **Soft invalid** (Soft appearance). One group error sits under the rows, and unselected rows get a danger edge.
 - **Soft invalid, selected** (Soft appearance). A selected row keeps its fill and check but takes the danger edge.
-- **Soft read-only** (Soft appearance). Selected answers and checks stay visible, no hover, still focusable, and the answers are locked.
-- **Soft disabled** (Soft appearance). Disabled fill and edge on every row, the check in the disabled icon color, and out of the tab order.
-- **Choice tiles** (Tile appearance). `appearance="tile"` lays out 224px pictured tiles inline and wrapping, with a Checkbox at each tile's top end.
+- **Soft read-only** (Soft appearance). Use it to show locked answers that stay focusable, with no hover.
+- **Soft disabled** (Soft appearance). Every row is muted and leaves the tab order, with a muted check on selected rows.
+- **Choice tiles** (Tile appearance). Use `appearance="tile"` for pictured 224px tiles that wrap inline, each with a Checkbox at its top end.
 - **Tile rest** (Tile appearance). Surface fill, default border, centered label and description.
 - **Tile selected** (Tile appearance). Selected fill, 2px selected border, and the top-end Checkbox checked.
-- **Tile invalid** (Tile appearance). One group error under the tiles, with unselected tiles edged in danger.
-- **Tile read-only** (Tile appearance). Full contrast, focusable, neutral fill on unselected tiles, and not changeable.
+- **Tile invalid** (Tile appearance). One group error sits under the tiles, and unselected tiles get a danger edge.
+- **Tile read-only** (Tile appearance). Use it to show locked answers at full contrast, still focusable, with neutral unselected tiles.
 - **Tile disabled** (Tile appearance). Disabled fill and border across every tile.
-- **Unselected** (State). No option is selected at the start unless `defaultValue` names one.
-- **Selected** (State). Any number of options can hold the selected bold fill.
-- **Required** (State). Marks the legend when at least one choice is needed.
-- **Invalid** (State). `error` renders one message for the group and marks unselected boxes invalid.
-- **Read-only** (State). Focusable, full contrast, and the answers do not change.
-- **Disabled** (State). `disabled` on the group overrides every option's own.
-- **Wrap** (Overflow). A legend and options longer than their line take more lines; the group stays inside its well.
+- **Unselected** (State). Nothing is selected at the start unless `defaultValue` names an option.
+- **Selected** (State). Any number of options can be selected at once.
+- **Required** (State). Use it when at least one choice is needed, marked on the legend.
+- **Invalid** (State). One `error` message covers the group and marks unselected boxes invalid.
+- **Read-only** (State). Use it to show answers that stay focusable, full contrast and unchanged.
+- **Disabled** (State). `disabled` on the group overrides every option's own setting.
+- **Wrap** (Overflow). A long legend or option wraps to more lines and stays inside its container.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `orientation` | enum | `'stacked'` | `stacked` (default) puts one option per line; `inline` lays them in a row. |
+| `appearance` | enum | `'plain'` | Passed to every Checkbox. `card` draws each as a bordered row; `soft` draws each as a neutral row without a checkbox; `tile` draws centered pictured tiles with a Checkbox at the top end. |
+| `options` | arrayOf (required) | `[]` | The choices. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is selected. |
+| `legend` | node | — | The question. Names the group. |
+| `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
 | `id` | string | — | Base for every id in the group. Generated when omitted. |
 | `name` | string | — | The form key the choices submit under. Defaults to the group's id. |
-| `legend` | node | — | The question. Names the group. |
-| `orientation` | enum | `'stacked'` | `stacked` (default) puts one option per line; `inline` lays them in a row. |
-| `options` | arrayOf (required) | `[]` | The choices. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is selected. |
+| `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
+| `style` | object | — | Inline styles for the fieldset. |
+| **State**: how it is now | | | |
 | `value` | arrayOf | — | Controlled selected option values. Pair with `onValueChange`. |
 | `defaultValue` | arrayOf | — | Option values selected at the start when uncontrolled. Defaults to `[]`. |
-| `onValueChange` | func | — | Called with `(value, details)` when a box is toggled. |
-| `appearance` | enum | `'plain'` | Passed to every Checkbox. `card` draws each as a bordered row; `soft` draws each as a neutral row without a checkbox; `tile` draws centered pictured tiles with a Checkbox at the top end. |
-| `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
 | `required` | bool | `false` | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `disabled` | bool | `false` | Overrides every Checkbox's own `disabled`. |
 | `readOnly` | bool | `false` | Shown and focusable, not changeable. |
 | `invalid` | bool | — | Marks every unselected Checkbox as failing validation. Defaults to whether `error` is set. |
 | `error` | node | — | One error for the group, announced when it appears. |
-| `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
-| `style` | object | — | Inline styles for the fieldset. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when a box is toggled. |
 
 ## Variants
 

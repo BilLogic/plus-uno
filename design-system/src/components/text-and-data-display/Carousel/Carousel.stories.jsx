@@ -5,6 +5,7 @@ import { coveredShare } from '@/storybook-docs/lib/style-probes.js';
 import { Icon } from '@/components';
 import Carousel from './Carousel';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Text and data display/Carousel',
@@ -18,7 +19,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Carousel, {
         slides: { table: { disable: true } },
         style: { table: { disable: true } },
         className: { table: { disable: true } },
@@ -32,7 +33,7 @@ export default {
         loop: { control: 'boolean', table: { category: 'Behavior' } },
         peek: { control: 'boolean', table: { category: 'Layout' } },
         aspectRatio: { control: { type: 'number', min: 1, max: 2.4, step: 0.1 }, table: { category: 'Layout' } },
-    },
+    }),
 };
 
 /* ------------------------------------------------------------------ content */

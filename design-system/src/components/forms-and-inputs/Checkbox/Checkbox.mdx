@@ -57,23 +57,23 @@ A checkbox lets a person select one or more options from a list, or confirm a si
 
 <div className="sb-ds-doc-section">
 
-## Content
+## Appearance
 
-<ComponentExample of={CheckboxStories.Content} title="Label" description="A long label wraps inside its row. A minority marker follows the label in plain text." />
+<ComponentExample of={CheckboxStories.Card} title="Card" description="Use a bordered row for choices that need more room." />
 
-<ComponentExample of={CheckboxStories.Description} title="Description" description="Text under the label that describes the choice. It is read after the name." />
+<ComponentExample of={CheckboxStories.Soft} title="Soft" description="Use a row with no visible box for the majority selection type in a choice flow." />
 
-<ComponentExample of={CheckboxStories.Card} title="Card" description="The choice drawn as a bordered row, for choices that need more room." />
-
-<ComponentExample of={CheckboxStories.Soft} title="Soft" description={<><code>appearance=&quot;soft&quot;</code> draws a neutral row without a visible checkbox box; selection shows the selected fill, 1px selected border, and trailing check.</>} />
+<ComponentExample of={CheckboxStories.Tile} title="Tile" description={<>Use <code>appearance=&quot;tile&quot;</code>, a 224px pictured tile with its checkbox at the top end, for one focal question.</>} />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Tile appearance
+## Content
 
-<ComponentExample of={CheckboxStories.Tile} title="Choice tiles" description={<><code>appearance=&quot;tile&quot;</code> draws a 224px pictured tile with the Checkbox at its top end.</>} />
+<ComponentExample of={CheckboxStories.Content} title="Label" description="A long label wraps inside its row, and a minority marker follows it in plain text." />
+
+<ComponentExample of={CheckboxStories.Description} title="Description" description="Add text under the label to describe the choice; it is read after the name." />
 
 </div>
 
@@ -81,19 +81,19 @@ A checkbox lets a person select one or more options from a list, or confirm a si
 
 ## State
 
-<ComponentExample of={CheckboxStories.Unselected} title="Unselected" description="The resting box." />
+<ComponentExample of={CheckboxStories.Unselected} title="Unselected" description="The box rests like this before a person picks it." />
 
-<ComponentExample of={CheckboxStories.Selected} title="Selected" description="The selected bold fill with a check." />
+<ComponentExample of={CheckboxStories.Selected} title="Selected" description="The box takes the selected bold fill and a check." />
 
-<ComponentExample of={CheckboxStories.Mixed} title="Mixed" description="A dash, for a parent of partly selected children. Display only." />
+<ComponentExample of={CheckboxStories.Mixed} title="Mixed" description="A parent of partly selected children shows a dash, for display only." />
 
-<ComponentExample of={CheckboxStories.Required} title="Required" description="Draws the marker and requires the box natively." />
+<ComponentExample of={CheckboxStories.Required} title="Required" description="The box shows the marker and is required natively." />
 
-<ComponentExample of={CheckboxStories.Invalid} title="Invalid" description="A danger edge on the unselected box. A selected box keeps its fill." />
+<ComponentExample of={CheckboxStories.Invalid} title="Invalid" description="An unselected box takes a danger edge, while a selected box keeps its fill." />
 
-<ComponentExample of={CheckboxStories.ReadOnly} title="Read-only" description="Focusable, full contrast, and the answer does not change." />
+<ComponentExample of={CheckboxStories.ReadOnly} title="Read-only" description="The answer cannot change, but the box stays focusable at full contrast." />
 
-<ComponentExample of={CheckboxStories.Disabled} title="Disabled" description="The disabled fill. The box leaves the tab order." />
+<ComponentExample of={CheckboxStories.Disabled} title="Disabled" description="The box takes the disabled fill and leaves the tab order." />
 
 <ComponentExample of={CheckboxStories.DisabledWithReason} title="Disabled with a reason" description="The description says what to do first and stays at full contrast." />
 
@@ -101,11 +101,19 @@ A checkbox lets a person select one or more options from a list, or confirm a si
 
 <div className="sb-ds-doc-section">
 
+## Events
+
+Toggling the box calls `onCheckedChange`; a click calls `onClick`, and moving focus calls `onFocus` or `onBlur`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Grouped checkboxes
 
-<ComponentExample of={CheckboxStories.SelectAll} title="Select all" description="A parent box shows the mixed state while some, not all, children are selected." />
+<ComponentExample of={CheckboxStories.SelectAll} title="Select all" description="Use a parent box to select every child; it shows mixed while only some are selected." />
 
-<ComponentExample of={CheckboxStories.CheckboxGroup} title="Checkbox group" description="Checkboxes inside a Fieldset with a legend, for picking any number of answers." />
+<ComponentExample of={CheckboxStories.CheckboxGroup} title="Checkbox group" description="Put checkboxes in a Fieldset with a legend when people pick any number of answers." />
 
 </div>
 
@@ -140,57 +148,22 @@ A checkbox lets a person select one or more options from a list, or confirm a si
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Checkbox` when a person needs to select one or more options from a list of related items, or when a setting needs an explicit confirmation before it applies. Checkboxes let a person choose many options, or none, from a short list they can see whole, and a parent checkbox shows the mixed (`isIndeterminate`) state while some of its children are selected.
+```jsx
+import { Checkbox } from '@/components';
 
-</div>
+<Checkbox label="Email me a summary" checked={sendSummary} onCheckedChange={setSendSummary} />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a question offering a list of checkboxes under a shared legend and error, use `CheckboxGroup`.
-- For a setting that takes effect immediately without submitting a form, use `Switch`.
-- For mutually exclusive answers where only one may be chosen, use `RadioGroup` or `Radio`.
-- For a long list of multi-select options, use `Select` with `multiple`.
-- For a rows-by-columns matrix of checkboxes, use `ChoiceGrid`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Box.** A 16 square with a 1px edge in `plain`, `card` and `tile`. Selected, it fills and shows a thin check with round ends; mixed, a dash of the same weight. It is visually hidden in `soft`, keeping native checkbox semantics, keyboard navigation, and form submission.
-2. **Label.** 14/20 text beside the box in a 24 row. It names the checkbox. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
-3. **Description.** Optional 12/16 text under the label that describes the choice. It does not name it.
-4. **Appearances.** `plain` draws the box and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a checkbox box (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card with the checkbox at the top end.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td><code>--ds-background-input</code> fill with a <code>--ds-border-input</code> edge; in <code>soft</code>, <code>--ds-background-neutral</code> fill with no border.</td></tr>
-<tr><td>Hovered</td><td>Unselected: <code>--ds-background-input-hovered</code> with a <code>--ds-border-brand</code> edge (or <code>--ds-background-neutral-hovered</code> in <code>soft</code>). Selected: the hovered step of the selected bold fill (or <code>--ds-background-selected-hovered</code> in <code>soft</code>).</td></tr>
-<tr><td>Pressed</td><td>In <code>soft</code>, an unselected row takes <code>--ds-background-neutral-pressed</code> and a selected row takes <code>--ds-background-selected-pressed</code>.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the box (or around the row in <code>soft</code> and <code>tile</code>), for keyboard focus only. The box inside it does not change.</td></tr>
-<tr><td>Selected</td><td><code>--ds-background-selected-bold</code> fill and <code>--ds-border-selected</code> edge; the check is <code>--ds-icon-inverse</code>. In <code>soft</code>, <code>--ds-background-selected</code> fill, 1px <code>--ds-border-selected</code> edge, and a trailing check in <code>--ds-icon-selected</code>.</td></tr>
-<tr><td>Mixed</td><td>The same fill and edge as selected; the mark is a dash in <code>--ds-icon-inverse</code> (or <code>fa-solid fa-minus</code> in <code>--ds-icon-selected</code> in <code>soft</code>).</td></tr>
-<tr><td>Invalid</td><td>The unselected box or tile takes <code>--ds-border-danger</code> (in <code>soft</code>, both unselected and selected rows take <code>--ds-border-danger</code>).</td></tr>
-<tr><td>Read-only</td><td>Full contrast, in the tab order, <code>aria-readonly</code>, no hover; an unchecked box takes the <code>--ds-background-neutral</code> fill. Ignores clicks and Space. In <code>soft</code>, a checked row keeps its selected fill, edge and trailing check.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge, <code>--ds-icon-disabled</code> mark. Out of the tab order. In <code>soft</code>, the row takes the disabled fill and edge, with the check in <code>--ds-icon-disabled</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -210,6 +183,93 @@ Use `Checkbox` when a person needs to select one or more options from a list of 
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Checkbox` for picking one or more related options, or confirming a setting before it applies. People choose many options, or none, from a short list they can see whole.
+
+<DoDontPair
+    doExample={<Checkbox label="I agree to the tutor code of conduct" />}
+    doCaption="Name the agreement in the label."
+    dontExample={<Checkbox label="Yes" />}
+    dontCaption="Don't use a label that hides what is accepted."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Box.** A 16 square with a 1px edge in `plain`, `card` and `tile`. Selected, it fills and shows a thin check with round ends. Mixed, it shows a dash of the same weight.
+2. **Label.** 14/20 text beside the box in a 24 row. It names the checkbox. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
+3. **Description.** Optional 12/16 text under the label that describes the choice. It does not name it.
+
+The appearance changes what surrounds the parts:
+
+- `plain` draws the box and label inline.
+- `card` wraps them in a bordered surface row.
+- `soft` draws a `--ds-background-neutral` row without a checkbox box. Use it for the majority selection type in a choice flow. The minority selection type keeps its visible box.
+- A selected `soft` row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge and a trailing `fa-solid fa-check` icon.
+- `soft` hides the box visually but keeps native checkbox semantics, keyboard navigation and form submission.
+- `tile` draws a 224px pictured card with the checkbox at the top end.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td><code>--ds-background-input</code> fill with a <code>--ds-border-input</code> edge; in <code>soft</code>, <code>--ds-background-neutral</code> fill with no border.</td></tr>
+<tr><td>Hovered</td><td>Unselected: <code>--ds-background-input-hovered</code> with a <code>--ds-border-brand</code> edge (or <code>--ds-background-neutral-hovered</code> in <code>soft</code>). Selected: the hovered step of the selected bold fill (or <code>--ds-background-selected-hovered</code> in <code>soft</code>).</td></tr>
+<tr><td>Pressed</td><td>In <code>soft</code>, an unselected row takes <code>--ds-background-neutral-pressed</code> and a selected row takes <code>--ds-background-selected-pressed</code>.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the box (or around the row in <code>soft</code> and <code>tile</code>), for keyboard focus only. The box inside it does not change.</td></tr>
+<tr><td>Selected</td><td><code>--ds-background-selected-bold</code> fill and <code>--ds-border-selected</code> edge; the check is <code>--ds-icon-inverse</code>. In <code>soft</code>, <code>--ds-background-selected</code> fill, 1px <code>--ds-border-selected</code> edge, and a trailing check in <code>--ds-icon-selected</code>.</td></tr>
+<tr><td>Mixed</td><td>The same fill and edge as selected; the mark is a dash in <code>--ds-icon-inverse</code> (or <code>fa-solid fa-minus</code> in <code>--ds-icon-selected</code> in <code>soft</code>).</td></tr>
+<tr><td>Invalid</td><td>The unselected box or tile takes <code>--ds-border-danger</code> (in <code>soft</code>, both unselected and selected rows take <code>--ds-border-danger</code>).</td></tr>
+<tr><td>Read-only</td><td>Full contrast, in the tab order, <code>aria-readonly</code>, no hover. An unchecked box takes the <code>--ds-background-neutral</code> fill. Ignores clicks and Space. In <code>soft</code>, a checked row keeps its selected fill, edge and trailing check.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge, <code>--ds-icon-disabled</code> mark. Out of the tab order. In <code>soft</code>, the row takes the disabled fill and edge, with the check in <code>--ds-icon-disabled</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A list of checkboxes under a shared legend and error</td><td><code>CheckboxGroup</code></td></tr>
+<tr><td>A setting that takes effect at once without submitting a form</td><td><code>Switch</code></td></tr>
+<tr><td>Only one answer from mutually exclusive choices</td><td><code>RadioGroup</code> or <code>Radio</code></td></tr>
+<tr><td>A long list of multi-select options</td><td><code>Select</code> with <code>multiple</code></td></tr>
+<tr><td>A rows-by-columns matrix of checkboxes</td><td><code>ChoiceGrid</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -218,25 +278,18 @@ Use `Checkbox` when a person needs to select one or more options from a list of 
 
 ### Reserve choice tiles for one big question with two to four pictured options.
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists, and sets of five or more options, in `plain` or `card`.
 
 <DoDontPair
     doExample={<FigureRow gap="lg"><Checkbox label="Mastering content" description="Concept fluency." appearance="tile" defaultChecked /><Checkbox label="Student advocacy" description="Self-advocacy skills." appearance="tile" /></FigureRow>}
-    doCaption="Two described tiles, each with its checkbox at the top end, for one focal question."
+    doCaption="Use two described tiles, each with a checkbox, for one focal question."
     dontExample={<FigureRow gap="lg"><Checkbox label="Monday" appearance="tile" /><Checkbox label="Tuesday" appearance="tile" /><Checkbox label="Wednesday" appearance="tile" /></FigureRow>}
-    dontCaption="Bare one-word options drawn as tiles."
+    dontCaption="Don't draw bare one-word options as tiles."
 />
 
 ### Say what is being agreed to.
 
-The label states the commitment in a full phrase. "Yes" or "OK" hides what the person is accepting.
-
-<DoDontPair
-    doExample={<Checkbox label="I agree to the tutor code of conduct" />}
-    doCaption="The label names the agreement."
-    dontExample={<Checkbox label="Yes" />}
-    dontCaption="The label says nothing about what is accepted."
-/>
+State the commitment in a full phrase. "Yes" or "OK" hides what the person is accepting.
 
 ### Keep the label beside the box, in sentence case.
 
@@ -244,47 +297,53 @@ Sentence case reads as a statement. All caps and a trailing period read as a war
 
 <DoDontPair
     doExample={<Checkbox label="Email me session reminders" />}
-    doCaption="Sentence case, no period."
+    doCaption="Write sentence case with no period."
     dontExample={<Checkbox label="EMAIL ME SESSION REMINDERS." />}
-    dontCaption="All caps with a period."
+    dontCaption="Don't use all caps or a period."
 />
 
 ### Keep each label to one line.
 
-A checkbox lines up with the first line of its label, however many lines follow. Keep each label short so a list of choices is easy to scan.
+A checkbox lines up with the first line of its label, however many lines follow. Short labels keep a list of choices easy to scan.
 
 <DoDontPair
     doExample={<Checkbox label="Remind me by email" />}
-    doCaption="One short line."
+    doCaption="Keep the label to one short line."
     dontExample={<Checkbox label="Remind me by email the evening before every session and again an hour before it starts" />}
-    dontCaption="A label that wraps into a paragraph."
+    dontCaption="Don't let a label wrap into a paragraph."
 />
 
 ### Name the choice, not the instruction.
 
+Write what the person gets, not what to do with the box.
+
 <DoDontPair
     doExample={<Checkbox label="Email me a summary" />}
-    doCaption="The label names the choice."
+    doCaption="Name the choice in the label."
     dontExample={<Checkbox label="Check this box for a summary" />}
-    dontCaption="The label tells the person what to do with the box."
+    dontCaption="Don't tell people what to do with the box."
 />
 
 ### Explain an invalid box; do not disable it.
 
+A disabled box cannot be reached, so people never learn what is wrong.
+
 <DoDontPair
     doExample={<Checkbox label="I accept the terms" invalid />}
-    doCaption="The invalid box keeps full contrast and stays in the tab order."
+    doCaption="Keep the invalid box at full contrast and in the tab order."
     dontExample={<Checkbox label="I accept the terms" invalid disabled />}
-    dontCaption="A disabled box cannot be tabbed to."
+    dontCaption="Don't disable it; a disabled box cannot be tabbed to."
 />
 
 ### Use read-only for fixed answers and disabled for unavailable ones.
 
-`readOnly` shows an answer that cannot be changed: the box stays in the tab order at full contrast with no hover (`aria-readonly`), ignores clicks and Space, and takes the neutral fill when unchecked. `disabled` removes it from the tab order and grays it when a prerequisite on the same screen is unmet. Put the reason in `description`, which stays at full contrast, never a tooltip. When it blocks the main action or several boxes, add a warning `SectionMessage` above that says how to turn them on. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Use `readOnly` for an answer that cannot be changed. The box stays in the tab order at full contrast, with no hover. It sets `aria-readonly`, ignores clicks and Space, and takes the neutral fill when unchecked.
+
+Use `disabled` when a prerequisite on the same screen is unmet. It grays the box and removes it from the tab order. Put the reason in `description`, never a tooltip; it stays at full contrast. When the box blocks the main action, or several boxes are disabled, add a warning `SectionMessage` above. Say there how to turn them on. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 ### Keep extra detail in `description`.
 
-`description` renders under the label and is wired with `aria-describedby`, so it is read after the name.
+It renders under the label. `aria-describedby` wires it, so screen readers read it after the name.
 
 ### Pick controlled or uncontrolled and stay there.
 
@@ -299,11 +358,11 @@ A checkbox lines up with the first line of its label, however many lines follow.
 
 ### Treat `isIndeterminate` as display only.
 
-The underlying value is still checked or unchecked. Clicking a mixed box resolves it like any other, so it cannot be used as a third stored value.
+The underlying value is still checked or unchecked. A click on a mixed box resolves it like any other. Do not use it as a third stored value.
 
 ### Let a `Checkbox` label longer than its line wrap.
 
-The box keeps its size, level with the first line of the label, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The box keeps its size, level with the first line of the label. The label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -330,11 +389,13 @@ The box keeps its size, level with the first line of the label, and the label is
 
 ## Accessibility
 
-- **Label association.** The component derives an id for the input and label automatically; pass `aria-label` only when there is no visible label.
-- **Do not disable a box that must stay reachable.** Use `invalid` with a message linked by `aria-describedby`, so a screen reader user hears why the option cannot be chosen. Include an error message for a required or invalid box, for example "Select an option".
-- **`required` sets `aria-required` on the checkbox**, whether or not `labelMarker="required"` is shown for a minority required field.
-- **`isIndeterminate` is set on the DOM node** and announced as "mixed".
-- **Keyboard.** `Space` toggles the focused checkbox; `Enter` does not. Keyboard focus is a 2px ring on `--ds-border-focused`, 2px off the box; pointer focus draws none.
+- **Label association.** The component creates an id for the input and label. Pass `aria-label` only when there is no visible label.
+- **Reachability.** Do not disable a box that must stay reachable. Use `invalid` with a message linked by `aria-describedby`, so screen reader users hear why.
+- **Errors.** Give a required or invalid box an error message, for example "Select an option".
+- **Required.** `required` sets `aria-required`, with or without `labelMarker="required"` for a minority required field.
+- **Mixed.** `isIndeterminate` is set on the DOM node and announced as "mixed".
+- **Keyboard.** `Space` toggles the focused checkbox; `Enter` does not.
+- **Focus.** Keyboard focus shows the ring. Pointer focus draws none.
 
 </div>
 

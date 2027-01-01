@@ -18,9 +18,11 @@ Also asked as: onboarding, feature tour, coach mark, new feature highlight, walk
 
 ## Usage
 
-Use `Spotlight` to point out one feature the first time someone can use it:
-a new button, a changed control, a place to start. It is a single step or a
-short, explicit sequence with a `stepCount`, not an ongoing help system.
+Use `Spotlight` for pointing out one feature the first time someone can use it, such as a new button, a changed control or a place to start.
+Keep it to a single step or a short, numbered tour, not ongoing help.
+
+Do: Write a short headline and a one-sentence body.
+Don't: Don't open with a greeting and a paragraph.
 
 ## Motion
 
@@ -35,64 +37,45 @@ Spotlight reads these motion tokens and no literal duration or curve.
 
 - For a message that stays in the page until resolved, use `SectionMessage`.
 - For a short label on hover or focus over a control, use `Tooltip`.
-- For an interactive anchored overlay with arbitrary content, use `Popup`.
+- For an interactive anchored overlay with any content, use `Popup`.
 
 ## Best practices
 
 ### Name the feature in a Spotlight, then say what to do. {#name-the-feature-in-a-spotlight-then-say-what-to-do}
 
-A headline names the thing; the body is one sentence.
-
-Do: Short headline, one-sentence body.
-Don't: A greeting and a paragraph.
+The headline names the feature. The body is one sentence.
 
 ### Show a Spotlight step count only in a tour. {#show-a-spotlight-step-count-only-in-a-tour}
 
-One step alone has nothing to count.
+A single step has nothing to count.
 
-Do: Step count in a multi-step tour.
-Don't: Step count on a single tip.
+Do: Show the step count in a tour with several steps.
+Don't: Don't count the steps of a single tip.
 
 ### Keep the secondary Spotlight action quieter than the primary. {#keep-the-secondary-spotlight-action-quieter-than-the-primary}
 
-The primary action leads as the filled action; the secondary is the outlined one.
-Either `SpotlightAction` can take `href` to navigate.
+The primary action is filled and the secondary is outlined. Either can take an `href` to navigate.
 
-Do: The outlined secondary next to the filled primary.
-Don't: Two filled, competing buttons.
+Do: Pair an outlined secondary with a filled primary.
+Don't: Don't set two filled buttons against each other.
 
 ### Wrap the target and the spotlight in one `SpotlightProvider`. {#wrap-the-target-and-the-spotlight-in-one-spotlightprovider}
 
-`SpotlightTarget` and `Spotlight` share an anchor through context, so both
-need to sit inside the same provider. Pass `target` directly only when the
-anchor comes from outside that tree.
-
-```jsx
-<SpotlightProvider>
-    <SpotlightTarget>
-        <Button text="Create" />
-    </SpotlightTarget>
-    <Spotlight headline="Create a new board" onOpenChange={(open) => !open && setSeen(true)}>
-        Start a new board from here.
-    </Spotlight>
-</SpotlightProvider>
-```
+Both need the same provider to share an anchor. Pass `target` directly only when the anchor comes from outside it.
 
 ### Dismiss a Spotlight once, and remember that it was seen. {#dismiss-a-spotlight-once-and-remember-that-it-was-seen}
 
-`open` is yours to control. Store whatever "seen" state applies, such as a
-user preference or a session flag, so the same spotlight does not reopen on
-every visit.
+You control `open`. Store a "seen" value, such as a user preference or session flag, so it does not reopen on every visit.
 
 ## Accessibility
 
-- **A dialog, not a tooltip.** The spotlight is a `Popup` with a title and a
-  description, read together when it opens.
-- **The dismiss control is the first focusable element.** Tab reaches it
-  before the body or the actions, so closing never requires finding the
-  target again.
-- **Escape closes it.** Dismissing with Escape or the close button calls
-  `onOpenChange`.
+| Key | Result |
+| --- | --- |
+| `Tab` | Reaches the dismiss button first, before the body or actions. |
+| `Escape` | Closes the spotlight and calls `onOpenChange`, as the dismiss button does. |
+
+- **A dialog, not a tooltip.** The spotlight is a `Popup` with a title and a description, read together when it opens.
+- **No hunting to close.** Closing never requires finding the target again.
 
 ## Related
 
@@ -103,27 +86,43 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Parts
 
-1. **Target.** `SpotlightTarget` wraps the element the spotlight points at and
-   shares its anchor with the `Spotlight` through a `SpotlightProvider`.
+1. **Target.** The element the spotlight points at, wrapped in `SpotlightTarget`.
 2. **Headline.** The dialog title, read first.
-3. **Dismiss.** The shared `CloseButton` in its `inverse` tone, in the header, the dialog's first focusable element. `dismissible={false}` leaves it out.
+3. **Dismiss.** The inverse `CloseButton` in the header, first to take focus. `dismissible={false}` leaves it out.
 4. **Media.** An optional image above the body.
 5. **Body.** The `children` text.
 6. **Step count.** A short label like "1 of 3".
-7. **Actions.** A secondary and a primary `SpotlightAction`, the secondary first. Each takes `onClick`, or `href` to render a link.
+7. **Actions.** The secondary `SpotlightAction` comes first, then the primary. With an `href` an action is a link; otherwise it is a button.
 
-The step count and the actions share a footer. With neither, there is no footer and the spotlight ends at the pad under the body.
+The step count and actions share a footer. With neither, the spotlight ends below the body.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | Popup on the brand bold fill with inverse text. |
+| Rest | Popup on the brand bold fill with an inverse headline and text. |
 | Hovered | Dismiss takes the inverse hovered layer. |
 | Pressed | Dismiss takes the inverse pressed layer. |
 | Focused | Dismiss and actions show the inverse focus ring; see Border. With neither, the spotlight itself takes focus and shows no ring. |
 | Disabled | Not supported. |
 | Dismissed | The popup closes and `onOpenChange` fires. |
+
+## Setup
+
+```jsx
+import { Button, Spotlight, SpotlightProvider, SpotlightTarget } from '@/components';
+
+<SpotlightProvider>
+    <SpotlightTarget>
+        <Button text="Create" />
+    </SpotlightTarget>
+    <Spotlight headline="Create a new board" onOpenChange={(open) => !open && setSeen(true)} open={!seen}>
+        Start a new board from here.
+    </Spotlight>
+</SpotlightProvider>
+```
+
+`SpotlightTarget` and `Spotlight` share an anchor through context, so no ref is wired by hand. Pass `target` only when the anchor comes from outside the provider.
 
 ### Tokens
 
@@ -150,30 +149,33 @@ The step count and the actions share a footer. With neither, there is no footer 
 
 ## Examples
 
-- **Step in a tour** (Behavior). A headline, a step count and two actions, anchored below the target button.
-- **With media** (Behavior). media adds an image or illustration above the body.
-- **No footer** (Behavior). With no step count and no action, the spotlight ends under the body.
-- **Primary action** (Behavior). SpotlightAction appearance primary: the overlay surface on the brand ground.
-- **Secondary action** (Behavior). SpotlightAction appearance secondary: an inverse outline.
-- **Link action** (Behavior). A SpotlightAction with href renders as a link; without it, a button.
-- **Rest** (State). The popup on the brand bold ground with an inverse headline.
+- **Step in a tour** (Behavior). Use a step count and two actions for each step of a tour.
+- **With media** (Behavior). Add an image or illustration above the body when a picture explains the feature.
+- **No footer** (Behavior). Leave out the step count and actions for a tip people only close.
+- **Primary action** (Behavior). Use the filled primary action for the main next step.
+- **Secondary action** (Behavior). Use the outlined secondary action for the quieter choice.
+- **Link action** (Behavior). Give an action an href when it opens another page.
+- **Rest** (State). The spotlight is open and nothing in it is pointed at or focused.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `target` | object or func | — | The anchor element, when not read from the nearest SpotlightProvider's SpotlightTarget. |
+| **Options**: what you set | | | |
 | `placement` | enum | `'bottom'` | — |
-| `headline` | node | — | — |
 | `children` | node | — | — |
+| `target` | object or func | — | The anchor element, when not read from the nearest SpotlightProvider's SpotlightTarget. |
+| `headline` | node | — | — |
 | `media` | node | — | — |
 | `stepCount` | node | — | — |
 | `primaryAction` | node | — | A `SpotlightAction`, rendered after `secondaryAction`. |
 | `secondaryAction` | node | — | — |
 | `dismissible` | bool | `true` | — |
-| `onOpenChange` | func | — | Called with `(open, details)` when the spotlight asks to close: its Dismiss button, Escape or a press outside. `open` is `false`; `details` holds the `reason` and the `event`. |
-| `open` | bool | `true` | Controls whether the spotlight is open. |
 | `className` | string | — | — |
+| **State**: how it is now | | | |
+| `open` | bool | `true` | Controls whether the spotlight is open. |
+| **Events**: what changes it | | | |
+| `onOpenChange` | func | — | Called with `(open, details)` when the spotlight asks to close: its Dismiss button, Escape or a press outside. `open` is `false`; `details` holds the `reason` and the `event`. |
 
 ## Variants
 

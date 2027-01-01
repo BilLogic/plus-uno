@@ -9,34 +9,35 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Breadcrumb](Breadcrumb/index.md)** — Use `Breadcrumb` when a page sits inside a hierarchy the user needs to see and climb — a student inside a cohort inside a program, a lesson inside a unit. It answers two questions at once: where am I, and what is one level up. When the hierarchy is one level deep, a single "Back to X" `Link` says the same thing with less furniture.
+- **[Breadcrumb](Breadcrumb/index.md)** — Use `Breadcrumb` for a page inside a hierarchy that people need to see and climb. Examples are a student inside a cohort inside a program, or a lesson inside a unit. It answers where am I, and what is one level up.
+  - For a one-level return such as a Back to X line, use `Link`.
   - For progress through a sequence of steps, use `ProgressTracker`.
   - For moving between sibling views of the same subject, use `Tabs`.
-  - For a persistent hierarchy the user browses rather than retraces, use `Sidebar`.
-- **[CommandMenu](CommandMenu/index.md)** — Use `CommandMenu` where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path. No PLUS screen uses it yet.
+  - For a persistent hierarchy that people browse rather than retrace, use `Sidebar`.
+- **[CommandMenu](CommandMenu/index.md)** — Use `CommandMenu` for repeating a few tasks or jumping between pages many times a day, from the keyboard. No PLUS screen uses it yet.
   - For finding a record on the current page, use `SearchField`.
   - For a short list of actions tied to one item or button, use `DropdownMenu`.
   - For choosing one value in a form field, use `Select`.
-- **[Link](Link/index.md)** — Use `Link` for navigation inside a sentence or a block of text — "see the session report," "view the full report." `Link`'s appearances are for inline text, not for a control that stands on its own.
+- **[Link](Link/index.md)** — Use `Link` for navigation inside a sentence or a block of text, such as "see the session report" or "view the full report". Its appearances suit inline text, not a control that stands alone.
   - For a standalone navigation action styled like a button, use `LinkButton`.
-  - For an action that triggers in-page behavior rather than navigating to a URL, use `Button`.
+  - For an action that changes the page instead of going to a URL, use `Button`.
   - For a trail of links showing where a page sits in a hierarchy, use `Breadcrumb`.
-- **[NavigationMenu](NavigationMenu/index.md)** — Use `NavigationMenu` in the top header of a public PLUS site, where visitors move between overview pages and topic groups. No PLUS screen uses it yet.
+- **[NavigationMenu](NavigationMenu/index.md)** — Use `NavigationMenu` for the top header of a public PLUS site, where visitors move between overview pages and topic groups. No PLUS screen uses it yet.
   - For navigation that stays on screen inside the PLUS app, use `Sidebar`.
   - For switching views of one subject on the same page, use `Tabs`.
   - For a menu of actions rather than site links, use `DropdownMenu`.
   - For a single link inside a sentence, use `Link`.
-- **[Pagination](Pagination/index.md)** — Use `Pagination` when a list is split into numbered pages and the user needs to move between them or jump to a known one — admin tables of sessions, students, tutors. Pass `page` and `onPageChange` to hold the page yourself, or `defaultPage` to let the row hold its own. `pageCount` is required.
+- **[Pagination](Pagination/index.md)** — Use `Pagination` for a list split into numbered pages, such as admin tables of sessions, students or tutors. People move between pages or jump to a known one.
   - For a step-by-step workflow rather than pages of results, use `ProgressTracker`.
   - For a bounded list that scrolls inside a fixed region, use `ScrollBar`.
-- **[Sidebar](Sidebar/index.md)** — Use `Sidebar` for the app's main areas. `Sidebar` (`@/components`) fills the rail from the role's config (`user`), and a prototype passes `groups` to add or override its own areas by `id` while keeping the role's navigation. The Frame decides whether it docks, collapses or floats; this page covers what is inside it. Every default Frame passes one, `sidebar={<Sidebar user activeId />}`, even when the brief names no navigation: see Frame.
+- **[Sidebar](Sidebar/index.md)** — Use `Sidebar` for the app's main areas. The Frame decides whether it docks, collapses or floats; this page covers what is inside it. Every default Frame shows one, even when the brief names no navigation: see Frame.
   - For switching between views of a single subject inside a page, use `Tabs`.
   - For showing position inside a deep hierarchy above the page title, use `Breadcrumb`.
-- **[Tabs](Tabs/index.md)** — Use `Tabs` for the tab bar that switches between sibling views on the same page — a student's Overview / Sessions / Progress, or the sections of an admin page. Compose it from `Tabs.Tab` children, and declare a `Tabs.Panel` alongside each one when the tab's content should be owned by the component rather than rendered separately.
-  - For navigating to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
-  - For a long list of options or one that grows with the data, use `Select`.
+- **[Tabs](Tabs/index.md)** — Use `Tabs` to switch between sibling views on one page. Examples are a student's Overview, Sessions and Progress, or the sections of an admin page.
+  - For going to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
+  - For a long or growing list of options, use `Select`.
   - For a second-level choice inside a view, use `PopupSelect` as a quick filter after Search.
-  - For filtering a list rather than switching between views, use `FilterMenu` or `RadioGroup`.
+  - For filtering a list rather than switching views, use `FilterMenu` or `RadioGroup`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|

@@ -18,7 +18,7 @@ Also asked as: reorder a tree, outline editor, nest items, drag to nest.
 
 ## Usage
 
-No PLUS screen uses `SortableTree` yet. It fits an outline people arrange, such as the sections of a handbook or the lessons in a course.
+Use `SortableTree` for an outline people arrange and re-nest, such as handbook sections or course lessons. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -30,14 +30,14 @@ SortableTree reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a flat list people put in order, use `SortableList`.
-- For nested items people pick or check, use `Tree`.
+- For a flat list that people put in order, use `SortableList`.
+- For nested items that people pick or check, use `Tree`.
 
 ## Best practices
 
 ### Save the whole order. {#save-the-whole-order}
 
-`onItemsChange` reports every item, nested as it now is.
+Store what `onItemsChange` reports. It holds every item, nested as it now is.
 
 ### Lock what must stay. {#lock-what-must-stay}
 
@@ -46,7 +46,17 @@ Mark an item `disabled` when it cannot be picked up. Others still move past it.
 ## Accessibility
 
 - **Announcements.** A screen reader hears the level, parent and position of a held item at each step.
-- **Instructions.** The tree is described by a line that says which keys move an item.
+- **Instructions.** A line describing the tree says which keys move an item.
+
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Up and Down Arrow | Move between rows. |
+| Space or Enter | Pick up the item, or drop it. |
+| Up and Down Arrow on a held item | Move it between rows. |
+| Left and Right Arrow on a held item | Move it out a level or in one. |
+| Escape or Tab | Put it back. |
 
 ## Related
 
@@ -61,15 +71,20 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 2. **Handle.** Shows that the row can be dragged. The whole row drags.
 3. **Label.** Name of the item.
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| Up and Down Arrow | Move between rows. |
-| Space or Enter | Pick up the item, or drop it. |
-| Up and Down Arrow on a held item | Move it between rows. |
-| Left and Right Arrow on a held item | Move it out a level or in one. |
-| Escape or Tab | Put it back. |
+```jsx
+import { SortableTree } from '@/components';
+
+<SortableTree
+    label="Handbook sections"
+    defaultItems={[
+        { value: 'work', label: 'How we work', children: [{ value: 'hours', label: 'Session hours' }] },
+        { value: 'leave', label: 'Time off' },
+    ]}
+    onItemsChange={saveOutline}
+/>
+```
 
 ### Tokens
 
@@ -82,19 +97,22 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Examples
 
-- **A picked-up item** (State). The item and its children lift together until dropped.
-- **Disabled** (State). Nothing can be moved.
+- **A picked-up item** (State). When an item is picked up, it and its children lift together until dropped.
+- **Disabled** (State). Use it when nothing can be moved.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `items` | arrayOf | — | Controlled nested items, in order. |
-| `defaultItems` | arrayOf | — | First items when uncontrolled. |
-| `onItemsChange` | func | — | Called with `(items, details)` after a move, with the items nested in their new order. |
 | `label` | string (required) | — | Accessible name of the tree. |
-| `disabled` | bool | `false` | Nothing can be moved. |
+| `defaultItems` | arrayOf | — | First items when uncontrolled. |
 | `className` | string | `''` | Additional class name on the wrapper. |
+| **State**: how it is now | | | |
+| `disabled` | bool | `false` | Nothing can be moved. |
+| **Events**: what changes it | | | |
+| `onItemsChange` | func | — | Called with `(items, details)` after a move, with the items nested in their new order. |
 
 ## Behavior
 

@@ -6,6 +6,7 @@ import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import IconButton, { ICON_BUTTON_APPEARANCES } from './IconButton';
 import { expectFocusRing, expectHovered, expectNoEdge, expectPressed, expectSelectedDisabled } from '@/storybook-docs/lib/button-states.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inline-xl)', alignItems: 'center' };
 const title = (name) => name.charAt(0).toUpperCase() + name.slice(1);
@@ -18,7 +19,7 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(IconButton, {
         icon: { control: 'text', table: { category: 'Content' } },
         label: { control: 'text', table: { category: 'Content' } },
         appearance: { control: 'select', options: ICON_BUTTON_APPEARANCES, table: { category: 'Design' } },
@@ -29,7 +30,7 @@ export default {
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         isLoading: { control: 'boolean', table: { category: 'Behavior' } },
         onClick: { table: { disable: true } },
-    },
+    }),
     args: { icon: 'pen', label: 'Edit page', appearance: 'default', spacing: 'default', shape: 'default' },
 };
 

@@ -18,9 +18,9 @@ Also asked as: saved setting, remember view, list or grid.
 
 ## Usage
 
-Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
+Use `Preferences` for a choice a person should find as they left it: list or grid, or how dense a table is. The choice is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
 
-A choice kept on the server is saved with the rest of the account, and one that lasts only while the screen is open stays in component state.
+A choice kept on the server is saved with the rest of the account. One that lasts only while the screen is open stays in component state.
 
 ## Motion
 
@@ -32,7 +32,7 @@ Preferences reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For light or dark, use `ThemeControl`.
+- For a light or dark choice, use `ThemeControl`.
 
 ## Best practices
 
@@ -47,6 +47,9 @@ Declare the array outside the component.
 ## Accessibility
 
 - **No announcement of its own.** The control that changes a choice says what changed.
+### Keyboard
+
+- **No keys of its own.** The controls inside it keep their keys.
 
 ## Related
 
@@ -56,13 +59,27 @@ Same group: `ScrollBar` · `Separator` · `SplitView` · `VisuallyHidden`
 
 ## Parts
 
-1. **Wrapper.** Carries each choice as a data attribute.
+1. **Wrapper.** Carries each choice as a data attribute and draws nothing of its own.
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| None of its own | The controls inside it keep their keys. |
+```jsx
+import { Button, Preferences, createSavedPreference, usePreference } from '@/components';
+
+const view = createSavedPreference({ name: 'view', values: ['list', 'grid'] });
+const PREFERENCES = [view];
+
+function ViewSwitch() {
+    const { value } = usePreference(view);
+    return <Button text={value} onClick={() => view.set(value === 'list' ? 'grid' : 'list')} />;
+}
+
+<Preferences preferences={PREFERENCES}>
+    <ViewSwitch />
+</Preferences>
+```
+
+Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`.
 
 ### Tokens
 
@@ -74,8 +91,9 @@ Same group: `ScrollBar` · `Separator` · `SplitView` · `VisuallyHidden`
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `preferences` | arrayOf (required) | — | The choices to show, each from `createSavedPreference`. Keep the array stable. |
+| **Options**: what you set | | | |
 | `children` | node | — | The part of the page that follows the choices. |
+| `preferences` | arrayOf (required) | — | The choices to show, each from `createSavedPreference`. Keep the array stable. |
 | `className` | string | — | Class name on the wrapper. |
 
 ## Behavior

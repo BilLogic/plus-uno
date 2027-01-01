@@ -16,15 +16,18 @@
 
 ## Usage
 
-Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust: an AI flag, a Highlights candidate, a Feedback item or a lesson suggested by a review. It says who suggested the item and, once a supervisor has decided, what they did with it. The mark stays after the decision, so an edit never erases where an item came from.
+Use `ProvenanceIndicator` on any item a person did not write alone and may need to trust. That covers AI flags, Highlights candidates, Feedback items and review-suggested lessons. After a supervisor decides, it also says what they did.
+
+Do: Keep the source and show the approval beside it.
+Don't: Don't relabel an approved AI item as a supervisor's own.
 
 ### Source guidance
 
 | Source | When to use |
 | --- | --- |
-| AI | The default. The AI suggested it. Reads "AI", announced as "Suggested by AI". |
-| Research team | The Research team suggested it. Reads "Research team", announced as "Suggested by the Research team". |
-| Supervisor | A supervisor wrote it. Reads "Supervisor", announced as "Suggested by your supervisor". It never carries a decision note. |
+| AI | The AI suggested it. The default. |
+| Research team | The Research team suggested it. |
+| Supervisor | A supervisor wrote it. |
 
 ## Alternatives
 
@@ -36,17 +39,14 @@ Use `ProvenanceIndicator` on any item a person did not write alone and may need 
 
 ### Keep the source after a decision. {#keep-the-source-after-a-decision}
 
-An approved or edited item still says who suggested it.
-
-Do: The source with the approval beside it.
-Don't: An AI item relabeled as a supervisor's own once approved.
+An approved or edited item still says who suggested it. An edit never erases where an item came from.
 
 ### Leave the note off a supervisor's own suggestion. {#leave-the-note-off-a-supervisor-s-own-suggestion}
 
 Nobody approves their own words, so a supervisor source shows no note.
 
-Do: The source alone.
-Don't: A supervisor's name on a Research-team item that was edited.
+Do: Show the supervisor's source alone.
+Don't: Don't put a supervisor's name on an edited Research team item.
 
 ## Accessibility
 
@@ -73,6 +73,16 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Approved | A success "Supervisor approved" note beside the source. |
 | Edited | An info "Supervisor edited" note beside the source. |
 
+## Setup
+
+```jsx
+import { ProvenanceIndicator } from '@/components';
+
+<ProvenanceIndicator source="ai" decision="approved" />
+```
+
+`source` defaults to `ai`, and `decision` to `none`.
+
 ### Tokens
 
 | Part | Token |
@@ -89,20 +99,22 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 ## Examples
 
-- **Sources** (Appearance). The AI is a Tag led by the generate icon, the Research team a team Tag and a supervisor a person Tag.
-- **Named** (Content). `name` replaces "Research team" or "Supervisor" with the team's or the person's own name.
-- **Decisions** (Behavior). An approved or edited item keeps its source and gains a note beside it.
-- **A supervisor's own suggestion** (Behavior). It never shows a decision note, whatever `decision` says.
+- **Sources** (Appearance). Use it to say whether the AI, the Research team or a supervisor suggested the item.
+- **Named** (Content). Use `name` to replace "Research team" or "Supervisor" with their own name.
+- **Decisions** (Behavior). Shows an approved or edited item, which keeps its source and gains a note.
+- **A supervisor's own suggestion** (Behavior). Shows that a supervisor's own suggestion never gets a note, whatever `decision` says.
 - **Rest** (State). A label, not a control, so rest is its one state.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `source` | enum | `'ai'` | Who suggested the item: the AI, the Research team or a supervisor. |
-| `decision` | enum | `'none'` | What a supervisor did with it: nothing yet, approved it or edited it. A supervisor's own suggestion never shows one. |
 | `name` | string | — | The team's or supervisor's own name, in place of "Research team" or "Supervisor". Ignored for the AI. |
 | `className` | string | `''` | Extra class names added to the indicator beside the component's own. |
+| **State**: how it is now | | | |
+| `decision` | enum | `'none'` | What a supervisor did with it: nothing yet, approved it or edited it. A supervisor's own suggestion never shows one. |
 
 ## Variants
 

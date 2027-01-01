@@ -18,10 +18,10 @@ Also asked as: counter, unread count, numeric badge, count.
 
 ## Usage
 
-Use `CountTag` for a number on its own: unread messages on a nav item, results on a
-tab, errors in a section header, a notification on a bell. It is always `16` tall,
-including inside `Button`, `Tabs`, `Sidebar` rows, `StatusTag` (`trailingMetric`)
-and selectable `Tag` (`trailingMetric`).
+Use `CountTag` for a number on its own: unread messages, tab results, section errors or a bell notification. It stays `16` tall inside `Button`, `Tabs`, `Sidebar` rows, `StatusTag` and selectable `Tag` (`trailingMetric`).
+
+Do: Keep counts subtle neutral, with bold only where action is needed now.
+Don't: Don't bold every item; when every count shouts, none does.
 
 ## Alternatives
 
@@ -37,44 +37,34 @@ and selectable `Tag` (`trailingMetric`).
 
 Subtle neutral is the default. Bold asks for action now, so use at most one bold count per area.
 
-Do: Subtle neutral by default, with bold only where something needs doing now.
-Don't: Bold on every item in a list: when every count shouts, none of them does.
-
 ### Let the component decide zero and overflow. {#let-the-component-decide-zero-and-overflow}
 
 It renders nothing at `value={0}` and caps past `max` with a `+`, so pass the raw number.
 
-Do: Pass the raw number: at zero the tag leaves the empty tab bare.
-Don't: Force a zero onto an empty tab, unless the zero is the news.
+Do: Pass the raw number; at zero the empty tab stays bare.
+Don't: Don't force a zero onto an empty tab unless zero is news.
 
 ### Show the bare number, and put the meaning in the label. {#show-the-bare-number-and-put-the-meaning-in-the-label}
 
-The tag shows the number alone, never words alongside it; `label="4 unread messages"` tells a screen reader what it counts.
+The tag shows the number alone, never words beside it. `label="4 unread messages"` tells a screen reader what it counts.
 
 ### Use inverse on filled buttons and dark surfaces. {#use-inverse-on-filled-buttons-and-dark-surfaces}
 
 Inverse is a solid ground in the surface color with subtle text, so it passes contrast on any fill. On a light surface use subtle.
 
-Do: Inverse on a filled, dark ground.
-Don't: Inverse on a light surface, where it barely separates from the page.
+Do: Use inverse on a filled, dark ground.
+Don't: Don't use inverse on a light surface; it barely separates.
 
 ### Give a dot a name. {#give-a-dot-a-name}
 
-A dot has no number, so `label` is its accessible name; without one it is announced as nothing.
+A dot has no number, so `label` is its accessible name. Without one it is announced as nothing.
 
 ## Accessibility
 
-- **A dot needs a name.** It has no number, so `label` is its accessible name,
-  exposed as an image with that name. Without one it is announced as nothing,
-  and the component warns in development.
-- **A label turns a digit into information.** "Messages 4" is ambiguous; with
-  `label="4 unread"` a screen reader hears "Messages 4 unread", while the tag
-  still shows 4.
-- **The count is not a control.** It is a `span` that sits inside buttons, tabs
-  and nav items; whatever is pressable is the thing around it.
-- **Contrast.** Subtle uses each appearance's text color, and bold warning uses the
-  warning inverse pair so it clears AA. Inverse clears AA on any bold fill, including
-  a primary button.
+- **Dot name.** A dot has no number, so `label` is its accessible name, exposed as an image. Without one it is announced as nothing, and the component warns in development.
+- **Meaning.** "Messages 4" is ambiguous. With `label="4 unread"` a screen reader hears "Messages 4 unread", while the tag still shows 4.
+- **Not a control.** It is a `span` inside buttons, tabs and nav items; the thing around it is what people press.
+- **Contrast.** Subtle uses each appearance's text color. Bold warning uses the warning inverse pair to clear AA. Inverse clears AA on any bold fill, including a primary button.
 
 ## Related
 
@@ -85,7 +75,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `DateTag` · `StatusTag` · `Tag` 
 ## Parts
 
 1. **Number.** The count in the body-sm size with tabular digits, hidden at 0 unless `showZero`, capped at `max` with a `+`.
-2. **Pill.** `16` tall, `24` wide at minimum, so one digit is a small rectangle and more digits grow it from the trailing edge.
+2. **Pill.** `16` tall and at least `24` wide, so one digit is a small rectangle and more digits grow it from the trailing edge.
 3. **Dot.** Presence without a number: an `8` circle that needs a `label` for its name.
 4. **Ring.** Optional, in the surface color, for a count pinned to the corner of an icon or an avatar.
 
@@ -97,6 +87,14 @@ Same group: `ChangeTag` · `CompetencyTag` · `DateTag` · `StatusTag` · `Tag` 
 | Hovered, pressed | None. It is a label, not a control; the thing around it is what responds. |
 | Focused | None. It is not in the tab order. |
 | Disabled | None. A label is never dimmed; a disabled thing is described by the control beside it. |
+
+## Setup
+
+```jsx
+import { CountTag } from '@/components';
+
+<CountTag value={unread} label={`${unread} unread messages`} />
+```
 
 ### Tokens
 
@@ -121,32 +119,34 @@ Same group: `ChangeTag` · `CompetencyTag` · `DateTag` · `StatusTag` · `Tag` 
 
 ## Examples
 
-- **Subtle, bold, inverse and dot** (Appearance). Subtle by default; `isBold` when it asks for action now; `isInverse` on filled buttons and dark surfaces; `isDot` for presence without a number.
-- **Appearances** (Appearance). Neutral, success, warning, danger, info and discovery, subtle and bold. Use an appearance only when the number carries it.
-- **Size** (Size and layout). Always 16 high and at least 24 wide, so one digit is a small rectangle and more digits grow the tag from the trailing edge.
-- **Ring** (Size and layout). `hasRing` adds a ring in the surface color, for a count pinned to an icon or an avatar.
-- **Max** (Behavior). `max` caps the number with a `+`. The default is 99.
-- **Zero** (Behavior). A count of 0 renders nothing, unless `showZero` is set.
-- **Labeled number** (Behavior). With `label`, a screen reader reads the number as information rather than a bare digit.
-- **Dot label** (Behavior). A dot needs `label`. Without one it warns in development.
-- **Rest** (State). The only state: a number in a near-square pill.
-- **Disabled** (State). Never dimmed.
+- **Subtle, bold, inverse and dot** (Appearance). Use subtle by default, `isBold` for action now, `isInverse` on filled buttons and dark surfaces, and `isDot` for presence.
+- **Appearances** (Appearance). Use neutral, success, warning, danger, info or discovery only when the number carries that meaning, subtle or bold.
+- **Size** (Size and layout). Every tag is 16 high and at least 24 wide, and more digits grow it from the trailing edge.
+- **Ring** (Size and layout). Use `hasRing` to add a surface-color ring to a count pinned on an icon or avatar.
+- **Max** (Behavior). `max` caps the number with a `+`, at 99 by default.
+- **Zero** (Behavior). A count of 0 renders nothing unless `showZero` is set.
+- **Labeled number** (Behavior). Add `label` so a screen reader hears information, not a bare digit.
+- **Dot label** (Behavior). Give a dot a `label`; without one it warns in development.
+- **Rest** (State). This is the only state: a number in a near-square pill.
+- **Disabled** (State). A count tag is never dimmed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | number or string | — | The number. Hidden at 0 (and below) unless `showZero`. Ignored by `isDot`. |
+| **Options**: what you set | | | |
+| `appearance` | enum | `'neutral'` | The intent. Use one only when the number carries it. |
+| `label` | string | — | The accessible name. Required for `isDot`; on a number it replaces the bare digits for screen readers. |
 | `max` | number | `99` | Above this the count shows `{max}+`. |
 | `showZero` | bool | `false` | Render a count of 0 instead of nothing. |
-| `appearance` | enum | `'neutral'` | The intent. Use one only when the number carries it. |
 | `isBold` | bool | `false` | The solid fill: asks for action now (at most one per area). |
 | `isInverse` | bool | `false` | A solid white countTag with dark text, for filled buttons and dark grounds. Always neutral. |
 | `isDot` | bool | `false` | Presence without a number. Needs `label`. |
 | `hasRing` | bool | `false` | A 2px ring in the page color, for a count pinned to the corner of an icon or avatar. |
-| `label` | string | — | The accessible name. Required for `isDot`; on a number it replaces the bare digits for screen readers. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |
+| **State**: how it is now | | | |
+| `value` | number or string | — | The number. Hidden at 0 (and below) unless `showZero`. Ignored by `isDot`. |
 
 ## Variants
 

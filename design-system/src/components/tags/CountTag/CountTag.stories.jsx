@@ -7,6 +7,7 @@ import { Button, Icon } from '@/components';
 import CountTag, { COUNT_TAG_APPEARANCES } from './CountTag';
 import { expectGroundUnder, expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `CountTag` — a number on its own, as a near-square countTag.
@@ -353,9 +354,9 @@ export const Interactive = {
         hasRing: false,
         label: '',
     },
-    argTypes: {
+    argTypes: groupArgTypes(CountTag, {
         appearance: { control: 'select', options: COUNT_TAG_APPEARANCES },
-    },
+    }),
     render: (args) => <CountTag {...args} label={args.label || (args.isDot ? 'Notification' : undefined)} />,
 };
 

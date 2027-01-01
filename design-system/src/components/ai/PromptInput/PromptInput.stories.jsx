@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { expect, fireEvent, fn, spyOn, userEvent, within, waitFor } from 'storybook/test';
 import { Button, Icon } from '@/components';
 import PromptInput from './PromptInput';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { heard } from '@/lib/heard';
 import { keys, type } from '@/lib/trustedInput';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
@@ -32,12 +33,12 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(PromptInput, {
         disabled: { control: 'boolean' },
         isLoading: { control: 'boolean' },
         placeholder: { control: 'text' },
         label: { control: 'text' },
-    },
+    }),
 };
 
 const wrap = { maxWidth: '480px' /* demo frame */ };

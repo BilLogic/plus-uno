@@ -20,7 +20,7 @@ Popup select: one list in a Popup, applied the moment a row is picked. - **One l
 
 ## Usage
 
-Use `PopupSelect` when one pick from one list immediately changes what the page shows, with no field and no Apply button:
+Use `PopupSelect` when one pick from one list changes what the page shows at once. It needs no field and no Apply button.
 
 - **A view switch** under page tabs, such as "Status: Upcoming" (pass `label` and no `trigger`).
 - **One filter** in a Section header, such as Subject (pass a `FilterButton` as `trigger`).
@@ -44,41 +44,41 @@ PopupSelect reads these motion tokens and no literal duration or curve.
 
 ### Line the menu up with its trigger's side. {#line-the-menu-up-with-its-trigger-s-side}
 
-Start-of-bar triggers open `bottom-start` and end-of-bar triggers open `bottom-end`, so the menu never hangs past its own bar.
+Open start-of-bar triggers `bottom-start` and end-of-bar triggers `bottom-end`. The menu then never hangs past its own bar.
 
 ### Turn search off for a short list. {#turn-search-off-for-a-short-list}
 
-Pass `isSearchable={false}` when a list has only a few options that scan at a glance.
+A few options scan at a glance. Set `isSearchable={false}` for them.
 
 ### Show the active value on the trigger. {#show-the-active-value-on-the-trigger}
 
-The built-in labeled trigger shows the value automatically; with a custom `FilterButton` trigger, pass the applied count as `trailingMetric`.
+The built-in labeled trigger shows the value for you. On your own `FilterButton` trigger, pass the applied count as `trailingMetric`.
 
 ### Keep it to one list. {#keep-it-to-one-list}
 
-Two lists, or picks that wait for an Apply, are a different menu.
+Two lists, or picks that wait for Apply, need a different menu.
 
 ### Let a `PopupSelect` value longer than its trigger end in an ellipsis. {#let-a-popupselect-value-longer-than-its-trigger-end-in-an-ellipsis}
 
-The Tooltip is on only while the value is clipped; the angle keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The Tooltip is on only while the value is clipped, and the angle keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **The trigger is a real button** that says a popup opens and whether it is
-  open. The labeled trigger's name carries the value: "Status: Upcoming".
+| Key | Result |
+| --- | --- |
+| Enter, Space | On the trigger, opens the menu on the current value. |
+| Arrow keys | Move the highlighted row. |
+| Enter | Picks the row and closes the menu. |
+| Escape | Closes the menu and keeps the value. |
+| Tab | Closes the menu and goes to the control after the trigger, in one press. |
+
+- **The trigger is a real button.** It says that a popup opens and whether it is open. The labeled trigger's name carries the value: "Status: Upcoming".
 - **The popup is named** by `label`, and so is the list inside it.
-- **The search field is the list's combobox.** Focus stays in it while the
-  arrow keys move the highlighted row (`aria-activedescendant`). Without
-  search, focus goes to the list itself, which shows the focus ring along the
-  popup's inner edge.
-- **Focus returns to the trigger** the moment the menu starts to close, after a
-  pick or Escape. Tab closes the menu and goes on to the control after the
-  trigger, in one press.
-- **It opens inside other surfaces.** In a `Popup`, a `Modal`, a `Panel` or an
-  `InlineEdit`, the menu opens over what holds it, and closing the menu leaves
-  that open.
-- **The trigger reads what the page holds.** With `value`, a pick the page turns
-  down is not shown.
+- **The search field is the list's combobox.** Focus stays in it while arrow keys move the highlighted row (`aria-activedescendant`).
+- **Without search, focus goes to the list.** The list shows the focus ring along the popup's inner edge.
+- **Focus returns to the trigger** the moment the menu starts to close, after a pick or Escape.
+- **It opens inside other surfaces.** In a `Popup`, `Modal`, `Panel` or `InlineEdit`, the menu opens over what holds it. Closing the menu leaves that open.
+- **The trigger reads what the page holds.** With `value`, a pick the page turns down is not shown.
 
 ## Related
 
@@ -90,10 +90,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Trigger.** The labeled trigger is a subtle `FilterButton` reading "Label: Value" with an angle. Any other trigger is the caller's.
-2. **Popup.** A `Popup` at `width="auto"`: at least the trigger's width, never under 160, up to 320. It sits 4 from the trigger.
-3. **Search** (optional). A compact search field above the list, on by default. Turn it off with `isSearchable={false}` for a short list.
-4. **List.** `Select`'s list: the same rows, groups, descriptions and messages. The picked row takes the selected fill and a radio before its label, since the menu picks one value. `marker="check"` draws a check at the row's end instead.
+1. **Trigger.** The labeled trigger is a subtle `FilterButton` reading "Label: Value" with an angle. You supply any other trigger.
+2. **Popup.** A `Popup` at least as wide as the trigger, never under 160, up to 320 (`width="auto"`). It sits 4 from the trigger.
+3. **Search** (optional). A compact search field above the list, on by default.
+4. **List.** `Select`'s list, with the same rows, groups, descriptions and messages. The picked row takes the selected fill and a radio before its label, since the menu picks one value. `marker="check"` draws a check at the row's end instead. Long lists open at the current value.
 
 ### Placement
 
@@ -107,9 +107,26 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | State | What changes |
 | --- | --- |
 | Open | The menu fades in place. A keyboard open is instant. |
-| Hovered row | The row takes the hovered fill; it is also the keyboard cursor. |
+| Hovered row | The row takes the hovered fill. It is also the keyboard cursor. |
 | Picked | The row changes color, then the menu fades and the content behind it swaps in place. Nothing slides. |
-| No match | One "No results" row; set your own with `emptyMessage`. |
+| No match | One "No results" row. Set your own with `emptyMessage`. |
+| Long list | A screen reader hears each row's place in the whole list. Group headings are not drawn past 100 options. |
+
+## Setup
+
+`onValueChange` receives `(value, details)`. Call `details.cancel()` to refuse a pick.
+
+```jsx
+import { PopupSelect } from '@/components';
+
+<PopupSelect
+    label="Status"
+    options={['Upcoming', 'Past']}
+    value={status}
+    onValueChange={setStatus}
+    isSearchable={false}
+/>
+```
 
 ### Tokens
 
@@ -130,37 +147,40 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Labeled trigger** (Content). The view switch under page tabs. The trigger reads the label and the current value; a pick swaps the content under it in place.
-- **Search** (Content). A long list keeps its search field. Typing filters the rows; Enter picks the first match.
-- **Long list** (Content). Past 100 options only the rows in view are drawn, so 1,000 open as fast as 100. The list opens at the current value, and a screen reader hears each row's place in the whole list. Group headings aren't drawn.
-- **Placement** (Layout). A trigger at the start of a bar opens bottom-start; one at the end opens bottom-end. Here the start trigger is a Filter button of the caller's own.
-- **Spacing** (Layout). Default draws the trigger and the rows 32 high; compact draws both 24.
-- **Keyboard** (Behavior). Enter or Space opens it on the current value. Arrow keys move, Enter picks and closes, Escape closes and keeps the value. Focus goes back to the trigger.
-- **Inside a Popup** (Behavior). The menu opens over the Popup that holds it. A pick or Escape closes the menu and leaves the Popup open.
-- **Truncate** (Overflow). A chosen value longer than the trigger ends in an ellipsis and opens its full text in a Tooltip.
+- **Labeled trigger** (Content). Use it as the view switch under page tabs: the trigger reads label and value.
+- **Search** (Content). Use search for a long list: typing filters the rows, and Enter picks the first match.
+- **Long list** (Content). Past 100 options, only rows in view are drawn, so 1,000 open as fast as 100.
+- **Placement** (Layout). Match the trigger's side: bottom-start at a bar's start (here your own Filter button), bottom-end at its end.
+- **Spacing** (Layout). Use default for a 32 high trigger and rows, or compact for 24.
+- **Keyboard** (Behavior). Enter or Space opens the menu on the current value, and focus returns to the trigger after.
+- **Inside a Popup** (Behavior). Inside a Popup, a pick or Escape closes only the menu and leaves the Popup open.
+- **Truncate** (Overflow). A value longer than the trigger ends in an ellipsis and shows in full in a Tooltip.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `container` | object | — | Where the open menu mounts: an element. Leave it out for the page's overlay layer; name one to keep the menu inside a picture or a scrolling region. |
-| `options` | arrayOf | `[]` | Strings, or objects with `value`, `label`, `description`, `disabled` and `group`, as Select takes. |
-| `value` | string or number | — | The picked option's `value`. Leave it out to let the menu keep its own. |
-| `defaultValue` | string or number | — | The value it starts with, when `value` is left out. |
-| `onValueChange` | func | — | `(value, details)`, called the moment a row is picked. `details.option` is the picked option, and `details.cancel()` refuses the pick. |
-| `label` | string | — | What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". |
-| `trigger` | node or func | — | A trigger of your own, or `({ open, option }) => node`. Without it the labeled trigger is drawn. |
+| **Options**: what you set | | | |
 | `placement` | enum | `'bottom-start'` | `bottom-start` (default) for a trigger at the start of a bar, `bottom-end` for one at its end. |
+| `spacing` | enum | `'default'` | `default` draws 32 rows and a 32 trigger; `compact` draws 24 rows and a 24 trigger. |
+| `options` | arrayOf | `[]` | Strings, or objects with `value`, `label`, `description`, `disabled` and `group`, as Select takes. |
+| `label` | string | — | What is being picked, such as "Status". Names the menu, and with no `trigger` it heads the labeled trigger: "Status: Upcoming". |
+| `container` | object | — | Where the open menu mounts: an element. Leave it out for the page's overlay layer; name one to keep the menu inside a picture or a scrolling region. |
+| `trigger` | node or func | — | A trigger of your own, or `({ open, option }) => node`. Without it the labeled trigger is drawn. |
 | `isSearchable` | bool | `true` | A search field above the list. Turn it off for a short list. |
 | `searchPlaceholder` | string | `'Search'` | The search field's placeholder. |
-| `open` | bool | — | Whether the menu is open. Leave it out to let the trigger open and close it. |
-| `defaultOpen` | bool | `false` | Opens the menu on first render, when `open` is left out. |
-| `onOpenChange` | func | — | `(open, details)`. `details.cancel()` keeps the menu as it is. |
 | `marker` | enum | `'radio'` | `radio` (default) marks the picked row with a radio before its label; `check` puts a check at the row's end. |
-| `spacing` | enum | `'default'` | `default` draws 32 rows and a 32 trigger; `compact` draws 24 rows and a 24 trigger. |
 | `emptyMessage` | node | `'No results'` | Shown when the search matches nothing. |
 | `className` | string | `''` | Extra classes on the popup. |
 | `id` | string | — | The popup's id; the list's id is this plus `-listbox`. |
+| **State**: how it is now | | | |
+| `value` | string or number | — | The picked option's `value`. Leave it out to let the menu keep its own. |
+| `defaultValue` | string or number | — | The value it starts with, when `value` is left out. |
+| `open` | bool | — | Whether the menu is open. Leave it out to let the trigger open and close it. |
+| `defaultOpen` | bool | `false` | Opens the menu on first render, when `open` is left out. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | `(value, details)`, called the moment a row is picked. `details.option` is the picked option, and `details.cancel()` refuses the pick. |
+| `onOpenChange` | func | — | `(open, details)`. `details.cancel()` keeps the menu as it is. |
 
 ## Variants
 

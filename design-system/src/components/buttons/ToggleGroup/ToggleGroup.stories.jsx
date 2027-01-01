@@ -5,6 +5,7 @@ import { expectSelectedDisabled } from '@/storybook-docs/lib/button-states.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import Toggle from '../Toggle/Toggle';
 import ToggleGroup from './ToggleGroup';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const pressed = (canvasElement) => within(canvasElement).getAllByRole('button')
     .filter((el) => el.getAttribute('aria-pressed') === 'true')
@@ -33,7 +34,7 @@ export default {
             description: { component: 'A row of toggles that share one value.' },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ToggleGroup, {
         label: { control: 'text', table: { category: 'Content' } },
         children: { table: { disable: true } },
         value: { control: false, table: { category: 'State' } },
@@ -43,7 +44,7 @@ export default {
         onValueChange: { control: false, table: { category: 'Events' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
         testId: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
     args: { label: 'Lesson difficulty', children: answers, onValueChange: fn() },
 };
 

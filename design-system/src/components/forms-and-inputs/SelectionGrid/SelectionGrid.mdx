@@ -12,7 +12,7 @@ import {
 <Meta of={SelectionGridStories} tags={['dev']} />
 
 <Title />
-Tiles to pick several of, one at a time or with a box drawn round them.
+A selection grid shows tiles that people pick several of, one at a time or with a dragged box.
 
 <DocsTabs of={SelectionGridStories}>
 
@@ -27,19 +27,27 @@ Tiles to pick several of, one at a time or with a box drawn round them.
 
 <div className="sb-ds-doc-section">
 
-## State
+## In use
 
-<ComponentExample of={SelectionGridStories.Selected} title="Selected" description="A selected tile has a fill, a border and a check." />
-
-<ComponentExample of={SelectionGridStories.Disabled} title="Disabled" description="Nothing can be picked." />
+<ComponentExample of={SelectionGridStories.InUse} title="Students to invite" description="Invite students by pressing tiles or dragging a box from empty space." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## State
 
-<ComponentExample of={SelectionGridStories.InUse} title="Students to invite" description="Press tiles, Shift with a press for a range, or drag from empty space. The highlighted rectangle that follows the pointer is the drag area: every tile it touches is selected." />
+<ComponentExample of={SelectionGridStories.Selected} title="Selected" description="A selected tile has a fill, a border and a check." />
+
+<ComponentExample of={SelectionGridStories.Disabled} title="Disabled" description="A disabled grid lets people pick nothing." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A change in the selection calls `onValueChange`.
 
 </div>
 
@@ -58,49 +66,22 @@ Tiles to pick several of, one at a time or with a box drawn round them.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items that are shown as tiles.
+```jsx
+import { SelectionGrid } from '@/components';
 
-</div>
+<SelectionGrid label="Students to invite" items={students} value={picked} onValueChange={setPicked} />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a short list of options in a form, use `Checkbox`.
-- For one choice among tiles, use `Radio`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Tile.** One item, with a name and an optional second line.
-2. **Check.** Shows on a selected tile.
-3. **Drag area.** The highlighted rectangle that follows the pointer while you drag from empty space. Every tile it touches is selected, and it goes away when you let go.
-
-### Keyboard
-
-<DocsTable>
-<thead>
-<tr><th>Key</th><th>Action</th></tr>
-</thead>
-<tbody>
-<tr><td>Arrow keys, Home, End</td><td>Move between tiles.</td></tr>
-<tr><td>Space or Enter</td><td>Pick or unpick the tile.</td></tr>
-<tr><td>Shift with an arrow</td><td>Grow the range.</td></tr>
-<tr><td>Control or Command with A</td><td>Pick every tile, or none.</td></tr>
-<tr><td>Escape while dragging</td><td>Cancel the drag without selecting.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -115,6 +96,50 @@ No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `SelectionGrid` for picking several people or items that are shown as tiles. No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Tile.** One item, with a name and an optional second line.
+2. **Check.** Shows on a selected tile.
+3. **Drag area.** The highlighted rectangle that follows the pointer while you drag from empty space. Every tile it touches is selected, and it goes away when you let go.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A short list of options in a form</td><td><code>Checkbox</code></td></tr>
+<tr><td>One choice among tiles</td><td><code>Radio</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -123,7 +148,7 @@ No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items
 
 ### Never make dragging the only way.
 
-Presses and the keyboard do the same job; dragging is a shortcut.
+Presses and the keyboard do the same job; dragging is a shortcut. Shift with a press picks a range.
 
 ### Keep tiles short.
 
@@ -134,6 +159,21 @@ A name and one short line scan best.
 <div className="sb-ds-doc-section">
 
 ## Accessibility
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys, Home, End</td><td>Move between tiles.</td></tr>
+<tr><td>Space or Enter</td><td>Pick or unpick the tile.</td></tr>
+<tr><td>Shift with an arrow</td><td>Grow the range.</td></tr>
+<tr><td>Control or Command with A</td><td>Pick every tile, or none.</td></tr>
+<tr><td>Escape while dragging</td><td>Cancel the drag without selecting.</td></tr>
+</tbody>
+</DocsTable>
 
 - **A listbox.** A screen reader hears each tile as an option, selected or not.
 - **Drag announcement.** After a drag, a screen reader hears how many tiles are selected.

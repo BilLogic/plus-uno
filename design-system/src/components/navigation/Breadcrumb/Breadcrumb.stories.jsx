@@ -7,6 +7,7 @@ import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { Button, PageHeader } from '@/components';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import Breadcrumb from './Breadcrumb';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
@@ -31,7 +32,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Breadcrumb, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -62,7 +63,7 @@ export default {
         items: {
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 const breadcrumbCol = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)' };

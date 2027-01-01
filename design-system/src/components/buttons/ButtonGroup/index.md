@@ -16,7 +16,10 @@ Button group: a plain row of spaced buttons for related actions. A container for
 
 ## Usage
 
-Use `ButtonGroup` for a short row of related actions that work on the same object. It spaces the buttons and names the row for assistive technology; it does not join them or track a selection.
+Use `ButtonGroup` for a short row of related actions that work on the same object. It spaces the buttons and names the row for screen readers. It does not join the buttons or track a selection.
+
+Do: Group actions on one object: Edit, Duplicate and Archive act on a draft.
+Don't: Don't group actions on different things, such as Save, Delete and Help.
 
 ## Alternatives
 
@@ -24,7 +27,7 @@ Use `ButtonGroup` for a short row of related actions that work on the same objec
 - For a single standalone action, use `Button`.
 - For one primary action joined to a menu of variations, use `SplitButton`.
 - For mutually exclusive form answers, use `RadioGroup`.
-- For large illustrated choices with a title and an illustration, use `ChoiceGrid` (or `RadioGroup` / `CheckboxGroup` in `tile` appearance).
+- For large illustrated choices with a title, use `ChoiceGrid` (or `RadioGroup` / `CheckboxGroup` in `tile` appearance).
 
 ## Best practices
 
@@ -32,48 +35,36 @@ Use `ButtonGroup` for a short row of related actions that work on the same objec
 
 A group is one set of actions. Every button in it works on the same object.
 
-Do: Edit, Duplicate and Archive all act on the same draft.
-Don't: Save, Delete and Help act on different things.
-
 ### Give the group an accessible name. {#give-the-group-an-accessible-name}
 
-`ButtonGroup` has no visible title of its own. `label` names the whole group
-for assistive technology, such as "Draft actions".
-
-```jsx
-<ButtonGroup label="Draft actions">
-    <Button text="Edit" onClick={edit} />
-    <Button text="Duplicate" onClick={duplicate} />
-</ButtonGroup>
-```
+`ButtonGroup` has no visible title. Use `label` to name the whole group for screen readers, such as "Draft actions".
 
 ### Keep every button one size. {#keep-every-button-one-size}
 
-Buttons in a group share one spacing so the row keeps one height.
+Buttons in a group share one spacing, so the row keeps one height.
 
-Do: Every button uses default spacing.
-Don't: A compact button beside default ones makes the row uneven.
+Do: Give every button the same spacing.
+Don't: Don't put a compact button beside default ones; the row turns uneven.
 
 ### Make the labels parallel. {#make-the-labels-parallel}
 
-Do: Every label is a verb of the same kind.
-Don't: A verb, a phrase and a noun in one group.
+Write every label in a group as the same kind of word.
+
+Do: Use a verb of the same kind for every label.
+Don't: Don't mix a verb, a phrase and a noun in one group.
 
 ### Use `SegmentedControl` to switch views, not `ButtonGroup`. {#use-segmentedcontrol-to-switch-views-not-buttongroup}
 
-A group runs actions and holds no selection. When one choice stays on and the
-view changes at once, such as Day, Week and Month, use `SegmentedControl`.
+A group runs actions and holds no selection. Use `SegmentedControl` when one choice stays on and the view changes at once. Day, Week and Month are an example.
 
 ### Let `ButtonGroup` buttons that do not fit shrink and end their labels in an ellipsis. {#let-buttongroup-buttons-that-do-not-fit-shrink-and-end-their-labels-in-an-ellipsis}
 
-The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. Where each label must be read whole, as with the answers to a question, set `stack`: the buttons take a row each instead. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, but the full label stays in the accessible name. Keep labels short, so the ellipsis stays the exception. Where each label must be read whole, set `stack`. The group then takes its parent's width. Each button takes its own row when one would be cut, and one row stays when all fit. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **A named group.** The row is `role="group"` with `label` as its accessible
-  name, so assistive technology announces the buttons as one related set.
-- **Each button keeps its own accessible name and state.** `ButtonGroup`
-  adds no roles or attributes beyond the group wrapper.
+- **A named group.** The row is `role="group"` with `label` as its accessible name. Screen readers announce the buttons as one related set.
+- **Each button keeps its own name and state.** `ButtonGroup` adds no roles or attributes beyond the group wrapper.
 
 ## Related
 
@@ -86,9 +77,20 @@ Same group: `Button` · `CloseButton` · `DropdownMenu` · `FilterButton` · `Fo
 
 ## Parts
 
-1. **Container.** Groups its children with `role="group"` and the `label` as its name. It paints nothing of its own.
-2. **Buttons.** Button or Icon button children that hug their labels. Each keeps its own appearance, spacing, corners and state.
+1. **Container.** Holds the buttons. It paints nothing of its own.
+2. **Buttons.** `Button` or `IconButton` children that hug their labels. Each keeps its own appearance, spacing, corners and state.
 3. **Gap.** The buttons sit one inline step apart.
+
+## Setup
+
+```jsx
+import { Button, ButtonGroup } from '@/components';
+
+<ButtonGroup label="Draft actions">
+    <Button text="Edit" onClick={edit} />
+    <Button text="Duplicate" onClick={duplicate} />
+</ButtonGroup>
+```
 
 ### Tokens
 
@@ -107,18 +109,19 @@ Same group: `Button` · `CloseButton` · `DropdownMenu` · `FilterButton` · `Fo
 
 ## Examples
 
-- **Default** (Layout). A plain container for Button children. Each keeps its own appearance and spacing.
-- **Spaced** (Layout). Buttons sit apart with the inline gap and keep their own corners.
-- **Mixed appearances** (Layout). Each child chooses its own appearance.
-- **Spacing** (Layout). Set compact on every child; the group does not.
-- **Icon only** (Layout). Icon buttons grouped as related actions on one item.
-- **Truncate** (Overflow). Buttons that do not fit one row shrink, the longest label first, and a cut label ends in an ellipsis; the group stays on one line.
-- **Stack** (Overflow). With `stack`, buttons that must be read whole take a row each when one would be cut, and keep one row when all fit.
+- **Default** (Layout). Use it to keep a few actions on one object together.
+- **Spaced** (Layout). Buttons sit apart by the inline gap and keep their own corners.
+- **Mixed appearances** (Layout). Give each button the appearance its action needs.
+- **Spacing** (Layout). For a compact row, set compact on every button, because the group sets none.
+- **Icon only** (Layout). Use icon buttons for related actions on one item.
+- **Truncate** (Overflow). By default one row stays, the longest label shrinks first and a cut label ends in an ellipsis.
+- **Stack** (Overflow). Use `stack` when each label must be read whole, such as answers to a question.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `children` | node | — | The buttons to render inside the group. |
 | `label` | string | — | The group's accessible name. Strongly recommended. |
 | `stack` | bool | `false` | Stack the buttons, each on a full row, when a label would not fit in one row. For answers that must be read whole. |

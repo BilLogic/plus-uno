@@ -4,6 +4,7 @@ import { expect, waitFor, within } from 'storybook/test';
 import { keys, type } from '@/lib/trustedInput';
 import TextArea from '../TextArea';
 import TriggerMenu from './TriggerMenu';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const people = [
     { value: 'maya', label: 'Maya Chen', description: 'Grade 7' },
@@ -29,7 +30,7 @@ export default {
     parameters: {
         docs: { description: { component: 'A list that opens as a person types a character in a text field.' } },
     },
-    argTypes: { children: { control: false }, lists: { control: false }, onSelect: { control: false }, onOpenChange: { control: false }, className: { control: false } },
+    argTypes: groupArgTypes(TriggerMenu, { children: { control: false }, lists: { control: false }, onSelect: { control: false }, onOpenChange: { control: false }, className: { control: false } }),
 };
 
 const Note = (args) => {

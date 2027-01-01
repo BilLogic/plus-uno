@@ -16,7 +16,7 @@ Canvas: labeled nodes people arrange and join, on a surface that pans and zooms.
 
 ## Usage
 
-No PLUS screen uses `Canvas` yet. It fits a small map of steps people arrange, such as a student journey.
+Use `Canvas` for a small map of steps people arrange and join, such as a student journey. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -35,16 +35,26 @@ Canvas reads these motion tokens and no literal duration or curve.
 
 ### Keep names short. {#keep-names-short}
 
-A node is one line.
+A long name does not fit, because a node shows one line.
 
 ### Save positions and lines. {#save-positions-and-lines}
 
-`onNodesChange` and `onEdgesChange` report the whole lists.
+Store what `onNodesChange` and `onEdgesChange` report. Each reports the whole list.
 
 ## Accessibility
 
-- **Lines as a list.** The drawn lines are also listed for a screen reader.
+- **Lines as a list.** A screen reader also gets the drawn lines as a list.
 - **Keyboard for every change.** Moving and joining work without a pointer.
+
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Arrow keys on a node | Go to the next node. |
+| Alt with an arrow | Move the node. |
+| C | Start a line. Arrows pick where it ends, Enter draws it, Escape cancels. |
+| Arrow keys on the surface | Pan. |
+| Plus and minus on the surface | Zoom. |
 
 ## Related
 
@@ -55,20 +65,25 @@ Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · 
 ## Parts
 
 1. **Surface.** Pans and zooms.
-2. **Node.** A labeled box.
+2. **Node.** A labeled box, one line of text.
 3. **Dot.** Drag it to another node to draw a line.
 4. **Line.** Joins one node to another.
 5. **Tools.** Zoom out, zoom in and fit.
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| Arrow keys on a node | Go to the next node. |
-| Alt with an arrow | Move the node. |
-| C | Start a line; arrows pick where it ends, Enter draws it, Escape cancels. |
-| Arrow keys on the surface | Pan. |
-| Plus and minus on the surface | Zoom. |
+```jsx
+import { Canvas } from '@/components';
+
+<Canvas
+    label="Student journey"
+    defaultNodes={[
+        { id: 'join', label: 'Signs up', x: 24, y: 40 },
+        { id: 'first', label: 'First session', x: 240, y: 40 },
+    ]}
+    defaultEdges={[{ from: 'join', to: 'first' }]}
+/>
+```
 
 ### Tokens
 
@@ -80,21 +95,24 @@ Same group: `Accordion` · `Carousel` · `CellGrid` · `Code` · `CodeBlock` · 
 
 ## Examples
 
-- **Read only** (State). Pan and zoom, with nothing to change.
+- **Read only** (State). Use it when people only pan and zoom, with nothing to change.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string (required) | — | Accessible name of the surface. |
+| `className` | string | `''` | Additional class name on the wrapper. |
+| **State**: how it is now | | | |
 | `nodes` | arrayOf | — | Controlled nodes. |
 | `defaultNodes` | arrayOf | — | First nodes when uncontrolled. |
-| `onNodesChange` | func | — | Called with `(nodes, details)` when a node moves. |
 | `edges` | arrayOf | — | Controlled lines, each from one node to another. |
 | `defaultEdges` | arrayOf | `[]` | First lines when uncontrolled. |
-| `onEdgesChange` | func | — | Called with `(edges, details)` when a line is drawn or removed. |
 | `readOnly` | bool | `false` | The canvas can be panned and zoomed, not changed. |
-| `className` | string | `''` | Additional class name on the wrapper. |
+| **Events**: what changes it | | | |
+| `onNodesChange` | func | — | Called with `(nodes, details)` when a node moves. |
+| `onEdgesChange` | func | — | Called with `(edges, details)` when a line is drawn or removed. |
 
 ## Behavior
 

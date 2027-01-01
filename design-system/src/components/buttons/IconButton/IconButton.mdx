@@ -76,7 +76,7 @@ import * as ClipTrimScreenStories from '../../../screens/training/suggest-clip/C
 <Meta of={IconButtonStories} tags={['dev']} />
 
 <Title />
-An icon button is a button with an icon and no visible label. Its required `label` is the accessible name and the tooltip.
+An icon button is a button with an icon and no visible label. People press it for a familiar action where space is tight.
 
 <DocsTabs of={IconButtonStories}>
 
@@ -101,13 +101,13 @@ An icon button is a button with an icon and no visible label. Its required `labe
 
 ## Appearance
 
-<ComponentExample of={IconButtonStories.Default} title="Default" description="Most icon buttons: an action with a clear, familiar glyph, and the More (…) button at the end of a page, Section or Card header." />
+<ComponentExample of={IconButtonStories.Default} title="Default" description="Use it for most actions with a familiar glyph, such as Edit page or the More (…) button in page, Section and Card headers." />
 
-<ComponentExample of={IconButtonStories.Subtle} title="Subtle" description="Toolbars and table rows where it is already clear they are interactive, such as More actions in a row. A header's More stays default." />
+<ComponentExample of={IconButtonStories.Subtle} title="Subtle" description="Use it in toolbars and table rows that already read as interactive, such as More actions, never a header's More." />
 
-<ComponentExample of={IconButtonStories.Primary} title="Primary" description="The main action of a small area when space allows no label, such as a Section's Primary under 768. Use sparingly." />
+<ComponentExample of={IconButtonStories.Primary} title="Primary" description="Use it sparingly for the main action of a small area with no room for a label, such as Send comment or a Section's Primary under 768." />
 
-<ComponentExample of={IconButtonStories.Discovery} title="Discovery" description="The call to action for a new experience." />
+<ComponentExample of={IconButtonStories.Discovery} title="Discovery" description="Use it as the call to action for a new experience, such as Try the new view." />
 
 </div>
 
@@ -115,9 +115,9 @@ An icon button is a button with an icon and no visible label. Its required `labe
 
 ## Size and shape
 
-<ComponentExample of={IconButtonStories.Compact} title="Compact" description="Spacing compact draws 24, for table rows and inline toolbars. Default draws 32." />
+<ComponentExample of={IconButtonStories.Compact} title="Compact" description="Use compact, 24 instead of the default 32, in table rows and inline toolbars." />
 
-<ComponentExample of={IconButtonStories.Circle} title="Circle" description="Round, for top navigation." />
+<ComponentExample of={IconButtonStories.Circle} title="Circle" description="Use the round shape for top navigation." />
 
 </div>
 
@@ -125,17 +125,25 @@ An icon button is a button with an icon and no visible label. Its required `labe
 
 ## State
 
-<ComponentExample of={IconButtonStories.Selected} title="Selected" description="Sets aria-pressed." />
+<ComponentExample of={IconButtonStories.Selected} title="Selected" description="The button is a toggle that is on." />
 
-<ComponentExample of={IconButtonStories.Disabled} title="Disabled" description="A change of color, not of opacity. Avoid disabling icon buttons." />
+<ComponentExample of={IconButtonStories.Disabled} title="Disabled" description="The action is unavailable, though you should avoid disabling icon buttons." />
 
-<ComponentExample of={IconButtonStories.SelectedDisabled} title="Selected and disabled" description="Keeps an edge, so it still shows which one is on. List view and Favorite are selected." />
+<ComponentExample of={IconButtonStories.SelectedDisabled} title="Selected and disabled" description="An edge still shows which option is on, here List view and Favorite." />
 
-<ComponentExample of={IconButtonStories.DisabledWithReason} title="Disabled with a reason" description="A disabled icon button drops its tooltip. The reason is text beside it." />
+<ComponentExample of={IconButtonStories.DisabledWithReason} title="Disabled with a reason" description="A disabled icon button drops its tooltip, so write the reason as text beside it." />
 
-<ComponentExample of={IconButtonStories.Loading} title="Loading" description="A spinner replaces the icon while the button is busy." />
+<ComponentExample of={IconButtonStories.Loading} title="Loading" description="The button is busy, so a spinner replaces the icon." />
 
-<ComponentExample of={IconButtonStories.FilterCount} title="Filter count" description="A filter trigger with filters on shows how many after the icon, on the selected fill. The button keeps its height and grows by the count." />
+<ComponentExample of={IconButtonStories.FilterCount} title="Filter count" description="A filter trigger with filters on shows how many after the icon, on the selected fill." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A press calls `onClick`. It does not fire while the button is disabled or loading.
 
 </div>
 
@@ -153,7 +161,7 @@ An icon button is a button with an icon and no visible label. Its required `labe
 
 <DocsInteractivePlayground
     of={IconButtonStories.Interactive}
-    description="Use the table below to change props."
+    description="Change props in the table below."
 />
 
 </div>
@@ -162,69 +170,22 @@ An icon button is a button with an icon and no visible label. Its required `labe
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a card header, or the More menu at the end of a table row.
+```jsx
+import { IconButton } from '@/components';
 
-</div>
+<IconButton icon="pen" label="Edit page" onClick={editPage} />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an action where space allows a text label, use `Button`.
-- For an icon that navigates to another page or site, use `LinkIconButton`.
-- For dismissing a surface as a whole, use `CloseButton`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Container.** A square, 32 at default spacing and 24 at compact. `shape="circle"` rounds it for top navigation.
-2. **Icon.** A Font Awesome Free glyph at 16. Use an existing system glyph; do not draw custom icons.
-3. **Label.** Not drawn. It is the accessible name and the browser's own tooltip, which opens on hover. Pass `tooltip` for a PLUS Tooltip, which also opens on focus. `isTooltipDisabled` turns either off when the surface already makes the control obvious, such as the close button in a Modal or Spotlight.
-4. **Spinner** (loading only). Replaces the icon while the button is busy.
-5. **Count** (filter triggers only). `trailingMetric`, the number of filters applied, after the icon. The button keeps its height and the icon keeps its place; the count widens it.
-
-### Appearance
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Default</td><td>Most icon buttons: an action with a clear, familiar glyph. Examples: Edit page; the More (…) button in a page, Section or Card header.</td></tr>
-<tr><td>Subtle</td><td>Toolbars and table rows, where items already read as interactive. Example: More actions in a table row. Not a header's More, which is default.</td></tr>
-<tr><td>Primary</td><td>The main action of a small area when space allows no label. Use sparingly. Example: Send comment.</td></tr>
-<tr><td>Discovery</td><td>The call to action for a new experience. Example: Try the new view.</td></tr>
-</tbody>
-</DocsTable>
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Hovered</td><td>The container takes the appearance's hovered fill.</td></tr>
-<tr><td>Pressed</td><td>The container takes the appearance's pressed fill.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
-<tr><td>Selected</td><td>The selected role fill, 1px <code>--ds-border-selected</code> edge and icon. Applies to default and subtle, and sets <code>aria-pressed</code>.</td></tr>
-<tr><td>Disabled</td><td>The disabled fill and icon. Avoid disabling icon buttons.</td></tr>
-<tr><td>Selected and disabled</td><td>The disabled fill and icon, with a 1px <code>--ds-border-bold</code> edge. Default and subtle look the same.</td></tr>
-<tr><td>Loading</td><td>A spinner replaces the icon. The container keeps its fill, blocks interaction and sets <code>aria-busy</code>.</td></tr>
-<tr><td>Count changes</td><td>The first count opens the button to its width; set at the end of a toolbar, the right edge stays put and it grows left. Each new count fades in; it never counts up. With reduced motion the button takes its new width at once and the count still fades.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -244,6 +205,84 @@ Use `IconButton` when space is limited and the glyph clearly matches the action:
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `IconButton` for an icon-only action where space is limited and the glyph clearly matches it. Common places are a toolbar, a card header and the More menu at the end of a table row.
+
+<DoDontPair
+    doExample={<FigureRow><IconButton icon="pen" label="Edit comment" appearance="subtle" /><IconButton icon="link" label="Copy link" appearance="subtle" /><IconButton icon="paper-plane" label="Send comment" appearance="primary" /></FigureRow>}
+    doCaption="Use one primary icon button, with the other actions subtle."
+    dontExample={<FigureRow><IconButton icon="pen" label="Edit comment" appearance="primary" /><IconButton icon="link" label="Copy link" appearance="primary" /><IconButton icon="paper-plane" label="Send comment" appearance="primary" /></FigureRow>}
+    dontCaption="Don't make all three primary; they compete for attention."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Container.** A square, 32 at default spacing and 24 at compact.
+2. **Icon.** A Font Awesome Free glyph at 16. Use an existing system glyph. Do not draw custom icons.
+3. **Label.** Not drawn. It is the accessible name and the browser's own tooltip, which opens on hover. Pass `tooltip` for a PLUS Tooltip, which also opens on focus. `isTooltipDisabled` turns either off when the surface makes the control obvious, such as the close button in a Modal or Spotlight.
+4. **Spinner** (loading only). It takes the icon's place.
+5. **Count** (filter triggers only). `trailingMetric`, the number of filters applied, after the icon. The button keeps its height and the icon keeps its place. The count widens it.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Hovered</td><td>The container takes the appearance's hovered fill.</td></tr>
+<tr><td>Pressed</td><td>The container takes the appearance's pressed fill.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
+<tr><td>Selected</td><td>The selected role fill, 1px <code>--ds-border-selected</code> edge and icon. Applies to default and subtle.</td></tr>
+<tr><td>Disabled</td><td>The disabled fill and icon: a change of color, not of opacity.</td></tr>
+<tr><td>Selected and disabled</td><td>The disabled fill and icon, with a 1px <code>--ds-border-bold</code> edge. Default and subtle look the same.</td></tr>
+<tr><td>Loading</td><td>A spinner replaces the icon. The container keeps its fill, blocks interaction and sets <code>aria-busy</code>.</td></tr>
+<tr><td>Count changes</td><td>The first count opens the button to its width; set at the end of a toolbar, the right edge stays put and it grows left. Each new count fades in; it never counts up. With reduced motion the button takes its new width at once and the count still fades.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>An action where space allows a text label</td><td><code>Button</code></td></tr>
+<tr><td>An icon that navigates to another page or site</td><td><code>LinkIconButton</code></td></tr>
+<tr><td>Dismissing a surface as a whole</td><td><code>CloseButton</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -256,14 +295,14 @@ Leave a gap so neighboring icon buttons read as separate targets.
 
 <DoDontPair
     doExample={<FigureRow><IconButton icon="pen" label="Edit page" /><IconButton icon="link" label="Copy link" /><IconButton icon="trash" label="Delete page" /></FigureRow>}
-    doCaption="A clear gap between icon buttons."
+    doCaption="Leave a clear gap between icon buttons."
     dontExample={<FigureRow gap="none"><IconButton icon="pen" label="Edit page" /><IconButton icon="link" label="Copy link" /><IconButton icon="trash" label="Delete page" /></FigureRow>}
-    dontCaption="Icon buttons touching."
+    dontCaption="Don't let icon buttons touch."
 />
 
 ### Give every icon button an accessible name.
 
-Every icon button carries a `label` that is its accessible name and its tooltip. Name the action and the object acted on: "Edit page", not a bare "Edit".
+Name the action and the object in `label`: "Edit page", not a bare "Edit".
 
 ```jsx
 // Incorrect: a bare verb.
@@ -275,11 +314,11 @@ Every icon button carries a `label` that is its accessible name and its tooltip.
 
 ### Keep it square.
 
-Icon buttons stay square at `--control-md` (`default`) or `--control-sm` (`compact`), and round only in top navigation (`shape="circle"`). Never stretch one to fill a row; only a filter trigger's `trailingMetric` widens the button.
+Keep icon buttons square at `--control-md` (`default`) or `--control-sm` (`compact`). Round them only in top navigation (`shape="circle"`). Never stretch one to fill a row. Only a filter trigger's `trailingMetric` widens the button.
 
 ### Show the applied count on a filter trigger.
 
-When filters are on, pass their number as `trailingMetric`. A positive count draws the selected fill by itself; omit it when no filter is active.
+When filters are on, pass their number as `trailingMetric`. A positive count draws the selected fill by itself. Omit it when no filter is active.
 
 ```jsx
 <IconButton icon="filter" label="Filters" trailingMetric={applied} />
@@ -287,18 +326,12 @@ When filters are on, pass their number as `trailingMetric`. A positive count dra
 
 ### Use primary sparingly.
 
-Primary marks the main action of a small area. The other icon buttons beside it stay default or subtle.
+Keep the other icon buttons beside a primary one default or subtle.
 
-<DoDontPair
-    doExample={<FigureRow><IconButton icon="pen" label="Edit comment" appearance="subtle" /><IconButton icon="link" label="Copy link" appearance="subtle" /><IconButton icon="paper-plane" label="Send comment" appearance="primary" /></FigureRow>}
-    doCaption="One primary icon button, with the other actions subtle."
-    dontExample={<FigureRow><IconButton icon="pen" label="Edit comment" appearance="primary" /><IconButton icon="link" label="Copy link" appearance="primary" /><IconButton icon="paper-plane" label="Send comment" appearance="primary" /></FigureRow>}
-    dontCaption="Three primary icon buttons compete for attention."
-/>
 
 ### Pick a glyph people recognize at a glance.
 
-If you cannot find a suitable glyph in five seconds, it probably will not communicate the action. Check the meaning holds across cultures and languages, and do not reuse one glyph for different actions.
+A glyph you cannot find in five seconds probably will not communicate the action. Check that its meaning holds across cultures and languages. Do not reuse one glyph for different actions.
 
 ### Group icon buttons that act together.
 
@@ -306,9 +339,9 @@ Put related icon buttons in a `ButtonGroup`. For a choice between views, use `Se
 
 <DoDontPair
     doExample={<SegmentedControl label="View" defaultValue="grid" options={[{ value: 'grid', label: 'Grid view', icon: 'grip', isIconOnly: true }, { value: 'list', label: 'List view', icon: 'list', isIconOnly: true }]} />}
-    doCaption="Grid and list views in one segmented control, with the current view selected."
+    doCaption="Put grid and list views in one segmented control."
     dontExample={<FigureRow><IconButton icon="grip" label="Grid view" isSelected /><IconButton icon="list" label="List view" /></FigureRow>}
-    dontCaption="The same two views as loose buttons read as unrelated actions."
+    dontCaption="Don't split the two views into loose buttons; they read as unrelated."
 />
 
 </div>
@@ -334,11 +367,12 @@ Put related icon buttons in a `ButtonGroup`. For a choice between views, use `Se
 
 ## Accessibility
 
-- `label` is required and provides both the accessible name and the tooltip (`isTooltipDisabled` suppresses the tooltip when the surface already makes the action clear). A missing label fails `check:icon-button-name`.
+- `label` is required. It gives both the accessible name and the tooltip. A missing label fails `check:icon-button-name`.
 - A disabled icon button leaves the tab order and drops its tooltip and `title`. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 - `isSelected` sets `aria-pressed`, never color alone. A menu trigger reports `aria-expanded` only, so it never carries `aria-pressed`.
-- The focus ring is 2px in `--ds-border-focused`. Never remove it. The glyph is decoration once the button has a name, so it is hidden from assistive technology.
-- With `trailingMetric`, the accessible name includes the count ("Filters, 2 applied"; a count of zero adds nothing) and hides the visual digits from assistive technology so the count is not read twice.
+- The focus ring is 2px in `--ds-border-focused`. Never remove it.
+- The glyph is decoration once the button has a name, so assistive technology does not read it.
+- With `trailingMetric`, the accessible name includes the count ("Filters, 2 applied"). A count of zero adds nothing. The drawn digits are hidden, so the count is not read twice.
 
 </div>
 

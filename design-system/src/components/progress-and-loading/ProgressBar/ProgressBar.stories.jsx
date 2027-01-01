@@ -7,12 +7,13 @@ import { Ground } from '@/storybook-docs/lib/ground.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { contrastRatio, paintedOver, progressContrast, TRACK_ON_PAGE } from '@/storybook-docs/lib/contrast.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Progress and loading/Progress bar',
     component: ProgressBar,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(ProgressBar, {
         value: { control: { type: 'range', min: 0, max: 100 }, description: 'Value within min to max', table: { category: 'Content' } },
         min: { control: 'number', description: 'Lower bound of the range', table: { category: 'Content' } },
         max: { control: 'number', description: 'Upper bound of the range', table: { category: 'Content' } },
@@ -32,7 +33,7 @@ export default {
         segments: { control: 'number', description: 'Countable equal pieces (2 or more)', table: { category: 'Behavior' } },
         ariaLabel: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const col = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' };

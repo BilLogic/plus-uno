@@ -22,11 +22,10 @@ Also asked as: pressed button, stays pressed, formatting button.
 
 ## Usage
 
-Use `Toggle` for something a person turns on in place and can turn off with the same button, such as Bold in an editor or Pin on a note. The page keeps showing that it is on.
+Use `Toggle` for an option people turn on and off with one button, such as Bold or Pin. It works in place, as in an editor or on a note, and the page keeps showing that it is on.
 
-```jsx
-<Toggle text="Pin" iconBefore="thumbtack" pressed={isPinned} onPressedChange={setPinned} />
-```
+Do: Keep the label Pin while it is pressed.
+Don't: Don't switch to Unpin; it reads as an action not yet taken.
 
 ## Motion
 
@@ -40,22 +39,21 @@ Toggle reads these motion tokens and no literal duration or curve.
 
 - For a setting such as email reminders, use `Switch`.
 - For toggles that belong together, use `ToggleGroup`.
-- For changing how the same content is shown, use `SegmentedControl`.
+- For a change to how the same content is shown, use `SegmentedControl`.
 - For an action that does not stay on, use `Button`.
 
 ## Best practices
 
 ### Use Toggle for a button and Switch for a setting. {#use-toggle-for-a-button-and-switch-for-a-setting}
 
-Do: Email reminders is a setting, so it is a Switch.
-Don't: A pressed button does not say whether the reminders are on.
+Show an on or off setting as a switch, so people can see its state.
+
+Do: Use a Switch for email reminders, which is a setting.
+Don't: Don't use a pressed button; it does not say whether reminders are on.
 
 ### Keep the label the same while it is pressed. {#keep-the-label-the-same-while-it-is-pressed}
 
-The pressed look already says it is on. A label that changes says it twice, and a screen reader would announce "Unpin, pressed".
-
-Do: Pin, pressed.
-Don't: Unpin reads as an action that has not happened yet.
+The pressed look already says it is on. A changing label says it twice. A screen reader would announce "Unpin, pressed".
 
 ### Name an icon-only toggle. {#name-an-icon-only-toggle}
 
@@ -83,11 +81,19 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 | State | What changes |
 | --- | --- |
-| Pressed | The selected fill, a 1px `--ds-border-selected` edge, and the selected label and icon. Sets `aria-pressed="true"`. |
+| Pressed | The selected fill, a 1px `--ds-border-selected` edge, and the selected label and icon. |
 | Hovered, held | The next step of the fill it has, pressed or not. |
 | Focused | A 2px ring outside the container, for keyboard focus only. |
 | Disabled | The disabled fill and ink. The button leaves the tab order. |
 | Pressed and disabled | The disabled fill and ink, with a 1px `--ds-border-bold` edge. Default and subtle look the same. |
+
+## Setup
+
+```jsx
+import { Toggle } from '@/components';
+
+<Toggle text="Pin" iconBefore="thumbtack" pressed={isPinned} onPressedChange={setPinned} />
+```
 
 ### Tokens
 
@@ -106,32 +112,35 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Examples
 
-- **Label** (Content). The label names what the button turns on, and stays the same while it is pressed.
-- **Icon only** (Content). The accessible name comes from aria-label. Add a title so the name shows on hover.
-- **Appearances** (Appearance). Default has a fill at rest. Subtle has none, for toolbars. Both take the selected fill while pressed.
-- **Spacing** (Appearance). Default is 32 high. Compact is 24.
-- **Disabled** (State). It keeps the state it had, pressed or not, and leaves the tab order. A pressed one keeps an edge: Pinned note and Italic are on.
+- **Label** (Content). Use a label to name what the button turns on.
+- **Icon only** (Content). Use an icon alone when the icon is enough to say what turns on.
+- **Appearances** (Appearance). Use default, with a fill at rest, or subtle, with none, for toolbars; both take the selected fill while pressed.
+- **Spacing** (Appearance). Pick default spacing for a 32 button, or compact for 24.
+- **Disabled** (State). The button cannot be used but keeps its pressed or unpressed state, so Pinned note and Italic still show on.
 - **Truncate** (Overflow). A label longer than its container ends in an ellipsis.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `appearance` | enum | `'default'` | The look at rest. `default` has a fill; `subtle` has none, for toolbars. Both take the selected fill while pressed. |
+| `spacing` | enum | `'default'` | `default` draws 32. `compact` draws 24. |
 | `text` | string | — | The label. It names what the button turns on and stays the same while pressed. `children` works too; `text` wins when both are given. |
 | `children` | node | — | The label, used when `text` is not given. Omit both for an icon-only toggle and pass `aria-label`. |
 | `iconBefore` | string or node | — | An icon before the label: a Font Awesome Free name (`star`) or a node. |
 | `iconAfter` | string or node | — | An icon after the label: a Font Awesome Free name or a node. |
-| `appearance` | enum | `'default'` | The look at rest. `default` has a fill; `subtle` has none, for toolbars. Both take the selected fill while pressed. |
-| `spacing` | enum | `'default'` | `default` draws 32. `compact` draws 24. |
-| `pressed` | bool | — | Whether it is pressed, when the page holds the state. Pair it with `onPressedChange`. |
-| `defaultPressed` | bool | — | Whether it starts pressed, when it holds its own state. |
-| `onPressedChange` | func | — | Called with `(pressed, details)` when a press changes it. |
-| `value` | string | — | Its name in a `ToggleGroup`, unique in the group. |
-| `disabled` | bool | `false` | Prevents interaction and drops the `title`. Say why in visible text beside it. |
 | `title` | string | — | The native tooltip on hover, for an icon-only toggle. |
-| `onClick` | func | — | Called with the click event. Use `onPressedChange` for the state. |
 | `className` | string | — | Extra class names added to the button. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
+| `pressed` | bool | — | Whether it is pressed, when the page holds the state. Pair it with `onPressedChange`. |
+| `defaultPressed` | bool | — | Whether it starts pressed, when it holds its own state. |
+| `value` | string | — | Its name in a `ToggleGroup`, unique in the group. |
+| `disabled` | bool | `false` | Prevents interaction and drops the `title`. Say why in visible text beside it. |
+| **Events**: what changes it | | | |
+| `onPressedChange` | func | — | Called with `(pressed, details)` when a press changes it. |
+| `onClick` | func | — | Called with the click event. Use `onPressedChange` for the state. |
 
 ## Variants
 

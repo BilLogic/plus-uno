@@ -5,13 +5,14 @@ import * as TriggerMenuStories from './TriggerMenu.stories.jsx';
 import {
     ComponentExample,
     DocsInteractivePlayground,
+    DocsTable,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 
 <Meta of={TriggerMenuStories} tags={['dev']} />
 
 <Title />
-A list that opens as a person types a character in a text field.
+A trigger menu is a list that opens as people type a character in a text field. A pick writes into the text.
 
 <DocsTabs of={TriggerMenuStories}>
 
@@ -28,7 +29,15 @@ A list that opens as a person types a character in a text field.
 
 ## In use
 
-<ComponentExample of={TriggerMenuStories.InUse} title="Students and tags" description="Type @ or # in the note. Arrow keys move through the list, Enter picks and Escape closes." />
+<ComponentExample of={TriggerMenuStories.InUse} title="Students and tags" description="Use it so people can type @ or # in a note to pick a student or tag." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A pick calls `onSelect`. A list opening or closing calls `onOpenChange`.
 
 </div>
 
@@ -47,6 +56,28 @@ A list that opens as a person types a character in a text field.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { TextArea, TriggerMenu } from '@/components';
+
+<TriggerMenu lists={[{ char: '@', label: 'Students', items: students }]}>
+    <TextArea label="Session note" value={note} onValueChange={setNote} />
+</TriggerMenu>
+```
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -55,7 +86,7 @@ A list that opens as a person types a character in a text field.
 
 ## Usage
 
-Use `TriggerMenu` to let people name a student, a session or a tag while they keep writing. Wrap one `TextArea` or `TextField`. A pick writes the character and the item's label into the text.
+Use `TriggerMenu` for naming a student, session or tag while people keep writing. A pick writes the character and the item's label into the text.
 
 </div>
 
@@ -63,8 +94,15 @@ Use `TriggerMenu` to let people name a student, a session or a tag while they ke
 
 ## Alternatives
 
-- For writing to the AI, use `PromptInput` with `mentions` and `skills`, which opens these lists itself.
-- For choosing one value for a form field, use `Select` or `PopupSelect`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Writing to the AI</td><td><code>PromptInput</code> with <code>mentions</code> and <code>skills</code></td></tr>
+<tr><td>Choosing one value for a form field</td><td><code>Select</code> or <code>PopupSelect</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -72,8 +110,8 @@ Use `TriggerMenu` to let people name a student, a session or a tag while they ke
 
 ## Parts
 
-1. **Field.** The wrapped text area or text field, which keeps focus.
-2. **List.** One for each character, placed by the field.
+1. **Field.** The text area or text field that people type in.
+2. **List.** Each character has its own list, placed by the field.
 3. **Option.** A label, with an icon and a description if given.
 
 </div>
@@ -84,11 +122,11 @@ Use `TriggerMenu` to let people name a student, a session or a tag while they ke
 
 ### Give every list a label.
 
-A label, such as Students, names the list for a screen reader.
+Name each list, such as Students, so screen readers can announce it.
 
 ### Wrap one field in each `TriggerMenu`.
 
-The list is placed by that field, and focus stays in it.
+Wrap one `TextArea` or `TextField`, because that field places the list.
 
 </div>
 
@@ -96,8 +134,18 @@ The list is placed by that field, and focus stays in it.
 
 ## Accessibility
 
-- **Focus.** Stays in the field while the list is open, so typing goes on.
-- **Names.** Give each list a label, such as Students, which names it for a screen reader.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move through the list.</td></tr>
+<tr><td>Enter</td><td>Picks the option.</td></tr>
+<tr><td>Escape</td><td>Closes the list.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Focus.** It stays in the field while the list is open, so typing goes on.
 
 </div>
 

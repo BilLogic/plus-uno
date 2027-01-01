@@ -16,29 +16,11 @@ Lets people choose the part of a picture to keep in either a circle frame or a r
 
 ## Usage
 
-No PLUS screen uses `ImageCropper` yet. It fits flows such as adjusting a tutor's profile photo or framing a lesson banner.
+Use `ImageCropper` for choosing which part of a picture to keep, such as a tutor's profile photo or a lesson banner.
+No PLUS screen uses it yet.
 
-`ImageCropper` reports the chosen area in whole picture pixels. It does not make the cropped file and does not upload anything. The page makes the file with `cropImage`, exported beside it, and sends it itself.
-
-A circle is only how it looks: the reported crop area is its bounding square, so pass `shape` to `cropImage` too when you want a circular output. `cropImage` can read a picture from another site only if that site allows it.
-
-A box needs a little room on every side, as a Card, Modal or Section already gives: its handles reach just past the picture, so they show whole at the edge.
-
-In frame mode, turning the mouse wheel over the cropper zooms the photo instead of scrolling the page.
-
-```jsx
-const [crop, setCrop] = useState(null);
-
-<ImageCropper
-    label="Profile photo"
-    src={photoUrl}
-    shape="circle"
-    onCropChange={setCrop}
-/>;
-
-// When someone presses Save:
-const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
-```
+Give a box a little room on every side, as a Card, Modal or Section already does.
+Its handles reach just past the picture, so they show whole at the edge.
 
 ## Motion
 
@@ -74,12 +56,18 @@ Update local preview state in `onCropChange` if needed, and wait for `onCropComm
 
 ## Accessibility
 
-- **Moving with arrow keys.** Arrow keys move the kept area, so the photo slides the other way in frame mode; Shift moves ten times as far.
-- **Zooming and turning.** Plus and minus zoom in and out, R turns a quarter clockwise, and Shift+R turns back.
-- **Handle navigation.** In box mode, each handle is its own tab stop and arrow keys resize the kept area from that corner or edge.
-- **Spoken size and place.** Every step is read out as the width, height, position, and rotation in whole picture pixels.
-- **Pinch and wheel.** A pinch gesture or the mouse wheel zooms in frame mode.
-- **Canceling a drag.** Pressing Escape during a drag puts the crop back where it started.
+| Key | Result |
+| --- | --- |
+| Tab | Moves to the next control. In box mode, each handle is its own stop. |
+| Arrow keys | Move the kept area, so the photo slides the other way in frame mode. On a handle, resize from that corner or edge. |
+| Shift + Arrow keys | Move ten times as far. |
+| Plus and minus | Zoom in and out. |
+| R | Turns a quarter clockwise. |
+| Shift + R | Turns a quarter back. |
+| Escape (during a drag) | Puts the crop back where it started. |
+
+- **Spoken size and place.** Every step is read out as the width, height, position and rotation in whole picture pixels.
+- **Pinch and wheel.** In frame mode, a pinch or the mouse wheel zooms the photo instead of scrolling the page.
 
 ## Related
 
@@ -89,14 +77,14 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 ## Parts
 
-1. **Viewport.** Holds the picture, selection window, and status overlay.
+1. **Viewport.** Holds the picture, selection window and status overlay.
 2. **Picture.** The image being framed or cropped.
 3. **Selection.** The kept area in the viewport, shaped as a rectangle or circle.
 4. **Grid.** Rule-of-thirds guide lines that fade in while dragging.
-5. **Handles.** Eight corner and edge sliders shown in box mode to resize the kept area.
+5. **Handles.** Eight corner and edge sliders, shown in box mode, that resize the kept area.
 6. **Shade.** Dims the parts of the picture outside the selection.
-7. **Status overlay.** Covers the viewport with a loading spinner or error retry prompt.
-8. **Toolbar.** Shown in frame mode or when `showReset` is true, holding the Zoom slider, Rotate button, and optional Reset button.
+7. **Status overlay.** Covers the viewport with a loading spinner or an error retry prompt.
+8. **Toolbar.** Holds the Zoom slider, Rotate button and optional Reset button. It shows in frame mode or when `showReset` is true.
 
 ### States
 
@@ -106,7 +94,32 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Ready | Shows the picture, selection, and any handles or toolbar controls for editing. |
 | Dragging | Lines in thirds fade in over the kept area. |
 | Error | Shows an error message and a Try again button that remounts and reloads the picture; the toolbar looks as it does while loading. |
+| Focused | The circle draws its focus ring outside the selection border. Each handle is its own tab stop with a focus ring. |
 | Disabled | Prevents focus and input on the selection, handles, and toolbar controls. The zoom icons gray out with the slider between them. |
+
+## Setup
+
+`ImageCropper` reports the kept area in whole picture pixels. It does not make the cropped file or upload anything.
+The page makes the file with `cropImage`, exported beside it, and sends it itself.
+A circle is only how it looks: the reported area is its bounding square. Pass `shape` to `cropImage` too for a circular file.
+`cropImage` can read a picture from another site only if that site allows it.
+`onCropChange` fires when the kept area changes, and `onCropCommit` when a drag or control change finishes.
+
+```jsx
+import { ImageCropper, cropImage } from '@/components';
+
+const [crop, setCrop] = useState(null);
+
+<ImageCropper
+    label="Profile photo"
+    src={photoUrl}
+    shape="circle"
+    onCropChange={setCrop}
+/>;
+
+// When someone presses Save:
+const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
+```
 
 ### Tokens
 
@@ -131,44 +144,47 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 ## Examples
 
-- **Frame mode** (Appearance). A circle frame stays centered while the photo pans, zooms, and rotates underneath.
-- **Box mode** (Appearance). Eight handles resize and move a selection box over the whole still picture.
-- **Locked aspect ratio** (Appearance). Keeps a fixed proportion while resizing and offers a Reset button to return to the start.
-- **Very wide picture** (Size and layout). Scales wide pictures down to fit the available width while keeping their shape.
-- **Very tall picture** (Size and layout). Caps tall pictures at the maximum height and narrows the box to match.
-- **Tall photo in a circle frame** (Size and layout). Centers a tall portrait inside the fixed frame so it can pan and zoom.
-- **Narrow space** (Size and layout). Keeps both frame and box croppers, handles, and toolbar controls inside a narrow column.
-- **Export with cropImage** (Behavior). Passes the chosen crop and circle shape to cropImage to produce a file.
-- **Moving** (State). Shows the rule-of-thirds grid lines while dragging.
-- **Loading** (State). Shows a spinner and status message while the picture address or image loads.
-- **Failed to load** (State). Shows an error message and a Try again button that reloads the picture.
-- **Disabled circle** (State). Locks the cropper and toolbar controls against pointer and keyboard input.
-- **Disabled box** (State). Disables dragging, resizing, and handle interactions while keeping the picture visible.
+- **Frame mode** (Appearance). Use it for a profile photo: the circle stays centered while the photo pans, zooms and rotates.
+- **Box mode** (Appearance). Use it for wide pictures: eight handles resize and move a box over the still picture.
+- **Locked aspect ratio** (Appearance). Use it for a fixed slot: resizing keeps the proportion, and Reset returns to the start.
+- **Very wide picture** (Size and layout). Expect a very wide picture to scale down to the width and keep its shape.
+- **Very tall picture** (Size and layout). Expect a very tall picture to stop at the maximum height, with a narrower box.
+- **Tall photo in a circle frame** (Size and layout). Expect a tall portrait to sit centered in the fixed frame, ready to pan and zoom.
+- **Narrow space** (Size and layout). Expect both croppers, their handles and toolbar to fit inside a narrow column.
+- **Export with cropImage** (Behavior). Use cropImage with the chosen crop and circle shape to make a file.
+- **Moving** (State). While someone drags, rule-of-thirds grid lines show.
+- **Loading** (State). While the picture address or image loads, a spinner and status message show.
+- **Failed to load** (State). When the picture fails to load, an error message and Try again button show.
+- **Disabled circle** (State). When disabled, the cropper and toolbar ignore pointer and keyboard input.
+- **Disabled box** (State). When a box is disabled, dragging and resizing stop while the picture stays visible.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string (required) | — | Accessible name for the cropper group, passed to `aria-label`. |
 | `src` | string | — | Address of the picture to crop. Omit while loading the address to show the loading state. |
 | `alt` | string | `''` | Alternative text describing the picture itself. |
 | `shape` | enum | `'rectangle'` | Shape of the kept area: a rectangle or a circle. |
 | `mode` | enum | — | Interaction mode: `frame` moves the photo under a still window; `box` resizes a box over the photo. |
 | `aspectRatio` | number | — | Fixed width-to-height ratio of the crop area. Defaults to `1` for a circle and free otherwise. |
-| `crop` | cropShape | — | Controlled crop area in whole pixels of the turned picture, or `null` when none is set yet. |
-| `defaultCrop` | cropShape | — | Starting crop area for an uncontrolled cropper. |
-| `onCropChange` | func | — | Called with `(crop, details)` whenever the crop area changes. |
-| `onCropCommit` | func | — | Called with `(crop, details)` when a crop gesture or control change finishes. |
 | `minWidth` | number | — | Minimum kept width in picture pixels. |
 | `minHeight` | number | — | Minimum kept height in picture pixels. |
 | `maxZoom` | number | `5` | How far a person can zoom in. In a box it also sets the smallest box: 5 allows a fifth of the picture. |
 | `showReset` | bool | `false` | Shows a Reset button in the toolbar that restores the starting crop. |
 | `controller` | object | — | External controller created with `createImageCropperController()` for imperative updates. |
-| `disabled` | bool | `false` | Disables dragging, resizing, zooming, rotating, and resetting. |
 | `className` | string | `''` | Extra class on the root element, beside `plus-image-cropper`. |
 | `style` | object | — | Inline style on the root element. |
 | `testId` | string | — | Maps to `data-testid` on the root element. |
 | `ref` | func or shape or any | — | Ref forwarded to the root element. |
+| **State**: how it is now | | | |
+| `crop` | cropShape | — | Controlled crop area in whole pixels of the turned picture, or `null` when none is set yet. |
+| `defaultCrop` | cropShape | — | Starting crop area for an uncontrolled cropper. |
+| `disabled` | bool | `false` | Disables dragging, resizing, zooming, rotating, and resetting. |
+| **Events**: what changes it | | | |
+| `onCropChange` | func | — | Called with `(crop, details)` whenever the crop area changes. |
+| `onCropCommit` | func | — | Called with `(crop, details)` when a crop gesture or control change finishes. |
 
 ## Variants
 

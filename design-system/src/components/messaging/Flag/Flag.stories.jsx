@@ -18,6 +18,7 @@ import { Illustration } from '@/storybook-docs/illustrations/Illustration.jsx';
 import { Screen, Section } from '@/storybook-docs/illustrations/primitives.jsx';
 import { LONG_TUTOR, LONG_TOPIC, LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { expectOnTextEdge } from '../../_internal/linePlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { Closable } from '@/storybook-docs/lib/try-it.jsx';
 
 export default {
@@ -31,7 +32,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Flag, {
         children: { table: { disable: true } },
         onClick: {
             storyOnly: true,
@@ -79,7 +80,7 @@ export default {
         onOpenChange: {
             table: { disable: true, category: 'Development' }
         }
-    }
+    })
 };
 
 export const Overview = () => (

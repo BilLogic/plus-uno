@@ -4,6 +4,7 @@ import { expect, within } from 'storybook/test';
 
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import VisuallyHidden from './VisuallyHidden';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `VisuallyHidden` -- text for assistive technology that is not drawn.
@@ -29,11 +30,11 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(VisuallyHidden, {
         children: { control: 'text' },
         id: { control: false },
         role: { control: 'text' },
-    },
+    }),
 };
 
 /** Asserts an element draws nothing: a one-pixel box, clipped, out of the flow. */

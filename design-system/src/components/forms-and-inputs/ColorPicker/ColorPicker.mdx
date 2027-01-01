@@ -48,9 +48,17 @@ Choose a color by picking a preset, dragging or typing.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={ColorPickerStories.InUse} title="School color" description="A color picker inside a card holding a partner school's color." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Content
 
-<ComponentExample of={ColorPickerStories.OwnPresets} title="Custom presets" description="Accepts a smaller or tailored list of presets, switching to a dark check on light colors." />
+<ComponentExample of={ColorPickerStories.OwnPresets} title="Custom presets" description="Use your own list for fewer or tailored presets; light colors get a dark check." />
 
 </div>
 
@@ -58,7 +66,7 @@ Choose a color by picking a preset, dragging or typing.
 
 ## Size and layout
 
-<ComponentExample of={ColorPickerStories.Narrow} title="Narrow space" description="Wraps the ten presets into two even rows of five inside narrow containers." />
+<ComponentExample of={ColorPickerStories.Narrow} title="Narrow space" description="In a narrow container, the ten presets wrap into two even rows of five." />
 
 </div>
 
@@ -66,27 +74,23 @@ Choose a color by picking a preset, dragging or typing.
 
 ## State
 
-<ComponentExample of={ColorPickerStories.Closed} title="Closed" description="At rest showing the color swatch, hex value, and angle." />
+<ComponentExample of={ColorPickerStories.Closed} title="Closed" description="At rest, the field shows the color swatch, hex value and angle." />
 
-<ComponentExample of={ColorPickerStories.Presets} title="Presets" description="Opens to the ten PLUS preset colors in one row with the picked one checked." />
+<ComponentExample of={ColorPickerStories.Presets} title="Presets" description="Opening shows the ten PLUS preset colors in one row, with the picked one checked." />
 
-<ComponentExample of={ColorPickerStories.Custom} title="Custom color" description="Expands to the saturation and brightness area, hue slider, and Hex field." />
+<ComponentExample of={ColorPickerStories.Custom} title="Custom color" description="Use Custom color for a shade outside the presets: an area, hue slider and Hex field." />
 
-<ComponentExample of={ColorPickerStories.Invalid} title="Invalid" description="Danger border, danger icon, and error message below the field." />
+<ComponentExample of={ColorPickerStories.Invalid} title="Invalid" description="An error shows a danger border, a danger icon and a message below the field." />
 
-<ComponentExample of={ColorPickerStories.Disabled} title="Disabled" description="The field and its swatch take the disabled colors, ignore clicks and do not submit." />
-
-### Hover, press and focus
-
-- **Focused.** Draws the focus ring around the field button.
+<ComponentExample of={ColorPickerStories.Disabled} title="Disabled" description="When the color cannot change, the field ignores clicks and is not submitted." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={ColorPickerStories.InUse} title="School color" description="A color picker inside a card holding a partner school's color." />
+`onValueChange` runs on each drag step, key press or preset pick. `onValueCommit` runs when a drag, key press or typed color finishes. `onOpenChange` runs when the popup opens or closes.
 
 </div>
 
@@ -113,54 +117,32 @@ Choose a color by picking a preset, dragging or typing.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `ColorPicker` yet. Use it when a form needs to store a specific color as data, such as a partner school's color.
+Use `onValueChange` to update a preview while dragging. Save to the server in `onValueCommit`.
 
-A picked color is saved as it is and does not change in dark mode, unlike a color token. Because it stays fixed across color modes, never use a picked color for text or for status.
+```jsx
+import { useState } from 'react';
+import { ColorPicker } from '@/components';
 
-</div>
+const [color, setColor] = useState('#2a6fb0');
 
-<div className="sb-ds-doc-section">
+<ColorPicker
+    label="School color"
+    value={color}
+    onValueChange={setColor}
+    onValueCommit={(nextColor) => saveSchoolColor(nextColor)}
+/>
+```
 
-## Alternatives
-
-- For a tag's color, use `TagInput`, whose option menu offers the ten named tag colors.
-- For a named category that happens to have a color, use `Select` or `RadioGroup`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Field.** A button showing the color swatch, uppercase hex text, and an angle, the one Select draws.
-2. **Presets** (`presets`). A row or grid of color swatches shown at the top of the popup.
-3. **Custom color.** A button below the presets that reveals the custom color controls.
-4. **Area.** A two-dimensional surface for picking saturation and brightness.
-5. **Hue.** A horizontal slider for picking the base hue.
-6. **Hex.** A text field with a live color swatch for typing or copying a hex code.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Standard field border and fill with the current color in the swatch.</td></tr>
-<tr><td>Open</td><td>The field shows the focus state and the popup opens below with preset swatches.</td></tr>
-<tr><td>Custom</td><td>Pressing Custom color replaces the button with the area, hue slider, and Hex input.</td></tr>
-<tr><td>Invalid</td><td>Danger border, focus ring, and danger icon on the field with the error message below.</td></tr>
-<tr><td>Disabled</td><td>The field and swatch take the disabled colors; clicks do not open the popup and forms omit the value.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -182,6 +164,76 @@ A picked color is saved as it is and does not change in dark mode, unlike a colo
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ColorPicker` for a specific color a form stores as data, such as a partner school's color. No PLUS screen uses it yet.
+
+A picked color is saved as it is. Unlike a color token, it does not change in dark mode. Never use a picked color for text or status.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Field.** A button with the color swatch, uppercase hex text and the same angle Select draws.
+2. **Presets** (`presets`). A row or grid of color swatches at the top of the popup.
+3. **Custom color.** A button below the presets that reveals the custom color controls.
+4. **Area.** A two-dimensional surface for picking saturation and brightness.
+5. **Hue.** A horizontal slider for picking the base hue.
+6. **Hex.** A text field with a live color swatch, for typing or copying a hex code.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Standard field border and fill, with the current color in the swatch.</td></tr>
+<tr><td>Focused</td><td>A focus ring appears around the field button.</td></tr>
+<tr><td>Open</td><td>The field shows the focus state, and the popup opens below with preset swatches.</td></tr>
+<tr><td>Custom</td><td>Pressing Custom color replaces the button with the area, hue slider and Hex input.</td></tr>
+<tr><td>Invalid</td><td>Danger border, focus ring and danger icon on the field, with the error message below.</td></tr>
+<tr><td>Disabled</td><td>The field and swatch take the disabled colors. Clicks do not open the popup, and forms omit the value.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A tag's color chosen from ten named colors in the option menu</td><td><code>TagInput</code></td></tr>
+<tr><td>A named category that happens to have a color</td><td><code>Select</code> or <code>RadioGroup</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -190,34 +242,23 @@ A picked color is saved as it is and does not change in dark mode, unlike a colo
 
 ### Pass `null` when no color is set.
 
-A picker is always on some color, so with `null` it shows black, where it starts, and the form gets nothing until a color is picked.
+A picker is always on some color, so `null` shows black, where it starts. The form gets nothing until someone picks a color.
 
 ### Show presets first.
 
-Start on the preset swatches so most people can pick a balanced color in one click without opening sliders.
+Start on the preset swatches. Most people then pick a balanced color in one click, without opening sliders.
 
 ### Save on commit, not on every step.
 
-Use `onValueChange` to update preview state while dragging, and save to the server in `onValueCommit` once the drag or typed entry finishes.
+Preview the color while someone drags. Save it only when the drag or typed entry finishes.
 
 ### Show the color's effect near the field.
 
-Preview how the color looks on a tag, avatar, or card beside the field so people can judge contrast before saving.
+Preview the color on a tag, avatar or card beside the field. People can then judge contrast before saving.
 
 ### Do not give meaning by color alone.
 
-Always pair a chosen color with a visible name or label so information stays clear without relying on color perception.
-
-```jsx
-const [color, setColor] = useState('#2a6fb0');
-
-<ColorPicker
-    label="School color"
-    value={color}
-    onValueChange={setColor}
-    onValueCommit={(nextColor) => saveSchoolColor(nextColor)}
-/>
-```
+Always pair a chosen color with a visible name or label.
 
 </div>
 
@@ -241,13 +282,27 @@ const [color, setColor] = useState('#2a6fb0');
 
 ## Accessibility
 
-- **Named color and hex.** The field button announces the label, a plain-language color name, and the hex code.
-- **Preset navigation.** Arrow keys move between preset swatches without changing the value, and Enter picks the focused preset.
-- **Area and hue controls.** In the area, Left and Right change saturation while Up and Down change brightness. On the hue slider, arrow keys step through the spectrum.
-- **Larger steps and jumps.** Holding Shift makes bigger steps, and Page Up, Page Down, Home, and End jump further or to the ends.
-- **Escape behavior.** Pressing Escape in Hex puts the previous valid text back; pressing Escape again closes the popup and returns focus to the field.
-- **Escape during a drag.** The popup closes and the drag ends. The last color stays, and `onValueCommit` gets it once.
-- **The field shows what the page holds.** With `value`, a typed color or a preset the page turns down is not shown, and a screen reader hears that it is not saved.
+- **Named color and hex.** The field button announces the label, a plain-language color name and the hex code.
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys on presets</td><td>Move between swatches without changing the value.</td></tr>
+<tr><td>Enter on a preset</td><td>Picks the focused preset.</td></tr>
+<tr><td>Left, Right in the area</td><td>Change saturation.</td></tr>
+<tr><td>Up, Down in the area</td><td>Change brightness.</td></tr>
+<tr><td>Arrow keys on hue</td><td>Step through the spectrum.</td></tr>
+<tr><td>Shift with arrows</td><td>Makes bigger steps.</td></tr>
+<tr><td>Page Up, Page Down, Home, End</td><td>Jump further or to the ends.</td></tr>
+<tr><td>Escape in Hex</td><td>Puts the previous valid text back.</td></tr>
+<tr><td>Escape again</td><td>Closes the popup and returns focus to the field.</td></tr>
+<tr><td>Escape during a drag</td><td>Closes the popup and ends the drag. The last color stays, and <code>onValueCommit</code> gets it once.</td></tr>
+</tbody>
+</DocsTable>
+
+- **The field shows what the page holds.** With `value`, the field does not show a typed color or preset the page turns down. A screen reader hears that it is not saved.
 - **Invalid entry announcement.** Text that is not an opaque color reverts to the last valid color, and ui-sdk's announcer says so.
 
 </div>

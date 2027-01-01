@@ -5,6 +5,7 @@ import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import FilterMenu, { FILTER_MENU_LAYOUTS, FILTER_MENU_PLACEMENTS, FILTER_MENU_WIDTHS } from './FilterMenu';
 import { LONG_SCHOOL, expectNoSilentClip } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const SIDE_BY_SIDE = [
     { id: 'status', label: 'Status', options: ['Upcoming', 'Completed', 'Canceled'] },
@@ -55,7 +56,7 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(FilterMenu, {
         label: { control: 'text', table: { category: 'Content' } },
         categories: { control: 'object', table: { category: 'Content' } },
         placement: { control: 'inline-radio', options: FILTER_MENU_PLACEMENTS, table: { category: 'Layout' } },
@@ -67,7 +68,7 @@ export default {
         defaultValue: { table: { disable: true } },
         onApply: { table: { disable: true } },
         onOpenChange: { table: { disable: true } },
-    },
+    }),
     args: {
         label: 'Filters',
         categories: SIDE_BY_SIDE,

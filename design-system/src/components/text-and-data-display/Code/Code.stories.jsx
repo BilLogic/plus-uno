@@ -6,6 +6,7 @@ import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 
 import Code from './Code';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Code` -- an inline snippet for code inside a sentence.
@@ -29,10 +30,10 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Code, {
         children: { control: 'text' },
         className: { control: false },
-    },
+    }),
 };
 
 /* ------------------------------------------------------------------ default */

@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 
 import { glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import Tile, { TILE_SIZES, TILE_COLORS } from './Tile';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Tile` — a square that frames an icon, a logo or an image.
@@ -355,9 +356,9 @@ Interactive.args = {
     color: 'blue',
     hasBorder: false,
 };
-Interactive.argTypes = {
+Interactive.argTypes = groupArgTypes(Tile, {
     size: { control: 'select', options: TILE_SIZES },
-};
+});
 
 /* ------------------------------------------------------- one per state */
 

@@ -30,7 +30,7 @@ export const figmaMeta = {
 <Meta of={SettingRowStories} tags={['dev']} />
 
 <Title />
-A setting row places a setting's name and description at the start and its control at the end, dividing rows under a group heading with no card per row.
+A setting row shows a setting's name and description, with its control at the end. People change settings one row at a time, under a group heading.
 
 <DocsTabs of={SettingRowStories}>
 
@@ -47,13 +47,13 @@ A setting row places a setting's name and description at the start and its contr
 
 ## Content
 
-<ComponentExample of={SettingRowStories.Overview} title="Grouped settings" description={<>Rows sit directly under a group heading and divide with a 1px line at <code>--setting-row-pad-y</code> vertical padding, with no card around each row.</>} />
+<ComponentExample of={SettingRowStories.Overview} title="Grouped settings" description="Use it to stack related settings under one heading, divided by lines with no cards." />
 
-<ComponentExample of={SettingRowStories.SwitchControl} title="Switch" description={<>Pass a <code>Switch</code> with no <code>label</code> prop; the row's <code>label</code> names the switch through <code>aria-labelledby</code>.</>} />
+<ComponentExample of={SettingRowStories.SwitchControl} title="Switch" description={<>Use a <code>Switch</code> with no <code>label</code> when the setting turns on or off.</>} />
 
-<ComponentExample of={SettingRowStories.SelectControl} title="Compact Select" description={<>Use <code>spacing=&quot;compact&quot;</code> on <code>Select</code> when a setting picks from a short list of options.</>} />
+<ComponentExample of={SettingRowStories.SelectControl} title="Compact Select" description={<>Use a compact <code>Select</code> when the setting picks from a short list.</>} />
 
-<ComponentExample of={SettingRowStories.ConnectionRow} title="Button with status" description={<>A connection row puts <code>StatusTag</code> in <code>status</code> beside the label and keeps <code>Button</code> alone in the end slot.</>} />
+<ComponentExample of={SettingRowStories.ConnectionRow} title="Button with status" description={<>Use it for a connection, with a <code>StatusTag</code> beside the label and a <code>Button</code> at the end.</>} />
 
 </div>
 
@@ -61,17 +61,17 @@ A setting row places a setting's name and description at the start and its contr
 
 ## State
 
-<ComponentExample of={SettingRowStories.Rest} title="Rest" description="Strong body label over a subtle one-line description, with the control top-aligned at the end." />
+<ComponentExample of={SettingRowStories.Rest} title="Rest" description="The setting is idle, with its control at the end, level with the label." />
 
-<ComponentExample of={SettingRowStories.Saving} title="Saving" description={<><code>isLoading</code> on <code>Switch</code> shows a spinner while a network save is in flight and blocks repeat presses.</>} />
+<ComponentExample of={SettingRowStories.Saving} title="Saving" description={<>A network save is in flight, so the <code>Switch</code> shows a spinner and blocks repeat presses.</>} />
 
-<ComponentExample of={SettingRowStories.Saved} title="Saved" description={<>Flipping a setting applies immediately and confirms with a <code>Flag</code>.</>} />
+<ComponentExample of={SettingRowStories.Saved} title="Saved" description={<>A change applies at once, and a <code>Flag</code> confirms it.</>} />
 
-<ComponentExample of={SettingRowStories.ErrorState} title="Error" description={<><code>error</code> renders an inline error message under the description and marks the control invalid.</>} />
+<ComponentExample of={SettingRowStories.ErrorState} title="Error" description="A save fails, so a message shows under the description and the control is marked invalid." />
 
-<ComponentExample of={SettingRowStories.DisabledWithReason} title="Disabled with a reason" description={<>Dims the label and disables the control while keeping <code>description</code> at full contrast to state why.</>} />
+<ComponentExample of={SettingRowStories.DisabledWithReason} title="Disabled with a reason" description="The setting is unavailable, so it dims while the description still says why." />
 
-<ComponentExample of={SettingRowStories.ReadOnly} title="Read-only" description="Keeps full contrast and focus while preventing edits to supervisor-managed settings." />
+<ComponentExample of={SettingRowStories.ReadOnly} title="Read-only" description="A supervisor manages the setting, so it keeps full contrast and focus but cannot change." />
 
 </div>
 
@@ -79,7 +79,7 @@ A setting row places a setting's name and description at the start and its contr
 
 ## Overflow
 
-<ComponentExample of={SettingRowStories.Overflow} title="Wrap" description="A long label and description take more lines at the start while the control keeps its size at the end." />
+<ComponentExample of={SettingRowStories.Overflow} title="Wrap" description="A long label and description take more lines, and the control keeps its size." />
 
 </div>
 
@@ -111,52 +111,26 @@ A setting row places a setting's name and description at the start and its contr
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `SettingRow` on settings and preference pages where each row adjusts one independent setting or external connection that takes effect immediately. Stack related rows directly under a section heading: adjacent `SettingRow` elements divide with a `1px` border at `--setting-row-pad-y` (`12px`) vertical padding, with no card per row.
+```jsx
+import { SettingRow, Switch } from '@/components';
 
-</div>
+<SettingRow
+    label="Session reminders"
+    description="Send an email before each scheduled session."
+    control={<Switch checked={reminders} onCheckedChange={setReminders} />}
+/>
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>).
-- For an option inside a submitted form, use `Checkbox` rather than `Switch` or `SettingRow`.
-- For one value on a record page read far more often than edited, use `InlineEdit`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Label (`label`) and status (`status`).** Strong `--body-default` setting name at the start, with an optional `StatusTag` beside it so the end slot holds only the interactive control.
-2. **Description (`description`).** One line of `--body-sm` subtle context under the label, or the visible prerequisite/permission reason when disabled or read-only.
-3. **Inline error (`error`).** Optional danger message directly under `description` when a background save fails, drawn as a field's error is: a circle with an exclamation mark, level with the first line.
-4. **Control (`control` at `end`).** Top-aligned to the label row: a `Switch` (with no `label` prop), a compact `Select` (`spacing="compact"`), or a compact `Button`.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td><code>--body-default</code> medium label in <code>--ds-text</code>, <code>--body-sm</code> description in <code>--ds-text-subtle</code>, and control at the end.</td></tr>
-<tr><td>Saving</td><td><code>Switch</code> sets <code>isLoading</code>, showing its saving spinner before the switch, which stays where it is, and <code>aria-busy="true"</code> while the request completes.</td></tr>
-<tr><td>Saved</td><td>Change takes effect immediately and confirms via a <code>Flag</code> in <code>FlagGroup</code>.</td></tr>
-<tr><td>Error</td><td><code>error</code> renders under <code>description</code> with <code>role="alert"</code> in <code>--ds-text-danger</code> and sets <code>aria-invalid="true"</code> on the control.</td></tr>
-<tr><td>Disabled</td><td>Label dims to <code>--ds-text-disabled</code> and the control disables; <code>description</code> keeps <code>--ds-text-subtle</code> so the reason stays readable.</td></tr>
-<tr><td>Read-only</td><td>Full contrast and keyboard focus preserved; value controls become read-only and ignore changes.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -166,11 +140,85 @@ Use `SettingRow` on settings and preference pages where each row adjusts one ind
 </thead>
 <tbody>
 <tr><td>Row vertical padding and gap</td><td><code>--setting-row-pad-y</code> (<code>12px</code>), horizontal gap <code>--inline-lg</code>.</td></tr>
-<tr><td>Row divider</td><td><code>--border-width-default</code> solid <code>--ds-border</code> between adjacent rows.</td></tr>
+<tr><td>Row divider</td><td>1px <code>--border-width-default</code> solid <code>--ds-border</code> between adjacent rows.</td></tr>
 <tr><td>Label and status</td><td><code>--body-default</code> with <code>--type-weight-medium</code> in <code>--ds-text</code> (<code>--ds-text-disabled</code> when disabled); status gap <code>--inline-md</code>.</td></tr>
 <tr><td>Description and error</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>; error and its circle in <code>--ds-text-danger</code>, the circle at <code>--icon-sm</code>.</td></tr>
 </tbody>
 </DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `SettingRow` for one independent setting or external connection that takes effect immediately, on settings and preference pages. Stack related rows directly under a section heading.
+
+<DoDontPair
+    doExample={<SettingRow label="Session reminders" description="Send an email before each scheduled session." control={<Switch defaultChecked />} />}
+    doCaption="Let the row label name a Switch with no label."
+    dontExample={<SettingRow label="Session reminders" description="Send an email before each scheduled session." control={<Switch label="Session reminders" defaultChecked />} />}
+    dontCaption="Don't give the Switch its own label in the row."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Fields edited and submitted together with a Save button</td><td><code>Fieldset</code> with stacked fields (see <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>)</td></tr>
+<tr><td>An option inside a submitted form</td><td><code>Checkbox</code> rather than <code>Switch</code> or <code>SettingRow</code></td></tr>
+<tr><td>One value on a record page that is read more than edited</td><td><code>InlineEdit</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label (`label`) and status (`status`).** The strong setting name at the start. An optional `StatusTag` sits beside it, so the end slot holds only the control.
+2. **Description (`description`).** One line of subtle context under the label. When disabled or read-only, it gives the prerequisite or permission reason.
+3. **Inline error (`error`).** Optional, directly under the description, when a background save fails. It is drawn like a field error: a circle with an exclamation mark, level with the first line.
+4. **Control (`control`).** At the end, top-aligned to the label row. A `Switch` with no `label`, a compact `Select` (`spacing="compact"`) or a compact `Button`.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td><code>--body-default</code> medium label in <code>--ds-text</code>, <code>--body-sm</code> description in <code>--ds-text-subtle</code>, and control at the end.</td></tr>
+<tr><td>Saving</td><td><code>Switch</code> sets <code>isLoading</code> and <code>aria-busy="true"</code> while the request runs. A spinner shows before the switch, which stays where it is.</td></tr>
+<tr><td>Saved</td><td>The change takes effect immediately, confirmed by a <code>Flag</code> in <code>FlagGroup</code>.</td></tr>
+<tr><td>Error</td><td><code>error</code> renders under <code>description</code> with <code>role="alert"</code> in <code>--ds-text-danger</code> and sets <code>aria-invalid="true"</code> on the control.</td></tr>
+<tr><td>Disabled</td><td>Label dims to <code>--ds-text-disabled</code> and the control disables; <code>description</code> keeps <code>--ds-text-subtle</code> so the reason stays readable.</td></tr>
+<tr><td>Read-only</td><td>Full contrast and keyboard focus preserved; value controls become read-only and ignore changes.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
 
 </div>
 
@@ -180,14 +228,7 @@ Use `SettingRow` on settings and preference pages where each row adjusts one ind
 
 ### Omit Switch's own label inside SettingRow.
 
-`SettingRow` wires its `label` to `control` through `aria-labelledby`. Passing a second `label` on `Switch` repeats the text visually and at the end of the row.
-
-<DoDontPair
-    doExample={<SettingRow label="Session reminders" description="Send an email before each scheduled session." control={<Switch defaultChecked />} />}
-    doCaption="Row label at the start names the bare Switch at the end."
-    dontExample={<SettingRow label="Session reminders" description="Send an email before each scheduled session." control={<Switch label="Session reminders" defaultChecked />} />}
-    dontCaption="Switch repeats its own label in the end slot."
-/>
+The row's `label` already names the control through `aria-labelledby`. A second `label` on `Switch` repeats the text at the end of the row.
 
 ### Put connection status beside the label, never in the control slot.
 
@@ -202,7 +243,7 @@ Pass `StatusTag` through `status` so every row's end slot holds only its action 
             control={<Button spacing="compact">Disconnect</Button>}
         />
     )}
-    doCaption="StatusTag sits beside the label; Disconnect stands alone at the end."
+    doCaption="Put StatusTag beside the label and keep Disconnect alone."
     dontExample={(
         <SettingRow
             label="Google Calendar"
@@ -215,12 +256,12 @@ Pass `StatusTag` through `status` so every row's end slot holds only its action 
             )}
         />
     )}
-    dontCaption="Status crowds the action at the end of the row."
+    dontCaption="Don't crowd the end slot with status and action."
 />
 
 ### State the reason in description when a setting is disabled.
 
-When a setting waits on another setting on the same page, explain how to unlock it in `description` rather than hiding it in a tooltip.
+When a setting waits on another one on the same page, say how to unlock it. Write it in `description`, not in a tooltip.
 
 <DoDontPair
     doExample={(
@@ -231,7 +272,7 @@ When a setting waits on another setting on the same page, explain how to unlock 
             control={<Select spacing="compact" isSearchable={false} options={[{ value: '1h', label: '1 hour before' }]} value="1h" onValueChange={() => {}} />}
         />
     )}
-    doCaption="Description names the prerequisite on the same page."
+    doCaption="Name the prerequisite in the description."
     dontExample={(
         <SettingRow
             label="Reminder lead time"
@@ -239,12 +280,12 @@ When a setting waits on another setting on the same page, explain how to unlock 
             control={<Select spacing="compact" isSearchable={false} options={[{ value: '1h', label: '1 hour before' }]} value="1h" onValueChange={() => {}} />}
         />
     )}
-    dontCaption="Disabled control gives no clue why it cannot be changed."
+    dontCaption="Don't disable a control without saying why."
 />
 
 ### Let a `SettingRow` label and description longer than their line wrap.
 
-The control keeps its size and place at the end of the row. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Long text wraps at the start, and the control keeps its size and place at the end. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -269,10 +310,10 @@ The control keeps its size and place at the end of the row. See [Overflow](?path
 
 ## Accessibility
 
-- **Label names the control.** `SettingRow` links its `label` span to `control` via `aria-labelledby`, so a `Switch` announces `"Session reminders, switch, on"` without needing its own visible label, and `status` text beside the label does not pollute the switch's accessible name.
-- **Self-describing action buttons.** When `control` carries visible action text (such as a `Disconnect` `Button`), `SettingRow` combines the button's own id with the row label id in `aria-labelledby` (`"Disconnect Google Calendar"`), keeping multiple connection rows distinct for screen-reader users while satisfying WCAG 2.5.3 Label in Name.
-- **Readable descriptions and announced errors.** `description` and `error` link to `control` via `aria-describedby`; `error` renders with `role="alert"` and sets `aria-invalid="true"`.
-- **DOM order matches reading order.** Label, status, description, and inline error precede the end control in the DOM so Tab and virtual-cursor order match visual reading order.
+- **Label names the control.** `aria-labelledby` links the label to the control. A `Switch` reads "Session reminders, switch, on" with no visible label of its own. `status` text does not join its name.
+- **Action buttons describe themselves.** A button with visible text, such as `Disconnect`, is named with the row label too: "Disconnect Google Calendar". Connection rows stay distinct, and the name meets WCAG 2.5.3 Label in Name.
+- **Descriptions and errors are attached.** `aria-describedby` links `description` and `error` to the control. An error has `role="alert"` and sets `aria-invalid="true"`.
+- **DOM order matches reading order.** Label, status, description and error come before the control, so Tab and screen reader order match what people see.
 
 </div>
 

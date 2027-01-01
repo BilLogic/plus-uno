@@ -9,6 +9,7 @@ import { expectKeepsTypedWords } from '../../_internal/keepsTypedWords.play';
 import { probe, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Text and data display/Accordion',
@@ -21,7 +22,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Accordion, {
         children: { table: { disable: true } },
         onClick: {
             storyOnly: true,
@@ -78,7 +79,7 @@ export default {
         },
         items: {
             table: { disable: true, category: 'Development' }
-        },}
+        },})
 };
 
 // Sample accordion content

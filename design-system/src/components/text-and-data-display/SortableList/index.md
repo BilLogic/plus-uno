@@ -16,27 +16,36 @@ Also asked as: reorderable list, drag to reorder, draggable list, change the ord
 
 ## Usage
 
-No PLUS screen uses `SortableList` yet. It fits a short sequence that people arrange, such as the order of a tutor's lessons.
+Use `SortableList` for a short sequence people arrange, such as the order of a tutor's lessons. No PLUS screen uses it yet.
 
 ## Alternatives
 
-- For options people reorder where they pick them, use `TagInput`.
-- For rows people sort by a column, use `DynamicTable`.
+- For reordering options in the field where people pick them, use `TagInput`.
+- For sorting rows by a column, use `DynamicTable`.
 
 ## Best practices
 
 ### Store the order reported by `onValueChange`. {#store-the-order-reported-by-onvaluechange}
 
-Pass the array of item ids through `value` and save what `onValueChange` reports so the sequence stays synced across renders.
+Pass the item ids through `value` and save what `onValueChange` reports, so the order stays in sync.
 
 ### Keep labels short. {#keep-labels-short}
 
-Write concise labels that scan quickly while dragging or counting positions.
+Write labels people can scan while dragging or counting positions.
 
 ## Accessibility
 
-- **Keyboard announcements.** Each step of picking up, moving, dropping, or canceling announces the item label and position through ui-sdk's live region.
-- **Removal announcement and focus.** Removing a row announces that the item was removed and moves focus to the next row's name (the previous one at the end, or the list itself if none remain), never to a button, so a second press removes nothing.
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Space or Enter | Pick up the focused item or drop it in its new position. |
+| Up Arrow or Down Arrow | Move a held item one position up or down. |
+| Home or End | Move a held item to the first or last position. |
+| Escape or Tab | Put a held item back in its original position. |
+
+- **Keyboard announcements.** Picking up, moving, dropping and canceling each announce the item label and position, through ui-sdk's live region.
+- **Removal announcement and focus.** Removing a row announces that the item was removed. Focus moves to the next row's name, or the previous one at the end. With no rows left, it moves to the list. It never lands on a button, so a second press removes nothing.
 
 ## Related
 
@@ -47,11 +56,11 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Parts
 
-1. **List.** Unordered list with an accessible name.
-2. **Handle.** Always visible 24px button that starts pointer drag and keyboard reordering.
-3. **Number** (optional). Position number shown when `numbered` is true, hidden from screen readers.
-4. **Label.** Primary text for the row. When it wraps, the handle, number and remove button stay on its first line.
-5. **Remove button** (optional). Compact subtle icon button shown only when `onRemove` is passed.
+1. **List.** An unordered list with an accessible name.
+2. **Handle.** An always visible 24px button that starts pointer drag and keyboard reordering.
+3. **Number** (optional). The position, shown when `numbered` is true and hidden from screen readers.
+4. **Label.** The row's main text. When it wraps, the handle, number and remove button stay on the first line.
+5. **Remove button** (optional). A compact subtle icon button, shown only when `onRemove` is passed.
 
 ### States
 
@@ -64,14 +73,15 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Keyboard moving | Row moves live in the list with hover fill and updated numbers while the handle keeps focus. |
 | Disabled | Disabled text and icon tokens, not-allowed cursor, no hover fill, and no opacity dimming. |
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| Space or Enter | Pick up the focused item or drop it in its new position. |
-| Up Arrow or Down Arrow | Move a held item one position up or down. |
-| Home or End | Move a held item to the first or last position. |
-| Escape or Tab | Put a held item back in its original position. |
+```jsx
+import { SortableList } from '@/components';
+
+<SortableList label="Lesson order" items={[{ id: 'fractions', label: 'Fractions' }]} onValueChange={saveOrder} />
+```
+
+Pass `value`, an array of item ids, to control the order, or `defaultValue` to set the first one. `onValueChange` receives the new order of ids. `onRemove` receives the item id. Passing it adds a remove button to each row.
 
 ### Tokens
 
@@ -93,25 +103,28 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Examples
 
-- **Rest** (State). Rows sit flush with no gap, with a visible drag handle at the start of every row.
-- **Disabled** (State). Disabled rows and disabled lists switch text and icons to disabled tokens with no hover fill.
-- **Dragging** (State). Pointer dragging lifts the row in place with an overlay shadow and draws a drop line at the target edge.
-- **Keyboard moving** (State). Keyboard moving shifts the row live to its new position with the hover fill and updated numbers.
-- **Wrapping in a narrow column** (Overflow). Long labels wrap inside the row and grow the row height without horizontal overflow. The handle, number and remove button stay on the first line.
+- **Rest** (State). At rest, rows sit flush with a drag handle visible at the start of each.
+- **Disabled** (State). A disabled row or list looks disabled and shows no hover fill.
+- **Dragging** (State). While dragged with a pointer, the row lifts and a line shows where it lands.
+- **Keyboard moving** (State). While moved by keyboard, the row shifts live and the numbers update.
+- **Wrapping in a narrow column** (Overflow). A long label wraps and grows the row, with no horizontal overflow.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `items` | arrayOf (required) | — | Items shown in the list. `data-agent-confirm` on an item says what moving or removing it does when only a person may; on the list it covers every item. Marking one item doesn't hold its place, since moving another can shift it: mark the whole list when the order matters. |
-| `value` | arrayOf | — | Controlled order of item ids. |
-| `defaultValue` | arrayOf | — | Initial order of item ids when uncontrolled. |
-| `onValueChange` | func | — | Called when the order changes. |
 | `label` | string (required) | — | Accessible name for the list. |
 | `numbered` | bool | `false` | Shows position numbers beside each row. |
-| `onRemove` | func | — | Shows a remove button on each row and calls back with the item id. |
-| `disabled` | bool | `false` | Disables reordering and removal for the whole list. |
 | `className` | string | — | Additional CSS class for the list element. |
+| **State**: how it is now | | | |
+| `value` | arrayOf | — | Controlled order of item ids. |
+| `defaultValue` | arrayOf | — | Initial order of item ids when uncontrolled. |
+| `disabled` | bool | `false` | Disables reordering and removal for the whole list. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called when the order changes. |
+| `onRemove` | func | — | Shows a remove button on each row and calls back with the item id. |
 
 ## Behavior
 

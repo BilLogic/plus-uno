@@ -41,8 +41,8 @@ import * as ClipLibrarySectionScreenStories from '../../../screens/training/clip
 <Meta of={EmptyStateStories} tags={['dev']} />
 
 <Title />
-What a view shows when it has nothing to show yet: a picture, a short header, one
-line on what goes here, and the one action that fills it.
+What a view shows when it has nothing to show yet. It has a picture, a short header,
+one line on what goes here, and the action that fills it.
 
 <DocsTabs of={EmptyStateStories}>
 
@@ -67,9 +67,9 @@ line on what goes here, and the one action that fills it.
 
 ## Appearance
 
-<ComponentExample of={EmptyStateStories.Overview} title="Illustration" description="An Illustration in the image slot, with a primary and a secondary action." />
+<ComponentExample of={EmptyStateStories.Overview} title="Illustration" description="Use it when a character Illustration fits the message, with a primary and a secondary action." />
 
-<ComponentExample of={EmptyStateStories.WithIcon} title="Icon" description="With no image, a Font Awesome Free icon stands in." />
+<ComponentExample of={EmptyStateStories.WithIcon} title="Icon" description="Use it without an image; a Font Awesome Free icon stands in." />
 
 </div>
 
@@ -77,11 +77,11 @@ line on what goes here, and the one action that fills it.
 
 ## Size and layout
 
-<ComponentExample of={EmptyStateStories.Default} title="Default" description="For a view or panel." />
+<ComponentExample of={EmptyStateStories.Default} title="Default" description="Use it for a view or panel." />
 
-<ComponentExample of={EmptyStateStories.Compact} title="Compact" description="For a table body or a card, with a smaller picture." />
+<ComponentExample of={EmptyStateStories.Compact} title="Compact" description="Use it for a table body or a card, with a smaller picture." />
 
-<ComponentExample of={EmptyStateStories.InATable} title="In a table" description="Passed to DynamicTable's emptyView (or the Table container's emptyState), it replaces the whole table with no header row or footer." />
+<ComponentExample of={EmptyStateStories.InATable} title="In a table" description="Pass it to DynamicTable's emptyView (or the Table container's emptyState) to replace the whole table, header row and footer included." />
 
 </div>
 
@@ -89,9 +89,9 @@ line on what goes here, and the one action that fills it.
 
 ## Errors
 
-<ComponentExample of={EmptyStateStories.LoadFailure} title="Load failure" description="Content that fails to load says what happened and offers Try again." />
+<ComponentExample of={EmptyStateStories.LoadFailure} title="Load failure" description="Use it when content fails to load: say what happened and offer Try again." />
 
-<ComponentExample of={EmptyStateStories.NoAccess} title="No access" description="The plain reason and who can help, with no action to retry." />
+<ComponentExample of={EmptyStateStories.NoAccess} title="No access" description="Use it when a person may not open the view: give the reason and who can help, with no retry." />
 
 <ComponentExample of={EmptyStateStories.LoadFailureInATable} title="Error in a table" description="Only loading and error states keep the table's header row; empty and no-results states replace the whole table." />
 
@@ -101,12 +101,7 @@ line on what goes here, and the one action that fills it.
 
 ## State
 
-<ComponentExample of={EmptyStateStories.Rest} title="Rest" description="The header and description visible, the icon hidden from assistive technology." />
-
-### Hover, press and focus
-
-- **Hovered.** Not a control, so nothing changes under a pointer.
-- **Focused.** Without actions there is nothing to focus; the Buttons carry their own ring.
+<ComponentExample of={EmptyStateStories.Rest} title="Rest" description="At rest, the header and description show, and the icon is hidden from assistive technology." />
 
 </div>
 
@@ -125,84 +120,27 @@ line on what goes here, and the one action that fills it.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `EmptyState` when a view, panel, card or table has no content yet, in place
-of a blank area or a bare "No results". It carries a picture, a header, one line
-and one primary action.
+```jsx
+import { Button, EmptyState } from '@/components';
 
-Use `EmptyState` too when content cannot be shown. A view, panel or table that
-fails to load shows the failure in the same slot, with a filled **Try again**.
-A view the person may not open says so plainly and names who can help. A
-rejected form submit is not one of these: a danger `SectionMessage` at the top
-of the form summarizes it. A failure in the background is a `Flag`.
+<EmptyState
+    icon="user-group"
+    header="No students yet"
+    description="Add a student to start scheduling sessions."
+    primaryAction={<Button appearance="primary" text="Add student" onClick={addStudent} />}
+/>
+```
 
-### Kind guidance
-
-<DocsTable>
-<thead>
-<tr><th>The view is</th><th>The slot says</th></tr>
-</thead>
-<tbody>
-<tr><td>Empty</td><td>What goes here and the action that fills it. Example: "No students yet", Add student.</td></tr>
-<tr><td>Failed to load</td><td>What failed and a filled Try again. Example: "Sessions didn't load".</td></tr>
-<tr><td>No access</td><td>The plain reason and who can help, with no action. Example: "Only supervisors can see session notes. Ask your supervisor to add you."</td></tr>
-</tbody>
-</DocsTable>
-
-### Spacing guidance
-
-<DocsTable>
-<thead>
-<tr><th>Spacing</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Default</td><td>A whole view or panel, with the header at <code>--heading-md</code>.</td></tr>
-<tr><td>Compact</td><td>A table body or a card, with the header at <code>--heading-sm</code> and a smaller picture.</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a rejected form submit at the top of a form, use `SectionMessage`.
-- For a background failure such as a sync or autosave that failed out of sight, use `Flag`.
-- For a view that is still fetching its data, use `Skeleton` or `Spinner`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Picture.** An `image` slot or a Font Awesome Free `icon`, which sits in a `Tile` 48 on the default spacing and a `Tile` 32 when compact. Decorative and hidden from assistive technology.
-2. **Header.** A heading one level below the section that holds it.
-3. **Description.** One line on what goes here and what to do.
-4. **Actions.** One primary `Button` and an optional secondary one.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Header, description and picture on their text and icon tokens.</td></tr>
-<tr><td>Hovered</td><td>The message is not a control; its Buttons carry their own hovered state.</td></tr>
-<tr><td>Pressed</td><td>The message is not a control; its Buttons carry their own pressed state.</td></tr>
-<tr><td>Focused</td><td>Tab moves through the actions only.</td></tr>
-<tr><td>Disabled</td><td>Not supported on the message; disable an action Button instead.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -219,6 +157,92 @@ of the form summarizes it. A failure in the background is a `Flag`.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `EmptyState` for a view, panel, card or table that has no content yet. It replaces a blank area or a bare "No results". It carries a picture, a header, one line and one primary action. Use it too when content cannot be shown.
+
+<DoDontPair
+    doExample={<EmptyState icon="user-group" header="No students yet" description="Add a student to start scheduling." primaryAction={<Button text="Add student" appearance="primary" />} secondaryAction={<Button text="Import a list" />} />}
+    doCaption="Say what goes here and what to do."
+    dontExample={<EmptyState icon="user-group" header="No data" description="Nothing to show." />}
+    dontCaption="Don't show a cold label with no way forward."
+/>
+
+### Kind guidance
+
+<DocsTable>
+<thead>
+<tr><th>The view is</th><th>The slot says</th></tr>
+</thead>
+<tbody>
+<tr><td>Empty</td><td>What goes here and the action that fills it. Example: "No students yet", Add student.</td></tr>
+<tr><td>Failed to load (view, panel or table)</td><td>What failed and a filled Try again. Example: "Sessions didn't load".</td></tr>
+<tr><td>No access</td><td>The plain reason and who can help, with no action. Example: "Only supervisors can see session notes. Ask your supervisor to add you."</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Picture.** An `image` slot or a Font Awesome Free `icon`. The icon sits in a `Tile` 48, or a `Tile` 32 when compact. Decorative and hidden from assistive technology.
+2. **Header.** A heading one level below the section that holds it.
+3. **Description.** One line on what goes here and what to do.
+4. **Actions.** One primary `Button` and an optional secondary one.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Header, description and picture show on their text and icon tokens.</td></tr>
+<tr><td>Hovered</td><td>The message is not a control, so nothing changes under a pointer. Its Buttons carry their own hovered state.</td></tr>
+<tr><td>Pressed</td><td>The message is not a control. Its Buttons carry their own pressed state.</td></tr>
+<tr><td>Focused</td><td>Tab moves through the actions only, and each Button carries its own ring. Without actions, nothing takes focus.</td></tr>
+<tr><td>Disabled</td><td>Not supported on the message. Disable an action Button instead.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A summary of a rejected submit at the top of a form</td><td>danger <code>SectionMessage</code></td></tr>
+<tr><td>Notice of a sync or autosave that failed out of sight</td><td><code>Flag</code></td></tr>
+<tr><td>A view that is still fetching its data</td><td><code>Skeleton</code> or <code>Spinner</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -231,9 +255,9 @@ Compact spacing is for a table body or a card.
 
 <DoDontPair
     doExample={<EmptyState icon="user-group" header="No students yet" description="Add a student to start scheduling sessions." primaryAction={<Button text="Add student" appearance="primary" />} />}
-    doCaption="Default spacing fills a view or panel."
+    doCaption="Use default spacing to fill a view or panel."
     dontExample={<EmptyState spacing="compact" icon="user-group" header="No students yet" description="Add a student to start scheduling sessions." primaryAction={<Button text="Add student" appearance="primary" />} />}
-    dontCaption="Compact spacing leaves a full view cramped."
+    dontCaption="Don't use compact spacing on a full view; it looks cramped."
 />
 
 ### Lead an EmptyState with one filled action.
@@ -242,21 +266,14 @@ The second action is a default Button and never stands alone.
 
 <DoDontPair
     doExample={<EmptyState icon="calendar-plus" header="No sessions this week" description="Book a session to fill this view." primaryAction={<Button text="Book a session" appearance="primary" />} />}
-    doCaption="A filled action leads."
+    doCaption="Lead with a filled action."
     dontExample={<EmptyState icon="calendar-plus" header="No sessions this week" description="Book a session to fill this view." primaryAction={<Button text="Book a session" />} />}
-    dontCaption="A default action with nothing to lead."
+    dontCaption="Don't show a default action with nothing to lead."
 />
 
 ### Make an EmptyState invite the next step.
 
 Say what goes here and what to do, in a warm voice. Never apologize.
-
-<DoDontPair
-    doExample={<EmptyState icon="user-group" header="No students yet" description="Add a student to start scheduling." primaryAction={<Button text="Add student" appearance="primary" />} secondaryAction={<Button text="Import a list" />} />}
-    doCaption="What goes here and what to do."
-    dontExample={<EmptyState icon="user-group" header="No data" description="Nothing to show." />}
-    dontCaption="A cold label with no way forward."
-/>
 
 ### Show a load failure in the EmptyState slot, with Try again.
 
@@ -265,9 +282,9 @@ person to a message above it.
 
 <DoDontPair
     doExample={<EmptyState icon="circle-exclamation" header="Sessions didn't load" description="Check your connection and try again." primaryAction={<Button text="Try again" appearance="primary" />} />}
-    doCaption="What failed, with Try again."
+    doCaption="Say what failed and offer Try again."
     dontExample={<EmptyState icon="calendar-plus" header="No sessions this week" description="Book a session to fill this view." primaryAction={<Button text="Book a session" appearance="primary" />} />}
-    dontCaption="An empty-view invitation when the load failed."
+    dontCaption="Don't show an empty-view invitation when the load failed."
 />
 
 ### Replace a Table with an EmptyState, never stack it under one.
@@ -276,9 +293,9 @@ Pass `EmptyState` to `DynamicTable`'s `emptyView` (or the Table container's `emp
 
 <DoDontPair
     doExample={<DynamicTable head={{ cells: [{ key: 'student', content: 'Student' }, { key: 'grade', content: 'Grade' }] }} rows={[]} label="Students" emptyView={<EmptyState spacing="compact" icon="user-group" header="No students yet" description="Add a student to see them here." />} />}
-    doCaption="An EmptyState in DynamicTable's emptyView replaces the whole table."
+    doCaption="Pass an EmptyState to DynamicTable's emptyView to replace the whole table."
     dontExample={<FigureStack><StaticTable headers={['Student', 'Grade']} rows={[]} /><EmptyState spacing="compact" icon="user-group" header="No students yet" description="Add a student to see them here." /></FigureStack>}
-    dontCaption="An EmptyState under a Static table with an empty body."
+    dontCaption="Don't put an EmptyState under a Static table with an empty body."
 />
 
 </div>

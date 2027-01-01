@@ -16,7 +16,12 @@
 
 ## Usage
 
-Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim without opening another page: the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
+Use `EvidenceBlock` for showing what an AI proposal rests on, beside the proposal. A supervisor can then check the claim without opening another page.
+
+Do: Highlight only the claim line.
+Don't: Don't highlight every line, or none is the claim.
+
+It shows the lines the AI read, with the claim in view, and a link to the recording at that moment. When the proposal compares things, the evidence is a chart instead.
 
 ### Kind guidance
 
@@ -27,7 +32,7 @@ Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim w
 
 ## Alternatives
 
-- For a reply's sources in a chat, use `AiMessage`, which lists its `sources`.
+- For a reply's sources listed under it in a chat, use `AiMessage`.
 - For a quote that is not evidence for a proposal, use `Card`.
 
 ## Best practices
@@ -36,15 +41,12 @@ Use `EvidenceBlock` beside an AI proposal, so a supervisor can check the claim w
 
 One line is the claim. The rest are context.
 
-Do: The claim line highlighted.
-Don't: Every line highlighted, so none is the claim.
-
 ### Link to the moment, not the whole recording. {#link-to-the-moment-not-the-whole-recording}
 
 Pass the span so the link opens the recording where the claim is.
 
-Do: A link to the moment of the claim.
-Don't: A link to the start of the recording.
+Do: Link to the moment of the claim.
+Don't: Don't link to the start of the recording.
 
 ## Accessibility
 
@@ -75,6 +77,17 @@ The toggle and the link start on the left edge of the lines above them, on every
 | Closed | The excerpt alone. The toggle reads "Show conversation around it" and `aria-expanded` is false. |
 | Open | The lines before and after join the excerpt. The toggle reads "Hide conversation around it" and `aria-expanded` is true. |
 
+## Setup
+
+```jsx
+import { EvidenceBlock } from '@/components';
+
+<EvidenceBlock
+    lines={[{ speaker: 'Maya', time: '4:09', text: 'Sorry, my link was slow today.', isClaim: true }]}
+    recording={{ href: recordingUrl, start: 549, end: 556 }}
+/>
+```
+
 ### Tokens
 
 | Part | Token |
@@ -95,26 +108,29 @@ The toggle and the link start on the left edge of the lines above them, on every
 
 - **Excerpt** (Appearance). Each line shows who said it and when. The claim line sits on the subtlest yellow accent ground.
 - **Chart** (Appearance). A chart can be the evidence. It is passed as `children`, with an optional Open recording link.
-- **Around it** (Behavior). "Show conversation around it" opens the lines either side of the excerpt; "Hide conversation around it" closes them. `aria-expanded` follows.
-- **Controlled** (Behavior). Pass `open` and `onOpenChange` and the page owns the toggle.
-- **Recording link** (Behavior). "Open recording at 4:09" is a link whose address carries the span as `#t=start,end`.
 - **Rest** (State). The excerpt, with the conversation closed.
+- **Around it** (State). "Show conversation around it" opens the lines either side of the excerpt; "Hide conversation around it" closes them. `aria-expanded` follows.
+- **Controlled** (State). Pass `open` and `onOpenChange` and the page owns the toggle.
+- **Recording link** (State). "Open recording at 4:09" is a link whose address carries the span as `#t=start,end`.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `kind` | enum | `'excerpt'` | `excerpt` shows lines of what was said, with the claim highlighted. `chart` holds a chart passed as `children`. |
 | `title` | string | `'Evidence'` | The block's heading. |
+| `children` | node | — | `chart` only: the chart that is the evidence. |
 | `lines` | arrayOf | `[]` | The excerpt: the lines the claim rests on. Mark the claim line with `isClaim`. |
 | `before` | arrayOf | `[]` | The lines just before the excerpt, shown by "Show conversation around it". |
 | `after` | arrayOf | `[]` | The lines just after the excerpt, shown by "Show conversation around it". |
 | `recording` | shape | — | The recording the evidence comes from. `href` is its address, `start` and `end` the span in seconds, and `time` the words for the start when they differ from the clock (`4:09`). |
+| `className` | string | `''` | Extra class names added to the block beside the component's own. |
+| **State**: how it is now | | | |
 | `open` | bool | — | Controls whether the surrounding lines show. Pair it with `onOpenChange`. |
 | `defaultOpen` | bool | `false` | Whether the surrounding lines start shown, when the block holds its own state. |
+| **Events**: what changes it | | | |
 | `onOpenChange` | func | — | Called with `(open, details)` when "Show" or "Hide conversation around it" is pressed. |
-| `children` | node | — | `chart` only: the chart that is the evidence. |
-| `className` | string | `''` | Extra class names added to the block beside the component's own. |
 
 ## Variants
 

@@ -11,6 +11,7 @@ import {
     FigureStack,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import { PopupSelect, Tabs } from '@/components';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -36,7 +37,8 @@ import * as ToDoSectionScreenStories from '../../../screens/home/home/ToDoSectio
 <Meta of={TabsStories} tags={['dev']} />
 
 <Title />
-A tab strip that switches between panels of related content on one page.
+Tabs switch between panels of related content on one page. People pick a tab to see its view.
+Use <DocsLink id="components-navigation-breadcrumb">Breadcrumb</DocsLink> or <DocsLink id="components-navigation-sidebar-sidebar">Sidebar</DocsLink> to go to another page.
 
 <DocsTabs of={TabsStories}>
 
@@ -61,9 +63,9 @@ A tab strip that switches between panels of related content on one page.
 
 ## Appearance
 
-<ComponentExample of={TabsStories.Appearance} title="Underline and pill" description={<><code>default</code> draws an underline and <code>pill</code> a filled selected tab. Tabs have one size: 32 high, padded <code>--pad-x-lg</code>.</>} />
+<ComponentExample of={TabsStories.Appearance} title="Underline and pill" description={<>Pick the underline (<code>default</code>) or the filled <code>pill</code>; tabs have one size, 32 high.</>} />
 
-<ComponentExample of={TabsStories.WithCount} title="With count" description={<>A trailing <code>CountTag</code> renders at 16 inside the 32 tab.</>} />
+<ComponentExample of={TabsStories.WithCount} title="With count" description={<>Add a trailing <code>CountTag</code>, 16 high, to show how many items a view holds.</>} />
 
 </div>
 
@@ -71,15 +73,15 @@ A tab strip that switches between panels of related content on one page.
 
 ## Size and layout
 
-<ComponentExample of={TabsStories.Alignment} title="Alignment" description={<><code>left</code>, <code>center</code> and <code>right</code> place the strip in its container.</>} />
+<ComponentExample of={TabsStories.Alignment} title="Alignment" description={<>Place the strip <code>left</code>, <code>center</code> or <code>right</code> in its container.</>} />
 
-<ComponentExample of={TabsStories.Layout} title="Justified" description={<><code>justified</code> splits the full row equally between the tabs, each label on one line.</>} />
+<ComponentExample of={TabsStories.Layout} title="Justified" description={<>Use <code>justified</code> to split the full row equally, each label on one line.</>} />
 
-<ComponentExample of={TabsStories.WithPanels} title="With panels" description={<>Each tab wired to a panel; a disabled tab is still reachable with the arrow keys.</>} />
+<ComponentExample of={TabsStories.WithPanels} title="With panels" description={<>Use panels when the tabs component should own each tab&apos;s content.</>} />
 
-<ComponentExample of={TabsStories.Overflow} title="Overflow" description="Truncate: a label longer than its cap ends in an ellipsis, and its full text opens in a Tooltip on hover and focus, only while it is clipped." />
+<ComponentExample of={TabsStories.Overflow} title="Overflow" description={<>A label longer than its cap ends in an ellipsis.</>} />
 
-<ComponentExample of={TabsStories.OverflowMore} title="Overflow: More" description={<>Tabs keep one row: the tabs that fit show, and the rest fold into a More tab that names how many it holds. Its menu lists them by name; picking one selects it and More holds the selection. <code>overflow="wrap"</code> lets extra tabs flow onto more rows instead.</>} />
+<ComponentExample of={TabsStories.OverflowMore} title="Overflow: More" description={<>When tabs do not fit one row, the extra ones fold into a More tab.</>} />
 
 </div>
 
@@ -87,11 +89,11 @@ A tab strip that switches between panels of related content on one page.
 
 ## Narrow
 
-On a narrow page, a Frame under 768, a strip with the default <code>overflow="auto"</code> takes its narrow form. It reads the page's width, not its own box, through <code>usePageNarrow()</code> from <code>@/lib/pageWidth</code>, so page tabs and Section views get it without a prop, and a strip outside a Frame stays wide. A story stages a narrow page with a Frame at narrow width or <code>{'<PageWidthContext.Provider value={{ narrow: true }}>'}</code>.
+On a narrow page, a Frame under 768, the strip takes a narrow form.
 
-<ComponentExample of={TabsStories.NarrowScroll} title="Underline: scroll" description={<>Page tabs keep the underline bar and scroll sideways, the end fading while more lies past it. The selected tab scrolls into view, and nothing folds into More. <code>overflow="scroll"</code> holds this form at every width.</>} />
+<ComponentExample of={TabsStories.NarrowScroll} title="Underline: scroll" description={<>Page tabs scroll sideways, and the end fades while more lies past it.</>} />
 
-<ComponentExample of={TabsStories.NarrowMenu} title="Pill: menu" description={<>Views collapse to the selected pill with a 12 angle-down. It opens a menu of every view, the selected one checked; picking one selects it. <code>overflow="menu"</code> holds this form at every width.</>} />
+<ComponentExample of={TabsStories.NarrowMenu} title="Pill: menu" description={<>Views collapse into the selected pill, which opens a menu of every view.</>} />
 
 </div>
 
@@ -99,19 +101,21 @@ On a narrow page, a Frame under 768, a strip with the default <code>overflow="au
 
 ## State
 
-<ComponentExample of={TabsStories.Rest} title="Rest" description={<>An unselected tab is subtle ink on a clear ground; the selected tab carries the bar and the selected ink.</>} />
+<ComponentExample of={TabsStories.Rest} title="Rest" description={<>A tab rests while its view is not chosen.</>} />
 
-<ComponentExample of={TabsStories.Selected} title="Selected" description={<>The selected ink over the selected bar; no fill.</>} />
+<ComponentExample of={TabsStories.Selected} title="Selected" description={<>The chosen underline tab shows selected ink over a bar, with no fill.</>} />
 
-<ComponentExample of={TabsStories.SelectedPill} title="Selected pill" description={<>The neutral fill with the default ink; its hover and press step the neutral fill.</>} />
+<ComponentExample of={TabsStories.SelectedPill} title="Selected pill" description={<>The chosen pill tab shows a neutral fill.</>} />
 
-<ComponentExample of={TabsStories.Disabled} title="Disabled" description={<>Disabled ink and no pointer events; never selected.</>} />
+<ComponentExample of={TabsStories.Disabled} title="Disabled" description={<>The view cannot be selected.</>} />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The subtle neutral hovered fill; the selected tab takes it too and keeps its bar and ink.
-- **Pressed.** The subtle neutral pressed fill.
-- **Focused.** Shows the focus ring on the tab with no fill; arrow keys move selection with focus.
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onValueChange` runs when someone picks a tab, by press, arrow keys or menu.
 
 </div>
 
@@ -138,66 +142,78 @@ On a narrow page, a Frame under 768, a strip with the default <code>overflow="au
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Tabs` for the tab bar that switches between sibling views on the same page
-— a student's Overview / Sessions / Progress, or the sections of an admin page.
-Compose it from `Tabs.Tab` children, and declare a `Tabs.Panel` alongside each
-one when the tab's content should be owned by the component rather than rendered
-separately.
+```jsx
+import { Tabs } from '@/components';
 
-It can be uncontrolled (`defaultValue`) or controlled (`value` plus
-`onValueChange`). `alignment` covers left, center, right and `justified`, which
-stretches the tabs to fill the bar. `appearance` is `default` (an underline) or
-`pill` (a filled, rounded selected tab). There is one size: a 32 tab
-(`--control-md`). `overflow` is `auto` by default: extra tabs fold into More,
-and on a narrow page (a Frame under 768) an underline strip scrolls sideways
-while a pill strip becomes one pill that opens a menu of every view. `collapse`, `scroll`, `menu` and
-`wrap` hold one form at every width.
+<Tabs aria-label="Student pages" value={tab} onValueChange={setTab}>
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
+  <Tabs.Panel value="overview">{overview}</Tabs.Panel>
+  <Tabs.Panel value="sessions">{sessions}</Tabs.Panel>
+</Tabs>
+```
 
-</div>
+### Composing tabs
 
-<div className="sb-ds-doc-section">
+- Compose the strip from `Tabs.Tab` children. Declare a `Tabs.Panel` beside each one when the component should own its content.
+- It can be uncontrolled (`defaultValue`) or controlled (`value` plus `onValueChange`).
+- `alignment` takes `left`, `center`, `right` or `justified`. `appearance` takes `default` or `pill`.
+- `overflow` is `auto` by default: extra tabs fold into More. On a narrow page an underline strip scrolls sideways, and a pill strip becomes one pill that opens a menu.
+- `collapse`, `scroll`, `menu` and `wrap` hold one form at every width.
 
-## Alternatives
+### Narrow pages
 
-- For navigating to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
-- For a long list of options or one that grows with the data, use `Select`.
-- For a second-level choice inside a view, use `PopupSelect` as a quick filter after Search.
-- For filtering a list rather than switching between views, use `FilterMenu` or `RadioGroup`.
+- The strip reads the page's width, not its own box, through `usePageNarrow()` from `@/lib/pageWidth`. Page tabs and Section views get it without a prop, and a strip outside a Frame stays wide.
+- A story stages a narrow page with a Frame at narrow width or `<PageWidthContext.Provider value={{ narrow: true }}>`.
+- A scrolling underline strip keeps its bar, scrolls the selected tab into view and folds nothing into More. `overflow="scroll"` holds this form at every width.
+- The pill menu shows a 12 angle-down, and the selected view is checked. `overflow="menu"` holds this form at every width.
 
-</div>
+<details>
+<summary>Common mistakes</summary>
 
-<div className="sb-ds-doc-section">
+### A controlled value with no handler
 
-## Parts
+```jsx
+// Incorrect — value pins the bar and nothing updates it.
+<Tabs value="overview">
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
+</Tabs>
 
-1. **Tab strip.** A `tablist` of buttons, aligned left, center, right or justified.
-2. **Tab.** A button whose label names a view, on one line; the selected one is marked by an underline on the strip's baseline (`default`) or a filled pill (`pill`), whose strip has no baseline.
-3. **Baseline.** The hairline under an underline strip that the selected bar sits on. The strip draws it once, so it keeps one shade under every tab: selected, hovered, pressed or disabled. A strip that wraps has one under each row.
-4. **Panel.** The content one tab controls, shown below the strip.
+// Correct.
+<Tabs value={tab} onValueChange={setTab}>
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
+</Tabs>
+```
 
-### States
+### A tab with no value
 
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Subtle ink on a clear ground.</td></tr>
-<tr><td>Hovered</td><td>The subtle neutral hovered fill.</td></tr>
-<tr><td>Pressed</td><td>The subtle neutral pressed fill.</td></tr>
-<tr><td>Focused</td><td>Shows the focus ring on the tab with no fill; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Selected</td><td>Selected ink with the underline bar, or the neutral fill with the default ink in <code>pill</code>.</td></tr>
-<tr><td>Disabled</td><td>Disabled ink; the tab cannot be pressed or selected.</td></tr>
-</tbody>
-</DocsTable>
+```jsx
+// Incorrect — with no value, there is no key to compare against value,
+// so the tab never shows as selected and onValueChange fires with nothing useful.
+<Tabs value={tab} onValueChange={setTab}>
+  <Tabs.Tab>Overview</Tabs.Tab>
+</Tabs>
+
+// Correct.
+<Tabs value={tab} onValueChange={setTab}>
+  <Tabs.Tab value="overview">Overview</Tabs.Tab>
+</Tabs>
+```
+
+</details>
+
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -219,46 +235,23 @@ while a pill strip becomes one pill that opens a menu of every view. `collapse`,
 </tbody>
 </DocsTable>
 
+</details>
+
 </div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Best practices
+## Usage
 
-### Pass `onValueChange` whenever `value` is controlled.
-
-```jsx
-// Incorrect — value pins the bar and nothing updates it.
-<Tabs value="overview">
-  <Tabs.Tab value="overview">Overview</Tabs.Tab>
-  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
-</Tabs>
-
-// Correct.
-<Tabs value={tab} onValueChange={setTab}>
-  <Tabs.Tab value="overview">Overview</Tabs.Tab>
-  <Tabs.Tab value="sessions">Sessions</Tabs.Tab>
-</Tabs>
-```
-
-### Give every `Tabs.Tab` a `value`.
-
-```jsx
-// Incorrect — with no value, there is no key to compare against value,
-// so the tab never shows as selected and onValueChange fires with nothing useful.
-<Tabs value={tab} onValueChange={setTab}>
-  <Tabs.Tab>Overview</Tabs.Tab>
-</Tabs>
-
-// Correct.
-<Tabs value={tab} onValueChange={setTab}>
-  <Tabs.Tab value="overview">Overview</Tabs.Tab>
-</Tabs>
-```
-
-### Keep the labels short and parallel.
-
-Each label is one or two words naming a view of the same subject: Overview, Sessions, Progress. Parallel wording lets people scan the strip without reading it.
+Use `Tabs` to switch between sibling views on one page. Examples are a student's Overview, Sessions and Progress, or the sections of an admin page.
 
 <DoDontPair
     doExample={<Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs>}
@@ -267,9 +260,77 @@ Each label is one or two words naming a view of the same subject: Overview, Sess
     dontCaption="Mixed verbs and phrases that do not scan."
 />
 
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Tab strip.** A row of tabs, aligned left, center, right or justified.
+2. **Tab.** A button that names a view, on one line. The selected one has an underline on the baseline, or a filled pill.
+3. **Baseline.** The hairline under an underline strip, where the selected bar sits. It keeps one shade under every tab state, and a wrapped strip has one under each row. A pill strip has none.
+4. **Panel.** The content one tab controls, below the strip.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Subtle ink on a clear ground.</td></tr>
+<tr><td>Hovered</td><td>The subtle neutral hovered fill. A selected tab takes it too and keeps its bar and ink.</td></tr>
+<tr><td>Pressed</td><td>The subtle neutral pressed fill.</td></tr>
+<tr><td>Focused</td><td>Shows the focus ring on the tab with no fill; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Selected</td><td>Selected ink with the underline bar, or the neutral fill with the default ink in <code>pill</code>.</td></tr>
+<tr><td>Disabled</td><td>Disabled ink; the tab cannot be pressed or selected.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Going to a different page in a hierarchy</td><td><code>Breadcrumb</code> or <code>Sidebar</code></td></tr>
+<tr><td>A long or growing list of options</td><td><code>Select</code></td></tr>
+<tr><td>A second-level choice inside a view</td><td><code>PopupSelect</code> as a quick filter after Search</td></tr>
+<tr><td>Filtering a list rather than switching views</td><td><code>FilterMenu</code> or <code>RadioGroup</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Pass `onValueChange` whenever `value` is controlled.
+
+Without it, the selected tab never changes.
+
+### Give every `Tabs.Tab` a `value`.
+
+Without one, the tab never shows as selected, and `onValueChange` reports nothing useful.
+
+### Keep the labels short and parallel.
+
+Name each view in one or two words about the same subject: Overview, Sessions, Progress. Parallel wording lets people scan the strip without reading it.
+
 ### Choose the appearance by weight, not taste.
 
-The underline suits a strip that sits above page content. The pill suits a strip inside a card or toolbar, where a filled selected tab reads as a control.
+Use the underline above page content. Use the pill inside a card or toolbar, where a filled tab reads as a control.
 
 <DoDontPair
     doExample={<FigureBox tone="surface"><Tabs defaultValue="0" appearance="pill"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs></FigureBox>}
@@ -280,7 +341,7 @@ The underline suits a strip that sits above page content. The pill suits a strip
 
 ### Keep labels the same across visits.
 
-A label names a view. A count or status in it changes the name and breaks the parallel wording.
+A label names a view. A count or status in the text changes the name and breaks the parallel wording.
 
 <DoDontPair
     doExample={<Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs>}
@@ -291,11 +352,11 @@ A label names a view. A count or status in it changes the name and breaks the pa
 
 ### Let a tab label longer than its cap end in an ellipsis with a Tooltip.
 
-The Tooltip is on only while the label is clipped. Tabs that do not fit fold into a More tab that opens a menu of them; `overflow="wrap"` lets them flow onto more rows instead. On a narrow page nothing folds: underline tabs scroll and pill views become one menu. A `justified` strip shares the row and never folds or narrows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The full label opens on hover and focus, only while it is cut off. Tabs that do not fit fold into a More tab, which names how many it holds. Its menu lists them by name; picking one selects it, and More holds the selection. `overflow="wrap"` flows them onto more rows instead. On a narrow page nothing folds: underline tabs scroll and pill views become one menu. A `justified` strip shares the row and never folds or narrows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Keep one tab system per page and use `PopupSelect` for a second-level choice.
 
-A `pill` strip is a fixed set of views of one subject, decided when the page is designed, so it has no add-view control and people cannot create, rename, reorder or remove a tab. A strip that must grow with the data is a list or a `Select`, not tabs. A page has one tab system: the underline strip under the page header switches the page's sections, and a pill strip inside a card switches that card's views, without stacking two strips of the same kind. For a second-level choice inside a view, use a quick filter after Search: a `FilterButton` ("Status: Upcoming") that opens a `PopupSelect`.
+Use the underline strip under the page header for the page's sections. Use a pill strip inside a card for that card's views. Never stack two strips of the same kind. A pill strip is a fixed set of views of one subject, decided at design time. So people cannot add, rename, reorder or remove its tabs. For options that grow with the data, use a list or `Select`. For a second-level choice, put a `FilterButton` ("Status: Upcoming") after Search that opens a `PopupSelect`.
 
 <DoDontPair
     doExample={<FigureStack><Tabs defaultValue="0"><Tabs.Tab value="0">Overview</Tabs.Tab><Tabs.Tab value="1">Sessions</Tabs.Tab><Tabs.Tab value="2">Progress</Tabs.Tab></Tabs><PopupSelect label="Status" defaultValue="upcoming" options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} /></FigureStack>}
@@ -306,7 +367,7 @@ A `pill` strip is a fixed set of views of one subject, decided when the page is 
 
 ### Slide page tabs and swap pill views in place.
 
-Switching tabs is a frequent action, so the selected marker moves quickly and nothing fades through. Under page tabs, both tab bodies slide together toward the chosen tab; under pill views, the content swaps in place. Reduced motion removes both transitions and the marker changes at once.
+Switching is frequent, so the selected marker moves quickly and nothing fades through. Page tab bodies slide together toward the chosen tab. Pill views swap their content in place. Reduced motion removes both, and the marker changes at once.
 
 </div>
 
@@ -332,26 +393,26 @@ Switching tabs is a frequent action, so the selected marker moves quickly and no
 
 ## Accessibility
 
-- **More names its count after the word More.** The folded tab is "More, 5 more tabs", and the count stays a separate word from More.
-- **Focus recovery when tabs fold, unfold or leave.** When a focused tab folds into More, focus moves to the More tab. When More unfolds, focus moves to what took its place in the strip. When a tab is removed, focus moves to what took its place. In the open More menu, pressing End stays within the menu.
-- **A real tab widget, always.** `role="tablist"` on the strip, `role="tab"`
-  and `aria-selected` on each tab, `aria-controls` pointing at the panel when
-  one is declared, and roving tabindex: one stop for the whole strip, with
-  Left, Right, Home and End moving selection and focus together. Tabs are real
-  `<button>` elements, so activating one pushes no history entry and moves no
-  scroll position.
-- **A disabled tab stays reachable by the arrow keys**, so its existence is
-  discoverable, but is never selected — `disabled` keeps it out of
-  `value` contention without removing it from the strip's keyboard path.
-- **`aria-controls` is omitted rather than dangled.** A `Tabs.Tab` with no
-  matching `Tabs.Panel` gets no pointer at all.
-- **Narrow pill views are a menu button.** The selected pill carries
-  `aria-haspopup="menu"` and `aria-expanded`, and is named from the strip's
-  `aria-label` and the selected view ("Views: Active"). It opens from Enter,
-  Space or a click with focus on the checked row; each view is a
-  `menuitemradio` row, the selected one `aria-checked`, and each panel is
-  labeled by the trigger. Underline tabs that scroll stay a tablist, and the focused
-  tab's ring is drawn inside it so the strip's edge never clips it.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Enters the strip. The whole strip is one stop.</td></tr>
+<tr><td>Left, Right</td><td>Moves focus and selection to the next tab. A disabled tab takes focus only.</td></tr>
+<tr><td>Home</td><td>Moves to the first tab.</td></tr>
+<tr><td>End</td><td>Moves to the last tab, or to More when tabs are folded. In the open More menu, stays in the menu.</td></tr>
+<tr><td>Enter or Space on the narrow pill</td><td>Opens the view menu, with focus on the checked row.</td></tr>
+</tbody>
+</DocsTable>
+
+- **A real tab widget.** The strip has `role="tablist"`, and each tab has `role="tab"` and `aria-selected`. Tabs are `button` elements, so pressing one adds no history entry and does not scroll.
+- **Panels.** A tab points at its panel with `aria-controls` only when a panel is declared.
+- **Disabled tab.** Arrow keys still reach it, so people can find it, but it is never selected.
+- **More.** It is named with its count, such as "More, 5 more tabs". The count stays a separate word from More.
+- **Focus recovery.** A focused tab that folds away hands focus to More. When More unfolds or a tab is removed, focus moves to what took its place.
+- **Narrow pill views.** The pill is a menu button with `aria-haspopup="menu"` and `aria-expanded`. It is named from the strip's `aria-label` and the selected view ("Views: Active"). It also opens on a click. Each view is a `menuitemradio` row, the selected one `aria-checked`, and each panel is labeled by the pill.
+- **Scrolling tabs.** They stay a tablist, and the focus ring draws inside the tab so the edge never clips it.
 
 </div>
 

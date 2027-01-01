@@ -5,6 +5,7 @@ import { Card } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import Tree from './Tree';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Tree` -- a list where items open to show the items inside them.
@@ -24,14 +25,14 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Tree, {
         items: { table: { disable: true }, control: false },
         label: { control: 'text', table: { category: 'Content' } },
         checkable: { control: 'boolean', table: { category: 'Behavior' } },
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         loadingLabel: { control: 'text', table: { category: 'Content' } },
         className: { control: false, table: { disable: true } },
-    },
+    }),
 };
 
 const px = (value) => Number.parseFloat(value);

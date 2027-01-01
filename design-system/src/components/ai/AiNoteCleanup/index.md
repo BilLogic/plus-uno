@@ -18,15 +18,15 @@
 
 ## Usage
 
-Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student. The AI fixes wording only, and the person keeps or undoes each change.
+Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied, such as a session note about a student.
 
 ### Status guidance
 
 | Status | When to use |
 | --- | --- |
-| Idle | The person is writing. "Tidy up" shows once there is text, and calls `onTidy`. |
-| Working | The page set this after `onTidy`. Move `step` from 0 (reading) to 1 (fixing). |
-| Review | The changes arrived, as `segments`. When the last one is decided, `onResolve` gets the note, once, and the page goes back to idle. If the page stays on the review while it saves, the buttons do nothing more. Return a promise of the save from `onResolve`: if it rejects, every change can be decided again, and the page says what failed. |
+| Idle | The person is writing. "Tidy up" shows once there is text. |
+| Working | After the person presses "Tidy up". |
+| Review | The changes have arrived. |
 
 ## Motion
 
@@ -39,7 +39,7 @@ AiNoteCleanup reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a note with no AI help, use `TextArea`.
-- For asking the AI to write from a request, use `PromptInput`.
+- For a draft the AI writes from a request, use `PromptInput`.
 - For a value the AI proposes for a field, use `Suggestion`.
 
 ## Best practices
@@ -50,7 +50,7 @@ Fix spelling, capitals, shorthand and punctuation. Leave the person's meaning, d
 
 ### Set `status` to review for each review. {#set-status-to-review-for-each-review}
 
-Each one starts with nothing decided, even with the same `segments`. So does a list with other words while a review is open. The same words in a new array keep the decisions, so a page can draw again mid-review.
+Each review starts with nothing decided, even with the same `segments`. A list with other words also resets an open review. The same words in a new array keep the decisions, so a page can redraw mid-review.
 
 ### Return to idle when there is nothing to fix. {#return-to-idle-when-there-is-nothing-to-fix}
 
@@ -58,12 +58,19 @@ The component has no "no changes" state and no timeout. The page ends the work, 
 
 ## Accessibility
 
+| Key | Result |
+| --- | --- |
+| Enter on a change | Opens its popup, which is named for the original words. |
+| Mod and Z | Reverses the last Keep or Undo while changes are left. |
+| Mod, Shift and Z | Makes that choice again. |
+
 - **The field is labeled.** While working it is read-only and `aria-busy`.
-- **The review is a group** named "{label}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words. It keeps the field's padding so the words do not jump, and draws the PLUS focus ring on focus-visible (with no default outline on script focus).
-- **While working**, the light sweep paints behind the read-only field with no blend mode, so it reads in both light and dark themes.
+- **The review is a group** named "{label}, suggested changes". Each change is a button that opens on hover too.
+- **Focus ring.** A change draws the PLUS ring on keyboard focus, with no default outline on script focus.
+- **Text stays put.** The review keeps the field's padding, so the words do not jump.
 - **One status line announces** each step, the changes left to review and "All changes decided".
-- **A choice can be taken back.** Mod and Z reverses the last Keep or Undo while changes are left, and Mod, Shift and Z makes it again. After the last change the note has gone to the page, so there is nothing left to reverse.
-- **Focus stays in the component.** It is on the note while working, then moves to the first change, to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
+- **No undo at the end.** After the last change the note has gone to the page.
+- **Focus stays in the component.** It is on the note while working, then moves to the first change. It moves to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
 - **Reduced motion** drops the sweep of light and shortens the review's fade.
 
 ## Related
@@ -82,6 +89,29 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `AiSourc
 4. **Change.** A tinted word or phrase. Its popup shows what it was, with Keep and Undo.
 5. **Review actions.** The count of changes left, "Undo all" and "Keep all".
 
+## Setup
+
+```jsx
+import { AiNoteCleanup } from '@/components';
+
+<AiNoteCleanup
+    value={note}
+    onValueChange={setNote}
+    status={status}
+    step={step}
+    segments={segments}
+    onTidy={tidyNote}
+    onResolve={saveNote}
+/>
+```
+
+- Set `status` to `working` after `onTidy`. Move `step` from 0 (reading) to 1 (fixing).
+- Pass the changes as `segments` when they arrive.
+- `onResolve` gets the note once, when the last change is decided. The page then goes back to `idle`.
+- While the page stays on the review to save, the buttons do nothing more.
+- Return a promise of the save from `onResolve`. If it rejects, every change can be decided again, and the page says what failed.
+- The light sweep paints behind the read-only field with no blend mode, so it reads in light and dark themes.
+
 ### Tokens
 
 | Part | Token |
@@ -99,28 +129,31 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `AiSourc
 
 ## Examples
 
-- **Empty note** (Appearance). Marked optional, with no Tidy up.
-- **Working** (Appearance). The field is locked under a Generative border while the current step is named.
-- **Review** (Appearance). Each change is tinted in place, with the count, Undo all and Keep all.
-- **Tidy, then decide** (Behavior). Press Tidy up, then hover a change, or press Enter on it, to Keep or Undo it. Play again starts over.
+- **Empty note** (State). Shows when nothing is written, marked optional and with no Tidy up.
+- **Working** (State). Shows while the AI works, with the field locked under a Generative border.
+- **Review** (State). Shows when changes arrive, each tinted in place, with the count, Undo all and Keep all.
+- **Tidy, then decide** (Behavior). Try the whole flow: press Tidy up, Keep or Undo each change, then Play again to restart.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string | `'Session note'` | The field's label. |
-| `time` | string | — | When the note was written, beside the label, such as "3:52 PM". |
 | `placeholder` | string | — | Shown in an empty field, such as "Add a note about Maya". |
-| `value` | string | — | The note, when the page owns it. Pair it with `onValueChange`. |
-| `defaultValue` | string | `''` | The note to start with, when the field holds its own. |
-| `onValueChange` | func | — | Called with the note on each edit and when a review ends. |
+| `time` | string | — | When the note was written, beside the label, such as "3:52 PM". |
 | `status` | enum | `'idle'` | Writing, being tidied or reviewing the changes. |
-| `step` | number | `0` | While working, which step is under way: 0 reading, 1 fixing. |
-| `segments` | arrayOf | `NO_SEGMENTS` | In review, the tidied note: strings and `{ id, from, to }` changes, in order. A new array starts a new review. |
-| `onTidy` | func | — | Called by "Tidy up": the page's cue to start. |
-| `onResolve` | func | — | Called with the final note, once, when every change is decided. Return a promise of the save: if it rejects, every change can be decided again, and the page says what failed. |
 | `rows` | number | `2` | The field's height in rows. |
 | `className` | string | `''` | Extra class names. |
+| **State**: how it is now | | | |
+| `value` | string | — | The note, when the page owns it. Pair it with `onValueChange`. |
+| `defaultValue` | string | `''` | The note to start with, when the field holds its own. |
+| `step` | number | `0` | While working, which step is under way: 0 reading, 1 fixing. |
+| `segments` | arrayOf | `NO_SEGMENTS` | In review, the tidied note: strings and `{ id, from, to }` changes, in order. A new array starts a new review. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with the note on each edit and when a review ends. |
+| `onTidy` | func | — | Called by "Tidy up": the page's cue to start. |
+| `onResolve` | func | — | Called with the final note, once, when every change is decided. Return a promise of the save: if it rejects, every change can be decided again, and the page says what failed. |
 
 ## Variants
 

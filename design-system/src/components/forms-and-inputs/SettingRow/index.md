@@ -18,7 +18,10 @@ SettingRow — puts a setting's name and one-line description at the start and i
 
 ## Usage
 
-Use `SettingRow` on settings and preference pages where each row adjusts one independent setting or external connection that takes effect immediately. Stack related rows directly under a section heading: adjacent `SettingRow` elements divide with a `1px` border at `--setting-row-pad-y` (`12px`) vertical padding, with no card per row.
+Use `SettingRow` for one independent setting or external connection that takes effect immediately, on settings and preference pages. Stack related rows directly under a section heading.
+
+Do: Let the row label name a Switch with no label.
+Don't: Don't give the Switch its own label in the row.
 
 ## Motion
 
@@ -30,43 +33,40 @@ SettingRow reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For fields edited and submitted together with a Save button, use `Fieldset` with stacked form fields (see Forms).
+- For fields edited and submitted together with a Save button, use `Fieldset` with stacked fields (see Forms).
 - For an option inside a submitted form, use `Checkbox` rather than `Switch` or `SettingRow`.
-- For one value on a record page read far more often than edited, use `InlineEdit`.
+- For one value on a record page that is read more than edited, use `InlineEdit`.
 
 ## Best practices
 
 ### Omit Switch's own label inside SettingRow. {#omit-switch-s-own-label-inside-settingrow}
 
-`SettingRow` wires its `label` to `control` through `aria-labelledby`. Passing a second `label` on `Switch` repeats the text visually and at the end of the row.
-
-Do: Row label at the start names the bare Switch at the end.
-Don't: Switch repeats its own label in the end slot.
+The row's `label` already names the control through `aria-labelledby`. A second `label` on `Switch` repeats the text at the end of the row.
 
 ### Put connection status beside the label, never in the control slot. {#put-connection-status-beside-the-label-never-in-the-control-slot}
 
 Pass `StatusTag` through `status` so every row's end slot holds only its action control.
 
-Do: StatusTag sits beside the label; Disconnect stands alone at the end.
-Don't: Status crowds the action at the end of the row.
+Do: Put StatusTag beside the label and keep Disconnect alone.
+Don't: Don't crowd the end slot with status and action.
 
 ### State the reason in description when a setting is disabled. {#state-the-reason-in-description-when-a-setting-is-disabled}
 
-When a setting waits on another setting on the same page, explain how to unlock it in `description` rather than hiding it in a tooltip.
+When a setting waits on another one on the same page, say how to unlock it. Write it in `description`, not in a tooltip.
 
-Do: Description names the prerequisite on the same page.
-Don't: Disabled control gives no clue why it cannot be changed.
+Do: Name the prerequisite in the description.
+Don't: Don't disable a control without saying why.
 
 ### Let a `SettingRow` label and description longer than their line wrap. {#let-a-settingrow-label-and-description-longer-than-their-line-wrap}
 
-The control keeps its size and place at the end of the row. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Long text wraps at the start, and the control keeps its size and place at the end. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **Label names the control.** `SettingRow` links its `label` span to `control` via `aria-labelledby`, so a `Switch` announces `"Session reminders, switch, on"` without needing its own visible label, and `status` text beside the label does not pollute the switch's accessible name.
-- **Self-describing action buttons.** When `control` carries visible action text (such as a `Disconnect` `Button`), `SettingRow` combines the button's own id with the row label id in `aria-labelledby` (`"Disconnect Google Calendar"`), keeping multiple connection rows distinct for screen-reader users while satisfying WCAG 2.5.3 Label in Name.
-- **Readable descriptions and announced errors.** `description` and `error` link to `control` via `aria-describedby`; `error` renders with `role="alert"` and sets `aria-invalid="true"`.
-- **DOM order matches reading order.** Label, status, description, and inline error precede the end control in the DOM so Tab and virtual-cursor order match visual reading order.
+- **Label names the control.** `aria-labelledby` links the label to the control. A `Switch` reads "Session reminders, switch, on" with no visible label of its own. `status` text does not join its name.
+- **Action buttons describe themselves.** A button with visible text, such as `Disconnect`, is named with the row label too: "Disconnect Google Calendar". Connection rows stay distinct, and the name meets WCAG 2.5.3 Label in Name.
+- **Descriptions and errors are attached.** `aria-describedby` links `description` and `error` to the control. An error has `role="alert"` and sets `aria-invalid="true"`.
+- **DOM order matches reading order.** Label, status, description and error come before the control, so Tab and screen reader order match what people see.
 
 ## Related
 
@@ -79,28 +79,40 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label (`label`) and status (`status`).** Strong `--body-default` setting name at the start, with an optional `StatusTag` beside it so the end slot holds only the interactive control.
-2. **Description (`description`).** One line of `--body-sm` subtle context under the label, or the visible prerequisite/permission reason when disabled or read-only.
-3. **Inline error (`error`).** Optional danger message directly under `description` when a background save fails, drawn as a field's error is: a circle with an exclamation mark, level with the first line.
-4. **Control (`control` at `end`).** Top-aligned to the label row: a `Switch` (with no `label` prop), a compact `Select` (`spacing="compact"`), or a compact `Button`.
+1. **Label (`label`) and status (`status`).** The strong setting name at the start. An optional `StatusTag` sits beside it, so the end slot holds only the control.
+2. **Description (`description`).** One line of subtle context under the label. When disabled or read-only, it gives the prerequisite or permission reason.
+3. **Inline error (`error`).** Optional, directly under the description, when a background save fails. It is drawn like a field error: a circle with an exclamation mark, level with the first line.
+4. **Control (`control`).** At the end, top-aligned to the label row. A `Switch` with no `label`, a compact `Select` (`spacing="compact"`) or a compact `Button`.
 
 ### States
 
 | State | What changes |
 | --- | --- |
 | Rest | `--body-default` medium label in `--ds-text`, `--body-sm` description in `--ds-text-subtle`, and control at the end. |
-| Saving | `Switch` sets `isLoading`, showing its saving spinner before the switch, which stays where it is, and `aria-busy="true"` while the request completes. |
-| Saved | Change takes effect immediately and confirms via a `Flag` in `FlagGroup`. |
+| Saving | `Switch` sets `isLoading` and `aria-busy="true"` while the request runs. A spinner shows before the switch, which stays where it is. |
+| Saved | The change takes effect immediately, confirmed by a `Flag` in `FlagGroup`. |
 | Error | `error` renders under `description` with `role="alert"` in `--ds-text-danger` and sets `aria-invalid="true"` on the control. |
 | Disabled | Label dims to `--ds-text-disabled` and the control disables; `description` keeps `--ds-text-subtle` so the reason stays readable. |
 | Read-only | Full contrast and keyboard focus preserved; value controls become read-only and ignore changes. |
+
+## Setup
+
+```jsx
+import { SettingRow, Switch } from '@/components';
+
+<SettingRow
+    label="Session reminders"
+    description="Send an email before each scheduled session."
+    control={<Switch checked={reminders} onCheckedChange={setReminders} />}
+/>
+```
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
 | Row vertical padding and gap | `--setting-row-pad-y` (`12px`), horizontal gap `--inline-lg`. |
-| Row divider | `--border-width-default` solid `--ds-border` between adjacent rows. |
+| Row divider | 1px `--border-width-default` solid `--ds-border` between adjacent rows. |
 | Label and status | `--body-default` with `--type-weight-medium` in `--ds-text` (`--ds-text-disabled` when disabled); status gap `--inline-md`. |
 | Description and error | `--body-sm` in `--ds-text-subtle`; error and its circle in `--ds-text-danger`, the circle at `--icon-sm`. |
 
@@ -114,33 +126,35 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Grouped settings** (Content). Rows sit directly under a group heading and divide with a 1px line at `--setting-row-pad-y` vertical padding, with no card around each row.
-- **Switch** (Content). Pass a `Switch` with no `label` prop; the row's `label` names the switch through `aria-labelledby`.
-- **Compact Select** (Content). Use `spacing="compact"` on `Select` when a setting picks from a short list of options.
-- **Button with status** (Content). A connection row puts `StatusTag` in `status` beside the label and keeps `Button` alone in the end slot.
-- **Rest** (State). Strong body label over a subtle one-line description, with the control top-aligned at the end.
-- **Saving** (State). `isLoading` on `Switch` shows a spinner while a network save is in flight and blocks repeat presses.
-- **Saved** (State). Flipping a setting applies immediately and confirms with a `Flag`.
-- **Error** (State). `error` renders an inline error message under the description and marks the control invalid.
-- **Disabled with a reason** (State). Dims the label and disables the control while keeping `description` at full contrast to state why.
-- **Read-only** (State). Keeps full contrast and focus while preventing edits to supervisor-managed settings.
-- **Wrap** (Overflow). A long label and description take more lines at the start while the control keeps its size at the end.
+- **Grouped settings** (Content). Use it to stack related settings under one heading, divided by lines with no cards.
+- **Switch** (Content). Use a `Switch` with no `label` when the setting turns on or off.
+- **Compact Select** (Content). Use a compact `Select` when the setting picks from a short list.
+- **Button with status** (Content). Use it for a connection, with a `StatusTag` beside the label and a `Button` at the end.
+- **Rest** (State). The setting is idle, with its control at the end, level with the label.
+- **Saving** (State). A network save is in flight, so the `Switch` shows a spinner and blocks repeat presses.
+- **Saved** (State). A change applies at once, and a `Flag` confirms it.
+- **Error** (State). A save fails, so a message shows under the description and the control is marked invalid.
+- **Disabled with a reason** (State). The setting is unavailable, so it dims while the description still says why.
+- **Read-only** (State). A supervisor manages the setting, so it keeps full contrast and focus but cannot change.
+- **Wrap** (Overflow). A long label and description take more lines, and the control keeps its size.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | node (required) | — | The setting's name. Names `control` through `aria-labelledby`. |
 | `description` | node | — | One line of context under the label, or the visible reason when disabled or read-only. |
 | `control` | node | — | The setting's control at the end: a `Switch` (with no own label), a compact `Select`, or a `Button`. |
 | `status` | node | — | Optional `StatusTag` shown beside `label`, never inside the control slot. |
-| `error` | node | — | Inline error message shown under `description` when saving or changing the setting fails. |
-| `disabled` | bool | `false` | Dims the setting label and forwards `disabled` to `control` while keeping `description` readable as the reason. |
-| `readOnly` | bool | `false` | Marks the setting read-only and forwards `readOnly` to value controls. |
 | `id` | string | — | Optional id on the row container; also prefixes the generated label and description ids. |
 | `className` | string | `''` | Extra class names added to the row container. |
 | `style` | object | — | Inline style on the row container. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
+| **State**: how it is now | | | |
+| `error` | node | — | Inline error message shown under `description` when saving or changing the setting fails. |
+| `disabled` | bool | `false` | Dims the setting label and forwards `disabled` to `control` while keeping `description` readable as the reason. |
+| `readOnly` | bool | `false` | Marks the setting read-only and forwards `readOnly` to value controls. |
 
 ## Behavior
 

@@ -38,10 +38,8 @@ export const figmaMeta = {
 <Meta of={SpotlightStories} tags={['dev']} />
 
 <Title />
-A one-step onboarding dialog anchored to a target element, for walking
-someone through a feature the first time they see it. `SpotlightProvider` and
-`SpotlightTarget` share an anchor so the dialog always points at the right
-place without wiring a ref by hand.
+A small onboarding dialog that points at one element on the page. It walks
+someone through a feature the first time they see it.
 
 <DocsTabs of={SpotlightStories}>
 
@@ -58,17 +56,17 @@ place without wiring a ref by hand.
 
 ## Behavior
 
-<ComponentExample of={SpotlightStories.Basic} title="Step in a tour" description="A headline, a step count and two actions, anchored below the target button." />
+<ComponentExample of={SpotlightStories.Basic} title="Step in a tour" description="Use a step count and two actions for each step of a tour." />
 
-<ComponentExample of={SpotlightStories.WithMedia} title="With media" description="media adds an image or illustration above the body." />
+<ComponentExample of={SpotlightStories.WithMedia} title="With media" description="Add an image or illustration above the body when a picture explains the feature." />
 
-<ComponentExample of={SpotlightStories.Dismissible} title="No footer" description="With no step count and no action, the spotlight ends under the body." />
+<ComponentExample of={SpotlightStories.Dismissible} title="No footer" description="Leave out the step count and actions for a tip people only close." />
 
-<ComponentExample of={SpotlightStories.PrimaryAction} title="Primary action" description="SpotlightAction appearance primary: the overlay surface on the brand ground." />
+<ComponentExample of={SpotlightStories.PrimaryAction} title="Primary action" description="Use the filled primary action for the main next step." />
 
-<ComponentExample of={SpotlightStories.SecondaryAction} title="Secondary action" description="SpotlightAction appearance secondary: an inverse outline." />
+<ComponentExample of={SpotlightStories.SecondaryAction} title="Secondary action" description="Use the outlined secondary action for the quieter choice." />
 
-<ComponentExample of={SpotlightStories.LinkAction} title="Link action" description="A SpotlightAction with href renders as a link; without it, a button." />
+<ComponentExample of={SpotlightStories.LinkAction} title="Link action" description="Give an action an href when it opens another page." />
 
 </div>
 
@@ -76,13 +74,15 @@ place without wiring a ref by hand.
 
 ## State
 
-<ComponentExample of={SpotlightStories.Rest} title="Rest" description="The popup on the brand bold ground with an inverse headline." />
+<ComponentExample of={SpotlightStories.Rest} title="Rest" description="The spotlight is open and nothing in it is pointed at or focused." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** Dismiss takes the inverse hovered layer.
-- **Pressed.** Dismiss takes the inverse pressed layer.
-- **Focused.** Dismiss shows the inverse focus ring.
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onOpenChange` fires on Dismiss, Escape or a press outside; each `SpotlightAction` calls its `onClick`.
 
 </div>
 
@@ -109,60 +109,31 @@ place without wiring a ref by hand.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Spotlight` to point out one feature the first time someone can use it:
-a new button, a changed control, a place to start. It is a single step or a
-short, explicit sequence with a `stepCount`, not an ongoing help system.
+```jsx
+import { Button, Spotlight, SpotlightProvider, SpotlightTarget } from '@/components';
 
-</div>
+<SpotlightProvider>
+    <SpotlightTarget>
+        <Button text="Create" />
+    </SpotlightTarget>
+    <Spotlight headline="Create a new board" onOpenChange={(open) => !open && setSeen(true)} open={!seen}>
+        Start a new board from here.
+    </Spotlight>
+</SpotlightProvider>
+```
 
-<div className="sb-ds-doc-section">
+`SpotlightTarget` and `Spotlight` share an anchor through context, so no ref is wired by hand. Pass `target` only when the anchor comes from outside the provider.
 
-## Alternatives
-
-- For a message that stays in the page until resolved, use `SectionMessage`.
-- For a short label on hover or focus over a control, use `Tooltip`.
-- For an interactive anchored overlay with arbitrary content, use `Popup`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Target.** `SpotlightTarget` wraps the element the spotlight points at and
-   shares its anchor with the `Spotlight` through a `SpotlightProvider`.
-2. **Headline.** The dialog title, read first.
-3. **Dismiss.** The shared `CloseButton` in its `inverse` tone, in the header, the dialog's first focusable element. `dismissible={false}` leaves it out.
-4. **Media.** An optional image above the body.
-5. **Body.** The `children` text.
-6. **Step count.** A short label like "1 of 3".
-7. **Actions.** A secondary and a primary `SpotlightAction`, the secondary first. Each takes `onClick`, or `href` to render a link.
-
-The step count and the actions share a footer. With neither, there is no footer and the spotlight ends at the pad under the body.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Popup on the brand bold fill with inverse text.</td></tr>
-<tr><td>Hovered</td><td>Dismiss takes the inverse hovered layer.</td></tr>
-<tr><td>Pressed</td><td>Dismiss takes the inverse pressed layer.</td></tr>
-<tr><td>Focused</td><td>Dismiss and actions show the inverse focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>. With neither, the spotlight itself takes focus and shows no ring.</td></tr>
-<tr><td>Disabled</td><td>Not supported.</td></tr>
-<tr><td>Dismissed</td><td>The popup closes and <code>onOpenChange</code> fires.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -184,6 +155,86 @@ The step count and the actions share a footer. With neither, there is no footer 
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Spotlight` for pointing out one feature the first time someone can use it, such as a new button, a changed control or a place to start.
+Keep it to a single step or a short, numbered tour, not ongoing help.
+
+<DoDontPair
+    doExample={<FeatureHeadlineDo />}
+    doCaption="Write a short headline and a one-sentence body."
+    dontExample={<FeatureHeadlineDont />}
+    dontCaption="Don't open with a greeting and a paragraph."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Target.** The element the spotlight points at, wrapped in `SpotlightTarget`.
+2. **Headline.** The dialog title, read first.
+3. **Dismiss.** The inverse `CloseButton` in the header, first to take focus. `dismissible={false}` leaves it out.
+4. **Media.** An optional image above the body.
+5. **Body.** The `children` text.
+6. **Step count.** A short label like "1 of 3".
+7. **Actions.** The secondary `SpotlightAction` comes first, then the primary. With an `href` an action is a link; otherwise it is a button.
+
+The step count and actions share a footer. With neither, the spotlight ends below the body.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Popup on the brand bold fill with an inverse headline and text.</td></tr>
+<tr><td>Hovered</td><td>Dismiss takes the inverse hovered layer.</td></tr>
+<tr><td>Pressed</td><td>Dismiss takes the inverse pressed layer.</td></tr>
+<tr><td>Focused</td><td>Dismiss and actions show the inverse focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>. With neither, the spotlight itself takes focus and shows no ring.</td></tr>
+<tr><td>Disabled</td><td>Not supported.</td></tr>
+<tr><td>Dismissed</td><td>The popup closes and <code>onOpenChange</code> fires.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A message that stays in the page until resolved</td><td><code>SectionMessage</code></td></tr>
+<tr><td>A short label on hover or focus over a control</td><td><code>Tooltip</code></td></tr>
+<tr><td>An interactive anchored overlay with any content</td><td><code>Popup</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -192,60 +243,37 @@ The step count and the actions share a footer. With neither, there is no footer 
 
 ### Name the feature in a Spotlight, then say what to do.
 
-A headline names the thing; the body is one sentence.
-
-<DoDontPair
-    doExample={<FeatureHeadlineDo />}
-    doCaption="Short headline, one-sentence body."
-    dontExample={<FeatureHeadlineDont />}
-    dontCaption="A greeting and a paragraph."
-/>
+The headline names the feature. The body is one sentence.
 
 ### Show a Spotlight step count only in a tour.
 
-One step alone has nothing to count.
+A single step has nothing to count.
 
 <DoDontPair
     doExample={<StepCountTourDo />}
-    doCaption="Step count in a multi-step tour."
+    doCaption="Show the step count in a tour with several steps."
     dontExample={<StepCountTourDont />}
-    dontCaption="Step count on a single tip."
+    dontCaption="Don't count the steps of a single tip."
 />
 
 ### Keep the secondary Spotlight action quieter than the primary.
 
-The primary action leads as the filled action; the secondary is the outlined one.
-Either `SpotlightAction` can take `href` to navigate.
+The primary action is filled and the secondary is outlined. Either can take an `href` to navigate.
 
 <DoDontPair
     doExample={<SecondaryQuieterDo />}
-    doCaption="The outlined secondary next to the filled primary."
+    doCaption="Pair an outlined secondary with a filled primary."
     dontExample={<SecondaryQuieterDont />}
-    dontCaption="Two filled, competing buttons."
+    dontCaption="Don't set two filled buttons against each other."
 />
 
 ### Wrap the target and the spotlight in one `SpotlightProvider`.
 
-`SpotlightTarget` and `Spotlight` share an anchor through context, so both
-need to sit inside the same provider. Pass `target` directly only when the
-anchor comes from outside that tree.
-
-```jsx
-<SpotlightProvider>
-    <SpotlightTarget>
-        <Button text="Create" />
-    </SpotlightTarget>
-    <Spotlight headline="Create a new board" onOpenChange={(open) => !open && setSeen(true)}>
-        Start a new board from here.
-    </Spotlight>
-</SpotlightProvider>
-```
+Both need the same provider to share an anchor. Pass `target` directly only when the anchor comes from outside it.
 
 ### Dismiss a Spotlight once, and remember that it was seen.
 
-`open` is yours to control. Store whatever "seen" state applies, such as a
-user preference or a session flag, so the same spotlight does not reopen on
-every visit.
+You control `open`. Store a "seen" value, such as a user preference or session flag, so it does not reopen on every visit.
 
 </div>
 
@@ -270,13 +298,18 @@ every visit.
 
 ## Accessibility
 
-- **A dialog, not a tooltip.** The spotlight is a `Popup` with a title and a
-  description, read together when it opens.
-- **The dismiss control is the first focusable element.** Tab reaches it
-  before the body or the actions, so closing never requires finding the
-  target again.
-- **Escape closes it.** Dismissing with Escape or the close button calls
-  `onOpenChange`.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Reaches the dismiss button first, before the body or actions.</td></tr>
+<tr><td><code>Escape</code></td><td>Closes the spotlight and calls <code>onOpenChange</code>, as the dismiss button does.</td></tr>
+</tbody>
+</DocsTable>
+
+- **A dialog, not a tooltip.** The spotlight is a `Popup` with a title and a description, read together when it opens.
+- **No hunting to close.** Closing never requires finding the target again.
 
 </div>
 

@@ -37,7 +37,7 @@ export const figmaMeta = {
 <Meta of={FileUploadStories} tags={['dev']} />
 
 <Title />
-A file upload lets a person choose or drop files and folders from their device and review each chosen item below the drop zone. Also called a file input.
+A file upload lets people choose or drop files and folders from their device. They review each chosen item below the drop zone. Also called a file input.
 
 <DocsTabs of={FileUploadStories}>
 
@@ -54,13 +54,13 @@ A file upload lets a person choose or drop files and folders from their device a
 
 ## Content
 
-<ComponentExample of={FileUploadStories.Default} title="Empty" description={<>A label, the accepted formats as help text, and a button inside the drop zone that opens the platform picker. <code>.zip</code> works as an ordinary file when listed in <code>accept</code>.</>} />
+<ComponentExample of={FileUploadStories.Default} title="Empty" description="Use it before anyone picks a file, with the accepted formats as help text." />
 
-<ComponentExample of={FileUploadStories.AllowFolders} title="Folders and files" description={<><code>allowFolders</code> switches the drop line to 'Choose files or a folder, or drop them here' with a picker for each. Hold the files in <code>value</code> and draw a folder as one row.</>} />
+<ComponentExample of={FileUploadStories.AllowFolders} title="Folders and files" description={<>Use <code>allowFolders</code> when people may pick a folder, and the line offers files or a folder.</>} />
 
-<ComponentExample of={FileUploadStories.WithFiles} title="With files" description={<>Pass chosen files as <code>FileItem</code> rows in <code>children</code>. They sit in one bordered list below the drop zone across <code>done</code>, <code>uploading</code>, <code>queued</code>, and <code>error</code>.</>} />
+<ComponentExample of={FileUploadStories.WithFiles} title="With files" description={<>Use it once files are chosen, as <code>FileItem</code> rows in one bordered list.</>} />
 
-<ComponentExample of={FileUploadStories.UploadingBatch} title="Uploading batch" description={<>While any <code>FileItem</code> child is uploading, the label row shows the batch count (<code>Uploading 2 of 6</code>) at its end, with no batch bar and no row bars.</>} />
+<ComponentExample of={FileUploadStories.UploadingBatch} title="Uploading batch" description={<>While any file uploads, the label row counts the batch (<code>Uploading 2 of 6</code>), with no bars.</>} />
 
 </div>
 
@@ -68,21 +68,21 @@ A file upload lets a person choose or drop files and folders from their device a
 
 ## State
 
-<ComponentExample of={FileUploadStories.DragOver} title="Drag-over" description="Dragging files or a folder it takes over the drop zone draws the focus ring, on the resting fill." />
+<ComponentExample of={FileUploadStories.DragOver} title="Drag-over" description="Files or a folder it takes are over the drop zone, which draws the focus ring." />
 
-<ComponentExample of={FileUploadStories.DragRejected} title="Drag-over, wrong type" description="The whole drop zone looks turned off while a file it doesn't take is over it. Dropping it there does nothing." />
+<ComponentExample of={FileUploadStories.DragRejected} title="Drag-over, wrong type" description="A file it doesn't take is over the drop zone, which looks turned off and ignores the drop." />
 
-<ComponentExample of={FileUploadStories.WrongFile} title="Wrong file" description="A file refused after a drag that looked fine, for its size or a type the browser couldn't tell, is named, with what to choose. The message goes when the next file is accepted." />
+<ComponentExample of={FileUploadStories.WrongFile} title="Wrong file" description="A file is refused after a drag that looked fine, for its size or an unreadable type." />
 
-<ComponentExample of={FileUploadStories.Required} title="Required" description="A marker follows the label, and a screen reader hears &quot;Required&quot; in the button's description." />
+<ComponentExample of={FileUploadStories.Required} title="Required" description="The field must be filled, so a marker follows the label." />
 
-<ComponentExample of={FileUploadStories.Invalid} title="Invalid" description="A danger message under the field that says what to change." />
+<ComponentExample of={FileUploadStories.Invalid} title="Invalid" description="Something needs changing, so a danger message under the field says what." />
 
-<ComponentExample of={FileUploadStories.Valid} title="Valid" description="A success message under the field, once a file is accepted." />
+<ComponentExample of={FileUploadStories.Valid} title="Valid" description="A file is accepted, so a success message shows under the field." />
 
-<ComponentExample of={FileUploadStories.ReadOnly} title="Read-only" description={<>Shows the field and the <code>FileItem</code> rows already chosen, with no picker controls and no removal buttons.</>} />
+<ComponentExample of={FileUploadStories.ReadOnly} title="Read-only" description="The chosen files can be seen but not changed, so picker and remove buttons are gone." />
 
-<ComponentExample of={FileUploadStories.Disabled} title="Disabled" description={<>The picker controls and child <code>FileItem</code> rows cannot be used.</>} />
+<ComponentExample of={FileUploadStories.Disabled} title="Disabled" description={<>The field is turned off, so the picker and the <code>FileItem</code> rows cannot be used.</>} />
 
 </div>
 
@@ -90,7 +90,15 @@ A file upload lets a person choose or drop files and folders from their device a
 
 ## Overflow
 
-<ComponentExample of={FileUploadStories.Overflow} title="Truncate" description="A long file name ends mid-name in its row, keeping its extension, and the field stays inside its well." />
+<ComponentExample of={FileUploadStories.Overflow} title="Truncate" description="A long file name is cut in the middle in its row, keeping its extension." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onValueChange` fires when the field's files change, and `onReject` when a file breaks a rule.
 
 </div>
 
@@ -117,59 +125,26 @@ A file upload lets a person choose or drop files and folders from their device a
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `FileUpload` where a form needs documents, recordings, or archives from the user. It is built on ui-sdk's file input: a person can choose files, drop them on the bordered zone, or paste them while the button has focus. `allowFolders` adds a folder picker. Draw the chosen files as `FileItem` rows in `children`.
+```jsx
+import { FileItem, FileUpload } from '@/components';
 
-`onValueChange(files, details)` receives every file the field holds, with what changed in `details.added` and `details.removed`. When a person can remove a file, hold the list yourself in `value`, so the field, its limits and the form agree on what is there. Remove takes away its own file only, then focus goes to the next file's name, or to the picker: <a target="_top" href="./?path=/docs/get-started-develop-ui-sdk--docs">ui-sdk › Focus recovery</a>. Announce each file that finishes, fails or tries again.
+<FileUpload label="Report" accept={['.pdf', '.png']} maxSize={10 * 1024 * 1024} value={files} onValueChange={setFiles}>
+    {files.map((file) => <FileItem key={file.name} name={file.name} status="done" />)}
+</FileUpload>
+```
 
-`accept`, `maxFiles`, `maxSize`, `minSize` and `validate` are the field's rules. A file that breaks one is left out however it arrived, and the field says which file and what to choose instead. Unless you pass `description`, `accept` also writes the help text inside the drop zone. While any `FileItem` child has `status="uploading"`, the label row automatically displays `"Uploading <current> of <total>"` at its end.
+The field is built on ui-sdk's file input. `onValueChange(files, details)` receives every file the field holds. `details.added` and `details.removed` say what changed. When people can remove a file, hold the list in `value`, so the field, its limits and the form agree. With a folder, hold its files in `value` and draw it as one row. `onReject` receives the files a rule turned away. `.zip` works as an ordinary file when listed in `accept`.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a standalone attachment row without a picker, use `FileItem`.
-- For text the user types rather than a file they hold, use `TextField` or `TextArea`.
-- For a message composer that mixes typed text with inline attachments, use `PromptInput`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Label row.** Names the field, carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text, and displays the batch upload status (`Uploading 2 of 6`) at its end while any `FileItem` child uploads.
-2. **Description.** Help text inside the drop zone, built from `accept` when `description` is omitted.
-3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `"Choose files or a folder, or drop them here"` line with inline file and folder triggers. Absent when `readOnly`.
-4. **Files (`children`).** `FileItem` rows rendered in one bordered list below the drop zone.
-5. **Message.** The field-level validation message under the list, drawn as every field's caption is: a circle with an exclamation mark for an error, a check for a confirmation.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>1px <code>--ds-border</code> edge around the drop zone at <code>--card-radius</code>.</td></tr>
-<tr><td>Drag-over</td><td>The resting fill, with the edge and ring in <code>--ds-border-focused</code>, while files the field takes are over the drop zone.</td></tr>
-<tr><td>Drag-over, wrong type</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge and <code>--ds-text-disabled</code> text, with the buttons in their disabled look, while files the field doesn't take are over it. No focus ring shows meanwhile; focus stays where it was. Dropping them there does nothing and says nothing.</td></tr>
-<tr><td>Focused</td><td><code>--ds-border-focused</code> edge and a <code>--focus-ring-width</code> ring in the same color when a picker button holds focus. A read-only box takes focus itself and shows the ring 2px outside it.</td></tr>
-<tr><td>Invalid</td><td><code>--ds-border-danger</code> edge and a <code>--ds-background-danger-subtler</code> ring; the message and its circle take <code>--ds-text-danger</code>, and the button sets <code>aria-invalid</code>.</td></tr>
-<tr><td>Valid</td><td><code>--ds-border-success</code> edge and a <code>--ds-background-success-subtler</code> ring; the message and its check take <code>--ds-text-success</code>.</td></tr>
-<tr><td>Read-only</td><td><code>--ds-background-neutral</code> fill, picker controls omitted, and child <code>FileItem</code> rows hide their end actions.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> on the drop zone and <code>--ds-text-disabled</code> on the label; picker controls and child <code>FileItem</code> rows are disabled. A disabled <code>Fieldset</code> around it does the same.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -186,6 +161,83 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `FileUpload` for documents, recordings or archives that a form needs from people. People choose files, drop them on the bordered zone, or paste them while the button has focus.
+
+<DoDontPair
+    doExample={<FileUpload label="Report" description="PDF or PNG, up to 10 MB." />}
+    doCaption="State the accepted types and the size limit in the field."
+    dontExample={<FileUpload label="Report" />}
+    dontCaption="Don't leave out the accepted types and the limit."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A standalone attachment row without a picker</td><td><code>FileItem</code></td></tr>
+<tr><td>Text that people type instead of a file</td><td><code>TextField</code> or <code>TextArea</code></td></tr>
+<tr><td>A message composer with typed text and inline attachments</td><td><code>PromptInput</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label row.** Names the field. It can carry an `"(optional)"` or `"(required)"` marker in plain text. While any `FileItem` child uploads, it shows the batch count (`Uploading 2 of 6`) at its end.
+2. **Description.** Help text inside the drop zone. Without `description`, `accept` writes it.
+3. **Picker / drop line.** A primary `Button` (`buttonText`). With `allowFolders`, it is the `"Choose files or a folder, or drop them here"` line, with a file and a folder trigger. Absent when `readOnly`.
+4. **Files (`children`).** `FileItem` rows in one bordered list below the drop zone, each `done`, `uploading`, `queued` or `error`.
+5. **Message.** The validation message under the list, drawn like every field caption. An error has a circle with an exclamation mark. A confirmation has a check.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>1px <code>--ds-border</code> edge around the drop zone at <code>--card-radius</code>.</td></tr>
+<tr><td>Drag-over</td><td>The resting fill, with the edge and ring in <code>--ds-border-focused</code>, while files the field takes are over the drop zone.</td></tr>
+<tr><td>Drag-over, wrong type</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge and <code>--ds-text-disabled</code> text, with disabled-looking buttons, while files the field doesn't take are over it. No focus ring shows, and focus stays where it was. Dropping them there does nothing and says nothing.</td></tr>
+<tr><td>Focused</td><td><code>--ds-border-focused</code> edge and a <code>--focus-ring-width</code> ring in the same color when a picker button holds focus. A read-only box takes focus itself and shows the ring 2px outside it.</td></tr>
+<tr><td>Invalid</td><td><code>--ds-border-danger</code> edge and a <code>--ds-background-danger-subtler</code> ring; the message and its circle take <code>--ds-text-danger</code>, and the button sets <code>aria-invalid</code>.</td></tr>
+<tr><td>Valid</td><td><code>--ds-border-success</code> edge and a <code>--ds-background-success-subtler</code> ring; the message and its check take <code>--ds-text-success</code>.</td></tr>
+<tr><td>Read-only</td><td><code>--ds-background-neutral</code> fill, picker controls omitted, and child <code>FileItem</code> rows hide their end actions.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code> and <code>--ds-border-disabled</code> on the drop zone and <code>--ds-text-disabled</code> on the label; picker controls and child <code>FileItem</code> rows are disabled. A disabled <code>Fieldset</code> around it does the same.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -194,18 +246,11 @@ Use `FileUpload` where a form needs documents, recordings, or archives from the 
 
 ### State the accepted types and the size limit.
 
-Say what the field takes before anyone chooses a file. Finding out from an error wastes an upload.
-
-<DoDontPair
-    doExample={<FileUpload label="Report" description="PDF or PNG, up to 10 MB." />}
-    doCaption="The types and the size limit are stated."
-    dontExample={<FileUpload label="Report" />}
-    dontCaption="No types and no limit."
-/>
+Say what the field takes before anyone chooses a file. An upload is wasted when people learn the limits from an error.
 
 ### Render chosen files as FileItem rows in children.
 
-Show every chosen file or folder below the drop zone as a `FileItem` so the user sees queued, uploading, completed, and failed items in place.
+Show every chosen file or folder below the drop zone as a `FileItem`. People then see queued, uploading, completed and failed items in place.
 
 <DoDontPair
     doExample={
@@ -213,14 +258,14 @@ Show every chosen file or folder below the drop zone as a `FileItem` so the user
             <FileItem name="zoom_0.mp4" status="done" fileType="video" meta="48.2 MB" />
         </FileUpload>
     }
-    doCaption="Chosen file appears below the drop zone as a FileItem row."
+    doCaption="Show each chosen file below the drop zone as a FileItem row."
     dontExample={<FileUpload label="Session recording" description="MP4 or ZIP, up to 500 MB." />}
-    dontCaption="Choosing a file leaves no visible confirmation of what will be submitted."
+    dontCaption="Don't leave people unable to see what will be submitted."
 />
 
 ### Enable `allowFolders` when users upload multi-file recordings.
 
-Turn on `allowFolders` when a directory of files belongs together, and collapse each chosen or dropped folder into one `FileItem` with `kind="folder"`.
+Turn on `allowFolders` when a folder of files belongs together. Show each chosen or dropped folder as one `FileItem` with `kind="folder"`.
 
 <DoDontPair
     doExample={
@@ -228,29 +273,29 @@ Turn on `allowFolders` when a directory of files belongs together, and collapse 
             <FileItem name="Week 4 recordings" kind="folder" status="done" meta="6 files · 142 MB" />
         </FileUpload>
     }
-    doCaption="Folder picker enabled and folder shown as one row."
+    doCaption="Offer the folder picker and show a folder as one row."
     dontExample={<FileUpload label="Session recordings" description="MP4, M4A, TXT or ZIP." buttonText="Click here" />}
-    dontCaption="Gesture-based button label and no folder support."
+    dontCaption="Don't name a gesture on the button or leave out folders."
 />
 
 ### Say why an upload failed and what to do.
 
-Name the cause and the fix in one sentence, either on the failed `FileItem` row or in `validationMessage` for field-wide rules.
+Name the cause and the fix in one sentence. Put it on the failed `FileItem` row, or in `validationMessage` for field-wide rules.
 
 <DoDontPair
     doExample={<FileUpload label="Report" description="PDF or PNG, up to 10 MB." validation="invalid" validationMessage="File is over 10 MB. Choose a smaller file." />}
-    doCaption="The message names the cause and the fix."
+    doCaption="Name the cause and the fix in the message."
     dontExample={<FileUpload label="Report" description="PDF or PNG, up to 10 MB." validation="invalid" validationMessage="Error" />}
-    dontCaption="No cause and no fix."
+    dontCaption="Don't show a bare word that names no cause or fix."
 />
 
 ### Set the field's rules as props.
 
-State the types and limits in `accept`, `maxSize` and `maxFiles`, and add your own check with `validate`, which returns a full sentence such as `"It is already in the list."`. The field shows the message by itself. Keep `validation` and `validationMessage` for what only you know, such as a missing file on submit, and check again on the server.
+State the types and limits in `accept`, `maxFiles`, `maxSize` and `minSize`. Add your own check with `validate`, which returns a full sentence such as `"It is already in the list."`. A file that breaks a rule is left out, however it arrived. The field says which file and what to choose instead, until the next file is accepted. Keep `validation` and `validationMessage` for what only you know, such as a missing file on submit. Check again on the server.
 
 ### Let a `FileUpload` file name longer than its row end in the middle.
 
-Each row keeps its height and the extension stays visible. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The name ends in the middle, the row keeps its height, and the extension stays visible. The field stays inside its well. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -277,13 +322,12 @@ Each row keeps its height and the extension stays visible. See [Overflow](?path=
 
 ## Accessibility
 
-- **Removing a file hands focus to the next file**, not to its ×, and after the
-  last one to the button that chooses files.
-- **The button is the field.** The label and the button's own words name it together ("Session recording Choose a file"), and pressing the label opens the picker.
-- **Attached description and validation.** The button's description reads whether the field is required, the help text and then the message, with `aria-invalid` while a message is an error.
-- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason. An error you pass in `validationMessage` is announced when it appears.
-- **Polite batch announcements.** The `"Uploading 2 of 6"` batch status in the label row carries `role="status"` and `aria-live="polite"` so progress updates are announced without stealing focus.
-- **Read-only stays reachable.** With no button to land on, the drop zone itself is a named stop in the Tab order. `readOnly` and `disabled` also flow to `FileItem` children, so no removal buttons show.
+- **Removing a file moves focus to the next file**, not to its ×. After the last one, focus goes to the button that chooses files. Remove takes away its own file only: <a target="_top" href="./?path=/docs/get-started-develop-ui-sdk--docs">ui-sdk › Focus recovery</a>.
+- **The button is the field.** The label and the button's words name it together ("Session recording Choose a file"). Pressing the label opens the picker.
+- **Description and validation are attached.** The button's description reads whether the field is required, then the help text, then the message. It sets `aria-invalid` while the message is an error.
+- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason. An error in `validationMessage` is announced when it appears. Announce each file that finishes, fails or tries again.
+- **Polite batch announcements.** The `"Uploading 2 of 6"` status carries `role="status"` and `aria-live="polite"`. Progress is announced without moving focus.
+- **Read-only stays reachable.** With no button to land on, the drop zone is a named stop in the Tab order. `readOnly` and `disabled` also flow to `FileItem` children, so no removal buttons show.
 
 </div>
 

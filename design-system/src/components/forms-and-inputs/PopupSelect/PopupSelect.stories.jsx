@@ -9,6 +9,7 @@ import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import { pressKey } from '@/storybook-docs/lib/test-viewport.js';
 import PopupSelect, { POPUP_SELECT_PLACEMENTS, POPUP_SELECT_SPACINGS } from './PopupSelect';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const STATUSES = ['Upcoming', 'Completed', 'Canceled'];
 
@@ -48,7 +49,7 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(PopupSelect, {
         label: { control: 'text', table: { category: 'Content' } },
         options: { control: 'object', table: { category: 'Content' } },
         searchPlaceholder: { control: 'text', table: { category: 'Content' } },
@@ -59,7 +60,7 @@ export default {
         value: { table: { disable: true } },
         onValueChange: { table: { disable: true } },
         onOpenChange: { table: { disable: true } },
-    },
+    }),
     args: {
         label: 'Status',
         options: STATUSES,

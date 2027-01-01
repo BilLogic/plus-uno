@@ -32,8 +32,7 @@ export const figmaMeta = {
 
 <Title />
 
-A small determinate ring for a known amount of progress where a horizontal bar
-will not fit.
+A small ring that shows a known amount of progress where a horizontal bar will not fit.
 
 <DocsTabs of={ProgressRingStories}>
 
@@ -50,9 +49,9 @@ will not fit.
 
 ## Appearance
 
-<ComponentExample of={ProgressRingStories.Default} title="Default" description="A brand-bold arc on a neutral track, starting at twelve o'clock and filling clockwise." />
+<ComponentExample of={ProgressRingStories.Default} title="Default" description="Use it on standard surfaces: a brand-bold arc on a neutral track, filling clockwise from twelve o'clock." />
 
-<ComponentExample of={ProgressRingStories.Inverse} title="Inverse" description="Reads on a bold or colored background." />
+<ComponentExample of={ProgressRingStories.Inverse} title="Inverse" description="Use it on a bold or colored background." />
 
 </div>
 
@@ -62,7 +61,7 @@ will not fit.
 
 <ComponentExample of={ProgressRingStories.Zero} title="Zero" description="At 0, only the neutral track shows, with no stray cap dot." />
 
-<ComponentExample of={ProgressRingStories.Partial} title="Partial" description="A known share done, drawn with a round cap." />
+<ComponentExample of={ProgressRingStories.Partial} title="Partial" description="A known share done shows as an arc with a round cap." />
 
 <ComponentExample of={ProgressRingStories.Complete} title="Complete" description="At 100, the brand-bold arc closes the full circle." />
 
@@ -74,11 +73,11 @@ will not fit.
 
 ## Size and layout
 
-<ComponentExample of={ProgressRingStories.Size16} title="16" description="The default. Pairs with compact inline text or a 16 icon slot." />
+<ComponentExample of={ProgressRingStories.Size16} title="16" description="Use 16, the default, beside compact inline text or in a 16 icon slot." />
 
-<ComponentExample of={ProgressRingStories.Size24} title="24" description="Pairs with a 24 icon slot." />
+<ComponentExample of={ProgressRingStories.Size24} title="24" description="Use 24 in a 24 icon slot." />
 
-<ComponentExample of={ProgressRingStories.WithInlineText} title="With inline text" description="The ring carries no text inside its center; put the status and percent beside it." />
+<ComponentExample of={ProgressRingStories.WithInlineText} title="With inline text" description="Put the status and percent beside the ring, because its center holds no text." />
 
 </div>
 
@@ -86,11 +85,7 @@ will not fit.
 
 ## State
 
-<ComponentExample of={ProgressRingStories.Rest} title="Rest" description="A determinate 16 ring at 64%." />
-
-### Hover, press and focus
-
-- **Focused.** Not a control, so Tab skips it.
+<ComponentExample of={ProgressRingStories.Rest} title="Rest" description="At rest, a determinate 16 ring shows its share, here 64%." />
 
 </div>
 
@@ -117,6 +112,47 @@ will not fit.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { ProgressRing } from '@/components';
+
+<ProgressRing value={64} label="Uploading session-recording.mp4" />
+```
+
+`value` is a percent from `0` to `100`. `value` and `label` are required. `size` is `16` by default, or `24`.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Stroke width</td><td><code>--progress-ring-stroke</code> across all sizes.</td></tr>
+<tr><td>Size</td><td><code>--icon-md</code> for <code>16</code>, <code>--icon-lg</code> for <code>24</code>.</td></tr>
+<tr><td>Default</td><td>Track <code>--ds-background-neutral-hovered</code>, fill <code>--ds-background-brand-bold</code>.</td></tr>
+<tr><td>Inverse</td><td>Track <code>--ds-background-inverse-subtle</code>, fill <code>--ds-icon-inverse</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -125,31 +161,14 @@ will not fit.
 
 ## Usage
 
-Use `ProgressRing` when a task has a known percent done and sits in an
-icon-sized slot, such as the lead of an uploading file row where a list of horizontal bars
-would crowd the view. A ring is never indeterminate.
+Use `ProgressRing` for a task with a known percent done that sits in an icon-sized slot. An example is the lead of an uploading file row, where a list of horizontal bars would crowd the view. A ring is never indeterminate.
 
-### Appearance guidance
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Default</td><td>Standard surfaces: a brand-bold fill on a neutral track.</td></tr>
-<tr><td>Inverse</td><td>On a bold or colored background.</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a wait whose duration is unknown, use `Spinner`.
-- For progress where a horizontal track fits (such as a card header or a form step), use `ProgressBar`.
-- For content loading into a layout that already has a shape, use `Skeleton`.
+<DoDontPair
+    doExample={<FigureRow><ProgressRing value={64} label="Uploading recording, 64%" /><span>Uploading · 64%</span></FigureRow>}
+    doCaption="Put the percent beside the ring."
+    dontExample={<ProgressRing value={64} size={24} label="Uploading recording, 64%" />}
+    dontCaption="Don't show a bare ring with no context."
+/>
 
 </div>
 
@@ -158,8 +177,11 @@ would crowd the view. A ring is never indeterminate.
 ## Parts
 
 1. **Track.** The full neutral circle behind the arc, drawn with a `--progress-ring-stroke` stroke.
-2. **Fill.** The clockwise brand-bold arc starting at twelve o'clock, rounded at its ends and hidden when `value` is `0`.
-3. **Accessible name.** The `label` prop set on the `progressbar` element via `aria-label`.
+2. **Fill.** The clockwise brand-bold arc starting at twelve o'clock. Its ends are rounded, and it is hidden when `value` is `0`.
+3. **Accessible name.** The `label` prop, set on the `progressbar` element through `aria-label`.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -177,17 +199,22 @@ would crowd the view. A ring is never indeterminate.
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Stroke width</td><td><code>--progress-ring-stroke</code> across all sizes.</td></tr>
-<tr><td>Size</td><td><code>--icon-md</code> for <code>16</code>, <code>--icon-lg</code> for <code>24</code>.</td></tr>
-<tr><td>Default</td><td>Track <code>--ds-background-neutral-hovered</code>, fill <code>--ds-background-brand-bold</code>.</td></tr>
-<tr><td>Inverse</td><td>Track <code>--ds-background-inverse-subtle</code>, fill <code>--ds-icon-inverse</code>.</td></tr>
+<tr><td>A wait whose duration is unknown</td><td><code>Spinner</code></td></tr>
+<tr><td>Progress where a horizontal track fits such as a card header or a form step</td><td><code>ProgressBar</code></td></tr>
+<tr><td>Content loading into a layout that already has a shape</td><td><code>Skeleton</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -199,28 +226,19 @@ would crowd the view. A ring is never indeterminate.
 
 ### Keep `ProgressRing` determinate and reach for `Spinner` when the total is unknown.
 
-A ring with a track promises a known share of completion; spinning or freezing a
-half-filled ring when there is no total misleads the tutor about how long is
-left.
+A ring with a track promises a known share of completion. Spinning or freezing a half-filled ring with no total misleads the tutor about the time left.
 
 <DoDontPair
     doExample={<FigureRow><Spinner size={16} /><span>Connecting to session</span></FigureRow>}
-    doCaption="Spinner when the wait has no measurable percent."
+    doCaption="Use a Spinner when the wait has no measurable percent."
     dontExample={<FigureRow><ProgressRing value={50} size={16} label="Connecting to session" /><span>Connecting to session</span></FigureRow>}
-    dontCaption="A fixed ProgressRing faking an unknown wait."
+    dontCaption="Don't fake an unknown wait with a fixed ring."
 />
 
 ### Pair `ProgressRing` with visible percent text when exact progress matters.
 
 At `PROGRESS_RING_SIZES` diameters (`16`, `24`), the center of the ring
 cannot hold text; put the percent beside it on the row's meta line.
-
-<DoDontPair
-    doExample={<FigureRow><ProgressRing value={64} label="Uploading recording, 64%" /><span>Uploading · 64%</span></FigureRow>}
-    doCaption="The percent sits beside the ring."
-    dontExample={<ProgressRing value={64} size={24} label="Uploading recording, 64%" />}
-    dontCaption="A bare ring with no surrounding context."
-/>
 
 ### Match `size` from `PROGRESS_RING_SIZES` to the icon slot it replaces.
 
@@ -229,21 +247,20 @@ the smaller beside compact text or an `--icon-md` icon.
 
 <DoDontPair
     doExample={<FigureRow><ProgressRing value={40} size={24} label="Uploading recording, 40%" /><span>session-recording.mp4</span></FigureRow>}
-    doCaption="A ring the same size as the icon slot."
+    doCaption="Match the ring to the size of the icon slot."
     dontExample={<FigureRow><ProgressRing value={40} size={16} label="Uploading recording, 40%" /><span>session-recording.mp4</span></FigureRow>}
-    dontCaption="An undersized ring that looks lost beside a larger icon slot."
+    dontCaption="Don't put a small ring in a larger icon slot."
 />
 
 ### Use `appearance="inverse"` on bold surfaces.
 
-The neutral track disappears against a bold ground; `inverse` switches the track
-and fill to inverse roles that stay legible.
+The neutral track disappears against a bold ground. `inverse` switches the track and fill to inverse roles that stay legible.
 
 <DoDontPair
     doExample={<FigureGround ground="brand"><ProgressRing value={64} appearance="inverse" label="Uploading recording" /></FigureGround>}
-    doCaption="Inverse appearance on a bold surface."
+    doCaption="Use the inverse appearance on a bold surface."
     dontExample={<FigureGround ground="brand"><ProgressRing value={64} label="Uploading recording" /></FigureGround>}
-    dontCaption="Default appearance lost against a brand-bold fill."
+    dontCaption="Don't use the default appearance on a brand-bold fill."
 />
 
 </div>

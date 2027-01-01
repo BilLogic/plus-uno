@@ -20,6 +20,7 @@ import { ScreenStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { STORY_CODE } from './SectionCases.jsx';
 import * as Example from './SectionExamples.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const codeOf = (name) => ({ docs: { source: { code: STORY_CODE[name] } } });
 
@@ -49,7 +50,7 @@ export default {
     title: 'Components/Containers/Section',
     component: Section,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Section, {
         children: { table: { disable: true } },
         style: { table: { disable: true } },
         actions: { table: { disable: true } },
@@ -77,7 +78,7 @@ export default {
         },
         id: { control: false, table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 export const Overview = () => (

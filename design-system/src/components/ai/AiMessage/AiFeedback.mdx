@@ -68,13 +68,15 @@ Thumbs up and down for rating a finished AI answer, with an optional comment on 
 
 <ComponentExample of={AiFeedbackStories.RatedDown} title="Rated down" description="At most one thumb is chosen." />
 
+<ComponentExample of={AiFeedbackStories.AskForComment} title="Comment" description={<>Thumbs down opens a popup with an optional comment; Send reports <code>{'{ rating: \'down\', comment }'}</code> and Skip closes it.</>} />
+
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Behavior
+## Events
 
-<ComponentExample of={AiFeedbackStories.AskForComment} title="Comment" description={<>Thumbs down opens a popup with an optional comment; Send reports <code>{'{ rating: \'down\', comment }'}</code> and Skip closes it.</>} />
+`onFeedback` runs when a person presses a thumb or sends a comment.
 
 </div>
 
@@ -90,16 +92,23 @@ Thumbs up and down for rating a finished AI answer, with an optional comment on 
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Place `AiFeedback` under a finished AI message. Leave `value` unset to manage
-the rating internally, starting from `defaultValue`, or pass `value` to control it.
+```jsx
+import { AiFeedback } from '@/components';
+
+<AiFeedback onFeedback={saveRating} />
+```
+
+Leave `value` unset to manage the rating internally, starting from `defaultValue`, or pass `value` to control it. `AiMessage` draws feedback under a finished answer when you pass `onFeedback`.
+
+### What onFeedback receives
 
 <DocsTable>
 <thead>
@@ -113,14 +122,55 @@ the rating internally, starting from `defaultValue`, or pass `value` to control 
 </tbody>
 </DocsTable>
 
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Thumbs, field and buttons</td><td>The Toggle's, the TextArea's and the Button's own.</td></tr>
+<tr><td>Thanks</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--inline-sm</code> between the thumbs, <code>--inline-md</code> before the thanks and between Skip and Send, <code>--stack-sm</code> above the thumbs and between the field and its buttons.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `AiFeedback` for rating a finished AI answer with thumbs up or down, placed under the message.
+
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Alternatives
 
-- For the reply being rated, use `AiMessage`, which draws feedback under a finished answer when you pass `onFeedback`.
-- For a free-form comment with no rating, use `TextArea`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>The reply being rated</td><td><code>AiMessage</code></td></tr>
+<tr><td>A free-form comment with no rating</td><td><code>TextArea</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -131,6 +181,9 @@ the rating internally, starting from `defaultValue`, or pass `value` to control 
 1. **Thumbs.** A Toggle group of two compact subtle toggles, "Good answer" and "Bad answer". The chosen one fills in.
 2. **Thanks.** A quiet line beside the thumbs, once there is a rating.
 3. **Comment popup.** Opens from Bad answer: the title "What went wrong?", a text area, then Skip and Send.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -148,18 +201,7 @@ the rating internally, starting from `defaultValue`, or pass `value` to control 
 
 Hover, pressed and focus belong to the toggles: <a href="?path=/docs/components-buttons-toggle--docs">Toggle</a>.
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Thumbs, field and buttons</td><td>The Toggle's, the TextArea's and the Button's own.</td></tr>
-<tr><td>Thanks</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>.</td></tr>
-<tr><td>Gaps</td><td><code>--inline-sm</code> between the thumbs, <code>--inline-md</code> before the thanks and between Skip and Send, <code>--stack-sm</code> above the thumbs and between the field and its buttons.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -200,7 +242,17 @@ comment before the rating counts.
 
 ## Accessibility
 
-- The thumbs form a group named "Rate this answer". Its toggles, "Good answer" and "Bad answer", report `aria-pressed`, true on the chosen one. Tab reaches the group once, and arrow keys move between them without choosing.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Reaches the thumbs group once.</td></tr>
+<tr><td>Arrow keys</td><td>Move between the thumbs without choosing.</td></tr>
+</tbody>
+</DocsTable>
+
+- The thumbs form a group named "Rate this answer". Its toggles, "Good answer" and "Bad answer", report `aria-pressed`, true on the chosen one.
 - Thumbs down never reports `aria-expanded`: the popup opens after rating, anchored to the thumb. Focus enters it and returns to the thumb on close.
 - A polite status announces each rating and change of rating, such as "Thanks. Marked as a good answer." No animation.
 

@@ -39,9 +39,7 @@ export const figmaMeta = {
 <Meta of={DateTagStories} tags={['dev']} />
 
 <Title />
-A due or event date, outlined with a fixed icon the app picks from the date
-and the due-soon window — never a caller's choice. Give it a calendar and a
-person can change the date in place.
+A date tag shows a due or event date with a fixed icon. With a calendar, people can change the date in place.
 
 <DocsTabs of={DateTagStories}>
 
@@ -58,7 +56,7 @@ person can change the date in place.
 
 ## Appearance
 
-<ComponentExample of={DateTagStories.Overview} title="Neutral, warning and danger" description="Neutral (calendar) when the date is not close, warning (clock) when due soon, danger (triangle) when overdue; each icon is fixed, never a caller's choice." />
+<ComponentExample of={DateTagStories.Overview} title="Neutral, warning and danger" description="Use neutral (calendar) when not close, warning (clock) when due soon, danger (triangle) when overdue." />
 
 </div>
 
@@ -66,7 +64,7 @@ person can change the date in place.
 
 ## Size and layout
 
-<ComponentExample of={DateTagStories.Styles} title="Spacing" description="Every appearance at default (20) and spacious (32) spacing." />
+<ComponentExample of={DateTagStories.Styles} title="Spacing" description="Use default, 20 high, in rows and lists, and spacious, 32, beside a heading." />
 
 </div>
 
@@ -74,7 +72,7 @@ person can change the date in place.
 
 ## Behavior
 
-<ComponentExample of={DateTagStories.Truncation} title="Truncation" description={<>Past <code>maxWidth</code> the label ends in an ellipsis, and the full text becomes a tooltip reachable by hover or by Tab.</>} />
+<ComponentExample of={DateTagStories.Truncation} title="Truncation" description={<>Past <code>maxWidth</code> the label ends in an ellipsis, with the full text in a tooltip.</>} />
 
 </div>
 
@@ -82,25 +80,19 @@ person can change the date in place.
 
 ## With a calendar
 
-<ComponentExample of={DateTagStories.WithCalendar} title="Calendar trigger" description={<><code>menu</code> takes the popup's content, normally a <code>Calendar</code>, and the tag becomes a button that opens it in a <code>Popup</code>. It keeps its outline and adds an <code>angle-down</code> glyph, 12 on default spacing and 16 on spacious, with equal padding on both sides.</>} />
+<ComponentExample of={DateTagStories.WithCalendar} title="Calendar trigger" description={<>Use <code>menu</code>, normally holding a <code>Calendar</code>, where people change the date in place.</>} />
 
-<ComponentExample of={DateTagStories.CalendarRest} title="Rest" description="Outlined with no fill, and the angle down, in the tab order." />
+<ComponentExample of={DateTagStories.CalendarRest} title="Rest" description="An outlined button with no fill and an angle down, in the tab order." />
 
-<ComponentExample of={DateTagStories.CalendarShownOpen} title="Open" description="The Calendar shows in a Popup with the current day picked. The tag is drawn selected, on the pressed background, and the angle points up." />
+<ComponentExample of={DateTagStories.CalendarShownOpen} title="Open" description="While open, the tag looks selected, the angle points up and the current day is picked." />
 
-<ComponentExample of={DateTagStories.CalendarLoading} title="Loading" description={<><code>isLoading</code> hides the content at <code>opacity: 0</code> so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.</>} />
+<ComponentExample of={DateTagStories.CalendarLoading} title="Loading" description="While a change saves, a spinner covers the tag, and pressing it does nothing." />
 
-<ComponentExample of={DateTagStories.CalendarDisabled} title="Disabled" description={<><code>disabled</code> uses the disabled text and edge, with no opacity fade.</>} />
+<ComponentExample of={DateTagStories.CalendarDisabled} title="Disabled" description={<>Use <code>disabled</code> to block date changes, with muted text and edge and no fade.</>} />
 
-<ComponentExample of={DateTagStories.CalendarKeyboard} title="Keyboard" description="Enter and Space open the popup. Escape closes it and returns focus to the tag." />
+<ComponentExample of={DateTagStories.CalendarKeyboard} title="Keyboard" description={<><code>Enter</code> or <code>Space</code> opens the popup, and <code>Escape</code> closes it.</>} />
 
-<ComponentExample of={DateTagStories.CalendarAccessibleName} title="Accessible name" description={<>Name it <code>aria-label="&lt;field&gt;, &lt;record&gt;: &lt;date&gt;"</code>, such as "Due date, Session 12: Due tomorrow".</>} />
-
-### Hover, press and focus
-
-- **Hovered.** The neutral subtle hovered background. The outline stays.
-- **Pressed.** The neutral subtle pressed background.
-- **Focused.** The standard focus ring outside the edge.
+<ComponentExample of={DateTagStories.CalendarAccessibleName} title="Accessible name" description={<>Use <code>aria-label=&quot;&lt;field&gt;, &lt;record&gt;: &lt;date&gt;&quot;</code>, such as &quot;Due date, Session 12: Due tomorrow&quot;.</>} />
 
 </div>
 
@@ -108,13 +100,17 @@ person can change the date in place.
 
 ## State
 
-<ComponentExample of={DateTagStories.Rest} title="Rest" description="The only state: an outlined date with a fixed icon." />
+<ComponentExample of={DateTagStories.Rest} title="Rest" description="Without a menu, the tag only shows an outlined date with a fixed icon." />
 
-<ComponentExample of={DateTagStories.Disabled} title="Disabled" description="Never dimmed." />
+<ComponentExample of={DateTagStories.Disabled} title="Disabled" description="A tag without a menu is never dimmed." />
 
-### Hover, press and focus
+</div>
 
-- **Focused.** Not in the tab order.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Opening or closing the popup calls `onOpenChange` with the next open state.
 
 </div>
 
@@ -133,73 +129,24 @@ person can change the date in place.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Give it a `menu`, normally a `Calendar`, where a person changes the date in place: the
-tag becomes the trigger of a `Popup`. Leave `menu` off where nobody changes the date there.
+```jsx
+import { DateTag } from '@/components';
 
-Use `DateTag` for a due or event date beside the thing it belongs to: an
-assignment, a session, a report. Write `children` as people say the date, such as "Due tomorrow" or "2 days overdue", never a raw timestamp. `DateTag`'s outline, icon and three
-appearances are reserved for dates.
+<DateTag appearance="warning">Due tomorrow</DateTag>
+```
 
-### Appearance guidance
+Write the date as `children`. Without a `menu`, `DateTag` renders a `span`. It drops `onClick`, `role` and `tabIndex` with a console warning in development.
 
-The app derives `appearance` from the date and a due-soon window it defines.
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Neutral</td><td>The date is not close. Draws a calendar. Example: "Due next week".</td></tr>
-<tr><td>Warning</td><td>The date is near, before it turns overdue. Draws a clock. Example: "Due tomorrow".</td></tr>
-<tr><td>Danger</td><td>The date has passed. Draws a triangle. Example: "Overdue".</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a date inside a form that a Save button submits, use `DatePicker`.
-- For a workflow condition such as "Completed" or "Needs review", use `StatusTag`.
-- For a category or subject or person, use `Tag`.
-- For a numeric count, use `CountTag`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Icon.** Fixed by the appearance: a calendar for neutral, a clock for warning and a triangle for danger. It is decoration; the date says the rest.
-2. **Date.** One short string, set by the app: "Due tomorrow", "Mar 4".
-3. **Outline.** An inset border, so the height stays exact. A date tag has no fill.
-4. **Angle.** With a `menu` only: `angle-down`, and `angle-up` while the popup is open.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Without a menu, the only state. The appearance (neutral, warning, danger) is chosen from the date and the due-soon window.</td></tr>
-<tr><td>Hovered, pressed</td><td>Without a menu, none: it is a label. With a menu, the neutral subtle hovered and pressed backgrounds.</td></tr>
-<tr><td>Focused</td><td>Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring.</td></tr>
-<tr><td>Open</td><td>With a menu only: drawn selected, on the pressed background, with the angle up.</td></tr>
-<tr><td>Loading</td><td>With a menu only: the content is hidden at <code>opacity: 0</code>, keeping its width, with one spinner centered over it.</td></tr>
-<tr><td>Disabled</td><td>Without a menu, none: a label is never dimmed. With a menu, the disabled text and edge, with no opacity.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -221,6 +168,99 @@ The app derives `appearance` from the date and a due-soon window it defines.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `DateTag` for a due or event date beside its assignment, session or report. Write the date as people say it, such as "Due tomorrow" or "2 days overdue". Never show a raw timestamp. Reserve its outline, icon and three appearances for dates.
+
+<DoDontPair
+    doExample={<FigureRow><span>Overdue</span><DateTag appearance="danger">2 days overdue</DateTag></FigureRow>}
+    doCaption="Use danger when the date is overdue."
+    dontExample={<FigureRow><span>Due later</span><DateTag appearance="danger">Due next month</DateTag></FigureRow>}
+    dontCaption="Don't use danger on a date far ahead."
+/>
+
+Where people change the date in place, give it a `menu`, normally a `Calendar`. The tag then opens a `Popup`. Leave `menu` off where nobody changes the date.
+
+### Appearance guidance
+
+The app picks `appearance` from the date and its due-soon window, never the caller.
+
+<DocsTable>
+<thead>
+<tr><th>Appearance</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Neutral</td><td>The date is not close. Draws a calendar. Example: "Due next week".</td></tr>
+<tr><td>Warning</td><td>The date is near, before it turns overdue. Draws a clock. Example: "Due tomorrow".</td></tr>
+<tr><td>Danger</td><td>The date has passed. Draws a triangle. Example: "Overdue".</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A date inside a form that a Save button submits</td><td><code>DatePicker</code></td></tr>
+<tr><td>A workflow condition such as "Completed" or "Needs review"</td><td><code>StatusTag</code></td></tr>
+<tr><td>A category or subject or person</td><td><code>Tag</code></td></tr>
+<tr><td>A numeric count</td><td><code>CountTag</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Icon.** Fixed by the appearance: a calendar for neutral, a clock for warning and a triangle for danger. It is decoration; the date says the rest.
+2. **Date.** One short string, set by the app: "Due tomorrow", "Mar 4".
+3. **Outline.** An inset border, so the height stays exact. A date tag has no fill.
+4. **Angle.** With a `menu` only: `angle-down`, and `angle-up` while the popup is open.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Without a menu, the only state. The appearance comes from the date and the due-soon window.</td></tr>
+<tr><td>Hovered, pressed</td><td>Without a menu, none, because it is a label. With a menu, subtle neutral hovered and pressed fills, and the outline stays.</td></tr>
+<tr><td>Focused</td><td>Without a menu, not in the tab order, unless the label is cut off. With a menu, or when cut off, the standard focus ring shows outside the edge.</td></tr>
+<tr><td>Open</td><td>With a menu only. Drawn selected, on the pressed fill, with the angle up.</td></tr>
+<tr><td>Loading</td><td>With a menu only. The content hides at <code>opacity: 0</code>, keeping its width, with one spinner centered over it.</td></tr>
+<tr><td>Disabled</td><td>Without a menu, none, because a label is never dimmed. With a menu, muted text and edge, with no opacity.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -229,14 +269,7 @@ The app derives `appearance` from the date and a due-soon window it defines.
 
 ### Reserve danger for overdue dates.
 
-The app picks the appearance from the date and its due-soon window, never from taste. Danger means the date has passed; a far-off date stays neutral.
-
-<DoDontPair
-    doExample={<FigureRow><span>Overdue</span><DateTag appearance="danger">2 days overdue</DateTag></FigureRow>}
-    doCaption="Danger when it is overdue."
-    dontExample={<FigureRow><span>Due later</span><DateTag appearance="danger">Due next month</DateTag></FigureRow>}
-    dontCaption="Danger on a date far in the future."
-/>
+Danger means the date has passed. A far-off date stays neutral.
 
 ### Use warning for dates that are close.
 
@@ -244,40 +277,36 @@ Warning tells people the date is near, before it turns overdue.
 
 <DoDontPair
     doExample={<FigureRow><span>Due tomorrow</span><DateTag appearance="warning">Due tomorrow</DateTag></FigureRow>}
-    doCaption="Warning when it is due soon."
+    doCaption="Use warning when the date is due soon."
     dontExample={<FigureRow><span>Due tomorrow</span><DateTag>Due tomorrow</DateTag></FigureRow>}
-    dontCaption="Neutral hides that it is due soon."
+    dontCaption="Don't stay neutral; it hides that the date is close."
 />
 
 ### Show one date tag per row.
 
-A row carries one date; extra tags compete for attention.
+Extra tags in a row compete for attention.
 
 <DoDontPair
     doExample={<FigureRow><span>Session</span><DateTag>Due Nov 12</DateTag></FigureRow>}
-    doCaption="One date per row."
+    doCaption="Show one date in each row."
     dontExample={<FigureRow><span>Session</span><DateTag>Due Nov 12</DateTag><DateTag appearance="warning">Due tomorrow</DateTag><DateTag appearance="danger">2 days overdue</DateTag></FigureRow>}
-    dontCaption="Several dates in one row."
+    dontCaption="Don't stack several dates in one row."
 />
 
 ### Add a calendar where the date changes in place.
 
-Give the tag a `menu` holding a `Calendar` where a person moves a date in the row.
-Elsewhere, leave it a label.
+Give the tag a `menu` holding a `Calendar` where people move a date in the row. Elsewhere, leave it a label.
 
 <DoDontPair
     doExample={<FigureRow><span>Session 12</span><DateTag appearance="warning" menu={<span>Calendar</span>} aria-label="Due date, Session 12: Due tomorrow">Due tomorrow</DateTag></FigureRow>}
-    doCaption="A calendar where the date is moved in the row."
+    doCaption="Add a calendar, and name the field and record."
     dontExample={<FigureRow><span>Session 12</span><DateTag appearance="warning" menu={<span>Calendar</span>} aria-label="Due tomorrow">Due tomorrow</DateTag></FigureRow>}
-    dontCaption="A name that does not say which field or record."
+    dontCaption="Don't use a name without the field or record."
 />
 
 ### Leave the tag a label where nobody changes the date.
 
-Without a `menu` it renders a `span` with no role and no click handler: `onClick`,
-`role` and `tabIndex` are dropped with a console warning in development. The one
-time it takes focus is when its text is truncated, so a keyboard user can still
-reach the tooltip holding the full date.
+Without a `menu` the tag is plain text that does nothing when pressed. It takes focus only when its text is cut off, so keyboard users reach the tooltip.
 
 </div>
 
@@ -302,13 +331,11 @@ reach the tooltip holding the full date.
 
 ## Accessibility
 
-- **Without a menu, not a control.** No role, no tab stop, no click handler: assistive
-  technology reads it as plain text beside whatever it labels.
+- **Without a menu, not a control.** No role, no tab stop and no click handler. Assistive technology reads it as plain text beside what it labels.
 - **A button with a menu.** With a `menu` it is a `button` with `aria-haspopup` and
   `aria-expanded`. Its name is the `aria-label`, "field, record: date", and that
   name contains the date on the tag. A label that leaves the date out is led by it.
-- **Keyboard.** Enter and Space open the popup, and Escape closes it and returns
-  focus to the tag.
+- **Keyboard.** Enter and Space open the popup. Escape closes it and returns focus to the tag.
 - **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
   `aria-disabled`, so picking a date by keyboard leaves focus on the tag.
 - **Truncated text stays reachable.** When the label is clipped, the tag

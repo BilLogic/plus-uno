@@ -10,6 +10,7 @@ import Button from '../../buttons/Button';
 import DatePicker from './DatePicker';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { expectNoSilentClip, expectInsideWell, expectTrailingKept, expectReachableByFocus } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Date time picker/Date picker',
@@ -23,7 +24,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(DatePicker, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -105,7 +106,7 @@ export default {
             description: 'Filter trigger label for the preset range popup',
             table: { category: 'Content' },
         },
-    },
+    }),
 };
 
 export const Overview = () => (

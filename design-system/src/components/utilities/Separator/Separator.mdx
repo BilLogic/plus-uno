@@ -51,9 +51,17 @@ A thin line between groups of content.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={SeparatorStories.InUse} title="A session summary" description="Use vertical lines between facts in a row, and one horizontal line between two groups." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Content
 
-<ComponentExample of={SeparatorStories.WithWord} title="With a word" description="A horizontal line can hold one short word between two choices." />
+<ComponentExample of={SeparatorStories.WithWord} title="With a word" description="Use one short word on a horizontal line between two choices." />
 
 </div>
 
@@ -61,17 +69,9 @@ A thin line between groups of content.
 
 ## Size and layout
 
-<ComponentExample of={SeparatorStories.Horizontal} title="Horizontal" description="Runs the full width of the stack it sits in. The default." />
+<ComponentExample of={SeparatorStories.Horizontal} title="Horizontal" description="Use the default to run the full width of the stack it sits in." />
 
-<ComponentExample of={SeparatorStories.Vertical} title="Vertical" description="Takes the height of the row it sits in." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## In use
-
-<ComponentExample of={SeparatorStories.InUse} title="A session summary" description="Vertical lines between facts in a row, and one horizontal line between two groups." />
+<ComponentExample of={SeparatorStories.Vertical} title="Vertical" description="Use vertical to take the height of the row it sits in." />
 
 </div>
 
@@ -97,6 +97,12 @@ A thin line between groups of content.
 <div className="sb-ds-doc-section">
 
 ## Setup
+
+```jsx
+import { Separator } from '@/components';
+
+<Separator />
+```
 
 <details>
 <summary>Tokens</summary>
@@ -130,17 +136,7 @@ A thin line between groups of content.
 
 ## Usage
 
-Use `Separator` between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
-- For lines between the rows of a list or table, use `Accordion`, `SettingRow` or `Table`, which draw their own.
-- For groups of rows in a menu, use `DropdownMenu`, whose sections can draw a line of their own.
+Use `Separator` for a line between two groups of content when space alone does not keep them apart. The Log in card uses it, with the word "or", between the log in buttons and Try a demo.
 
 </div>
 
@@ -150,6 +146,9 @@ Use `Separator` between two groups of content when space alone does not keep the
 
 1. **Line.** One thin line, horizontal or vertical.
 2. **Word** (optional). One short word in the middle of a horizontal line.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -165,6 +164,24 @@ Use `Separator` between two groups of content when space alone does not keep the
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Groups that each have a title and enough space between them</td><td><code>Section</code> or <code>Card</code></td></tr>
+<tr><td>Lines between the rows of a list or table</td><td><code>Accordion</code>, <code>SettingRow</code> or <code>Table</code>, which draw their own</td></tr>
+<tr><td>Groups of rows in a menu</td><td><code>DropdownMenu</code>, whose sections can draw a line</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

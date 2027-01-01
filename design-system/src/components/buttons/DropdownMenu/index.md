@@ -22,9 +22,10 @@ Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions
 
 ## Usage
 
-Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
+Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links.
 
-`trigger` opens the menu and `children` supply its rows. Pass `open` and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one "Loading options" row with a spinner; `hasError` shows "Options didn't load" with a Retry row (`onRetry`). A menu never draws skeleton rows.
+Do: Put Delete last, after the common actions.
+Don't: Don't put Delete first; a risky action sits at the top.
 
 ## Motion
 
@@ -38,73 +39,69 @@ DropdownMenu reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For picking a value in a form field, use `Select`.
-- For picking a single view or filter value from a button, use `PopupSelect`.
+- For picking one view or filter value from a button, use `PopupSelect`.
 - For one primary action joined to an angle menu of related actions, use `SplitButton`.
 
 ## Best practices
 
 ### A row closes the menu unless it opts out. {#a-row-closes-the-menu-unless-it-opts-out}
 
-```jsx
-// Picking "Rename" closes the menu: the common case for an action list.
-<DropdownMenu trigger={<Button text="Actions" iconAfter={<Icon name="angle-down" size={12} />} />}>
-    <ButtonItem onClick={onRename}>Rename</ButtonItem>
-    <ButtonItem onClick={onArchive}>Archive</ButtonItem>
-</DropdownMenu>
-
-// A row that should leave the menu open says so.
-<ButtonItem onClick={refresh} closeOnSelect={false}>Refresh list</ButtonItem>
-
-// A row that turns something on and off is a checkbox row. Checkbox and radio rows keep the menu open by themselves.
-<CheckboxItem checked={starred} onCheckedChange={setStarred} elemAfter={starred ? <Icon name="check" size={16} /> : undefined}>
-    Starred
-</CheckboxItem>
-```
+Picking a plain row, such as "Rename", closes the menu. Keep it open only for a row people use more than once, such as "Refresh list". Checkbox and radio rows stay open by themselves.
 
 ### A static row never closes the menu. {#a-static-row-never-closes-the-menu}
 
-A Custom item with no `component` override (its default, `div`) renders a row that only says its words. The arrow keys stop on it, so a screen reader can read it; choosing it does nothing and leaves the menu open.
+A custom row with no `component` only says its words. The arrow keys stop on it, so a screen reader can read it. Choosing it does nothing and leaves the menu open.
 
 ### Use a menu for actions and a select for a value. {#use-a-menu-for-actions-and-a-select-for-a-value}
 
-Rows that set a value belong in a Select, which shows the chosen value on its trigger. A dropdown menu's rows do something: rename, archive, share.
+Rows that set a value belong in a `Select`, which shows the chosen value on its trigger. Menu rows do something: rename, archive, share.
 
 ### Group related items and keep destructive ones last. {#group-related-items-and-keep-destructive-ones-last}
 
-Order items by task and put Delete at the bottom, away from the common actions.
-
-Do: Delete sits last, after the common actions.
-Don't: Delete first puts a risky action at the top.
+Order items by task. Put Delete at the bottom, away from the common actions.
 
 ### Start each item with a verb, in sentence case. {#start-each-item-with-a-verb-in-sentence-case}
 
 Verb-first labels read as actions. All caps and noun-only labels slow scanning.
 
-Do: Verb first, sentence case.
-Don't: All caps and noun-only labels.
+Do: Start with a verb and use sentence case.
+Don't: Don't write all caps or noun-only labels.
 
 ### Keep item labels short and distinct. {#keep-item-labels-short-and-distinct}
 
-One or two words each. Long, near-identical labels make the choice harder and end in an ellipsis.
+Use one or two words each. Long, near-identical labels make the choice harder and end in an ellipsis.
 
-Do: Short, distinct labels.
-Don't: Long, near-identical labels.
+Do: Keep labels short and distinct.
+Don't: Don't write long, near-identical labels.
 
 ### Keep menus one level deep. {#keep-menus-one-level-deep}
 
-The Menu family has no submenu-trigger row. Flatten the choices or use sections.
+The menu has no submenu row. Flatten the choices or use sections.
 
 ### Let a `DropdownMenu` item longer than the menu end in an ellipsis with a Tooltip. {#let-a-dropdownmenu-item-longer-than-the-menu-end-in-an-ellipsis-with-a-tooltip}
 
-The Tooltip is on only while the label is clipped, and the item keeps its row height; a `CustomItem` row follows the same rule. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The Tooltip is on only while the label is clipped. The item keeps its row height. A `CustomItem` row follows the same rule, and a row that is not a control takes a tab stop only while clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **The trigger announces the menu.** Its trigger carries `aria-haspopup="menu"` and an `aria-expanded` that tracks the open state.
-- **Arrow keys move between rows**, Enter and Space pick the row at the cursor, and Escape closes the menu and returns focus to the trigger.
-- **A trigger that is disabled or saving closes its menu.** The menu takes no pick, focus stays beside the trigger, and the menu stays closed when the trigger is enabled again. A disabled `Fieldset` around the trigger does the same.
-- **The press that opens the menu only opens it.** Enter or Space held down, or the second half of a double press, never picks the first row.
-- **Disabled rows.** Arrow keys still reach a disabled row, so a screen reader reads it and its reason. Enter does nothing on it, and it carries no tooltip; put the reason in `description`. A `MenuGroup` outside a menu skips its disabled rows. Menu rows are not tab stops. Disable a row only for something the person can fix on the same screen: leave an action enabled and explain on press when it is merely not ready, and leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+| Key | Result |
+| --- | --- |
+| Up and Down | Move between rows and wrap at the ends. |
+| A label's first letters | Jump to that row. |
+| Enter or Space | Picks the row at the cursor. |
+| Escape | Closes the menu and returns focus to the trigger. |
+| Left and Right on a menubar | Move between the triggers. While a menu is open, Right opens the next one. |
+| Down on a menubar | Opens the menu. |
+| Shift+F10 or the menu key | Opens the context menu while its area has focus. |
+| Tab into a `MenuGroup` | Lands on the row focused last. The group is one tab stop. |
+| Up, Down, Home and End in a `MenuGroup` | Move between enabled rows. |
+
+- **The trigger announces the menu.** It carries `aria-haspopup="menu"` and an `aria-expanded` that tracks the open state.
+- **A disabled or saving trigger closes its menu.** The menu takes no pick and focus stays beside the trigger. It stays closed when the trigger is enabled again. A disabled `Fieldset` around the trigger does the same.
+- **The opening press only opens.** Enter or Space held down, or the second half of a double press, never picks the first row.
+- **Disabled rows.** Arrow keys still reach a disabled row in a menu, so a screen reader reads it and its reason. Enter does nothing on it. A `MenuGroup` outside a menu skips its disabled rows.
+- **Menu rows are not tab stops.**
+- **When to disable.** Disable a row only for something the person can fix on the same screen. Keep an action that is merely not ready enabled, and explain on press. Leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 ## Related
 
@@ -117,21 +114,23 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `FilterButton` · `Foo
 ## Parts
 
 1. **Trigger.** Any element that opens the menu, usually a Button with an angle.
-2. **Menu.** A floating list 4px from the trigger, on the raised surface.
-3. **Rows.** Button items, Link items or Custom items, 32 tall at default and 24 at compact.
-4. **Section title and separator** (optional). Group related rows.
+2. **Menu.** A floating list on the raised surface, 4px from the trigger.
+3. **Rows.** Button, link or custom items, 32 tall at default and 24 at compact.
+4. **Section title and separator** (optional). They group related rows.
+
+The menu opens below the trigger, aligned to its start or end. It can also open above or beside it. It flips when there is no room. On a short screen it is as tall as its room, and its rows scroll.
 
 ### Menu items
 
-Dropdown menu exports six row parts: `DropdownMenuSection` (called a section below), `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. `ButtonItem` runs an action and `LinkItem` navigates with `href`. `CustomItem` renders through a `component` of the caller's choosing, such as a `label` around a checkbox; without one it is a row that only says its words and keeps the menu open. A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`. A plain row closes the menu when chosen; pass `closeOnSelect={false}` (or `data-keep-open="true"`) to keep it open. `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. Each one is its own row, even when two share a label. `RadioItem` takes a `value` and sits in a `DropdownMenuSection` that takes `value` and `onValueChange`. Neither draws a tick of its own: pass one in `elemBefore` or `elemAfter`. `DropdownMenuSection` takes a `title` and `hasSeparator` and groups rows. Arrow keys move between rows and wrap at the ends, and typing the start of a label jumps to that row. Standalone menus wrap rows in `MenuGroup`, which takes `spacing` (`default` 32, `compact` 24, `spacious` 40). A `MenuGroup` is one tab stop: Tab lands on the row focused last, and Up, Down, Home and End move between enabled rows. A `CustomItem` that holds one control, such as a checkbox, gives that control the focus.
+Dropdown menu has six row parts: `DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem` and `RadioItem`. A `CustomItem` with no `component` is a row that only says its words.
 
 ### Menubar
 
-`Menubar` puts several menus in one row with a single tab stop. Left and Right move between the triggers, Down opens a menu, and Right while one is open opens the next. It needs a `label`, such as "Session menus".
+`Menubar` puts several menus in one row with a single tab stop. Give it a `label`, such as "Session menus".
 
 ### Context menu
 
-`ContextMenu` opens the same rows on an area: by right-click, long press, or Shift+F10 and the menu key while the area has focus. Pass the area as `trigger` and name the menu with `label`. Give every action in it a visible way in too, since a right-click is easy to miss. `disabled` leaves the browser's own menu there.
+`ContextMenu` opens the same rows on an area. People right-click or long press it. The keyboard opens it while the area has focus. Give every action in it a visible way in too, since a right-click is easy to miss.
 
 ### States
 
@@ -144,6 +143,53 @@ Dropdown menu exports six row parts: `DropdownMenuSection` (called a section bel
 | Disabled row | Text takes `--ds-text-disabled`; the row cannot be picked. Its description keeps `--ds-text-subtle`, so the reason stays readable. |
 | Loading | One "Loading options" row with a 16 spinner replaces the rows, in `--ds-text-subtle`. |
 | Load failed | A "Options didn't load" row with a danger icon, then a Retry row. |
+
+## Setup
+
+```jsx
+import { Button, ButtonItem, CheckboxItem, DropdownMenu, Icon } from '@/components';
+
+<DropdownMenu trigger={<Button text="Actions" iconAfter={<Icon name="angle-down" size={12} />} />}>
+    {/* Picking a plain row closes the menu: the common case for an action list. */}
+    <ButtonItem onClick={onRename}>Rename</ButtonItem>
+    <ButtonItem onClick={onArchive}>Archive</ButtonItem>
+    {/* A row that should leave the menu open says so. */}
+    <ButtonItem onClick={refresh} closeOnSelect={false}>Refresh list</ButtonItem>
+    {/* A row that turns something on and off is a checkbox row. Checkbox and radio rows keep the menu open by themselves. */}
+    <CheckboxItem checked={starred} onCheckedChange={setStarred} elemAfter={starred ? <Icon name="check" size={16} /> : undefined}>
+        Starred
+    </CheckboxItem>
+</DropdownMenu>
+```
+
+### Menu props
+
+- `trigger` opens the menu and `children` supply its rows.
+- Pass `open` and `onOpenChange` for controlled mode. Left uncontrolled, the menu opens and closes on its own.
+- `onOpenChange` gets the next state and a details object. Its `cancel()` keeps the menu as it is.
+- `placement` and `shouldFlip` set the position.
+- `spacing` is `default` (32 rows) or `compact` (24).
+- `maxHeight` caps the height before scrolling.
+- `container` is the portal target.
+- `isLoading` shows one "Loading options" row with a spinner. A menu never draws skeleton rows.
+- `hasError` shows "Options didn't load" with a Retry row, which calls `onRetry`.
+
+### Rows
+
+- `ButtonItem` runs an action. `LinkItem` navigates with `href`.
+- `CustomItem` renders through a `component` you choose, such as a `label` around a checkbox.
+- A row takes `elemBefore`, `elemAfter`, `description`, `isSelected`, `disabled` and `closeOnSelect`.
+- A plain row closes the menu when chosen. Pass `closeOnSelect={false}` or `data-keep-open="true"` to keep it open.
+- `CheckboxItem` takes `checked` and `onCheckedChange` and stays open. Each one is its own row, even when two share a label.
+- `RadioItem` takes a `value` and sits in a `DropdownMenuSection` that takes `value` and `onValueChange`.
+- Checkbox and radio rows draw no tick. Pass one in `elemBefore` or `elemAfter`.
+- `DropdownMenuSection` takes a `title` and `hasSeparator` and groups rows.
+- Standalone menus wrap rows in `MenuGroup`. Its `spacing` is `default` (32), `compact` (24) or `spacious` (40).
+- A `CustomItem` that holds one control, such as a checkbox, gives that control the focus.
+
+### Context menu props
+
+`ContextMenu` takes the area as `trigger` and names the menu with `label`. `disabled` leaves the browser's own menu there.
 
 ### Tokens
 
@@ -168,39 +214,46 @@ Dropdown menu exports six row parts: `DropdownMenuSection` (called a section bel
 
 ## Examples
 
-- **Default** (Content). A trigger that opens a menu of ButtonItem rows. Closed, the trigger says it controls a menu.
-- **Sections** (Content). Rows grouped under a title, with a separator between groups. Navigation rows use LinkItem.
-- **Placement** (Content). The menu opens below the trigger, aligned to its start or end, above it, or beside it, and flips when there is no room. On a short screen it is as tall as the room it has, and its rows scroll.
-- **Compact** (Size). Compact spacing draws 24 rows, for dense toolbars. Default draws 32.
+- **Default** (Content). Use it to keep a short list of actions behind one trigger.
+- **Sections** (Content). Use sections to group related rows under a title, with a separator between groups.
+- **Placement** (Content). Set the placement when below the trigger is not the right side.
+- **Sections, buttons and links** (Content). Use button items for actions and link items for navigation.
+- **Custom row** (Content). Use `CustomItem` when a row must render as your own element.
+- **Menubar** (Content). Use it to put several menus in one row with a single tab stop.
+- **Context menu** (Content). Use it for actions on an area, opened by right-click.
+- **Compact** (Size). Use compact 24 rows in dense toolbars, and default 32 rows elsewhere.
 - **Open** (State). The trigger shows it is expanded while the menu is open.
-- **Disabled row** (State). A row that cannot be used right now. It cannot be picked.
-- **Disabled row with a reason** (State). The row's description says what to fix first. A disabled row carries no tooltip.
-- **Loading** (State). One Loading options row, with a spinner, replaces the rows while the options are still being fetched.
-- **Load failed** (State). Options didn't load, with a Retry row that asks again and leaves the menu open.
-- **Truncate** (Overflow). An item longer than the menu keeps one line and ends in an ellipsis; its full text opens in a Tooltip on focus.
-- **Truncate: custom row** (Overflow). A custom row follows the same rule as a button or link row: one line, an ellipsis, and a Tooltip while it is clipped. A row that is not a control takes a tab stop only while it is clipped.
+- **Disabled row** (State). A row that cannot be used right now cannot be picked.
+- **Disabled row with a reason** (State). Say what to fix first in the row's description, because a disabled row has no tooltip.
+- **Loading** (State). One Loading options row with a spinner shows while options are still being fetched.
+- **Load failed** (State). When options fail to load, a Retry row asks again and leaves the menu open.
+- **Truncate** (Overflow). An item longer than the menu ends in an ellipsis and shows its full text on focus.
+- **Truncate: custom row** (Overflow). A custom row truncates like other rows, with a Tooltip while it is clipped.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `trigger` | element (required) | — | The element that opens the menu. A `Button` with an angle is the default pattern. |
-| `children` | node | — | The menu's rows: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`. |
-| `open` | bool | — | Controlled open state. Pair it with `onOpenChange`; leave it out for an uncontrolled menu. |
-| `defaultOpen` | bool | `false` | Whether an uncontrolled menu starts open. |
-| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`) when the menu opens or closes: trigger press, outside press, Escape or picking a row. Calling `cancel()` keeps the menu as it is. |
+| **Options**: what you set | | | |
 | `placement` | enum | `'bottom-start'` | Side and alignment against the trigger, such as `bottom-start` (default), `top-end` or `right`. A bare side centers the menu on that side. |
-| `shouldFlip` | bool | `true` | Flips to the opposite side when there isn't room. |
 | `spacing` | enum | `'default'` | `default` draws 32px rows, `compact` draws 24px. |
-| `isLoading` | bool | `false` | Shows one "Loading options" row, with a spinner, in place of the menu's rows while its options load. Never skeleton rows. |
-| `hasError` | bool | `false` | Shows "Options didn't load" with a Retry row in place of the menu's rows, after loading failed. |
-| `onRetry` | func | — | Called when Retry is pressed. The menu stays open. |
+| `children` | node | — | The menu's rows: `Section`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`. |
+| `trigger` | element (required) | — | The element that opens the menu. A `Button` with an angle is the default pattern. |
+| `shouldFlip` | bool | `true` | Flips to the opposite side when there isn't room. |
 | `minWidth` | string | — | Minimum width of the menu list, as a CSS length such as `240px`. |
 | `maxHeight` | string | — | Maximum height of the menu list, as a CSS length such as `320px`. |
 | `container` | object | — | Where the menu portals to. Defaults to the page. |
 | `testId` | string | — | Maps to `data-testid` on the menu popup, for test queries. |
 | `id` | string | — | Id set on the menu popup. |
 | `className` | string | `''` | Extra class on the menu popup, beside `plus-dropdown-menu`. |
+| **State**: how it is now | | | |
+| `open` | bool | — | Controlled open state. Pair it with `onOpenChange`; leave it out for an uncontrolled menu. |
+| `defaultOpen` | bool | `false` | Whether an uncontrolled menu starts open. |
+| `isLoading` | bool | `false` | Shows one "Loading options" row, with a spinner, in place of the menu's rows while its options load. Never skeleton rows. |
+| `hasError` | bool | `false` | Shows "Options didn't load" with a Retry row in place of the menu's rows, after loading failed. |
+| **Events**: what changes it | | | |
+| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`) when the menu opens or closes: trigger press, outside press, Escape or picking a row. Calling `cancel()` keeps the menu as it is. |
+| `onRetry` | func | — | Called when Retry is pressed. The menu stays open. |
 
 ## Variants
 

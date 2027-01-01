@@ -18,11 +18,10 @@ Also asked as: attach file, dropzone, drag and drop file, file input.
 
 ## Usage
 
-Use `FileUpload` where a form needs documents, recordings, or archives from the user. It is built on ui-sdk's file input: a person can choose files, drop them on the bordered zone, or paste them while the button has focus. `allowFolders` adds a folder picker. Draw the chosen files as `FileItem` rows in `children`.
+Use `FileUpload` for documents, recordings or archives that a form needs from people. People choose files, drop them on the bordered zone, or paste them while the button has focus.
 
-`onValueChange(files, details)` receives every file the field holds, with what changed in `details.added` and `details.removed`. When a person can remove a file, hold the list yourself in `value`, so the field, its limits and the form agree on what is there. Remove takes away its own file only, then focus goes to the next file's name, or to the picker: ui-sdk › Focus recovery. Announce each file that finishes, fails or tries again.
-
-`accept`, `maxFiles`, `maxSize`, `minSize` and `validate` are the field's rules. A file that breaks one is left out however it arrived, and the field says which file and what to choose instead. Unless you pass `description`, `accept` also writes the help text inside the drop zone. While any `FileItem` child has `status="uploading"`, the label row automatically displays `"Uploading <current> of <total>"` at its end.
+Do: State the accepted types and the size limit in the field.
+Don't: Don't leave out the accepted types and the limit.
 
 ## Motion
 
@@ -36,56 +35,52 @@ FileUpload reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a standalone attachment row without a picker, use `FileItem`.
-- For text the user types rather than a file they hold, use `TextField` or `TextArea`.
-- For a message composer that mixes typed text with inline attachments, use `PromptInput`.
+- For text that people type instead of a file, use `TextField` or `TextArea`.
+- For a message composer with typed text and inline attachments, use `PromptInput`.
 
 ## Best practices
 
 ### State the accepted types and the size limit. {#state-the-accepted-types-and-the-size-limit}
 
-Say what the field takes before anyone chooses a file. Finding out from an error wastes an upload.
-
-Do: The types and the size limit are stated.
-Don't: No types and no limit.
+Say what the field takes before anyone chooses a file. An upload is wasted when people learn the limits from an error.
 
 ### Render chosen files as FileItem rows in children. {#render-chosen-files-as-fileitem-rows-in-children}
 
-Show every chosen file or folder below the drop zone as a `FileItem` so the user sees queued, uploading, completed, and failed items in place.
+Show every chosen file or folder below the drop zone as a `FileItem`. People then see queued, uploading, completed and failed items in place.
 
-Do: Chosen file appears below the drop zone as a FileItem row.
-Don't: Choosing a file leaves no visible confirmation of what will be submitted.
+Do: Show each chosen file below the drop zone as a FileItem row.
+Don't: Don't leave people unable to see what will be submitted.
 
 ### Enable `allowFolders` when users upload multi-file recordings. {#enable-allowfolders-when-users-upload-multi-file-recordings}
 
-Turn on `allowFolders` when a directory of files belongs together, and collapse each chosen or dropped folder into one `FileItem` with `kind="folder"`.
+Turn on `allowFolders` when a folder of files belongs together. Show each chosen or dropped folder as one `FileItem` with `kind="folder"`.
 
-Do: Folder picker enabled and folder shown as one row.
-Don't: Gesture-based button label and no folder support.
+Do: Offer the folder picker and show a folder as one row.
+Don't: Don't name a gesture on the button or leave out folders.
 
 ### Say why an upload failed and what to do. {#say-why-an-upload-failed-and-what-to-do}
 
-Name the cause and the fix in one sentence, either on the failed `FileItem` row or in `validationMessage` for field-wide rules.
+Name the cause and the fix in one sentence. Put it on the failed `FileItem` row, or in `validationMessage` for field-wide rules.
 
-Do: The message names the cause and the fix.
-Don't: No cause and no fix.
+Do: Name the cause and the fix in the message.
+Don't: Don't show a bare word that names no cause or fix.
 
 ### Set the field's rules as props. {#set-the-field-s-rules-as-props}
 
-State the types and limits in `accept`, `maxSize` and `maxFiles`, and add your own check with `validate`, which returns a full sentence such as `"It is already in the list."`. The field shows the message by itself. Keep `validation` and `validationMessage` for what only you know, such as a missing file on submit, and check again on the server.
+State the types and limits in `accept`, `maxFiles`, `maxSize` and `minSize`. Add your own check with `validate`, which returns a full sentence such as `"It is already in the list."`. A file that breaks a rule is left out, however it arrived. The field says which file and what to choose instead, until the next file is accepted. Keep `validation` and `validationMessage` for what only you know, such as a missing file on submit. Check again on the server.
 
 ### Let a `FileUpload` file name longer than its row end in the middle. {#let-a-fileupload-file-name-longer-than-its-row-end-in-the-middle}
 
-Each row keeps its height and the extension stays visible. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The name ends in the middle, the row keeps its height, and the extension stays visible. The field stays inside its well. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **Removing a file hands focus to the next file**, not to its ×, and after the
-  last one to the button that chooses files.
-- **The button is the field.** The label and the button's own words name it together ("Session recording Choose a file"), and pressing the label opens the picker.
-- **Attached description and validation.** The button's description reads whether the field is required, the help text and then the message, with `aria-invalid` while a message is an error.
-- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason. An error you pass in `validationMessage` is announced when it appears.
-- **Polite batch announcements.** The `"Uploading 2 of 6"` batch status in the label row carries `role="status"` and `aria-live="polite"` so progress updates are announced without stealing focus.
-- **Read-only stays reachable.** With no button to land on, the drop zone itself is a named stop in the Tab order. `readOnly` and `disabled` also flow to `FileItem` children, so no removal buttons show.
+- **Removing a file moves focus to the next file**, not to its ×. After the last one, focus goes to the button that chooses files. Remove takes away its own file only: ui-sdk › Focus recovery.
+- **The button is the field.** The label and the button's words name it together ("Session recording Choose a file"). Pressing the label opens the picker.
+- **Description and validation are attached.** The button's description reads whether the field is required, then the help text, then the message. It sets `aria-invalid` while the message is an error.
+- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason. An error in `validationMessage` is announced when it appears. Announce each file that finishes, fails or tries again.
+- **Polite batch announcements.** The `"Uploading 2 of 6"` status carries `role="status"` and `aria-live="polite"`. Progress is announced without moving focus.
+- **Read-only stays reachable.** With no button to land on, the drop zone is a named stop in the Tab order. `readOnly` and `disabled` also flow to `FileItem` children, so no removal buttons show.
 
 ## Related
 
@@ -98,11 +93,11 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label row.** Names the field, carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text, and displays the batch upload status (`Uploading 2 of 6`) at its end while any `FileItem` child uploads.
-2. **Description.** Help text inside the drop zone, built from `accept` when `description` is omitted.
-3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `"Choose files or a folder, or drop them here"` line with inline file and folder triggers. Absent when `readOnly`.
-4. **Files (`children`).** `FileItem` rows rendered in one bordered list below the drop zone.
-5. **Message.** The field-level validation message under the list, drawn as every field's caption is: a circle with an exclamation mark for an error, a check for a confirmation.
+1. **Label row.** Names the field. It can carry an `"(optional)"` or `"(required)"` marker in plain text. While any `FileItem` child uploads, it shows the batch count (`Uploading 2 of 6`) at its end.
+2. **Description.** Help text inside the drop zone. Without `description`, `accept` writes it.
+3. **Picker / drop line.** A primary `Button` (`buttonText`). With `allowFolders`, it is the `"Choose files or a folder, or drop them here"` line, with a file and a folder trigger. Absent when `readOnly`.
+4. **Files (`children`).** `FileItem` rows in one bordered list below the drop zone, each `done`, `uploading`, `queued` or `error`.
+5. **Message.** The validation message under the list, drawn like every field caption. An error has a circle with an exclamation mark. A confirmation has a check.
 
 ### States
 
@@ -110,12 +105,24 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Rest | 1px `--ds-border` edge around the drop zone at `--card-radius`. |
 | Drag-over | The resting fill, with the edge and ring in `--ds-border-focused`, while files the field takes are over the drop zone. |
-| Drag-over, wrong type | `--ds-background-disabled` fill, `--ds-border-disabled` edge and `--ds-text-disabled` text, with the buttons in their disabled look, while files the field doesn't take are over it. No focus ring shows meanwhile; focus stays where it was. Dropping them there does nothing and says nothing. |
+| Drag-over, wrong type | `--ds-background-disabled` fill, `--ds-border-disabled` edge and `--ds-text-disabled` text, with disabled-looking buttons, while files the field doesn't take are over it. No focus ring shows, and focus stays where it was. Dropping them there does nothing and says nothing. |
 | Focused | `--ds-border-focused` edge and a `--focus-ring-width` ring in the same color when a picker button holds focus. A read-only box takes focus itself and shows the ring 2px outside it. |
 | Invalid | `--ds-border-danger` edge and a `--ds-background-danger-subtler` ring; the message and its circle take `--ds-text-danger`, and the button sets `aria-invalid`. |
 | Valid | `--ds-border-success` edge and a `--ds-background-success-subtler` ring; the message and its check take `--ds-text-success`. |
 | Read-only | `--ds-background-neutral` fill, picker controls omitted, and child `FileItem` rows hide their end actions. |
 | Disabled | `--ds-background-disabled` and `--ds-border-disabled` on the drop zone and `--ds-text-disabled` on the label; picker controls and child `FileItem` rows are disabled. A disabled `Fieldset` around it does the same. |
+
+## Setup
+
+```jsx
+import { FileItem, FileUpload } from '@/components';
+
+<FileUpload label="Report" accept={['.pdf', '.png']} maxSize={10 * 1024 * 1024} value={files} onValueChange={setFiles}>
+    {files.map((file) => <FileItem key={file.name} name={file.name} status="done" />)}
+</FileUpload>
+```
+
+The field is built on ui-sdk's file input. `onValueChange(files, details)` receives every file the field holds. `details.added` and `details.removed` say what changed. When people can remove a file, hold the list in `value`, so the field, its limits and the form agree. With a folder, hold its files in `value` and draw it as one row. `onReject` receives the files a rule turned away. `.zip` works as an ordinary file when listed in `accept`.
 
 ### Tokens
 
@@ -139,30 +146,29 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Empty** (Content). A label, the accepted formats as help text, and a button inside the drop zone that opens the platform picker. `.zip` works as an ordinary file when listed in `accept`.
-- **Folders and files** (Content). `allowFolders` switches the drop line to 'Choose files or a folder, or drop them here' with a picker for each. Hold the files in `value` and draw a folder as one row.
-- **With files** (Content). Pass chosen files as `FileItem` rows in `children`. They sit in one bordered list below the drop zone across `done`, `uploading`, `queued`, and `error`.
-- **Uploading batch** (Content). While any `FileItem` child is uploading, the label row shows the batch count (`Uploading 2 of 6`) at its end, with no batch bar and no row bars.
-- **Drag-over** (State). Dragging files or a folder it takes over the drop zone draws the focus ring, on the resting fill.
-- **Drag-over, wrong type** (State). The whole drop zone looks turned off while a file it doesn't take is over it. Dropping it there does nothing.
-- **Wrong file** (State). A file refused after a drag that looked fine, for its size or a type the browser couldn't tell, is named, with what to choose. The message goes when the next file is accepted.
-- **Required** (State). A marker follows the label, and a screen reader hears "Required" in the button's description.
-- **Invalid** (State). A danger message under the field that says what to change.
-- **Valid** (State). A success message under the field, once a file is accepted.
-- **Read-only** (State). Shows the field and the `FileItem` rows already chosen, with no picker controls and no removal buttons.
-- **Disabled** (State). The picker controls and child `FileItem` rows cannot be used.
-- **Truncate** (Overflow). A long file name ends mid-name in its row, keeping its extension, and the field stays inside its well.
+- **Empty** (Content). Use it before anyone picks a file, with the accepted formats as help text.
+- **Folders and files** (Content). Use `allowFolders` when people may pick a folder, and the line offers files or a folder.
+- **With files** (Content). Use it once files are chosen, as `FileItem` rows in one bordered list.
+- **Uploading batch** (Content). While any file uploads, the label row counts the batch (`Uploading 2 of 6`), with no bars.
+- **Drag-over** (State). Files or a folder it takes are over the drop zone, which draws the focus ring.
+- **Drag-over, wrong type** (State). A file it doesn't take is over the drop zone, which looks turned off and ignores the drop.
+- **Wrong file** (State). A file is refused after a drag that looked fine, for its size or an unreadable type.
+- **Required** (State). The field must be filled, so a marker follows the label.
+- **Invalid** (State). Something needs changing, so a danger message under the field says what.
+- **Valid** (State). A file is accepted, so a success message shows under the field.
+- **Read-only** (State). The chosen files can be seen but not changed, so picker and remove buttons are gone.
+- **Disabled** (State). The field is turned off, so the picker and the `FileItem` rows cannot be used.
+- **Truncate** (Overflow). A long file name is cut in the middle in its row, keeping its extension.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
-| `name` | string | — | Submits the files with a form under this name. Pass `value` too when a person can remove a file. |
+| **Options**: what you set | | | |
 | `label` | node | — | The visible label above the field. Pressing it opens the picker. Without one, the button is named by its own words. |
-| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | `false` | Tells a screen reader the field is required. It does not block the form. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `description` | string | — | Help text inside the field, such as size limits. When omitted, it is built from `accept`. |
+| `children` | node | — | The uploaded-file list (`FileItem` rows), shown below the drop zone and outside the frame. |
+| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `accept` | string or arrayOf | — | File types to take, such as `['.csv']`, `'image/png'` or `'.pdf,.png'`. A file of another type is turned away, however it arrives, and the field says so. |
 | `multiple` | bool | `false` | Takes more than one file. New files join the ones already there. |
 | `allowFolders` | bool | `false` | Shows the `"Choose files or a folder, or drop them here"` line and adds a second picker for a folder. Turns on `multiple`. |
@@ -170,21 +176,25 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `maxSize` | number | — | The largest file taken, in bytes. |
 | `minSize` | number | — | The smallest file taken, in bytes. |
 | `validate` | func | — | Your own check on each file. Return a full sentence saying what to do and the file is turned away with it. |
+| `validation` | enum | `'none'` | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |
+| `validationMessage` | string | — | Message shown under the field for the `invalid` or `valid` state. Not shown when `validation` is `none`. |
+| `buttonText` | string | `'Choose a file'` | The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`. |
+| `controller` | object | — | Opens the picker or adds files from elsewhere, from ui-sdk's `createFileInputController()`. |
+| `id` | string | — | — |
+| `name` | string | — | Submits the files with a form under this name. Pass `value` too when a person can remove a file. |
+| `className` | string | `''` | — |
+| `style` | object | — | — |
+| **State**: how it is now | | | |
+| `required` | bool | `false` | Tells a screen reader the field is required. It does not block the form. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `value` | array | — | The files, when you hold them. |
 | `defaultValue` | array | — | The files at first. A form reset returns to them. |
 | `disabled` | bool | `false` | Disables the picker controls and file input and dims the field and its FileItem rows. |
 | `readOnly` | bool | `false` | Shows the field and its files without a way to choose or remove files. |
-| `validation` | enum | `'none'` | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |
-| `validationMessage` | string | — | Message shown under the field for the `invalid` or `valid` state. Not shown when `validation` is `none`. |
-| `buttonText` | string | `'Choose a file'` | The label of the choose-file button when `allowFolders` is false. Defaults to `Choose a file`. |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
+| **Events**: what changes it | | | |
 | `onValueChange` | func | — | Called with every file the field holds, and what changed: `details.added`, `details.removed` and `details.reason`. |
 | `onReject` | func | — | Called with the files that were turned away, each with its `reasons`. The field already shows the message. |
-| `controller` | object | — | Opens the picker or adds files from elsewhere, from ui-sdk's `createFileInputController()`. |
 | `onFocus` | func | — | — |
 | `onBlur` | func | — | — |
-| `children` | node | — | The uploaded-file list (`FileItem` rows), shown below the drop zone and outside the frame. |
 
 ## Variants
 

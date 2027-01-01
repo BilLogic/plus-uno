@@ -95,13 +95,13 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `head` | shape (required) | — | An object, not a list: `{ cells }`, one `{ key, content, width, align }` cell per column. Write `head={{ cells: [...] }}` |
+| `size` | enum | `40` | Row height: 32, 40 or 48. |
 | `items` | arrayOf | `[]` | One `{ id, cells, children, hasChildren, count }` per row |
 | `label` | string | — | The treegrid's accessible name. |
+| `head` | shape (required) | — | An object, not a list: `{ cells }`, one `{ key, content, width, align }` cell per column. Write `head={{ cells: [...] }}` |
 | `loadChildren` | func | — | Returns a row's children, or a promise of them, the first time it opens. If it throws or rejects, the row says the load failed and asks again on Try again. |
 | `shouldExpandOnClick` | bool | `false` | A press anywhere on a parent row toggles it; never a press on a control in the row. |
 | `emptyMessage` | node | `'Nothing in here yet'` | The message under an open parent with nothing in it. |
-| `size` | enum | `40` | Row height: 32, 40 or 48. |
 | `className` | string | `''` | Extra class names added to the table's wrapper beside the component's own. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | **State**: how it is now | | | |

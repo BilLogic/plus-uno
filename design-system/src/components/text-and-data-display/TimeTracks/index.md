@@ -18,7 +18,7 @@ Also asked as: schedule, calendar blocks, gantt, booking, video timeline.
 
 ## Usage
 
-No PLUS screen uses `TimeTracks` yet. It fits ranges of time on a few named rows: sessions by room, shifts by tutor, or clips on a recording. Times are numbers in any unit, and `format` turns them into words.
+Use `TimeTracks` for ranges of time on a few named rows: sessions by room, shifts by tutor or clips on a recording. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -42,29 +42,23 @@ The label and times name a block to a screen reader, and a color alone says noth
 
 ### Say what a new block is. {#say-what-a-new-block-is}
 
-`createBlock` returns the label and look of a block someone draws or adds; without it, nobody can add one.
-
-```jsx
-<TimeTracks
-    label="Plan the day"
-    tracks={rooms}
-    min={480}
-    max={1020}
-    step={15}
-    format={clock}
-    value={sessions}
-    onValueChange={setSessions}
-    createBlock={() => ({ label: 'New session' })}
-/>
-```
+`createBlock` returns the label and look of a block someone draws or adds. Without it, nobody can add one.
 
 ## Accessibility
 
-- **Moving.** Arrow keys along the track move a block by one `step`; arrow keys across it move the block to the next track. Right to left mirrors the direction.
-- **Resizing.** Shift with an arrow moves the end. Alt and Shift with an arrow move the start.
-- **Removing and canceling.** Delete or Backspace removes a block when `removable` is on, and focus moves to a neighbor. Escape cancels a drag.
-- **Adding without a pointer.** Each track has an Add button that places a block in the first free time and moves focus to it.
+- **Adding without a pointer.** Each track has an Add button. It places a block in the first free time and moves focus to it.
 - **Announcements.** A screen reader hears where a block landed after each change.
+
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Arrow keys along the track | Move a block by one `step`. Right to left mirrors the direction. |
+| Arrow keys across the track | Move the block to the next track. |
+| Shift with an arrow | Move the end. |
+| Alt and Shift with an arrow | Move the start. |
+| Delete or Backspace | Remove the block when `removable` is on, and focus a neighbor. |
+| Escape | Cancel a drag. |
 
 ## Related
 
@@ -82,6 +76,8 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 6. **Ticks** (optional). Times labeled along the tracks.
 7. **Add button** (optional). Shown when `createBlock` is given.
 
+Times are numbers in any unit, and `format` turns them into words.
+
 ### States
 
 | State | What changes |
@@ -91,6 +87,24 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Dragging | The block lifts with a shadow. |
 | Read only | Blocks can be read and selected, not changed. |
 | Disabled | Dimmed; nothing can be changed or selected. |
+
+## Setup
+
+```jsx
+import { TimeTracks } from '@/components';
+
+<TimeTracks
+    label="Plan the day"
+    tracks={[{ id: 'a', label: 'Room A' }, { id: 'b', label: 'Room B' }]}
+    min={480}
+    max={1020}
+    step={15}
+    format={clock}
+    value={sessions}
+    onValueChange={setSessions}
+    createBlock={() => ({ label: 'New session' })}
+/>
+```
 
 ### Tokens
 
@@ -102,28 +116,24 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Examples
 
-- **Fills and outlines** (Appearance). Six fills, each also with a dashed border for something not settled yet.
-- **Vertical** (Size and layout). Time runs down the page and tracks sit side by side.
-- **Overlapping blocks, compact** (Size and layout). Blocks that overlap stack in lanes. Compact draws thin bars for an overview.
+- **Fills and outlines** (Appearance). Pick from six fills, and add a dashed border for something not settled yet.
+- **Vertical** (Size and layout). Use vertical to run time down the page, with tracks side by side.
+- **Overlapping blocks, compact** (Size and layout). Use compact for an overview of thin bars, where overlapping blocks stack in lanes.
 - **Plan a day** (Behavior). Drag a block to move it, drag an edge to resize it, drag empty track to draw one.
-- **Tooltips** (Behavior). A block's tooltip says more on hover and focus.
-- **Disabled** (State). Nothing can be moved, resized, added or removed.
+- **Tooltips** (Behavior). Use a tooltip to say more about a block on hover and focus.
+- **Disabled** (State). Use it when nothing can be moved, resized, added or removed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `tracks` | arrayOf (required) | — | The rows blocks sit on, in order, such as days, rooms or layers. |
+| **Options**: what you set | | | |
+| `orientation` | enum | `'horizontal'` | Which way time runs: across the page, or down it. |
+| `spacing` | enum | `'default'` | `compact` draws thin bars whose text is read and not shown. |
 | `label` | string (required) | — | What the whole set is, such as "Sessions on Monday". |
-| `value` | arrayOf | — | The blocks: `{ id, track, start, end, label, appearance, outlined, disabled, tooltip }`. `start` and `end` are numbers in your own units. |
-| `defaultValue` | array | — | The blocks to start with, when the component holds them. |
-| `onValueChange` | func | — | Called with the next blocks and `{ reason, id, action }`; `details.cancel()` refuses them. |
-| `selected` | string | — | The id of the selected block. |
-| `defaultSelected` | string | — | The block selected at first, when the component holds the selection. |
-| `onSelectionChange` | func | — | Called with a pressed block's id. Passing it, or `selected`, makes blocks buttons. |
+| `tracks` | arrayOf (required) | — | The rows blocks sit on, in order, such as days, rooms or layers. |
 | `min` | number (required) | — | Where every track starts. |
 | `max` | number (required) | — | Where every track ends. |
-| `step` | number | `1` | What starts and ends snap to, and what an arrow key moves by. |
 | `minSize` | number | — | The shortest a block can be. |
 | `maxSize` | number | — | The longest a block can be. |
 | `newSize` | number | — | How long a block is when a click or the Add button makes it. |
@@ -133,11 +143,18 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | `format` | func | `String` | A start or end as people read it, such as a clock time. |
 | `ticks` | arrayOf | `[]` | Where the axis is marked and labeled. |
 | `now` | number | — | Marks this point on every track, such as the time now. |
-| `orientation` | enum | `'horizontal'` | Which way time runs: across the page, or down it. |
-| `spacing` | enum | `'default'` | `compact` draws thin bars whose text is read and not shown. |
+| `className` | string | — | Extra class names for the outer element. |
+| **State**: how it is now | | | |
+| `value` | arrayOf | — | The blocks: `{ id, track, start, end, label, appearance, outlined, disabled, tooltip }`. `start` and `end` are numbers in your own units. |
+| `defaultValue` | array | — | The blocks to start with, when the component holds them. |
+| `selected` | string | — | The id of the selected block. |
+| `defaultSelected` | string | — | The block selected at first, when the component holds the selection. |
+| `step` | number | `1` | What starts and ends snap to, and what an arrow key moves by. |
 | `disabled` | bool | `false` | Dims the whole set; nothing can be changed or selected. |
 | `readOnly` | bool | `false` | Blocks can be read and selected, not changed. |
-| `className` | string | — | Extra class names for the outer element. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with the next blocks and `{ reason, id, action }`; `details.cancel()` refuses them. |
+| `onSelectionChange` | func | — | Called with a pressed block's id. Passing it, or `selected`, makes blocks buttons. |
 
 ## Variants
 

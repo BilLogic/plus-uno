@@ -5,15 +5,16 @@ import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { decorationUnder, expectInk } from '@/storybook-docs/lib/navigation-states.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { Link, LINK_APPEARANCES, Popup } from '@/components';
+import { groupArgTypes } from '@/lib/propGroups.js';
 export default {
     title: 'Components/Navigation/Link',
     component: Link,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Link, {
         appearance: { control: 'select', options: LINK_APPEARANCES, table: { category: 'Design' } },
         href: { control: 'text', table: { category: 'Design' } },
         isOpenInNewWindow: { control: 'boolean', table: { category: 'Design' } },
-    },
+    }),
 };
 
 export const Appearances = () => (

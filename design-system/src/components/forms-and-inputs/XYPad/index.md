@@ -16,7 +16,7 @@ XYPad: picks two numbers at once by placing one point on a square.
 
 ## Usage
 
-No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge together, such as warmth and detail of AI feedback.
+Use `XYPad` for two related amounts that people judge together, such as warmth and detail of AI feedback. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -35,9 +35,16 @@ XYPad reads these motion tokens and no literal duration or curve.
 
 ### Name both axes. {#name-both-axes}
 
-A screen reader reads the two names with their numbers.
+Name each axis, so screen readers can read it with its number.
 
 ## Accessibility
+
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move by one step. |
+| Shift with an arrow | Move by a larger step. |
 
 - **A slider on two axes.** A screen reader hears both names and numbers after each move.
 
@@ -49,16 +56,17 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Square.** Both axes, with center lines.
-2. **Thumb.** The picked point.
-3. **Values.** Each axis name and number.
+1. **Square.** It holds both axes, with center lines.
+2. **Thumb.** It marks the picked point.
+3. **Values.** Each axis shows its name and number.
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| Arrow keys | Move by one step. |
-| Shift with an arrow | Move by a larger step. |
+```jsx
+import { XYPad } from '@/components';
+
+<XYPad label="Feedback tone" x={{ label: 'Warmth' }} y={{ label: 'Detail' }} onValueChange={setTone} />
+```
 
 ### Tokens
 
@@ -70,22 +78,25 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **A set value** (State). The numbers show under the square.
-- **Disabled** (State). The point cannot move.
+- **A set value** (State). A set value shows both numbers under the square.
+- **Disabled** (State). Use it when people cannot move the point.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string (required) | — | Accessible name of the thumb. |
 | `x` | axisShape | — | The axis from left to right. |
 | `y` | axisShape | — | The axis from bottom to top. |
+| `className` | string | `''` | Additional class name on the wrapper. |
+| **State**: how it is now | | | |
 | `value` | pointShape | — | Controlled `{ x, y }`. |
 | `defaultValue` | pointShape | — | First value when uncontrolled. Defaults to the middle. |
+| `disabled` | bool | `false` | The thumb can't be moved. |
+| **Events**: what changes it | | | |
 | `onValueChange` | func | — | Called with `(value, details)` as the thumb moves. |
 | `onValueCommit` | func | — | Called with `(value, details)` when a drag or key press ends. |
-| `disabled` | bool | `false` | The thumb can't be moved. |
-| `className` | string | `''` | Additional class name on the wrapper. |
 
 ## Behavior
 

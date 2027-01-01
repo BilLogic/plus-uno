@@ -5,6 +5,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import Heading, { HEADING_SIZES, HeadingContextProvider } from './Heading';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `Heading` -- a text style with its own tag, resolved from the ambient
@@ -28,12 +29,12 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Heading, {
         size: { control: 'select', options: HEADING_SIZES },
         as: { control: 'select', options: ['div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span'] },
         color: { control: 'select', options: ['color.text', 'color.text.inverse', 'color.text.warning.inverse'] },
         children: { control: 'text' },
-    },
+    }),
 };
 
 /* ------------------------------------------------------------------ default */

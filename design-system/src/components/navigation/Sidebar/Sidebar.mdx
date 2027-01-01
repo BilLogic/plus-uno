@@ -33,7 +33,7 @@ export const figmaMeta = {
 
 <Title>Sidebar</Title>
 
-The Sidebar, the app's navigation: the logo row, the groups with their section titles, open tabs under Sessions and Students, and the account row at the foot. The Frame places it beside the Page.
+The Sidebar is the app's navigation, which people use to move between areas and open records. The Frame places it beside the Page.
 
 <DocsTabs of={SidebarStories}>
 
@@ -50,11 +50,11 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 ## Appearance
 
-<ComponentExample of={SidebarStories.Overview} title="Supervisor" description="Home and Slack, Training, the Toolkit and Admin, with two Sessions tabs and one Students tab." />
+<ComponentExample of={SidebarStories.Overview} title="Supervisor" description="Use the supervisor config for Home and Slack, Training, the Toolkit and Admin, shown with open tabs." />
 
-<ComponentExample of={SidebarStories.Tutor} title="Tutor" description="Home and Slack, Training and the Toolkit, with no Admin: which groups a role sees is the caller's config." />
+<ComponentExample of={SidebarStories.Tutor} title="Tutor" description="Use the tutor config for Home and Slack, Training and the Toolkit, with no Admin." />
 
-<ComponentExample of={SidebarStories.PrototypeAreas} title="Prototype areas" description="A prototype passes groups to Sidebar to add its own area to the role's config and select it." />
+<ComponentExample of={SidebarStories.PrototypeAreas} title="Prototype areas" description="Use it when a prototype adds its own area to the role's navigation and selects it." />
 
 </div>
 
@@ -62,25 +62,25 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 ## Behavior
 
-<ComponentExample of={SidebarStories.SectionsOpen} title="Section titles" description="Each titled group has a 32 title row; the collapse angle shows after the title on hover and focus." />
+<ComponentExample of={SidebarStories.SectionsOpen} title="Section titles" description="On hover and focus, a 32 title row shows its collapse angle after the title." />
 
-<ComponentExample of={SidebarStories.TabsNone} title="No tabs" description="Sessions and Students are plain rows." />
+<ComponentExample of={SidebarStories.TabsNone} title="No tabs" description="With no open tabs, Sessions and Students are plain rows." />
 
-<ComponentExample of={SidebarStories.TabsFew} title="A few tabs" description="Each open tab sits under its row on the thread, and only the last one turns." />
+<ComponentExample of={SidebarStories.TabsFew} title="A few tabs" description="When a few tabs are open, each sits under its row and only the last one turns." />
 
-<ComponentExample of={SidebarStories.TabsMany} title="Many tabs" description="Three tabs show, then Show n more, which takes the turn." />
+<ComponentExample of={SidebarStories.TabsMany} title="Many tabs" description="Past three open tabs, Show n more appears and takes the turn." />
 
-<ComponentExample of={SidebarStories.Overflow} title="Overflow" description="Truncate: an open tab whose label is longer than the row ends in an ellipsis, and its full text opens in a Tooltip on hover and focus, only while it is clipped." />
+<ComponentExample of={SidebarStories.Overflow} title="Overflow" description="A tab label longer than the row ends in an ellipsis, with a Tooltip only while clipped." />
 
-<ComponentExample of={SidebarStories.InnerSidebar} title="Inner sidebar" description="A record with stages (a session) or a multi-step task swaps the Sidebar's content: one full-width Back button with the area name centered, an optional context menu, then text-only rows." />
+<ComponentExample of={SidebarStories.InnerSidebar} title="Inner sidebar" description="Use an inner sidebar for a record with stages or a multi-step task: Back, an optional menu, text rows." />
 
-<ComponentExample of={SidebarStories.InnerTaskOpenRow} title="Open row" description="Back shows the main Sidebar. What you left sits as one open row under its area, a task under Home with its progress. The page stays put." />
+<ComponentExample of={SidebarStories.InnerTaskOpenRow} title="Open row" description="After Back, what you left sits as one open row under its area, and the page stays put." />
 
-<ComponentExample of={SidebarStories.StudentBreadcrumb} title="Student breadcrumb" description="A record without stages keeps the main Sidebar. The student sits as an open row under Students, and the page's Breadcrumb says where they are." />
+<ComponentExample of={SidebarStories.StudentBreadcrumb} title="Student breadcrumb" description="Use the main Sidebar for a record without stages, with an open row and a Breadcrumb on the page." />
 
-<ComponentExample of={SidebarStories.InnerStepsDoneAndOff} title="Steps of a task" description="A done step ticks and stays pressable; a step past your answers takes the disabled color, does nothing, and says why in a tooltip. The layout around it is on Frame." />
+<ComponentExample of={SidebarStories.InnerStepsDoneAndOff} title="Steps of a task" description="A done step ticks and stays pressable; a step past your answers is disabled and says why." />
 
-<ComponentExample of={SidebarStories.AccountRow} title="Account row" description="The initials avatar and the name open the account menu, headed by the name and the role; the bell, with its unread count, opens the Inbox." />
+<ComponentExample of={SidebarStories.AccountRow} title="Account row" description="Use it for the account menu, headed by name and role, and the bell that opens the Inbox." />
 
 </div>
 
@@ -88,17 +88,25 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 ## State
 
-<ComponentExample of={SidebarStories.TabRest} title="Tab at rest" description="An open tab shows its count or live dot in its trailing slot and no Close. Close takes that place on hover and keyboard focus." />
+<ComponentExample of={SidebarStories.TabRest} title="Tab at rest" description="At rest, a tab shows its count or live dot; Close replaces it on hover and focus." />
 
-<ComponentExample of={SidebarStories.TabSelected} title="Tab selected" description="The tab takes the selected fill, and its row goes to ink without the fill. On touch, which has no hover, the selected tab keeps Close." />
+<ComponentExample of={SidebarStories.TabSelected} title="Tab selected" description="When selected, the tab takes the fill and its row goes to ink; touch keeps Close." />
 
-<ComponentExample of={SidebarStories.TabsCollapsedWithSelection} title="Collapsed with a selected tab" description="The row takes the fill and shows its tab count." />
+<ComponentExample of={SidebarStories.TabsCollapsedWithSelection} title="Collapsed with a selected tab" description="When a row with a selected tab is collapsed, the row takes the fill and shows its count." />
 
-<ComponentExample of={SidebarStories.OnboardingInProgress} title="Locked" description="Mid-onboarding, the Toolkit is locked, not hidden: a line under its title says what unlocks it, and its rows take the subtlest text, with no tabs." />
+<ComponentExample of={SidebarStories.OnboardingInProgress} title="Locked" description="Mid-onboarding, the Toolkit is locked, not hidden, with an unlock line, subtlest rows and no tabs." />
 
-<ComponentExample of={SidebarStories.OnboardingDone} title="Unlocked" description="Onboarding done: the line goes, the lock becomes the caret and the Toolkit collapses like the other groups." />
+<ComponentExample of={SidebarStories.OnboardingDone} title="Unlocked" description="When onboarding is done, the line goes and the Toolkit collapses like other groups." />
 
 Hover and focus are the browser's own states and are described under Usage.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A row press calls `onSelect`, a tab press `onSelectTab`, Close `onCloseTab`, Close all `onCloseAllTabs` and Back `onBack`.
 
 </div>
 
@@ -125,72 +133,29 @@ Hover and focus are the browser's own states and are described under Usage.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Sidebar` for the app's main areas. `Sidebar` (`@/components`) fills the
-rail from the role's config (`user`), and a prototype passes `groups` to add
-or override its own areas by `id` while keeping the role's navigation. The
-Frame decides whether it docks, collapses or floats; this page covers what is
-inside it. Every default Frame passes one, `sidebar={<Sidebar user activeId />}`,
-even when the brief names no navigation: see <a href="?path=/docs/components-containers-frame--docs">Frame</a>.
+`Sidebar` fills the rail from the role's config (`user`). A prototype passes `groups` to add or override its own areas by `id`, keeping the role's navigation.
+Every default Frame passes one as `sidebar={<Sidebar user activeId />}`.
+A row press calls `onSelect`, a tab press `onSelectTab`, Close `onCloseTab`, Close all `onCloseAllTabs` and Back `onBack`.
+For an inner sidebar, pass `inner` (`areaLabel`, `rows` and an optional `switcher`) and `onBack`.
+Content is data. The Sidebar draws the `groups` it is given and never changes the URL. The caller handles `onSelect` and decides which groups a role sees.
+The redline spec for the grid anchors is `design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs`.
 
-A record with stages (a session) or a multi-step task swaps the Sidebar's
-content for an **inner sidebar**: pass `inner` (`areaLabel`, `rows`, and an
-optional `switcher`) and `onBack`. Only the content swaps; the logo row and
-the page stay where they are. The inner sidebar draws no account row, so Profile,
-Help Center, Log out and the Inbox bell are reachable only through Back. A record without stages, such as
-a student, keeps the main Sidebar with a breadcrumb.
+```jsx
+import { Sidebar } from '@/components';
 
-Content is data. The Sidebar draws the `groups` it is given and never changes
-the URL: the caller handles `onSelect` and decides which groups a role sees.
+<Sidebar user="tutor" activeId="sessions" onSelect={handleSelect} />
+```
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For switching between views of a single subject inside a page, use `Tabs`.
-- For showing position inside a deep hierarchy above the page title, use `Breadcrumb`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Logo row.** The PLUS `Logo`, which goes Home, and the toggle at the end of the row. It is the top band the Page's header row shares: 36 high from the page pad (y 24), centered on y 42, so the first row starts at y 72.
-2. **Group.** Rows under an optional section title. A group without a title has no title row and never collapses.
-3. **Section title.** A full `--control-md` row in small sentence-case body text and the subtlest color, sitting on its list like one more row, 2 above it (`--frame-sidebar-title-gap`). The light color is intentional: the title steps back so the rows lead, and its color-contrast finding is accepted. On hover and focus the collapse angle shows after it.
-4. **Row.** An icon slot, the label, and a trailing slot for a count, a dot, the external icon or Close.
-5. **Open tabs.** Records a person opened, such as a session or a student, under their row on a thread, one unbroken line of one shade. Three show, then Show n more.
-6. **Account row.** The avatar and the name, which open the account menu (the name and the role as its header, then Profile, Help Center, Log out), and the bell with its unread count, which opens the Inbox beside the Sidebar, under a divider. The main Sidebar only; the inner sidebar has none.
-
-Every part sits on one grid: icon centers on x `32`, labels start on x `48`, trailing slots center on x `208`, and section titles start on x `20`. The redline spec checking these anchors lives beside the component in `design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs`.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The row in <code>--ds-text-subtle</code>, with no fill.</td></tr>
-<tr><td>Hovered</td><td>The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its count or live dot for Close, a small icon in a 24 button, and stays filled while the pointer is on it.</td></tr>
-<tr><td>Pressed</td><td>The neutral pressed fill.</td></tr>
-<tr><td>Focused</td><td>Shows the focus ring inside the row's edge and the same swaps as hover; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Disabled</td><td>A step past the person's answers, in <code>--ds-text-disabled</code>, with no hover and no press. It stays in the tab order, and its tooltip says why. Main rows are never disabled: one the person cannot reach yet is locked instead.</td></tr>
-<tr><td>Selected</td><td>The selected fill, ink text and icon and the medium weight, with <code>aria-current="page"</code>. A selected tab takes the fill and its row goes to ink without it.</td></tr>
-<tr><td>Locked</td><td>While <code>modulesLeft</code> is above 0, a group marked <code>lockedDuringOnboarding</code> shows a lock, a line under its title that says what unlocks it, and its rows in the subtlest text, with no hover and no press. It never collapses, so the line always shows.</td></tr>
-<tr><td>Collapsed</td><td>A collapsed section hides its rows and turns its angle right. Collapsed sections are remembered per person under <code>storageKey</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -217,7 +182,93 @@ The Sidebar's width, 240, belongs to the Frame: see <a href="?path=/docs/compone
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Sidebar` for the app's main areas.
+The Frame decides whether it docks, collapses or floats; this page covers what is inside it.
+Every default Frame shows one, even when the brief names no navigation: see <a href="?path=/docs/components-containers-frame--docs">Frame</a>.
+
+A record with stages (a session) or a multi-step task swaps the Sidebar's content for an **inner sidebar**.
+Only the content swaps; the logo row and the page stay where they are.
+The inner sidebar draws no account row. Profile, Help Center, Log out and the Inbox bell are reachable only through Back.
+A record without stages, such as a student, keeps the main Sidebar with a breadcrumb.
+
+<DoDontPair
+    doExample={<LockDo />}
+    doCaption="Show the Toolkit locked, with a line saying what unlocks it."
+    dontExample={<LockDont />}
+    dontCaption="Don't leave the Toolkit out; nothing says it is coming."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Logo row.** The PLUS `Logo`, which goes Home, and the toggle at the end of the row. It is the top band the Page's header row shares: 36 high from the page pad (y 24), centered on y 42, so the first row starts at y 72.
+2. **Group.** Rows under an optional section title. A group without a title has no title row and never collapses.
+3. **Section title.** A full `--control-md` row in small sentence-case body text and the subtlest color, sitting on its list like one more row, 2 above it (`--frame-sidebar-title-gap`). The light color is intentional: the title steps back so the rows lead, and its color-contrast finding is accepted. On hover and focus the collapse angle shows after it.
+4. **Row.** An icon slot, the label, and a trailing slot for a count, a dot, the external icon or Close.
+5. **Open tabs.** Records a person opened, such as a session or a student, under their row on a thread, one unbroken line of one shade. Three show, then Show n more.
+6. **Account row.** The avatar and the name, which open the account menu (the name and the role as its header, then Profile, Help Center, Log out), and the bell with its unread count, which opens the Inbox beside the Sidebar, under a divider. The main Sidebar only; the inner sidebar has none.
+
+Every part sits on one grid. Icon centers are on x `32` and labels start on x `48`. Trailing slots center on x `208`, and section titles start on x `20`.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The row in <code>--ds-text-subtle</code>, with no fill.</td></tr>
+<tr><td>Hovered</td><td>The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its count or live dot for Close, a small icon in a 24 button, and stays filled while the pointer is on it.</td></tr>
+<tr><td>Pressed</td><td>The neutral pressed fill.</td></tr>
+<tr><td>Focused</td><td>Shows the focus ring inside the row's edge and the same swaps as hover; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td>A step past the person's answers, in <code>--ds-text-disabled</code>, with no hover and no press. It stays in the tab order, and its tooltip says why. Main rows are never disabled: one the person cannot reach yet is locked instead.</td></tr>
+<tr><td>Selected</td><td>The selected fill, ink text and icon and the medium weight, with <code>aria-current="page"</code>. A selected tab takes the fill and its row goes to ink without it.</td></tr>
+<tr><td>Locked</td><td>While <code>modulesLeft</code> is above 0, a group marked <code>lockedDuringOnboarding</code> shows a lock, a line under its title that says what unlocks it, and its rows in the subtlest text, with no hover and no press. It never collapses, so the line always shows.</td></tr>
+<tr><td>Collapsed</td><td>A collapsed section hides its rows and turns its angle right. Collapsed sections are remembered per person under <code>storageKey</code>.</td></tr>
+</tbody>
+</DocsTable>
+
 Docked, collapsed, peeking and overlay are the Frame's states (peeking or overlay, the Sidebar is solid), on the <a href="?path=/docs/components-containers-frame--docs">Frame</a> page.
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Switching between views of a single subject inside a page</td><td><code>Tabs</code></td></tr>
+<tr><td>Showing position inside a deep hierarchy above the page title</td><td><code>Breadcrumb</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -231,11 +282,11 @@ The Sidebar marks one current page. `activeId` takes one id, so exactly one row 
 
 ### Keep every row icon outlined.
 
-Rows draw regular-style icons in the one subtle icon color, and a selected row shows its fill with the selected icon color, never a solid icon. A brand mark such as Slack is the only exception: it keeps its brand glyph.
+Rows draw regular-style icons in the one subtle icon color. A selected row shows its fill and the selected icon color, never a solid icon. A brand mark such as Slack is the only exception: it keeps its brand glyph.
 
 ### Highlight the ancestor without a fill when a child tab is selected.
 
-A parent of the current page shows it without competing: when one of a row's tabs is selected, the tab takes the fill and the row goes to ink without it.
+A parent of the current page shows it without competing. When one of a row's tabs is selected, the tab takes the fill and the row goes to ink without it.
 
 ### Pass every open tab; the Sidebar folds them.
 
@@ -243,31 +294,28 @@ Past three open tabs the rest go behind Show n more. Hold them with `useOpenTabs
 
 ### Name the area in a word or two.
 
+Use one word where it says enough.
+
 <DoDontPair
     doExample={<NamesDo />}
-    doCaption="Sessions and Students: one word each, read at a glance."
+    doCaption="Name each area in one word, read at a glance."
     dontExample={<NamesDont />}
-    dontCaption="A sentence for a label truncates and hides the area's name."
+    dontCaption="Don't use a sentence; it truncates and hides the area's name."
 />
 
 ### Lock the Toolkit during onboarding, never hide it.
 
-The Sidebar writes the line itself from the group's title: "Complete your assigned training to unlock the Toolkit". It wraps, sits above the rows it explains, and shows wherever the Sidebar shows: docked, peeking, or opened over the page on a phone. Don't add a Tooltip that says it again. While the Sidebar is closed, its rows and the line are both away; a press on the toggle brings them back.
-
-<DoDontPair
-    doExample={<LockDo />}
-    doCaption="The Toolkit shows, locked, and a line says what unlocks it."
-    dontExample={<LockDont />}
-    dontCaption="With the Toolkit left out, nothing says it is coming."
-/>
+The Sidebar writes the line itself from the group's title: "Complete your assigned training to unlock the Toolkit". It wraps and sits above the rows it explains. It shows wherever the Sidebar shows: docked, peeking or over the page on a phone. Don't add a Tooltip that says it again. While the Sidebar is closed, its rows and the line are both away; a press on the toggle brings them back.
 
 ### Name a tab by when and who.
 
+Put the time and the teacher in a tab's label.
+
 <DoDontPair
     doExample={<TabLabelDo />}
-    doCaption="The time and the teacher; the school is in the tooltip."
+    doCaption="Put the time and teacher in the label, the school in the tooltip."
     dontExample={<TabLabelDont />}
-    dontCaption="Everything in the label, and the time is cut off."
+    dontCaption="Don't put everything in the label; the time gets cut off."
 />
 
 </div>
@@ -294,18 +342,30 @@ The Sidebar writes the line itself from the group's title: "Complete your assign
 
 ## Accessibility
 
-- The Sidebar is a `nav` named by `label`, Main by default. A titled group is a `group` named by its title.
-- The selected row or tab carries `aria-current="page"`, so selection never rests on the fill alone.
-- A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does "Show n more"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.
-- "Show n more" and "Show less" announce how many tabs show, "Showing 7 of 7 tabs", and keep focus.
-- A locked group is described by its line, "Complete your assigned training to unlock the Toolkit", so the reason belongs to the group and no row repeats it. The lock is named "Locked" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.
-- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row.
-- The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
-- The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
-- A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
-- In the inner sidebar, focus lands on Back when it opens and returns to the open row when Back closes it. Back, then the context menu, then each row are reached with Tab; Enter picks a row.
-- The swap slides 12 and fades. With reduced motion it only fades.
-- Chevrons turn with their section. With reduced motion they fade at the new angle.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>In the inner sidebar, reaches Back, then the context menu, then each row.</td></tr>
+<tr><td>Enter or Space</td><td>Opens or closes a section title or "Show n more".</td></tr>
+<tr><td>Enter (inner sidebar)</td><td>Picks a row.</td></tr>
+<tr><td>Delete or Backspace</td><td>Closes the focused tab. Focus moves to the next tab, else the one before, else the tab's row.</td></tr>
+<tr><td>Ctrl+[ (Cmd+[ on a Mac)</td><td>The shortcut of the toggle, named "Close sidebar", which announces it.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Landmark.** The Sidebar is a `nav` named by `label`, Main by default. A titled group is a `group` named by its title.
+- **Selection.** The selected row or tab carries `aria-current="page"`, so selection never rests on the fill alone.
+- **Section titles.** Each is a button that reports whether its rows are expanded and points at them. Titles and "Show n more" are built on ui-sdk's Collapsible. The account button opens its menu on ui-sdk's menu.
+- **Show more.** "Show n more" and "Show less" announce how many tabs show, "Showing 7 of 7 tabs", and keep focus.
+- **Locked group.** Its line, "Complete your assigned training to unlock the Toolkit", describes the group, so no row repeats it. The lock is named "Locked" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.
+- **Closing tabs.** Close moves focus as Delete does, and Close all moves it to the row.
+- **Toggle.** The toggle reports that the Sidebar is expanded.
+- **Account button.** Its name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
+- **Counts.** A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
+- **Inner sidebar focus.** Focus lands on Back when it opens and returns to the open row when Back closes it.
+- **Motion.** The swap slides 12 and fades. With reduced motion it only fades. Chevrons turn with their section; with reduced motion they fade at the new angle.
 
 </div>
 

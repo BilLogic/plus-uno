@@ -15,8 +15,7 @@ import {
 <Meta of={IllustrationStories} tags={['dev']} />
 
 <Title />
-Draws one PLUS illustration scene at a size: a drawn moment of online
-tutoring, in its own colors. Which scene to use, and when, is on
+An illustration is a drawn scene of online tutoring, in its own colors. People see it on empty views, errors and single cards. Which scene to use, and when, is on
 <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
 <DocsTabs of={IllustrationStories}>
@@ -34,11 +33,9 @@ tutoring, in its own colors. Which scene to use, and when, is on
 
 ## Size
 
-`size` sets the scene's width (`160` or `240`; `240` by default); its height follows the drawing's own proportions. Below 160 a scene stops reading, so a small slot takes an icon. Every scene, with when to use it, is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
+<ComponentExample of={IllustrationStories.Size160} title="160" description="Use 160 on a card or notice, or in an empty table or list." />
 
-<ComponentExample of={IllustrationStories.Size160} title="160" description="A card or notice, or an empty table or list." />
-
-<ComponentExample of={IllustrationStories.Size240} title="240" description="Full-view empty and error states, and covers. The default." />
+<ComponentExample of={IllustrationStories.Size240} title="240" description="Use 240, the default, on full-view empty and error states and covers." />
 
 </div>
 
@@ -46,9 +43,9 @@ tutoring, in its own colors. Which scene to use, and when, is on
 
 ## Content
 
-<ComponentExample of={IllustrationStories.Titled} title="Titled" description={<><code>title</code> makes the scene one image with that name.</>} />
+<ComponentExample of={IllustrationStories.Titled} title="Titled" description={<>Add a <code>title</code> when the scene stands alone, which makes it one image with that name.</>} />
 
-<ComponentExample of={IllustrationStories.Decorative} title="Decorative" description={<>Without <code>title</code>, the scene is hidden from assistive technology.</>} />
+<ComponentExample of={IllustrationStories.Decorative} title="Decorative" description={<>Leave the <code>title</code> off beside a heading, which hides the scene from assistive technology.</>} />
 
 </div>
 
@@ -75,6 +72,44 @@ tutoring, in its own colors. Which scene to use, and when, is on
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+`size` is the width in pixels and defaults to `240`. The height follows the drawing's proportions.
+
+```jsx
+import { Illustration } from '@/components';
+
+<Illustration scene="couldnt-load" size={240} />
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Soft blob on empty and error scenes</td><td><code>--ds-surface-sunken</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -83,28 +118,18 @@ tutoring, in its own colors. Which scene to use, and when, is on
 
 ## Usage
 
-Use `Illustration` with `scene` on a full view a person meets once (an empty or
-error state), an empty table or list, or one card or notice that names a single
-moment, at 240 (160 where space is tight). Below 160 a scene stops reading, so
-small slots take an icon. In an empty state, the header and action do the work;
-the illustration is decorative and hidden from assistive technology. Pass a `title` only when the picture sits alone with no heading beside it. Which scene fits which moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
+Use `Illustration` for an empty or error view a person meets once, an empty list or table, or one card.
+The card or notice names a single moment. Show the scene at 240, or 160 where space is tight.
+Below 160 a scene stops reading, so a small slot takes an icon.
+In an empty state, the header and action do the work, so the scene stays decorative.
+Which scene fits which moment is on <a href="?path=/docs/foundations-brand-illustrations--docs">Illustrations</a>.
 
-```jsx
-import { Illustration } from '@/components';
-
-<Illustration scene="couldnt-load" size={240} />
-<Illustration scene="no-access" size={160} title="No access" />
-```
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a small square picture of a school or tool or lesson, use `Tile`.
-- For a person or an agent, use `Avatar`.
-- For a photo or raster screenshot, use `Image`.
+<DoDontPair
+    doExample={<FigureRow isRoomy><Illustration scene="no-matches" size={160} /><strong>No matches</strong></FigureRow>}
+    doCaption="Keep the scene decorative beside a heading that already says it."
+    dontExample={<FigureRow isRoomy><Illustration scene="no-matches" title="No matches" size={160} /><strong>No matches</strong></FigureRow>}
+    dontCaption="Don't title it like the heading; it is read twice."
+/>
 
 </div>
 
@@ -114,6 +139,9 @@ import { Illustration } from '@/components';
 
 1. **Frame.** The layout box, `size` wide, its height from the drawing.
 2. **Picture.** The drawn scene, with its own colors. The soft blob behind an empty or error scene, and behind Module complete, takes `--ds-surface-sunken`; other scenes carry no blob.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -128,6 +156,25 @@ import { Illustration } from '@/components';
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A small square picture of a school or tool or lesson</td><td><code>Tile</code></td></tr>
+<tr><td>A person or an agent</td><td><code>Avatar</code></td></tr>
+<tr><td>A photo or raster screenshot</td><td><code>Image</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -136,12 +183,7 @@ import { Illustration } from '@/components';
 
 ### Keep scenes decorative unless they carry meaning.
 
-<DoDontPair
-    doExample={<FigureRow isRoomy><Illustration scene="no-matches" size={160} /><strong>No matches</strong></FigureRow>}
-    doCaption="Decorative beside a heading that already says it."
-    dontExample={<FigureRow isRoomy><Illustration scene="no-matches" title="No matches" size={160} /><strong>No matches</strong></FigureRow>}
-    dontCaption="A title that repeats the heading, so it is read twice."
-/>
+Pass a `title` only when the picture sits alone with no heading beside it.
 
 </div>
 
@@ -165,8 +207,8 @@ import { Illustration } from '@/components';
 
 ## Accessibility
 
-- **Decorative by default.** Without a `title` a scene is hidden from
-  assistive technology (`aria-hidden="true"`), since it sits beside words that
+- **Decorative by default.** Without a `title`, a scene is hidden from
+  assistive technology (`aria-hidden="true"`). The words beside it
   already say what the page is about.
 - **`title` makes it one image with a name.** The scene becomes
   `role="img"` with that name, so it is announced once. Give it a title only

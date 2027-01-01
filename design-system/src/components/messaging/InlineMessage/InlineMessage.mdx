@@ -47,8 +47,8 @@ export const figmaMeta = {
 <Meta of={InlineMessageStories} tags={['dev']} />
 
 <Title />
-An icon trigger that opens a `Popup` carrying the full message. It keeps a
-secondary note out of the page's reading order until someone asks for it.
+An icon trigger that opens a `Popup` with the full message. It keeps a secondary note
+out of the page's reading order until someone asks for it.
 
 <DocsTabs of={InlineMessageStories}>
 
@@ -65,13 +65,13 @@ secondary note out of the page's reading order until someone asks for it.
 
 ## Appearance
 
-<ComponentExample of={InlineMessageStories.Info} title="Info" description="The default, for a neutral explanation. Press the icon to open the popup." />
+<ComponentExample of={InlineMessageStories.Info} title="Info" description="The default: use it for a neutral explanation, and press the icon to open the popup." />
 
-<ComponentExample of={InlineMessageStories.Warning} title="Warning" description="A note that is cautionary, with the warning icon." />
+<ComponentExample of={InlineMessageStories.Warning} title="Warning" description="Use it for a cautionary note, with the warning icon." />
 
-<ComponentExample of={InlineMessageStories.Danger} title="Danger" description="A note about something that is blocked or failed, with the danger icon." />
+<ComponentExample of={InlineMessageStories.Danger} title="Danger" description="Use it when something is blocked or failed, with the danger icon." />
 
-<ComponentExample of={InlineMessageStories.Success} title="Success" description="A note that confirms something, with the success icon." />
+<ComponentExample of={InlineMessageStories.Success} title="Success" description="Use it to confirm an outcome, with the success icon." />
 
 </div>
 
@@ -79,7 +79,7 @@ secondary note out of the page's reading order until someone asks for it.
 
 ## Behavior
 
-<ComponentExample of={InlineMessageStories.WithSecondaryText} title="Secondary text" description="secondaryText adds a second line under the title, such as what to try instead." />
+<ComponentExample of={InlineMessageStories.WithSecondaryText} title="Secondary text" description="Add secondaryText for a second line under the title, such as what to try instead." />
 
 </div>
 
@@ -87,13 +87,15 @@ secondary note out of the page's reading order until someone asks for it.
 
 ## State
 
-<ComponentExample of={InlineMessageStories.Rest} title="Rest" description="An icon trigger named by its label, popup closed." />
+<ComponentExample of={InlineMessageStories.Rest} title="Rest" description="At rest, the icon trigger is named by its label, and the popup is closed." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The trigger takes the subtle hovered fill.
-- **Pressed.** The trigger takes the subtle pressed fill.
-- **Focused.** Shows the focus ring on the trigger; Enter opens the popup.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Opening or closing calls `onOpenChange`, on a press, Escape or an outside press.
 
 </div>
 
@@ -120,67 +122,26 @@ secondary note out of the page's reading order until someone asks for it.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `InlineMessage` for a note that explains or qualifies something right
-beside it, such as why a field is required or what a score means, without
-taking up space until someone asks. Pass `defaultOpen` when the message popup
-should start open on first render. It is built on `Popup`, so placement,
-dismissal and focus return are shared with every other popup in the system.
+```jsx
+import { InlineMessage } from '@/components';
 
-### Appearance guidance
+<InlineMessage label="What this score means" title="Why this matters">
+    Sessions are scored on the rubric agreed at intake.
+</InlineMessage>
+```
 
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Info</td><td>The default, for a neutral explanation.</td></tr>
-<tr><td>Warning</td><td>The note is cautionary: say what happens if they proceed.</td></tr>
-<tr><td>Danger</td><td>The note explains something that failed or is blocked.</td></tr>
-<tr><td>Success</td><td>The note confirms an outcome.</td></tr>
-</tbody>
-</DocsTable>
+`defaultOpen` opens the popup on first render. `placement` sets where it opens. It is built on `Popup`, so placement, dismissal and focus return match every other popup.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a message that belongs to a page or section and should always be visible, use `SectionMessage`.
-- For a short plain-text label on hover or focus over a control, use `Tooltip`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Trigger.** A subtle, compact icon button with the appearance's filled icon in its color, named by `label`.
-2. **Popup.** Opens on press — or on first render with `defaultOpen` — with a `title`, optional `secondaryText` and body `children`, positioned by `placement`.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The icon in its appearance color; the popup closed.</td></tr>
-<tr><td>Hovered</td><td>The subtle neutral fill behind the icon button.</td></tr>
-<tr><td>Pressed</td><td>A stronger neutral fill.</td></tr>
-<tr><td>Focused</td><td>Shows the focus ring on the trigger for keyboard focus; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Disabled</td><td>Not supported.</td></tr>
-<tr><td>Open</td><td>The Popup is shown with its own fill, shadow and radius.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -198,6 +159,77 @@ dismissal and focus return are shared with every other popup in the system.
 
 The popup surface is Popup's; see `Popup`.
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `InlineMessage` for a note that explains or qualifies something beside it, such as why a field is required or what a score means. The note takes no space until someone asks.
+
+<DoDontPair
+    doExample={<ShortLineDo />}
+    doCaption="Write one short sentence."
+    dontExample={<ShortLineDont />}
+    dontCaption="Don't put a paragraph beside a field."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Trigger.** A subtle, compact icon button with the appearance's filled icon in its color, named by `label`.
+2. **Popup.** Opens on press, or on first render with `defaultOpen`. It holds a `title`, optional `secondaryText` and body `children`, positioned by `placement`.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The icon shows in its appearance color, with the popup closed.</td></tr>
+<tr><td>Hovered</td><td>The subtle neutral fill appears behind the icon button.</td></tr>
+<tr><td>Pressed</td><td>The fill turns a stronger neutral.</td></tr>
+<tr><td>Focused</td><td>A focus ring shows on the trigger for keyboard focus; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td>Not supported.</td></tr>
+<tr><td>Open</td><td>The Popup shows with its own fill, shadow and radius.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A message that belongs to a page or section and always shows</td><td><code>SectionMessage</code></td></tr>
+<tr><td>A short plain-text label on hover or focus over a control</td><td><code>Tooltip</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -211,21 +243,14 @@ second cue, not a style choice.
 
 <DoDontPair
     doExample={<TintMeaningDo />}
-    doCaption="Info for a neutral note."
+    doCaption="Use info for a neutral note."
     dontExample={<TintMeaningDont />}
-    dontCaption="Danger for a neutral note."
+    dontCaption="Don't use danger for a neutral note."
 />
 
 ### Keep an InlineMessage to one short line.
 
 It opens in a small popup over the page, to be read at a glance. Longer help belongs in the page.
-
-<DoDontPair
-    doExample={<ShortLineDo />}
-    doCaption="One short sentence."
-    dontExample={<ShortLineDont />}
-    dontCaption="A paragraph beside a field."
-/>
 
 ### Show one InlineMessage per field.
 
@@ -233,9 +258,9 @@ Two messages on one field leave no clear next step.
 
 <DoDontPair
     doExample={<OnePerFieldDo />}
-    doCaption="A single message."
+    doCaption="Show a single message."
     dontExample={<OnePerFieldDont />}
-    dontCaption="An info note and a warning together."
+    dontCaption="Don't pair an info note with a warning."
 />
 
 ### Write the InlineMessage label as the question its popup answers.
@@ -268,12 +293,20 @@ accessible name and its tooltip. Write "Why this field is required", not
 
 ## Accessibility
 
-- **The trigger is a real button.** It is reached with Tab and opens with
-  Enter or Space, same as any `IconButton`.
-- **`label` is required.** It is the trigger's only accessible name; a vague
-  label like "info" tells a screen reader nothing about what the popup holds.
-- **Focus and dismissal follow `Popup`.** Opening moves focus into the popup;
-  Escape or a click outside closes it and returns focus to the trigger.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Reaches the trigger.</td></tr>
+<tr><td>Enter or Space</td><td>Opens the popup and moves focus into it.</td></tr>
+<tr><td>Escape</td><td>Closes the popup and returns focus to the trigger.</td></tr>
+</tbody>
+</DocsTable>
+
+- **The trigger is a real button.** It behaves like any `IconButton`.
+- **`label` is required.** It is the trigger's only accessible name. A vague label like "info" tells a screen reader nothing about the popup.
+- **Focus and dismissal follow `Popup`.** A click outside also closes it and returns focus to the trigger.
 
 </div>
 

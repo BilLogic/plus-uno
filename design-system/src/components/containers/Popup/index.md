@@ -24,28 +24,24 @@ Also asked as: popover, flyout, dropdown panel, hover card, inline dialog.
 
 ## Usage
 
-Use a Popup for content anchored to a trigger that leaves on an outside click or Escape: a menu of actions, a list to pick from, the filter menu behind the Filter icon, the profile menu, a short aside. It brings no Blanket and the page stays usable. While an agent's question is up, a Popup that code opens waits until the person answers: Modal.
+Use `Popup` for content anchored to a trigger that leaves on an outside click or Escape, such as a menu, a pick list, filters or a short aside. It brings no Blanket, so the page stays usable. While an agent's question is up, a Popup opened by code waits until the person answers. See Modal.
+
+Do: One flat menu; a choice with two forms is two rows.
+Don't: A menu opening a second Popup beside it: two layers off one trigger.
 
 | Type | Use when | Width | Applies |
 | --- | --- | --- | --- |
 | Menu | Choosing one action from a short list | auto | On pick |
-| Select list | One category, picked as you go; the view picker under page tabs | auto | As you pick |
+| Select list | One category, picked as you go, such as the view picker under page tabs | auto | As you pick |
 | Filter menu | Two or more categories applied together | 3-col; stacked, 3-col or 4-col | On Apply |
 | Profile menu | The account row | auto | On pick |
 | Content | A preview, a definition, a short explanation | 4-col at most | — |
 
+In a profile menu, the menu hugs its rows. In a stacked filter menu, the categories scroll between the pinned header and footer.
+
 ### Popup component usage
 
-Use `Popup` for a small panel of secondary content anchored to a control: a
-definition, a preview or a short list. Its body is text or a short list, never a
-form. It holds more than a `Tooltip` and less than a `Modal`, and unlike a modal
-it does not take the page.
-
-`trigger` is the element it hangs off, `children` the body, `title` the optional
-title. `defaultOpen` opens it on first render. With no `trigger`, `anchor` is the
-ref or element it points at, driven by `open`. `container` is the element it
-portals into. `width` is under Sizes; it never animates, and a Popup opened from
-the keyboard appears at once.
+Use the `Popup` component for a definition, a preview or a short list. Its body is text or a short list, never a form. It holds more than a `Tooltip` and less than a `Modal`, and it does not take the page.
 
 ### What opens it
 
@@ -56,6 +52,8 @@ the keyboard appears at once.
 | `click` (default) | Opens on a press, by pointer or by Enter or Space | Opens on a press |
 | `hover` or `focus` | Opens on hover and on a press. Tabbing to the button does not open it | A link preview: opens on hover and on keyboard focus, and the link still works |
 | `manual` | You drive it with `open`: open it from a press, close it on Escape and a click away, and return focus yourself |
+
+A link that previews on hover or focus is a `Link` with a `Popup`. See [Link preview](?path=/docs/components-navigation-link--docs#link-preview).
 
 ## Motion
 
@@ -72,7 +70,7 @@ Popup reads these motion tokens and no literal duration or curve.
 - For content read alongside the page, use `Panel`.
 - For one line that names or explains a control, use `Tooltip`.
 - For a passing notice, use `Flag`.
-- For detail that belongs inline with the content rather than over it, use `Accordion`.
+- For detail inline with the content rather than over it, use `Accordion`.
 
 ## Best practices
 
@@ -80,7 +78,7 @@ Popup reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge; a trigger at the end, such as Filter or More, gets one aligned to its end edge. So it grows into the page and stays on it. It flips above when there is no room below and stays `--popup-gap-screen` from the screen edge.
+A trigger at the start of a bar, such as the view picker under page tabs, aligns the layer to its start edge. A trigger at the end, such as Filter or More, aligns it to its end edge. So the layer grows into the page. It flips above when there is no room below, and stays `--popup-gap-screen` from the screen edge.
 
 A layer is never taller than the room beside its trigger. On a short screen, such as at 200% zoom or on a phone on its side, it scrolls instead.
 
@@ -91,7 +89,7 @@ Don't: An end trigger with a start-aligned menu: it runs off the edge of the pag
 
 **Checked:** Automatic
 
-It hugs the longest item. The width is set once, on open, so it holds still while someone types. A long or loading list opens at `--popup-max-width`. A long row: Overflow.
+It hugs the longest item. The width is set once, on open, so it holds still while people type. A long or loading list opens at `--popup-max-width`. For long rows, see Overflow.
 
 Do: The menu is at least as wide as its trigger, so their edges line up.
 Don't: A menu narrower than the trigger it hangs off: the edges no longer line up.
@@ -100,7 +98,7 @@ Don't: A menu narrower than the trigger it hangs off: the edges no longer line u
 
 **Checked:** Review
 
-Anything wider or longer is a Panel or a Modal. Anything with inputs the person must finish, steps or a long scroll belongs in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger, never for its content.
+Move anything wider or longer to a Panel or a Modal. Inputs the person must finish, steps or a long scroll belong in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger.
 
 Do: A content Popup at 4-col, the cap, holding a short explanation.
 Don't: A long read in a Popup: anything this long is a Panel or a Modal.
@@ -118,16 +116,13 @@ Don't: A form in a Popup: an outside click loses what was typed.
 
 **Checked:** Automatic
 
-A confirm Modal may open over a Popup and brings its own Blanket. A Popup opened from a Modal sits above it, and the first press outside closes only the Popup. The next closes the Modal. The same goes for a Panel.
-
-Do: One flat menu; a choice with two forms is two rows.
-Don't: A menu opening a second Popup beside it: two layers off one trigger.
+A confirm Modal may open over a Popup and brings its own Blanket. A Popup opened from a Modal or Panel sits above it. The first press outside closes only the Popup, and the next closes the Modal or Panel.
 
 ### Leave the Blanket to the Modal. {#leave-the-blanket-to-the-modal}
 
 **Checked:** Automatic
 
-A Popup floats on the overlay pair, `--ds-surface-overlay` with `--ds-shadow-overlay`, and the page behind it stays usable.
+A Popup floats on `--ds-surface-overlay` with `--ds-shadow-overlay`, and the page behind stays usable.
 
 ### Keep a menu's label short and move the detail to its description. {#keep-a-menu-s-label-short-and-move-the-detail-to-its-description}
 
@@ -135,13 +130,13 @@ A Popup floats on the overlay pair, `--ds-surface-overlay` with `--ds-shadow-ove
 
 Start with the verb: "Reschedule", "Export notes". An option that waits on something says why in its description line, as visible text.
 
-When a list applies, and the words Clear and Reset filters: Filtering.
+For when a list applies, and the words Clear and Reset filters, see Filtering.
 
 ### Let Popup dismissal work by default unless you drive `open` manually. {#let-popup-dismissal-work-by-default-unless-you-drive-open-manually}
 
 **Checked:** Review
 
-A Popup never opens by itself, where it could cover what the person hasn't answered. With `manual`, your code also closes it on Escape and on an outside press.
+A Popup never opens by itself, so it cannot cover what the person hasn't answered. With `manual`, your code also closes it on Escape and an outside press.
 
 ```jsx
 // A click away and Escape both close it — `rootClose` defaults to true for
@@ -157,6 +152,8 @@ A Popup never opens by itself, where it could cover what the person hasn't answe
 ### Pass a Popup a control or a string as `trigger`, never a `div`. {#pass-a-popup-a-control-or-a-string-as-trigger-never-a-div}
 
 **Checked:** Review
+
+A `div` has no role, so it gets no button behavior or `aria-expanded`.
 
 ```jsx
 // Fine — a string trigger renders a real <button className="plus-popup-trigger">,
@@ -179,11 +176,13 @@ Don't: A div is not a control: it has no role and no keyboard behavior.
 
 **Checked:** Review
 
-A hover Popup closes when the pointer leaves, so use `hover` for a short preview and `click` for anything longer than a sentence.
+A hover Popup closes when the pointer leaves. Use `hover` for a short preview and `click` for anything longer than a sentence.
 
 ### Keep the Popup body short, and keep forms out. {#keep-the-popup-body-short-and-keep-forms-out}
 
 **Checked:** Review
+
+Give the body one or two sentences or a short list.
 
 Do: A short noun phrase for the title and one sentence for the body.
 Don't: A question for a title and a paragraph for a body.
@@ -192,16 +191,21 @@ Don't: A question for a title and a paragraph for a body.
 
 **Checked:** Review
 
+People decide to open it from the trigger's name alone.
+
 Do: Says what is behind it.
 Don't: Says nothing about what opens, and reads as nothing in a list of links.
 
 ## Accessibility
 
-- **`details.cancel()` in `onOpenChange` keeps the Popup open.**
-- **Tab from the last control of a Popup inside a Popup goes on** to what
-  follows the triggers.
+| Key | Result |
+| --- | --- |
+| Up and Down in a menu | Moves between rows. |
+| Escape | Closes the Popup and returns focus to the trigger. |
+| Tab from the last control of a nested Popup | Goes on to what follows the triggers. |
+
+- A menu moves focus to its first row.
 - A Filter icon's name says what is on: "Filters, 2 applied".
-- A menu moves focus to its first row; Up and Down move, and Escape closes and returns focus to the trigger.
 - A select list is a listbox or a group of checkboxes, and the chosen state is announced. The labeled view trigger reads "Status, Upcoming".
 - In a filter menu, Clear and Apply are reachable after the categories. Apply announces the new count in words.
 - A "Loading options" row is announced once, and "Options didn't load" offers a Retry button.
@@ -237,50 +241,48 @@ Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
 
 ## Types
 
-Each type composes the Popup component, which handles placement, outside clicks and Escape.
-
-- **Menu.** Actions from a More button, at auto width. Applies on pick.
-- **Profile menu.** From the account row: who is signed in, then links and Log out. The menu hugs its rows.
-- **Select list.** One list that applies as you pick: radios for one choice, checkboxes for several.
-- **Content.** A preview or a short explanation. Anything wider is a Panel or a Modal.
-- **Filter menu.** Two or three categories, held until Apply. Clear and Apply sit compact at the end.
-- **Filter menu, stacked.** Four or more categories, or long lists, stacked at 3-col, or 4-col when the options need it. The categories scroll between the pinned header and footer.
+- **Menu.** Use it for actions from a More button, applied on pick.
+- **Profile menu.** Use it on the account row, with who is signed in, links and Log out.
+- **Select list.** Use it for one list that applies as you pick, with radios or checkboxes.
+- **Content.** Use it for a preview or a short explanation.
+- **Filter menu.** Use it for two or three categories, held until Apply.
+- **Filter menu, stacked.** Use it for four or more categories, or long lists.
 
 ## Anatomy
 
-A filter menu off the Filter icon. Every part once; the layer is padded 16 and rounded 12 on the overlay pair.
+This filter menu off the Filter icon shows every part once. The layer is padded 16 and rounded 12, on the overlay surface and shadow.
 
-1. **Trigger.** The control it hangs off. It shows the open state and, for the Filter icon, the count.
-2. **Layer.** Hangs 4 below the trigger, aligned to the trigger's end edge because the trigger sits at the end of the bar. A titled layer's title is 14, whatever level the page around it is at.
+1. **Trigger.** The control it hangs off. It shows the open state, and the Filter icon shows the count.
+2. **Layer.** Hangs 4 below the trigger, aligned to its end edge, because the trigger ends the bar. A title is 14 at any heading level.
 3. **Rows or categories.** Menu rows; a list of checkboxes or radios; columns or stacked categories.
-4. **Footer** (filter menu only). Clear (Subtle) and Apply (Default), compact, at the end. No Primary.
+4. **Footer** (filter menu only). Compact Clear (Subtle) and Apply (Default) sit at the end. Use no Primary.
 
 ## Widths
 
-Auto and the column steps of the screen grid, here at 1024. Auto follows the words: at least the trigger, 160 to 320. The steps follow the grid.
+Auto follows the words, at least as wide as the trigger, from 160 to 320. The column steps follow the screen grid, shown here at 1024.
 
 ## Placement
 
-Aligned to the edge of the trigger on the side where it sits. A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge. A trigger at the end, such as Filter or More, gets one aligned to its end edge. Both open 4 below.
+A layer aligns to the trigger's edge on the side where the trigger sits.
 
 ## Key states
 
-- **Long label.** A menu stops at 320. Past that a row ends in an ellipsis, and its full text opens in a Tooltip on hover and on keyboard focus: Overflow.
+- **Long label.** A menu stops at 320, and a longer row truncates, with a Tooltip on hover and keyboard focus: Overflow.
 
-- **Loading a list.** One “Loading options” row, with no skeleton: Loading.
+- **Loading a list.** While options load, one “Loading options” row shows, with no skeleton: Loading.
 
-- **Load failed.** “Options didn't load” with Retry; the menu stays open.
+- **Load failed.** When options fail, the menu stays open with “Options didn't load” and Retry.
 
 - **Flipped.** With no room below, the layer opens above the trigger and stays 8 from the screen edge.
 
-- **Filter applied.** After Apply the menu closes and the count sits on the Filter icon's selected fill, read “Filters, 2 applied”. No tag row: Filtering.
+- **Filter applied.** After Apply, the menu closes and the selected Filter icon reads “Filters, 2 applied”, with no tag row: Filtering.
 
 ## Parts
 
 ### Popup component parts
 
 1. **Trigger.** The control the popup hangs off. A string becomes a real button.
-2. **Surface.** One fill, padded, with no arrow and no border of its own.
+2. **Surface.** One padded fill, with no arrow and no border of its own.
 3. **Title.** Optional, `--heading-xs`. It also names the popup.
 4. **Body.** Text or a short list, `--body-default`.
 
@@ -295,7 +297,40 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 | Disabled | A popup has no disabled state of its own. It closes when its trigger, or the group around it, is disabled, and stays closed after. |
 | Dismissed | A click away or Escape closes it, except with the manual trigger type. |
 
-#### Tokens
+## Setup
+
+```jsx
+import { Popup, Button } from '@/components';
+
+<Popup trigger={<Button appearance="subtle" text="What is this?" />} title="Session 12">
+    {summary}
+</Popup>
+```
+
+- `Popup` handles placement, offset, outside clicks and Escape.
+- Each type builds on it: `DropdownMenu` for the menu and profile menu, `PopupSelect` for one list, `FilterMenu` for several categories. All import from `@/components`.
+- `trigger` is the element it hangs off, `children` the body and `title` the optional title. `defaultOpen` opens it on first render.
+- With no `trigger`, `anchor` is the ref or element it points at, driven by `open`. `container` is the element it portals into.
+- Width never animates. A Popup opened from the keyboard appears at once.
+- `details.cancel()` in `onOpenChange` keeps the Popup open.
+
+### Sizes
+
+| Width | Used for |
+| --- | --- |
+| `auto` (default) | 160 to 320 | 160 to 320 | 160 to 320 | Menus, the profile menu, select lists and short notes; at least the trigger |
+| `3-col` | A filter menu: two or three categories side by side, or stacked ones |
+| `4-col` | Content, and a stacked filter menu whose options need it; the cap |
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `--popup-min-width`, `--popup-max-width` | 160, 320 | The auto range. |
+| `--popup-offset`, `--popup-gap-screen` | 4, 8 | Below the trigger; from the screen edge. A layer opened from a field that keeps focus starts at least 8 away, clear of the field's ring. |
+| `--popup-pad`, `--popup-radius` | 16, 12 | The layer's pad and corner radius. |
+| `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height, or sooner when the screen has less room. |
+| `--ds-surface-overlay`, `--ds-shadow-overlay` | pair | The layer's fill and its one edge, the shadow's ring. |
+
+### Tokens
 
 | Part | Token |
 | --- | --- |
@@ -310,12 +345,6 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 
 ## Slots
 
-```jsx
-import { Popup, DropdownMenu, PopupSelect, FilterMenu, IconButton } from '@/components';
-```
-
-Popup is the component: placement, offset, outside click and Escape. Each type is a composition on it: DropdownMenu for the menu and the profile menu, PopupSelect for one list, FilterMenu for several categories.
-
 | Slot or prop | Holds |
 | --- | --- |
 | `trigger` | The control it hangs off: an IconButton, a FilterButton, the labeled view trigger, the account row. |
@@ -323,22 +352,6 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | `width` | `auto` (default) · `3-col` · `4-col`. |
 | `children` | Menu rows, a list, filter categories, or a short aside. |
 | Filter footer | Clear and Apply, compact, at the end. It belongs to FilterMenu. |
-
-## Sizes
-
-| Width | Used for |
-| --- | --- |
-| `auto` (default) | 160 to 320 | 160 to 320 | 160 to 320 | Menus, the profile menu, select lists and short notes; at least the trigger |
-| `3-col` | A filter menu: two or three categories side by side, or stacked ones |
-| `4-col` | Content, and a stacked filter menu whose options need it; the cap |
-
-| Token | Value | Used for |
-| --- | --- | --- |
-| `--popup-min-width`, `--popup-max-width` | 160, 320 | The auto range. |
-| `--popup-offset`, `--popup-gap-screen` | 4, 8 | Below the trigger; from the screen edge. A layer opened from a field that keeps focus starts at least 8 away, clear of the field's ring. |
-| `--popup-pad`, `--popup-radius` | 16, 12 | The layer's pad and its corner radius (12, `--popup-radius`). |
-| `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height, or sooner when the screen has less room. |
-| `--ds-surface-overlay`, `--ds-shadow-overlay` | pair | The layer's fill and its one edge, the shadow's ring. |
 
 ## Content guidelines
 
@@ -355,53 +368,56 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 
 ## Examples
 
-- **Top** (Popup component). The default. The popup opens above its trigger, 4 away.
-- **Bottom** (Popup component). Below the trigger.
-- **Left** (Popup component). To the left of the trigger.
-- **Right** (Popup component). To the right of the trigger.
-- **Auto** (Popup component). `width="auto"`, the default: it hugs one list.
-- **Auto, long content** (Popup component). Content past 320 wraps; only a trigger wider than 320 makes it wider.
-- **Column steps** (Popup component). `width="3-col"` and `width="4-col"` span that many screen-grid columns plus the pad, the same rule as a Modal's widths.
-- **Body only** (Popup component). Leave out `title` and the body stands alone.
-- **Click** (Popup component). The default. A click opens it and a click away or Escape closes it.
-- **Hover** (Popup component). Opens on hover, and on a press.
-- **Focus** (Popup component). On a button, the same as `hover`. A link differs: see What opens it, on the Usage tab.
-- **Hover and click** (Popup component). An array combines types, such as `['hover', 'click']`.
-- **Rest** (Popup component). One surface on the overlay fill, lifted by the overlay shadow, with its title over the body.
+- **Top** (Popup component). Use `top`, the default, to open above the trigger, 4 away.
+- **Bottom** (Popup component). Use `bottom` to open below the trigger.
+- **Left** (Popup component). Use `left` to open left of the trigger.
+- **Right** (Popup component). Use `right` to open right of the trigger.
+- **Auto** (Popup component). Use `width="auto"`, the default, to hug one list.
+- **Auto, long content** (Popup component). Content past 320 wraps, and only a wider trigger makes the layer wider.
+- **Column steps** (Popup component). Use `width="3-col"` or `width="4-col"` to span screen-grid columns plus the pad, as a Modal does.
+- **Body only** (Popup component). Leave out `title` when the body stands alone.
+- **Click** (Popup component). By default, a click opens it, and a click away or Escape closes it.
+- **Hover** (Popup component). Opens on hover and on a press.
+- **Focus** (Popup component). On a button, `focus` acts like `hover`, but a link differs.
+- **Hover and click** (Popup component). Pass an array, such as `['hover', 'click']`, to combine types.
+- **Rest** (Popup component). At rest, one overlay surface with an overlay shadow holds the title over the body.
 - **Hovered** (Popup component). The popup does not react to a pointer.
-- **Pressed** (Popup component). A press changes nothing.
+- **Pressed** (Popup component). A press on the popup changes nothing.
 - **Focused** (Popup component). The trigger shows the focus ring and keeps it once focus returns.
-- **Open** (Popup component). The trigger announces the popup with `aria-haspopup` and `aria-expanded`.
-- **Opens with a fade** (Popup component). It fades in place on `--ds-motion-appearance-fast` and fades out the same way. Nothing clips, scales or travels.
+- **Open** (Popup component). While open, the trigger announces it with `aria-haspopup` and `aria-expanded`.
+- **Opens with a fade** (Popup component). It fades in and out in place on `--ds-motion-appearance-fast`, without clipping, scaling or moving.
 - **Click away and Escape** (Behavior). A click-triggered popup closes on a click elsewhere and on Escape.
-- **Manual ignores root close** (Behavior). With triggerType='manual' the caller owns open, so outside clicks and Escape do not close it.
+- **Manual ignores root close** (Behavior). With triggerType='manual', the caller owns open, so outside clicks and Escape do nothing.
 - **Trigger semantics** (Behavior). A string trigger renders a real button with aria-haspopup and aria-expanded.
 - **Stays open under Modal** (Behavior). A Modal raised from a popup does not count as an outside press, so the popup stays open under its Blanket.
-- **Popup widths** (Behavior). Auto hugs 160 to 320, 3-col and 4-col span the screen grid, padded 16 and 4 from the trigger.
-- **Popup layers** (Behavior). In the browser's top layer: nothing in the page clips or covers it. One given a `container` stays in it.
+- **Popup widths** (Behavior). Auto hugs 160 to 320, and 3-col and 4-col span the screen grid, padded 16.
+- **Popup layers** (Behavior). It sits in the browser's top layer, where nothing clips or covers it, unless you give it a `container`.
 - **Keeps off the screen edge** (Behavior). A wide popup opened near the edge stays at least 8 from the viewport.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `trigger` | node | — | The element that triggers the popup. A plain string becomes a real `button`. |
-| `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. |
+| **Options**: what you set | | | |
+| `placement` | enum | `'top'` | Where the popup opens relative to its trigger: a side (`top`, `bottom`, `left` or `right`), optionally with `-start` or `-end` alignment such as `bottom-start`. `auto` starts at the bottom and moves to the side that fits. Defaults to `top`. |
+| `width` | enum | `'auto'` | `auto` (default) hugs its content, at least the trigger's width and 160 to 320. `3-col` and `4-col` span that many screen-grid columns, for a menu of several categories. |
 | `children` | node (required) | — | The popup's body content. |
 | `title` | node | — | Heading shown at the top of the popup. It also names the popup for assistive tech. |
 | `label` | string | — | Names the popup for assistive tech when there is no `title`. Falls back to the trigger's own accessible text when neither is given, so a popup with an `anchor` and no trigger needs one of them. A link preview is not a dialog and takes no name. |
-| `placement` | enum | `'top'` | Where the popup opens relative to its trigger: a side (`top`, `bottom`, `left` or `right`), optionally with `-start` or `-end` alignment such as `bottom-start`. `auto` starts at the bottom and moves to the side that fits. Defaults to `top`. |
+| `trigger` | node | — | The element that triggers the popup. A plain string becomes a real `button`. |
+| `anchor` | object or func | — | A ref or element the popup points at when there is no `trigger`: a control that is not itself the popup's opener, such as a toggle whose press opens a follow-up. Drive it with `open`. |
 | `triggerType` | string or arrayOf | `'click'` | `click` (default), `hover`, `focus` (on a link, opens a link preview; on a button, acts like `hover`), an array of those, or `manual` for a popup you drive with `open`. |
-| `defaultOpen` | bool | `false` | Whether the popup starts open when uncontrolled. |
-| `open` | bool | — | Controls whether the popup is open. |
-| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is. |
 | `container` | object | — | Where the popup portals to. Defaults to the page, or the modal the trigger sits in. |
 | `offset` | array | — | — |
 | `rootClose` | bool | — | Dismiss on a click outside. Defaults to true for every trigger but `manual`. |
 | `initialFocus` | bool or string or func | — | Controls initial focus when the popup opens: `false` / `'none'` leaves focus on the trigger, or a function of the open type (`'keyboard'` or `'pointer'`). |
-| `width` | enum | `'auto'` | `auto` (default) hugs its content, at least the trigger's width and 160 to 320. `3-col` and `4-col` span that many screen-grid columns, for a menu of several categories. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |
+| **State**: how it is now | | | |
+| `defaultOpen` | bool | `false` | Whether the popup starts open when uncontrolled. |
+| `open` | bool | — | Controls whether the popup is open. |
+| **Events**: what changes it | | | |
+| `onOpenChange` | func | — | Called with the next open state and ui-sdk's change details (`reason`, `event`, `source`, `cancel()`). Calling `cancel()` keeps the popup as it is. |
 
 ## Variants
 

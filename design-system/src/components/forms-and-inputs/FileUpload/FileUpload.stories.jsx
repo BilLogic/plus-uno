@@ -6,6 +6,7 @@ import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { FileItem, Modal } from '@/components';
 import FileUpload from './FileUpload';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_FILE, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
@@ -25,7 +26,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(FileUpload, {
         children: {
             control: false,
             table: { category: 'Content' },
@@ -91,7 +92,7 @@ export default {
         accept: {
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 export const Overview = () => (

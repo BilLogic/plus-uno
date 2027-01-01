@@ -57,9 +57,9 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Layout
 
-<ComponentExample of={RadioGroupStories.Overview} title="Stacked" description="A legend over a stacked set of options. The default." />
+<ComponentExample of={RadioGroupStories.Overview} title="Stacked" description="Use a legend over a stacked set of options; this is the default." />
 
-<ComponentExample of={RadioGroupStories.Orientation} title="Orientation" description={<><code>stacked</code> (default) or <code>inline</code>.</>} />
+<ComponentExample of={RadioGroupStories.Orientation} title="Orientation" description={<>Choose <code>stacked</code>, the default, or <code>inline</code>.</>} />
 
 </div>
 
@@ -67,11 +67,11 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Content
 
-<ComponentExample of={RadioGroupStories.LinearScale} title="Linear scale" description={<><code>leadingText</code> and <code>trailingText</code> label the scale's ends, for a Likert-style question. The answers stay on one row, including on a phone, and the words at the ends wrap.</>} />
+<ComponentExample of={RadioGroupStories.LinearScale} title="Linear scale" description={<>Use <code>leadingText</code> and <code>trailingText</code> to label the ends of a Likert-style scale.</>} />
 
-<ComponentExample of={RadioGroupStories.Descriptions} title="Descriptions" description={<>Each option can carry a <code>description</code> under its label.</>} />
+<ComponentExample of={RadioGroupStories.Descriptions} title="Descriptions" description={<>Give an option a <code>description</code> under its label when the label needs more.</>} />
 
-<ComponentExample of={RadioGroupStories.Reveal} title="Reveal" description={<>An option's <code>reveal</code> content shows only while that option is chosen.</>} />
+<ComponentExample of={RadioGroupStories.Reveal} title="Reveal" description={<>Use an option's <code>reveal</code> for content that shows only while it is chosen.</>} />
 
 </div>
 
@@ -79,28 +79,21 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Soft appearance
 
-<ComponentExample of={RadioGroupStories.Soft} title="Soft options" description={<><code>appearance=&quot;soft&quot;</code> draws neutral option rows without a visible radio dot; selection is carried by the selected fill, 1px selected border, and trailing check.</>} />
+<ComponentExample of={RadioGroupStories.Soft} title="Soft options" description={<>Use <code>appearance=&quot;soft&quot;</code> for neutral option rows without a visible radio dot.</>} />
 
-<ComponentExample of={RadioGroupStories.SoftRest} title="Soft rest" description="Neutral fill, no edge, no check." />
+<ComponentExample of={RadioGroupStories.SoftRest} title="Soft rest" description="A resting row has a neutral fill, no edge and no check." />
 
-<ComponentExample of={RadioGroupStories.SoftSelected} title="Soft selected" description="Selected fill, 1px selected edge, and the trailing check." />
+<ComponentExample of={RadioGroupStories.SoftSelected} title="Soft selected" description="A chosen row takes the selected fill, a 1px selected edge and the trailing check." />
 
-<ComponentExample of={RadioGroupStories.SoftInvalid} title="Soft invalid" description="One group error under the rows, with every unselected row edged in danger." />
+<ComponentExample of={RadioGroupStories.SoftInvalid} title="Soft invalid" description="One group error shows under the rows, and every unselected row takes a danger edge." />
 
-<ComponentExample of={RadioGroupStories.SoftInvalidSelected} title="Soft invalid, selected" description="The selected row keeps its fill and check but takes the danger edge." />
+<ComponentExample of={RadioGroupStories.SoftInvalidSelected} title="Soft invalid, selected" description="An invalid selected row keeps its fill and check but takes the danger edge." />
 
-<ComponentExample of={RadioGroupStories.SoftReadOnly} title="Soft read-only" description="Selected answer and check stay visible, no hover, still focusable, and the answer is locked." />
+<ComponentExample of={RadioGroupStories.SoftReadOnly} title="Soft read-only" description="A locked answer keeps its check, stays focusable and shows no hover." />
 
-<ComponentExample of={RadioGroupStories.SoftDisabled} title="Soft disabled" description="Disabled fill and edge on every row, the check in the disabled icon color, and out of the tab order." />
+<ComponentExample of={RadioGroupStories.SoftDisabled} title="Soft disabled" description="Every row takes the disabled fill and edge, a disabled check, and leaves the tab order." />
 
-<ComponentExample of={RadioGroupStories.SoftMixedFlow} title="Soft choice flow" description="Soft single-select questions in the majority; the multi-select question keeps its visible checkboxes." />
-
-### Hover, press and focus
-
-- **Soft hovered.** Unselected row steps to the hovered neutral fill.
-- **Soft pressed.** Unselected row steps to the pressed neutral fill.
-- **Soft selected hovered.** Selected row steps to the hovered selected fill and keeps its edge and check.
-- **Soft focused.** Keyboard focus draws the 2px focus ring around the row.
+<ComponentExample of={RadioGroupStories.SoftMixedFlow} title="Soft choice flow" description="Use soft for the single-select majority, and keep checkboxes visible for multi-select." />
 
 </div>
 
@@ -108,24 +101,19 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Tile appearance
 
-<ComponentExample of={RadioGroupStories.Tiles} title="Choice tiles" description={<><code>appearance=&quot;tile&quot;</code> lays out 224px pictured tiles inline and wrapping; the chosen tile takes a 2px selected border and selected fill with no visible dot.</>} />
+<ComponentExample of={RadioGroupStories.Tiles} title="Choice tiles" description={<>Use <code>appearance=&quot;tile&quot;</code> for 224px pictured tiles that sit inline and wrap.</>} />
 
-<ComponentExample of={RadioGroupStories.TilesFitContainer} title="Tiles that fit the container" description={<><code>shouldFitContainer</code> puts the tiles on one row at equal widths, filling the group. Use it for two choices in a narrow card.</>} />
+<ComponentExample of={RadioGroupStories.TilesFitContainer} title="Tiles that fit the container" description={<>Use <code>shouldFitContainer</code> to fill the group with equal tiles, for two choices in a narrow card.</>} />
 
-<ComponentExample of={RadioGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered label and description." />
+<ComponentExample of={RadioGroupStories.TileRest} title="Tile rest" description="A resting tile has a surface fill, a default border and a centered label and description." />
 
-<ComponentExample of={RadioGroupStories.TileSelected} title="Tile selected" description="Selected fill and 2px selected border, with no visible dot." />
+<ComponentExample of={RadioGroupStories.TileSelected} title="Tile selected" description="A chosen tile takes a selected fill and 2px selected border, with no visible dot." />
 
-<ComponentExample of={RadioGroupStories.TileInvalid} title="Tile invalid" description="One group error under the tiles, with unselected tiles edged in danger." />
+<ComponentExample of={RadioGroupStories.TileInvalid} title="Tile invalid" description="One group error shows under the tiles, and unselected tiles take a danger edge." />
 
-<ComponentExample of={RadioGroupStories.TileReadOnly} title="Tile read-only" description="Full contrast, focusable, neutral fill on unselected tiles, and not changeable." />
+<ComponentExample of={RadioGroupStories.TileReadOnly} title="Tile read-only" description="A locked tile stays focusable at full contrast, and unselected tiles take a neutral fill." />
 
-<ComponentExample of={RadioGroupStories.TileDisabled} title="Tile disabled" description="Disabled fill and border across every tile." />
-
-### Hover, press and focus
-
-- **Tile hovered.** Hovered surface fill and brand border.
-- **Tile focused.** Keyboard focus draws the 2px focus ring outside the tile.
+<ComponentExample of={RadioGroupStories.TileDisabled} title="Tile disabled" description="Every tile takes the disabled fill and border." />
 
 </div>
 
@@ -133,22 +121,25 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## State
 
-<ComponentExample of={RadioGroupStories.Unanswered} title="Unanswered" description="No option is chosen and none is chosen for the person." />
+<ComponentExample of={RadioGroupStories.Unanswered} title="Unanswered" description="No option is chosen, and none is chosen for the person." />
 
-<ComponentExample of={RadioGroupStories.Selected} title="Selected" description="One option shows its ring and dot." />
+<ComponentExample of={RadioGroupStories.Selected} title="Selected" description="The chosen option shows its ring and dot." />
 
-<ComponentExample of={RadioGroupStories.Required} title="Required" description="Draws the marker on the legend and requires an answer natively." />
+<ComponentExample of={RadioGroupStories.Required} title="Required" description="The legend shows the marker, and an answer is required natively." />
 
-<ComponentExample of={RadioGroupStories.Invalid} title="Invalid" description={<><code>error</code> renders one message for the group and marks the unselected options invalid.</>} />
+<ComponentExample of={RadioGroupStories.Invalid} title="Invalid" description={<><code>error</code> shows one group message and marks unselected options invalid.</>} />
 
-<ComponentExample of={RadioGroupStories.ReadOnly} title="Read-only" description="Announced, focusable, and the answer does not change." />
+<ComponentExample of={RadioGroupStories.ReadOnly} title="Read-only" description="The group is announced and focusable, and the answer does not change." />
 
-<ComponentExample of={RadioGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> on the group overrides every option's own.</>} />
+<ComponentExample of={RadioGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> on the group overrides every option's own setting.</>} />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The hovered input fill and a brand edge on the option under the pointer.
-- **Focused.** Tab enters the group at its chosen option; a 2px ring marks it for keyboard focus.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Choosing an option calls `onValueChange`.
 
 </div>
 
@@ -156,7 +147,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Keyboard
 
-<ComponentExample of={RadioGroupStories.Keyboard} title="Arrow keys" description="Arrow keys move the roving tab stop between options. Tab enters and leaves the group as one stop." />
+<ComponentExample of={RadioGroupStories.Keyboard} title="Arrow keys" description="Arrow keys move between options, while Tab enters and leaves the group as one stop." />
 
 </div>
 
@@ -164,7 +155,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Overflow
 
-<ComponentExample of={RadioGroupStories.Overflow} title="Wrap" description="A legend and options longer than their line take more lines; the group stays inside its well." />
+<ComponentExample of={RadioGroupStories.Overflow} title="Wrap" description="A legend and options longer than their line wrap, and the group stays inside its well." />
 
 </div>
 
@@ -191,56 +182,24 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `RadioGroup` for one question with mutually exclusive answers visible all at once: a handful of options someone picks by scanning, not searching. The group owns the `legend`, the `value` and a single group `error` on `Fieldset`.
+```jsx
+import { RadioGroup } from '@/components';
 
-</div>
+<RadioGroup legend="Did the session happen?" options={['Yes', 'No']} value={answer} onValueChange={setAnswer} />
+```
 
-<div className="sb-ds-doc-section">
+The group owns the `legend`, the `value` and one group `error` on `Fieldset`.
 
-## Alternatives
-
-- For a question where several answers may be chosen, use `CheckboxGroup`.
-- For a list of six or more options, use `Select`.
-- For asking the same radio question across multiple rows, use `ChoiceGrid`.
-- For a single radio placed in a custom layout such as a table, use `Radio`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Legend.** The question. It names the group and carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text.
-2. **Options.** Radios in a stacked or inline set (`plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`). Each has a label and an optional description.
-3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options. The answers stay on one row and the words at the ends wrap.
-4. **Reveal.** Optional content under an option, shown only while that option is chosen.
-5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>As Radio; in <code>soft</code>, <code>--ds-background-neutral</code> fill with no edge and no radio dot.</td></tr>
-<tr><td>Hovered</td><td>As Radio. Unselected: <code>--ds-background-input-hovered</code> with a <code>--ds-border-brand</code> edge (or <code>--ds-background-neutral-hovered</code> in <code>soft</code>). Selected: the ring and the dot take the hovered step of the selected bold fill (or <code>--ds-background-selected-hovered</code> in <code>soft</code>).</td></tr>
-<tr><td>Selected</td><td>As Radio: a <code>--ds-border-selected</code> ring and a <code>--ds-background-selected-bold</code> dot; in <code>soft</code>, <code>--ds-background-selected</code> fill, 1px <code>--ds-border-selected</code> edge, and a trailing <code>fa-solid fa-check</code> icon in <code>--ds-icon-selected</code>.</td></tr>
-<tr><td>Pressed</td><td>No step of its own in plain/card; in <code>soft</code>, an unselected option steps to <code>--ds-background-neutral-pressed</code> and a selected option steps to <code>--ds-background-selected-pressed</code>.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code> on the one tab stop (around the row in <code>soft</code> and <code>tile</code>).</td></tr>
-<tr><td>Invalid</td><td>Unselected options take <code>--ds-border-danger</code> (and in <code>soft</code>, selected options do too), with one message for the group.</td></tr>
-<tr><td>Read-only</td><td>Full contrast, focusable, no hover, <code>aria-readonly</code> on the group; radios take the <code>--ds-background-neutral</code> fill and the answer does not change. In <code>soft</code>, the selected row keeps <code>--ds-background-selected</code>, its <code>--ds-border-selected</code> edge and the trailing check in <code>--ds-icon-selected</code>; unselected rows stay <code>--ds-background-neutral</code>, with no hover or pressed step and a default cursor.</td></tr>
-<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order, and the legend and scale ends take <code>--ds-text-disabled</code>. Disabling each option does the same; with one still on, the legend keeps <code>--ds-text</code>. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -253,8 +212,86 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 <tr><td>Soft row</td><td><code>--ds-background-neutral</code> fill at rest; selected <code>--ds-background-selected</code> fill, <code>--border-width-default</code> <code>--ds-border-selected</code> edge, and <code>--icon-md</code> trailing check in <code>--ds-icon-selected</code>.</td></tr>
 <tr><td>Choice tile width</td><td><code>--choice-tile-width</code> (224px), inline and wrapping.</td></tr>
 <tr><td>Radio size</td><td><code>--radio-control-size</code>.</td></tr>
-<tr><td>Scale ends</td><td><code>--ds-text</code>, body default; gap <code>--inline-md</code>, so each word sits by its end answer. The answers stay on one row and the end words wrap; on a narrow screen the answers draw in, to <code>--inline-lg</code> at 375.</td></tr>
+<tr><td>Scale ends</td><td><code>--ds-text</code>, body default; gap <code>--inline-md</code>, so each word sits by its end answer. On a narrow screen the answers draw in, to <code>--inline-lg</code> at 375.</td></tr>
 <tr><td>Reveal indent</td><td>The radio width plus <code>--stack-md</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `RadioGroup` for one question with mutually exclusive answers, all visible at once. Offer a handful of options that people pick by scanning, not searching.
+
+<DoDontPair
+    doExample={<RadioGroup name="do-legend" legend="How often should we send reminders?" options={['Weekly', 'Every two weeks', 'Monthly']} />}
+    doCaption="Give the group a visible question."
+    dontExample={<RadioGroup name="dont-legend" aria-label="How often should we send reminders?" options={['Weekly', 'Every two weeks', 'Monthly']} />}
+    dontCaption="Don't show options with no visible question."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Legend.** The question. It names the group and carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text.
+2. **Options.** Radios in a stacked or inline set, as `plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`. Each has a label and an optional description.
+3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options.
+4. **Reveal.** Optional content under an option, shown only while that option is chosen.
+5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>As Radio; in <code>soft</code>, <code>--ds-background-neutral</code> fill with no edge and no radio dot.</td></tr>
+<tr><td>Hovered</td><td>As Radio. Unselected: <code>--ds-background-input-hovered</code> with a <code>--ds-border-brand</code> edge (or <code>--ds-background-neutral-hovered</code> in <code>soft</code>). Selected: the ring and the dot take the hovered step of the selected bold fill (or <code>--ds-background-selected-hovered</code> in <code>soft</code>, keeping its edge and check). In <code>tile</code>: the hovered surface fill and a brand border.</td></tr>
+<tr><td>Selected</td><td>As Radio: a <code>--ds-border-selected</code> ring and a <code>--ds-background-selected-bold</code> dot; in <code>soft</code>, <code>--ds-background-selected</code> fill, 1px <code>--ds-border-selected</code> edge, and a trailing <code>fa-solid fa-check</code> icon in <code>--ds-icon-selected</code>.</td></tr>
+<tr><td>Pressed</td><td>No step of its own in plain/card; in <code>soft</code>, an unselected option steps to <code>--ds-background-neutral-pressed</code> and a selected option steps to <code>--ds-background-selected-pressed</code>.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code> on the one tab stop (around the row in <code>soft</code>, outside the tile in <code>tile</code>), for keyboard focus.</td></tr>
+<tr><td>Invalid</td><td>Unselected options take <code>--ds-border-danger</code> (and in <code>soft</code>, selected options do too), with one message for the group.</td></tr>
+<tr><td>Read-only</td><td>Full contrast, focusable, no hover, <code>aria-readonly</code> on the group; radios take the <code>--ds-background-neutral</code> fill and the answer does not change. In <code>soft</code>, the selected row keeps <code>--ds-background-selected</code>, its <code>--ds-border-selected</code> edge and the trailing check in <code>--ds-icon-selected</code>; unselected rows stay <code>--ds-background-neutral</code>, with no hover or pressed step and a default cursor.</td></tr>
+<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order, and the legend and scale ends take <code>--ds-text-disabled</code>. Disabling each option does the same; with one still on, the legend keeps <code>--ds-text</code>. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A question where several answers may be chosen</td><td><code>CheckboxGroup</code></td></tr>
+<tr><td>A list of six or more options</td><td><code>Select</code></td></tr>
+<tr><td>The same radio question across multiple rows</td><td><code>ChoiceGrid</code></td></tr>
+<tr><td>A single radio in a custom layout such as a table</td><td><code>Radio</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -266,7 +303,7 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 
 ### Mark the minority selection type in a flow of choice questions.
 
-In a flow of choice questions (onboarding, quizzes, check-ins, surveys), pick one default selection type for the flow: the majority type uses `appearance="soft"` without a visible radio dot or checkbox box, while the minority type keeps its visible control (`card` or `plain`) so people notice when a question switches between single-select and multi-select, following the same exception-marking rule as required and optional fields on [Forms](?path=/docs/patterns-forms--docs).
+In a flow of choice questions, such as onboarding, quizzes, check-ins or surveys, pick one majority selection type. Give it `appearance="soft"`, with no visible radio dot or checkbox box. Keep the minority type's visible control (`card` or `plain`). People then notice when a question switches between single-select and multi-select. Required and optional fields on [Forms](?path=/docs/patterns-forms--docs) mark the exception the same way.
 
 <DoDontPair
     doExample={
@@ -303,7 +340,7 @@ In a flow of choice questions (onboarding, quizzes, check-ins, surveys), pick on
             />
         </FigureStack>
     }
-    doCaption="Two single-select questions use soft rows without radio indicators; the one multi-select question keeps its visible checkboxes."
+    doCaption="Use soft rows for the majority single-select questions, and visible checkboxes for multi-select."
     dontExample={
         <FigureStack gap="lg">
             <RadioGroup
@@ -338,7 +375,7 @@ In a flow of choice questions (onboarding, quizzes, check-ins, surveys), pick on
             />
         </FigureStack>
     }
-    dontCaption="The two majority single-select questions keep their radio indicators while the minority multi-select question goes soft without checkboxes."
+    dontCaption="Don't hide checkboxes on the minority question while the majority keeps radio dots."
 />
 
 ### Name the question with a group label.
@@ -347,23 +384,15 @@ The `legend` tells people what the options answer. A group with no visible
 legend needs its own `aria-label` or `aria-labelledby`; the caller's wins over
 the legend.
 
-<DoDontPair
-    doExample={<RadioGroup name="do-legend" legend="How often should we send reminders?" options={['Weekly', 'Every two weeks', 'Monthly']} />}
-    doCaption="The group has a visible question."
-    dontExample={<RadioGroup name="dont-legend" aria-label="How often should we send reminders?" options={['Weekly', 'Every two weeks', 'Monthly']} />}
-    dontCaption="Options with no visible question."
-/>
-
 ### Stack three or more answers.
 
-A stacked list scans faster than a row once options multiply. Keep `inline`
-for short labels or a scale.
+A stacked list scans faster than a row once options multiply. Keep `inline` for short labels or a scale.
 
 <DoDontPair
     doExample={<RadioGroup name="do-stack" legend="How often should we send reminders?" options={['Weekly', 'Every two weeks', 'Monthly', 'Never']} />}
-    doCaption="A stacked list for several options."
+    doCaption="Stack several options in a list."
     dontExample={<RadioGroup name="dont-stack" legend="How often should we send reminders?" options={['Weekly', 'Every two weeks', 'Monthly', 'Never']} orientation="inline" />}
-    dontCaption="A long row of options."
+    dontCaption="Don't stretch several options into a long row."
 />
 
 ### Keep a scale on one row.
@@ -372,20 +401,18 @@ A scale (`leadingText` and `trailingText`) keeps its answers on one line. The wo
 
 ### Explain an error under the group.
 
-One message under the group says what went wrong and what to do; a bare error
-state does not. Don't disable the group to block an answer instead: that hides
-why and removes it from the tab order.
+Show one message under the group that says what went wrong and what to do. A bare error state does not. Don't disable the group to block an answer. That hides why and removes it from the tab order.
 
 <DoDontPair
     doExample={<RadioGroup name="do-error" legend="Did the session happen?" options={['Yes', 'No']} required error="Choose an answer." />}
-    doCaption="The error is explained in one message."
+    doCaption="Explain the error in one message."
     dontExample={<RadioGroup name="dont-error" legend="Did the session happen?" options={['Yes', 'No']} required invalid />}
-    dontCaption="The error state with no explanation."
+    dontCaption="Don't show the error state with no explanation."
 />
 
 ### Leave the group unanswered until the person answers.
 
-`value` tells "answered zero" apart from "answered the first option." An unanswered group is `null` or `undefined` and never falls back to the first option. Check for that explicitly before treating the group as answered.
+An unanswered group has a `value` of `null` or `undefined`. It never falls back to the first option, so "answered zero" differs from "answered the first option." Check for that explicitly before treating the group as answered.
 
 ```jsx
 <RadioGroup
@@ -404,7 +431,7 @@ When the page checks the pick, as in a lesson, say whether it was right and why,
 
 ### Reserve choice tiles for one big question with two to four pictured options.
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
 <DoDontPair
     doExample={
@@ -418,7 +445,7 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
             ]}
         />
     }
-    doCaption="Two pictured options for one focal question."
+    doCaption="Use two pictured options for one focal question."
     dontExample={
         <RadioGroup
             name="dont-rg-tile"
@@ -427,12 +454,12 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
             options={['Daily', 'Weekly', 'Every two weeks', 'Monthly', 'Never']}
         />
     }
-    dontCaption="An ordinary five-item list drawn as tiles."
+    dontCaption="Don't draw an ordinary five-item list as tiles."
 />
 
 ### Use `reveal` instead of a separate conditional field.
 
-When choosing one option should show an extra field, such as "Other, please specify", pass that field as the option's `reveal`. It opens under the option and hides when another is chosen, keeping what was typed. In an `inline` group the option is too narrow for a field, so put the field under the group, at full width.
+When choosing one option should show an extra field, such as "Other, please specify", pass that field as the option's `reveal`. It opens under the option. It hides when another is chosen and keeps what was typed. In an `inline` group the option is too narrow for a field, so put the field under the group, at full width.
 
 ### Let a `RadioGroup` legend and options longer than their line wrap.
 
@@ -463,10 +490,19 @@ The group grows by lines and nothing in it is clipped. In a scale the numbers st
 
 ## Accessibility
 
-- **One real `radiogroup`, named by the legend.** The outer `Fieldset` and the inner group both point at the legend with `aria-labelledby`.
-- **Roving tabindex.** Tab enters and leaves the group as a single stop; arrow keys move the checked state between options, matching native radio button behavior.
-- **A caller's own `aria-label` or `aria-labelledby` wins over the legend**, for the rare case where the question is named another way.
-- **One error, announced once.** `error` renders a single message tied to the group via `aria-describedby`, rather than repeating it per option. It is announced when it appears, unless a blocked submit focuses an option, which then reads it once.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Enters and leaves the group as one stop, entering at the chosen option.</td></tr>
+<tr><td>Arrow keys</td><td>Move the checked state between options, like native radio buttons.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Group name.** One real `radiogroup`, named by the legend. The outer `Fieldset` and the inner group both point at it with `aria-labelledby`.
+- **Your own name.** A caller's `aria-label` or `aria-labelledby` wins over the legend, when the question is named another way.
+- **One error.** `error` renders one message tied to the group through `aria-describedby`, not one per option. It is announced when it appears. If a blocked submit focuses an option, it is read once then.
 
 </div>
 

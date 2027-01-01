@@ -194,22 +194,22 @@ import { Button } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
+| `appearance` | enum | `'default'` | The visual style. |
+| `spacing` | enum | `'default'` | Height and padding. `default` is 32 high, `compact` 24 for tight places, and `spacious` 48 for modal and panel footers. |
 | `text` | string | — | The label. `children` works too, and `text` wins if both are set. |
 | `children` | node | — | The label, used when `text` is not given. Omit both for an icon-only button. |
 | `title` | string | — | The `title` attribute, a native tooltip on hover. It is left off while the button is disabled or loading. |
-| `appearance` | enum | `'default'` | The visual style. |
-| `spacing` | enum | `'default'` | Height and padding. `default` is 32 high, `compact` 24 for tight places, and `spacious` 48 for modal and panel footers. |
+| `iconBefore` | string or node | — | A Font Awesome Free glyph name, or a node, before the label. |
+| `iconAfter` | string or node | — | A Font Awesome Free glyph name, or a node, after the label. |
 | `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |
+| `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |
+| `target` | string | — | The anchor `target` attribute, such as `_blank`. Used only when the button renders as an anchor. |
+| `rel` | string | — | The anchor `rel` attribute. Used only when the button renders as an anchor. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |
 | `focusableWhenDisabled` | bool | — | Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. |
 | `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |
 | `as` | elementType | — | Renders the button as this element or component instead, such as a router link. Without it the button is an anchor when `href`, `target` or `rel` is set, otherwise a `button`. |
-| `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |
-| `target` | string | — | The anchor `target` attribute, such as `_blank`. Used only when the button renders as an anchor. |
-| `rel` | string | — | The anchor `rel` attribute. Used only when the button renders as an anchor. |
 | `role` | string | — | Overrides the ARIA role of the rendered element. An anchor is a link without it. |
-| `iconBefore` | string or node | — | A Font Awesome Free glyph name, or a node, before the label. |
-| `iconAfter` | string or node | — | A Font Awesome Free glyph name, or a node, after the label. |
 | `id` | string | — | The `id` attribute of the rendered element. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | `ref` | func or shape or any | — | The rendered element, for moving focus to this button: pass a ref instead of looking for it by class. |

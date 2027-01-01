@@ -12,7 +12,7 @@ import {
 <Meta of={DateInputStories} tags={['dev']} />
 
 <Title />
-A date typed one part at a time, in the order the locale writes it.
+DateInput is a field for typing a date one part at a time. The parts follow the locale's order.
 
 <DocsTabs of={DateInputStories}>
 
@@ -29,7 +29,7 @@ A date typed one part at a time, in the order the locale writes it.
 
 ## Content
 
-<ComponentExample of={DateInputStories.Overview} title="Filled" description="The value is month, day and year, each its own part." />
+<ComponentExample of={DateInputStories.Overview} title="Filled" description="A filled date shows month, day and year as separate parts." />
 
 </div>
 
@@ -37,7 +37,7 @@ A date typed one part at a time, in the order the locale writes it.
 
 ## Size and layout
 
-<ComponentExample of={DateInputStories.RightToLeft} title="Right to left" description="The field mirrors; the parts keep the order the locale writes." />
+<ComponentExample of={DateInputStories.RightToLeft} title="Right to left" description="On a right-to-left page, the field mirrors and the parts keep their locale order." />
 
 </div>
 
@@ -45,7 +45,15 @@ A date typed one part at a time, in the order the locale writes it.
 
 ## State
 
-<ComponentExample of={DateInputStories.States} title="States" description="Empty, help, outside the allowed dates, read only, disabled and compact." />
+<ComponentExample of={DateInputStories.States} title="States" description="Compare empty, help, outside the allowed dates, read only, disabled and compact." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+Filling every part calls `onValueChange` with the date. Emptying a part calls it with `null`.
 
 </div>
 
@@ -64,6 +72,29 @@ A date typed one part at a time, in the order the locale writes it.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { DateInput } from '@/components';
+
+<DateInput label="Start date" value={date} onValueChange={setDate} />
+```
+
+- `value` and `onValueChange(value, details)` use an ISO date, `2026-11-02`.
+- Agents set the whole value at once, under the label.
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -72,7 +103,7 @@ A date typed one part at a time, in the order the locale writes it.
 
 ## Usage
 
-Use `DateInput` when a person already knows the exact date and typing is fastest. Value and `onValueChange(value, details)` use an ISO date, `2026-11-02`.
+Use `DateInput` for an exact date people already know, where typing is fastest.
 
 </div>
 
@@ -80,8 +111,15 @@ Use `DateInput` when a person already knows the exact date and typing is fastest
 
 ## Alternatives
 
-- For choosing a day where that is easier than typing, use `DatePicker`.
-- For a date and a time chosen together, use `DateTimePicker`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Choosing a day where that is easier than typing</td><td><code>DatePicker</code></td></tr>
+<tr><td>A date and a time chosen together</td><td><code>DateTimePicker</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -89,10 +127,13 @@ Use `DateInput` when a person already knows the exact date and typing is fastest
 
 ## Parts
 
-1. **Label.** Names the group.
-2. **Box.** The field box every text field shares.
-3. **Parts.** One input for each unit, with the separators between them.
-4. **Message.** Help, or why the value is not accepted.
+1. **Label.** It names the group of parts.
+2. **Box.** It is the field box that every text field shares.
+3. **Parts.** Each unit has its own input, with separators between them.
+4. **Message.** It shows help, or why the value is not accepted.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -108,6 +149,8 @@ Use `DateInput` when a person already knows the exact date and typing is fastest
 </tbody>
 </DocsTable>
 
+</details>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -116,11 +159,11 @@ Use `DateInput` when a person already knows the exact date and typing is fastest
 
 ### Label the field with the date it asks for.
 
-Name the date itself, such as a start date, so the person knows which one to type.
+Name the date itself, such as a start date, so people know which one to type.
 
 ### Store the ISO date that `onValueChange` returns.
 
-It keeps one form, whatever order the parts are shown in.
+The stored date keeps one form, whatever order the parts show in.
 
 </div>
 
@@ -128,9 +171,19 @@ It keeps one form, whatever order the parts are shown in.
 
 ## Accessibility
 
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Digits</td><td>Fill a part and move to the next.</td></tr>
+<tr><td><code>Up Arrow</code> or <code>Down Arrow</code></td><td>Steps the part.</td></tr>
+<tr><td><code>Left Arrow</code> or <code>Right Arrow</code></td><td>Moves between parts.</td></tr>
+<tr><td>Backspace</td><td>Empties the part.</td></tr>
+</tbody>
+</DocsTable>
+
 - **Label every field.** A press on the label focuses the first part.
-- **Keyboard.** Digits fill a part and move on; `Up Arrow` and `Down Arrow` step it; `Left Arrow` and `Right Arrow` move between parts; the Backspace key empties it.
-- **Agents** set the whole value at once, under the label.
 
 </div>
 

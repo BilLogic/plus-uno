@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import SelectionGrid from './SelectionGrid';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const students = [
     { value: 'ana', label: 'Ana Ruiz', description: 'Grade 6' },
@@ -19,7 +20,7 @@ export default {
     parameters: {
         docs: { description: { component: 'Tiles to pick several of, one at a time or with a box drawn round them.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(SelectionGrid, {
         items: { control: false },
         value: { control: false },
         defaultValue: { control: false },
@@ -27,7 +28,7 @@ export default {
         label: { control: 'text' },
         disabled: { control: 'boolean' },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => <SelectionGrid label="Students to invite" items={students} />;

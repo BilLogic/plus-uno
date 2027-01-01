@@ -40,7 +40,7 @@ export const figmaMeta = {
 <Meta of={SidebarTabStories} tags={['dev']} />
 
 <Title />
-One row of the Sidebar: a 32 row padded 12 at the sides, with a 16 icon and a label that truncates. The Sidebar draws its rows from its `groups` config; use `SidebarTab` directly only for a row outside it.
+A sidebar tab is one row of the Sidebar, with an icon and a label. It opens a page or runs an action.
 
 <DocsTabs of={SidebarTabStories}>
 
@@ -57,15 +57,15 @@ One row of the Sidebar: a 32 row padded 12 at the sides, with a 16 icon and a la
 
 ## Appearance
 
-<ComponentExample of={SidebarTabStories.Overview} title="Row" description="The icon and the label, on no fill." />
+<ComponentExample of={SidebarTabStories.Overview} title="Row" description="Use a row with an icon and a label for a page in the Sidebar." />
 
-<ComponentExample of={SidebarTabStories.WithDescription} title="Description" description="A second line in Body/small; the row grows past 32 to hold it." />
+<ComponentExample of={SidebarTabStories.WithDescription} title="Description" description="Add a second line for one short fact about the page." />
 
-<ComponentExample of={SidebarTabStories.WithCount} title="Trailing slot" description={<><code>elemAfter</code> holds a count or a status at the end of the row.</>} />
+<ComponentExample of={SidebarTabStories.WithCount} title="Trailing slot" description={<>Use <code>elemAfter</code> to show a count or status at the end of the row.</>} />
 
-<ComponentExample of={SidebarTabStories.WithActions} title="Actions on hover" description={<><code>actionsOnHover</code> shows its controls on hover and focus, beside the row, so a press on one never opens the row.</>} />
+<ComponentExample of={SidebarTabStories.WithActions} title="Actions on hover" description={<>Use <code>actionsOnHover</code> for controls that show on hover and focus without opening the row.</>} />
 
-<ComponentExample of={SidebarTabStories.ExternalLink} title="External link" description={<><code>href</code> makes the row a link; <code>external</code> opens it in a new tab and says so.</>} />
+<ComponentExample of={SidebarTabStories.ExternalLink} title="External link" description={<>Set <code>href</code> to make a link, and <code>external</code> to open it in a new tab.</>} />
 
 </div>
 
@@ -73,9 +73,17 @@ One row of the Sidebar: a 32 row padded 12 at the sides, with a 16 icon and a la
 
 ## State
 
-<ComponentExample of={SidebarTabStories.Selected} title="Selected" description={<>The selected fill, ink text and the medium weight, with <code>aria-current="page"</code>.</>} />
+<ComponentExample of={SidebarTabStories.Selected} title="Selected" description="The row for the page a person is on is selected." />
 
-<ComponentExample of={SidebarTabStories.Disabled} title="Disabled" description="The disabled text and icon colors, and no tab stop." />
+<ComponentExample of={SidebarTabStories.Disabled} title="Disabled" description="The row cannot be pressed and is not in the tab order." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A press on the row calls `onClick`.
 
 </div>
 
@@ -94,6 +102,29 @@ One row of the Sidebar: a 32 row padded 12 at the sides, with a 16 icon and a la
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { SidebarTab } from '@/components';
+
+<SidebarTab text="Sessions" iconBefore="calendar" onClick={openSessions} />
+```
+
+- Set `state` to `enabled`, `selected` or `disabled` only. The stylesheet draws hover and focus.
+- The tokens each part draws come from `SidebarTab.scss` and show under Tokens touched in the Harness tab.
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -102,16 +133,7 @@ One row of the Sidebar: a 32 row padded 12 at the sides, with a 16 icon and a la
 
 ## Usage
 
-The Sidebar builds every row from its config, so a page passes `groups` to the Sidebar rather than placing rows. Reach for `SidebarTab` for a row of the same shape outside the Sidebar. Leave `state` on `enabled` or `selected`: the stylesheet draws hover and focus.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For switching between views of a single subject inside a page, use `Tabs`.
-- For actions in an anchored menu, use `DropdownMenu`.
+Use `SidebarTab` for a row shaped like a Sidebar row outside the Sidebar. The Sidebar builds its own rows from `groups`, so pages pass `groups` rather than placing rows.
 
 </div>
 
@@ -119,14 +141,16 @@ The Sidebar builds every row from its config, so a page passes `groups` to the S
 
 ## Parts
 
-1. **Icon.** A `16` Font Awesome Free glyph, hidden from assistive technology.
-2. **Label.** Body/default, truncated with an ellipsis.
+1. **Icon.** A `16` Font Awesome Free glyph, hidden from screen readers.
+2. **Label.** Body/default, cut with an ellipsis when too long.
 3. **Description** (optional). A second line in Body/small.
 4. **Trailing slot** (optional). A `CountTag` or a `StatusTag`.
 5. **Actions** (optional). Controls beside the row, shown on hover and focus.
 
-The tokens each part draws are read from `SidebarTab.scss` and listed under Tokens
-touched in the Harness tab.
+The row is 32 high, padded 12 at the sides. A description makes it taller.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -136,10 +160,28 @@ touched in the Harness tab.
 </thead>
 <tbody>
 <tr><td>Rest</td><td>Subtle text and icon, no fill.</td></tr>
-<tr><td>Hovered</td><td>The neutral hovered fill; pressed takes its pressed step.</td></tr>
-<tr><td>Focused</td><td>Shows the focus ring inside the row with no fill; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Selected</td><td>The selected fill, selected text and icon, the medium weight and <code>aria-current="page"</code>.</td></tr>
-<tr><td>Disabled</td><td>The disabled text and icon colors, and no tab stop.</td></tr>
+<tr><td>Hovered</td><td>The neutral hovered fill. Pressing shows the pressed fill.</td></tr>
+<tr><td>Focused</td><td>Shows the focus ring inside the row with no fill. See <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Selected</td><td>The selected fill, selected text and icon, and medium weight. The row has <code>aria-current="page"</code>.</td></tr>
+<tr><td>Disabled</td><td>Disabled text and icon colors, and no tab stop.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Switching between views of one subject inside a page</td><td><code>Tabs</code></td></tr>
+<tr><td>Actions in an anchored menu</td><td><code>DropdownMenu</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -151,11 +193,11 @@ touched in the Harness tab.
 
 ### Pass `groups` to `Sidebar` rather than hand-building the main rail.
 
-`Sidebar` manages group collapse, open tabs and closing a focused tab with Delete or Backspace; use `SidebarTab` directly only for custom rows outside the main groups.
+`Sidebar` handles group collapse, open tabs, and closing a focused tab with Delete or Backspace. Use `SidebarTab` only for custom rows outside the main groups.
 
 ### Keep navigation icons outlined.
 
-Selection is shown by the selected fill and ink, never by swapping an outlined icon for a solid one.
+Show selection with the fill and text color, never by swapping to a solid icon.
 
 </div>
 
@@ -181,8 +223,8 @@ Selection is shown by the selected fill and ink, never by swapping an outlined i
 
 ## Accessibility
 
-- A row with `onClick` is a button: Enter and Space activate it. A row with `href` is a link.
-- The selected row carries `aria-current="page"`, so selection never rests on the fill alone.
+- A row with `onClick` is a button, and Enter or Space activates it. A row with `href` is a link.
+- The selected row has `aria-current="page"`, so selection never rests on the fill alone.
 - An external link announces "(opens in a new tab)".
 
 </div>
