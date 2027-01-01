@@ -254,7 +254,6 @@ import { Card, LinkButton } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline styles on the card element. |
 | `title` | node | — | The card's title, in the card title type (`styles/_card-title.scss`), tagged one heading level below its section |
 | `description` | node | — | Body/default 14 under the title |
 | `children` | node | — | Body content slot |
@@ -271,6 +270,7 @@ import { Card, LinkButton } from '@/components';
 | `id` | string | — | Id set on the card element. |
 | `role` | string | — | With `onClick`, `button` draws the card as a native button: it takes focus and answers Enter and Space, with no `tabIndex` or `onKeyDown` of your own. Such a card holds no other control. Any other role goes on the card's root element. |
 | `className` | string | `''` | Extra class names added to the card element beside the component's own. |
+| `style` | object | — | Inline styles on the card element. |
 | **State**: how it is now | | | |
 | `dragging` | bool | `false` | The card is being dragged: it lifts to the overlay pair |
 | **Events**: what changes it | | | |

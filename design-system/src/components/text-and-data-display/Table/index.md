@@ -597,7 +597,6 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `kind` | enum | — | The kind of table to draw when no table is passed as `children` |
-| `style` | object | — | Inline styles on the Section; passed to the Section |
 | `children` | node | — | The table itself, a `StaticTable`, `DynamicTable` or `TreeTable`; wins over `kind` |
 | `label` | string | — | The table's accessible name, kept on the empty state box when the table is replaced |
 | `title` | node | — | The Section title above the table; passed to the Section |
@@ -615,6 +614,7 @@ Set `isSelectable` to add checkboxes and the bulk bar. Pass the actions as `bulk
 | `isTitleHidden` | bool | — | Hides the title visually and keeps it as the Section's heading and accessible name; passed to the Section |
 | `level` | enum | — | `page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section |
 | `className` | string | `''` | Extra class names added to the table wrapper beside the component's own. |
+| `style` | object | — | Inline styles on the Section; passed to the Section |
 | **State**: how it is now | | | |
 | `empty` | bool | `false` | Replace the table with the `emptyState` slot; with `empty` and no `emptyState`, the table renders normally |
 | `hasNoMatches` | bool | — | Hides the header's "Reset filters" while the empty state shows its own; passed to the Section |

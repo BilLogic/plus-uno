@@ -165,7 +165,6 @@ The field is built on ui-sdk's file input. `onValueChange(files, details)` recei
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | — |
 | `label` | node | — | The visible label above the field. Pressing it opens the picker. Without one, the button is named by its own words. |
 | `description` | string | — | Help text inside the field, such as size limits. When omitted, it is built from `accept`. |
 | `children` | node | — | The uploaded-file list (`FileItem` rows), shown below the drop zone and outside the frame. |
@@ -184,6 +183,7 @@ The field is built on ui-sdk's file input. `onValueChange(files, details)` recei
 | `id` | string | — | — |
 | `name` | string | — | Submits the files with a form under this name. Pass `value` too when a person can remove a file. |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | **State**: how it is now | | | |
 | `required` | bool | `false` | Tells a screen reader the field is required. It does not block the form. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `value` | array | — | The files, when you hold them. |

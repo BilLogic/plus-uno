@@ -163,7 +163,6 @@ const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the root element. |
 | `label` | string (required) | — | Accessible name for the cropper group, passed to `aria-label`. |
 | `src` | string | — | Address of the picture to crop. Omit while loading the address to show the loading state. |
 | `alt` | string | `''` | Alternative text describing the picture itself. |
@@ -176,6 +175,7 @@ const file = await cropImage(photoUrl, crop, { width: 256, shape: 'circle' });
 | `showReset` | bool | `false` | Shows a Reset button in the toolbar that restores the starting crop. |
 | `controller` | object | — | External controller created with `createImageCropperController()` for imperative updates. |
 | `className` | string | `''` | Extra class on the root element, beside `plus-image-cropper`. |
+| `style` | object | — | Inline style on the root element. |
 | `testId` | string | — | Maps to `data-testid` on the root element. |
 | `ref` | func or shape or any | — | Ref forwarded to the root element. |
 | **State**: how it is now | | | |

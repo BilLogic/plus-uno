@@ -135,13 +135,13 @@ Size the `Avatar` or `Tile` with `size={32}`.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the row container. |
 | `title` | node (required) | — | Who did what, such as `"Ana Ruiz moved Thursday's session"`. |
 | `actor` | node | — | Leading actor visual: an `Avatar` for a person or a `Tile` for the system. Hidden from the link's accessible name because `title` names who acted. |
 | `meta` | node | — | Context and relative time on one line, such as `"Sessions · 2m"`. |
 | `href` | string | `'#'` | Destination URL for the notification row. |
 | `id` | string | — | Optional `id` on the row container. |
 | `className` | string | — | Extra class names on the row container. |
+| `style` | object | — | Inline style on the row container. |
 | `testId` | string | — | Maps to `data-testid` on the row container. |
 | **State**: how it is now | | | |
 | `unread` | bool | `false` | Marks the row unread with the selected fill, an unread dot and an announced `"Unread"` state. |

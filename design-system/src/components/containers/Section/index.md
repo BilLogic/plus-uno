@@ -349,7 +349,6 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | **Options**: what you set | | | |
 | `layout` | enum | `'single'` | Body layout: the content alone, content beside `side`, or stacked subsections |
 | `spacing` | enum | `'default'` | Space between the header, the body and the footer (Section/stack tokens); `default` is the Figma value |
-| `style` | object | — | Inline styles on the section element. |
 | `title` | node | — | Section title: an h2 at Heading/medium 20, or an h3 at Heading/small 16 inside another section |
 | `description` | node | — | Optional description under the title, Body/default |
 | `children` | node | — | Content slot; with `layout="split"`, the main column |
@@ -373,6 +372,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `id` | string | — | Id set on the section element. |
 | `type` | enum | — | Header type: `default` (title and description) or `custom` (your own `header`). Read from the slots when left off. |
 | `className` | string | `''` | Extra class names added to the section element beside the component's own. |
+| `style` | object | — | Inline styles on the section element. |
 | **State**: how it is now | | | |
 | `hasNoMatches` | bool | `false` | True while the content is a No matches empty state, which offers its own "Reset filters": the header hides its button so one control remains. |
 | `isLoading` | bool | `false` | Draws a skeleton shape at each header control's real size and position, with no text, and marks the section busy |

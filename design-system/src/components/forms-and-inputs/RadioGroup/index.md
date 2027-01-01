@@ -214,7 +214,6 @@ The group owns the `legend`, the `value` and one group `error` on `Fieldset`.
 | **Options**: what you set | | | |
 | `orientation` | enum | `'stacked'` | `stacked` (default) puts one option per line; `inline` lays them in a row, for short labels or a scale. |
 | `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
-| `style` | object | — | Inline styles for the fieldset. |
 | `options` | arrayOf (required) | `[]` | The answers. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is chosen. |
 | `legend` | node | — | The question. Names the group. |
 | `leadingText` | node | — | Scale end before the options, e.g. "Not at all". Describes the group. The words wrap when the row is narrow. |
@@ -225,6 +224,7 @@ The group owns the `legend`, the `value` and one group `error` on `Fieldset`.
 | `id` | string | — | Base for every id in the group. Generated when omitted. |
 | `name` | string | — | The form key the choices submit under. Defaults to the group's id. |
 | `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
+| `style` | object | — | Inline styles for the fieldset. |
 | **State**: how it is now | | | |
 | `value` | optionValueType | — | The answer: one option value, or `null`/`undefined` while unanswered. |
 | `defaultValue` | optionValueType | — | The option value chosen at the start, when the group is uncontrolled. Leave it out for no answer. |

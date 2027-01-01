@@ -143,13 +143,13 @@ import { SettingRow, Switch } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the row container. |
 | `label` | node (required) | — | The setting's name. Names `control` through `aria-labelledby`. |
 | `description` | node | — | One line of context under the label, or the visible reason when disabled or read-only. |
 | `control` | node | — | The setting's control at the end: a `Switch` (with no own label), a compact `Select`, or a `Button`. |
 | `status` | node | — | Optional `StatusTag` shown beside `label`, never inside the control slot. |
 | `id` | string | — | Optional id on the row container; also prefixes the generated label and description ids. |
 | `className` | string | `''` | Extra class names added to the row container. |
+| `style` | object | — | Inline style on the row container. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | **State**: how it is now | | | |
 | `error` | node | — | Inline error message shown under `description` when saving or changing the setting fails. |

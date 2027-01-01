@@ -150,7 +150,6 @@ import { ScrollBar } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | — |
 | `children` | node | — | — |
 | `maxHeight` | string or number | `'var(--scroll-bar-max-height)'` | Maximum height before vertical scrolling begins (e.g., "240px") |
 | `horizontal` | bool | `false` | Scroll horizontally instead of vertically |
@@ -158,6 +157,7 @@ import { ScrollBar } from '@/components';
 | `id` | string | — | — |
 | `aria-label` | string | — | Names the scrollable region for assistive technology. Defaults to `Scrollable content`. |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 
 ## Behavior
 

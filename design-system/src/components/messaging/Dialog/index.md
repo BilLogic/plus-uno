@@ -83,7 +83,6 @@ The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge
 | **Options**: what you set | | | |
 | `height` | enum | — | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |
 | `width` | enum or number or string | — | `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the dialog pad. Grows with the screen, never shrinks, ignores the sidebar. A number or a length sets a fixed width. |
-| `style` | object | — | Inline styles for the dialog panel. A fixed `width` is applied after them. |
 | `title` | node | — | The dialog's h1, and its accessible name. |
 | `description` | node | — | A line under the title, read as the dialog's description. |
 | `children` | node | — | More content rendered in the body after `body`, for composing the dialog contents directly. |
@@ -100,6 +99,7 @@ The panel has a solid `--ds-surface-overlay` fill, a `--ds-border-material` edge
 | `id` | string | — | The `id` attribute of the dialog panel. |
 | `ariaLabel` | string | — | The dialog's accessible name when it has no visible `title` or uses a custom `header`. |
 | `className` | string | — | Extra class names added to the dialog panel beside the component's own. |
+| `style` | object | — | Inline styles for the dialog panel. A fixed `width` is applied after them. |
 | **State**: how it is now | | | |
 | `activeTab` | string or number | — | Selected tab's key when controlled; update from `onTabChange`. |
 | `defaultActiveTab` | string or number | — | Initial tab key when uncontrolled; defaults to the first enabled tab. |

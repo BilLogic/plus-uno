@@ -106,7 +106,6 @@ import { TimeInput } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | — | `default` is 40; `compact` is 32. |
-| `style` | object | — | Inline style on the field's wrapper. |
 | `label` | node | — | Visible label above the field. It names the group, and a press on it focuses the first part. |
 | `caption` | node | — | Standing help under the field. A message takes its place. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label. |
@@ -120,6 +119,7 @@ import { TimeInput } from '@/components';
 | `id` | string | — | Id of the group of parts. A generated id is used when omitted. |
 | `name` | string | — | Submits the value with a form. |
 | `className` | string | — | Extra class on the field's wrapper. |
+| `style` | object | — | Inline style on the field's wrapper. |
 | **State**: how it is now | | | |
 | `required` | bool | — | A form does not submit while the field is empty or half typed. |
 | `disabled` | bool | — | Dims the field and takes it out of the tab order and the form. |

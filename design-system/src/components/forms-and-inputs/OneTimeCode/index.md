@@ -159,7 +159,6 @@ const handleCommit = async (nextCode) => {
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the outer field wrapper. |
 | `label` | node | — | Visible label above the boxes. |
 | `caption` | node | — | Standing help shown under the boxes when no error message is active. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
@@ -171,6 +170,7 @@ const handleCommit = async (nextCode) => {
 | `id` | string | — | Id of the input, which the label points at. A generated id is used when omitted. |
 | `autoFocus` | bool | — | Focuses the input on mount. |
 | `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-one-time-code`. |
+| `style` | object | — | Inline style on the outer field wrapper. |
 | `testId` | string | — | Maps to `data-testid` on the root of the boxes. |
 | `aria-label` | string | — | Accessible name for the input when no visible label is provided. |
 | `aria-describedby` | string | — | Extra element ids describing the input; the caption message id is appended. |

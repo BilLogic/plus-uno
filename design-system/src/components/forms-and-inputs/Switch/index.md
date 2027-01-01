@@ -171,12 +171,12 @@ import { Switch } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `size` | enum | `16` | Track height in pixels: `16` (default) or `20`. |
-| `style` | object | — | Inline style on the wrapper around the track and label. |
 | `label` | node | — | Visible text beside the track. Where the label sits elsewhere, leave it out and pass `aria-label`. |
 | `id` | string | — | Id of the switch, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key sent with the hidden checkbox. |
 | `role` | string | — | Replaces the `switch` role, such as `checkbox` where that is how people know the setting. |
 | `className` | string | `''` | Extra class on the wrapper around the track and label. |
+| `style` | object | — | Inline style on the wrapper around the track and label. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | **State**: how it is now | | | |
 | `value` | string or number | `'on'` | Form value sent when the switch is on. Defaults to `on`. |

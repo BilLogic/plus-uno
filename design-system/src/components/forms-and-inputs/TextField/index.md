@@ -262,7 +262,6 @@ With a `key`, unsaved text goes with its record, so save it or ask before moving
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` is 40; `compact` is 32. |
 | `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, for editing in place. |
-| `style` | object | — | Inline style on the outer field wrapper. |
 | `label` | node | — | Visible label above the field. A string label also names the number steppers, as "Increase" and "Decrease" followed by the label. |
 | `caption` | node | — | Standing help under the field. A message takes its place. |
 | `placeholder` | string | — | Hint text shown while the input is empty. It does not replace a label. |
@@ -280,6 +279,7 @@ With a `key`, unsaved text goes with its record, so save it or ask before moving
 | `inputRef` | func or shape or any | — | Ref to the underlying `<input>`, as a callback or a ref object. |
 | `type` | string | `'text'` | `number` shows steppers; `password` shows a visibility toggle. |
 | `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-text-field`. |
+| `style` | object | — | Inline style on the outer field wrapper. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | **State**: how it is now | | | |
 | `required` | bool | `false` | Marks the input `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |

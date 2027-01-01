@@ -273,7 +273,6 @@ Options fade in one after another, `STAGGER.gap` apart up to a total of `STAGGER
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `style` | object | — | Inline styles for the field wrapper. |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `isInvalid`, `errorMessage` takes its place and is announced. |
 | `options` | arrayOf | `[]` | Objects: `value` is the id, `label` (or `text`) what is shown. `group` puts consecutive options under a heading. |
@@ -299,6 +298,7 @@ Options fade in one after another, `STAGGER.gap` apart up to a total of `STAGGER
 | `id` | string | — | The `id` of the combobox control; the label and the list ids are built from it. Generated when omitted. |
 | `name` | string | — | Submitted with a form through hidden inputs, one per value. |
 | `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
+| `style` | object | — | Inline styles for the field wrapper. |
 | **State**: how it is now | | | |
 | `value` | arrayOf | — | The picked id, or ids with `multiple`. Pass it to control the field. |
 | `defaultValue` | arrayOf | — | The picked id, or ids with `multiple`, to start with when the field is uncontrolled. |

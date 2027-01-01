@@ -384,7 +384,6 @@ const [open, setOpen] = useState(false);
 | **Options**: what you set | | | |
 | `height` | enum | `'hug'` | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |
 | `width` | enum or number or string | `'6-col'` | `4-col` · `6-col` · `8-col` · `10-col`: 4 · 6 · 8 · 10 columns of the screen grid plus the modal pad. |
-| `style` | object | — | Inline styles for the dialog panel. |
 | `title` | node | — | The dialog's h1, and its accessible name. |
 | `description` | node | — | A line under the title, read as the dialog's description. |
 | `children` | node | — | More content rendered in the body after `body`. |
@@ -407,6 +406,7 @@ const [open, setOpen] = useState(false);
 | `type` | enum | — | Left out, the same as `default`. `confirm` for a Modal that asks one question and waits for its answer: an alert dialog that a press on the Blanket never closes, with focus starting on the secondary button, or on Close when the footer leaves the safe choice in doubt. Switch an open Modal to `confirm` to ask about the Modal itself: its panel stays, with what was typed in it. Not the page's Types, such as Passive and Active, which are layouts. |
 | `ariaLabel` | string | — | The dialog's accessible name when it has no visible `title` or uses a custom `header`. |
 | `className` | string | `''` | Extra class names added to the dialog panel. |
+| `style` | object | — | Inline styles for the dialog panel. |
 | **State**: how it is now | | | |
 | `activeTab` | string or number | — | Selected tab's key when controlled; update from `onTabChange`. |
 | `defaultActiveTab` | string or number | — | Initial tab key when uncontrolled; defaults to the first enabled tab. |

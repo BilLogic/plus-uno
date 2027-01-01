@@ -114,7 +114,7 @@ function propsTable(rows) {
   let d = `| Prop | Type | Default | Description |\n|------|------|---------|-------------|\n`;
   const row = (p) => `| ${code(p.name)} | ${p.type}${p.required ? ' (required)' : ''} | ${p.default ? code(p.default) : '—'} | ${p.description || '—'} |\n`;
   for (const { title, says } of PROP_GROUPS) {
-    const inGroup = inReadingOrder(rows.filter((p) => propGroupOf(p.name) === title), (p) => p.name);
+    const inGroup = inReadingOrder(rows.filter((p) => propGroupOf(p.name) === title), (p) => p.name, (p) => p.name === 'style' && p.type === 'object');
     if (inGroup.length) d += `| **${title}**: ${says} | | | |\n${inGroup.map(row).join('')}`;
   }
   return `${d}\n`;

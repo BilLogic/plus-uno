@@ -6,6 +6,7 @@
  * Used by the generator (the props table in `index.md`) and by the stories
  * (the playground's categories), so the two cannot disagree.
  */
+import PropTypes from 'prop-types';
 
 /** How the component is right now: the on/off states, and each value it holds with its `default` pair. */
 const STATE = [
@@ -33,12 +34,23 @@ const CONTENT = /^(text|label|title|heading|description|caption|children|items|o
 const TECHNICAL = /^(id|name|className|classes|ref|[a-z]+Ref|as|type|role|tabIndex|autoFocus|form|testId|focusableWhenDisabled|aria-.+|aria[A-Z]\w*|data-.+)$/;
 const rankOf = (name) => (TECHNICAL.test(name) ? 3 : LOOKS.test(name) ? 0 : CONTENT.test(name) ? 1 : 2);
 
-/** `names` in reading order; names of the same rank keep the order they were declared in. */
-export const inReadingOrder = (names, nameOf = (x) => x) => [...names].sort((a, b) => rankOf(nameOf(a)) - rankOf(nameOf(b)));
+/**
+ * `names` in reading order; names of the same rank keep the order they were declared in.
+ * `isInline` picks out a `style` that takes inline styles, which is technical. A PLUS
+ * `style` that names a colour stays with the looks.
+ */
+export const inReadingOrder = (names, nameOf = (x) => x, isInline = () => false) => {
+    const rank = (x) => (isInline(x) ? 3 : rankOf(nameOf(x)));
+    return [...names].sort((a, b) => rank(a) - rank(b));
+};
 
 /** `argTypes` with every declared prop filed under its group; what each entry already says about its control stays. */
 export const groupArgTypes = (component, argTypes = {}) => Object.fromEntries(
-    inReadingOrder([...new Set([...Object.keys(component.propTypes ?? {}), ...Object.keys(argTypes)])]).map((name) => [
+    inReadingOrder(
+        [...new Set([...Object.keys(component.propTypes ?? {}), ...Object.keys(argTypes)])],
+        (name) => name,
+        (name) => name === 'style' && component.propTypes?.style === PropTypes.object,
+    ).map((name) => [
         name,
         { ...argTypes[name], table: { ...argTypes[name]?.table, category: propGroupOf(name) } },
     ]),

@@ -249,7 +249,6 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `width` | enum | `'default'` | Content type: default caps the grid at 1232, full has no cap (chat, a board, a wide table), reading caps it at 864. |
-| `style` | object | — | Inline styles on the frame element. |
 | `children` | node | — | Content slot |
 | `areaKey` | string or number | — | Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again. |
 | `header` | node | — | The Page's header row, the top band (36 high, y 24 to 60), level with the logo row: the breadcrumb. While the Sidebar is closed it follows the toggle. |
@@ -268,6 +267,7 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 | `toggleInPage` | bool | `false` | The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page (`surfaceDirect`) whose band runs to the Frame's edges. |
 | `id` | string | — | Id set on the frame element. |
 | `className` | string | `''` | Extra class names added to the frame element beside the component's own. |
+| `style` | object | — | Inline styles on the frame element. |
 | **State**: how it is now | | | |
 | `panelOpen` | bool | — | Controlled open state. Leave unset to let the Frame keep it (and remember it for the tab). |
 | `defaultPanelOpen` | bool | `false` | Uncontrolled: whether the Panel starts open when the tab has nothing remembered. |

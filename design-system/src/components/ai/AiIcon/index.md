@@ -108,10 +108,10 @@ The shapes fill with `currentColor`. `size` is 16 by default. Asking an icon wit
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `size` | enum | `16` | The icon's size in px. 12 exists for generate and stop-generating only. |
-| `style` | object | — | — |
 | `label` | string | — | An accessible name. Without it the icon is hidden from assistive technology. |
 | `name` | enum | `'generate'` | Which action the icon stands for. |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 
 ## Variants
 

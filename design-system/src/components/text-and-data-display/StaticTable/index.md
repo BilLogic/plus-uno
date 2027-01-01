@@ -91,7 +91,6 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `size` | enum | — | Row height in pixels, from the Row size tokens |
-| `style` | object | — | Inline styles for the table's wrapper element. |
 | `headers` | arrayOf | — | Column headers — a string, or { text, width, align } for control over layout; align is text, number or icon |
 | `rows` | arrayOf | — | Row data — each row is an array of cells; a cell is a node or { content, align, emphasis, overflow, secondary, elemBefore, state, loading, colSpan, className } |
 | `striped` | bool | — | Alternate row background |
@@ -105,6 +104,7 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | `footer` | node | — | A TableFooter under the rows |
 | `id` | string | — | The `id` of the `table` element. The wrapper takes `{id}-wrapper`. |
 | `className` | string | `''` | Extra class names added to the `table` element beside the component's own. |
+| `style` | object | — | Inline styles for the table's wrapper element. |
 
 ## Variants
 

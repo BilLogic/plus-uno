@@ -202,7 +202,6 @@ import { Radio } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |
-| `style` | object | — | Inline style on the wrapper around the radio and its label. |
 | `label` | node | — | The text that names this option. |
 | `description` | node | — | Secondary text under the label. It describes the option; it does not name it. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
@@ -212,6 +211,7 @@ import { Radio } from '@/components';
 | `id` | string | — | Id of the radio button, which the label points at. A generated id is used when omitted. |
 | `name` | string (required) | — | Form key of the radio group. Options that belong together share it. |
 | `className` | string | `''` | Extra class on the wrapper around the radio and its label. |
+| `style` | object | — | Inline style on the wrapper around the radio and its label. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | **State**: how it is now | | | |
 | `value` | string or number | — | Form value of this option. |

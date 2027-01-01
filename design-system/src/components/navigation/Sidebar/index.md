@@ -210,7 +210,6 @@ The Sidebar's width, 240, belongs to the Frame: see Frame.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline styles applied to the Sidebar root |
 | `label` | string | `'Main'` | Accessible name of the `nav` landmark |
 | `user` | enum | — | Role whose navigation fills the Sidebar when `groups` is omitted (defaults to `'tutor'`), or merged into `groups` when both are passed |
 | `groups` | arrayOf | — | Groups to render directly, or merged by `id` into the role's config (`sidebarConfig.js`) when `user` is also passed |
@@ -228,6 +227,7 @@ The Sidebar's width, 240, belongs to the Frame: see Frame.
 | `visible` | bool | `true` | Whether the Sidebar renders |
 | `id` | string | — | HTML id attribute on the Sidebar root element |
 | `className` | string | `''` | Additional CSS class names applied to the Sidebar root |
+| `style` | object | — | Inline styles applied to the Sidebar root |
 | **State**: how it is now | | | |
 | `activeId` | string | — | Id of the selected row or tab; it carries `aria-current="page"` |
 | `activeTabId` | string | — | Id of the row to show as selected when `activeId` is not set (e.g. `'sessions'`, `'home'`) |

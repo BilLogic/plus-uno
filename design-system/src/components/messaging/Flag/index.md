@@ -221,7 +221,6 @@ import { Flag, FlagGroup } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `appearance` | enum | — | `normal` (default), `information`, `warning`, `error` or `success`. |
-| `style` | object | — | Inline styles applied to the flag surface. |
 | `title` | node (required) | — | What happened, in a few words. |
 | `children` | node | — | An optional description under the title. |
 | `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |
@@ -237,6 +236,7 @@ import { Flag, FlagGroup } from '@/components';
 | `staggerDelayMs` | number | — | Optional entrance stagger delay in ms when arriving as part of a burst. |
 | `id` | string | — | Id set on the flag surface. |
 | `className` | string | — | Extra class on the flag surface. |
+| `style` | object | — | Inline styles applied to the flag surface. |
 | **State**: how it is now | | | |
 | `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |
 | `open` | bool | `true` | Whether the flag is open. Defaults to true; false closes it. |

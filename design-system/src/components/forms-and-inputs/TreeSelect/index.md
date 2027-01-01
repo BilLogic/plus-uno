@@ -173,7 +173,6 @@ import { TreeSelect } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `style` | object | — | — |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
 | `options` | arrayOf | `[]` | — |
@@ -184,6 +183,7 @@ import { TreeSelect } from '@/components';
 | `id` | string | — | — |
 | `name` | string | — | Submitted with a form through hidden inputs, one per value. |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | **State**: how it is now | | | |
 | `value` | string or number or arrayOf | — | — |
 | `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |

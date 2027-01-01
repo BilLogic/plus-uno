@@ -137,12 +137,12 @@ import { Checkbox, Fieldset } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the `<fieldset>`. |
 | `children` | node | — | The fields the legend groups. |
 | `legend` | node | — | Labels the fieldset's contents. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
 | `id` | string | — | Id of the fieldset. The legend and error ids derive from it. A generated id is used when omitted. |
 | `className` | string | `''` | Extra class on the `<fieldset>`, beside `plus-fieldset`. |
+| `style` | object | — | Inline style on the `<fieldset>`. |
 | **State**: how it is now | | | |
 | `disabled` | bool | `false` | Disables the fieldset and every control inside it. |
 | `required` | bool | `false` | Announces the group as required to assistive technology. Pair with `labelMarker="required"` only when required fields are the minority in the form. |

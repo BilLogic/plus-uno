@@ -211,7 +211,6 @@ import { DatePicker } from '@/components';
 | **Options**: what you set | | | |
 | `placement` | enum | `'bottom-start'` | Popup placement relative to a filter trigger. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
-| `style` | object | — | Inline style on the field frame. |
 | `placeholder` | string | — | Placeholder text |
 | `label` | string | — | Filter trigger label for the preset range popup |
 | `range` | bool | `false` | Pick a first and a last day |
@@ -226,6 +225,7 @@ import { DatePicker } from '@/components';
 | `id` | string | — | Id of the input. Falls back to `name`, then to a generated id. |
 | `name` | string | — | Form key. A hidden input under it submits the picked day as ISO `YYYY-MM-DD` (`start/end` with `range`), whatever text the field shows. |
 | `className` | string | `''` | Extra class on the field frame, beside `plus-date-picker`. |
+| `style` | object | — | Inline style on the field frame. |
 | **State**: how it is now | | | |
 | `value` | string or arrayOf | — | ISO `YYYY-MM-DD`; with `range`, `[start, end]`, either end may be `null`. |
 | `defaultValue` | string or arrayOf | — | Initial value when uncontrolled. |

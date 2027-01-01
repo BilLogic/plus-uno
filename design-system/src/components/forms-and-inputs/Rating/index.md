@@ -171,7 +171,6 @@ import { Rating } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the wrapper around the label and stars. |
 | `label` | node | — | Visible label above the stars. It names the group; without one the group is named "Rating". |
 | `icon` | enum | `'star'` | The glyph used for every choice: `star` (default) or `thumbs-up`. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
@@ -183,6 +182,7 @@ import { Rating } from '@/components';
 | `aria-labelledby` | string | — | Id of an element that labels this rating. |
 | `type` | enum | `'comments'` | `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. |
 | `className` | string | `''` | Extra class on the wrapper around the label and stars. |
+| `style` | object | — | Inline style on the wrapper around the label and stars. |
 | **State**: how it is now | | | |
 | `required` | bool | `false` | Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `value` | number | `0` | Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. |

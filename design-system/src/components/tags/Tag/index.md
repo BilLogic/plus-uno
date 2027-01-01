@@ -97,7 +97,7 @@ Don't: Don't use plain tags for owners.
 <Tag href="/lessons/42" color="magenta" isElevated>Open lesson</Tag>
 ```
 
-An elevated tag sits on the overlay surface with its shadow and no border. When disabled it keeps both, and only the label, swatch, icon and avatar turn muted. `material` (`bold` or `subtle`) with `materialColor` (`brand`, `success`, `warning`, `danger`, `information` or `discovery`) gives a read-only tag a colored fill and material edge over a picture. Removable and selectable tags ignore it. Elevate read-only and link tags only, because people edit a value off the image. Removable and selectable tags ignore `isElevated` with a warning.
+An elevated tag sits on the overlay surface with its shadow and no border. When disabled it keeps both, and only the label, swatch, icon and avatar turn muted. `material` (`bold` or `subtle`) with `materialColor` (brand, success, warning, danger, information or discovery) gives a read-only tag a colored fill and material edge over a picture. Removable and selectable tags ignore it. Elevate read-only and link tags only, because people edit a value off the image. Removable and selectable tags ignore `isElevated` with a warning.
 
 ### Disable one tag, or the whole field. {#disable-one-tag-or-the-whole-field}
 
@@ -251,7 +251,6 @@ import { Tag } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the tag element, merged over the `maxWidth` cap. |
 | `text` | string | — | The label (alternative to children). |
 | `children` | node | — | The label (takes precedence over `text`). |
 | `color` | enum | — | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team. |
@@ -270,6 +269,7 @@ import { Tag } from '@/components';
 | `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. |
 | `className` | string | `''` | Extra class on the tag element. |
 | `id` | string | — | Id set on the tag element. |
+| `style` | object | — | Inline style on the tag element, merged over the `maxWidth` cap. |
 | **State**: how it is now | | | |
 | `isSelected` | bool | — | Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable. |
 | `disabled` | bool | `false` | Disables this tag. A field disables all of its tags through `TagContext`. |

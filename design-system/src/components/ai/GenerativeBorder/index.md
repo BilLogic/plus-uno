@@ -128,10 +128,10 @@ Wrap the content and toggle `isActive` while the AI generates into it. Set `isAc
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | — |
 | `children` | node | — | The content being generated into. |
 | `radius` | enum | `'radius-xxl'` | The radius token the ring follows. Match the wrapped content. |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | **State**: how it is now | | | |
 | `isActive` | bool | `false` | Whether content is being generated. Shows the ring and sets `aria-busy`. |
 

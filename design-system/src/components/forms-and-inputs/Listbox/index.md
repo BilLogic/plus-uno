@@ -106,7 +106,6 @@ import { Listbox } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` draws 32 rows; `compact` draws 24 rows. |
-| `style` | object | — | Inline style on the field wrapper. |
 | `label` | node | — | Visible label above the list. It names the list. |
 | `caption` | node | — | Standing help under the list. A message takes its place. |
 | `options` | array | `[]` | Strings, or objects with `value`, `label`, `description`, `disabled`, `group`, `elemBefore` and `elemAfter`, as Select takes. |
@@ -119,6 +118,7 @@ import { Listbox } from '@/components';
 | `id` | string | — | Id of the list. A generated id is used when omitted. |
 | `name` | string | — | Submits the choice with a form, one entry per pick. |
 | `className` | string | `''` | Extra class on the field wrapper. |
+| `style` | object | — | Inline style on the field wrapper. |
 | **State**: how it is now | | | |
 | `required` | bool | `false` | A form does not submit with nothing picked. |
 | `value` | arrayOf | — | The picked option's `value`, a list with `multiple`, or `null` for none. |

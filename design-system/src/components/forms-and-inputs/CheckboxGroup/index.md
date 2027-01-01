@@ -184,13 +184,13 @@ import { CheckboxGroup } from '@/components';
 | **Options**: what you set | | | |
 | `orientation` | enum | `'stacked'` | `stacked` (default) puts one option per line; `inline` lays them in a row. |
 | `appearance` | enum | `'plain'` | Passed to every Checkbox. `card` draws each as a bordered row; `soft` draws each as a neutral row without a checkbox; `tile` draws centered pictured tiles with a Checkbox at the top end. |
-| `style` | object | — | Inline styles for the fieldset. |
 | `options` | arrayOf (required) | `[]` | The choices. A string is its own value and label. An object can add a `description` under the label, a decorative `illustration` (for `tile`), `disabled`, an `id`, and `reveal`: content shown under the option while it is selected. |
 | `legend` | node | — | The question. Names the group. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
 | `id` | string | — | Base for every id in the group. Generated when omitted. |
 | `name` | string | — | The form key the choices submit under. Defaults to the group's id. |
 | `className` | string | `''` | Extra class names added to the fieldset beside the component's own. |
+| `style` | object | — | Inline styles for the fieldset. |
 | **State**: how it is now | | | |
 | `value` | arrayOf | — | Controlled selected option values. Pair with `onValueChange`. |
 | `defaultValue` | arrayOf | — | Option values selected at the start when uncontrolled. Defaults to `[]`. |

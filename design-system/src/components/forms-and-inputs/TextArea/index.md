@@ -196,7 +196,6 @@ With a `key`, unsaved text goes with its record, so save it or ask before moving
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` starts at 80 high with 10 corners; `compact` is the same box at the 10 radius, beside a 32 field. |
 | `appearance` | enum | `'standard'` | `subtle` is borderless until hovered or edited, with Save and Cancel while editing. |
-| `style` | object | — | Inline styles for the field wrapper. |
 | `label` | node | — | The visible label above the field. Hide it with `isLabelHidden`. |
 | `caption` | node | — | Standing help under the field. A message takes its place. |
 | `placeholder` | string | — | Hint text shown while the field is empty. |
@@ -208,6 +207,7 @@ With a `key`, unsaved text goes with its record, so save it or ask before moving
 | `id` | string | — | The `id` of the `textarea`; the label points at it. Generated when omitted. |
 | `name` | string | — | The form key the text submits under. |
 | `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
+| `style` | object | — | Inline styles for the field wrapper. |
 | **State**: how it is now | | | |
 | `required` | bool | `false` | Marks the textarea `required`: an empty field fails the form's own check, the browser blocks submit and the field draws itself invalid until it is typed in. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `value` | string | — | The text. Pass it, with `onValueChange` or `onChange`, to control the field. |

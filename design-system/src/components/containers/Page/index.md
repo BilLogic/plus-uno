@@ -327,7 +327,6 @@ The Frame's `width` sets the Page type: `default`, `full` or `reading`.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline styles on the page element. |
 | `title` | node | — | The page's title: its one h1, at Heading/xxlarge 32. Leave it unset on a Page that is not a whole page. |
 | `children` | node | — | Content slot |
 | `header` | node | — | One PageHeader with the page's h1, actions and tabs. Replaces title. |
@@ -335,6 +334,7 @@ The Frame's `width` sets the Page type: `default`, `full` or `reading`.
 | `id` | string | — | Id set on the page element. |
 | `as` | elementType | `'div'` | Render element / component |
 | `className` | string | `''` | Extra class names added to the page element beside the component's own. |
+| `style` | object | — | Inline styles on the page element. |
 
 ## Tokens touched
 

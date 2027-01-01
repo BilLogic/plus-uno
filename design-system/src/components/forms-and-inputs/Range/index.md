@@ -139,7 +139,6 @@ import { Range } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `appearance` | enum | `'standard'` | `strip` draws a tall track with a bar for each handle, for picking a part of a recording or a timeline. |
-| `style` | object | — | — |
 | `label` | node | — | Text that names the slider. Without it the slider has no accessible name. |
 | `children` | node | — | Marks drawn over the track, such as where a video is now. Place them by percentage with `insetInlineStart`, and keep them out of the pointer's way. |
 | `showLabel` | bool | `true` | Render the label visually hidden rather than visible. It still names the slider. |
@@ -153,6 +152,7 @@ import { Range } from '@/components';
 | `id` | string | — | — |
 | `name` | string | — | — |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | **State**: how it is now | | | |
 | `value` | number or arrayOf | — | The current value, for a controlled slider: a number, or `[start, end]` for two handles. Pair it with `onValueChange`, or use `defaultValue` to leave the slider uncontrolled. |
 | `defaultValue` | number or arrayOf | — | The starting value of an uncontrolled slider. Two numbers, `[start, end]`, draw two handles. |

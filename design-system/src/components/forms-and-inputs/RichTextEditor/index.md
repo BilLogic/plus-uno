@@ -185,7 +185,6 @@ import { RichTextEditor } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` or `compact`. |
-| `style` | object | — | — |
 | `label` | node | — | The editor's name, rendered above it and pointed at by the region. |
 | `placeholder` | string | — | Hint text shown while the editor is empty. |
 | `minHeight` | number | — | Minimum height of the editing area, in pixels. |
@@ -194,6 +193,7 @@ import { RichTextEditor } from '@/components';
 | `id` | string | — | — |
 | `name` | string | — | — |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | **State**: how it is now | | | |
 | `value` | string | — | The content as HTML, when the page holds it. A new value replaces the text, also while someone is writing. `null` is empty. |
 | `defaultValue` | string | `''` | The starting content as HTML, when the editor holds it itself. |

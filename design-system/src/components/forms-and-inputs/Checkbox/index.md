@@ -217,7 +217,6 @@ import { Checkbox } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |
-| `style` | object | — | Inline styles for the field wrapper. |
 | `label` | node | — | Text that names the checkbox |
 | `description` | node | — | Secondary text under the label. It describes the box and does not name it. |
 | `labelMarker` | enum | — | Minority marker after the label |
@@ -227,6 +226,7 @@ import { Checkbox } from '@/components';
 | `id` | string | — | The `id` of the checkbox; the label points at it. Generated when omitted. |
 | `name` | string | — | The form key the box submits under. |
 | `className` | string | `''` | Extra class names added to the field wrapper beside the component's own. |
+| `style` | object | — | Inline styles for the field wrapper. |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |
 | **State**: how it is now | | | |
 | `value` | string or number | — | The value submitted with a form when the box is selected. |

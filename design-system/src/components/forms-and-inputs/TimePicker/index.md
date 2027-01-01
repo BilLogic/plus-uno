@@ -177,13 +177,13 @@ import { TimePicker } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` is 40; `compact` is 32. |
-| `style` | object | — | Inline style on the field's wrapper. |
 | `placeholder` | string | `'__ : __'` | Defaults to `__ : __`. |
 | `times` | arrayOf | `DEFAULT_TIMES` | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |
 | `timeIsEditable` | bool | `true` | Lets a typed time that is not in the list be saved. On by default. |
 | `id` | string | — | The `id` of the combobox input. |
 | `name` | string | — | Submitted with a form, as the 24-hour value. |
 | `className` | string | `''` | Extra class names on the field's wrapper, beside its own. |
+| `style` | object | — | Inline style on the field's wrapper. |
 | **State**: how it is now | | | |
 | `value` | string | — | The time the page holds, 24-hour ("14:30"); "02:30 PM" is read too. The field shows it until the page passes another. |
 | `defaultValue` | string | — | The time the field starts with when the page does not hold it. |

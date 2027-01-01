@@ -178,7 +178,6 @@ import { DateTimePicker } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
-| `style` | object | — | — |
 | `label` | node | — | Label text for the date and time picker field |
 | `labelMarker` | enum | — | Minority marker after the label |
 | `isLabelHidden` | bool | `false` | — |
@@ -196,6 +195,7 @@ import { DateTimePicker } from '@/components';
 | `id` | string | — | — |
 | `name` | string | — | — |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | **State**: how it is now | | | |
 | `required` | bool | `false` | Sets aria-required on the date and time inputs |
 | `dateValue` | string | — | The date the page holds. The field shows it, whatever is picked, until the page passes another. |

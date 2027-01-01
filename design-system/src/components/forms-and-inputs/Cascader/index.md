@@ -163,7 +163,6 @@ import { Cascader } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `style` | object | — | — |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
 | `options` | arrayOf | `[]` | The first level. An option with `children` opens the next column. |
@@ -173,6 +172,7 @@ import { Cascader } from '@/components';
 | `id` | string | — | — |
 | `name` | string | — | Submitted with a form through hidden inputs, one per path segment. |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | **State**: how it is now | | | |
 | `value` | arrayOf | — | The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own. |
 | `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |

@@ -182,13 +182,13 @@ import { ChoiceGrid } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `size` | enum | — | Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering. |
-| `style` | object | — | — |
 | `rows` | arrayOf (required) | `[]` | — |
 | `columns` | arrayOf (required) | `[]` | — |
 | `id` | string | — | — |
 | `name` | string | — | — |
 | `type` | enum | `'radio'` | Type of selection: radio (single) or checkbox (multiple) |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | **State**: how it is now | | | |
 | `value` | object | — | Radio: `{ rowId: columnId }`. Checkbox: `{ rowId: { columnId: boolean } }`. |
 | `disabled` | bool | `false` | Disable the choice grid |

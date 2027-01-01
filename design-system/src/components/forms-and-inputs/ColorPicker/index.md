@@ -156,7 +156,6 @@ const [color, setColor] = useState('#2a6fb0');
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the outer field wrapper. |
 | `label` | node | — | Visible label above the field. |
 | `caption` | node | — | Standing help shown under the field when no error message is active. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
@@ -166,6 +165,7 @@ const [color, setColor] = useState('#2a6fb0');
 | `id` | string | — | Id of the field button, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key used when submitting the selected hex color. |
 | `className` | string | `''` | Extra class on the outer field wrapper, beside `plus-color-picker`. |
+| `style` | object | — | Inline style on the outer field wrapper. |
 | `testId` | string | — | Maps to `data-testid` on the field button. |
 | `aria-label` | string | — | Accessible name for the field when no visible label is provided. |
 | `aria-describedby` | string | — | Extra element ids describing the field; the caption message id is appended. |

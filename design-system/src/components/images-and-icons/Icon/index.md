@@ -118,12 +118,12 @@ The `default` color is `--ds-icon`. Every other role is `--ds-icon-<role>`.
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `size` | enum | — | The size in px, bound to an icon size token. Unset, the glyph is 16, or the size the component around it sets. |
-| `style` | object | — | Inline styles for the glyph. |
 | `iconStyle` | enum | — | `regular` or `solid`. Unset, regular where Font Awesome Free has a regular and solid where it does not; `regular` falls back to solid where Free has none. Ignored when the name carries its family. |
 | `label` | string | — | An accessible name. Without it the icon is hidden from assistive technology. |
 | `color` | enum | — | An icon color role. Unset, the glyph takes the color around it. |
 | `name` | string (required) | — | A Font Awesome Free name, such as `calendar-days`, or a name with its family. |
 | `className` | string | — | More classes for the glyph, beside the family and name classes. |
+| `style` | object | — | Inline styles for the glyph. |
 
 ## Variants
 

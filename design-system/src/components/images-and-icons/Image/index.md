@@ -110,13 +110,13 @@ CSS picks the dark or light image, so there is no re-render.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | — |
 | `src` | string (required) | — | — |
 | `srcDark` | string | — | Shown instead of `src` when the app's color mode is dark. |
 | `alt` | string | `''` | `''` (the default) marks the image decorative. |
 | `fit` | enum | — | `natural` keeps its natural size; `container` (the default) scales to its container. |
 | `testId` | string | — | — |
 | `className` | string | — | — |
+| `style` | object | — | — |
 
 ## Variants
 

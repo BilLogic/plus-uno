@@ -163,7 +163,6 @@ import { Carousel } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline styles on the root. |
 | `slides` | arrayOf | `[]` | The slides, in order. `media` is the card; `title` and `description` fill the caption and name the slide's dot. A string `media` renders as text, or as an image when it is a path ending in an image extension (`alt` describes it). |
 | `autoplay` | bool | `true` | Moves to the next slide on its own, with a play button to stop it. Off under reduced motion, where arrows show instead. Defaults to `true`. |
 | `interval` | number | `5000` | Milliseconds each slide shows before the next. Defaults to `5000`. |
@@ -171,6 +170,7 @@ import { Carousel } from '@/components';
 | `loop` | bool | `true` | Lets the arrows and arrow keys wrap from the last slide to the first. Autoplay always wraps. Defaults to `true`. |
 | `aspectRatio` | number | `16 / 10` | Width over height of a slide. Defaults to `16 / 10`. |
 | `className` | string | — | Extra class names on the root, beside `plus-carousel`. |
+| `style` | object | — | Inline styles on the root. |
 | `aria-label` | requireName | — | Names the carousel region. This or `aria-labelledby` is required. |
 | `aria-labelledby` | requireName | — | Names the carousel region by another element's id. This or `aria-label` is required. |
 | **State**: how it is now | | | |

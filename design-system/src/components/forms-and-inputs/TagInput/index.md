@@ -270,7 +270,6 @@ The tags take Tag's own tokens.
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |
-| `style` | object | — | — |
 | `label` | node | — | Names the field. Give every TagInput one. |
 | `caption` | node | — | Standing help under the field. A validation message takes its place. |
 | `placeholder` | string | `'Select or create a tag'` | Shown in the entry while there are no tags. |
@@ -282,6 +281,7 @@ The tags take Tag's own tokens.
 | `id` | string | — | — |
 | `name` | string | — | Submits each picked tag's `value` under this name. |
 | `className` | string | `''` | — |
+| `style` | object | — | — |
 | `data-agent-confirm` | string | — | What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good. |
 | **State**: how it is now | | | |
 | `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |

@@ -166,12 +166,12 @@ import { LinkButton, Logo, NavigationMenu } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style on the root container. |
 | `label` | string (required) | — | Accessible name for the navigation landmark, such as "Main". |
 | `items` | arrayOf (required) | — | Top-level links and link groups shown in the bar or collapsed menu. |
 | `elemBefore` | node | — | Content shown before the navigation items, such as a logo. |
 | `elemAfter` | node | — | Content shown at the end of the bar, such as a Log in action. |
 | `className` | string | `''` | Extra class on the root container, beside `plus-navigation-menu`. |
+| `style` | object | — | Inline style on the root container. |
 | `testId` | string | — | Maps to `data-testid` on the root container. |
 | `ref` | func or shape or any | — | Ref forwarded to the root element. |
 | **State**: how it is now | | | |

@@ -109,10 +109,10 @@ import { Illustration } from '@/components';
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
 | `size` | number | `240` | The picture's width in pixels, 160 or 240; its height follows its own proportions. |
-| `style` | object | — | Inline styles for the frame element. They are applied after its width, so they can override `size`. |
 | `title` | string | — | Makes the scene an image with this name. Without it the scene is decorative and hidden. |
 | `scene` | enum (required) | — | Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice. |
 | `className` | string | `''` | Extra class names added to the scene's frame element beside the component's own. |
+| `style` | object | — | Inline styles for the frame element. They are applied after its width, so they can override `size`. |
 
 ## Tokens touched
 

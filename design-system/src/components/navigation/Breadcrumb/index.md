@@ -191,12 +191,12 @@ import { Breadcrumb } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline styles for the `nav` element. |
 | `items` | arrayOf (required) | `[]` | The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click or Enter with Cmd, Ctrl, Shift or Alt held, or a middle click, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". |
 | `label` | string | `'breadcrumb'` | Accessible label for the nav region that wraps the breadcrumbs. |
 | `separator` | node | `'/'` | What is drawn between items. A string is used as is; the default is `/`. |
 | `id` | string | — | The `id` attribute of the last item. |
 | `className` | string | `''` | Extra class names added to the `nav` element beside the component's own. |
+| `style` | object | — | Inline styles for the `nav` element. |
 
 ## Behavior
 

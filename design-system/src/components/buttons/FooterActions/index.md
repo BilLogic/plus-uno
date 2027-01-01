@@ -177,10 +177,10 @@ import { Button, FooterActions } from '@/components';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | **Options**: what you set | | | |
-| `style` | object | — | Inline style overrides on the footer grid container. |
 | `children` | node | — | Filled action buttons placed across the 4 tracks. |
 | `leadingAction` | node | — | Optional leading action hugging the left content edge without taking a filled track. It is drawn as a `link`, or a `danger-link` when it is a `danger` action. |
 | `className` | string | — | Extra class names added to the footer grid container. |
+| `style` | object | — | Inline style overrides on the footer grid container. |
 
 ## Tokens touched
 
