@@ -558,15 +558,15 @@ export const StudentPopupNoteEmpty = {
         const dialog = await openPopup(canvasElement, 'Iris Calloway');
         await waitFor(() => expect(noteOf(dialog)).toHaveFocus());
         await expect(noteOf(dialog)).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
-        const caption = within(dialog).getByText('Notes save as you type');
-        await expect(caption).toBeInTheDocument();
+        await expect(within(dialog).getByText('Notes save as you type')).toBeInTheDocument();
         await expectWholeFocusRing(dialog, noteOf(dialog));
-        // The caption is under the pop-up's fold; the body scrolls to it.
-        caption.scrollIntoView({ block: 'nearest' });
+        // The field the tutor lands on is in view, above the pop-up's foot (jsdom draws nothing).
+        const body = dialog.querySelector('.plus-dialog-body');
+        if (body.clientHeight) await waitFor(() => expect(noteOf(dialog).getBoundingClientRect().bottom).toBeLessThanOrEqual(body.getBoundingClientRect().bottom));
     },
 };
 
-/** Student pop-up board 3: typing; the caption stays, so nothing under the note moves. */
+/** Student pop-up board 3: typing; the line at the pop-up's foot stays until the note saves. */
 export const StudentPopupTyping = {
     name: 'Student pop-up: typing',
     args: POPUP_ARGS,
@@ -574,10 +574,7 @@ export const StudentPopupTyping = {
         const dialog = await openPopup(canvasElement, 'Iris Calloway');
         await userEvent.type(noteOf(dialog), 'Quiet during word problems');
         await expect(noteOf(dialog)).toHaveValue('Quiet during word problems');
-        const caption = within(dialog).getByText('Notes save as you type');
-        await expect(caption).toBeInTheDocument();
-        // The caption is under the pop-up's fold; the body scrolls to it.
-        caption.scrollIntoView({ block: 'nearest' });
+        await expect(within(dialog).getByText('Notes save as you type')).toBeInTheDocument();
     },
 };
 
@@ -592,9 +589,8 @@ export const StudentPopupSaved = {
         window.setTimeout = (run, ms, ...rest) => (ms === NOTE_SAVED_FOR_MS ? 0 : wait.call(window, run, ms, ...rest));
         try {
             await userEvent.type(noteOf(dialog), 'Quiet during word problems.');
-            const saved = await within(dialog).findByText('Saved', {}, { timeout: 3000 });
+            await within(dialog).findByText('Saved', {}, { timeout: 3000 });
             await expect(args.onSaveNote).toHaveBeenCalledWith('iris-calloway', 'Quiet during word problems.');
-            saved.scrollIntoView({ block: 'nearest' });
         } finally {
             window.setTimeout = wait;
         }

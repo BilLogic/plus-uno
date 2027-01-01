@@ -188,6 +188,8 @@ const SessionsPageContent = ({
     // The session whose weekly slot the tutor is asking to leave, or closing: `{ row, open }`.
     const [leavingSlot, setLeavingSlot] = useState(null);
     const pageRef = useRef(null);
+    // The Flags are drawn over the Frame, outside `pageRef`.
+    const flagsRef = useRef(null);
     const focusAfterRender = useRef(null);
 
     const inList = (rows, held) => rows.find((row) => row.id === held.row.id);
@@ -235,7 +237,7 @@ const SessionsPageContent = ({
     });
 
     const byTestId = (testId) => pageRef.current?.querySelector(`[data-testid="${testId}"]`);
-    const flags = () => byTestId(TAKE_FILL_IN_FLAGS);
+    const flags = () => flagsRef.current?.querySelector(`[data-testid="${TAKE_FILL_IN_FLAGS}"]`);
     // The last place focus goes: the Open to you title, which stays whatever the Flags do.
     const openTitle = () => byTestId(OPEN_TITLE);
     // A button in the Flag with this id, by its name: an action by its text, the × by its label.
@@ -266,7 +268,7 @@ const SessionsPageContent = ({
                 // A row that leaves its table hands focus on by the table's own rule. One that stays has lost its button.
                 if (from !== 'open' && result === 'taken') focusInPlace(row, from);
                 else if (from === 'calendar') focusInPlace(next, from);
-                // Then the Flags, which a scrolled page can hide. The stack, since a Flag still sliding in is not where it will be.
+                // Then the Flags, which a scrolled host page can hide. The stack, since a Flag still sliding in is not where it will be.
                 flags()?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
             }),
         });
@@ -527,15 +529,19 @@ const SessionsPageContent = ({
 
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
-            <FillInFlag
-                results={results}
-                onUndo={undo}
-                onRetry={retry}
-                onSeeOpen={seeOpen}
-                onViewInSchedule={viewInSchedule}
-                onAddToCalendar={addToCalendar}
-                onDismiss={dismiss}
-            />
+            <OverFrame>
+                <div ref={flagsRef} style={{ display: 'contents' }}>
+                    <FillInFlag
+                        results={results}
+                        onUndo={undo}
+                        onRetry={retry}
+                        onSeeOpen={seeOpen}
+                        onViewInSchedule={viewInSchedule}
+                        onAddToCalendar={addToCalendar}
+                        onDismiss={dismiss}
+                    />
+                </div>
+            </OverFrame>
             <SessionsTable
                 open={session.open}
                 mine={session.mine}
