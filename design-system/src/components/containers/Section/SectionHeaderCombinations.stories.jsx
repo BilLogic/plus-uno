@@ -121,22 +121,40 @@ export default {
 const caseList = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', padding: 'var(--page-pad)', background: 'var(--ds-surface-sunken)' };
 const caseItem = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' };
 
+const CaseList = ({ cases }) => (
+    <div style={caseList}>
+        {cases.map((item) => (item.group ? (
+            <Heading key={item.group} as="div" size="md">{item.group}</Heading>
+        ) : (
+            <div key={item.id} data-case={item.id} style={caseItem}>
+                <Heading as="div" size="xs">{`${item.id} · ${item.label}`}</Heading>
+                <article aria-label={`${item.id}: ${item.label}`}>{item.node}</article>
+            </div>
+        )))}
+    </div>
+);
+
+/** The cases under one group heading of HEADER_CASES, without the heading: the docs tab names them. */
+const casesUnder = (start) => {
+    const from = HEADER_CASES.findIndex((item) => item.group?.startsWith(start)) + 1;
+    const to = HEADER_CASES.findIndex((item, i) => i >= from && item.group);
+    return HEADER_CASES.slice(from, to === -1 ? undefined : to);
+};
+const group = (start) => ({
+    parameters: { redline: { gallery: true } },
+    render: () => <CaseList cases={casesUnder(start)} />,
+});
+
+export const SeveralSections = group('Several Sections');
+export const TitleHidden = group('One Section, no actions');
+export const WithActions = group('One Section with actions');
+export const Modifiers = group('Modifiers');
+
 /** Every combination: S1–S6 with several Sections, O1–O9 with one, and the modifiers M1–M3. */
 export const Catalog = {
     parameters: { redline: { gallery: true } },
     name: 'Header combinations',
-    render: () => (
-        <div style={caseList}>
-            {HEADER_CASES.map((item) => (item.group ? (
-                <Heading key={item.group} as="div" size="md">{item.group}</Heading>
-            ) : (
-                <div key={item.id} data-case={item.id} style={caseItem}>
-                    <Heading as="div" size="xs">{`${item.id} · ${item.label}`}</Heading>
-                    <article aria-label={`${item.id}: ${item.label}`}>{item.node}</article>
-                </div>
-            )))}
-        </div>
-    ),
+    render: () => <CaseList cases={HEADER_CASES} />,
     play: async ({ canvasElement }) => {
         for (const item of HEADER_CASES.filter((entry) => entry.id)) {
             const box = canvasElement.querySelector(`[data-case="${item.id}"]`);

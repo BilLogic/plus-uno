@@ -335,8 +335,11 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 - **Rows selected** (Header rows). While rows are selected, the Dynamic table's head row becomes the bulk bar. Which actions go in the bar, and their words, are the Common actions pattern.
 - **Narrow** (Header rows). At 600 wide, the Primary is icon-only, views scroll and the filters fold.
 - **Subsection** (Header rows). Nest a header once when a part needs its own title and primary.
-- **Header combinations** (Header rows). Compare every real case: S1–S6 with several Sections, O1–O9 with one, and modifiers M1–M3.
 - **Search** (Header rows). Use a collapsible compact `SearchField`, which grows left into a field.
+- **Many Sections** (Header rows). With several Sections on a page, every Section shows its title (S1–S6).
+- **No actions** (Header rows). One Section with no actions hides its title (O1–O5).
+- **With actions** (Header rows). One Section with actions shows its title row, since actions live only there (O6–O9).
+- **Modifiers** (Header rows). Filtered, many filter categories and a narrow page (M1–M3).
 - **Side at the end** (Side and detail). Use a side with no fill for a summary beside the body.
 - **Filter side at the start** (Side and detail). Use it when filtering is the main job. The tiers are the Filtering pattern.
 - **Detail** (Side and detail). Use a detail to open an item in place, pushing the content below it down.
