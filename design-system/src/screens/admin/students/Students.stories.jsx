@@ -80,6 +80,16 @@ export const OneTeachersRoster = {
     },
 };
 
+/** Ms. Whitaker's roster, the one her roster check and requests are about. */
+export const WhitakersRoster = {
+    name: 'Ms. Whitaker’s roster',
+    args: { studentsView: { defaultFilters: { classId: 'whitaker-7' } } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('button', { name: /Email it to Ms. Whitaker/ })).toBeInTheDocument();
+    },
+};
+
 /** What waits for a decision, the longest waiting first, and what was decided lately below it. */
 export const RosterRequests = {
     name: 'Roster requests',
@@ -90,6 +100,17 @@ export const RosterRequests = {
         await expect(queue(canvas).getAllByRole('link')).toHaveLength(REQUESTS.length);
         await expect(decidedList(canvas).getAllByRole('button', { name: /^Undo/ })).toHaveLength(3);
         await expect(decidedList(canvas).getByText(/Final after 14 days/)).toBeInTheDocument();
+    },
+};
+
+/** Roster requests filtered to possible duplicates. */
+export const DuplicateRequests = {
+    name: 'Roster requests: possible duplicates',
+    args: { defaultTab: 'requests', requestsView: { defaultFilters: { type: 'duplicate' } } },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 2, name: 'To decide' });
+        await expect(canvas.getByText(/^1 of \d+ requests$/)).toBeInTheDocument();
     },
 };
 
