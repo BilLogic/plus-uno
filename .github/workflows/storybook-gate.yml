@@ -182,8 +182,8 @@ jobs:
         run: npm run test:rehearsals
       # <<< END GENERATED (docs-chrome-checks)
 
-  # Every docs page's examples, centered and whole. Split like the stories: in one job it
-  # took 18 minutes. `storybook` answers for these parts too, so the merge rule waits.
+  # Every docs page's examples, centered and whole. Split like the stories:
+  # a third takes about 6 minutes. `storybook` answers for these parts too, so the merge rule waits.
   docs-examples:
     name: docs-examples (${{ matrix.part }})
     runs-on: ubuntu-latest

@@ -10,7 +10,7 @@
  * something to measure: Do and Don't examples and canvases that show a Dialog
  * (`scripts/docs-example-fit.mjs`, which says why only those). Needs `npm ci`, a Playwright chromium and a Storybook
  * server, so it runs in the storybook-gate workflow, split over the `docs-examples`
- * parts: in one job it took 18 minutes on GitHub's runner.
+ * parts: a third of the pages takes about 6 minutes on GitHub's runner.
  *
  * Usage:
  *   npm run check:docs-example-fit                    start a Storybook, measure, assert
@@ -84,12 +84,19 @@ if (!base) {
     cwd: REPO_ROOT,
     env: { ...process.env, PORT: String(port) },
     stdio: ['ignore', 'pipe', 'pipe'],
+    // Its own group, so stopping it stops the Storybook under npm too.
+    detached: true,
   });
   server.stdout.on('data', (d) => (log += d));
   server.stderr.on('data', (d) => (log += d));
 }
 const stop = () => {
-  if (server && !server.killed) server.kill('SIGTERM');
+  if (!server?.pid) return;
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+      } catch {
+    server.kill('SIGTERM');
+  }
 };
 process.on('exit', stop);
 for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143]]) {
@@ -183,3 +190,5 @@ if (!filter && (!count('stages') || !count('shadows'))) {
   process.exit(1);
 }
 console.log('[docs-example-fit] all centered and whole');
+// Said, not left to the event loop: the server's pipes would hold this process open after a pass.
+process.exit(0);
