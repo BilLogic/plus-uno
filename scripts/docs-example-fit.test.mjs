@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import test from 'node:test';
 
-import { cutShadow, exampleFitFailures, offCenter, overCanvas, shadowInk } from './docs-example-fit.mjs';
+import { cutShadow, exampleFitFailures, offCenter, overCanvas, shadowInk, spills } from './docs-example-fit.mjs';
 
 const box = (left, top, right, bottom) => ({ left, top, right, bottom });
 // The Modal's own shadow: a hairline ring and two soft layers.
@@ -46,4 +46,10 @@ test('one line per example, naming every width it fails at', () => {
   const stage = { label: 'example one Dialog', box: box(0, 0, 392, 200), canvas: box(0, 0, 422, 200) };
   const page = (width) => ({ page: 'a--docs', width, stages: [stage], dialogs: [], shadows: [] });
   assert.deepEqual(exampleFitFailures([page(1440), page(1024)]), ['a--docs: example one Dialog sits off center @1024,1440 (0px left, 30px right)']);
+});
+
+test('an open layer past any side of its picture spills, and one inside does not', () => {
+  const canvas = { left: 0, top: 0, right: 100, bottom: 100 };
+  assert.deepEqual(spills({ canvas, box: { left: 10, top: 10, right: 90, bottom: 101 } }), {});
+  assert.deepEqual(spills({ canvas, box: { left: -5, top: 10, right: 140, bottom: 90 } }), { left: 5, right: 40 });
 });

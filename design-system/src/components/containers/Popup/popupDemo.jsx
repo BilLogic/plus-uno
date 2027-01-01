@@ -25,10 +25,11 @@ const STAGE_PAD = 'var(--page-pad)';
  *
  * @param {object} props
  * @param {number} props.height  the stage's height: docs geometry, in px
- * @param {'start'|'end'} [props.side]  which end of the bar the trigger sits at
+ * @param {'start'|'center'|'end'} [props.side]  where on the bar the trigger sits
+ * @param {boolean} [props.cut]  the picture is of a layer running off the page: the stage cuts it
  * @param {'start'|'end'} [props.align]  whether the bar sits at the top of the stage or the bottom, where a layer has no room below
  */
-export const PopupStage = ({ height, side = 'start', align = 'start', children }) => {
+export const PopupStage = ({ height, side = 'start', align = 'start', cut, children }) => {
     const [mount, setMount] = useState(null);
     // A held-open picture shows the open layer, not the focus ring a real open moves into it.
     useEffect(() => {
@@ -42,15 +43,19 @@ export const PopupStage = ({ height, side = 'start', align = 'start', children }
         <div
             ref={setMount}
             data-popup-stage
+            data-docs-cut={cut || undefined}
             style={{
                 position: 'relative',
                 overflow: 'hidden',
+                // The layer is fixed, which `overflow` does not clip: a stage that shows a layer running off
+                // the page clips it here, and says so to check:docs-example-fit.
+                clipPath: cut ? 'inset(0)' : undefined,
                 boxSizing: 'border-box',
                 blockSize: height,
                 padding: STAGE_PAD,
                 display: 'flex',
                 alignItems: align === 'end' ? 'flex-end' : 'flex-start',
-                justifyContent: side === 'end' ? 'flex-end' : 'flex-start',
+                justifyContent: { start: 'flex-start', center: 'center', end: 'flex-end' }[side],
                 '--plus-overlay-screen': `${READ_SCREEN}px`,
                 background: 'var(--ds-surface)',
                 border: 'var(--border-width-default) solid var(--ds-border)',

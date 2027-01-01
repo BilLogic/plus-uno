@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Spotlight, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components';
 import { DocsOverlayBoundary } from './docs-overlay-boundary.jsx';
+import { FitStage } from './fit-stage.jsx';
+
+/** The width a picture lays out at, so a well narrower than the card scales it instead of letting it hang out. */
+const STAGE_WIDTH = 424; // docs-literal
 
 /**
  * Shared live Spotlight demo for the Best practices DoDontPair blocks on
@@ -59,41 +63,43 @@ export const LiveSpotlight = ({
             );
 
     return (
-        <DocsOverlayBoundary fit={false} containHeight>
-            <SpotlightProvider>
-                <div
-                    className="sb-ds-centered-row"
-                    onPointerDownCapture={markInsideGesture}
-                    onMouseDownCapture={markInsideGesture}
-                    onClickCapture={markInsideGesture}
-                    onKeyDownCapture={markInsideGesture}
-                >
-                    <SpotlightTarget>
-                        <Button text={targetText} onClick={() => setIsOpen((open) => !open)} />
-                    </SpotlightTarget>
-                    <Spotlight
-                        headline={headline}
-                        stepCount={stepCount}
-                        open={isOpen}
-                        onOpenChange={(open) => {
-                            if (open) return;
-                            if (insideGestureRef.current) {
-                                insideGestureRef.current = false;
-                                setIsOpen(false);
-                            }
-                        }}
-                        secondaryAction={secondaryAction}
-                        primaryAction={(
-                            <SpotlightAction appearance="primary" onClick={() => setIsOpen(false)}>
-                                {primaryLabel}
-                            </SpotlightAction>
-                        )}
+        <FitStage width={STAGE_WIDTH} reflow={false}>
+            <DocsOverlayBoundary fit={false} containHeight>
+                <SpotlightProvider>
+                    <div
+                        className="sb-ds-centered-row"
+                        onPointerDownCapture={markInsideGesture}
+                        onMouseDownCapture={markInsideGesture}
+                        onClickCapture={markInsideGesture}
+                        onKeyDownCapture={markInsideGesture}
                     >
-                        {children}
-                    </Spotlight>
-                </div>
-            </SpotlightProvider>
-        </DocsOverlayBoundary>
+                        <SpotlightTarget>
+                            <Button text={targetText} onClick={() => setIsOpen((open) => !open)} />
+                        </SpotlightTarget>
+                        <Spotlight
+                            headline={headline}
+                            stepCount={stepCount}
+                            open={isOpen}
+                            onOpenChange={(open) => {
+                                if (open) return;
+                                if (insideGestureRef.current) {
+                                    insideGestureRef.current = false;
+                                    setIsOpen(false);
+                                }
+                            }}
+                            secondaryAction={secondaryAction}
+                            primaryAction={(
+                                <SpotlightAction appearance="primary" onClick={() => setIsOpen(false)}>
+                                    {primaryLabel}
+                                </SpotlightAction>
+                            )}
+                        >
+                            {children}
+                        </Spotlight>
+                    </div>
+                </SpotlightProvider>
+            </DocsOverlayBoundary>
+        </FitStage>
     );
 };
 

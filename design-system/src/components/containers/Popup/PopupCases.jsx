@@ -24,6 +24,9 @@ const open = (element) => holdPopupOpen(holdMenuOpen(element));
 /** The height of the stage a held-open menu has room in. Docs geometry, px. */
 const MENU_STAGE = 230; // docs-literal
 
+/** The width a held picture lays out at: a 4-col Popup, or a menu with a layer beside it, from the start of the bar. */
+const HELD_STAGE = 488; // docs-literal
+
 /** The height of the stage a form in a Popup has room in. Docs geometry, px. */
 const FORM_STAGE = 300; // docs-literal: the form's popup is about 190 px tall; the stage leaves room below it
 
@@ -51,17 +54,20 @@ export const CODE = showCode(examplesSource, [
 ]);
 
 /** A stage that holds the example's layer open inside its own box, with room under the trigger. */
-const Held = ({ side, height = MENU_STAGE, children }) => (
-    <PopupStage height={height} side={side}>
-        {(mount) => <OverlayContainer container={mount} boundary={null}>{children}</OverlayContainer>}
-    </PopupStage>
+const Held = ({ side, cut, height = MENU_STAGE, children }) => (
+    // One width for every well: a well narrower than it scales the picture, so the open layer stays inside.
+    <FitStage width={HELD_STAGE} reflow={false}>
+        <PopupStage height={height} side={side} cut={cut}>
+            {(mount) => <OverlayContainer container={mount} boundary={null}>{children}</OverlayContainer>}
+        </PopupStage>
+    </FitStage>
 );
 
 /** More sits at the end of the bar, so its menu aligns to its end edge and grows into the page. */
 export const EndAligned = () => <Held side="end">{open(Example.EndAligned())}</Held>;
 
 /** An end trigger with a start-aligned menu: it runs off the edge of the page. */
-export const StartAlignedAtEnd = () => <Held side="end">{open(Example.StartAlignedAtEnd())}</Held>;
+export const StartAlignedAtEnd = () => <Held side="end" cut>{open(Example.StartAlignedAtEnd())}</Held>;
 
 /** The Popup is at least as wide as the trigger it hangs off, so their edges line up. */
 export const AsWideAsTrigger = () => <Held>{open(Example.AsWideAsTrigger())}</Held>;
@@ -92,10 +98,7 @@ export const FieldsInModalCase = () => (
 
 /** A form placed inside a Popup closes on an outside click and loses edits. */
 export const FormInPopupCase = () => (
-    // The stage fills the well: in the example's centered column it would shrink to the trigger and clip the popup.
-    <div style={{ inlineSize: '100%' }}>
-        <Held height={FORM_STAGE}>{open(Example.FormInPopup())}</Held>
-    </div>
+    <Held height={FORM_STAGE}>{open(Example.FormInPopup())}</Held>
 );
 
 /** A string trigger becomes a real button, named by its own text. */
@@ -105,10 +108,10 @@ export const StringTriggerPopup = () => <Example.StringTriggerPopup />;
 export const DivTriggerPopup = () => <Example.DivTriggerPopup />;
 
 /** A short noun phrase for the title and one sentence for the body. */
-export const ShortPopupBody = () => <Held>{open(Example.ShortPopupBody())}</Held>;
+export const ShortPopupBody = () => <Held side="center">{open(Example.ShortPopupBody())}</Held>;
 
 /** A question for a title and a paragraph for a body. */
-export const LongPopupBody = () => <Held>{open(Example.LongPopupBody())}</Held>;
+export const LongPopupBody = () => <Held side="center">{open(Example.LongPopupBody())}</Held>;
 
 /** Says what is behind it. */
 export const DescriptivePopupTrigger = () => <Example.DescriptivePopupTrigger />;
