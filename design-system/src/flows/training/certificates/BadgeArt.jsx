@@ -19,15 +19,13 @@ const LOCKED_ART = { filter: 'grayscale(1)', opacity: 0.75 };
 /** One badge: the drawing on its tinted shield. The tint comes from tokens, so it follows the theme. */
 const BadgeArt = ({ id, size, alt = '', isLocked = false }) => (
     <span style={{ position: 'relative', display: 'inline-block', width: size, height: size }}>
-        <svg aria-hidden="true" viewBox="0 0 96 96" width={size} height={size} style={{ position: 'absolute', inset: 0 }}>
+        <svg aria-hidden="true" viewBox="0 0 96 96" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
             <path d={SHIELD} style={{ fill: tintFor(id), opacity: isLocked ? 0.6 : 1 }} />
         </svg>
         <img
             src={BADGE_ART[id]}
             alt={alt}
-            width={size}
-            height={size}
-            style={{ position: 'relative', display: 'block', ...(isLocked ? LOCKED_ART : null) }}
+            style={{ position: 'relative', display: 'block', width: '100%', height: '100%', ...(isLocked ? LOCKED_ART : null) }}
         />
     </span>
 );
@@ -35,8 +33,8 @@ const BadgeArt = ({ id, size, alt = '', isLocked = false }) => (
 BadgeArt.propTypes = {
     /** The milestone or skill area id, which names the art file. */
     id: PropTypes.string.isRequired,
-    /** Width and height in pixels. */
-    size: PropTypes.number.isRequired,
+    /** Width and height: pixels, or a CSS length. */
+    size: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
     /** The image's accessible name; empty when the name is written beside it. */
     alt: PropTypes.string,
     /** Not earned yet. */
