@@ -1,5 +1,5 @@
 import React from 'react';
-import { FigureScreen } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DialogFigure } from '@/storybook-docs/lib/dialog-figure.jsx';
 import { openModals } from '@/storybook-docs/lib/inline-modals.jsx';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { SCREEN } from './modalDemo.jsx';
@@ -75,19 +75,19 @@ export const DialogWidthMatchesContent = () => <AtWidth><Example.DialogWidthMatc
 export const DialogWidthTooWide = () => <AtWidth><Example.DialogWidthTooWide /></AtWidth>;
 
 /** Close stays on an informational dialog. */
-export const DialogWithCloseButton = () => <FigureScreen><Example.DialogWithCloseButton /></FigureScreen>;
+export const DialogWithCloseButton = () => <DialogFigure><Example.DialogWithCloseButton /></DialogFigure>;
 
 /** No way out of an informational dialog. */
-export const DialogWithoutCloseButton = () => <FigureScreen><Example.DialogWithoutCloseButton /></FigureScreen>;
+export const DialogWithoutCloseButton = () => <DialogFigure><Example.DialogWithoutCloseButton /></DialogFigure>;
 
 /** Dividers around a scrolling body. */
-export const DialogDividersScrolling = () => <FigureScreen short><Example.DialogDividersScrolling /></FigureScreen>;
+export const DialogDividersScrolling = () => <DialogFigure short><Example.DialogDividersScrolling /></DialogFigure>;
 
 /** Dividers around a short body. */
-export const DialogDividersShortBody = () => <FigureScreen short><Example.DialogDividersShortBody /></FigureScreen>;
+export const DialogDividersShortBody = () => <DialogFigure short><Example.DialogDividersShortBody /></DialogFigure>;
 
 /** A confirm dialog passes primaryButton for its decision. */
-export const DialogWithFooterAction = () => <FigureScreen><Example.DialogWithFooterAction /></FigureScreen>;
+export const DialogWithFooterAction = () => <DialogFigure><Example.DialogWithFooterAction /></DialogFigure>;
 
 /** A confirm dialog with no footer action. */
-export const DialogWithoutFooterAction = () => <FigureScreen><Example.DialogWithoutFooterAction /></FigureScreen>;
+export const DialogWithoutFooterAction = () => <DialogFigure><Example.DialogWithoutFooterAction /></DialogFigure>;

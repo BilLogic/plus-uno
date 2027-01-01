@@ -142,7 +142,8 @@ try {
           const usage = page.locator('.sb-ds-docs-tabs [role="tab"]', { hasText: /^Usage$/ });
           if (await usage.count()) {
             await usage.first().click();
-            await page.waitForSelector('.sb-ds-docs-tabs [role="tab"][aria-selected="true"]:text-is("Usage")', { timeout: 10_000 });
+            const open = usage.first().and(page.locator('[aria-selected="true"]'));
+            await open.waitFor({ timeout: 10_000 });
             await measure(`${id} (Usage tab)`);
           }
         } catch (err) {

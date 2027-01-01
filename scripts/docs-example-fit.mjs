@@ -215,7 +215,8 @@ export function measureScript() {
         if (boxShadow === 'none' || !shown(el)) continue;
         const clip = {};
         for (let a = el.parentElement; a && !a.matches('.sbdocs-content, body'); a = a.parentElement) {
-          if (componentClip(a, canvas)) continue;
+          // Past a component's own clip the shadow is already gone (a cropper's scrim), so the docs' clips no longer matter.
+          if (componentClip(a, canvas) && (getComputedStyle(a).overflowX !== 'visible' || getComputedStyle(a).overflowY !== 'visible')) break;
           const s = getComputedStyle(a);
           const x = s.overflowX !== 'visible';
           const y = s.overflowY !== 'visible';
