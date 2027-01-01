@@ -4,6 +4,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import Range from './Range';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Range',
@@ -17,7 +18,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Range, {
         children: {
             table: { disable: true },
         },
@@ -55,7 +56,7 @@ export default {
         defaultValue: { control: false, table: { disable: true, category: 'Development' } },
         onValueChange: { control: false, table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 export const Overview = () => {

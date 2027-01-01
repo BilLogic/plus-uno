@@ -76,7 +76,7 @@ export const figmaMeta = {
 <Meta of={LinkButtonStories} tags={['dev']} />
 
 <Title />
-A link button navigates to another page, site or place on a page, and looks like a button. It renders an anchor.
+A link button goes to another page, site or place on a page, and looks like a button.
 
 <DocsTabs of={LinkButtonStories}>
 
@@ -93,13 +93,13 @@ A link button navigates to another page, site or place on a page, and looks like
 
 ## Appearance and layout
 
-<ComponentExample of={LinkButtonStories.Overview} title="Default" description="Navigates, and looks like a button." />
+<ComponentExample of={LinkButtonStories.Overview} title="Default" description="Use it to go somewhere when the link needs button weight." />
 
-<ComponentExample of={LinkButtonStories.Appearances} title="Appearance" description="The same appearances as Button." />
+<ComponentExample of={LinkButtonStories.Appearances} title="Appearance" description="Use default, primary, subtle, warning, danger, discovery, AI, link or danger link, as on Button." />
 
-<ComponentExample of={LinkButtonStories.Spacing} title="Spacing" description="Default draws 32; compact draws 24." />
+<ComponentExample of={LinkButtonStories.Spacing} title="Spacing" description="Use default (32) in most places and compact (24) in inline toolbars." />
 
-<ComponentExample of={LinkButtonStories.WithIcons} title="Icons" description="An icon before, after, or on both sides of the label." />
+<ComponentExample of={LinkButtonStories.WithIcons} title="Icons" description="Put an icon before the label, after it, or on both sides." />
 
 </div>
 
@@ -107,7 +107,15 @@ A link button navigates to another page, site or place on a page, and looks like
 
 ## State
 
-<ComponentExample of={LinkButtonStories.Selected} title="Selected" description="Draws the selected role fill and sets aria-current." />
+<ComponentExample of={LinkButtonStories.Selected} title="Selected" description="A link to the current page shows as selected." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A press calls `onClick`. The link still goes to `href` unless the handler prevents it.
 
 </div>
 
@@ -115,7 +123,7 @@ A link button navigates to another page, site or place on a page, and looks like
 
 ## Overflow
 
-<ComponentExample of={LinkButtonStories.Overflow} title="Truncate" description="A label longer than its room ends in an ellipsis inside the link button." />
+<ComponentExample of={LinkButtonStories.Overflow} title="Truncate" description="A label longer than its room ends in an ellipsis inside the button." />
 
 </div>
 
@@ -142,6 +150,52 @@ A link button navigates to another page, site or place on a page, and looks like
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { LinkButton } from '@/components';
+
+<LinkButton href="/sessions" text="View sessions" />
+```
+
+- It renders an anchor (`<a>`).
+- `target="_blank"` adds `rel="noopener noreferrer"`.
+- `onClick` is called with the click event. The link still goes to `href` unless the handler prevents it.
+- `isSelected` sets `aria-current`.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Fill, label, icon</td><td>The same named tokens as Button for each appearance, with hovered and pressed steps.</td></tr>
+<tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
+<tr><td>Height</td><td>32: <code>--control-md</code>. 24: <code>--control-sm</code>.</td></tr>
+<tr><td>Radius</td><td>6: <code>--button-radius-default</code>. Compact 4: <code>--button-radius-compact</code>.</td></tr>
+<tr><td>Padding</td><td>12: <code>--pad-x-md</code>. Compact 8: <code>--pad-x-sm</code>.</td></tr>
+<tr><td>Icon-to-label gap</td><td>4: <code>--inline-sm</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -152,15 +206,12 @@ A link button navigates to another page, site or place on a page, and looks like
 
 Use `LinkButton` to open another page, site or section when the link needs the visual weight of a button.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an action on the current page, use `Button`.
-- For navigation shown as an icon alone, use `LinkIconButton`.
-- For a link inside a sentence or paragraph, use `Link`.
+<DoDontPair
+    doExample={<LinkButton href="#notes" text="Open session notes" />}
+    doCaption="Use a link button to go to the notes page."
+    dontExample={<LinkButton href="#notes" text="Delete session" />}
+    dontCaption="Don't use a link button to delete; that needs a Button."
+/>
 
 </div>
 
@@ -168,10 +219,10 @@ Use `LinkButton` to open another page, site or section when the link needs the v
 
 ## Parts
 
-1. **Container.** An anchor (`<a>`) drawn as a button: 32 high at default spacing and 24 at compact.
-2. **Icon before** (optional). A Font Awesome Free glyph at 16, before the label.
+1. **Container.** A link drawn as a button, 32 high at default spacing and 24 at compact.
+2. **Icon before** (optional). A Font Awesome Free glyph at 16.
 3. **Label.** Body/default at the medium weight. It names the destination.
-4. **Icon after** (optional). A Font Awesome Free glyph after the label: 16 for a content icon, 12 (`<Icon size={12} />`) for a trailing affordance such as `arrow-up-right-from-square` for an external link.
+4. **Icon after** (optional). A Font Awesome Free glyph. Use 16 for a content icon. Use 12 (`<Icon size={12} />`) for a trailing cue, such as `arrow-up-right-from-square` on an external link.
 
 ### Appearance
 
@@ -192,6 +243,9 @@ Use `LinkButton` to open another page, site or section when the link needs the v
 
 Default spacing suits most places. Use compact in inline toolbars. In a table row the row itself is the link: <DocsLink id="components-text-and-data-display-table">Table</DocsLink>.
 
+<details>
+<summary>States</summary>
+
 ### States
 
 A link button has no disabled or loading state.
@@ -208,19 +262,22 @@ A link button has no disabled or loading state.
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Fill, label, icon</td><td>The same named tokens as Button for each appearance, with hovered and pressed steps.</td></tr>
-<tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
-<tr><td>Height</td><td>32: <code>--control-md</code>. 24: <code>--control-sm</code>.</td></tr>
-<tr><td>Radius</td><td>6: <code>--button-radius-default</code>. Compact 4: <code>--button-radius-compact</code>.</td></tr>
-<tr><td>Padding</td><td>12: <code>--pad-x-md</code>. Compact 8: <code>--pad-x-sm</code>.</td></tr>
-<tr><td>Icon-to-label gap</td><td>4: <code>--inline-sm</code>.</td></tr>
+<tr><td>An action on the current page</td><td><code>Button</code></td></tr>
+<tr><td>Navigation shown as an icon alone</td><td><code>LinkIconButton</code></td></tr>
+<tr><td>A link inside a sentence or paragraph</td><td><code>Link</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -236,40 +293,33 @@ Leave a gap so neighboring link buttons read as separate targets.
 
 <DoDontPair
     doExample={<FigureRow><LinkButton href="#sessions" text="View sessions" /><LinkButton href="#students" text="View students" /></FigureRow>}
-    doCaption="A clear gap between link buttons."
+    doCaption="Leave a clear gap between link buttons."
     dontExample={<FigureRow gap="none"><LinkButton href="#sessions" text="View sessions" /><LinkButton href="#students" text="View students" /></FigureRow>}
-    dontCaption="Link buttons touching."
+    dontCaption="Don't let link buttons touch."
 />
 
 ### Use it to go somewhere, not to act.
 
-`LinkButton` renders an anchor so assistive technology announces a link. Actions that save, delete or submit belong on `Button`.
-
-<DoDontPair
-    doExample={<LinkButton href="#notes" text="Open session notes" />}
-    doCaption="Open session notes goes to the notes page."
-    dontExample={<LinkButton href="#notes" text="Delete session" />}
-    dontCaption="Delete session acts on the page, so it belongs on a button."
-/>
+Actions that save, delete or submit belong on `Button`. Screen readers announce `LinkButton` as a link.
 
 ### Let it hug its label.
 
-Keep the natural width. Reserve `shouldFitContainer` for narrow containers, such as a mobile sheet.
+Keep the natural width. Use `shouldFitContainer` only in narrow containers, such as a mobile sheet.
 
 <DoDontPair
     doExample={<LinkButton href="#sessions" text="View sessions" />}
-    doCaption="Natural width."
+    doCaption="Keep the natural width."
     dontExample={<LinkButton href="#sessions" text="View sessions" shouldFitContainer />}
-    dontCaption="Stretched across a wide row."
+    dontCaption="Don't stretch a link button across a wide row."
 />
 
 ### Align with the button group.
 
-Right-align in multi-step tasks; left-align on full-page forms and content-heavy screens. A Modal footer follows `FooterActions`, which puts a link in the leading slot on the left.
+Right-align in multi-step tasks. Left-align on full-page forms and content-heavy screens. A Modal footer follows `FooterActions`, which puts a link in the leading slot on the left.
 
 ### Let a `LinkButton` label longer than its room end in an ellipsis.
 
-The link keeps its height and never leaves its slot. A clipped label has no Tooltip, so shorten it; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The link keeps its height and never leaves its slot. A clipped label has no Tooltip, so shorten it. The full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -292,12 +342,16 @@ The link keeps its height and never leaves its slot. A clipped label has no Tool
 
 <div className="sb-ds-doc-section">
 
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Accessibility
 
-- Renders an `<a>` element so assistive technology announces a link and browser link shortcuts work.
-- Has no disabled state. A disabled link leaves the tab order and does not say why; omit unavailable links or use validation and error messages, and never attach a tooltip to a disabled control.
-- `target="_blank"` adds `rel="noopener noreferrer"`; indicate the new tab in the label or with an external-link icon.
-- The focus ring is 2px in `--ds-border-focused`. Never remove it.
+- **A real link.** Screen readers announce a link, and browser link shortcuts work.
+- **No disabled state.** A disabled link leaves the tab order and does not say why. Omit an unavailable link, or use validation and error messages. Never attach a tooltip to a disabled control.
+- **New tab.** Say so in the label or with an external-link icon.
+- **Focus.** The ring is 2px in `--ds-border-focused`. Never remove it.
 
 </div>
 

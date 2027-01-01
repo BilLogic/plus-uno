@@ -67,9 +67,9 @@ A choice grid asks one question of several things at once, as a matrix of radios
 
 ## Selection type
 
-<ComponentExample of={ChoiceGridStories.Overview} title="Radio" description="One selected column per row." />
+<ComponentExample of={ChoiceGridStories.Overview} title="Radio" description="Use radios for one selected column per row." />
 
-<ComponentExample of={ChoiceGridStories.Variants} title="Radio and checkbox" description="Radio allows one answer per row; checkbox allows several." />
+<ComponentExample of={ChoiceGridStories.Variants} title="Radio and checkbox" description="Use radios for one answer per row, and checkboxes for several." />
 
 </div>
 
@@ -77,9 +77,9 @@ A choice grid asks one question of several things at once, as a matrix of radios
 
 ## Layout
 
-<ComponentExample of={ChoiceGridStories.Layout} title="Rows" description="Several rows against the same column headers." />
+<ComponentExample of={ChoiceGridStories.Layout} title="Rows" description="Ask several rows against the same column headers." />
 
-<ComponentExample of={ChoiceGridStories.Size} title="Size" description={<><code>size</code> sets the option-label font (12, 14 or 16) and the control width that goes with it (10, 12 or 12). Unset keeps the default.</>} />
+<ComponentExample of={ChoiceGridStories.Size} title="Size" description={<>Use <code>size</code> 12, 14 or 16 to set the option-label font, with a control 10, 12 or 12 wide; unset keeps the default.</>} />
 
 </div>
 
@@ -87,26 +87,27 @@ A choice grid asks one question of several things at once, as a matrix of radios
 
 ## State
 
-<ComponentExample of={ChoiceGridStories.Unselected} title="Unselected" description="The resting cells." />
+<ComponentExample of={ChoiceGridStories.Unselected} title="Unselected" description="The cells rest like this before anyone answers." />
 
 <ComponentExample of={ChoiceGridStories.Selected} title="Selected" description="The chosen cell holds the selected bold fill." />
 
-<ComponentExample of={ChoiceGridStories.ReadOnly} title="Read-only" description="The answers show and stay in the tab order, and clicking a cell changes nothing." />
+<ComponentExample of={ChoiceGridStories.ReadOnly} title="Read-only" description="Answers show and stay in the tab order, and clicking a cell changes nothing." />
 
-<ComponentExample of={ChoiceGridStories.Disabled} title="Disabled" description="The whole grid takes the disabled fill. Cells leave the tab order." />
+<ComponentExample of={ChoiceGridStories.Disabled} title="Disabled" description="The whole grid takes the disabled fill, and cells leave the tab order." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The hovered input fill and a brand edge on the cell under the pointer.
-- **Focused.** A 2px ring on the focused cell, for keyboard focus only.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Choosing or clearing a cell calls `onValueChange`.
 
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Overflow
-
-When the columns do not fit, the grid scrolls sideways inside its own well, and the page does not. The row labels stay at the start edge while the choices move under them, so each choice stays beside the question it answers. The choices fade out beside the labels, and at the end edge while more columns lie past it. A choice reached with the keyboard comes to rest clear of the labels and both fades. When the labels leave no room for a choice beside them, as in a very narrow grid, they scroll away with the choices. A grid that fits has none of this.
 
 <ComponentExample of={ChoiceGridStories.Overflow} title="Wrap" description="A row label longer than its column takes more lines, and the grid stays inside its well." />
 
@@ -135,56 +136,24 @@ When the columns do not fit, the grid scrolls sideways inside its own well, and 
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `ChoiceGrid` when the same question is asked of several items at once, as a matrix with the answer scale in the column headers and one subject per row.
+```jsx
+import { ChoiceGrid } from '@/components';
 
-It is fully controlled: `value` is `{ rowId: columnId }` in `radio` mode and `{ rowId: { columnId: boolean } }` in `checkbox` mode, and the component holds no state of its own.
+<ChoiceGrid type="radio" rows={rows} columns={columns} value={answers} onValueChange={setAnswers} />
+```
 
-</div>
+`ChoiceGrid` is fully controlled and holds no state of its own. In `radio` mode `value` is `{ rowId: columnId }`. In `checkbox` mode it is `{ rowId: { columnId: boolean } }`.
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a single question with mutually exclusive answers, use `RadioGroup`.
-- For a single question with multi-select answers, use `CheckboxGroup`.
-- For displaying rows and columns of read-only data, use `Table`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Column headers.** The answer scale. They name every cell in their column.
-2. **Row labels.** The subject of each row. They name every cell in their row.
-3. **Cells.** A real Radio or Checkbox, centered, with no visible label of its own.
-4. **Row-header corner.** Empty on purpose; it carries a visually hidden "Row".
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Each cell shows its Radio or Checkbox at rest, unselected.</td></tr>
-<tr><td>Hovered</td><td>As the Radio or Checkbox in the cell: the input hovered fill and a brand edge.</td></tr>
-<tr><td>Pressed</td><td>No step of its own. The hovered look holds while the pointer is down.</td></tr>
-<tr><td>Focused</td><td>As the control in the cell: a 2px ring in <code>--ds-border-focused</code>.</td></tr>
-<tr><td>Selected</td><td>As the control in the cell: a Checkbox fills and shows its check, and a Radio shows its ring and dot.</td></tr>
-<tr><td>Read-only</td><td>Full contrast, cells stay in the tab order with <code>aria-readonly</code>; changes are ignored.</td></tr>
-<tr><td>Disabled</td><td>Cells take the disabled fill and edge and leave the tab order; header text uses a solid muted token, not opacity.</td></tr>
-<tr><td>Invalid</td><td>Not drawn by the grid. Put the message above it and mark the question there.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -198,6 +167,82 @@ It is fully controlled: `value` is `{ rowId: columnId }` in `radio` mode and `{ 
 <tr><td>Corner</td><td><code>--table-radius</code>.</td></tr>
 <tr><td>Text</td><td><code>--ds-text</code>, body default, or the label font <code>size</code> picks.</td></tr>
 <tr><td>Control</td><td><code>--checkbox-control-size</code>, or <code>--choice-grid-control-size-10</code> and <code>-12</code> through <code>size</code>. A selected Radio’s dot is <code>--radio-dot-size</code>, or <code>--choice-grid-dot-size-10</code> and <code>-12</code> to match.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ChoiceGrid` for asking the same question about several items at once, as a matrix. The answer scale sits in the column headers, with one subject per row.
+
+<DoDontPair
+    doExample={<div><p>How often did each happen?</p><ChoiceGrid type="radio" rows={scaleRows} columns={scaleColumns} value={{ punctuality: 'often', preparation: 'sometimes' }} onValueChange={() => {}} /></div>}
+    doCaption="Put a question that every row answers above the grid."
+    dontExample={<div><ChoiceGrid type="radio" rows={scaleRows} columns={scaleColumns} value={{ punctuality: 'often', preparation: 'sometimes' }} onValueChange={() => {}} /></div>}
+    dontCaption="Don't leave out the question; nothing says what the scale measures."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Column headers.** The answer scale. They name every cell in their column.
+2. **Row labels.** The subject of each row. They name every cell in their row.
+3. **Cells.** A real Radio or Checkbox, centered, with no visible label of its own.
+4. **Row-header corner.** Empty on purpose; it carries a visually hidden "Row".
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Each cell shows its Radio or Checkbox at rest, unselected.</td></tr>
+<tr><td>Hovered</td><td>As the Radio or Checkbox in the cell: the input hovered fill and a brand edge.</td></tr>
+<tr><td>Pressed</td><td>No step of its own. The hovered look holds while the pointer is down.</td></tr>
+<tr><td>Focused</td><td>As the control in the cell: a 2px ring in <code>--ds-border-focused</code>, for keyboard focus only.</td></tr>
+<tr><td>Selected</td><td>As the control in the cell: a Checkbox fills and shows its check, and a Radio shows its ring and dot.</td></tr>
+<tr><td>Read-only</td><td>Full contrast, cells stay in the tab order with <code>aria-readonly</code>; changes are ignored.</td></tr>
+<tr><td>Disabled</td><td>Cells take the disabled fill and edge and leave the tab order; header text uses a solid muted token, not opacity.</td></tr>
+<tr><td>Invalid</td><td>Not drawn by the grid. Put the message above it and mark the question there.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A single question with mutually exclusive answers</td><td><code>RadioGroup</code></td></tr>
+<tr><td>A single question with multi-select answers</td><td><code>CheckboxGroup</code></td></tr>
+<tr><td>Rows and columns of read-only data</td><td><code>Table</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -219,24 +264,19 @@ It is fully controlled: `value` is `{ rowId: columnId }` in `radio` mode and `{ 
             onValueChange={(next) => setV(next)} />
 ```
 
-In checkbox mode the merge copies the top level and the row it changes, so the `value` you passed in is left as it was and can be compared against the next one.
+In checkbox mode the merge copies the top level and the changed row. The `value` you passed in stays as it was, so you can compare it with the next one.
 
 ### A radio row cannot be unanswered again.
 
-Selecting a column always sets it; there is no path back to "not answered". If that state is meaningful, add a column for it. "Not applicable" as a real option is better than a row the user cannot clear.
+Selecting a column always sets it; there is no path back to "not answered". If that state matters, add a column for it. A real "Not applicable" option beats a row people cannot clear.
 
 ### Keep the grid small.
 
-Every checkbox is a tab stop, so a six-by-five checkbox grid is thirty of them; a radio row is one. Past that size, ask the questions one at a time with `CheckboxGroup` or `RadioGroup`.
+Every checkbox is a tab stop, so a six-by-five checkbox grid has thirty. A radio row is one. Past that size, ask the questions one at a time with `CheckboxGroup` or `RadioGroup`.
 
 ### Give the grid a question above it.
 
-<DoDontPair
-    doExample={<div><p>How often did each happen?</p><ChoiceGrid type="radio" rows={scaleRows} columns={scaleColumns} value={{ punctuality: 'often', preparation: 'sometimes' }} onValueChange={() => {}} /></div>}
-    doCaption="A question above the grid that every row answers."
-    dontExample={<div><ChoiceGrid type="radio" rows={scaleRows} columns={scaleColumns} value={{ punctuality: 'often', preparation: 'sometimes' }} onValueChange={() => {}} /></div>}
-    dontCaption="The same grid with no question: nothing says what the scale measures."
-/>
+Write one question that every row answers, so people know what the scale measures.
 
 ### Use radios for one answer per row.
 
@@ -244,9 +284,9 @@ The control type tells people how many answers a row takes.
 
 <DoDontPair
     doExample={<ChoiceGrid type="radio" rows={sessionRows} columns={sessionColumns} value={{ monday: 'morning', tuesday: 'evening' }} onValueChange={() => {}} />}
-    doCaption="Radios, for one preferred time each day."
+    doCaption="Use radios for one preferred time each day."
     dontExample={<ChoiceGrid type="checkbox" rows={sessionRows} columns={sessionColumns} value={{ monday: { morning: true }, tuesday: { evening: true } }} onValueChange={() => {}} />}
-    dontCaption="Checkboxes for the same single-answer rows."
+    dontCaption="Don't use checkboxes for single-answer rows."
 />
 
 ### Use checkboxes for several answers per row.
@@ -255,20 +295,20 @@ Checkboxes signal that a row accepts more than one answer.
 
 <DoDontPair
     doExample={<ChoiceGrid type="checkbox" rows={toolRows} columns={toolColumns} value={{ maya: { zoom: true, docs: true }, sam: { slack: true } }} onValueChange={() => {}} />}
-    doCaption="Checkboxes, for every tool each tutor uses."
+    doCaption="Use checkboxes for every tool each tutor uses."
     dontExample={<ChoiceGrid type="radio" rows={toolRows} columns={toolColumns} value={{ maya: 'zoom', sam: 'slack' }} onValueChange={() => {}} />}
-    dontCaption="Radios, where several tools apply to a row."
+    dontCaption="Don't use radios where several tools apply to a row."
 />
 
 ### Keep one size per grid.
 
-Mixed control sizes make a grid hard to scan. `size` is set per grid, so grids that sit together in one form share it too.
+Mixed control sizes make a grid hard to scan. `size` is set per grid, so give grids in one form the same size.
 
 <DoDontPair
     doExample={<FigureStack><ChoiceGrid type="radio" size={14} rows={sessionRows} columns={sessionColumns} value={{ monday: 'morning' }} onValueChange={() => {}} /><ChoiceGrid type="radio" size={14} rows={scaleRows} columns={scaleColumns} value={{ punctuality: 'often' }} onValueChange={() => {}} /></FigureStack>}
-    doCaption={<>One size (<code>{'size={14}'}</code>) across both grids.</>}
+    doCaption={<>Use one size, <code>{'size={14}'}</code>, across both grids.</>}
     dontExample={<FigureStack><ChoiceGrid type="radio" size={14} rows={sessionRows} columns={sessionColumns} value={{ monday: 'morning' }} onValueChange={() => {}} /><ChoiceGrid type="radio" size={12} rows={scaleRows} columns={scaleColumns} value={{ punctuality: 'often' }} onValueChange={() => {}} /></FigureStack>}
-    dontCaption={<>A <code>{'size={12}'}</code> grid under a <code>{'size={14}'}</code> grid.</>}
+    dontCaption={<>Don't put a <code>{'size={12}'}</code> grid under a <code>{'size={14}'}</code> grid.</>}
 />
 
 ### Let a `ChoiceGrid` row label longer than its column wrap.
@@ -299,12 +339,23 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 
 ## Accessibility
 
-- **Every cell is named by its row and its column.** Each input carries `aria-labelledby` pointing at both the row label and the column header, so it is announced as "Punctuality, Often" rather than as an unnamed radio in a table.
-- **Every cell is the real control.** Cells render Checkbox and Radio, so focus, states and read-only behave as they do anywhere else.
-- **Radio rows are grouped per row.** Each row's inputs share a `name` built from the grid's id and the row's id, which makes one answer per row and arrow-key movement along it. With no `id` or `name` the grid generates its own base, so two grids on a page never share ids or radio groups.
-- **The grid itself has no name.** There is no caption and no `aria-label` on the table. Put the question above it as a heading, and describe the scale in the column headers. To name the grid, pass `aria-label` or `aria-labelledby`: a screen reader hears it while the grid scrolls, or "Choice grid" without one.
-- **The row-header column is empty on purpose.** It carries a visually hidden "Row" so the header row is not a blank cell.
-- **On a narrow screen this is a wide table.** The grid scrolls sideways inside itself when its columns need more room than the screen has. The row labels stay at the start edge while the choices move under them, so each choice stays beside the question it answers; when they leave no room for a choice, they scroll away with the choices. Tab goes to the choices. When they are disabled the grid is one tab stop instead, only while it scrolls, and the arrow keys scroll it.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Goes to the choices. With disabled choices, a scrolling grid is one tab stop instead.</td></tr>
+<tr><td>Arrow keys</td><td>Move along a radio row. On a disabled scrolling grid, they scroll it.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Cell names.** Each input carries `aria-labelledby` pointing at its row label and column header. A screen reader says "Punctuality, Often", not an unnamed radio in a table.
+- **Real controls.** Cells render Checkbox and Radio, so focus, states and read-only behave as they do anywhere else.
+- **Radio rows.** Each row's inputs share a `name` built from the grid's id and the row's id. That gives one answer per row and arrow-key movement along it.
+- **Unique ids.** With no `id` or `name`, the grid generates its own base. Two grids on a page never share ids or radio groups.
+- **Grid name.** The table has no caption and no `aria-label`. Put the question above it as a heading, and describe the scale in the column headers. To name the grid, pass `aria-label` or `aria-labelledby`. A screen reader hears it while the grid scrolls, or "Choice grid" without one.
+- **Row-header column.** It is empty on purpose and carries a visually hidden "Row", so the header row has no blank cell.
+- **Narrow screens.** This is a wide table. When the columns do not fit, the grid scrolls sideways inside its own well, and the page does not. Row labels stay at the start edge while choices move under them, so each choice stays beside its question. The choices fade out beside the labels, and at the end edge while more columns lie past it. A choice reached with the keyboard comes to rest clear of the labels and both fades. In a very narrow grid with no room for a choice, the labels scroll away with the choices. A grid that fits has none of this.
 
 </div>
 

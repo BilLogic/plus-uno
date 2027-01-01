@@ -4,6 +4,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import LinkIconButton from './LinkIconButton';
 import { ICON_BUTTON_APPEARANCES } from '@/components';
 import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inline-xl)', alignItems: 'center' };
 const title = (name) => name.charAt(0).toUpperCase() + name.slice(1);
@@ -16,7 +17,7 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(LinkIconButton, {
         href: { control: 'text', table: { category: 'Content' } },
         icon: { control: 'text', table: { category: 'Content' } },
         label: { control: 'text', table: { category: 'Content' } },
@@ -24,7 +25,7 @@ export default {
         spacing: { control: 'inline-radio', options: ['default', 'compact'], table: { category: 'Design' } },
         shape: { control: 'inline-radio', options: ['default', 'circle'], table: { category: 'Design' } },
         onClick: { table: { disable: true } },
-    },
+    }),
     args: { href: '#help', icon: 'circle-question', label: 'Open Help Center', appearance: 'default', spacing: 'default', shape: 'default' },
 };
 

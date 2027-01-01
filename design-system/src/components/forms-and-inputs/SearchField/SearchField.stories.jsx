@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import SearchField, { SearchFieldAction } from './SearchField';
 import { Button } from '@/components';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_TUTOR, expectNoSilentClip, expectInsideWell, expectTrailingKept, expectReachableByFocus } from '../../_internal/overflowPlays';
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', alignItems: 'flex-start' };
 const SCOPES = [
@@ -14,7 +15,7 @@ export default {
     component: SearchField,
     tags: ['!dev', '!autodocs', 'new'],
     parameters: { docs: { toc: { title: 'On this page' } } },
-    argTypes: {
+    argTypes: groupArgTypes(SearchField, {
         placeholder: { control: 'text', table: { category: 'Content' } },
         mode: { control: 'inline-radio', options: ['active', 'basic', 'focused'], table: { category: 'Behavior' } },
         spacing: { control: 'inline-radio', options: ['default', 'compact'], table: { category: 'Design' } },
@@ -22,7 +23,7 @@ export default {
         isLoading: { control: 'boolean', table: { category: 'Behavior' } },
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         onValueChange: { table: { disable: true } },
-    },
+    }),
     args: { placeholder: 'Search students', spacing: 'default', mode: 'active' },
 };
 

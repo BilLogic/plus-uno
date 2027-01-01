@@ -80,7 +80,7 @@ export const colorTokens = [
 
 ## Types
 
-Choose one of two Frame types for every app page, shown here in browser windows. Browser chrome frames full pages only: a Frame-rooted screen draws in a browser window, and a Section, Card, Table or any other block draws bare. See <DocsLink id="components-containers-overview">Containers and patterns</DocsLink> for how filled Frames become Screens and Flows.
+Every app page uses one of two Frame types. A browser window frames full pages only. A Section, Card, Table or other block draws bare. See <DocsLink id="components-containers-overview">Containers and patterns</DocsLink> to learn how filled Frames become Screens and Flows.
 
 <TypeGrid wide>
 <TypeCard of={FrameStories.TypeDefault} to="#default-frame" title="Default" stage={1440}>Pages people move among: the Sidebar, the Page, and the AI panel as its own region on the right.</TypeCard>
@@ -104,9 +104,9 @@ The default type at 1440 with the AI panel docked.
 <ComponentExample of={FrameStories.AnatomyDefault} />
 
 1. **Sidebar.** 240 wide, docked from 1024, with the toggle ending its logo row.
-2. **Header row.** The Page's first row, the top band (36 high, y 24 to 60) the Sidebar's logo row shares, so both centers sit at y 42: the breadcrumb, once a person has drilled into a record.
-3. **Content.** The Page's content box: no corner radius, a 24 pad, and a 12-column grid capped at 1232 (864 at reading width, no cap at full width).
-4. **Panel area.** A Frame region on the right, 320 to 640 and opening at 400, with its splitter on the left hairline. It holds the AI panel or a Details Panel: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
+2. **Header row.** The Page's first row shows the breadcrumb, once a person drills into a record. It is the top band (36 high, y 24 to 60), level with the Sidebar's logo row. Both centers sit at y 42.
+3. **Content.** The Page's content box has no corner radius, a 24 pad and a 12-column grid. The grid caps at 1232, or 864 at reading width. Full width has no cap.
+4. **Panel area.** A region on the right for the AI panel or a Details Panel. It is 320 to 640 wide, opens at 400 and has its splitter on the left hairline. See <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
 
 </div>
 
@@ -114,16 +114,9 @@ The default type at 1440 with the AI panel docked.
 
 ## Multi-step task
 
-A task with several steps runs in the Sidebar's inner mode on a default Frame. A one-screen task stays a <DocsLink id="components-containers-modal">Modal</DocsLink>. When a long task takes over the Sidebar: see <DocsLink id="patterns-navigation">Navigation</DocsLink>.
+<ComponentExample of={FrameStories.LayoutMultiStepTask} title="Five steps, in the inner sidebar" description="A task with several steps runs in the inner sidebar, with one row for each step." />
 
-<ComponentExample of={FrameStories.LayoutMultiStepTask} title="Five steps, in the inner sidebar" description="The steps are the rows. Done steps tick and stay pressable; steps past your answers are off. Save and exit sits at the left edge with the link look; Back and Next sit in the right half of the footer, as FooterActions' filled buttons." />
-
-1. **Back.** The inner sidebar's first row names the area the task came from and returns to the main Sidebar. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back.
-2. **Steps.** Text-only rows, one noun each. The current step is marked, answered steps carry a tick, and steps past your answers are disabled. A disabled step stays in the tab order, so its Tooltip gives the reason on hover and on keyboard focus: <DocsLink id="patterns-states-disabled">Disabled</DocsLink>.
-3. **Page.** The task's name as the page's one h1; under it, when the task is about one record, which one, in full and the same on every step; then the step's body at reading width, 864, centered.
-4. **Footer**, fixed along the bottom, 52 high under its hairline (`--frame-footer-height`), or taller when a label does not fit and its actions stack. Save and exit sits at the left edge: a `Button` with the link look, because it saves. Back (Default), then Next (Primary; Finish on the last step) take the right half. Both are FooterActions' filled buttons at default spacing, 32 high (`--control-md`), not the 48 of a Modal or Panel footer, on the footer rule from <DocsLink id="patterns-common-actions">Common actions</DocsLink>. The first step has no Back.
-
-<ComponentExample of={FrameStories.LayoutMultiStepTaskLeaves} title="Leaving" description="Save and exit keeps the answers and leaves. Back in the inner sidebar returns to the main Sidebar." />
+<ComponentExample of={FrameStories.LayoutMultiStepTaskLeaves} title="Leaving" description="To leave a task, Save and exit keeps the answers, and Back returns to the main Sidebar." />
 
 </div>
 
@@ -131,7 +124,9 @@ A task with several steps runs in the Sidebar's inner mode on a default Frame. A
 
 ## Width behavior
 
-The Frame lays itself out from its own width, so from 768 up the content never drops under 720. Under 768 the content takes the width there is, and wraps or stacks. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it. Drag the width to see the Sidebar and the AI panel dock, close and float. The panel's widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
+From 768 up, the content never drops under 720. Under 768, the content takes the width there is, and wraps or stacks. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable). In code, the Frame measures its own width, and no token holds this value.
+
+Drag the width to see the Sidebar and the AI panel dock, close and float. For the panel's widths, see <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
 
 <DocsInteractivePlayground of={FrameStories.ResponsiveWidth} description="The width control sets the Frame's own width, with the AI panel open." />
 
@@ -141,17 +136,61 @@ The Frame lays itself out from its own width, so from 768 up the content never d
 
 ## Key states
 
-<ComponentExample of={FrameStories.KeyPanelCollapsesSidebar} title="AI panel collapses the Sidebar, 1200" description="The Sidebar, a 400 AI panel and 720 of content cannot all fit, so the Sidebar collapses and the toggle moves to the Page's top left. It comes back when the panel closes." />
+<ComponentExample of={FrameStories.KeyPanelCollapsesSidebar} title="AI panel collapses the Sidebar, 1200" description="When the Sidebar, a 400 AI panel and 720 of content cannot fit, the Sidebar collapses until the panel closes." />
 
-<ComponentExample of={FrameStories.KeyUnder1024} title="Under 1024" description="The Sidebar never docks: opened by hand it floats over the Page. The panel floats too, and one layer is open at a time." />
+<ComponentExample of={FrameStories.KeyUnder1024} title="Under 1024" description="The Sidebar never docks, so it and the panel float over the Page, one at a time." />
 
-The Frame has no banner slot. Where a system banner goes: <DocsLink id="patterns-notifications">Notifications</DocsLink>.
+The Frame has no banner slot. To place a system banner, see <DocsLink id="patterns-notifications">Notifications</DocsLink>.
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Sizes
+## Events
+
+`onPanelOpenChange` runs whenever the Panel opens or closes.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Motion
+
+<MotionSection component="Frame" tier="container" />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { PageHeader, Sidebar, Frame, Page } from '@/components';
+
+<Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>
+    <Page header={<PageHeader title="Sessions" />} />
+</Frame>
+```
+
+- Every default Frame passes `sidebar={<Sidebar user activeId />}`. The Sidebar brings the app's navigation itself, so a brief that names none still gets it.
+- `user` is `tutor` or `supervisor`. `activeId` is the row of the page's area. Only the bare type has no Sidebar.
+- The Frame lays itself out from its own width, not the window's, through one layout resolver.
+- Changing `areaKey` starts a new page, faded in from its top. Set it from the first render or never, because adding or removing it rebuilds the page.
+- Anything inside the Frame opens the Panel through `usePanelControl()`.
+- Everything inside the Frame, overlays included, reads the page's width through `usePageNarrow()` from `@/lib/pageWidth`. It is true under 768 and false outside a Frame. Tabs takes its narrow form from it.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
 
 Lengths are in pixels. Where the layout mode changes a value, the columns read Medium (768), Large (1024) and X-Large (1440).
 
@@ -195,23 +234,9 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
     </tbody>
 </DocsTable>
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Motion
-
-<MotionSection component="Frame" tier="container" />
+</details>
 
 </div>
-
-</div>
-
-</DocsTab>
-
-<DocsTab tab="code">
-
-<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
@@ -247,28 +272,53 @@ Lengths are in pixels. Where the layout mode changes a value, the columns read M
 
 ## Usage
 
-Use Frame for every page of the app. It owns the frame sizes and the Sidebar's behavior, so a page passes the Sidebar, its breadcrumb and its content.
+Use `Frame` for every page of the app, including a multi-step task. It owns the frame sizes and the Sidebar's behavior. A page passes the Sidebar, its breadcrumb and its content.
 
-Every default Frame passes `sidebar={<Sidebar user activeId />}`. The Sidebar brings the app's navigation itself, so a brief that names none still gets it. `user` is `tutor` or `supervisor`; `activeId` is the row of the page's area. Only the bare type has no Sidebar.
+<DoDontPair
+    doExample={<MultiStepInnerSidebar />}
+    doFullSize="?path=/story/components-containers-frame--full-size-multi-step-inner-sidebar"
+    doCode={CODE.MultiStepInnerSidebar}
+    doCaption="The steps as rows in the inner sidebar; the Page holds only the task."
+    dontExample={<MultiStepStepsInPage />}
+    dontFullSize="?path=/story/components-containers-frame--full-size-multi-step-steps-in-page"
+    dontCode={CODE.MultiStepStepsInPage}
+    dontCaption="The steps drawn again inside the Page: two lists for one task."
+/>
 
-```jsx
-import { PageHeader, Sidebar, Frame, Page } from '@/components';
+### Sidebar
 
-<Frame sidebar={<Sidebar user="supervisor" activeId="admin-sessions" />}>
-    <Page header={<PageHeader title="Sessions" />} />
-</Frame>
-```
+- Below its docking width, a Sidebar opened by hand floats over the Page. It closes on a pick, an outside press or Escape.
+- With a menu open in the Sidebar, the first press closes only the menu.
+- Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page, with no Blanket.
+- Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
+- When the Sidebar, a 400 AI panel and 720 of content cannot all fit, the Sidebar collapses. Its toggle moves to the Page's top left. The Sidebar comes back when the panel closes.
+- A narrow Frame holds one layer open at a time. Opening the Sidebar closes the panel, and opening the panel closes the Sidebar.
+- Opening a Modal closes a peeking or floating Sidebar. A docked Sidebar stays.
+- While a Modal is open, the Sidebar does not peek. Escape closes the Modal only, and the panel stays open under its Blanket.
 
-The Frame lays itself out from its own width, not the window's, through one layout resolver:
+### The open page stays
 
-- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on a pick, an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
-- **The open page stays.** The page is never rebuilt when the window narrows or widens, or when the Sidebar docks, floats or closes: what a person typed, their focus and their scroll position stay. Changing `areaKey` is what starts a new page, faded in from its top. Give a page an `areaKey` from the start or not at all, since adding or removing it rebuilds the page.
-- **Panel area.** It opens from anything inside the Frame through `usePanelControl()`. What docks there, and at which widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
-- **Page width.** Everything inside the Frame, overlays included, reads the page's width through `usePageNarrow()` from `@/lib/pageWidth`: true under 768, false outside a Frame. Tabs takes its narrow form from it.
-- **Narrow Frames** hold one layer open at a time: opening the Sidebar closes the panel, and opening the panel closes the Sidebar.
-- **Modals.** Opening a Modal closes a peeking or floating Sidebar, and a docked Sidebar stays. While a Modal is open the Sidebar does not peek, and Escape closes the Modal only. A Modal leaves the panel open under its Blanket.
+The page is never rebuilt when the window narrows or widens, or when the Sidebar docks, floats or closes. Typed text, focus and scroll position stay.
 
-A docked panel meets the Page at a hairline. From 1024 up a splitter resizes the panel from 320 to 640; a docked one stops where the content would drop under 720. Escape cancels a resize and leaves the panel open. The width and whether the panel is open are kept for the tab.
+### Panel area
+
+A docked panel meets the Page at a hairline. From 1024 up, a splitter resizes the panel from 320 to 640. A docked panel stops where the content would drop under 720. Escape cancels a resize and leaves the panel open. The tab keeps the panel's width and whether it is open.
+
+For what docks and at which widths, see <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
+
+### Multi-step task
+
+A task with several steps runs in the Sidebar's inner mode on a default Frame. A one-screen task stays a <DocsLink id="components-containers-modal">Modal</DocsLink>. For a long task that takes over the Sidebar, see <DocsLink id="patterns-navigation">Navigation</DocsLink>.
+
+1. **Back.** The inner sidebar's first row names the area the task came from. It returns to the main Sidebar. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back.
+2. **Steps.** Text-only rows, one noun each. The current step is marked and answered steps carry a tick. Done steps stay pressable.
+3. **Steps past your answers** are disabled. They stay in the tab order, so a Tooltip gives the reason on hover and keyboard focus: <DocsLink id="patterns-states-disabled">Disabled</DocsLink>.
+4. **Page.** The task's name is the page's one h1. When the task is about one record, its full name sits under it, the same on every step. The step's body follows at reading width, 864, centered.
+5. **Footer.** Fixed along the bottom, 52 high under its hairline (`--frame-footer-height`). It grows when a label does not fit and its actions stack.
+    - Save and exit sits at the left edge, as a `Button` with the link look, because it saves.
+    - Back (Default), then Next (Primary) take the right half. Next reads Finish on the last step.
+    - Both are FooterActions' filled buttons at default spacing, 32 high (`--control-md`), not the 48 of a Modal or Panel footer.
+    - The footer follows <DocsLink id="patterns-common-actions">Common actions</DocsLink>. The first step has no Back.
 
 </div>
 
@@ -276,9 +326,16 @@ A docked panel meets the Page at a hairline. From 1024 up a splitter resizes the
 
 ## Alternatives
 
-- For a bare fill and elevation, use `Page`.
-- For a region inside the content, use `Section`.
-- For a short task that keeps the page in view behind it, use `Modal`. A multi-step task runs in the Sidebar's inner mode.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A bare fill and elevation</td><td><code>Page</code></td></tr>
+<tr><td>A region inside the content</td><td><code>Section</code></td></tr>
+<tr><td>A short task that keeps the page in view behind it</td><td><code>Modal</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -292,27 +349,18 @@ A docked panel meets the Page at a hairline. From 1024 up a splitter resizes the
 
 The steps are the Sidebar's rows, so the Page holds only the task.
 
-<DoDontPair
-    doExample={<MultiStepInnerSidebar />}
-    doFullSize="?path=/story/components-containers-frame--full-size-multi-step-inner-sidebar"
-    doCode={CODE.MultiStepInnerSidebar}
-    doCaption="The steps as rows in the inner sidebar; the Page holds only the task."
-    dontExample={<MultiStepStepsInPage />}
-    dontFullSize="?path=/story/components-containers-frame--full-size-multi-step-steps-in-page"
-    dontCode={CODE.MultiStepStepsInPage}
-    dontCaption="The steps drawn again inside the Page: two lists for one task."
-/>
 
 ### Put Save and exit, Back and Next in the footer, with no Cancel.
 
 <RuleTag kind="review" />
 
-The footer is fixed along the bottom, with its actions in one row. When a label does not fit, they stack and the footer grows: Save and exit on its own row, then Back and Next. The footer holds only Save and exit, Back and the primary Next, and the first step has no Back.
+The footer holds only Save and exit, Back and the primary Next, in one row. When a label does not fit, they stack: Save and exit on its own row, then Back and Next.
 
-- **Leaving keeps every answer,** and the task opens again where the person left. The page above the task holds the answers, never the step. Saving, Saved or Didn't save shows beside Save and exit.
+- **Leaving keeps every answer.** The task opens again where the person left. The page above the task holds the answers, never the step.
+- **Show save status** (Saving, Saved or Didn't save) beside Save and exit.
 - **Next marks what is missing,** as a submit does. Steps and Finish follow the answers given.
 - **A new step opens at its top** with focus on its title. Give each step's Next its own `key`, so the rest of a double press reaches nothing.
-- **In a finished task,** the last button says where it goes: "Back to lessons". While editing a submitted one, each step's main button is "Save changes" and returns to what was submitted.
+- **In a finished task,** the last button says where it goes: "Back to lessons". While editing a submitted task, each step's main button is "Save changes". It returns to what was submitted.
 
 <DoDontPair
     doExample={<BarInOrder />}
@@ -327,7 +375,7 @@ The footer is fixed along the bottom, with its actions in one row. When a label 
 
 <RuleTag kind="review" />
 
-Sign-in, errors and welcome have one job and no account yet, so the Frame carries no Sidebar, header row or Panel.
+Give sign-in, errors and welcome no Sidebar, header row or Panel. They have one job and no account yet.
 
 <DoDontPair
     doExample={<BareColumn />}
@@ -344,7 +392,7 @@ Sign-in, errors and welcome have one job and no account yet, so the Frame carrie
 
 <RuleTag kind="review" />
 
-The header row is the breadcrumb, shown only after drilling into a record; area pages and multi-step tasks have none. A page's title is the PageHeader at the top of the Page, its one h1; a page that is one form takes its title from its page-level Section header instead, by <DocsLink id="patterns-forms">Forms</DocsLink>.
+The header row shows the breadcrumb only after drilling into a record. Area pages and multi-step tasks have none. The PageHeader at the top of the Page is the page's title, its one h1. A page that is one form takes its title from its page-level Section header instead. See <DocsLink id="patterns-forms">Forms</DocsLink>.
 
 Elevation and fills follow <DocsLink id="foundations-visual-elevation-usage">Elevation</DocsLink>.
 
@@ -372,17 +420,32 @@ Elevation and fills follow <DocsLink id="foundations-visual-elevation-usage">Ele
 
 ## Accessibility
 
-- **Picking a page or area closes a floating Sidebar** and puts focus on the
-  page. A docked Sidebar stays.
-- The Page is the `main` landmark, and the `nav` inside the Sidebar is the navigation landmark. Pass `contentAs="div"` when the page supplies its own `main`.
-- The toggle is a button. Open, it ends the Sidebar's logo row as "Close sidebar"; closed, it sits at the Page's top left as "Open sidebar". It reports whether the Sidebar is showing and announces its shortcut, Ctrl+[ (Cmd+[ on a Mac).
-- Ctrl+[ leaves focus where the person was working while the Sidebar docks or closes. A floating Sidebar takes focus as it opens, and gives it back when it closes. After a press on a toggle, focus goes to the toggle that is left.
-- A peeking or floating Sidebar closes on Escape, and focus returns to the toggle, or to the page when Ctrl+[ opened it from there. A Tooltip showing in it doesn't use up the press. A menu, popup or inline detail the user opened closes on the first press, and the Sidebar or Panel on the next.
-- Escape from inside the Panel closes the Panel. Anywhere else it closes a floating Sidebar, or a floating Panel when no Sidebar floats.
-- The Panel is a landmark named by `panelLabel`, after the Page in reading order. The AI panel focuses its prompt field when it opens, except when it was already open as the Frame mounted. Where focus goes, and when a Panel keeps Tab inside it: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › Accessibility</a>.
-- A page that scrolls but holds nothing to focus is itself a tab stop, so a keyboard can scroll it. It draws the focus ring inside its edge, and gives the stop up as soon as the page holds a control.
-- The splitter is a vertical separator named "Resize panel" that reports its width. The left arrow widens the panel by 16 and the right arrow narrows it, 64 with Shift; Home and End go to the narrowest and the widest. Escape during a drag, or while one of these keys is held, puts the width back and keeps the panel open. Once the pointer or key is up, the width stays and Escape closes the panel.
-- A multi-step task's steps are a list named "Steps" in the Sidebar's navigation; the current step is marked, a done step is named "Done", and an off step takes focus but can't be pressed. The footer's buttons follow the body in the tab order.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Ctrl+[ (Cmd+[ on a Mac)</td><td>Closes a docked Sidebar or opens a collapsed one. Focus stays where the person was working.</td></tr>
+<tr><td>Escape inside the Panel</td><td>Closes the Panel.</td></tr>
+<tr><td>Escape elsewhere</td><td>Closes a floating Sidebar, or a floating Panel when no Sidebar floats.</td></tr>
+<tr><td>Left and right arrows on the splitter</td><td>Left widens the panel by 16, right narrows it. With Shift, the step is 64.</td></tr>
+<tr><td>Home and End on the splitter</td><td>Go to the narrowest and widest panel.</td></tr>
+<tr><td>Escape while dragging or holding a resize key</td><td>Puts the width back and keeps the panel open.</td></tr>
+</tbody>
+</DocsTable>
+
+After the pointer or key is up, the new width stays and Escape closes the panel.
+
+- **Landmarks.** The Page is the `main` landmark, and the `nav` inside the Sidebar is the navigation landmark. Pass `contentAs="div"` when the page supplies its own `main`.
+- **Toggle.** Open, it ends the Sidebar's logo row as "Close sidebar". Closed, it sits at the Page's top left as "Open sidebar". It reports whether the Sidebar shows and announces its shortcut.
+- **Picking a page or area** closes a floating Sidebar and focuses the page. A docked Sidebar stays.
+- **Focus.** A floating Sidebar takes focus as it opens and gives it back on close. After a press on a toggle, focus goes to the toggle that is left.
+- **Closing with Escape.** A peeking or floating Sidebar returns focus to the toggle, or to the page when Ctrl+[ opened it from there. A Tooltip showing in it does not use up the press.
+- **Layers.** A menu, popup or inline detail the person opened closes on the first press. The Sidebar or Panel closes on the next.
+- **Panel.** It is a landmark named by `panelLabel`, after the Page in reading order. The AI panel focuses its prompt field when it opens, unless it was already open as the Frame mounted. For focus and Tab, see <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › Accessibility</a>.
+- **Scrolling.** A page that scrolls but holds nothing to focus is a tab stop, with a focus ring inside its edge. It gives up the stop once the page holds a control.
+- **Splitter.** It is a vertical separator named "Resize panel" that reports its width.
+- **Multi-step steps.** They are a list named "Steps" in the Sidebar's navigation. The current step is marked, a done step is named "Done", and an off step takes focus but can't be pressed. The footer's buttons follow the body in the tab order.
 
 </div>
 

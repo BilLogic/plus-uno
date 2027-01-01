@@ -49,13 +49,13 @@ A range lets a person choose a value, or a start and an end, between a minimum a
 
 ## Content
 
-<ComponentExample of={RangeStories.Labels} title="Label" description="The label sits above the slider. A hidden label still names it." />
+<ComponentExample of={RangeStories.Labels} title="Label" description="Put the label above the slider; a hidden label still names it." />
 
-<ComponentExample of={RangeStories.Positions} title="Position" description="The handle at the start, the middle and the end of the span." />
+<ComponentExample of={RangeStories.Positions} title="Position" description="The handle sits anywhere from the start to the end of the span." />
 
-<ComponentExample of={RangeStories.TwoHandles} title="Two handles" description="Pass two numbers. The label names the pair and thumbLabels name each handle." />
+<ComponentExample of={RangeStories.TwoHandles} title="Two handles" description={<>Pass two numbers for a start and an end; the label names the pair and <code>thumbLabels</code> each handle.</>} />
 
-<ComponentExample of={RangeStories.Strip} title="Strip" description="A tall track with bar handles, for picking part of a recording or a timeline." />
+<ComponentExample of={RangeStories.Strip} title="Strip" description={<>Use <code>strip</code>, a tall track with bar handles, to pick part of a recording or timeline.</>} />
 
 </div>
 
@@ -64,15 +64,17 @@ A range lets a person choose a value, or a start and an end, between a minimum a
 
 ## State
 
-<ComponentExample of={RangeStories.Rest} title="Rest" description="The track fills with the selected bold fill from the start to the handle." />
+<ComponentExample of={RangeStories.Rest} title="Rest" description="The track fills with the selected bold color from the start to the handle." />
 
-<ComponentExample of={RangeStories.DisabledState} title="Disabled" description="The disabled fill on the track and handle. The slider leaves the tab order." />
+<ComponentExample of={RangeStories.DisabledState} title="Disabled" description="A disabled slider is muted and leaves the tab order." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The handle steps to the hovered selected bold fill.
-- **Pressed.** While the handle is held it reads the same as hover.
-- **Focused.** A 2px ring, 2px off the handle, for keyboard focus only.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Moving a handle calls `onValueChange` with `(value, details)`.
 
 </div>
 
@@ -99,51 +101,22 @@ A range lets a person choose a value, or a start and an end, between a minimum a
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Range` when an approximate value between a minimum and maximum is enough, such as a zoom level or volume. Avoid it for exact numbers, non-numeric choices, or spans under four steps or over a hundred steps.
+```jsx
+import { Range } from '@/components';
 
-</div>
+<Range label="Zoom" defaultValue={40} onValueChange={setZoom} />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an exact numeric value, use `TextField` with `type="number"`.
-- For a five-point satisfaction score, use `Rating`.
-- For a choice among a few discrete options, use `RadioGroup` or `Select`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Label.** 12/16 text directly above the slider, aligned left. It names the slider.
-2. **Track.** A 4 line showing the span. It fills with the selected bold fill from the start to the handle.
-3. **Handle.** A 20 circle that the person moves along the track to change the value. Two handles when the value is two numbers; a full-height bar with `appearance="strip"`.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The track fills with <code>--ds-background-selected-bold</code> from the start to the handle.</td></tr>
-<tr><td>Hovered</td><td>The handle takes <code>--ds-background-selected-bold-hovered</code>.</td></tr>
-<tr><td>Pressed</td><td>While the handle is dragged it reads the same as hovered.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the handle, for keyboard focus only.</td></tr>
-<tr><td>Disabled</td><td>Track and fill take <code>--ds-background-disabled</code>; the handle takes <code>--ds-icon-disabled</code> with no shadow, and the label <code>--ds-text-disabled</code>. Out of the tab order.</td></tr>
-<tr><td>Invalid, read-only</td><td>Not drawn. A range always holds a value, so there is nothing to mark invalid.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -157,8 +130,85 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 <tr><td>Corner</td><td><code>--radius-full</code> on track, fill and handle.</td></tr>
 <tr><td>Hit area</td><td><code>--control-md</code> (32), the whole row.</td></tr>
 <tr><td>Label</td><td><code>--body-sm</code> in <code>--ds-text</code>; gap <code>--stack-sm</code>.</td></tr>
+<tr><td>Hovered handle</td><td><code>--ds-background-selected-bold-hovered</code>.</td></tr>
+<tr><td>Focus ring</td><td>2px <code>--ds-border-focused</code>.</td></tr>
+<tr><td>Disabled</td><td>Track and fill <code>--ds-background-disabled</code>; handle <code>--ds-icon-disabled</code>; label <code>--ds-text-disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Range` when an approximate value between a minimum and maximum is enough, such as zoom or volume. Avoid it for exact numbers and non-numeric choices. Avoid spans under four steps or over a hundred steps.
+
+<DoDontPair
+    doExample={<div><Range label="Zoom" defaultValue={40} /></div>}
+    doCaption="Show the label above the slider so it names it."
+    dontExample={<div><Range label="Zoom" showLabel={false} defaultValue={40} /></div>}
+    dontCaption="Don't hide the label when nothing else names the slider."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>An exact numeric value</td><td><code>TextField</code> with <code>type="number"</code></td></tr>
+<tr><td>A five-point satisfaction score</td><td><code>Rating</code></td></tr>
+<tr><td>A choice among a few discrete options</td><td><code>RadioGroup</code> or <code>Select</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label.** 12/16 text directly above the slider, aligned left. It names the slider.
+2. **Track.** A 4 line showing the span. It fills with the selected bold fill from the start to the handle.
+3. **Handle.** A 20 circle that the person moves along the track to change the value. Two handles when the value is two numbers; a full-height bar with `appearance="strip"`.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The track fills with the selected bold color from the start to the handle.</td></tr>
+<tr><td>Hovered</td><td>The handle steps to the hovered selected bold color.</td></tr>
+<tr><td>Pressed</td><td>A dragged handle looks the same as hovered.</td></tr>
+<tr><td>Focused</td><td>A 2px ring, 2px off the handle, for keyboard focus only.</td></tr>
+<tr><td>Disabled</td><td>The track, fill, handle and label are muted, the handle loses its shadow, and the slider leaves the tab order.</td></tr>
+<tr><td>Invalid, read-only</td><td>Not drawn. A range always holds a value, so there is nothing to mark invalid.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
 
 </div>
 
@@ -170,16 +220,9 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 
 Keep it short and aligned left. Show it unless the layout already names the slider.
 
-<DoDontPair
-    doExample={<div><Range label="Zoom" defaultValue={40} /></div>}
-    doCaption="The label sits above the slider and names it."
-    dontExample={<div><Range label="Zoom" showLabel={false} defaultValue={40} /></div>}
-    dontCaption="The label is hidden, so nothing on screen names the slider."
-/>
-
 ### Read the numeric value from the first argument of `onValueChange`.
 
-`onValueChange(value, details)` passes the new number, or the pair, first; `details.event` is the event that moved it and `details.thumb` the handle.
+`onValueChange(value, details)` passes the new number, or the pair, first. `details.event` is the event that moved it, and `details.thumb` is the handle.
 
 ### In a left-to-right layout the lowest value is on the left.
 
@@ -213,8 +256,19 @@ If the slider needs explaining, put one line of helper text under it rather than
 
 ## Accessibility
 
-- **Label every slider.** `label` names the input; `showLabel={false}` visually hides the text while keeping the accessible name.
-- **Keyboard.** Arrow keys step by `step`; `Page Up` and `Page Down` move by ten steps; `Home` and `End` jump to `min` and `max`. Focus is a 2px ring on `--ds-border-focused`, 2px off the handle; pointer focus draws none.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move by <code>step</code>.</td></tr>
+<tr><td><code>Page Up</code>, <code>Page Down</code></td><td>Move by ten steps.</td></tr>
+<tr><td><code>Home</code>, <code>End</code></td><td>Jump to <code>min</code> or <code>max</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Label every slider.** `label` names the input. `showLabel={false}` hides the text but keeps the accessible name.
+- **Focus.** A 2px ring, 2px off the handle. Pointer focus draws none.
 - **Do not use a range where precision matters.** Offer a text field beside it, or use one instead.
 
 </div>

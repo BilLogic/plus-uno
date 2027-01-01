@@ -32,7 +32,7 @@ export const figmaMeta = {
 <Meta of={ToggleStories} tags={['dev']} />
 
 <Title />
-A button that stays pressed until it is pressed again.
+A toggle is a button that stays pressed until it is pressed again. People use it to turn something on in place.
 
 <DocsTabs of={ToggleStories}>
 
@@ -49,9 +49,9 @@ A button that stays pressed until it is pressed again.
 
 ## Content
 
-<ComponentExample of={ToggleStories.Overview} title="Label" description="The label names what the button turns on, and stays the same while it is pressed." />
+<ComponentExample of={ToggleStories.Overview} title="Label" description="Use a label to name what the button turns on." />
 
-<ComponentExample of={ToggleStories.IconOnly} title="Icon only" description="The accessible name comes from aria-label. Add a title so the name shows on hover." />
+<ComponentExample of={ToggleStories.IconOnly} title="Icon only" description="Use an icon alone when the icon is enough to say what turns on." />
 
 </div>
 
@@ -59,9 +59,9 @@ A button that stays pressed until it is pressed again.
 
 ## Appearance
 
-<ComponentExample of={ToggleStories.Appearances} title="Appearances" description="Default has a fill at rest. Subtle has none, for toolbars. Both take the selected fill while pressed." />
+<ComponentExample of={ToggleStories.Appearances} title="Appearances" description="Use default, with a fill at rest, or subtle, with none, for toolbars; both take the selected fill while pressed." />
 
-<ComponentExample of={ToggleStories.Spacing} title="Spacing" description="Default is 32 high. Compact is 24." />
+<ComponentExample of={ToggleStories.Spacing} title="Spacing" description="Pick default spacing for a 32 button, or compact for 24." />
 
 </div>
 
@@ -69,7 +69,15 @@ A button that stays pressed until it is pressed again.
 
 ## State
 
-<ComponentExample of={ToggleStories.Disabled} title="Disabled" description="It keeps the state it had, pressed or not, and leaves the tab order. A pressed one keeps an edge: Pinned note and Italic are on." />
+<ComponentExample of={ToggleStories.Disabled} title="Disabled" description="The button cannot be used but keeps its pressed or unpressed state, so Pinned note and Italic still show on." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A press that changes the state calls `onPressedChange`. The click also calls `onClick`.
 
 </div>
 
@@ -95,8 +103,46 @@ A button that stays pressed until it is pressed again.
 
 <DocsInteractivePlayground
     of={ToggleStories.Interactive}
-    description="Use the table below to change props."
+    description="Change props in the table below."
 />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Toggle } from '@/components';
+
+<Toggle text="Pin" iconBefore="thumbtack" pressed={isPinned} onPressedChange={setPinned} />
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Height</td><td>32: <code>--control-md</code>. Compact 24: <code>--control-sm</code>.</td></tr>
+<tr><td>Fill</td><td><code>--ds-background-neutral</code>, or <code>--ds-background-neutral-subtle</code> for subtle. Pressed: <code>--ds-background-selected</code>.</td></tr>
+<tr><td>Label and icon, pressed</td><td><code>--ds-text-selected</code> and <code>--ds-icon-selected</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
 
 </div>
 
@@ -112,22 +158,14 @@ A button that stays pressed until it is pressed again.
 
 ## Usage
 
-Use `Toggle` for something a person turns on in place and can turn off with the same button, such as Bold in an editor or Pin on a note. The page keeps showing that it is on.
+Use `Toggle` for an option people turn on and off with one button, such as Bold or Pin. It works in place, as in an editor or on a note, and the page keeps showing that it is on.
 
-```jsx
-<Toggle text="Pin" iconBefore="thumbtack" pressed={isPinned} onPressedChange={setPinned} />
-```
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a setting such as email reminders, use `Switch`.
-- For toggles that belong together, use `ToggleGroup`.
-- For changing how the same content is shown, use `SegmentedControl`.
-- For an action that does not stay on, use `Button`.
+<DoDontPair
+    doExample={<Toggle text="Pin" iconBefore="thumbtack" defaultPressed />}
+    doCaption="Keep the label Pin while it is pressed."
+    dontExample={<Toggle text="Unpin" iconBefore="thumbtack" defaultPressed />}
+    dontCaption="Don't switch to Unpin; it reads as an action not yet taken."
+/>
 
 </div>
 
@@ -139,6 +177,9 @@ Use `Toggle` for something a person turns on in place and can turn off with the 
 2. **Label.** Names what the button turns on.
 3. **Icon.** Optional, before or after the label, or on its own.
 
+<details>
+<summary>States</summary>
+
 ### States
 
 <DocsTable>
@@ -146,7 +187,7 @@ Use `Toggle` for something a person turns on in place and can turn off with the 
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Pressed</td><td>The selected fill, a 1px <code>--ds-border-selected</code> edge, and the selected label and icon. Sets <code>aria-pressed="true"</code>.</td></tr>
+<tr><td>Pressed</td><td>The selected fill, a 1px <code>--ds-border-selected</code> edge, and the selected label and icon.</td></tr>
 <tr><td>Hovered, held</td><td>The next step of the fill it has, pressed or not.</td></tr>
 <tr><td>Focused</td><td>A 2px ring outside the container, for keyboard focus only.</td></tr>
 <tr><td>Disabled</td><td>The disabled fill and ink. The button leaves the tab order.</td></tr>
@@ -154,16 +195,24 @@ Use `Toggle` for something a person turns on in place and can turn off with the 
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Height</td><td>32: <code>--control-md</code>. Compact 24: <code>--control-sm</code>.</td></tr>
-<tr><td>Fill</td><td><code>--ds-background-neutral</code>, or <code>--ds-background-neutral-subtle</code> for subtle. Pressed: <code>--ds-background-selected</code>.</td></tr>
-<tr><td>Label and icon, pressed</td><td><code>--ds-text-selected</code> and <code>--ds-icon-selected</code>.</td></tr>
+<tr><td>A setting such as email reminders</td><td><code>Switch</code></td></tr>
+<tr><td>Toggles that belong together</td><td><code>ToggleGroup</code></td></tr>
+<tr><td>A change to how the same content is shown</td><td><code>SegmentedControl</code></td></tr>
+<tr><td>An action that does not stay on</td><td><code>Button</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -175,23 +224,19 @@ Use `Toggle` for something a person turns on in place and can turn off with the 
 
 ### Use Toggle for a button and Switch for a setting.
 
+Show an on or off setting as a switch, so people can see its state.
+
 <DoDontPair
     doExample={<Switch label="Email reminders" defaultChecked />}
-    doCaption="Email reminders is a setting, so it is a Switch."
+    doCaption="Use a Switch for email reminders, which is a setting."
     dontExample={<Toggle text="Email reminders" defaultPressed />}
-    dontCaption="A pressed button does not say whether the reminders are on."
+    dontCaption="Don't use a pressed button; it does not say whether reminders are on."
 />
 
 ### Keep the label the same while it is pressed.
 
-The pressed look already says it is on. A label that changes says it twice, and a screen reader would announce "Unpin, pressed".
+The pressed look already says it is on. A changing label says it twice. A screen reader would announce "Unpin, pressed".
 
-<DoDontPair
-    doExample={<Toggle text="Pin" iconBefore="thumbtack" defaultPressed />}
-    doCaption="Pin, pressed."
-    dontExample={<Toggle text="Unpin" iconBefore="thumbtack" defaultPressed />}
-    dontCaption="Unpin reads as an action that has not happened yet."
-/>
 
 ### Name an icon-only toggle.
 

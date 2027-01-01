@@ -37,7 +37,7 @@ export const figmaMeta = {
 <Meta of={OneTimeCodeStories} tags={['dev']} />
 
 <Title />
-Separate boxes for a short code sent by email or text.
+A one-time code field shows separate boxes for a short code. People type or paste the code sent by email or text.
 
 <DocsTabs of={OneTimeCodeStories}>
 
@@ -52,11 +52,19 @@ Separate boxes for a short code sent by email or text.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={OneTimeCodeStories.InUse} title="Email verification" description="Use it to verify an email, with a 6-digit code, a resend link and a primary button." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Size and layout
 
-<ComponentExample of={OneTimeCodeStories.FourDigits} title="Four digits" description="Any length other than six sits in one even row with no dash." />
+<ComponentExample of={OneTimeCodeStories.FourDigits} title="Four digits" description="Use it for any length other than six, in one even row with no dash." />
 
-<ComponentExample of={OneTimeCodeStories.Narrow} title="Narrow space" description="Boxes shrink evenly inside tight containers without overflowing." />
+<ComponentExample of={OneTimeCodeStories.Narrow} title="Narrow space" description="In a tight container, the boxes shrink evenly without overflowing." />
 
 </div>
 
@@ -64,28 +72,28 @@ Separate boxes for a short code sent by email or text.
 
 ## State
 
-<ComponentExample of={OneTimeCodeStories.Empty} title="Empty" description="At rest with six boxes split by a dash." />
+<ComponentExample of={OneTimeCodeStories.Empty} title="Empty" description="Before typing, six boxes sit split by a dash." />
 
-<ComponentExample of={OneTimeCodeStories.Full} title="Full" description="Every box holds one digit." />
+<ComponentExample of={OneTimeCodeStories.Full} title="Full" description="After the last digit, every box holds one." />
 
-<ComponentExample of={OneTimeCodeStories.Checking} title="Checking" description="Keeps the digits visible and focused while waiting for the server." />
+<ComponentExample of={OneTimeCodeStories.Checking} title="Checking" description="While the server checks, the digits stay visible and focused." />
 
-<ComponentExample of={OneTimeCodeStories.WrongCode} title="Invalid" description="Danger border and message when the code is wrong or incomplete." />
+<ComponentExample of={OneTimeCodeStories.WrongCode} title="Invalid" description="A wrong or incomplete code draws a danger border and message." />
 
-<ComponentExample of={OneTimeCodeStories.Disabled} title="Disabled" description="Boxes in the disabled colors, which ignore typing and do not submit." />
+<ComponentExample of={OneTimeCodeStories.Disabled} title="Disabled" description="When unavailable, the boxes use disabled colors, ignore typing and do not submit." />
 
 ### Hover, press and focus
 
-- **Focused.** Draws the focus ring around the box taking the next digit.
-- **Hovered.** Highlights every box border together when hovered.
+- **Focused.** A focus ring marks the box taking the next digit.
+- **Hovered.** Every box border highlights together.
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={OneTimeCodeStories.InUse} title="Email verification" description="A 6-digit code inside a card with a way to resend and a primary button." />
+`onValueChange` runs when the digits change. `onValueCommit` runs when every box is full.
 
 </div>
 
@@ -112,98 +120,18 @@ Separate boxes for a short code sent by email or text.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
-
-No PLUS screen uses `OneTimeCode` yet: people log in with Google or Clever. Use it when a screen needs to confirm an email address or phone number with a short numeric code sent to the person.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an ID or any other text that is not a code sent to the person, use `TextField`.
-- For a password, use `TextField` with `type="password"`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Label** (`label`). Names the field above the boxes.
-2. **Boxes** (`maxLength`). One box per digit, all backed by a single input.
-3. **Dash.** A short separator between the two groups of three on a 6-digit code.
-4. **Status** (`isLoading`). Shows a spinner and `loadingLabel` beside the boxes while checking.
-5. **Message** (`caption` or `errorMessage`). Standing help or an error message below the boxes.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Input background with the default input border.</td></tr>
-<tr><td>Hovered</td><td>Every box border changes to the focused border color.</td></tr>
-<tr><td>Focused</td><td>The box taking the next digit shows the focus ring, and an empty active box shows a steady caret.</td></tr>
-<tr><td>Checking</td><td>Boxes switch to the neutral background, edits pause, and the spinner with Checking appears beside them.</td></tr>
-<tr><td>Invalid</td><td>Every box border and the active focus ring use the danger border color, and the message is announced when it appears.</td></tr>
-<tr><td>Disabled</td><td>Boxes use the disabled background, border, and text colors, and the input ignores edits.</td></tr>
-</tbody>
-</DocsTable>
-
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Box size</td><td><code>--control-lg</code></td></tr>
-<tr><td>Box radius</td><td><code>--radius-control-lg</code></td></tr>
-<tr><td>Box border and fill (rest)</td><td><code>--border-width-default</code>, <code>--ds-border-input</code>, <code>--ds-background-input</code></td></tr>
-<tr><td>Box text</td><td><code>--body-default</code>, <code>--body-default-tracking</code>, <code>--ds-text</code></td></tr>
-<tr><td>Gap between boxes</td><td><code>--inline-md</code></td></tr>
-<tr><td>Dash</td><td><code>--inline-md</code>, <code>--border-width-selected</code>, <code>--ds-icon-disabled</code></td></tr>
-<tr><td>Hovered border</td><td><code>--ds-border-focused</code></td></tr>
-<tr><td>Invalid border and ring</td><td><code>--ds-border-danger</code></td></tr>
-<tr><td>Disabled fill, border, text</td><td><code>--ds-background-disabled</code>, <code>--ds-border-disabled</code>, <code>--ds-text-disabled</code></td></tr>
-<tr><td>Checking fill and text</td><td><code>--ds-background-neutral</code>, <code>--body-default</code>, <code>--ds-text-subtle</code>, <code>--inline-xl</code>, <code>--inline-md</code></td></tr>
-<tr><td>Row wrap gap</td><td><code>--stack-md</code>, <code>--inline-xl</code></td></tr>
-<tr><td>Border and fill transition</td><td><code>--ds-motion-appearance-fast-duration</code>, <code>--ds-motion-appearance-fast</code></td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Best practices
-
-### Check the code as soon as it is full.
-
-Use `onValueCommit` to verify the code right away, and still keep a submit button so people can retry or submit manually.
-
-### Keep the digits when a code is wrong.
-
-Leave the entered digits in the boxes after an error so people can compare what they typed and fix a single digit.
-
-### Offer a way to send a new code.
-
-Include a link or button near the field to resend the code when an email or text takes too long or expires.
-
-### Tell people where the code went.
-
-Name the email address or phone number above the field so people know which inbox or device to check.
+## Setup
 
 ```jsx
+import { useState } from 'react';
+import { OneTimeCode } from '@/components';
+
 const [code, setCode] = useState('');
 const [isLoading, setIsLoading] = useState(false);
 const [invalid, setInvalid] = useState(false);
@@ -230,6 +158,121 @@ const handleCommit = async (nextCode) => {
 />
 ```
 
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Box size</td><td><code>--control-lg</code></td></tr>
+<tr><td>Box radius</td><td><code>--radius-control-lg</code></td></tr>
+<tr><td>Box border and fill (rest)</td><td><code>--border-width-default</code>, <code>--ds-border-input</code>, <code>--ds-background-input</code></td></tr>
+<tr><td>Box text</td><td><code>--body-default</code>, <code>--body-default-tracking</code>, <code>--ds-text</code></td></tr>
+<tr><td>Gap between boxes</td><td><code>--inline-md</code></td></tr>
+<tr><td>Dash</td><td><code>--inline-md</code>, <code>--border-width-selected</code>, <code>--ds-icon-disabled</code></td></tr>
+<tr><td>Hovered border</td><td><code>--ds-border-focused</code></td></tr>
+<tr><td>Invalid border and ring</td><td><code>--ds-border-danger</code></td></tr>
+<tr><td>Disabled fill, border, text</td><td><code>--ds-background-disabled</code>, <code>--ds-border-disabled</code>, <code>--ds-text-disabled</code></td></tr>
+<tr><td>Checking fill and text</td><td><code>--ds-background-neutral</code>, <code>--body-default</code>, <code>--ds-text-subtle</code>, <code>--inline-xl</code>, <code>--inline-md</code></td></tr>
+<tr><td>Row wrap gap</td><td><code>--stack-md</code>, <code>--inline-xl</code></td></tr>
+<tr><td>Border and fill transition</td><td><code>--ds-motion-appearance-fast-duration</code>, <code>--ds-motion-appearance-fast</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `OneTimeCode` for a short numeric code sent to confirm an email address or phone number. No PLUS screen uses it yet, because people log in with Google or Clever.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Label** (`label`). Names the field above the boxes.
+2. **Boxes** (`maxLength`). One box per digit, all backed by a single input.
+3. **Dash.** A short separator between the two groups of three on a 6-digit code.
+4. **Status** (`isLoading`). Shows a spinner and `loadingLabel` beside the boxes while checking.
+5. **Message** (`caption` or `errorMessage`). Standing help or an error message below the boxes.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Input background with the default input border.</td></tr>
+<tr><td>Hovered</td><td>Every box border changes to the focused border color.</td></tr>
+<tr><td>Focused</td><td>The box taking the next digit shows the focus ring, and an empty active box shows a steady caret.</td></tr>
+<tr><td>Checking</td><td>Boxes switch to the neutral background, edits pause, and the spinner with Checking appears beside them.</td></tr>
+<tr><td>Invalid</td><td>Every box border and the active focus ring use the danger border color, and the message is announced when it appears.</td></tr>
+<tr><td>Disabled</td><td>Boxes use the disabled background, border, and text colors, and the input ignores edits.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>An ID or other text that is not a code sent to the person</td><td><code>TextField</code></td></tr>
+<tr><td>A password</td><td><code>TextField</code> with <code>type="password"</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Best practices
+
+### Check the code as soon as it is full.
+
+Verify with `onValueCommit` right away. Keep a submit button, so people can retry or submit themselves.
+
+### Keep the digits when a code is wrong.
+
+Leave the digits in the boxes after an error. People compare what they typed and fix one digit.
+
+### Offer a way to send a new code.
+
+Put a resend link or button near the field. Use it when an email or text is slow or expires.
+
+### Tell people where the code went.
+
+Name the email address or phone number above the field. People then know which inbox or device to check.
+
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -252,12 +295,22 @@ const handleCommit = async (nextCode) => {
 
 ## Accessibility
 
-- **One field for a screen reader, not six.** One real input sits over the decorative boxes so screen readers announce a single code field instead of six separate inputs.
-- **Full keyboard movement.** Supports Backspace, left and right arrows, Home, and End to move through digits and replace them.
-- **Paste cleanup.** Pasting a code with a dash or spaces strips separators and fills the boxes in order.
-- **Mobile autofill and keypad.** Uses one-time-code autofill and a numeric input mode so phones offer the incoming code and show the number keyboard.
-- **Live status and focus.** Checking and errors are announced through live regions, and focus stays on the field while checking so keyboard users do not lose their place.
-- **The digits stay private.** An AI assistant can fill or clear the code, and never reads the digits a person typed.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Backspace</td><td>Moves back through the digits to replace them.</td></tr>
+<tr><td>Left or Right arrow</td><td>Moves one digit.</td></tr>
+<tr><td>Home or End</td><td>Moves to the first or last digit.</td></tr>
+</tbody>
+</DocsTable>
+
+- **One field for a screen reader.** One real input sits over the decorative boxes, so it is announced as one code field, not six.
+- **Paste cleanup.** A pasted code loses its dashes or spaces and fills the boxes in order.
+- **Autofill and keypad.** One-time-code autofill and numeric input mode let phones offer the code and show number keys.
+- **Live status and focus.** Live regions announce checking and errors. Focus stays on the field while checking.
+- **Private digits.** An AI assistant can fill or clear the code, and never reads typed digits.
 
 </div>
 

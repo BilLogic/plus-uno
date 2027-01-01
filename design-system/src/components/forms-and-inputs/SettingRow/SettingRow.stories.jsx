@@ -4,6 +4,7 @@ import { px, probe, tokenColor, tokenLength } from '@/storybook-docs/lib/style-p
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import { Button, Flag, FlagGroup, Select, StatusTag, Switch } from '@/components';
 import SettingRow from './SettingRow';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_SENTENCE, LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -36,7 +37,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(SettingRow, {
         control: { control: false, table: { category: 'Content' } },
         status: { control: false, table: { category: 'Content' } },
         style: { table: { disable: true } },
@@ -63,7 +64,7 @@ export default {
             control: 'boolean',
             table: { category: 'Behavior' },
         },
-    },
+    }),
 };
 
 const OverviewExample = () => {

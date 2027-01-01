@@ -5,13 +5,14 @@ import * as FieldStories from './Field.stories.jsx';
 import {
     ComponentExample,
     DocsInteractivePlayground,
+    DocsTable,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 
 <Meta of={FieldStories} tags={['dev']} />
 
 <Title />
-A label, caption and error around a control PLUS has no field for.
+A field adds a label, caption and error to a control. People use it for controls PLUS has no field for.
 
 <DocsTabs of={FieldStories}>
 
@@ -25,17 +26,17 @@ A label, caption and error around a control PLUS has no field for.
 
 <div className="sb-ds-doc-section">
 
-## State
+## In use
 
-<ComponentExample of={FieldStories.Tones} title="Help, error, warning, success and disabled" description="The same captions every PLUS field draws." />
+<ComponentExample of={FieldStories.InUse} title="A control of your own" description="Use it to name your own control, here a Listbox with a required marker." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## State
 
-<ComponentExample of={FieldStories.InUse} title="A control of your own" description="Field names the control and ties the caption to it. Here the control is a Listbox." />
+<ComponentExample of={FieldStories.Tones} title="Help, error, warning, success and disabled" description="Shows the caption for each state, drawn as every PLUS field draws it." />
 
 </div>
 
@@ -54,6 +55,30 @@ A label, caption and error around a control PLUS has no field for.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Field, Listbox } from '@/components';
+
+<Field label="Room" caption="Pick where you will tutor">
+    {({ 'aria-invalid': invalid, ...wiring }) => (
+        <Listbox {...wiring} invalid={Boolean(invalid)} options={['Room 101', 'Library']} />
+    )}
+</Field>
+```
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -62,15 +87,7 @@ A label, caption and error around a control PLUS has no field for.
 
 ## Usage
 
-Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption, so putting one inside `Field` names it twice.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a group of controls under one name, use `Fieldset`.
+Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Select`, `PopupSelect` and the other PLUS fields already draw their label and caption. Putting one inside `Field` names it twice.
 
 </div>
 
@@ -81,6 +98,21 @@ Use `Field` around a control PLUS has no field for. `TextField`, `TextArea`, `Se
 1. **Label.** Names the control. It can carry a `(required)` or `(optional)` marker and an info tooltip.
 2. **Control.** The one child.
 3. **Caption** (optional). Help, a warning, a confirmation or an error.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>One name over a group of controls</td><td><code>Fieldset</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

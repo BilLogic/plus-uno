@@ -26,6 +26,7 @@ import { fullSizeStory } from '@/storybook-docs/lib/full-size.jsx';
 import * as FullSizeCases from './FrameCases.jsx';
 import * as FrameExample from './FrameExamples.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * Frame — the app frame: the Sidebar beside the Page (and the Panel). Open, the Sidebar's own toggle ends its logo row; closed, the
@@ -85,7 +86,7 @@ export default {
             ? <div style={{ width: parameters.frameWidth, minWidth: parameters.frameWidth }}><Story /></div>
             : <Story />),
     ],
-    argTypes: {
+    argTypes: groupArgTypes(Frame, {
         children: { table: { disable: true } },
         header: { table: { disable: true } },
         sidebar: { table: { disable: true } },
@@ -121,7 +122,7 @@ export default {
         },
         id: { control: false, table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 /* ------------------------------------------------------------- probes */

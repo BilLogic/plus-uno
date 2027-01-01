@@ -3,6 +3,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import { expect, within } from 'storybook/test';
 import { expectFieldDisabled, expectFieldFocused, expectFieldHovered, expectFieldInvalid, expectFieldReadOnly, fieldBox } from '@/storybook-docs/lib/field-states.js';
 import DateTimePicker from './DateTimePicker';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { expectNoSilentClip, expectInsideWell, expectReachableByFocus } from '../../_internal/overflowPlays';
 
@@ -18,7 +19,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(DateTimePicker, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -103,7 +104,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 export const Overview = () => (

@@ -6,6 +6,7 @@ import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
 import { Button, DynamicTable, IconButton, SplitButton } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-2xl) var(--inline-2xl)', alignItems: 'center' };
 
@@ -17,13 +18,13 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ButtonGroup, {
         children: { table: { disable: true } },
         label: { control: 'text', description: "The group's accessible name. Strongly recommended.", table: { category: 'Content' } },
         testId: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
         id: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
     args: { label: 'Date range' },
 };
 

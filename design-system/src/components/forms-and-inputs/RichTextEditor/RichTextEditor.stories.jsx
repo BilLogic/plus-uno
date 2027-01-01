@@ -6,6 +6,7 @@ import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { Button } from '@/components';
 import RichTextEditor from './RichTextEditor';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 export default {
@@ -19,7 +20,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(RichTextEditor, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -78,7 +79,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' }
         }
-    }
+    })
 };
 
 export const Overview = () => (

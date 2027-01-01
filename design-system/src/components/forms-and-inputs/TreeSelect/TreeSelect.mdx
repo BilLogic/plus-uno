@@ -45,8 +45,7 @@ export const figmaMeta = {
 <Meta of={TreeSelectStories} tags={['dev']} />
 
 <Title />
-Picks one or several nodes from a hierarchy, expanding and collapsing
-branches in place rather than drilling down one level at a time.
+A tree select is a field for picking one or several items from a hierarchy. People open and close branches in place.
 
 <DocsTabs of={TreeSelectStories}>
 
@@ -63,9 +62,9 @@ branches in place rather than drilling down one level at a time.
 
 ## Size and layout
 
-<ComponentExample of={TreeSelectStories.SpacingDefault} title="Default" description="The default spacing draws the field 40 high." />
+<ComponentExample of={TreeSelectStories.SpacingDefault} title="Default" description="Use the default spacing for a 40 high field." />
 
-<ComponentExample of={TreeSelectStories.SpacingCompact} title="Compact" description="Compact spacing draws the field 32 high." />
+<ComponentExample of={TreeSelectStories.SpacingCompact} title="Compact" description="Use compact spacing for a 32 high field." />
 
 </div>
 
@@ -73,9 +72,9 @@ branches in place rather than drilling down one level at a time.
 
 ## Behavior
 
-<ComponentExample of={TreeSelectStories.SingleSelect} title="Single select" description="Clicking any node selects it and closes the panel." />
+<ComponentExample of={TreeSelectStories.SingleSelect} title="Single select" description="Use it for one answer: clicking any node selects it and closes the panel." />
 
-<ComponentExample of={TreeSelectStories.MultiSelect} title="Multi select" description="Checking a parent cascades to its children, and a partly checked branch shows an indeterminate mark." />
+<ComponentExample of={TreeSelectStories.MultiSelect} title="Multi select" description="Use it for several: checking a parent checks its children, and partial branches look indeterminate." />
 
 </div>
 
@@ -83,16 +82,19 @@ branches in place rather than drilling down one level at a time.
 
 ## State
 
-<ComponentExample of={TreeSelectStories.Rest} title="Rest" description="The input fill and edge." />
+<ComponentExample of={TreeSelectStories.Rest} title="Rest" description="Before any pick, the field shows the input fill and edge." />
 
-<ComponentExample of={TreeSelectStories.FieldInvalid} title="Invalid" description="The danger edge and icon with the message under the field." />
+<ComponentExample of={TreeSelectStories.FieldInvalid} title="Invalid" description="A failed pick shows a danger edge, icon and message under the field." />
 
-<ComponentExample of={TreeSelectStories.FieldDisabled} title="Disabled" description="The whole field takes its disabled colors and leaves the tab order." />
+<ComponentExample of={TreeSelectStories.FieldDisabled} title="Disabled" description="When the field does not apply, it takes disabled colors and leaves the tab order." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The edge turns the focused color.
-- **Focused.** The focus ring around the box.
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onValueChange` runs when a person picks or checks a row.
 
 </div>
 
@@ -100,7 +102,7 @@ branches in place rather than drilling down one level at a time.
 
 ## Overflow
 
-<ComponentExample of={TreeSelectStories.Overflow} title="Truncate" description="A chosen value longer than the field keeps one line and ends in an ellipsis." />
+<ComponentExample of={TreeSelectStories.Overflow} title="Truncate" description="A value longer than the field keeps one line and ends in an ellipsis." />
 
 </div>
 
@@ -127,51 +129,35 @@ branches in place rather than drilling down one level at a time.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
+`value` is one node value, or an array with `multiple`.
 
-</div>
+```jsx
+import { TreeSelect } from '@/components';
 
-<div className="sb-ds-doc-section">
+<TreeSelect
+    label="Topics"
+    multiple
+    value={topics}
+    onValueChange={setTopics}
+    options={[
+        { value: 'roosevelt-k8', label: 'Roosevelt K-8', children: [
+            { value: 'roosevelt-mon', label: 'Monday 3:30 PM' },
+            { value: 'roosevelt-wed', label: 'Wednesday 3:30 PM' },
+        ] },
+    ]}
+/>
+```
 
-## Alternatives
-
-- For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
-- For a flat list of options with no hierarchy, use `Select`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Field.** The box that shows the picks, or the placeholder.
-2. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
-3. **Tree.** Rows that expand to their children. A parent checks its descendants.
-4. **Caption.** Helper text, or the error that replaces it.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The input fill with a <code>--border-width-default</code> input edge; the placeholder until a node is picked.</td></tr>
-<tr><td>Hovered</td><td>The edge turns <code>--ds-border-focused</code>.</td></tr>
-<tr><td>Pressed</td><td>No step of its own. The hovered edge holds while the pointer is down, and the press opens the tree.</td></tr>
-<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. No fill changes.</td></tr>
-<tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leaves the tab order.</td></tr>
-<tr><td>Invalid</td><td>The edge takes <code>--ds-border-danger</code>, a danger icon (<code>--ds-icon-danger</code>) leads Trailing, and the message takes <code>--ds-text-danger</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -190,6 +176,79 @@ Use `TreeSelect` when options nest in a hierarchy and someone needs to expand br
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `TreeSelect` for options that nest in a hierarchy, such as curriculum units and lessons. It lets people expand branches in place and pick across branches.
+
+<DoDontPair
+    doExample={<TreeSelect label="Topics" multiple options={topicOptions} value={['triangles', 'linear-equations']} onValueChange={() => {}} />}
+    doCaption="Use multiple so each chosen node is named in the field."
+    dontExample={<TreeSelect label="Topics" options={topicOptions} value="triangles" onValueChange={() => {}} />}
+    dontCaption="Don't use a single value when people need several nodes."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Field.** The box that shows the picks, or the placeholder.
+2. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
+3. **Tree.** Rows that expand to their children. A parent checks its descendants.
+4. **Caption.** Helper text, or the error that replaces it.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The input fill with a <code>--border-width-default</code> input edge; the placeholder until a node is picked.</td></tr>
+<tr><td>Hovered</td><td>The edge turns <code>--ds-border-focused</code>.</td></tr>
+<tr><td>Pressed</td><td>No step of its own. The hovered edge holds while the pointer is down, and the press opens the tree.</td></tr>
+<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. No fill changes.</td></tr>
+<tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leaves the tab order.</td></tr>
+<tr><td>Invalid</td><td>The edge takes <code>--ds-border-danger</code>, a danger icon (<code>--ds-icon-danger</code>) leads Trailing, and the message takes <code>--ds-text-danger</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A single path chosen one column per level</td><td><code>Cascader</code></td></tr>
+<tr><td>A flat list of options with no hierarchy</td><td><code>Select</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -198,18 +257,11 @@ Use `TreeSelect` when options nest in a hierarchy and someone needs to expand br
 
 ### Use multi select for several branches.
 
-With `multiple` each chosen node is named in the field; a single value holds one.
-
-<DoDontPair
-    doExample={<TreeSelect label="Topics" multiple options={topicOptions} value={['triangles', 'linear-equations']} onValueChange={() => {}} />}
-    doCaption="Each chosen node is named in the field."
-    dontExample={<TreeSelect label="Topics" options={topicOptions} value="triangles" onValueChange={() => {}} />}
-    dontCaption="A single value cannot hold several nodes."
-/>
+With `multiple`, the field names each chosen node. A single value holds only one.
 
 ### Open the tree to show nesting.
 
-The open tree shows how nodes nest before the choice is made. Arrow keys move through visible rows only: a collapsed branch's children are in the data but not on screen, so expand a branch first to reach what is inside it.
+The open tree shows how nodes nest before people choose. Arrow keys move through visible rows only. Expand a collapsed branch first to reach what is inside it.
 
 ### Show the chosen node in the field.
 
@@ -217,45 +269,25 @@ A filled field shows the choice; an empty one cannot confirm it.
 
 <DoDontPair
     doExample={<TreeSelect label="Topic" options={topicOptions} value="triangles" onValueChange={() => {}} />}
-    doCaption="The field names the chosen node."
+    doCaption="Show the chosen node's name in the field."
     dontExample={<TreeSelect label="Topic" options={topicOptions} value="" onValueChange={() => {}} />}
-    dontCaption="An empty field after a choice cannot confirm it."
+    dontCaption="Don't leave the field empty after a choice."
 />
 
 ### Mark a failed pick on the field.
 
-With `invalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
+With `invalid`, the field draws the danger border and icon. `errorMessage` replaces the caption.
 
 <DoDontPair
     doExample={<TreeSelect label="Topic" options={topicOptions} value="" onValueChange={() => {}} invalid errorMessage="Pick a topic." />}
-    doCaption="A failed pick draws the danger border, so the error is seen at the field."
+    doCaption="Draw the danger border so the error shows at the field."
     dontExample={<TreeSelect label="Topic" options={topicOptions} value="" onValueChange={() => {}} caption="Pick a topic." />}
-    dontCaption="A failed pick still draws the normal border, so nothing marks the error."
+    dontCaption="Don't keep the normal border on a failed pick."
 />
 
 ### Checking a parent checks its enabled descendants.
 
-With `multiple`, picking a parent node cascades the check to its enabled
-descendants, while a disabled child is left alone when its parent is checked.
-A branch with only some descendants checked shows an indeterminate mark rather
-than fully checked or unchecked. `value` reflects the actual set of checked
-nodes, and a parent joins it once every child is checked. A parent with an
-unchecked disabled child stays partly checked and is left out.
-
-```jsx
-<TreeSelect
-    label="Topics"
-    multiple
-    value={topics}
-    onValueChange={setTopics}
-    options={[
-        { value: 'roosevelt-k8', label: 'Roosevelt K-8', children: [
-            { value: 'roosevelt-mon', label: 'Monday 3:30 PM' },
-            { value: 'roosevelt-wed', label: 'Wednesday 3:30 PM' },
-        ] },
-    ]}
-/>
-```
+With `multiple`, checking a parent checks its enabled descendants and leaves disabled children alone. A partly checked branch shows an indeterminate mark. `value` holds the nodes that are actually checked. A parent joins it once every child is checked. A parent with an unchecked disabled child stays partly checked and is left out.
 
 ### Let a `TreeSelect` value longer than the field end in an ellipsis.
 
@@ -285,12 +317,28 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 
 ## Accessibility
 
-- **Keyboard matches what is visible.** Down, Enter, and Space on the field open the tree. Inside the tree, Up and Down move between visible rows only, Home and End jump to the first and last visible rows, Right opens a branch or steps in, Left closes an open branch or steps out, typing a letter jumps to a matching option, asterisk opens sibling branches, Enter or Space picks or checks a row, and Escape closes the popup.
-- **Focus comes back to the field** after a pick, Escape or a mouse press outside any control; dragging across the page selects its text instead. Tab from the field goes into the open tree, and past it to whatever follows the field, or in a Modal back to its first control.
-- **Replaced rows keep a keyboard user in the tree.** When the page takes away
-  the row with focus, focus goes to the row the tree would open on.
-- **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
-- **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Down, Enter, Space on the field</td><td>Open the tree.</td></tr>
+<tr><td>Up, Down</td><td>Move between visible rows only.</td></tr>
+<tr><td>Home, End</td><td>Jump to the first or last visible row.</td></tr>
+<tr><td>Right</td><td>Opens a branch or steps in.</td></tr>
+<tr><td>Left</td><td>Closes an open branch or steps out.</td></tr>
+<tr><td>A letter</td><td>Jumps to a matching option.</td></tr>
+<tr><td>Asterisk</td><td>Opens sibling branches.</td></tr>
+<tr><td>Enter, Space</td><td>Picks or checks a row.</td></tr>
+<tr><td>Escape</td><td>Closes the popup.</td></tr>
+<tr><td>Tab from the field</td><td>Goes into the open tree, then to what follows the field. In a Modal it goes back to the first control.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Focus returns to the field** after a pick, Escape or a mouse press outside any control. Dragging across the page selects its text instead.
+- **Replaced rows keep keyboard users in the tree.** When the page removes the focused row, focus goes to the row the tree would open on.
+- **Checked state is explicit, including partial.** A parent with only some descendants checked is marked indeterminate. A disabled child stays untouched when its parent is checked.
+- **Name a field that has no visible label** with `aria-label` or `aria-labelledby`. `label` is optional, but an accessible name is required.
 
 </div>
 

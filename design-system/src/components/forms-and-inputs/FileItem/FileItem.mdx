@@ -29,7 +29,7 @@ export const figmaMeta = {
 <Meta of={FileItemStories} tags={['dev']} />
 
 <Title />
-A file item shows one chosen file or folder as a fixed-height row with its upload state, metadata, and removal action.
+A file item is a fixed-height row for one chosen file or folder. People check its upload state and details, or remove it.
 
 <DocsTabs of={FileItemStories}>
 
@@ -46,35 +46,7 @@ A file item shows one chosen file or folder as a fixed-height row with its uploa
 
 ## List
 
-<ComponentExample of={FileItemStories.Overview} title="Bordered file list" description={<>Adjacent rows inside a list container share one border and divide cleanly, holding a constant <code>--file-item-height</code> in every state.</>} />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## State matrix
-
-<ComponentExample of={FileItemStories.Queued} title="Queued" description={<>A subtle clock icon and <code>Waiting</code> tell the user the file is in line rather than stalled.</>} />
-
-<ComponentExample of={FileItemStories.Uploading0} title="Uploading (0%)" description={<><code>ProgressRing</code> at zero percent and <code>Uploading · 0%</code> as the transfer begins.</>} />
-
-<ComponentExample of={FileItemStories.Uploading40} title="Uploading (40%)" description={<><code>ProgressRing</code> and <code>Uploading · 40%</code> advance together.</>} />
-
-<ComponentExample of={FileItemStories.Uploading80} title="Uploading (80%)" description={<><code>ProgressRing</code> nears twelve o'clock with <code>Uploading · 80%</code>.</>} />
-
-<ComponentExample of={FileItemStories.DoneRemove} title="Done (remove)" description="File-type icon, size metadata, optional link to open the file, and a compact X button for an unsaved form." />
-
-<ComponentExample of={FileItemStories.DoneDelete} title="Done (delete)" description={<>Saved attachments use a trash icon and ask to confirm in a <code>Popup</code> before calling <code>onRemove</code>.</>} />
-
-<ComponentExample of={FileItemStories.ErrorWithRetry} title="Error with Retry" description={<>Danger icon, cause and fix in danger text, and a compact <code>Retry</code> button before the X control.</>} />
-
-<ComponentExample of={FileItemStories.FolderUploading} title="Folder uploading" description={<>One row represents the whole folder, pairing <code>ProgressRing</code> with the folder's file count.</>} />
-
-<ComponentExample of={FileItemStories.FolderDone} title="Folder done" description={<>Folder icon and total file count in <code>meta</code> once the folder finishes.</>} />
-
-<ComponentExample of={FileItemStories.ReadOnly} title="Read-only" description="Full contrast and openable link, with no end action." />
-
-<ComponentExample of={FileItemStories.Disabled} title="Disabled" description="The disabled fill, text and lead Tile, with no end action and links inert." />
+<ComponentExample of={FileItemStories.Overview} title="Bordered file list" description={<>Use it for several files; rows share one border and keep <code>--file-item-height</code> in every state.</>} />
 
 </div>
 
@@ -82,7 +54,39 @@ A file item shows one chosen file or folder as a fixed-height row with its uploa
 
 ## Overflow
 
-<ComponentExample of={FileItemStories.Overflow} title="Truncate" description="Truncates in the middle so the extension stays visible, and shows the full name in a tooltip." />
+<ComponentExample of={FileItemStories.Overflow} title="Truncate" description="A long name shortens in the middle, keeps its extension and shows in full in a tooltip." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={FileItemStories.Queued} title="Queued" description={<>The file waits in line with a subtle clock, <code>Waiting</code> and a cancel X, so it does not look stalled.</>} />
+
+<ComponentExample of={FileItemStories.Uploading40} title="Uploading" description={<>The file is transferring, so a <code>ProgressRing</code> and <code>Uploading · 40%</code> advance together beside a cancel X.</>} />
+
+<ComponentExample of={FileItemStories.DoneRemove} title="Done (remove)" description="The upload finished in an unsaved form, showing a file type icon, size, optional link and compact X." />
+
+<ComponentExample of={FileItemStories.DoneDelete} title="Done (delete)" description={<>A saved attachment shows a trash button that confirms in a <code>Popup</code> before calling <code>onRemove</code>.</>} />
+
+<ComponentExample of={FileItemStories.ErrorWithRetry} title="Error with Retry" description={<>The upload failed, so a danger icon and red text give cause and fix, with compact <code>Retry</code> before the X.</>} />
+
+<ComponentExample of={FileItemStories.FolderUploading} title="Folder uploading" description={<>A whole folder is transferring in one row, with a <code>ProgressRing</code> and its file count.</>} />
+
+<ComponentExample of={FileItemStories.FolderDone} title="Folder done" description={<>The folder finished, so the row shows a folder icon and the total file count in <code>meta</code>.</>} />
+
+<ComponentExample of={FileItemStories.ReadOnly} title="Read-only" description="Shown where nothing can change, with full contrast, an openable link and no end action." />
+
+<ComponentExample of={FileItemStories.Disabled} title="Disabled" description="The file is unavailable, with disabled fill, text and lead Tile, no end action and inert links." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onRemove` runs when someone cancels, removes or confirms a delete. `onRetry` runs when someone presses Retry.
 
 </div>
 
@@ -114,54 +118,22 @@ A file item shows one chosen file or folder as a fixed-height row with its uploa
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `FileItem` inside `FileUpload`'s `children` slot to represent every chosen file or folder, or standalone to display attachments on session notes, comments, and messages. Every row stays locked to `--file-item-height` (`56px`) across `queued`, `uploading`, `done`, and `error` so a list never shifts height as uploads progress.
+```jsx
+import { FileItem } from '@/components';
 
-Retry goes away once the file is trying again. Focus stays on that file's row, not on the button that removes it.
+<FileItem name="session_notes.pdf" status="done" fileType="pdf" meta="2.4 MB" removal="remove" onRemove={removeFile} />
+```
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For choosing or dropping files from a device, use `FileUpload`.
-- For overall progress across a checklist or page section rather than a row's lead slot, use `ProgressBar`.
-- For a compact inline token representing a person or category rather than an attachment, use `Tag`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Lead (`start`).** A `--image-md` (`32px`) slot. A `done` item sits in a gray `Tile` 32: the folder icon when `kind="folder"`, or the matching file-type icon when `kind="file"`. A status stays bare and centered in the slot, never in a Tile: a `subtlest` clock when `queued`, a 16 `ProgressRing` when `uploading` (the same 16 as the other status icons, so the row does not jump), a danger icon on `error`.
-2. **Name (`label`).** Single-line name that truncates before the extension so `.mp4` or `.pdf` remains readable, wrapped in a `Tooltip` with the full name. Opens via `Link` when `href` is set on a `done` item.
-3. **Meta (`description`).** Single-line secondary status: `Waiting` when `queued`, `Uploading · <n>%` when `uploading`, `meta` (or `Uploaded`) when `done`, and the `error` message in danger text on `error`.
-4. **Actions (`end`).** Omitted when `readOnly` or `disabled`. Draws a compact subtle X `IconButton` for `cancel` and `remove`, or a trash `IconButton` that confirms via `Popup` for `delete`. On `error`, a compact subtle `Retry` `Button` precedes the X control.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Queued</td><td>Clock icon in <code>--ds-icon-subtlest</code>, <code>Waiting</code> in <code>--ds-text-subtle</code>, and Cancel X.</td></tr>
-<tr><td>Uploading</td><td><code>ProgressRing</code> at <code>--icon-md</code>, <code>Uploading · &lt;n&gt;%</code> in <code>--ds-text-subtle</code>, and Cancel X.</td></tr>
-<tr><td>Done</td><td>File-type or folder icon in a gray Tile 32, <code>meta</code> (size, count, or date), optional <code>href</code> link, and Remove X or Delete trash with confirmation.</td></tr>
-<tr><td>Error</td><td>Danger icon in <code>--ds-icon-danger</code>, cause-and-fix message in <code>--ds-text-danger</code>, and <code>Retry</code> before Remove X.</td></tr>
-<tr><td>Read-only</td><td>Full contrast and openable <code>href</code> link, with all end actions hidden.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-background-disabled</code>, <code>--ds-border-disabled</code>, and <code>--ds-text-disabled</code>, with the lead Tile on <code>--ds-background-disabled</code> and a <code>--ds-icon-disabled</code> glyph; end actions hidden and links disabled.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -172,8 +144,83 @@ Retry goes away once the file is trying again. Focus stays on that file's row, n
 <tbody>
 <tr><td>Row height and padding</td><td><code>--file-item-height</code>, horizontal padding <code>--pad-x-lg</code>, gap <code>--inline-lg</code>.</td></tr>
 <tr><td>Row surface and border</td><td><code>--ds-surface</code>, <code>--ds-border</code>, radius <code>--radius-control-md</code>; list dividers use <code>--border-width-default</code> in <code>--ds-border</code>.</td></tr>
-<tr><td>Lead slot</td><td><code>--image-md</code>; a Tile 32 for the kind of item, bare status icons in <code>--ds-icon-subtlest</code> and <code>--ds-icon-danger</code>, and a <code>ProgressRing</code> at <code>--icon-md</code>.</td></tr>
-<tr><td>Name and meta</td><td><code>--body-default</code> in <code>--ds-text</code>; meta in <code>--body-sm</code> and <code>--ds-text-subtle</code> (or <code>--ds-text-danger</code> on error).</td></tr>
+<tr><td>Lead slot</td><td><code>--image-md</code> (32px); a Tile 32 for the kind of item, bare status icons in <code>--ds-icon-subtlest</code> (queued) and <code>--ds-icon-danger</code> (error), and a <code>ProgressRing</code> at <code>--icon-md</code>.</td></tr>
+<tr><td>Name and meta</td><td><code>--body-default</code> in <code>--ds-text</code>; meta in <code>--body-sm</code> and <code>--ds-text-subtle</code> (queued, uploading), or <code>--ds-text-danger</code> on error.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code>, <code>--ds-border-disabled</code> and <code>--ds-text-disabled</code>; the lead Tile takes <code>--ds-background-disabled</code> with a <code>--ds-icon-disabled</code> glyph.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `FileItem` for each chosen file or folder, and for attachments on session notes, comments and messages. Inside `FileUpload`, place it in the `children` slot. Every row stays `56px` tall when queued, uploading, done or error. A list never shifts height as uploads progress.
+
+<DoDontPair
+    doExample={<FileItem name="signed_consent.pdf" status="done" fileType="pdf" meta="Added Nov 12" removal="delete" />}
+    doCaption="Give a saved attachment the trash button, which confirms first."
+    dontExample={<FileItem name="signed_consent.pdf" status="done" fileType="pdf" meta="Added Nov 12" removal="remove" />}
+    dontCaption="Don't let an X remove a saved attachment without confirmation."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Lead (`start`).** A `32px` slot. A `done` item sits in a gray `Tile` 32. It shows a folder icon for `kind="folder"`, or a file type icon for `kind="file"`. A status stays bare and centered, never in a Tile. It shows a `subtlest` clock when `queued`, or a danger icon on `error`. When `uploading`, it shows a 16 `ProgressRing`, sized like the status icons so the row does not jump.
+2. **Name (`label`).** One line. It truncates before the extension, so `.mp4` or `.pdf` stays readable. A `Tooltip` shows the full name. With `href`, a `done` item opens as a `Link`.
+3. **Meta (`description`).** One line of status. It reads `Waiting` when `queued` and `Uploading · <n>%` when `uploading`. A `done` item shows `meta`, or `Uploaded`. An `error` item shows the `error` message in danger text.
+4. **Actions (`end`).** Hidden when `readOnly` or `disabled`. `cancel` and `remove` draw a compact subtle X `IconButton`. `delete` draws a trash `IconButton` that confirms in a `Popup`. On `error`, a compact subtle `Retry` `Button` comes before the X.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Queued</td><td>A subtle clock icon, <code>Waiting</code> and a cancel X.</td></tr>
+<tr><td>Uploading</td><td>A <code>ProgressRing</code>, <code>Uploading · &lt;n&gt;%</code> and a cancel X.</td></tr>
+<tr><td>Done</td><td>A file type or folder icon in a gray Tile 32, <code>meta</code> (size, count or date), an optional <code>href</code> link, and a remove X or a delete trash with confirmation.</td></tr>
+<tr><td>Error</td><td>A danger icon, a cause and fix in danger text, and <code>Retry</code> before the remove X.</td></tr>
+<tr><td>Read-only</td><td>Full contrast and an openable <code>href</code> link, with every end action hidden.</td></tr>
+<tr><td>Disabled</td><td>Disabled fill, border, text and lead Tile, with end actions hidden and links disabled.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Choosing or dropping files from a device</td><td><code>FileUpload</code></td></tr>
+<tr><td>Overall progress across a checklist or page section</td><td><code>ProgressBar</code></td></tr>
+<tr><td>A small inline token for a person or category</td><td><code>Tag</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -185,40 +232,33 @@ Retry goes away once the file is trying again. Focus stays on that file's row, n
 
 ### Match the removal mode to whether the file is already saved.
 
-Use `removal="cancel"` while uploading and `removal="remove"` in an unsaved form so an accidental click is reversible, and reserve `removal="delete"` for saved attachments where removing deletes stored data.
-
-<DoDontPair
-    doExample={<FileItem name="signed_consent.pdf" status="done" fileType="pdf" meta="Added Nov 12" removal="delete" />}
-    doCaption="Saved attachment uses trash and asks to confirm before deleting."
-    dontExample={<FileItem name="signed_consent.pdf" status="done" fileType="pdf" meta="Added Nov 12" removal="remove" />}
-    dontCaption="Saved attachment removed immediately with an X and no confirmation."
-/>
+Use `removal="cancel"` while uploading. Use `removal="remove"` in an unsaved form, so a mistaken click is reversible. Keep `removal="delete"` for saved attachments, where removing deletes stored data.
 
 ### State both the cause and the fix on upload errors.
 
-Write `error` as one sentence naming why the upload failed and what the person can do next alongside `Retry`.
+Write `error` as one sentence. Name why the upload failed and what to do next.
 
 <DoDontPair
     doExample={<FileItem name="zoom_0.mp4" status="error" error="Over 500 MB. Compress it." />}
-    doCaption="Names the limit and the next step beside Retry."
+    doCaption="Name the limit and the next step beside Retry."
     dontExample={<FileItem name="zoom_0.mp4" status="error" error="Upload failed" />}
-    dontCaption="Leaves the user guessing why Retry will or will not work."
+    dontCaption="Don't leave people guessing whether Retry will work."
 />
 
 ### Represent a chosen folder as one folder row with its file count.
 
-Keep the file list scannable by collapsing a dropped or picked folder into one `kind="folder"` row that reports its item count in `meta`.
+Collapse a dropped or picked folder into one `kind="folder"` row, so the list stays scannable. Report its item count in `meta`.
 
 <DoDontPair
     doExample={<FileItem name="Week 4 recordings" kind="folder" status="done" meta="6 files · 142 MB" />}
-    doCaption="One folder row with its file count in meta."
+    doCaption="Show one folder row with its file count."
     dontExample={<FileItem name="Week 4 recordings" kind="folder" status="done" />}
-    dontCaption="Folder row hides how many files were included."
+    dontCaption="Don't hide how many files the folder holds."
 />
 
 ### Let a `FileItem` name longer than its row end in the middle.
 
-The name keeps its start and its extension, and the full name opens in a Tooltip on hover and focus only while it is clipped; a clipped name becomes a tab stop so the keyboard reaches it. The row keeps its height. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The name keeps its start and its extension. While clipped, the full name opens in a Tooltip on hover and focus. A clipped name becomes a tab stop, so the keyboard reaches it. The row keeps its height. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -243,12 +283,23 @@ The name keeps its start and its extension, and the full name opens in a Tooltip
 
 ## Accessibility
 
-- **Full file name stays accessible.** Visually truncated names expose a single unbroken accessible text node for screen readers and Links, and reveal the full name in a `Tooltip` on hover or focus.
-- **Determinate upload progress.** While `status="uploading"`, `ProgressRing` announces `role="progressbar"` with `aria-label="Uploading <name>"` and `aria-valuenow`.
-- **Named per-file actions.** Cancel, Remove, and Delete `IconButton` controls include the file name in their accessible label (`"Remove zoom_0.mp4"`, `"Delete signed_consent.pdf"`) so screen-reader users can distinguish rows in a batch.
-- **A double press removes one file.** The second half does nothing on the file that takes its place, and a key held down removes one.
-- **Keyboard-accessible delete confirmation.** `removal="delete"` opens a `Popup` dialog with focus on Cancel. Cancel, Escape or a press outside closes it, deletes nothing and returns focus to the trash button.
-- **Delete is a person's press.** An AI assistant can open the confirmation, and only a person can press Delete in it.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Enter or Space</td><td>Presses the focused Retry, cancel, remove or delete button.</td></tr>
+<tr><td>Escape</td><td>Closes the delete confirmation, deletes nothing and returns focus to the trash button.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Full name.** A clipped name reads as one unbroken text to screen readers and links. A `Tooltip` shows it on hover or focus.
+- **Upload progress.** While `status="uploading"`, `ProgressRing` announces `role="progressbar"` with `aria-label="Uploading <name>"` and `aria-valuenow`.
+- **Named actions.** Cancel, Remove and Delete `IconButton` labels include the file name, such as `"Remove zoom_0.mp4"` or `"Delete signed_consent.pdf"`. Screen reader users can tell rows apart in a batch.
+- **Focus after Retry.** Retry goes away once the file is trying again. Focus stays on that file's row, not on the button that removes it.
+- **Double press.** A double press removes one file. The second press does nothing on the file that takes its place. A held key removes one.
+- **Delete confirmation.** `removal="delete"` opens a `Popup` dialog with focus on Cancel. Cancel, Escape or a press outside closes it and deletes nothing. Focus returns to the trash button.
+- **Delete is a person's press.** An AI assistant can open the confirmation. Only a person can press Delete in it.
 
 </div>
 

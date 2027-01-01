@@ -36,7 +36,7 @@ export const figmaMeta = {
 <Meta of={SplitButtonStories} tags={['dev']} />
 
 <Title />
-A primary action joined to an angle that opens a menu of related actions.
+A split button joins a main action to an angle that opens a menu of related actions.
 
 <DocsTabs of={SplitButtonStories}>
 
@@ -53,11 +53,11 @@ A primary action joined to an angle that opens a menu of related actions.
 
 ## Layout
 
-<ComponentExample of={SplitButtonStories.Overview} title="Default" description="A main action beside an angle that opens related actions." />
+<ComponentExample of={SplitButtonStories.Overview} title="Default" description="Use it for one main action with a few related variations." />
 
-<ComponentExample of={SplitButtonStories.Appearances} title="Appearance" description="Match appearance on both children." />
+<ComponentExample of={SplitButtonStories.Appearances} title="Appearance" description="Use default or primary, the same on both halves." />
 
-<ComponentExample of={SplitButtonStories.Spacing} title="Spacing" description="Match spacing on both children." />
+<ComponentExample of={SplitButtonStories.Spacing} title="Spacing" description="Use default or compact spacing, the same on both halves." />
 
 </div>
 
@@ -67,7 +67,7 @@ A primary action joined to an angle that opens a menu of related actions.
 
 <ComponentExample of={SplitButtonStories.MenuState} title="Menu open" description="The angle shows the menu is open." />
 
-<ComponentExample of={SplitButtonStories.States} title="States" description="Selected, disabled and loading." />
+<ComponentExample of={SplitButtonStories.States} title="States" description="Each half can be disabled or loading on its own." />
 
 </div>
 
@@ -102,51 +102,33 @@ A primary action joined to an angle that opens a menu of related actions.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `SplitButton` when one action is clearly primary and a few related variations belong in an attached menu, such as "Send" with "Send and close" or "Save as draft".
+```jsx
+import { Button, ButtonItem, DropdownMenu, Icon, IconButton, SplitButton } from '@/components';
 
-</div>
+<SplitButton>
+    <Button text="Send" onClick={send} appearance="primary" />
+    <DropdownMenu
+        placement="bottom-end"
+        trigger={<IconButton icon={<Icon name="angle-down" size={12} />} label="More send options" appearance="primary" />}
+    >
+        <ButtonItem onClick={schedule}>Send later</ButtonItem>
+    </DropdownMenu>
+</SplitButton>
+```
 
-<div className="sb-ds-doc-section">
+- `SplitButton` draws the seam and groups its two children. It sets no styling of its own.
+- The wrapper has no name. Pass `aria-label` to give it one.
 
-## Alternatives
-
-- For a spaced row of actions with no single primary, use `ButtonGroup`.
-- For a single trigger that opens a menu of actions without a separate primary button, use `DropdownMenu`.
-- For a single action with no menu, use `Button`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Action.** A Button for the primary action.
-2. **Seam.** The two children meet at a flat edge: inner corners are square, outer corners keep the button radius.
-3. **Menu trigger.** An Icon button with an angle that opens the related actions.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Each child draws its own rest look; the seam joins them.</td></tr>
-<tr><td>Hovered</td><td>Set independently on each child.</td></tr>
-<tr><td>Pressed</td><td>Set independently on each child.</td></tr>
-<tr><td>Focused</td><td>The focused child rises above its neighbor so its ring is not covered.</td></tr>
-<tr><td>Disabled</td><td>Set independently on each child.</td></tr>
-<tr><td>Loading</td><td>Set independently on each child.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -160,6 +142,80 @@ Use `SplitButton` when one action is clearly primary and a few related variation
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `SplitButton` when one action is clearly primary and a few related variations belong in an attached menu. An example is "Send" with "Send and close" or "Save as draft".
+
+<DoDontPair
+    doExample={<SplitButton><Button appearance="primary" text="Save" /><IconButton appearance="primary" icon={<Icon name="angle-down" size={12} />} label="More save options" /></SplitButton>}
+    doCaption="Join both halves in one outline."
+    dontExample={<FigureRow><Button appearance="primary" text="Save" /><IconButton appearance="primary" icon={<Icon name="angle-down" size={12} />} label="More save options" /></FigureRow>}
+    dontCaption="Don't split the halves into two buttons with a gap."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Action.** A `Button` for the primary action.
+2. **Seam.** The two halves meet at a flat edge. Inner corners are square and outer corners keep the button radius.
+3. **Menu trigger.** An `IconButton` with an angle that opens the related actions.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Each child draws its own rest look; the seam joins them.</td></tr>
+<tr><td>Hovered</td><td>Set independently on each child.</td></tr>
+<tr><td>Pressed</td><td>Set independently on each child.</td></tr>
+<tr><td>Focused</td><td>The focused child rises above its neighbor so its ring is not covered.</td></tr>
+<tr><td>Selected</td><td>Set independently on each child.</td></tr>
+<tr><td>Disabled</td><td>Set independently on each child.</td></tr>
+<tr><td>Loading</td><td>Set independently on each child.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A spaced row of actions with no single primary</td><td><code>ButtonGroup</code></td></tr>
+<tr><td>A single trigger that opens a menu with no separate primary button</td><td><code>DropdownMenu</code></td></tr>
+<tr><td>A single action with no menu</td><td><code>Button</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -170,60 +226,39 @@ Use `SplitButton` when one action is clearly primary and a few related variation
 
 The primary action and the menu trigger share one outline and one height.
 
-<DoDontPair
-    doExample={<SplitButton><Button appearance="primary" text="Save" /><IconButton appearance="primary" icon={<Icon name="angle-down" size={12} />} label="More save options" /></SplitButton>}
-    doCaption="One outline around both halves."
-    dontExample={<FigureRow><Button appearance="primary" text="Save" /><IconButton appearance="primary" icon={<Icon name="angle-down" size={12} />} label="More save options" /></FigureRow>}
-    dontCaption="Two separate buttons with a gap."
-/>
-
 ### The menu holds related actions only.
 
-Every menu item is a variation of the primary action: "Save", then "Save as draft" and "Save as template". "Delete account" or "Invite tutor" belong somewhere else.
+Every menu item is a variation of the primary action, such as "Save as draft" or "Save as template" under "Save". "Delete account" or "Invite tutor" belong somewhere else.
 
 ### Put the common action on the face.
 
-The half people use most sits on the face; the rarer ones go in the menu.
+The action people use most sits on the face. Rarer ones go in the menu.
 
 <DoDontPair
     doExample={<SplitButton><Button appearance="primary" text="Save" /><IconButton appearance="primary" icon={<Icon name="angle-down" size={12} />} label="More save options" /></SplitButton>}
-    doCaption={'"Save" on the face.'}
+    doCaption={'Put the common action, "Save", on the face.'}
     dontExample={<SplitButton><Button appearance="primary" text="Save as template" /><IconButton appearance="primary" icon={<Icon name="angle-down" size={12} />} label="More save options" /></SplitButton>}
-    dontCaption={'The rarely used "Save as template" on the face.'}
+    dontCaption={'Don\'t put a rare action, "Save as template", on the face.'}
 />
 
 ### Match appearance and spacing on both children yourself.
 
-`SplitButton` draws the seam but sets no styling of its own. Pass the same
-`appearance` and `spacing` to the `Button` and the angle `IconButton` so
-the control reads as one piece.
+Give the `Button` and the angle `IconButton` the same `appearance` and `spacing`, so they read as one control.
 
 <DoDontPair
     doExample={<SplitButton><Button appearance="primary" text="Send" /><IconButton appearance="primary" icon={<Icon name="angle-down" size={12} />} label="More send options" /></SplitButton>}
-    doCaption="Both halves use the primary appearance."
+    doCaption="Use the same appearance on both halves."
     dontExample={<SplitButton><Button text="Send" /><IconButton appearance="primary" icon={<Icon name="angle-down" size={12} />} label="More send options" /></SplitButton>}
-    dontCaption="The two halves disagree on appearance, so they read as two controls."
+    dontCaption="Don't mix appearances; the halves read as two controls."
 />
-
-```jsx
-<SplitButton>
-    <Button text="Send" onClick={send} appearance="primary" />
-    <DropdownMenu
-        placement="bottom-end"
-        trigger={<IconButton icon={<Icon name="angle-down" size={12} />} label="More send options" appearance="primary" />}
-    >
-        <ButtonItem onClick={schedule}>Send later</ButtonItem>
-    </DropdownMenu>
-</SplitButton>
-```
 
 ### Give the angle its own menu.
 
-`SplitButton` has no menu of its own. Pass the angle as the `trigger` of a `DropdownMenu`, which opens under it and tells a screen reader whether it is open.
+`SplitButton` has no menu of its own. Make the angle the `trigger` of a `DropdownMenu`. The menu opens under it, and screen readers hear whether it is open.
 
 ### Let a `SplitButton` action label longer than its room end in an ellipsis.
 
-The menu button keeps its size at the seam, and the pair stays inside its slot. A clipped label has no Tooltip, so shorten it; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The menu button keeps its size at the seam, and the pair stays inside its slot. A clipped label has no Tooltip, so shorten it. The full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -247,14 +282,14 @@ The menu button keeps its size at the seam, and the pair stays inside its slot. 
 
 <div className="sb-ds-doc-section">
 
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Accessibility
 
-- **A group of two controls.** The wrapper is `role="group"`, so
-  assistive technology reads the action and its menu trigger as related. It
-  has no name of its own; pass `aria-label` to give it one.
-- **Each child keeps its own accessible name.** The primary action needs its
-  own label; the angle's `IconButton` needs a label describing what its
-  menu holds, not a generic "more."
+- **A group of two controls.** The wrapper is `role="group"`, so screen readers read the action and its menu trigger as related.
+- **Each half keeps its own name.** Label the primary action. Label the angle for what its menu holds, not a generic "more".
 
 </div>
 

@@ -7,6 +7,7 @@ import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expectChoiceReadOnly } from '@/storybook-docs/lib/field-states.js';
 import Radio from './Radio';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 export default {
@@ -21,7 +22,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Radio, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -72,7 +73,7 @@ export default {
         checked: { table: { disable: true, category: 'Development' } },
         onCheckedChange: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', maxWidth: '360px' /* token gap: 360px */ };

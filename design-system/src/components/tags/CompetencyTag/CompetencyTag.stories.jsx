@@ -5,6 +5,7 @@ import { expect, spyOn, userEvent, within } from 'storybook/test';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 
 import CompetencyTag, { COMPETENCY_TAG_SPACINGS, COMPETENCY_TAG_SUBJECTS } from './CompetencyTag';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { expectGroundUnder, expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 
@@ -200,12 +201,12 @@ export const Interactive = {
         spacing: 'default',
         text: '',
     },
-    argTypes: {
+    argTypes: groupArgTypes(CompetencyTag, {
         subject: {
             // Controls leave out the `socio-emotional` and `relationships` aliases the prop still accepts.
             optionsUnchecked: true, control: 'select', options: COMPETENCY_TAG_SUBJECTS },
         spacing: { control: 'radio', options: COMPETENCY_TAG_SPACINGS },
-    },
+    }),
     render: ({ text, ...args }) => <CompetencyTag {...args} text={text || undefined} />,
 };
 

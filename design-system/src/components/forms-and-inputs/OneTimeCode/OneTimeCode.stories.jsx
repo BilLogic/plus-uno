@@ -5,6 +5,7 @@ import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { Button, Link, Card } from '@/components';
 import OneTimeCode from './OneTimeCode';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/One-time code',
@@ -17,7 +18,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(OneTimeCode, {
         label: { control: 'text' },
         labelMarker: {
             control: 'select',
@@ -34,7 +35,7 @@ export default {
         errorMessage: { control: 'text' },
         isLoading: { control: 'boolean' },
         loadingLabel: { control: 'text' },
-    },
+    }),
 };
 
 export const InUse = {

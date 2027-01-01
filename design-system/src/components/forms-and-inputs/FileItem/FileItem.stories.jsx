@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import FileItem, {
@@ -36,7 +37,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(FileItem, {
         onRemove: { table: { disable: true } },
         onRetry: { table: { disable: true } },
         name: {
@@ -97,7 +98,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 export const Overview = {

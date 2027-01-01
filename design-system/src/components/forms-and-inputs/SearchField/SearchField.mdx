@@ -51,9 +51,7 @@ import * as AddStudentModalScreenStories from '../../../screens/admin/students/A
 <Meta of={SearchFieldStories} tags={['dev']} />
 
 <Title />
-Finds a record by typing. It is a text field with a search icon before the
-text and a clear button after it; its label is hidden, and the placeholder names
-what is searched. Also called autocomplete.
+A search field finds a record as people type. Its placeholder names what is searched. Also called autocomplete.
 
 <DocsTabs of={SearchFieldStories}>
 
@@ -70,19 +68,7 @@ what is searched. Also called autocomplete.
 
 ## In use
 
-<ComponentExample of={AddStudentModalScreenStories.Search} title="Find before adding" fit="dialog" description="Searching comes first, so the same student is not added twice." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Content
-
-<ComponentExample of={SearchFieldStories.Overview} title="Rest" description="The placeholder names the scope. The label is hidden but still names the field." />
-
-<ComponentExample of={SearchFieldStories.Active} title="Active" description="The text is reported on every keystroke; the caller filters its rows." />
-
-<ComponentExample of={SearchFieldStories.Scopes} title="Scopes" description="An optional scope filter before the field. All is first and selected; each scope can carry a count." />
+<ComponentExample of={AddStudentModalScreenStories.Search} title="Find before adding" fit="dialog" description="Use it before adding a record, so the same student is not added twice." />
 
 </div>
 
@@ -90,11 +76,19 @@ what is searched. Also called autocomplete.
 
 ## Mode
 
-<ComponentExample of={SearchFieldStories.Basic} title="Basic" description="Runs onSearch on Enter and does nothing per keystroke; it never calls loadResults." />
+<ComponentExample of={SearchFieldStories.Active} title="Active" description={<>The default, for filtering rows on every keystroke through <code>onValueChange</code>.</>} />
 
-### Hover, press and focus
+<ComponentExample of={SearchFieldStories.Basic} title="Basic" description={<>Use it when searching is too heavy per keystroke, so <code>onSearch</code> runs on Enter only.</>} />
 
-- **Focused.** A panel opens under the field: recent searches on focus, matches grouped by type with counts while typing, a See all row, and an optional action row.
+<ComponentExample of={SearchFieldStories.Focused} title="Focused" description="Use it to jump to a record from anywhere, through a panel under the field." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content
+
+<ComponentExample of={SearchFieldStories.Scopes} title="Scopes" description="Use an optional scope filter, with All first and selected and a count per scope." />
 
 </div>
 
@@ -102,7 +96,7 @@ what is searched. Also called autocomplete.
 
 ## Spacing
 
-<ComponentExample of={SearchFieldStories.Spacing} title="Default and compact" description="Default draws 40; compact draws 32, for bars." />
+<ComponentExample of={SearchFieldStories.Spacing} title="Default and compact" description="Use the default 40 in most places and compact 32 in bars." />
 
 </div>
 
@@ -110,15 +104,17 @@ what is searched. Also called autocomplete.
 
 ## State
 
-<ComponentExample of={SearchFieldStories.Collapsible} title="Collapsed" description="An icon button with a tooltip. It grows into the field, and collapses when left empty." />
+<ComponentExample of={SearchFieldStories.Overview} title="Rest" description="Before typing, the placeholder names the scope, and the hidden label still names the field." />
 
-<ComponentExample of={SearchFieldStories.Filled} title="Filled" description="A clear button empties the field and keeps focus." />
+<ComponentExample of={SearchFieldStories.Collapsible} title="Collapsed" description="An icon button with a tooltip grows into the field and collapses when left empty." />
 
-<ComponentExample of={SearchFieldStories.Loading} title="Loading" description="A spinner takes the search icon's place, so the field never jumps." />
+<ComponentExample of={SearchFieldStories.Filled} title="Filled" description="Once text is typed, a clear button empties the field and keeps focus." />
 
-<ComponentExample of={SearchFieldStories.Async} title="Async" description="loadResults is asked after a short pause in typing; the answer goes to onResults." />
+<ComponentExample of={SearchFieldStories.Loading} title="Loading" description="While results load, a spinner replaces the search icon, so the field never jumps." />
 
-<ComponentExample of={SearchFieldStories.Disabled} title="Disabled" description="A change of color, not of opacity." />
+<ComponentExample of={SearchFieldStories.Async} title="Async" description={<>After a short pause in typing, <code>loadResults</code> runs and passes the answer to <code>onResults</code>.</>} />
+
+<ComponentExample of={SearchFieldStories.Disabled} title="Disabled" description="When unavailable, the field changes color, not opacity." />
 
 </div>
 
@@ -126,7 +122,15 @@ what is searched. Also called autocomplete.
 
 ## Overflow
 
-<ComponentExample of={SearchFieldStories.Overflow} title="Truncate" description="A query longer than the field stays on one line; the clear action keeps its place at the end." />
+<ComponentExample of={SearchFieldStories.Overflow} title="Truncate" description="A query longer than the field stays on one line, and the clear button stays at the end." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onValueChange` runs on every edit, Esc and clear. `onSearch` runs the search in `basic` and `focused`. `onSelect` runs when a match is chosen. `onResults` gets each `loadResults` answer. `onScopeChange` runs when the scope changes.
 
 </div>
 
@@ -153,6 +157,56 @@ what is searched. Also called autocomplete.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { SearchField } from '@/components';
+
+<SearchField placeholder="Search students" value={query} onValueChange={setQuery} />
+```
+
+- **`suggestions`.** In `active` or `basic`, pass an array of strings to suggest matching queries in the panel. Choosing one fills the field, and runs `onSearch` in `basic`.
+- **`recent` and `results`.** In `focused`, `recent` lists searches shown on focus while empty. `results` holds groups of `{ value, label, count?, items }`. Feed it from `onResults` or filter your own rows.
+- **`SearchFieldAction`.** This child adds a last row such as "Create student". Its `onSelect` receives the text.
+- **`name`.** The input's form key, so a plain form submits the text under it.
+- **`loadResults`.** It gets a `signal` that aborts when newer text or another scope replaces the request. Pass it to `fetch`. `basic` never calls `loadResults`.
+- **`isCollapsible`.** Starts the field as an icon button. `defaultOpen` starts it open.
+- **Default strings.** Override them with `clearLabel` ("Clear search"), `panelLabel` ("Suggestions"), `recentLabel` ("Recent searches"), `noMatchesLabel` ("No matches for") and `seeAllLabel` ("See all results for").
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Field</td><td>Those of the text field.</td></tr>
+<tr><td>Focus ring</td><td><code>--ds-border-focused</code>.</td></tr>
+<tr><td>Clear</td><td><code>--icon-sm</code> on a subtle <code>IconButton</code>, as in every field.</td></tr>
+<tr><td>Gap between scope and field</td><td><code>--inline-sm</code>.</td></tr>
+<tr><td>Width open</td><td><code>--field-width-md</code>.</td></tr>
+<tr><td>Collapsed width and height</td><td><code>--control-md</code>.</td></tr>
+<tr><td>Panel maximum height</td><td><code>--dropdown-menu-max-height</code>, or the room it has when that is less.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -161,28 +215,25 @@ what is searched. Also called autocomplete.
 
 ## Usage
 
-Use `SearchField` to find a record by typing. In `active` and `basic` modes, matches appear in the table or list being searched, never under the field: the count sits in that header, and the no-matches message in its body. Pass `suggestions` (an array of strings) in `active` or `basic` mode to suggest matching queries in the panel as someone types; choosing a suggestion fills the field (and runs `onSearch` in `basic` mode).
+Use `SearchField` to find a record by typing. In `active` and `basic`, matches appear in the table or list being searched, never under the field. The count sits in that header, and the no-matches message in its body. The `mode` prop picks when the search runs.
 
-`mode` picks when the search runs. The default, `active`, filters rows as you type through `onValueChange`. `basic` runs `onSearch(text)` on Enter and nothing per keystroke, for a search too heavy to run on every keystroke; it never calls `loadResults`. `focused` opens a panel under the field, for jumping to a record from anywhere: matches are grouped by type and chosen through `onSelect`, and Enter or the See all row runs `onSearch` as a basic search.
+<DocsTable>
+<thead>
+<tr><th>Mode</th><th>Use it when</th><th>What runs</th></tr>
+</thead>
+<tbody>
+<tr><td><code>active</code> (default)</td><td>Rows filter as people type.</td><td><code>onValueChange</code> filters on each keystroke.</td></tr>
+<tr><td><code>basic</code></td><td>Searching on every keystroke is too heavy.</td><td><code>onSearch(text)</code> runs on Enter, nothing per keystroke.</td></tr>
+<tr><td><code>focused</code></td><td>People jump to a record from anywhere.</td><td>A panel groups matches by type, chosen through <code>onSelect</code>. Enter or See all runs <code>onSearch</code> as a basic search.</td></tr>
+</tbody>
+</DocsTable>
 
-In `focused`, pass `recent` (a list of strings) for the searches shown on focus while the field is empty, and `results` (groups of `{ value, label, count?, items }`) for the matches; feed `results` from `onResults` or filter your own rows. A `SearchFieldAction` child, whose `onSelect` receives the text, adds one last row such as "Create student". Matches appear in the panel only in `focused` mode.
-
-`name` is the input's form key: a plain form submits the text under it.
-
-`loadResults` gets a `signal` that aborts when newer text or another scope replaces the request. Pass it to `fetch`.
-
-`isCollapsible` starts the field as an icon button (`defaultOpen` starts it open). Default strings can be overridden via `clearLabel` ("Clear search"), `panelLabel` ("Suggestions"), `recentLabel` ("Recent searches"), `noMatchesLabel` ("No matches for") and `seeAllLabel` ("See all results for").
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For picking a value from a known option list, use `Select`.
-- For narrowing a list by a category in a Section header, use `FilterButton`, `PopupSelect` or `FilterMenu`.
-- For finding an action and running it from the keyboard, use `CommandMenu`.
-- For general single-line text entry in a form, use `TextField`.
+<DoDontPair
+    doExample={<SearchField placeholder="Search students" />}
+    doCaption="Say what is searched in the placeholder."
+    dontExample={<SearchField placeholder="Search" />}
+    dontCaption="Don't write a bare verb; nothing else says the scope."
+/>
 
 </div>
 
@@ -196,6 +247,9 @@ In `focused`, pass `recent` (a list of strings) for the searches shown on focus 
 4. **Clear button.** After the text once it holds any.
 5. **Panel** (`focused` only). A list under the field: a Recent searches heading or type groups with counts, then a See all row and an optional action row.
 
+<details>
+<summary>States</summary>
+
 ### States
 
 <DocsTable>
@@ -205,7 +259,7 @@ In `focused`, pass `recent` (a list of strings) for the searches shown on focus 
 <tbody>
 <tr><td>Collapsed</td><td>An icon button named by the placeholder, with a tooltip. Only with <code>isCollapsible</code>.</td></tr>
 <tr><td>Rest</td><td>The placeholder shows.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the box, on a click as well as from the keyboard. On the clear button the ring hugs the button.</td></tr>
+<tr><td>Focused</td><td>A 2px ring sits 2px off the box, on click and from the keyboard. On the clear button the ring hugs the button.</td></tr>
 <tr><td>Filled</td><td>The clear button appears after the text.</td></tr>
 <tr><td>Loading</td><td>A spinner replaces the search icon.</td></tr>
 <tr><td>Panel open</td><td>A panel under the field, only in <code>focused</code> mode. Recent searches while empty; grouped matches, See all and the optional action row once text is typed.</td></tr>
@@ -213,33 +267,23 @@ In `focused`, pass `recent` (a list of strings) for the searches shown on focus 
 </tbody>
 </DocsTable>
 
-### Keyboard
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Key</th><th>What it does</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Esc</td><td>Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. An open panel closes first and keeps the text; the next Esc clears.</td></tr>
-<tr><td>Enter</td><td>In <code>basic</code>, runs <code>onSearch</code> with the text (or chooses the highlighted suggestion). In <code>focused</code>, chooses the highlighted row; with no row highlighted, runs <code>onSearch</code> when there is text.</td></tr>
-<tr><td>Arrow down and up</td><td>Inside the scope list, move and choose. In <code>focused</code> or when <code>suggestions</code> are open, open the panel and move through its rows.</td></tr>
-<tr><td>Tab</td><td>In <code>focused</code>, leaves the field and closes the panel; the panel is not a tab stop.</td></tr>
-</tbody>
-</DocsTable>
-
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Field</td><td>Those of the text field.</td></tr>
-<tr><td>Clear</td><td><code>--icon-sm</code> on a subtle <code>IconButton</code>, as in every field.</td></tr>
-<tr><td>Gap between scope and field</td><td><code>--inline-sm</code>.</td></tr>
-<tr><td>Width open</td><td><code>--field-width-md</code>.</td></tr>
-<tr><td>Collapsed width and height</td><td><code>--control-md</code>.</td></tr>
-<tr><td>Panel maximum height</td><td><code>--dropdown-menu-max-height</code>, or the room it has when that is less.</td></tr>
+<tr><td>Picking a value from a known option list</td><td><code>Select</code></td></tr>
+<tr><td>Narrowing a list by a category in a Section header</td><td><code>FilterButton</code>, <code>PopupSelect</code> or <code>FilterMenu</code></td></tr>
+<tr><td>Finding an action and running it from the keyboard</td><td><code>CommandMenu</code></td></tr>
+<tr><td>General single-line text entry in a form</td><td><code>TextField</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -251,25 +295,20 @@ In `focused`, pass `recent` (a list of strings) for the searches shown on focus 
 
 ### Name the scope in the placeholder.
 
-<DoDontPair
-    doExample={<SearchField placeholder="Search students" />}
-    doCaption="The placeholder says what is searched."
-    dontExample={<SearchField placeholder="Search" />}
-    dontCaption="A bare verb leaves the scope unsaid, and the label is hidden."
-/>
+Say what is searched, because the label is hidden.
+
 
 ### Pass compact in a bar.
 
-A Section header holds 32-high controls, so pass `spacing="compact"`.
+Pass `spacing="compact"` in a Section header, which holds 32-high controls.
 
 ### Collapse only where the bar is tight.
 
-Use `isCollapsible` when the bar keeps quiet until search is needed. Elsewhere
-leave the field open.
+Use `isCollapsible` when the bar stays quiet until search is needed. Elsewhere, leave the field open.
 
 ### Let a `SearchField` query longer than the field end in an ellipsis.
 
-The clear action keeps its place at the end, and focusing the field reaches the rest of the query. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The clear button keeps its place at the end. Focus the field to reach the rest of the query. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -293,13 +332,25 @@ The clear action keeps its place at the end, and focusing the field reaches the 
 
 ## Accessibility
 
-- **The hidden label still names the field.** The accessible name is the placeholder, or `label` when given.
-- **The collapsed icon button is named** by the same words, and its tooltip shows them.
-- **The scope filter has its own name**, "Search scope" unless `scopeLabel` says otherwise.
-- **Loading is announced** through the spinner's status text.
-- **Active and basic are search boxes.** They keep the search input's role, and become a combobox when `suggestions` are passed. Basic runs only on Enter or on a chosen suggestion.
-- **Focused is a combobox.** The input reports `aria-expanded`, `aria-controls` and the row under the cursor through `aria-activedescendant`; focus stays in the input while arrow keys move the cursor.
-- **The panel is a listbox of options,** named "Suggestions" unless `panelLabel` says otherwise. Group headings label the rows under them.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Esc</td><td>Clears the text. When already empty and starting as an icon, closes the field and returns focus to the icon. An open panel closes first and keeps the text; the next Esc clears.</td></tr>
+<tr><td>Enter</td><td>In <code>basic</code>, runs <code>onSearch</code> with the text (or chooses the highlighted suggestion). In <code>focused</code>, chooses the highlighted row; with no row highlighted, runs <code>onSearch</code> when there is text.</td></tr>
+<tr><td>Arrow down and up</td><td>Inside the scope list, move and choose. In <code>focused</code> or when <code>suggestions</code> are open, open the panel and move through its rows.</td></tr>
+<tr><td>Tab</td><td>In <code>focused</code>, leaves the field and closes the panel; the panel is not a tab stop.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Name.** The hidden label still names the field. The name is the placeholder, or `label` when given.
+- **Collapsed button.** The same words name the icon button, and its tooltip shows them.
+- **Scope filter.** It is named "Search scope" unless `scopeLabel` says otherwise.
+- **Loading.** The spinner's status text announces it.
+- **Active and basic.** They keep the search box role, and become a combobox with `suggestions`. Basic runs only on Enter or a chosen suggestion.
+- **Focused.** The input is a combobox that reports `aria-expanded`, `aria-controls` and `aria-activedescendant`. Focus stays in the input while arrow keys move the cursor.
+- **Panel.** It is a listbox of options, named "Suggestions" unless `panelLabel` says otherwise. Group headings label their rows.
 
 </div>
 

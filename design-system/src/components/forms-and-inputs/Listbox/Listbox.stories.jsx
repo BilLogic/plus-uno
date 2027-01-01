@@ -1,13 +1,14 @@
 import React from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import Listbox from './Listbox';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Listbox',
     component: Listbox,
     tags: ['!dev', '!autodocs'],
     parameters: { docs: { description: { component: 'A list that stays open on the page, for picking in place.' } } },
-    argTypes: {
+    argTypes: groupArgTypes(Listbox, {
         label: { control: 'text', table: { category: 'Content' } },
         caption: { control: 'text', table: { category: 'Content' } },
         errorMessage: { control: 'text', table: { category: 'Content' } },
@@ -32,7 +33,7 @@ export default {
         warningMessage: { control: false, table: { disable: true, category: 'Development' } },
         successMessage: { control: false, table: { disable: true, category: 'Development' } },
         style: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const frame = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', maxWidth: 'var(--panel-max-width)' };

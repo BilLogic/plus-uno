@@ -9,6 +9,7 @@ import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import { Button } from '@/components';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Containers/Popup/Popup component',
@@ -21,7 +22,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Popup, {
         children: { table: { disable: true } },
         onClick: {
             storyOnly: true,
@@ -67,7 +68,7 @@ export default {
         trigger: {
             table: { disable: true, category: 'Development' }
         }
-    }
+    })
 };
 
 const col = { display: 'flex', flexDirection: 'column', gap: 'calc(var(--stack-xl) * 4)', padding: 'var(--popup-clip-reach)', alignItems: 'center' }; /* 64px fixed demo gap */

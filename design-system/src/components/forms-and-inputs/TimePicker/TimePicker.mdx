@@ -32,7 +32,7 @@ export const figmaMeta = {
 <Meta of={TimePickerStories} tags={['dev']} />
 
 <Title />
-Use a time picker when a user needs to enter a time of day.
+A time picker is a field for typing or choosing a time of day.
 
 <DocsTabs of={TimePickerStories}>
 
@@ -49,13 +49,13 @@ Use a time picker when a user needs to enter a time of day.
 
 ## Content
 
-<ComponentExample of={TimePickerStories.Default} title="Default" description="An empty field. Opening it shows the day's times, every half hour." />
+<ComponentExample of={TimePickerStories.Default} title="Default" description="Start with an empty field, which opens to the day's times, every half hour." />
 
-<ComponentExample of={TimePickerStories.WithValue} title="With a value" description="A chosen time, shown as it reads in the list: 2:30 PM." />
+<ComponentExample of={TimePickerStories.WithValue} title="With a value" description="A chosen time reads as it does in the list, such as 2:30 PM." />
 
-<ComponentExample of={TimePickerStories.PickTime} title="Pick a time" description="Typing filters the list: 9:30 finds 9:30 AM and 9:30 PM. Enter or leaving the field saves the time that was typed, even one that is not in the list, such as 1405. Text that is not a time stays in the field, with a message that says how to fix it." />
+<ComponentExample of={TimePickerStories.PickTime} title="Pick a time" description="Type to filter the list, or enter any time, such as 1405." />
 
-<ComponentExample of={TimePickerStories.TwentyFourHourValueIsSplit} title="A 24-hour value" description="A 24-hour value shows in 12-hour form." />
+<ComponentExample of={TimePickerStories.TwentyFourHourValueIsSplit} title="A 24-hour value" description="A 24-hour value from your data shows in 12-hour form." />
 
 </div>
 
@@ -63,7 +63,7 @@ Use a time picker when a user needs to enter a time of day.
 
 ## Size
 
-<ComponentExample of={TimePickerStories.Compact} title="Compact" description="Compact spacing draws 32, for dense forms. Default draws 40." />
+<ComponentExample of={TimePickerStories.Compact} title="Compact" description="Use 32 high fields in dense forms; default fields are 40 high." />
 
 </div>
 
@@ -71,11 +71,11 @@ Use a time picker when a user needs to enter a time of day.
 
 ## State
 
-<ComponentExample of={TimePickerStories.Invalid} title="Invalid" description="A danger edge and icon. Pair it with a message that says what time is expected." />
+<ComponentExample of={TimePickerStories.Invalid} title="Invalid" description="A rejected time draws a danger edge and icon, so pair it with a message." />
 
-<ComponentExample of={TimePickerStories.ReadOnly} title="Read-only" description="Shows a time the person may read but not change." />
+<ComponentExample of={TimePickerStories.ReadOnly} title="Read-only" description="Use it when people may read the time but not change it." />
 
-<ComponentExample of={TimePickerStories.Disabled} title="Disabled" description="A time that does not apply right now." />
+<ComponentExample of={TimePickerStories.Disabled} title="Disabled" description="Use it when the time does not apply right now." />
 
 </div>
 
@@ -83,7 +83,15 @@ Use a time picker when a user needs to enter a time of day.
 
 ## Overflow
 
-<ComponentExample of={TimePickerStories.Overflow} title="Truncate" description="A time is short and never wraps; in a narrow slot the field keeps one line and stays inside its well." />
+<ComponentExample of={TimePickerStories.Overflow} title="Truncate" description="In a narrow slot, the short time stays on one line inside the field." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+Saving or clearing a time calls `onValueChange`. Entering and leaving the field call `onFocus` and `onBlur`.
 
 </div>
 
@@ -110,6 +118,50 @@ Use a time picker when a user needs to enter a time of day.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { TimePicker } from '@/components';
+
+<TimePicker aria-label="Session start" value={time} onValueChange={setTime} />
+```
+
+- `onValueChange` fires with a 24-hour string like `"14:30"`, or `null` once the field is cleared.
+- A 12-hour `value` such as `"02:30 PM"` is accepted and read as the same time. What comes back is always 24-hour.
+- Pass your own steps as `times`. The default is every half hour.
+- A form's Reset puts back `defaultValue`. With `value`, the page resets the field.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Fill</td><td><code>--ds-background-input</code>; read-only <code>--ds-background-neutral</code>.</td></tr>
+<tr><td>Border</td><td><code>--ds-border-input</code>; hovered <code>--ds-border-focused</code>; invalid <code>--ds-border-danger</code>.</td></tr>
+<tr><td>Text</td><td><code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
+<tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -118,7 +170,14 @@ Use a time picker when a user needs to enter a time of day.
 
 ## Usage
 
-Use `TimePicker` to enter or choose a time of day, such as a reminder time or a recurring slot's start.
+Use `TimePicker` for a time of day, such as a reminder time or a recurring slot's start.
+
+<DoDontPair
+    doExample={<TimePicker aria-label="Session start" value="14:30" />}
+    doCaption="Start sessions on a round time."
+    dontExample={<TimePicker aria-label="Session start" value="14:37" />}
+    dontCaption="Don't offer an odd minute that nobody books."
+/>
 
 </div>
 
@@ -126,8 +185,15 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 
 ## Alternatives
 
-- For a date or date range with no time, use `DatePicker`.
-- For a combined date and time answer, use `DateTimePicker`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A date or date range with no time</td><td><code>DatePicker</code></td></tr>
+<tr><td>A combined date and time answer</td><td><code>DateTimePicker</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -135,9 +201,12 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 
 ## Parts
 
-1. **Field.** A 40 box (32 at compact) on the input fill. It holds the chosen time, and takes typing.
-2. **List.** The day's times, every half hour by default (`times` changes them), each with its period. It opens under the field and filters as you type. The highlighted row is the one Enter picks.
-3. **Message.** When typed text cannot be saved, a message under the field says how to fix it.
+1. **Field.** A 40 high box (32 at compact) on the input fill. It holds the chosen time and takes typing.
+2. **List.** The day's times, every half hour by default, each with its period. It opens under the field and filters as you type. Enter picks the highlighted row.
+3. **Message.** When typed text cannot be saved, it says under the field how to fix it.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -156,19 +225,7 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Fill</td><td><code>--ds-background-input</code>; read-only <code>--ds-background-neutral</code>.</td></tr>
-<tr><td>Border</td><td><code>--ds-border-input</code>; hovered <code>--ds-border-focused</code>; invalid <code>--ds-border-danger</code>.</td></tr>
-<tr><td>Text</td><td><code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
-<tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -178,41 +235,30 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 
 ### Store the 24-hour value `onValueChange` reports.
 
-`onValueChange` fires with a string like `"14:30"` whatever the field shows, or `null` once the field is cleared. A 12-hour `value` such as `"02:30 PM"` is accepted and read as the same time, but what it hands back is always 24-hour.
-
-```jsx
-<TimePicker value={time} onValueChange={setTime} />
-```
+Keep the 24-hour value, such as `14:30`, whatever the field shows.
 
 ### Show the format in the placeholder.
 
-The placeholder shows hours and minutes with a colon (`__ : __`), so an empty field says what it holds. The field also reads compact digits, such as `1430` or `930a`.
+Show hours and minutes with a colon (`__ : __`), so an empty field says what it holds. The field also reads compact digits, such as `1430` or `930a`.
 
 <DoDontPair
     doExample={<TimePicker aria-label="Session start" />}
-    doCaption="The placeholder shows hours and minutes with a colon."
+    doCaption="Show hours and minutes with a colon."
     dontExample={<TimePicker aria-label="Session start" placeholder="____" />}
-    dontCaption="The placeholder has no colon."
+    dontCaption="Don't drop the colon from the placeholder."
 />
 
 ### Offer round steps.
 
-Half-hour or quarter-hour steps match how sessions are booked; pass custom intervals as `times`. Odd minutes nobody books only add noise.
-
-<DoDontPair
-    doExample={<TimePicker aria-label="Session start" value="14:30" />}
-    doCaption="A round start time."
-    dontExample={<TimePicker aria-label="Session start" value="14:37" />}
-    dontCaption="An odd minute."
-/>
+Offer half-hour or quarter-hour steps, which match how sessions are booked. Odd minutes nobody books only add noise.
 
 ### Pick the period with the time.
 
-Every option in the list carries `AM` or `PM` (`9:30 AM` and `9:30 PM` are separate rows). A typed time without `AM` or `PM` is read on the twenty-four-hour clock (`9:30` as morning, `21:30` as evening).
+Every listed time carries `AM` or `PM`, so typing `9:30` finds both `9:30 AM` and `9:30 PM`. A typed time without `AM` or `PM` is read on the twenty-four-hour clock. `9:30` is morning and `21:30` is evening.
 
 ### Save the time that was typed.
 
-Enter and leaving the field both save what the text means, never a row that only contains it: `2:30` is not `12:30`. The time does not have to be in the list.
+Enter and leaving the field save what the text means, even a time that is not in the list. They never save a row that only contains the text: `2:30` is not `12:30`.
 
 <DocsTable>
 <thead>
@@ -228,25 +274,24 @@ Enter and leaving the field both save what the text means, never a row that only
 </tbody>
 </DocsTable>
 
-- **A chosen row wins.** Clicking a row picks it. So does moving to it with the arrow keys and then pressing Enter or leaving the field.
-- **Escape with the list open drops the typed text** and brings back the time the field had. With the list closed, Escape leaves the field alone, so in a `Modal` it closes the `Modal`.
-- **Text that is not a time**, such as `99:99` or `2:3`, is not saved. It stays in the field with "Enter a time, like 2:30 PM" under it, and the last saved time stays the value. The message goes when the person types again, picks a time, or opens the list and presses Escape.
-- **With `timeIsEditable={false}`**, only a time in the list is saved. Any other text gets "Choose a time from the list".
+- **A chosen row wins.** Click a row to pick it. Arrow to a row, then press Enter or leave the field.
+- **Text that is not a time** is not saved, such as `99:99` or `2:3`. It stays with "Enter a time, like 2:30 PM" under it, and the last saved time stays. The message goes when people type again, pick a time, or open the list and press Escape.
+- **With `timeIsEditable={false}`**, only a listed time is saved. Other text gets "Choose a time from the list".
 
 ### Show a set time as read-only, not disabled.
 
-`readOnly` shows a time the person may read but not change; `disabled` dims a field that does not apply right now and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Use `readOnly` for a time people may read but not change. Use `disabled` for a field that does not apply right now, which dims it and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
     doExample={<TimePicker aria-label="Session start" value="14:30" readOnly />}
-    doCaption="A set time, read-only and easy to read."
+    doCaption="Show a set time as read-only, so it stays readable."
     dontExample={<TimePicker aria-label="Session start" value="14:30" disabled />}
-    dontCaption="The same time disabled, dimmed as if it did not apply."
+    dontCaption="Don't disable a set time; it looks like it does not apply."
 />
 
 ### Let a `TimePicker` stay on one line in a narrow slot.
 
-The field is typed in, so it has no Tooltip: focus reaches the whole value. It keeps its height and stays inside its slot; give it room for the whole time. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Give the field room for the whole time. It keeps its height and stays inside its slot. It has no Tooltip, because people type in it and focus reaches the value. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -272,11 +317,23 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 
 ## Accessibility
 
-- **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
-- **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list and drops typed text, Delete clears the time. Tab saves a typed time, closes the list and moves on.
-- **Typed text that cannot be saved is announced.** The message under the field is an alert when it appears, and it describes the field, which sets `aria-invalid`. After Enter, focus stays in the field with the text selected, so typing starts over.
-- **A form's Reset puts the starting time back** in a field that keeps its own
-  (`defaultValue`). With `value`, the page resets it.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move through the times.</td></tr>
+<tr><td>Enter</td><td>Picks the time.</td></tr>
+<tr><td>Escape with the list open</td><td>Closes the list, drops typed text and brings back the saved time.</td></tr>
+<tr><td>Escape with the list closed</td><td>Leaves the field alone, so a <code>Modal</code> closes.</td></tr>
+<tr><td>Delete</td><td>Clears the time.</td></tr>
+<tr><td>Tab</td><td>Saves a typed time, closes the list and moves on.</td></tr>
+</tbody>
+</DocsTable>
+
+- **No `label` prop.** Name the field with `aria-label` or `aria-labelledby`. They reach the combobox, as `aria-describedby` and `data-*` do.
+- **Combobox.** It is a combobox with a listbox, as `Select` is.
+- **Rejected text is announced.** The message is an alert when it appears. It describes the field, which sets `aria-invalid`. After Enter, focus stays with the text selected, so typing starts over.
 
 </div>
 

@@ -15,6 +15,7 @@ import sessionSummaryDark from '@/assets/images/kit/session-summary-dark.svg';
 import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { expectOnFirstLine, expectOnTextEdge } from '../../_internal/linePlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const bodyCopy = (
     <p className="body-lg" style={{ margin: 0 }}>
@@ -92,7 +93,7 @@ export default {
     title: 'Components/Containers/Card',
     component: Card,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Card, {
         children: { table: { disable: true } },
         style: { table: { disable: true } },
         title: {
@@ -156,7 +157,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 export const Overview = () => (

@@ -40,9 +40,7 @@ export const figmaMeta = {
 <Meta of={CompetencyTagStories} tags={['dev']} />
 
 <Title />
-A competency area: one of the five areas tutor training is organized
-around. It is a thin wrapper on `Tag`: `subject` fixes the color and the
-leading icon, and every other `Tag` prop passes straight through.
+A competency tag names one of the five areas that organize tutor training. People use it to see which area an item belongs to.
 
 <DocsTabs of={CompetencyTagStories}>
 
@@ -59,7 +57,7 @@ leading icon, and every other `Tag` prop passes straight through.
 
 ## Appearance
 
-<ComponentExample of={CompetencyTagStories.Overview} title="Subjects" description="All five competency areas, each with its own fixed color and icon." />
+<ComponentExample of={CompetencyTagStories.Overview} title="Subjects" description="Use one of the five subjects, each with its own fixed color and icon." />
 
 </div>
 
@@ -67,7 +65,7 @@ leading icon, and every other `Tag` prop passes straight through.
 
 ## Size and layout
 
-<ComponentExample of={CompetencyTagStories.BesideHeading} title="Spacious" description={<><code>spacing="spacious"</code> draws 32 beside a heading, with 14/20 text and a 16 icon.</>} />
+<ComponentExample of={CompetencyTagStories.BesideHeading} title="Spacious" description={<>Use <code>spacing=&quot;spacious&quot;</code>, 32 with 14/20 text and a 16 icon, beside a heading.</>} />
 
 </div>
 
@@ -75,9 +73,9 @@ leading icon, and every other `Tag` prop passes straight through.
 
 ## Behavior
 
-<ComponentExample of={CompetencyTagStories.CustomLabel} title="Custom label" description={<><code>children</code> or <code>text</code> overrides the default label.</>} />
+<ComponentExample of={CompetencyTagStories.CustomLabel} title="Custom label" description={<>Use <code>children</code> or <code>text</code> when the context needs different words.</>} />
 
-<ComponentExample of={CompetencyTagStories.PassesThroughTagProps} title="Tag props" description={<>Every other <code>Tag</code> prop passes straight through; here <code>isRemovable</code> and <code>isSelected</code>, unchanged.</>} />
+<ComponentExample of={CompetencyTagStories.PassesThroughTagProps} title="Tag props" description={<>Use any other <code>Tag</code> prop, such as <code>isRemovable</code> or <code>isSelected</code>, unchanged.</>} />
 
 </div>
 
@@ -85,15 +83,9 @@ leading icon, and every other `Tag` prop passes straight through.
 
 ## State
 
-<ComponentExample of={CompetencyTagStories.Rest} title="Rest" description="A span with its subject's hue on the border and a fixed icon." />
+<ComponentExample of={CompetencyTagStories.Rest} title="Rest" description="At rest, the subject hue is on the border beside a fixed icon." />
 
-<ComponentExample of={CompetencyTagStories.Disabled} title="Disabled" description="The disabled ground and words, as any Tag." />
-
-### Hover, press and focus
-
-- **Hovered.** Nothing on the plain tag; once selectable, the subject's subtlest step.
-- **Pressed.** Nothing on the plain tag; once selectable, the subtlest pressed step.
-- **Focused.** The plain tag is skipped; a selectable one takes the focus ring.
+<ComponentExample of={CompetencyTagStories.Disabled} title="Disabled" description="A disabled tag turns muted, like any Tag." />
 
 </div>
 
@@ -112,6 +104,49 @@ leading icon, and every other `Tag` prop passes straight through.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { CompetencyTag } from '@/components';
+
+<CompetencyTag subject="mastering-content" />
+```
+
+`CompetencyTag` is a thin wrapper on `Tag`. `subject` fixes the color and leading icon, and every other `Tag` prop passes straight through.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest edge</td><td><code>--ds-border-accent-orange-subtle</code> for social-emotional, and the same step for each other subject hue.</td></tr>
+<tr><td>Hovered, pressed</td><td><code>--ds-background-accent-orange-subtlest</code> and <code>--ds-background-accent-orange-subtlest-pressed</code>.</td></tr>
+<tr><td>Selected</td><td><code>--ds-background-accent-orange-subtler</code> with a <code>--ds-border-accent-orange</code> edge.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code> with <code>--ds-text-disabled</code>.</td></tr>
+<tr><td>Subject icon</td><td><code>--icon-sm</code> (12) at default, matching Tag's 12 text; <code>--icon-md</code> (16) when spacious. In the subject's own hue, <code>--ds-icon-accent-orange</code> for social-emotional.</td></tr>
+<tr><td>Height</td><td><code>--label-height-md</code> (20), or <code>--control-md</code> (32) when spacious.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -120,9 +155,14 @@ leading icon, and every other `Tag` prop passes straight through.
 
 ## Usage
 
-Use `CompetencyTag` wherever training content, a tutor's strengths or a feedback
-item is tagged by competency area. `CompetencyTag` fixes the color and icon per
-subject and delegates every other behavior to `Tag`.
+Use `CompetencyTag` to tag training content, a tutor's strengths or a feedback item by competency area.
+
+<DoDontPair
+    doExample={<CompetencyTag subject="social-emotional" />}
+    doCaption="Keep the subject name as the label."
+    dontExample={<CompetencyTag subject="social-emotional">Social-emotional learning and wellbeing</CompetencyTag>}
+    dontCaption="Don't write a long custom label."
+/>
 
 ### Subject guidance
 
@@ -143,8 +183,7 @@ subject and delegates every other behavior to `Tag`.
 </tbody>
 </DocsTable>
 
-Each subject's color and icon are fixed: there is no prop to mix a subject's
-meaning with a different color.
+Each subject's color and icon are fixed. No prop changes them.
 
 </div>
 
@@ -152,8 +191,15 @@ meaning with a different color.
 
 ## Alternatives
 
-- For a category outside the five competency areas, use `Tag`.
-- For a workflow condition such as "Completed" or "Needs review", use `StatusTag`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A category outside the five competency areas</td><td><code>Tag</code></td></tr>
+<tr><td>A workflow condition such as "Completed" or "Needs review"</td><td><code>StatusTag</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -165,6 +211,9 @@ meaning with a different color.
 2. **Label.** The subject's own name unless the context needs other words.
 3. **Edge and ground.** The subject's hue on the border, with neutral text, exactly as `Tag` draws a color.
 
+<details>
+<summary>States</summary>
+
 ### States
 
 <DocsTable>
@@ -172,28 +221,15 @@ meaning with a different color.
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>A span with no role. The five subjects are the hues orange, teal, lime, magenta and brown.</td></tr>
-<tr><td>Hovered, pressed</td><td>None until <code>isSelected</code> makes it selectable; then the subject's subtlest and subtlest pressed steps, as <code>Tag</code>.</td></tr>
-<tr><td>Focused</td><td>Only when selectable or removable: shows the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Disabled</td><td><code>disabled</code>, or a disabled field, drops it to the disabled ground and words and removes the ×.</td></tr>
+<tr><td>Rest</td><td>A span with no role. The five subjects are orange, teal, lime, magenta and brown.</td></tr>
+<tr><td>Hovered, pressed</td><td>None until <code>isSelected</code> makes it selectable. Then it takes the subject's subtlest and subtlest pressed steps, as <code>Tag</code> does.</td></tr>
+<tr><td>Focused</td><td>The plain tag is skipped. A selectable or removable tag shows the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td><code>disabled</code>, or a disabled field, turns the tag muted and removes the ×.</td></tr>
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
 
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest edge</td><td><code>--ds-border-accent-orange-subtle</code> for social-emotional, and the same step for each other subject hue.</td></tr>
-<tr><td>Hovered, pressed</td><td><code>--ds-background-accent-orange-subtlest</code> and <code>--ds-background-accent-orange-subtlest-pressed</code>.</td></tr>
-<tr><td>Selected</td><td><code>--ds-background-accent-orange-subtler</code> with a <code>--ds-border-accent-orange</code> edge.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-background-disabled</code> with <code>--ds-text-disabled</code>.</td></tr>
-<tr><td>Subject icon</td><td><code>--icon-sm</code> (12) at default, matching Tag's 12 text; <code>--icon-md</code> (16) when spacious. In the subject's own hue, <code>--ds-icon-accent-orange</code> for social-emotional.</td></tr>
-<tr><td>Height</td><td><code>--label-height-md</code> (20), or <code>--control-md</code> (32) when spacious.</td></tr>
-</tbody>
-</DocsTable>
 
 </div>
 
@@ -203,14 +239,7 @@ meaning with a different color.
 
 ### Keep the subject's own name.
 
-The label defaults to the subject name; a long rewrite breaks the one-line tag. Override it with `children` or `text` only when the surrounding content needs a shorter or longer phrasing.
-
-<DoDontPair
-    doExample={<CompetencyTag subject="social-emotional" />}
-    doCaption="The subject name."
-    dontExample={<CompetencyTag subject="social-emotional">Social-emotional learning and wellbeing</CompetencyTag>}
-    dontCaption="A long custom label."
-/>
+The label defaults to the subject name, and a long rewrite breaks the one-line tag. Change it only when the content around it needs shorter or longer words.
 
 ### Show each subject once.
 
@@ -218,9 +247,9 @@ Repeating a subject adds nothing; a row lists the different subjects.
 
 <DoDontPair
     doExample={<FigureRow><CompetencyTag subject="social-emotional" /><CompetencyTag subject="mastering-content" /></FigureRow>}
-    doCaption="Distinct subjects."
+    doCaption="List different subjects in a row."
     dontExample={<FigureRow><CompetencyTag subject="social-emotional" /><CompetencyTag subject="social-emotional" /><CompetencyTag subject="social-emotional" /></FigureRow>}
-    dontCaption="The same subject three times."
+    dontCaption="Don't repeat the same subject."
 />
 
 ### Keep the icon with its label.
@@ -229,16 +258,14 @@ The icon is part of the subject's identity, so it is never dropped. A plain `Tag
 
 <DoDontPair
     doExample={<CompetencyTag subject="technology-tools" />}
-    doCaption="Icon and label."
+    doCaption="Keep the icon with its label."
     dontExample={<Tag color="brown">Technology tools</Tag>}
-    dontCaption="Label without the icon."
+    dontCaption="Don't use a plain Tag, which drops the icon."
 />
 
 ### Write the current spelling.
 
-`socio-emotional` and `relationships` are accepted and map to
-`social-emotional` and `relationship`. Write new code with the current
-spelling; the aliases exist for content written before it changed.
+Write `social-emotional` and `relationship` in new code. The aliases `socio-emotional` and `relationships` still map to them, for older content.
 
 </div>
 

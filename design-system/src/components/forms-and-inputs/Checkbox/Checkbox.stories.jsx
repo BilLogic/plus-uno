@@ -9,6 +9,7 @@ import { expectChoiceReadOnly } from '@/storybook-docs/lib/field-states.js';
 import Checkbox from './Checkbox';
 import { CheckboxGroup as CheckboxGroupComponent } from '@/components';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 export default {
     title: 'Components/Forms and inputs/Checkbox/Checkbox',
     component: Checkbox,
@@ -21,7 +22,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Checkbox, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -76,7 +77,7 @@ export default {
         defaultChecked: { table: { disable: true, category: 'Development' } },
         onCheckedChange: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', maxWidth: '400px' /* demo frame */ };

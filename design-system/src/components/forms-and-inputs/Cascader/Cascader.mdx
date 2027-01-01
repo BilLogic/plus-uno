@@ -42,8 +42,7 @@ export const figmaMeta = {
 <Meta of={CascaderStories} tags={['dev']} />
 
 <Title />
-Picks a path through a hierarchy, one column per level — choose a value at
-one level to reveal the next column of choices beneath it.
+A cascader is a field that picks one path through a hierarchy. Each choice reveals the next column.
 
 <DocsTabs of={CascaderStories}>
 
@@ -60,9 +59,9 @@ one level to reveal the next column of choices beneath it.
 
 ## Size and layout
 
-<ComponentExample of={CascaderStories.SpacingDefault} title="Default" description="The default spacing draws the field 40 high." />
+<ComponentExample of={CascaderStories.SpacingDefault} title="Default" description="Use the 40 high field in most forms." />
 
-<ComponentExample of={CascaderStories.SpacingCompact} title="Compact" description="Compact spacing draws the field 32 high, for dense forms and tables." />
+<ComponentExample of={CascaderStories.SpacingCompact} title="Compact" description="Use the 32 high field in dense forms and tables." />
 
 </div>
 
@@ -70,9 +69,9 @@ one level to reveal the next column of choices beneath it.
 
 ## Behavior
 
-<ComponentExample of={CascaderStories.EmptyPath} title="Build a path" description="Opening an empty field builds the path column by column." />
+<ComponentExample of={CascaderStories.EmptyPath} title="Build a path" description="An empty field opens to build the path column by column." />
 
-<ComponentExample of={CascaderStories.PreselectedPath} title="Chosen path" description="A chosen path shows in the field, and opening reveals the columns up to its level." />
+<ComponentExample of={CascaderStories.PreselectedPath} title="Chosen path" description="A filled field shows the path and reopens every column up to its level." />
 
 </div>
 
@@ -80,16 +79,11 @@ one level to reveal the next column of choices beneath it.
 
 ## State
 
-<ComponentExample of={CascaderStories.Rest} title="Rest" description="The input fill and edge." />
+<ComponentExample of={CascaderStories.Rest} title="Rest" description="The field waits for a choice, with its input fill and edge." />
 
-<ComponentExample of={CascaderStories.FieldInvalid} title="Invalid" description="The danger edge and icon with the message under the field." />
+<ComponentExample of={CascaderStories.FieldInvalid} title="Invalid" description="A failed pick draws the danger edge and icon, with a message underneath." />
 
-<ComponentExample of={CascaderStories.FieldDisabled} title="Disabled" description="The whole field takes its disabled colors and leaves the tab order." />
-
-### Hover, press and focus
-
-- **Hovered.** The edge turns the focused color.
-- **Focused.** The focus ring around the box.
+<ComponentExample of={CascaderStories.FieldDisabled} title="Disabled" description="The field is unavailable, so it turns muted and leaves the tab order." />
 
 </div>
 
@@ -97,7 +91,15 @@ one level to reveal the next column of choices beneath it.
 
 ## Overflow
 
-<ComponentExample of={CascaderStories.Overflow} title="Truncate" description="A chosen path longer than the field keeps one line and ends in an ellipsis." />
+<ComponentExample of={CascaderStories.Overflow} title="Truncate" description="A path longer than the field stays on one line and ends in an ellipsis." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+Picking a last level calls `onValueChange` with the whole path.
 
 </div>
 
@@ -124,51 +126,27 @@ one level to reveal the next column of choices beneath it.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Cascader` when a single path through a hierarchy is chosen one level at a time in sequence, such as district, then school, then grade.
+```jsx
+import { Cascader } from '@/components';
 
-</div>
+<Cascader label="Location" options={locations} value={path} onValueChange={setPath} />
+```
 
-<div className="sb-ds-doc-section">
+- `value` is the whole path, outermost value first. Pass and read the whole array, including the middle levels.
+- `onValueChange` fires with the whole path once the last level is picked. Leaving halfway does not call it.
+- With `value`, the field reads the page's path once the menu closes. A path the page turns down or changes never shows.
+- Leave `value` out to let the field keep its own path.
 
-## Alternatives
-
-- For a hierarchy where someone may pick or view several nodes across branches at once, use `TreeSelect`.
-- For a flat list of options with no hierarchy, use `Select`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Field.** The box that shows the chosen path, its levels joined with a slash.
-2. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
-3. **Columns.** One column per level, opening to the right of the last.
-4. **Caption.** Helper text, or the error that replaces it.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The input fill with a <code>--border-width-default</code> input edge; the placeholder until a path is chosen.</td></tr>
-<tr><td>Hovered</td><td>The edge turns <code>--ds-border-focused</code>.</td></tr>
-<tr><td>Pressed</td><td>No step of its own. The hovered edge holds while the pointer is down, and the press opens the columns.</td></tr>
-<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. No fill changes.</td></tr>
-<tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leaves the tab order.</td></tr>
-<tr><td>Invalid</td><td>The edge takes <code>--ds-border-danger</code>, a danger icon (<code>--ds-icon-danger</code>) leads Trailing, and the message takes <code>--ds-text-danger</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -189,6 +167,80 @@ Use `Cascader` when a single path through a hierarchy is chosen one level at a t
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Cascader` for picking one path through a hierarchy, such as district, then school, then grade. People choose one level at a time, in order.
+
+<DoDontPair
+    doExample={<Cascader label="Location" value={['north', 'lincoln', 'grade-6']} options={locationOptions} onValueChange={() => {}} />}
+    doCaption="Show the whole chosen path in the field."
+    dontExample={<Cascader label="Location" options={locationOptions} />}
+    dontCaption="Don't leave the field empty after a choice."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Picking or viewing several nodes across branches at once</td><td><code>TreeSelect</code></td></tr>
+<tr><td>A flat list of options with no hierarchy</td><td><code>Select</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Field.** The box shows the chosen path, with a slash between levels.
+2. **Label.** It names the field. Plain text after it can mark the minority case: `"(optional)"` or `"(required)"`.
+3. **Columns.** Each level gets one column, to the right of the last.
+4. **Caption.** Helper text. An error message replaces it.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The input fill with a <code>--border-width-default</code> input edge; the placeholder until a path is chosen.</td></tr>
+<tr><td>Hovered</td><td>The edge turns <code>--ds-border-focused</code>.</td></tr>
+<tr><td>Pressed</td><td>No step of its own. The hovered edge holds while the pointer is down, and the press opens the columns.</td></tr>
+<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. No fill changes.</td></tr>
+<tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leaves the tab order.</td></tr>
+<tr><td>Invalid</td><td>The edge takes <code>--ds-border-danger</code>, a danger icon (<code>--ds-icon-danger</code>) shows before the arrow, and the message takes <code>--ds-text-danger</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -197,44 +249,39 @@ Use `Cascader` when a single path through a hierarchy is chosen one level at a t
 
 ### Show the path while choosing.
 
-An open cascader shows each level beside the last, so the path stays visible. Reopening a field with a path reveals every column up to its level, so any step can be changed without starting from the top. When closed before reaching a leaf level (by Escape, a press outside, Tab, or scrolling away), the field returns to the previous complete choice, or to empty if there was none.
+An open cascader shows each level beside the last, so the path stays visible. Reopening a filled field shows every column up to its level. People can change any step without starting from the top.
+
+Closing before the last level restores the previous complete choice. The field is empty if there was none. Escape, a press outside, Tab and scrolling away all close it.
 
 ### Disable a field that has nothing to offer yet.
 
-A dependent field stays disabled until its earlier answer exists.
+Keep a dependent field disabled until its earlier answer exists.
 
 <DoDontPair
     doExample={<Cascader label="Location" options={[]} disabled />}
-    doCaption="Disabled until the earlier answer is set."
+    doCaption="Disable the field until the earlier answer is set."
     dontExample={<Cascader label="Location" options={[]} />}
-    dontCaption="An enabled field with no options to show."
+    dontCaption="Don't enable a field that has no options to show."
 />
 
 ### Show the chosen path in the field.
 
-A filled field shows the choice; an empty one cannot confirm it. `value` is the whole path, outermost value first, and `onValueChange` fires with the whole path once the last level is picked. Pass and read the whole array, since the levels between are part of the answer.
-
-<DoDontPair
-    doExample={<Cascader label="Location" value={['north', 'lincoln', 'grade-6']} options={locationOptions} onValueChange={() => {}} />}
-    doCaption="The field shows the whole chosen path."
-    dontExample={<Cascader label="Location" options={locationOptions} />}
-    dontCaption="An empty field after a choice cannot confirm it."
-/>
+Keep every level in the field, so people can confirm their choice.
 
 ### Mark a failed pick on the field.
 
-With `invalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
+Show the error at the field, with the message in place of the caption.
 
 <DoDontPair
     doExample={<Cascader label="Location" options={locationOptions} invalid errorMessage="Pick a location." />}
-    doCaption="A failed pick draws the danger border, so the error is seen at the field."
+    doCaption="Mark the field invalid, so people see the error there."
     dontExample={<Cascader label="Location" options={locationOptions} caption="Pick a location." />}
-    dontCaption="A failed pick still draws the normal border, so nothing marks the error."
+    dontCaption="Don't report an error only in the caption."
 />
 
 ### Let a `Cascader` path longer than the field end in an ellipsis.
 
-The full path opens in a Tooltip on hover and focus, only while it is clipped. The field keeps its height and the arrow keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A clipped path shows in full in a Tooltip on hover and focus. The field keeps its height and the arrow keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -260,27 +307,26 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
 
 ## Accessibility
 
-- **The field states the full path**, not just the deepest choice, so its
-  accessible value matches what's visibly shown.
-- **Without a visible label, name the field explicitly** with `aria-label`
-  or `aria-labelledby`. The first column takes the same name.
-- **Keyboard:** Down, Enter or Space on the field opens it; Up, Down, Home, End
-  and typing a letter move in a column; Right or Enter opens the next column;
-  Left goes back; Enter or Space picks; Tab moves between columns; Escape
-  closes.
-- **Focus comes back to the field** after a pick, Escape or a mouse press
-  outside any control; dragging across the page selects its text instead. Tab
-  from the field goes into the open columns, and past the last one to whatever
-  follows the field, or in a Modal back to its first control.
-- **The field shows what the page holds.** With `value`, a path the page turns
-  down or changes is never shown: the field reads the page's path once the
-  menu closes. Leave `value` out to let the field keep its own.
-- **Disabled nodes are skipped, not just dimmed** — they take no focus and
-  can't be chosen at any column.
-- **Leaving halfway restores the previous choice:** closing by Escape, a press
-  outside, Tab or scrolling away before finishing a choice restores the last
-  complete choice (or the empty placeholder). `onValueChange` is not
-  called for it.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Down, Enter or Space on the field</td><td>Opens the columns.</td></tr>
+<tr><td>Up, Down, Home, End or a letter</td><td>Moves within a column.</td></tr>
+<tr><td>Right or Enter</td><td>Opens the next column.</td></tr>
+<tr><td>Left</td><td>Goes back a column.</td></tr>
+<tr><td>Enter or Space</td><td>Picks the option.</td></tr>
+<tr><td>Tab</td><td>Moves from the field into the columns and between them.</td></tr>
+<tr><td>Escape</td><td>Closes the columns.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Full path.** The field announces the whole path, matching what people see.
+- **Name.** Without a visible label, pass `aria-label` or `aria-labelledby`. The first column takes the same name.
+- **Focus return.** Focus returns to the field after a pick, Escape or a mouse press outside any control. Dragging across the page selects its text instead.
+- **Tab order.** Tab past the last column moves to whatever follows the field. In a Modal, it returns to the first control.
+- **Disabled options.** They are dimmed, take no focus and cannot be chosen in any column.
 
 </div>
 
