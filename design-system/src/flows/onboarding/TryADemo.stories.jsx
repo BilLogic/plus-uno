@@ -53,7 +53,7 @@ export const TryADemo = {
         const shown = [step1, step2].map((row) => row.querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
             'screens-login-overview--login',
-            'screens-login-try-a-demo--demo',
+            'screens-login-try-a-demo--supervisor-picked',
         ]);
 
         await expect(canvas.getByText(doneWhenLine(TRY_A_DEMO.doneWhen))).toBeInTheDocument();

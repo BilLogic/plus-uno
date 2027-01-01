@@ -14,7 +14,7 @@ As a supervisor, I want a teacher to check their own roster so that I fix what i
 
 1. On All students, filter by Teacher. The line above the table says when that teacher last checked the roster. Select Email it, and the line says it was sent.
    - **Screen:** Admin/Students/Overview
-   - **State:** `OneTeachersRoster`
+   - **State:** `WhitakersRoster`
    - **Parts:** Roster table
 
 2. The teacher opens the link, with no log-in. Every student starts at No issue, so a right roster takes one press. They mark anyone who is wrong and list anyone missing. An answer that did not send stays, to try again.

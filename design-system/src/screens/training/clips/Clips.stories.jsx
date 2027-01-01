@@ -1,7 +1,8 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
-import { MALIK_REED } from '@/flows/training/clips/fixtures.js';
+import { MALIK_REED, SAVED_CLIP_IDS } from '@/flows/training/clips/fixtures.js';
+import { OPEN_CLIP_ID } from '@/flows/training/clips/clipFixtures.js';
 
 import { expectFillsWindow } from '../expectFillsWindow.js';
 import { expectFitsPhone } from '../../expectFitsPhone.js';
@@ -98,7 +99,8 @@ export const TestResetFilters = {
 /** Saved clips: one grid, no groups; each card carries its competency tag. */
 export const Saved = {
     name: 'Saved clips',
-    args: { state: 'saved' },
+    // The open clip, saved on its own page, sits beside the one saved earlier.
+    args: { state: 'saved', savedIds: [OPEN_CLIP_ID, ...SAVED_CLIP_IDS] },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('tab', { name: 'Saved' })).toHaveAttribute('aria-selected', 'true');

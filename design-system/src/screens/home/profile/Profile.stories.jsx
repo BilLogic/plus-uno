@@ -103,7 +103,9 @@ export const SaveFailed = {
         await userEvent.click(saveAbout(canvas));
         await waitFor(() => expect(canvas.getByText('About you didn’t save')).toBeVisible());
         await expect(pronouns).toHaveValue('she/they');
-        await expect(canvas.getByRole('button', { name: 'Try again: save About you' })).toBeInTheDocument();
+        const retry = canvas.getByRole('button', { name: 'Try again: save About you' });
+        // The button sits below the fold; the screen scrolls to it.
+        retry.scrollIntoView({ block: 'center' });
     },
 };
 

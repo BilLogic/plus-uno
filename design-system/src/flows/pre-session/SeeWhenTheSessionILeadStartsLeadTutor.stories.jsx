@@ -49,7 +49,7 @@ export const SeeWhenTheSessionILeadStartsLeadTutor = {
         await expect(shown).toEqual([
             'screens-home-overview--lead',
             'screens-home-overview--lead-error',
-            'screens-home-overview--lead',
+            'screens-home-overview--lead-roster',
             'screens-home-overview--lead',
         ]);
 

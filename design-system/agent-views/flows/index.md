@@ -174,7 +174,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Session Sign Up
 
 - [Pick another slot when mine filled](Pre-session/Pick another slot when mine filled.md) — 3 steps
-- [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 2 steps
+- [Sign up for a weekly slot](Pre-session/Sign up for a weekly slot.md) — 3 steps
 
 ### Standard Scheduling
 
@@ -205,7 +205,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Make a tutor a lead tutor](Program-administration/Make a tutor a lead tutor.md) — 1 step
 - [Move a tutor to another supervisor](Program-administration/Move a tutor to another supervisor.md) — 1 step
 - [Remind tutors who owe work](Program-administration/Remind tutors who owe work.md) — 3 steps
-- [Remove a tutor](Program-administration/Remove a tutor.md) — 2 steps
+- [Remove a tutor](Program-administration/Remove a tutor.md) — 3 steps
 - [Resolve duplicate students](Program-administration/Resolve duplicate students.md) — 4 steps
 - [See a tutor's attendance](Program-administration/See a tutor's attendance.md) — 2 steps
 - [Update rosters from the school system](Program-administration/Update rosters from the school system.md) — 5 steps

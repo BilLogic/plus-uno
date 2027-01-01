@@ -6,7 +6,7 @@ import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
-import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from '@/flows/admin/tutors/fixtures.js';
+import { ALL_TUTORS, makeTutor, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from '@/flows/admin/tutors/fixtures.js';
 
 const TEST = ['!dev'];
 
@@ -1179,11 +1179,30 @@ export const TestAddOneTutorFlow = {
 /** One tutor added: the Flag says they get an email invite. */
 export const AddedOneTutor = {
     name: 'Added one tutor',
-    args: TestAddOneTutorFlow.args,
+    // The list is the host's: it arrives back with the new Pending row.
+    args: {
+        ...TestAddOneTutorFlow.args,
+        // No email on the row, so the form does not refuse the address it is about to add.
+        tutors: [...MY_TUTORS, { ...makeTutor(['Alex Chen', 'Carnegie Mellon', 'Tutor', 'Pending', 0, 0, null, 'None booked']), plusEmail: '', email: '' }],
+    },
     play: async (context) => {
         await TestAddOneTutorFlow.play(context);
         // Resting the pointer on the Flag holds its countdown, so the story stays on it.
         await userEvent.hover(within(context.canvasElement).getByText('Added Alex Chen'));
+        // The new row sits below the fold; the screen scrolls to it.
+        within(context.canvasElement).getByText('Alex Chen').scrollIntoView({ block: 'center' });
+    },
+};
+
+/** Back on the list after a removal: the tutor is gone and the Flag says where their seats went. */
+export const TutorRemoved = {
+    name: 'Tutor removed',
+    args: { tutors: MY_TUTORS.filter((tutor) => tutor.id !== 'ben-carter'), removeResult: { name: 'Ben Carter', seats: 2 } },
+    play: async ({ canvasElement }) => {
+        const flag = (await within(canvasElement).findByText('Removed Ben Carter')).closest('.plus-flag');
+        await expect(within(flag).getByText('2 weekly seats go to fill-ins.')).toBeInTheDocument();
+        // Resting the pointer on the Flag holds its countdown, so the story stays on it.
+        await userEvent.hover(flag);
     },
 };
 

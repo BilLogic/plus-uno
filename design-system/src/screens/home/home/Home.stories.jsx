@@ -829,6 +829,16 @@ export const Lead = {
     },
 };
 
+/** Lead tutor Home, scrolled to the Tutor roster and its seat count. */
+export const LeadRoster = {
+    name: 'Lead: the tutor roster',
+    args: Lead.args,
+    play: async ({ canvasElement }) => {
+        const card = await within(canvasElement).findByTestId('tutor-roster-card');
+        card.scrollIntoView({ block: 'nearest' });
+    },
+};
+
 /**
  * Lead tutor Home error state.
  * Sessions fail to load: warning SectionMessage with Try again button (no icon),

@@ -243,6 +243,8 @@ export const CopyAssignments = {
             const [[text]] = clipboard.writes.mock.calls;
             await expect(text).toContain('Jordan Diaz: Rooms 1–7\n1 Hermione\n2 Ron\n3 Harry');
             await expect(text, 'the whole call reads the chat').not.toMatch(/Granger|here/);
+            // Then in Zoom is below the fold; the screen scrolls to it.
+            canvas.getByRole('button', { name: 'Copy assignments' }).scrollIntoView({ block: 'center' });
         } finally {
             clipboard.restore();
         }
@@ -319,6 +321,16 @@ export const Reassigned = {
         await expect(canvas.getAllByText('Moved from Sam')).toHaveLength(4);
         await expect(args.lead.onAssign.mock.calls[0][0]).toHaveLength(4);
         await expect(canvas.queryByRole('list', { name: 'Need a tutor' })).toBeNull();
+    },
+};
+
+/** After reassigning, down at Then in Zoom, where Copy assignments gives the new rooms. */
+export const ReassignedThenInZoom = {
+    name: 'Assignments: reassigned, then in Zoom',
+    args: Reassigned.args,
+    play: async (context) => {
+        await Reassigned.play(context);
+        within(context.canvasElement).getByRole('button', { name: 'Copy assignments' }).scrollIntoView({ block: 'center' });
     },
 };
 

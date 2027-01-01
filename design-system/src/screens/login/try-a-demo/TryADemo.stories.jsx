@@ -45,6 +45,17 @@ export const Demo = {
     },
 };
 
+/** Supervisor picked, before Continue. */
+export const SupervisorPicked = {
+    name: 'Supervisor picked',
+    play: async ({ canvasElement }) => {
+        const supervisor = await within(canvasElement).findByRole('radio', { name: 'Supervisor' });
+        supervisor.focus();
+        await userEvent.keyboard(' ');
+        await expect(supervisor).toBeChecked();
+    },
+};
+
 /** 1.5.1 — Continue pressed with nothing picked: validation error on the group. */
 export const NothingPicked = {
     name: 'Nothing picked',
