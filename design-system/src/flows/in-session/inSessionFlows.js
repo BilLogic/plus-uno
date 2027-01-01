@@ -165,14 +165,14 @@ export const TAKE_NOTES_ON_A_STUDENT = {
         },
         {
             number: 2,
-            text: 'Focus Today\'s note, under the line that says rough is fine, and that fellow tutors and supervisors see it with your name once you submit your reflection. The empty field shows "Notes save as you type".',
+            text: 'Focus Today\'s note, under the line that says rough is fine, and that fellow tutors and supervisors see it with your name once you submit your reflection. The foot of the pop-up reads "Notes save as you type".',
             screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupNoteEmpty',
             parts: ['Student modal'],
         },
         {
             number: 3,
-            text: 'Type your note about the student during the session; the "Notes save as you type" caption stays until "Saved" takes its place.',
+            text: 'Type your note about the student during the session; "Notes save as you type" stays at the foot of the pop-up until "Saved" takes its place.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupTyping',
             parts: ['Student modal'],

@@ -519,7 +519,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
             const onSaveNote = vi.fn(() => Promise.resolve());
             render(<Harness onSaveNote={onSaveNote} />);
             type('Quiet');
-            expect(screen.getByText('Notes save as you type'), 'the line stays, so nothing moves').toBeInTheDocument();
+            expect(screen.getByText('Notes save as you type'), 'the line stays while typing').toBeInTheDocument();
             act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS - 1); });
             expect(onSaveNote).not.toHaveBeenCalled();
             act(() => { vi.advanceTimersByTime(1); });
