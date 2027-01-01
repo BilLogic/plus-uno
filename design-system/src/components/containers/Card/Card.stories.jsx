@@ -517,8 +517,8 @@ export const BodyOnly = () => (
 export const WithFooter = () => (
     <Card
         title="Grade 7 math · Session 4"
-        actions={slotNote('Save or edit')}
-        footer={slotNote('Next: Practice set 4')}
+        actions={<IconButton appearance="default" spacing="compact" icon="ellipsis" label="More actions" />}
+        footer={viewSession}
         style={{ maxWidth: 'var(--card-min-width-lg)' }}
     >
         {bodyCopy}

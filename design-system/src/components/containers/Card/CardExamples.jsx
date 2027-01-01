@@ -86,7 +86,7 @@ export const MetricsAsNestedCards = () => (
     <Card title="Sessions this week" style={{ maxWidth: 'var(--card-min-width-md)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--card-stack-md)' }}>
             {tallies.map((row) => (
-                <Card key={row[1]}>{tally(row)}</Card>
+                <Card key={row[1]} surface="raised">{tally(row)}</Card>
             ))}
         </div>
     </Card>
