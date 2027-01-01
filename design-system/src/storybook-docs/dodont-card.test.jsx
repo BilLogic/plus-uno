@@ -6,7 +6,7 @@ import { Do, Dont, DoDont } from './foundation-blocks.jsx';
 import { MotionDemo, pair } from './illustrations/motion.jsx';
 
 describe('DoDontPair and DoDontCard', () => {
-    it('renders two raised cards with a hairline border, sunken example well on top, and filled caption block below', () => {
+    it('renders two unframed cards, sunken example well on top and filled caption block below', () => {
         const { container } = render(
             <DoDontPair
                 doExample={<button type="button">Book session</button>}
@@ -27,12 +27,12 @@ describe('DoDontPair and DoDontCard', () => {
         expect(dontCard.getAttribute('data-verdict')).toBe('dont');
 
         for (const card of cards) {
-            expect(card.style.backgroundColor).toBe('var(--ds-surface-raised)');
-            expect(card.style.border).toBe('var(--border-width-default) solid var(--ds-border)');
-            expect(card.style.boxShadow).toBe('var(--ds-shadow-raised)');
-            expect(card.style.borderRadius).toBe('var(--card-radius)');
-            expect(card.style.padding).toBe('var(--card-pad)');
-            expect(card.style.rowGap).toBe('var(--section-stack-md)');
+            // One frame: no border, ground or shadow goes around the well and its caption.
+            expect(card.style.backgroundColor).toBe('');
+            expect(card.style.border).toBe('');
+            expect(card.style.boxShadow).toBe('');
+            expect(card.style.padding).toBe('');
+            expect(card.style.rowGap).toBe('var(--section-stack-sm)');
 
             // Well is the first child, caption block is the second child (no top header bar).
             expect(card.children).toHaveLength(2);
