@@ -8,10 +8,12 @@ import { CERTIFICATE_FRAMES } from './art.js';
  * in its empty middle. The paper is cream in both color modes, so the face
  * keeps the light text tokens.
  */
-const CertificateFace = ({ frame, children }) => (
+const FULL_WIDTH = 'calc(var(--width-2000) * 1.375)';
+
+const CertificateFace = ({ frame, maxWidth = FULL_WIDTH, children }) => (
     <div
         data-color-mode="light"
-        style={{ position: 'relative', inlineSize: '100%', maxInlineSize: 'calc(var(--width-2000) * 1.375)', aspectRatio: '3 / 2', colorScheme: 'light' }}
+        style={{ position: 'relative', inlineSize: '100%', maxInlineSize: maxWidth, aspectRatio: '3 / 2', colorScheme: 'light' }}
     >
         <img
             src={CERTIFICATE_FRAMES[`frame-${frame}`]}
@@ -41,6 +43,8 @@ const CertificateFace = ({ frame, children }) => (
 CertificateFace.propTypes = {
     /** Which drawn frame: `onboarding`, `certified` or `lead`. */
     frame: PropTypes.oneOf(['onboarding', 'certified', 'lead']).isRequired,
+    /** Widest it draws, as a CSS length. It stays 3:2, so this also caps its height. */
+    maxWidth: PropTypes.string,
     /** The words on the certificate. */
     children: PropTypes.node.isRequired,
 };
