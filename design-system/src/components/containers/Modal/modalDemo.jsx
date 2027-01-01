@@ -193,15 +193,34 @@ const PageBehind = () => (
  * A confirm Modal over a Panel, drawn open: the Panel open, the confirm over it,
  * and the confirm's own Blanket covering the Panel. The safer alternative or Escape
  * closes the confirm and hands focus back to the Panel's trigger.
+ *
+ * Until the Panel's button opens it, the confirm on load is a picture: a real one
+ * would hold focus, and a reader tabbing down the page could not get past it. A
+ * picture hears no key, so the example closes it on Escape once focus is in it.
  */
 export const ConfirmOverPanel = () => {
     const [open, setOpen] = useState(true);
+    const [asked, setAsked] = useState(false);
     const root = useRef(null);
     const close = () => setOpen(false);
     // Drawn open, nothing opened it, so the first close has no control to go back to.
     useEffect(() => {
         if (!open) root.current?.querySelector('.plus-panel .plus-btn--danger')?.focus();
     }, [open]);
+    const confirm = {
+        type: 'confirm',
+        open: true,
+        width: '6-col',
+        title: 'Delete student?',
+        onOpenChange: (next) => !next && close(),
+        footer: (
+            <FooterActions>
+                <Button text="Archive instead" onClick={close} />
+                <Button text="Delete student" appearance="danger" onClick={close} />
+            </FooterActions>
+        ),
+    };
+    const question = text('This removes Ana and her sessions. This cannot be undone.');
     return (
         <BrowserWindow address="app.plus.org/students" height={420}>
             <div ref={root} style={{ position: 'relative', blockSize: '100%' }}>
@@ -210,26 +229,24 @@ export const ConfirmOverPanel = () => {
                     <PanelContainer width="var(--panel-width-default)">
                         <PanelHeader title="Ana Ruiz" actions={<PanelCloseAction onClick={() => {}} />} />
                         <PanelBody>
-                            <Button text="Delete student" appearance="danger" onClick={() => setOpen(true)} />
+                            <Button text="Delete student" appearance="danger" onClick={() => { setAsked(true); setOpen(true); }} />
                         </PanelBody>
                     </PanelContainer>
                 </div>
-                {open && (
-                    <Modal
-                        type="confirm"
-                        inline
-                        open
-                        width="6-col"
-                        title="Delete student?"
-                        onOpenChange={(open) => !open && close()}
-                        footer={(
-                            <FooterActions>
-                                <Button text="Archive instead" onClick={close} />
-                                <Button text="Delete student" appearance="danger" onClick={close} />
-                            </FooterActions>
-                        )}
+                {open && !asked && (
+                    <div
+                        role="presentation"
+                        style={{ position: 'absolute', inset: 0 }}
+                        onKeyDown={(event) => { if (event.key === 'Escape') close(); }}
                     >
-                        {text('This removes Ana and her sessions. This cannot be undone.')}
+                        <Modal {...confirm} inline="static" screenWidth="100%" screenHeight="100%">
+                            {question}
+                        </Modal>
+                    </div>
+                )}
+                {open && asked && (
+                    <Modal {...confirm} inline>
+                        {question}
                     </Modal>
                 )}
             </div>

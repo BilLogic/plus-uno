@@ -146,12 +146,18 @@ export const Variants = () => {
     );
 };
 
+/** A grid that keeps the reader's picks: `value` is where it starts. */
+const Grid = ({ value: first, ...props }) => {
+    const [value, setValue] = useState(first);
+    return <ChoiceGrid {...props} value={value} onValueChange={setValue} />;
+};
+
 export const Layout = () => (
     <div style={{ maxWidth: '864px' /* demo frame */ }}>
         <p className="body-default" style={{ color: 'var(--ds-text-subtle)', marginBottom: 'var(--stack-xl)' }}>
             Multiple rows share the same columns; each row tracks its own selection.
         </p>
-        <ChoiceGrid
+        <Grid
             id="choice-grid-multiple-rows"
             name="choice-grid-multiple-rows"
             type="radio"
@@ -166,7 +172,6 @@ export const Layout = () => (
                 'row-2': 'col-3',
                 'row-3': 'col-2',
             }}
-            onValueChange={() => {}}
         />
     </div>
 );
@@ -177,7 +182,7 @@ export const Size = () => (
         {[12, 14, 16].map((size) => (
             <div key={size}>
                 <span style={{ display: 'block', marginBottom: 'var(--stack-md)', ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>{size}</span>
-                <ChoiceGrid
+                <Grid
                     id={`choice-grid-size-${size}`}
                     name={`choice-grid-size-${size}`}
                     type="radio"
@@ -185,7 +190,6 @@ export const Size = () => (
                     columns={overviewColumns}
                     value={{ 'row-1': 'col-2' }}
                     size={size}
-                    onValueChange={() => {}}
                 />
             </div>
         ))}
@@ -361,7 +365,7 @@ const cell = (canvasElement, name, role = 'radio') => within(canvasElement).getB
 export const Unselected = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-off" type="radio" rows={singleRow} columns={overviewColumns} value={{}} onValueChange={() => {}} />
+            <Grid id="cg-ex-off" type="radio" rows={singleRow} columns={overviewColumns} value={{}} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -372,7 +376,7 @@ export const Unselected = {
 export const Selected = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-on" type="radio" rows={singleRow} columns={overviewColumns} value={{ 'row-1': 'col-2' }} onValueChange={() => {}} />
+            <Grid id="cg-ex-on" type="radio" rows={singleRow} columns={overviewColumns} value={{ 'row-1': 'col-2' }} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -385,7 +389,7 @@ export const Selected = {
 export const Hovered = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-hover" type="radio" rows={singleRow} columns={overviewColumns} value={{}} onValueChange={() => {}} />
+            <Grid id="cg-ex-hover" type="radio" rows={singleRow} columns={overviewColumns} value={{}} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -399,7 +403,7 @@ export const Hovered = {
 export const Focused = {
     render: () => (
         <div style={frame}>
-            <ChoiceGrid id="cg-ex-focus" type="checkbox" rows={singleRow} columns={overviewColumns} value={{ 'row-1': { 'col-1': true } }} onValueChange={() => {}} />
+            <Grid id="cg-ex-focus" type="checkbox" rows={singleRow} columns={overviewColumns} value={{ 'row-1': { 'col-1': true } }} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -449,13 +453,12 @@ Overview.play = async ({ canvasElement }) => {
 export const Overflow = {
     render: () => (
         <div style={{ width: '360px' /* demo frame */ }}>
-            <ChoiceGrid
+            <Grid
                 id="cg-overflow"
                 type="radio"
                 rows={[{ id: 'row-1', label: LONG_TOPIC }, { id: 'row-2', label: 'Monday' }]}
                 columns={columns}
                 value={{}}
-                onValueChange={() => {}}
             />
         </div>
     ),

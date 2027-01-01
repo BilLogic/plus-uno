@@ -4,6 +4,13 @@ import { Illustration } from '@/components';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { LESSONS_27, SKILL_GROUPS } from '@/flows/training/lessons/fixtures.js';
 import { COMPETENCIES } from '@/flows/training/clips/fixtures.js';
+import { Do, Dont, DoDont } from '@/storybook-docs/foundation-blocks.jsx';
+import { lessonBanner } from '@/flows/training/lessons/lessonBanners.js';
+import turnedDownMicroaggression from './illustration-examples/microaggression-turned-down.webp';
+import turnedDownInequity from './illustration-examples/inequity-turned-down.webp';
+import turnedDownFeedback from './illustration-examples/feedback-turned-down.webp';
+import turnedDownAsking from './illustration-examples/asking-turned-down.webp';
+import turnedDownBadges from './illustration-examples/badges-turned-down.webp';
 import BadgeArt from '@/flows/training/certificates/BadgeArt.jsx';
 import { CERTIFICATE_FRAMES } from '@/flows/training/certificates/art.js';
 import { AREAS as BADGE_AREAS, tutoringMilestones } from '@/flows/training/certificates/milestones.js';
@@ -225,5 +232,73 @@ export const Badges = {
     ),
     play: async ({ canvasElement }) => {
         await expect(canvasElement.querySelectorAll('img')).toHaveLength(MOMENT_BADGES.length + AREA_BADGES.length);
+    },
+};
+
+/* --------------------------------------------------- judged pairs */
+
+const example = { display: 'block', inlineSize: '100%', blockSize: 'auto', borderRadius: 'var(--radius-md)' };
+
+/** A lesson banner as a Do, beside the draft that lost to it. */
+const bannerPair = (id, turnedDown) => ({
+    good: <img src={lessonBanner(id)} alt="" style={example} />,
+    bad: <img src={turnedDown} alt="" style={example} />,
+});
+
+const PAIRS = [
+    {
+        title: 'The idea',
+        ...bannerPair('addressing-microaggressions', turnedDownMicroaggression),
+        yes: 'Holding the remark up to a lamp says: look at it closely.',
+        no: 'A lunge at a shape is louder and says less.',
+    },
+    {
+        title: 'One object carries it',
+        ...bannerPair('asking-questions-to-guide-thinking', turnedDownAsking),
+        yes: 'The question is the magnifying glass, in a tight, bold crop that works as a glass would.',
+        no: 'A question mark passed between hands is a symbol for asking, and the object does nothing.',
+    },
+    {
+        title: 'Better, not just different',
+        ...bannerPair('helping-students-manage-inequity', turnedDownInequity),
+        yes: 'A calm table that the tutor levels. The setup already read well, so it stayed.',
+        no: 'A redraw with a harder color and an added cheer, on a setup that reads worse.',
+    },
+    {
+        title: 'Every prop has a reason',
+        ...bannerPair('providing-feedback-to-build-trust', turnedDownFeedback),
+        yes: 'A plain sheet passes from tutor to student.',
+        no: 'Crumpled paper from nowhere, and colors that drifted off the set.',
+    },
+    {
+        title: 'Our people, our hand',
+        good: (
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--stack-sm)' }}>
+                {MOMENT_BADGES.map((badge) => <BadgeArt key={badge.id} id={badge.id} size={88} />)}
+            </div>
+        ),
+        bad: <img src={turnedDownBadges} alt="" style={example} />,
+        yes: 'The same cast and ink as the rest, with an alter ego for each moment.',
+        no: 'A glossy new cast borrowed from another app, however polished.',
+    },
+];
+
+/** Real drafts beside what shipped, one pair per check. */
+export const JudgedPairs = {
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+            {PAIRS.map((pair) => (
+                <section key={pair.title} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                    <h4 style={heading}>{pair.title}</h4>
+                    <DoDont>
+                        <Do caption={pair.yes}>{pair.good}</Do>
+                        <Dont caption={pair.no}>{pair.bad}</Dont>
+                    </DoDont>
+                </section>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await expect(canvasElement.querySelectorAll('h4')).toHaveLength(PAIRS.length);
     },
 };

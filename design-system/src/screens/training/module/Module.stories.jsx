@@ -68,8 +68,8 @@ const answerQuiz = async (canvas) => {
  * at once, a wrong pick can be changed, Next goes back to it until it is right, and the
  * summary lists each question's first-try result with no score. Reflect asks
  * today's reflection question as a plain written answer for the supervisor to
- * read, and Finish module completes the module. Module done shows the cover,
- * how many modules are left before session sign-up and what comes next. A done
+ * read, and Finish module completes the module. Module done shows the
+ * module-complete scene, how many modules are left before session sign-up and what comes next. A done
  * module reopened is read-only, its answers kept.
  *
  * Run: npx vitest run --project=storybook design-system/src/screens/training/module/Module.stories.jsx
@@ -221,7 +221,7 @@ export const Reflect = {
 };
 
 /**
- * Board 8, Module done: the module's cover, "Module 5 of 10 done", how many
+ * Board 8, Module done: the module-complete scene, "Module 5 of 10 done", how many
  * modules are left before session sign-up and the next one's name. Every
  * Sidebar row is ticked; the footer offers Start next module and Back to
  * onboarding.
@@ -238,7 +238,7 @@ export const ModuleDone = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 2, name: /^Module \d+ of 10 done$/ })).toBeInTheDocument();
-        await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
+        await expect(canvasElement.querySelector('[data-scene="module-complete"]')).toBeInTheDocument();
         await expect(canvas.getByText('Module 5 of 10 done')).toBeInTheDocument();
         await expect(canvas.getByText('Five modules and three lessons to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
         await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();

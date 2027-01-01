@@ -80,6 +80,12 @@ const Template = (args) => {
     return <Pagination {...args} page={page} onPageChange={setPage} />;
 };
 
+/** A pager that turns its own pages: `page` is where it starts. */
+const Paged = ({ page: first, onPageChange, ...props }) => {
+    const [page, setPage] = useState(first);
+    return <Pagination {...props} page={page} onPageChange={(next) => { setPage(next); onPageChange?.(next); }} />;
+};
+
 const paginationCanvas = { display: 'flex', flexDirection: 'column', gap: 'var(--card-stack-md)', padding: 'var(--card-stack-md)', backgroundColor: 'var(--ds-surface)' };
 const contentVariantCard = {
     padding: 'var(--pad-x-md)',
@@ -93,19 +99,18 @@ function PaginationContentDemos() {
         <>
             <section>
                 <div style={contentVariantCard}>
-                    <Pagination
+                    <Paged
                         page={5}
                         pageCount={10}
                         navigator="icon"
                         spacing="default"
                         label="Icon pagination example"
-                        onPageChange={(p) => console.log('Page:', p)}
                     />
                 </div>
             </section>
             <section style={{ marginTop: 'var(--card-stack-md)' }}>
                 <div style={contentVariantCard}>
-                    <Pagination
+                    <Paged
                         page={5}
                         pageCount={10}
                         navigator="text"
@@ -113,7 +118,6 @@ function PaginationContentDemos() {
                         previousLabel="Previous"
                         nextLabel="Next"
                         label="Text pagination example"
-                        onPageChange={(p) => console.log('Page:', p)}
                     />
                 </div>
             </section>
@@ -131,8 +135,8 @@ function PaginationSpacingDemos() {
                 </p>
                 <div style={contentVariantCard}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-x-lg)' }}>
-                        <Pagination page={1} pageCount={10} navigator="icon" spacing="compact" label="Icon pagination, compact" onPageChange={(p) => console.log('Page:', p)} />
-                        <Pagination page={1} pageCount={10} navigator="icon" spacing="default" label="Icon pagination, default spacing" onPageChange={(p) => console.log('Page:', p)} />
+                        <Paged page={1} pageCount={10} navigator="icon" spacing="compact" label="Icon pagination, compact" />
+                        <Paged page={1} pageCount={10} navigator="icon" spacing="default" label="Icon pagination, default spacing" />
                     </div>
                 </div>
             </section>
@@ -143,8 +147,8 @@ function PaginationSpacingDemos() {
                 </p>
                 <div style={contentVariantCard}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-x-lg)' }}>
-                        <Pagination page={1} pageCount={10} navigator="text" spacing="compact" previousLabel="Previous" nextLabel="Next" label="Text pagination, compact" onPageChange={(p) => console.log('Page:', p)} />
-                        <Pagination page={1} pageCount={10} navigator="text" spacing="default" previousLabel="Previous" nextLabel="Next" label="Text pagination, default spacing" onPageChange={(p) => console.log('Page:', p)} />
+                        <Paged page={1} pageCount={10} navigator="text" spacing="compact" previousLabel="Previous" nextLabel="Next" label="Text pagination, compact" />
+                        <Paged page={1} pageCount={10} navigator="text" spacing="default" previousLabel="Previous" nextLabel="Next" label="Text pagination, default spacing" />
                     </div>
                 </div>
             </section>
@@ -161,13 +165,12 @@ function PaginationInteractionStatesDemos() {
                     Previous control is disabled at the first page.
                 </p>
                 <div style={contentVariantCard}>
-                    <Pagination
+                    <Paged
                         page={1}
                         pageCount={10}
                         navigator="icon"
                         spacing="default"
                         label="First page pagination example"
-                        onPageChange={(p) => console.log('Page:', p)}
                     />
                 </div>
             </section>
@@ -177,13 +180,12 @@ function PaginationInteractionStatesDemos() {
                     Next control is disabled at the last page.
                 </p>
                 <div style={contentVariantCard}>
-                    <Pagination
+                    <Paged
                         page={10}
                         pageCount={10}
                         navigator="icon"
                         spacing="default"
                         label="Last page pagination example"
-                        onPageChange={(p) => console.log('Page:', p)}
                     />
                 </div>
             </section>
@@ -193,13 +195,12 @@ function PaginationInteractionStatesDemos() {
                     Both previous and next controls are enabled.
                 </p>
                 <div style={contentVariantCard}>
-                    <Pagination
+                    <Paged
                         page={5}
                         pageCount={10}
                         navigator="icon"
                         spacing="default"
                         label="Middle page pagination example"
-                        onPageChange={(p) => console.log('Page:', p)}
                     />
                 </div>
             </section>
@@ -286,7 +287,7 @@ Accessibility.play = async ({ canvasElement }) => {
 /* ------------------------------------------------------------------- states */
 
 const onDisabledChange = fn();
-const StatePages = () => <Pagination page={1} pageCount={8} label="State pages" onPageChange={onDisabledChange} />;
+const StatePages = () => <Paged page={1} pageCount={8} label="State pages" onPageChange={onDisabledChange} />;
 const pageOf = (canvasElement, name) => within(canvasElement).getByRole('button', { name });
 
 /** Rest: pages in subtle ink on the surface; the current page is named by aria-current. */

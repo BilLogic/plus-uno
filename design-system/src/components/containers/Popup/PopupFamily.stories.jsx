@@ -53,25 +53,29 @@ function useOpenAfterMount() {
 // Popup
 // ---------------------------------------------------------------------------
 
+/** A Popup open once the story has mounted, which the reader can close and open again. */
+const OpensOnLoad = (props) => {
+    const [open, setOpen] = React.useState(false);
+    React.useEffect(() => { setOpen(true); }, []);
+    return <Popup {...props} open={open} onOpenChange={setOpen} initialFocus={false} />;
+};
+
 const popupIds = { auto: 'pf-popup-auto', '3-col': 'pf-popup-3-col', '4-col': 'pf-popup-4-col' };
 
 export const PopupWidths = () => {
-    const open = useOpenAfterMount();
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '200px', padding: '24px 600px 240px 24px' }}>
             {Object.entries(popupIds).map(([width, id]) => (
-                <Popup
+                <OpensOnLoad
                     key={width}
                     id={id}
                     width={width}
-                    triggerType="manual"
-                    open={open}
                     placement="bottom-start"
                     title="Session notes"
                     trigger={<Button>{`Popup ${width}`}</Button>}
                 >
                     Notes stay with the session.
-                </Popup>
+                </OpensOnLoad>
             ))}
         </div>
     );
@@ -122,15 +126,14 @@ const isOnTop = (element) => {
 /** A popup opens in the browser's top layer: no card clips it and no raised part of the page covers it. */
 export const PopupLayers = () => {
     const [inPlace, setInPlace] = React.useState(null);
-    const open = useOpenAfterMount();
-    const popup = { triggerType: 'manual', open, placement: 'bottom-start', children: 'Notes stay with the session.' };
+    const popup = { placement: 'bottom-start', children: 'Notes stay with the session.' };
     return (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', padding: '16px' }}>
             <div style={{ position: 'relative', overflow: 'hidden', height: '48px', transform: 'translateX(0)' }}>
-                <Popup {...popup} id="pf-popup-page" title="In a clipped card" trigger={<Button>Page popup</Button>} />
+                <OpensOnLoad {...popup} id="pf-popup-page" title="In a clipped card" trigger={<Button>Page popup</Button>} />
             </div>
             <div ref={setInPlace} style={{ position: 'relative' }}>
-                {inPlace && <Popup {...popup} id="pf-popup-in-place" container={inPlace} title="In a picture" trigger={<Button>In place</Button>} />}
+                {inPlace && <OpensOnLoad {...popup} id="pf-popup-in-place" container={inPlace} title="In a picture" trigger={<Button>In place</Button>} />}
             </div>
             <div data-testid="raised" style={{ gridColumn: '1 / -1', position: 'relative', zIndex: 9999, height: '160px', background: 'var(--ds-surface-sunken)' }} />
         </div>
@@ -270,19 +273,16 @@ FlagsInThePage.play = async ({ canvas }) => {
 };
 
 export const PopupKeepsOffTheScreenEdge = () => {
-    const open = useOpenAfterMount();
     return (
         <div style={{ position: 'fixed', top: '16px', left: 0 }}>
-            <Popup
+            <OpensOnLoad
                 id="pf-popup-edge"
                 width="4-col"
-                triggerType="manual"
-                open={open}
                 placement="bottom"
                 trigger={<Button>Edge</Button>}
             >
                 A wide popup opened from a trigger at the screen edge.
-            </Popup>
+            </OpensOnLoad>
         </div>
     );
 };
