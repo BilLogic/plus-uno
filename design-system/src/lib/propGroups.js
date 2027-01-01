@@ -47,6 +47,8 @@ export const inReadingOrder = (names, nameOf = (x) => x, isInline = () => false)
 export const groupArgTypes = (component, argTypes = {}) => Object.fromEntries(
     inReadingOrder([...new Set([...Object.keys(component.propTypes ?? {}), ...Object.keys(argTypes)])]).map((name) => [
         name,
-        { ...argTypes[name], table: { ...argTypes[name]?.table, category: propGroupOf(name) } },
+        // `generated` marks a row the story did not write, so the preview puts no spy on it:
+        // a handler standing in for an unpassed `on…` prop would draw that prop's button.
+        { ...(argTypes[name] ?? { name, generated: true }), table: { ...argTypes[name]?.table, category: propGroupOf(name) } },
     ]),
 );
