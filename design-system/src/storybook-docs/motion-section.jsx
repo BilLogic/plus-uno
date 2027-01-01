@@ -50,6 +50,8 @@ MotionSection.propTypes = {
     component: PropTypes.string.isRequired,
     /** The row's tier, when a container or pattern shares its name with a component. */
     tier: PropTypes.oneOf(['container', 'pattern', 'component']),
+    /** A second tier of the same name this table also stands for: read by the Motion library's links, not drawn here. */
+    covers: PropTypes.oneOf(['container', 'pattern', 'component']),
 };
 
 export default MotionSection;

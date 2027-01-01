@@ -39,6 +39,7 @@ export const MOTION_LIBRARY_LINKS = Object.freeze({
   "component:OneTimeCode": "?path=/docs/components-forms-and-inputs-one-time-code--docs#motion",
   "component:PageHeader": "?path=/docs/components-containers-page--docs#page-header-motion",
   "component:Pagination": "?path=/docs/components-navigation-pagination--docs#motion",
+  "component:Popup": "?path=/docs/components-containers-popup--docs#motion",
   "component:PopupSelect": "?path=/docs/components-forms-and-inputs-popup-select--docs#motion",
   "component:ProgressBar": "?path=/docs/components-progress-and-loading-progress-bar--docs#motion",
   "component:ProgressIndicator": "?path=/docs/components-progress-and-loading-progress-indicator--docs#motion",
