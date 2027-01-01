@@ -17,13 +17,13 @@ const jobIn = (text, name) =>
 
 const SUITES = [
   { summary: 'design-system', parts: 'design-system-part', workflow: read('design-system-tests.yml') },
-  { summary: 'storybook', parts: 'storybook-part', workflow: read('storybook-gate.yml') },
+  { summary: 'storybook', parts: 'storybook-part', needs: '[storybook-part, docs-examples]', workflow: read('storybook-gate.yml') },
 ];
 
-for (const { summary, parts, workflow } of SUITES) {
+for (const { summary, parts, needs = parts, workflow } of SUITES) {
   test(`${summary} waits for the parts, runs unless the run is canceled, and reads their result`, () => {
     const job = jobIn(workflow, summary);
-    assert.ok(job.includes(`    needs: ${parts}\n`));
+    assert.ok(job.includes(`    needs: ${needs}\n`));
     assert.match(job, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/m);
     assert.ok(job.includes(`          RESULT: \${{ needs.${parts}.result }}\n`));
     assert.doesNotMatch(job, /continue-on-error/);
@@ -53,6 +53,23 @@ test('storybook measures the parts together against the size floor', () => {
   const { workflow } = SUITES[1];
   assert.match(jobIn(workflow, 'storybook'), /check-storybook\.mjs --json reports\/\*\/storybook-report\.json/);
   assert.match(jobIn(workflow, 'storybook-part'), /if-no-files-found: error/);
+});
+
+test('storybook answers for the docs example parts too, on success alone', () => {
+  const { workflow } = SUITES[1];
+  const job = jobIn(workflow, 'storybook');
+  assert.ok(job.includes('          EXAMPLES: ${{ needs.docs-examples.result }}\n'));
+  const step = job.slice(job.indexOf('- name: Every docs-examples part passed'));
+  assert.match(step, /^ {8}if: \$\{\{ !cancelled\(\) \}\}$/m);
+  const script = step.match(/run: \|\n((?: {10}.*\n)+)/)[1];
+  const status = (EXAMPLES) => spawnSync('bash', ['-e', '-c', script], { env: { ...process.env, EXAMPLES } }).status;
+  assert.equal(status('success'), 0);
+  for (const result of ['failure', 'cancelled', 'skipped', '']) assert.notEqual(status(result), 0, `'${result}' must fail the job`);
+  const parts = jobIn(workflow, 'docs-examples');
+  assert.deepEqual(JSON.parse(parts.match(/^ {8}part: (\[.*\])$/m)[1]), [1, 2, 3]);
+  assert.match(parts, /-- --shard=\$\{\{ matrix\.part \}\}\/\$\{\{ strategy\.job-total \}\}/);
+  assert.match(parts, /^ {6}fail-fast: false$/m);
+  assert.doesNotMatch(parts, /continue-on-error/);
 });
 
 test('a started run repeats each result as a status, and only success is green', () => {

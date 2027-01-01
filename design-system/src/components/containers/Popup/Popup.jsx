@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ui-sdk/react/hover-card';
@@ -150,21 +150,19 @@ const Popup = ({
         onOpenChange: handleOpenChange,
     });
 
-    // A popup open on first render in a `container` that holds its trigger lands before it in the page, so
-    // Shift+Tab from the trigger would walk back into the popup. It is left out of that one step.
-    const { open: shown, surfaceNode } = layer;
-    useEffect(() => {
-        if (!shown || !surfaceNode || !triggerNode) return undefined;
-        const onKeyDown = (event) => {
-            if (event.key !== 'Tab' || !event.shiftKey || surfaceNode.contains(triggerNode)) return;
-            if (!(surfaceNode.compareDocumentPosition(triggerNode) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-            const wasInert = surfaceNode.inert;
-            surfaceNode.inert = true;
-            setTimeout(() => { surfaceNode.inert = wasInert; });
-        };
-        triggerNode.addEventListener('keydown', onKeyDown);
-        return () => triggerNode.removeEventListener('keydown', onKeyDown);
-    }, [shown, surfaceNode, triggerNode]);
+    // A popup open on first render in a `container` that holds its trigger is drawn ahead of it,
+    // which puts Tab out of order in both directions. It is moved to follow the trigger.
+    const { surfaceNode, container: layerContainer } = layer;
+    useLayoutEffect(() => {
+        if (!surfaceNode || !triggerNode || !layerContainer?.contains?.(triggerNode)) return;
+        let drawn = surfaceNode;
+        while (drawn && drawn.parentNode !== layerContainer) drawn = drawn.parentNode;
+        if (!drawn || drawn.contains(triggerNode)) return;
+        if (!(drawn.compareDocumentPosition(triggerNode) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+        const focused = drawn.contains(drawn.ownerDocument.activeElement) ? drawn.ownerDocument.activeElement : null;
+        layerContainer.appendChild(drawn);
+        focused?.focus({ preventScroll: true });
+    }, [surfaceNode, triggerNode, layerContainer]);
 
     // A dialog needs an accessible name. `title`, when given, is it; a
     // body-only popup falls back to `label`, and failing that to the

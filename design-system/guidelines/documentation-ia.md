@@ -290,7 +290,7 @@ always a kit composition, so one-off SVGs and hand-drawn figures have no home.
 
 ## Do and Don't figures
 
-Every Do and Don't goes through `Do`, `Dont`, `DoDont` or `DoDontPair`, and the card owns the frame: ground, border, radius, padding, height and centering. A page passes a figure and a caption, nothing else.
+Every Do and Don't goes through `Do`, `Dont`, `DoDont` or `DoDontPair`, and the card owns the frame: the sunken well with its radius, padding, height and centering, and the caption block under it. No border, ground or shadow goes around the two: one frame, not a box in a box. A page passes a figure and a caption, nothing else.
 
 - The figure is a live PLUS component, or an illustration-kit drawing for what a screen cannot show (Examples, above). No `style`, `<svg>`, `<img>` or hex color on a figure. Several parts sit in `FigureRow` or `FigureStack`; a region, a bold ground or a narrow screen is `FigureBox`, `FigureGround` or `FigureScreen`. A figure whose subject is the styling itself (a Foundations page) is a named `*Figure` component, and only there may it carry an inline `style`; a pattern or component page has no such exemption.
 - The caption is one sentence under the figure, saying what to do or not do. Do and Don't show the same component, so only the point differs; where a swap is the lesson, the caption says so.
