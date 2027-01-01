@@ -124,7 +124,7 @@ export const WithSections = () => (
 
 export const Loading = () => (
     <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-        <DropdownMenu trigger={<Button>Assignees</Button>} isLoading open onOpenChange={() => {}} />
+        <DropdownMenu trigger={<Button>Assignees</Button>} isLoading defaultOpen />
     </div>
 );
 
@@ -139,7 +139,7 @@ Loading.play = async ({ canvasElement }) => {
 /** After a failed load the menu says so and offers Retry, which leaves the menu open. */
 export const LoadFailed = () => (
     <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-        <DropdownMenu trigger={<Button>Assignees</Button>} hasError onRetry={onRetry} open onOpenChange={() => {}} />
+        <DropdownMenu trigger={<Button>Assignees</Button>} hasError onRetry={onRetry} defaultOpen />
     </div>
 );
 
@@ -256,7 +256,7 @@ export const Default = {
 export const Open = {
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Actions" />} open onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Actions" />} defaultOpen>
                 {basicMenu}
             </DropdownMenu>
         </div>
@@ -289,7 +289,7 @@ export const OpensWithAFade = {
 export const CompactRows = {
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Compact" />} spacing="compact" open onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Compact" />} spacing="compact" defaultOpen>
                 {basicMenu}
             </DropdownMenu>
         </div>
@@ -329,7 +329,7 @@ export const FilterTrigger = {
 export const DisabledRow = {
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Manage" />} open onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Manage" />} defaultOpen>
                 <ButtonItem onClick={noop}>Rename</ButtonItem>
                 <ButtonItem onClick={noop} disabled>Archive</ButtonItem>
             </DropdownMenu>
@@ -346,7 +346,7 @@ export const DisabledRow = {
 export const DisabledRowWithReason = {
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Manage" />} open onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Manage" />} defaultOpen>
                 <ButtonItem onClick={noop}>Rename</ButtonItem>
                 <ButtonItem onClick={noop} disabled description="End the open session first">Archive</ButtonItem>
             </DropdownMenu>
@@ -365,7 +365,7 @@ export const HoveredState = {
     parameters: { docs: { disable: true } },
     render: () => (
         <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
-            <DropdownMenu trigger={<Button text="Actions" />} open onOpenChange={noop}>
+            <DropdownMenu trigger={<Button text="Actions" />} defaultOpen>
                 {basicMenu}
             </DropdownMenu>
         </div>

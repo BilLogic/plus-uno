@@ -180,8 +180,8 @@ export const TimeZones = () => (
             id="datetime-tz-same"
             label="Session start"
             timeZone="America/New_York"
-            dateValue="2026-10-21"
-            timeValue="16:00"
+            defaultDateValue="2026-10-21"
+            defaultTimeValue="16:00"
         />
         <DateTimePicker
             id="datetime-tz-other"
@@ -189,8 +189,8 @@ export const TimeZones = () => (
             timeZone="America/Los_Angeles"
             otherTimeZone="America/New_York"
             otherPerson="the student"
-            dateValue="2026-10-21"
-            timeValue="13:00"
+            defaultDateValue="2026-10-21"
+            defaultTimeValue="13:00"
         />
     </div>
 );
@@ -267,7 +267,7 @@ export const Default = {
 export const WithValue = {
     render: () => (
         <div style={wrap}>
-            <DateTimePicker id="dt-state-value" label="Session start" dateValue="2026-10-21" timeValue="16:00" />
+            <DateTimePicker id="dt-state-value" label="Session start" defaultDateValue="2026-10-21" defaultTimeValue="16:00" />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -304,7 +304,7 @@ export const Invalid = {
 export const Valid = {
     render: () => (
         <div style={wrap}>
-            <DateTimePicker id="dt-state-valid" label="Session start" isValid successMessage="Start saved." dateValue="2026-10-21" timeValue="16:00" showSectionLabels={false} />
+            <DateTimePicker id="dt-state-valid" label="Session start" isValid successMessage="Start saved." defaultDateValue="2026-10-21" defaultTimeValue="16:00" showSectionLabels={false} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -370,7 +370,7 @@ export const KeyboardFocus = {
 export const Overflow = {
     render: () => (
         <div style={{ width: '120px' /* demo frame */ }}>
-            <DateTimePicker id="datetime-overflow" label="Session start" showSectionLabels={false} dateValue="2026-11-19" timeValue="16:45" />
+            <DateTimePicker id="datetime-overflow" label="Session start" showSectionLabels={false} defaultDateValue="2026-11-19" defaultTimeValue="16:45" />
         </div>
     ),
     play: async ({ canvasElement }) => {

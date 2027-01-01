@@ -1,7 +1,8 @@
 import React, { useCallback, useLayoutEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { OverlayContainer } from '@/lib/overlay';
-import { guardBoundaryMountFocus } from './docs-open-at-top.js';
+import { exampleGuards } from './docs-example-guards.js';
+import { EXAMPLE_ATTRIBUTE, guardBoundaryMountFocus } from './docs-open-at-top.js';
 
 /** Below this zoom an example would turn illegible; it scrolls sideways at this zoom instead. */
 export const MIN_FIT_ZOOM = 0.5;
@@ -23,14 +24,21 @@ export const fitZoom = (natural, available) => {
  * and keep their requested side instead of flipping across page prose when the
  * canvas sits near or below the viewport fold.
  *
+ * An `example` is there to be tried: it takes clicks, `exampleGuards` and
+ * `keepDocsAtTop` keep the page where the reader left it, and once used it grows
+ * to show what opens below it.
+ *
  * With `fit`, an example wider than its preview is zoomed to the preview's
  * width, so the reader sees all of it. CSS `zoom` scales layout as well as
  * paint, so hit-testing and overlay positioning stay correct.
  */
-export function DocsOverlayBoundary({ disablePointerEvents = false, containHeight = false, fit = !containHeight, children }) {
+export function DocsOverlayBoundary({ example = false, pageKeepsWheel = false, disablePointerEvents = false, containHeight = false, fit = !containHeight, children }) {
     const [node, setNode] = useState(null);
     const [scaled, setScaled] = useState(null);
     const [containedMinHeight, setContainedMinHeight] = useState(null);
+    // An example grows for what the reader opens in it, never on load, so nothing moves before they act.
+    const [used, setUsed] = useState(false);
+    const grows = containHeight || (example && used);
     const boundary = node
         ? (node.closest('.docs-story > *:first-child, .sb-ds-dodont-card__well') ?? node)
         : null;
@@ -60,8 +68,17 @@ export function DocsOverlayBoundary({ disablePointerEvents = false, containHeigh
         return () => observer.disconnect();
     }, [node, fit]);
 
+    // Heard on the way down, so what would take the wheel to zoom or pan never
+    // gets it and the page scrolls. A pinch (ctrlKey) is left to the component.
+    useLayoutEffect(() => {
+        if (!pageKeepsWheel || !node) return undefined;
+        const keep = (event) => { if (!event.ctrlKey) event.stopPropagation(); };
+        node.addEventListener('wheel', keep, true);
+        return () => node.removeEventListener('wheel', keep, true);
+    }, [pageKeepsWheel, node]);
+
     const measureHeight = useCallback(() => {
-        if (!containHeight || !node) {
+        if (!grows || !node) {
             setContainedMinHeight((prev) => (prev === null ? prev : null));
             return;
         }
@@ -81,14 +98,14 @@ export function DocsOverlayBoundary({ disablePointerEvents = false, containHeigh
             const needed = `${Math.ceil(node.clientHeight + (maxBottom - base.bottom) / z)}px`;
             setContainedMinHeight((prev) => (prev === needed ? prev : needed));
         }
-    }, [containHeight, node, scaled]);
+    }, [grows, node, scaled]);
 
     useLayoutEffect(() => {
-        if (!containHeight || !node) {
+        if (!grows || !node) {
             setContainedMinHeight(null);
             return undefined;
         }
-        const releaseMountFocus = guardBoundaryMountFocus(node);
+        const releaseMountFocus = containHeight ? guardBoundaryMountFocus(node) : () => {};
         measureHeight();
         let raf = 0;
         const schedule = () => {
@@ -114,12 +131,18 @@ export function DocsOverlayBoundary({ disablePointerEvents = false, containHeigh
             resizeObserver?.disconnect();
             if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
         };
-    }, [containHeight, node, measureHeight]);
+    }, [grows, containHeight, node, measureHeight]);
 
     return (
         <div
             ref={setNode}
             data-docs-overlay-container=""
+            {...(example ? {
+                [EXAMPLE_ATTRIBUTE]: '',
+                ...exampleGuards,
+                onPointerDownCapture: () => setUsed(true),
+                onKeyDownCapture: () => setUsed(true),
+            } : undefined)}
             data-docs-fit={scaled ? String(Math.round(scaled.zoom * 100) / 100) : undefined}
             style={{
                 position: 'relative',
@@ -137,6 +160,11 @@ export function DocsOverlayBoundary({ disablePointerEvents = false, containHeigh
 }
 
 DocsOverlayBoundary.propTypes = {
+    /** A component example on a docs page: its links and forms go nowhere, and it takes no focus before the reader's first input. */
+    example: PropTypes.bool,
+    /** For an example whose wheel zooms or pans (`parameters.docs.pageKeepsWheel`): the wheel scrolls the page instead. */
+    pageKeepsWheel: PropTypes.bool,
+    /** Opt-out for an example that cannot be tried safely (`parameters.docs.clickable: false`). */
     disablePointerEvents: PropTypes.bool,
     /** Zoom an example wider than its preview down to the preview's width. Off with `parameters.docs.fit: false`. */
     fit: PropTypes.bool,

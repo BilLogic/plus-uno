@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import PropTypes from 'prop-types';
 import { announce, isComposing } from '@ui-sdk/core';
 import { Combobox, ComboboxChip, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
@@ -13,6 +14,7 @@ import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneP
 import { useLayer } from '@/lib/overlay';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { useDisabled } from '@/lib/disabled';
+import { FOCUSABLE, canFocus } from '@/lib/focusable';
 import { dropLine, useSortable } from '@/lib/sortable';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import ListboxMessage from '../_internal/ListboxMessage';
@@ -827,12 +829,25 @@ const TagInput = ({
     };
 
     /**
-     * Tab from the row's last button goes on to what follows the field. The list is at the end of
-     * the page, so focus goes back to the entry first, and the browser moves on from there.
+     * Tab from the row's last button goes on to what follows the field. Focus goes back to the
+     * entry first, and the browser moves on from there. The list closes before it does: in a Modal
+     * or a docs example it sits right after the field, and Tab would walk back into it. What was
+     * typed stays.
      */
-    const tabOut = () => {
+    const tabOut = (event) => {
         isFocusReturning.current = true;
-        inputRef.current?.focus();
+        const entry = inputRef.current;
+        entry?.focus();
+        flushSync(() => setOpen(false));
+        // A Modal holds Tab but never heard this key, which came from the list: from its last control, go round here.
+        const modal = entry?.closest('.plus-modal');
+        if (!modal) return;
+        const stops = [...modal.querySelectorAll(FOCUSABLE)].filter((node) => (
+            node.tabIndex >= 0 && canFocus(node) && !node.hasAttribute('data-ui-sdk-focus-guard')
+        ));
+        if (stops.some((node) => entry.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+        event.preventDefault();
+        stops[0]?.focus();
     };
 
     const rowActions = (hasMenu || canReorder) ? (val) => {
@@ -870,7 +885,7 @@ const TagInput = ({
                                 event.preventDefault();
                                 inputRef.current?.focus();
                             }
-                            if (event.key === 'Tab' && !event.shiftKey && !hasMenu) tabOut();
+                            if (event.key === 'Tab' && !event.shiftKey && !hasMenu) tabOut(event);
                         }}
                         onBlur={handleBlur}
                     />
@@ -889,7 +904,7 @@ const TagInput = ({
                         onClick={() => (menu ? closeMenu('more') : openMenu(entry))}
                         onKeyDown={(event) => {
                             if (event.key === 'Escape') closeFromRow(event);
-                            if (event.key === 'Tab' && !event.shiftKey) tabOut();
+                            if (event.key === 'Tab' && !event.shiftKey) tabOut(event);
                             if (event.key === 'Tab' && event.shiftKey && !canReorder) {
                                 event.preventDefault();
                                 inputRef.current?.focus();

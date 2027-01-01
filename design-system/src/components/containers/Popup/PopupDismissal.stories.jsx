@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
+import { inTestRunner, pressKey } from '@/storybook-docs/lib/test-viewport.js';
 
 import { Button, Popup, Modal } from '@/components';
 /**
@@ -198,4 +199,36 @@ StaysOpenUnderModal.play = async ({ canvasElement }) => {
     await userEvent.click(doc.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(doc.queryByText('The popup stays open under this Modal.')).toBeNull());
     await expect(doc.getByRole('button', { name: 'Clear chat' }), 'still open after the Modal').toBeTruthy();
+};
+
+const OpenInItsContainer = () => {
+    const [mount, setMount] = React.useState(null);
+    return (
+        <div style={stack}>
+            <Button text="Before the popup" />
+            <div ref={setMount} style={{ position: 'relative', blockSize: '160px' /* demo frame */ }}>
+                {mount && (
+                    <Popup container={mount} defaultOpen trigger={<Button text="Session 12" />} title="Session 12" placement="bottom-start">
+                        <Button text="Open notes" />
+                    </Popup>
+                )}
+            </div>
+        </div>
+    );
+};
+
+/** Open from the start in the container that holds its trigger, the popup comes first in the page: Shift+Tab still gets out. */
+export const ShiftTabLeavesAPopupOpenFromTheStart = {
+    tags: ['!dev'],
+    render: () => <OpenInItsContainer />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const canvas = within(canvasElement);
+        const inside = await canvas.findByRole('button', { name: 'Open notes' });
+        const trigger = canvas.getByRole('button', { name: 'Session 12' });
+        await expect(inside.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING, 'the popup is first').toBeTruthy();
+        trigger.focus();
+        await pressKey('Shift+Tab');
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Before the popup' })).toHaveFocus());
+    },
 };

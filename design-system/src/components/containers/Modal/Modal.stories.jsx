@@ -1294,7 +1294,11 @@ export const StackConfirmOverPanel = {
         await expect(cover.left, 'the confirm’s Blanket covers the Panel').toBeLessThanOrEqual(panel.left + 0.5);
         await expect(cover.right, 'the confirm’s Blanket covers the Panel').toBeGreaterThanOrEqual(panel.right - 0.5);
         await expect(canvas.getByText('Ana Ruiz'), 'the Panel is open under the confirm').toBeInTheDocument();
-        await userEvent.click(canvas.getByRole('button', { name: 'Archive instead' }));
+        canvas.getByRole('button', { name: 'Archive instead' }).focus();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(canvas.queryByRole('alertdialog', { name: 'Delete student?' }), 'Escape closes the confirm drawn on load').toBeNull());
+        await userEvent.click(canvas.getByRole('button', { name: 'Delete student' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Archive instead' }));
         await waitFor(() => expect(canvas.queryByRole('alertdialog', { name: 'Delete student?' })).toBeNull());
         await expect(canvasElement.ownerDocument.activeElement, 'focus returns to the Panel').toBe(canvas.getByRole('button', { name: 'Delete student' }));
 

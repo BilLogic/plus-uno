@@ -55,7 +55,7 @@ Don't: A title that repeats the heading, so it is read twice.
 - **Never put required information in the drawing alone.** The drawing is
   decorative art; state any meaning in visible text or `title`.
 - **Every mode.** A scene keeps its own colors in Light, Dark and increased
-  contrast; an empty or error scene's blob follows the page's sunken surface.
+  contrast; a scene's soft blob follows the page's sunken surface.
 
 ## Related
 
@@ -67,7 +67,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Image` · `ImageCropper` · 
 ## Parts
 
 1. **Frame.** The layout box, `size` wide, its height from the drawing.
-2. **Picture.** The drawn scene, with its own colors. An empty or error scene's soft blob takes `--ds-surface-sunken`; other scenes carry no blob.
+2. **Picture.** The drawn scene, with its own colors. The soft blob behind an empty or error scene, and behind Module complete, takes `--ds-surface-sunken`; other scenes carry no blob.
 
 ### States
 

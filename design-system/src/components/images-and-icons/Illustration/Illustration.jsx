@@ -45,8 +45,8 @@ const SCENES = {
 };
 
 /**
- * The empty and error scenes keep the soft shape behind them. It is
- * drawn here, not in the picture, so it takes the token and follows Dark.
+ * The empty and error scenes and Module complete have a soft shape behind
+ * them. It is drawn here, not in the picture, so it takes the token and follows Dark.
  */
 const BLOB_SCENES = new Set([
     'all-caught-up',
@@ -54,6 +54,7 @@ const BLOB_SCENES = new Set([
     'no-students-yet',
     'no-students-yet-object',
     'add-students',
+    'module-complete',
 ]);
 
 const Blob = () => (

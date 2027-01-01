@@ -43,6 +43,8 @@ export const SessionsBehind = ({ picked = 1 }) => (
     </Section>
 );
 
+const STATUS_APPEARANCE = { Confirmed: 'success', 'Needs a tutor': 'warning', Waitlist: 'neutral' };
+
 const text = (copy) => <p style={{ margin: 0, ...typeStyle('body-default'), color: 'var(--ds-text)' }}>{copy}</p>;
 
 /** A record's Section inside a Panel body: a small heading with an optional trailing action and its lines. */
@@ -69,13 +71,15 @@ export const DetailsPanel = ({
     onNext,
     moreActions,
     picked = 'Ben Okafor',
+    time = 'Thu 5:00 PM',
+    status = 'Needs a tutor',
 }) => {
     const hasMoreActions = React.Children.toArray(moreActions).length > 0;
     return (
         <PanelContainer>
             <div data-probe="head" style={{ flex: 'none' }}>
                 <PanelHeader
-                    title={`${picked} · Thu 5:00 PM`}
+                    title={`${picked} · ${time}`}
                     actions={(
                         <>
                             {hasMoreActions ? (
@@ -87,7 +91,7 @@ export const DetailsPanel = ({
                         </>
                     )}
                 />
-                <PanelSubheader><StatusTag appearance="warning">Needs a tutor</StatusTag></PanelSubheader>
+                <PanelSubheader><StatusTag appearance={STATUS_APPEARANCE[status]}>{status}</StatusTag></PanelSubheader>
             </div>
             <PanelBody data-probe="body">
                 {editing ? (
@@ -102,10 +106,10 @@ export const DetailsPanel = ({
                             action={!editing && onEdit ? <Button text="Edit" appearance="subtle" spacing="compact" style={{ marginInlineEnd: 'calc(-1 * var(--pad-x-sm))' }} onClick={onEdit} /> : null}
                         >
                             {text('Math · 60 minutes · Room 2')}
-                            {text('Ben worked through fractions last week.')}
+                            {text(`${picked.split(' ')[0]} worked through fractions last week.`)}
                         </Block>
                         <Block title="Tutor">
-                            {text('Not assigned yet. Three tutors are free at this time.')}
+                            {text(status === 'Needs a tutor' ? 'Not assigned yet. Three tutors are free at this time.' : 'Maya K.')}
                         </Block>
                     </div>
                 )}
@@ -162,13 +166,37 @@ export const PanelFrame = ({ panel, label, behind, height = WINDOW_HEIGHT, addre
     </BrowserWindow>
 );
 
-/** Details open over the session list. */
+/** Details open over the session list: Previous and Next step through it, and Close puts the Panel away. */
 export const DetailsFrame = ({ editing: start = false, ...frame }) => {
     const [editing, setEditing] = useState(start);
+    const [picked, setPicked] = useState(1);
+    const [open, setOpen] = useState(true);
+    const step = (by) => setPicked((at) => (at + by + SESSIONS.length) % SESSIONS.length);
+    const [student, time, { content }] = SESSIONS[picked];
     return (
         <PanelFrame
             label="Session details"
-            panel={<DetailsPanel editing={editing} onEdit={() => setEditing(true)} onSave={() => setEditing(false)} onCancel={() => setEditing(false)} />}
+            panel={(
+                <DetailsPanel
+                    picked={student}
+                    time={time}
+                    status={content.props.children}
+                    editing={editing}
+                    onEdit={() => setEditing(true)}
+                    onSave={() => setEditing(false)}
+                    onCancel={() => setEditing(false)}
+                    onClose={() => setOpen(false)}
+                    onPrevious={() => step(-1)}
+                    onNext={() => step(1)}
+                />
+            )}
+            behind={(
+                <>
+                    <SessionsBehind picked={open ? picked : -1} />
+                    {open ? null : <Button text="Open details" appearance="subtle" onClick={() => setOpen(true)} />}
+                </>
+            )}
+            panelOpen={open}
             {...frame}
         />
     );

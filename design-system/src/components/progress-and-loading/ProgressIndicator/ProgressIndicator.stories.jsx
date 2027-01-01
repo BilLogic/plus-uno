@@ -99,10 +99,16 @@ export const Spacing = () => (
     </div>
 );
 
+/** Dots that move to the one pressed, starting on the second. */
+const Steps = () => {
+    const [selectedIndex, setSelectedIndex] = useState(1);
+    return <ProgressIndicator values={VALUES} selectedIndex={selectedIndex} onSelect={({ index }) => setSelectedIndex(index)} />;
+};
+
 const dots = (canvasElement) => [...canvasElement.querySelectorAll('.plus-progress-indicator__dot')];
 
 /** Rest: a dot is the bold border ground; the current step is a brand pill. */
-export const Rest = () => <ProgressIndicator values={VALUES} selectedIndex={1} onSelect={() => {}} />;
+export const Rest = () => <Steps />;
 Rest.play = async ({ canvasElement }) => {
     const all = dots(canvasElement);
     const pill = tokenLength(canvasElement, '--control-md');
@@ -112,7 +118,7 @@ Rest.play = async ({ canvasElement }) => {
 };
 
 /** Hovered: an unselected dot steps to the subtle icon ground; the current dot keeps its ground. */
-export const Hovered = () => <ProgressIndicator values={VALUES} selectedIndex={1} onSelect={() => {}} />;
+export const Hovered = () => <Steps />;
 Hovered.play = async ({ canvasElement }) => {
     const all = dots(canvasElement);
     await expectGroundUnder(canvasElement, all[0], ':hover', '--ds-icon-subtle', 'dot');
@@ -120,13 +126,13 @@ Hovered.play = async ({ canvasElement }) => {
 };
 
 /** Pressed: an unselected dot steps to the default icon ground. */
-export const Pressed = () => <ProgressIndicator values={VALUES} selectedIndex={1} onSelect={() => {}} />;
+export const Pressed = () => <Steps />;
 Pressed.play = async ({ canvasElement }) => {
     await expectGroundUnder(canvasElement, dots(canvasElement)[0], ':active', '--ds-icon', 'dot');
 };
 
 /** Focused: Tab reaches each dot and draws the 2px ring. */
-export const Focused = () => <ProgressIndicator values={VALUES} selectedIndex={1} onSelect={() => {}} />;
+export const Focused = () => <Steps />;
 Focused.play = async ({ canvasElement }) => {
     const first = dots(canvasElement)[0];
     first.focus({ focusVisible: true });
