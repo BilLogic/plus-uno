@@ -49,7 +49,7 @@ export const ANATOMY = [
     { label: 'Notes', selector: `${NOTES} .plus-container-section-header h2`, component: 'Heading (Section header)', description: 'Names the notes section; its description says fellow tutors and supervisors can read these notes and see who wrote them', side: 'start', at: 'middle' },
     { label: 'See all notes', selector: `${NOTES} .plus-container-section-header button`, component: 'Button, subtle', description: 'Turns the Modal into All notes', side: 'end', at: 'middle' },
     { label: 'Today’s note', selector: `${NOTES} textarea`, component: 'TextArea', description: 'Today’s note for this student; it saves as the tutor types', side: 'bottom', at: 'middle' },
-    { label: 'Save status', selector: `${NOTES} .plus-field-caption`, component: 'TextArea caption', description: '"Saved" with a check after the note saves; "Notes save as you type" the rest of the time', side: 'bottom', at: 'end' },
+    { label: 'Save status', selector: '[data-note-status]', component: 'Text, body-sm', description: '"Saved" with a check after the note saves; "Notes save as you type" the rest of the time', side: 'bottom', at: 'end' },
     { label: 'Your past notes', selector: `${NOTES} .plus-accordion-header`, component: 'Accordion', description: 'Collapsed section under Today’s note; opens to the tutor’s own earlier notes, newest first', side: 'bottom', at: 'middle' },
     { label: 'Goal check-in', selector: `${DIALOG} .plus-dialog-footer button`, component: 'Button, primary', description: '"Start goal check-in"; "Edit goals" (default) once the student is Checked. It switches this Modal to the goal check-in', side: 'bottom', at: 'end' },
 ];
@@ -154,7 +154,7 @@ export const PartPageStory = {
 
 /* ---------- Declared state stories for the Part ---------- */
 
-/** Note empty: the field waits, with "Notes save as you type" under it. */
+/** Note empty: the field waits, with "Notes save as you type" at the foot of the pop-up. */
 export const NoteEmpty = {
     tags: ['!dev'],
     name: 'Note empty',
