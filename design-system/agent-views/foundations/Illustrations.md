@@ -31,7 +31,7 @@ What makes a drawing look like PLUS. A new one that misses any of these reads as
 | Line | A bold, even, warm-brown ink line, about `#392119`. Never black, never thin. |
 | Color | Flat and matte with a paper grain. No gloss or gradients. A redraw keeps the colors of the art beside it. |
 | People | The existing tutors and students: the same proportions, dot eyes and hands. A new set of characters is not PLUS, however polished. |
-| Expression | The body acts: lean, reach, crouch, hold, haul. The face stays calm. |
+| Expression | The body acts: lean, reach, crouch, hold, haul. The face stays calm where something went wrong, and may grin at a finish. |
 | Idea | One huge, near, everyday object carries it, and works as it would in life. |
 | Words | None. The app writes names, titles and dates over the art as text. |
 
@@ -39,7 +39,7 @@ A reference from another product is borrowed for its decisions (what carries the
 
 ## Scenes
 
-Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. The paper outside a drawing is transparent. The empty and error scenes also have a soft shape behind them, which takes `--ds-surface-sunken` and so follows Dark. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. `add-students` is an alias: the same art under the name of the moment it serves.
+Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. The paper outside a drawing is transparent. The empty and error scenes and `module-complete` also have a soft shape behind them, which takes `--ds-surface-sunken` and so follows Dark. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. `add-students` is an alias: the same art under the name of the moment it serves.
 
 | Scene | When to use | Where used, and at what size |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Each scene is one picture with its own colors: skin, clothes and objects never c
 | `no-matches` | A search or filter found nothing. | Admin, Research and Toolkit tables (160) and Clip library (240). |
 | `first-sign-in` | A tutor signs in for the first time and waits for a first session. | Home and Reflections, for a new tutor (240). |
 | `what-a-goal-is` | What a goal is, before a student has any. | A studentu2019s Goals tab (160). |
-| `module-complete` | An onboarding module is done. | Held for a redraw: its stairs stop dead at the frame edge. Module done shows the module cover. |
+| `module-complete` | An onboarding module is done. | Onboarding, Module done (240). |
 | `no-access` | A page, link or account the person cannot open. | An expired roster link (240). |
 | `demo-supervisor` | The Supervisor choice. Always shown beside `demo-tutor`. | Try a demo (160). |
 | `demo-tutor` | The Tutor choice. Always shown beside `demo-supervisor`. | Try a demo (160). |
@@ -111,10 +111,14 @@ Check in this order. A failure in an earlier row is not fixed by polish in a lat
 | Improvement | A redraw is clearly better than the original. | It is only different. A setup that already read well is kept. |
 | Brand | Line, color, grain and people match the set. | Colors or texture drift, or the characters are a new or generic cast. |
 | Craft | Every object has a reason and behaves as it would in life. | There is a stray prop, such as paper that comes from nowhere. |
-| Full size | Hands, limbs and edges are whole. | A second right hand, a hand joining no arm, a limb or prop cut by accident, a pale or pink rim, white patches or stray marks. |
+| Full size | Hands and limbs are whole, and a crop is there on purpose. | A second right hand, a hand joining no arm, a limb or prop cut by accident, a pale or pink rim, white patches or stray marks. |
 | Ship size | It reads by its outline, in Light and Dark. | It needs zooming. In Dark, dark hair nearly disappears into the blob. |
 
 Error and empty screens want calm before wit. A sheet of thumbnails hides most flaws, so every drawing is opened on its own.
+
+### The bar, in pairs
+
+Each Don't is a real draft that was turned down or replaced. Give a new drawing, or the prompt that makes it, the Do beside it as the reference.
 
 ## Usage
 
