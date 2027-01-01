@@ -36,7 +36,7 @@ const COPIED_MS = 2000;
 
 /**
  * Sizes that let the whole certificate screen fit a short window without
- * scrolling, worked out from the Blanket's height. The badges give way first
+ * scrolling, worked out from the screen's height. The badges give way first
  * (88px down to 56px), then the certificate (440px wide down to 320px, below
  * which its words no longer fit the frame and the Modal scrolls instead).
  * The 296px is the Modal's header and footer plus the Blanket's top and bottom
@@ -51,23 +51,24 @@ const sizesFor = (screenHeight) => {
 };
 
 /**
- * The height of the Blanket around the Modal. CSS cannot ask for it here: an
- * inline Blanket given a screen calls it `100%`, which is no length to size a
- * width from.
+ * The height of the screen the Modal covers. CSS cannot ask for it here: in
+ * place, it is the box the Modal sits in, not the window. An empty, hidden
+ * probe laid over that same box reads it (put `probeRef` on it). Without
+ * layout (a unit run) it reports 0.
  */
-const useBlanketHeight = () => {
-    const [node, setNode] = useState(null);
+const useScreenHeight = () => {
+    const [probe, probeRef] = useState(null);
     const [height, setHeight] = useState(0);
     useLayoutEffect(() => {
-        const blanket = node?.closest('.plus-modal-blanket');
-        if (!blanket || typeof ResizeObserver === 'undefined') return undefined;
-        const read = () => setHeight(blanket.clientHeight);
+        if (!probe) return undefined;
+        const read = () => setHeight(probe.clientHeight);
         read();
+        if (typeof ResizeObserver === 'undefined') return undefined;
         const observer = new ResizeObserver(read);
-        observer.observe(blanket);
+        observer.observe(probe);
         return () => observer.disconnect();
-    }, [node]);
-    return [setNode, height];
+    }, [probe]);
+    return [probeRef, height];
 };
 
 const CertificateModal = ({
@@ -80,8 +81,8 @@ const CertificateModal = ({
     onAddToLinkedIn,
 }) => {
     const [copyStatus, setCopyStatus] = useState(null);
-    const [measure, blanketHeight] = useBlanketHeight();
-    const sizes = sizesFor(blanketHeight);
+    const [probeRef, screenHeight] = useScreenHeight();
+    const sizes = sizesFor(screenHeight);
 
     // "Copied" and "Copy failed" leave on their own, and never outlive the Modal.
     useEffect(() => {
@@ -108,47 +109,49 @@ const CertificateModal = ({
 
     if (!show) return null;
     return (
-        <Modal
-            open
-            inline
-            width="6-col"
-            onOpenChange={(open, details) => !open && onClose?.(details.event)}
-            title="You earned your certificate"
-            description="Share it on LinkedIn or download a copy."
-            footer={(
-                <FooterActions>
-                    <Button text="Download" onClick={() => onDownload?.(certificate)} />
-                    <Button appearance="primary" text="Add to LinkedIn" onClick={() => onAddToLinkedIn?.(certificate)} />
-                </FooterActions>
-            )}
-        >
-            <div
-                ref={measure}
-                data-testid="home-certificate"
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-md)' }}
+        <>
+            <div ref={probeRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, visibility: 'hidden', pointerEvents: 'none' }} />
+            <Modal
+                open
+                inline
+                width="6-col"
+                onOpenChange={(open, details) => !open && onClose?.(details.event)}
+                title="You earned your certificate"
+                description="Share it on LinkedIn or download a copy."
+                footer={(
+                    <FooterActions>
+                        <Button text="Download" onClick={() => onDownload?.(certificate)} />
+                        <Button appearance="primary" text="Add to LinkedIn" onClick={() => onAddToLinkedIn?.(certificate)} />
+                    </FooterActions>
+                )}
             >
-                <CertificateFace frame="certified" maxWidth={sizes.face}>
-                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{certificate.program}</span>
-                    <span style={{ font: 'var(--heading-lg)' }}>{name}</span>
-                    <span style={{ font: 'var(--body-lg)', fontWeight: 'var(--type-weight-medium)' }}>{certificate.title}</span>
-                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', textWrap: 'balance' }}>{certificate.issuedLine}</span>
-                </CertificateFace>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-sm)' }}>
-                    <AreaBadgeRow size={sizes.badge} />
-                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', textAlign: 'center' }}>{certificate.earnedBy}</span>
+                <div
+                    data-testid="home-certificate"
+                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-md)' }}
+                >
+                    <CertificateFace frame="certified" maxWidth={sizes.face}>
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{certificate.program}</span>
+                        <span style={{ font: 'var(--heading-lg)' }}>{name}</span>
+                        <span style={{ font: 'var(--body-lg)', fontWeight: 'var(--type-weight-medium)' }}>{certificate.title}</span>
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', textWrap: 'balance' }}>{certificate.issuedLine}</span>
+                    </CertificateFace>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-sm)' }}>
+                        <AreaBadgeRow size={sizes.badge} />
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', textAlign: 'center' }}>{certificate.earnedBy}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--card-inline-sm)', maxInlineSize: '100%' }}>
+                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)', overflowWrap: 'anywhere' }}>{certificate.link}</span>
+                        <Tooltip
+                            text={copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Copy failed' : 'Copy link'}
+                            placement="top"
+                            open={copyStatus ? true : undefined}
+                        >
+                            <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
+                        </Tooltip>
+                    </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--card-inline-sm)', maxInlineSize: '100%' }}>
-                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)', overflowWrap: 'anywhere' }}>{certificate.link}</span>
-                    <Tooltip
-                        text={copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Copy failed' : 'Copy link'}
-                        placement="top"
-                        open={copyStatus ? true : undefined}
-                    >
-                        <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
-                    </Tooltip>
-                </div>
-            </div>
-        </Modal>
+            </Modal>
+        </>
     );
 };
 
