@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import {
     AsWideAsTrigger,
     AtCap,
@@ -82,7 +82,7 @@ describe('Popup live cases and docs links', () => {
         expect(await screen.findByText('Choose a format.')).toBeInTheDocument();
     });
 
-    it('links TypeCard anchors to unique ComponentExample and heading ids in Popup.mdx', () => {
+    it('anchors each live type card to its own unique id in Popup.mdx', () => {
         const typeCards = [...popupMdx.matchAll(/<TypeCard\s+[^>]*to="#([^"]+)"[^>]*title="([^"]+)"/g)]
             .map(([, to, title]) => ({ to, title }));
         const exampleTitles = [...popupMdx.matchAll(/<ComponentExample\s+[^>]*title="([^"]+)"/g)]
@@ -95,14 +95,19 @@ describe('Popup live cases and docs links', () => {
 
         expect(typeCards).toHaveLength(6);
         expect(new Set(headingSlugs).size).toBe(headingSlugs.length);
-        typeCards.forEach(({ to }) => expect(headingSlugs).toContain(to));
+        // The card is the example, so its anchor is its own: no heading below may repeat it.
+        const ids = [...typeCards.map(({ to }) => to), ...headingSlugs];
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(popupMdx).toMatch(/<TypeGrid( wide)? live>/);
 
         const Stub = { render: () => <div /> };
         render(
             <div>
-                {typeCards.map(({ to, title }) => (
-                    <TypeCard key={title} of={Stub} to={`#${to}`} title={title}>{title}</TypeCard>
-                ))}
+                <TypeGrid live>
+                    {typeCards.map(({ to, title }) => (
+                        <TypeCard key={title} of={Stub} to={`#${to}`} title={title}>{title}</TypeCard>
+                    ))}
+                </TypeGrid>
                 {exampleTitles.map((title) => (
                     <ComponentExample key={title} of={Stub} title={title} description={title} />
                 ))}
@@ -110,7 +115,8 @@ describe('Popup live cases and docs links', () => {
         );
 
         for (const { to, title } of typeCards) {
-            expect(screen.getByRole('link', { name: title })).toHaveAttribute('href', `#${to}`);
+            expect(document.getElementById(to)).toHaveTextContent(title);
+            expect(screen.queryByRole('link', { name: title })).toBeNull();
         }
         for (const title of exampleTitles) {
             expect(within(document.body).getByRole('heading', { level: 3, name: title })).toHaveAttribute('id', exampleSlug(title));
