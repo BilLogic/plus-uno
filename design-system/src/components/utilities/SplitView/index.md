@@ -18,7 +18,7 @@ Also asked as: split pane, resizable panes, resize handle, side by side.
 
 ## Usage
 
-Put a `SplitViewHandle` between each two `SplitViewPane`s and name it with `label`, such as "Resize transcript". Sizes are percentages, or strings such as `"240px"`. `value` and `onValueChange` hold the layout in the page; `onValueCommit` runs once a drag or a key ends, and `autoSaveId` remembers it in the browser. When nobody needs to change the sizes, use a plain layout.
+Use `SplitView` for panes whose sizes people change. Put a `SplitViewHandle` between each two `SplitViewPane`s. When nobody needs to change the sizes, use a plain layout.
 
 ## Motion
 
@@ -44,8 +44,14 @@ The browser then remembers the sizes on the next visit.
 
 ## Accessibility
 
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move the line 1%. |
+| Shift and an arrow | Move the line 10%. |
+| Home, End | Move it as far as it goes. |
+| Enter | Collapses a collapsible pane and restores it. |
+
 - **The line is a separator with a value.** A screen reader hears its name and the first pane's share in percent.
-- **Keys.** Arrows move it 1%, Shift with an arrow 10%, Home and End as far as it goes. Enter collapses a collapsible pane and restores it.
 - **Right to left.** Left and Right swap with the panes.
 
 ## Related
@@ -54,20 +60,39 @@ The browser then remembers the sizes on the next visit.
 
 Same group: `Preferences` · `ScrollBar` · `Separator` · `VisuallyHidden`
 
+## Setup
+
+```jsx
+import { SplitView, SplitViewHandle, SplitViewPane } from '@/components';
+
+<SplitView autoSaveId="review">
+    <SplitViewPane id="transcript" defaultSize={60}>{transcript}</SplitViewPane>
+    <SplitViewHandle label="Resize transcript" />
+    <SplitViewPane id="notes">{notes}</SplitViewPane>
+</SplitView>
+```
+
+- Sizes are percentages, or strings such as `"240px"`.
+- `value` and `onValueChange` hold the layout in the page.
+- `onValueCommit` runs once a drag or a key ends. `autoSaveId` remembers the sizes in the browser. Give each pane an `id` with it.
+
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `orientation` | enum | `'horizontal'` | `horizontal` panes sit side by side; `vertical` panes stack, and need a height. |
 | `appearance` | enum | `'bordered'` | `bordered` draws a box around the panes; `plain` draws only the lines between them. |
-| `value` | arrayOf | — | Each pane's size in percent, in order, when the page holds them. |
-| `defaultValue` | arrayOf | — | The sizes at first, when the SplitView holds them. |
-| `onValueChange` | func | — | Called with `(value, details)` as the sizes change. `details.cancel()` keeps the old ones. |
-| `onValueCommit` | func | — | Called once a drag or a key ends, with `(value, details)`: the moment to save. |
-| `disabled` | bool | `false` | Stops every handle. |
+| `children` | node | — | `SplitViewPane`s with a `SplitViewHandle` between each two. |
 | `autoSaveId` | string | — | Remembers the sizes in this browser under this key. Give each pane an `id` with it. |
 | `className` | string | — | Extra class names. |
-| `children` | node | — | `SplitViewPane`s with a `SplitViewHandle` between each two. |
+| **State**: how it is now | | | |
+| `value` | arrayOf | — | Each pane's size in percent, in order, when the page holds them. |
+| `defaultValue` | arrayOf | — | The sizes at first, when the SplitView holds them. |
+| `disabled` | bool | `false` | Stops every handle. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` as the sizes change. `details.cancel()` keeps the old ones. |
+| `onValueCommit` | func | — | Called once a drag or a key ends, with `(value, details)`: the moment to save. |
 
 ## Variants
 

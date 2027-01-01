@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import WheelPicker from './WheelPicker';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const length = {
     label: 'Session length',
@@ -16,7 +17,7 @@ export default {
     parameters: {
         docs: { description: { component: 'Picks one choice by scrolling it to the middle.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(WheelPicker, {
         label: { control: 'text' },
         options: { control: false },
         value: { control: false },
@@ -24,7 +25,7 @@ export default {
         onValueChange: { control: false },
         disabled: { control: 'boolean' },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => <WheelPicker {...length} />;

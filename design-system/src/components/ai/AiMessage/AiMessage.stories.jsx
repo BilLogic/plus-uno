@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import AiMessage, { AI_MESSAGE_STATUSES } from './AiMessage';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `AiMessage` -- an assistant reply, in the three states a reply moves through.
@@ -23,11 +24,11 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(AiMessage, {
         status: { control: 'select', options: AI_MESSAGE_STATUSES },
         text: { control: 'text' },
         typeOut: { control: 'boolean' },
-    },
+    }),
 };
 
 const REPLY = 'Novice tutors hold engagement through week six, then it drops.\nVisual representations narrow the gap.';

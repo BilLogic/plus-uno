@@ -3,6 +3,7 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { Button, TextField } from '@/components';
 import FeedbackRating, { FEEDBACK_RATINGS } from './FeedbackRating';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `FeedbackRating` — rate one item as Helpful, Not helpful or Inaccurate, with
@@ -28,12 +29,12 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(FeedbackRating, {
         value: { control: 'inline-radio', options: FEEDBACK_RATINGS },
         defaultValue: { control: false },
         label: { control: 'text' },
         className: { control: false },
-    },
+    }),
 };
 
 const NAMES = ['Helpful', 'Not helpful', 'Inaccurate'];

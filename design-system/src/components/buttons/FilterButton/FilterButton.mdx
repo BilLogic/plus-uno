@@ -47,8 +47,7 @@ export const figmaMeta = {
 <Meta of={FilterButtonStories} tags={['dev']} />
 
 <Title />
-Opens or toggles a filter. It shows the filter's name, an optional count of
-what is applied, and an angle when it opens a menu.
+A filter button opens or toggles a filter. People read the filter's name, any count of applied values, and an angle when it opens a menu.
 
 <DocsTabs of={FilterButtonStories}>
 
@@ -65,11 +64,11 @@ what is applied, and an angle when it opens a menu.
 
 ## Content
 
-<ComponentExample of={FilterButtonStories.Overview} title="Default" description="A filter's name with an angle." />
+<ComponentExample of={FilterButtonStories.Overview} title="Default" description="Use a filter's name with an angle to open its options." />
 
-<ComponentExample of={FilterButtonStories.Label} title="Label" description={'The field and its value, "Status: Upcoming": the field in subtle text, the value in ink. Use it when the button names a field and shows what it is set to.'} />
+<ComponentExample of={FilterButtonStories.Label} title="Label" description={'Use a label when the button names a field and its value, as in "Status: Upcoming", with the field in subtle text and the value in ink.'} />
 
-<ComponentExample of={FilterButtonStories.Metric} title="Metric" description="The count of applied values, shown only once something is applied." />
+<ComponentExample of={FilterButtonStories.Metric} title="Metric" description="Add the count of applied values once something is applied." />
 
 </div>
 
@@ -77,9 +76,9 @@ what is applied, and an angle when it opens a menu.
 
 ## Appearance and size
 
-<ComponentExample of={FilterButtonStories.Appearances} title="Appearance" description="Default and subtle." />
+<ComponentExample of={FilterButtonStories.Appearances} title="Appearance" description="Choose between the default and subtle appearances." />
 
-<ComponentExample of={FilterButtonStories.Spacing} title="Spacing" description="Default draws 32; compact draws 24." />
+<ComponentExample of={FilterButtonStories.Spacing} title="Spacing" description="Pick default spacing for a 32 button, or compact for 24." />
 
 </div>
 
@@ -87,11 +86,19 @@ what is applied, and an angle when it opens a menu.
 
 ## State
 
-<ComponentExample of={FilterButtonStories.Selected} title="Selected" description="The filter is on. Sets aria-pressed, unless the button opens a menu." />
+<ComponentExample of={FilterButtonStories.Selected} title="Selected" description="The filter is on." />
 
-<ComponentExample of={FilterButtonStories.Disabled} title="Disabled" description="A change of color, not of opacity." />
+<ComponentExample of={FilterButtonStories.Disabled} title="Disabled" description="The button cannot be used, and its color changes without fading." />
 
-<ComponentExample of={FilterButtonStories.Loading} title="Loading" description="A spinner replaces the label while the button is busy." />
+<ComponentExample of={FilterButtonStories.Loading} title="Loading" description="The button is busy, so a spinner replaces the label." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A press calls `onClick`.
 
 </div>
 
@@ -99,7 +106,7 @@ what is applied, and an angle when it opens a menu.
 
 ## Overflow
 
-<ComponentExample of={FilterButtonStories.Overflow} title="Truncate" description="A chosen value longer than the button ends in an ellipsis; the name and the count keep their places and the full text opens in a Tooltip." />
+<ComponentExample of={FilterButtonStories.Overflow} title="Truncate" description="A long value ends in an ellipsis, while the name and count stay and a Tooltip shows the full text." />
 
 </div>
 
@@ -117,8 +124,46 @@ what is applied, and an angle when it opens a menu.
 
 <DocsInteractivePlayground
     of={FilterButtonStories.Interactive}
-    description="Use the table below to change props."
+    description="Change props in the table below."
 />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { FilterButton } from '@/components';
+
+<FilterButton text="Status" trailingMetric={selected.length || undefined} onClick={openStatusFilter} />
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Fill and edge</td><td>Those of Button, default and subtle.</td></tr>
+<tr><td>Metric</td><td><code>--ds-text-subtlest</code>; gap to the label 4: <code>--inline-sm</code>.</td></tr>
+<tr><td>Height</td><td>32: <code>--control-md</code>. 24: <code>--control-sm</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
 
 </div>
 
@@ -136,16 +181,12 @@ what is applied, and an angle when it opens a menu.
 
 Use `FilterButton` for a filter trigger in a Section header that opens a filter's options or toggles a filter on and off.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a single-list filter menu that applies on pick, use `PopupSelect`.
-- For several filter categories staged and applied together from one trigger, use `FilterMenu`.
-- For showing a chosen filter value that can be removed directly, use `Tag`.
-- For a general action that is not a filter, use `Button`.
+<DoDontPair
+    doExample={<FigureRow><FilterButton text="Subject" trailingMetric={3} /><FilterButton text="Grade" /></FigureRow>}
+    doCaption="Show Subject's three applied values, and no count on Grade."
+    dontExample={<FigureRow><FilterButton text="Subject" /><FilterButton text="Grade" /></FigureRow>}
+    dontCaption="Don't hide the count when Subject has three values applied."
+/>
 
 </div>
 
@@ -154,10 +195,13 @@ Use `FilterButton` for a filter trigger in a Section header that opens a filter'
 ## Parts
 
 1. **Container.** A Button, 32 at default spacing and 24 at compact.
-2. **Label** (optional). The field the filter narrows, in subtle text before the text; the button then reads "Field: value".
+2. **Label** (optional). The field the filter narrows, in subtle text before the text. The button then reads "Field: value".
 3. **Text.** The filter's name, or its value when there is a label, in ink.
-4. **Metric** (optional). The count of applied values, after the name. `0` shows; leave it out to hide it.
-5. **Angle** (optional). Drawn by default; turn it off when the button toggles instead of opening a menu.
+4. **Metric** (optional). The count of applied values, after the name.
+5. **Angle** (optional). It shows that a menu opens.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -169,22 +213,29 @@ Use `FilterButton` for a filter trigger in a Section header that opens a filter'
 <tr><td>Hovered</td><td>The container takes the hovered fill of its appearance.</td></tr>
 <tr><td>Pressed</td><td>The container takes the pressed fill of its appearance.</td></tr>
 <tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
-<tr><td>Selected</td><td>The selected role fill and a 1px <code>--ds-border-selected</code> edge; the metric takes the label color. Sets <code>aria-pressed</code> only on a button that opens nothing; one that opens a menu reports <code>aria-expanded</code>.</td></tr>
+<tr><td>Selected</td><td>The selected role fill and a 1px <code>--ds-border-selected</code> edge. The metric takes the label color.</td></tr>
 <tr><td>Disabled</td><td>The disabled fill, label and icon: a change of color, not of opacity.</td></tr>
 <tr><td>Loading</td><td>A spinner replaces the label. Blocks interaction and sets <code>aria-busy</code>.</td></tr>
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Fill and edge</td><td>Those of Button, default and subtle.</td></tr>
-<tr><td>Metric</td><td><code>--ds-text-subtlest</code>; gap to the label 4: <code>--inline-sm</code>.</td></tr>
-<tr><td>Height</td><td>32: <code>--control-md</code>. 24: <code>--control-sm</code>.</td></tr>
+<tr><td>A single-list filter menu that applies on pick</td><td><code>PopupSelect</code></td></tr>
+<tr><td>Several filter categories staged and applied together from one trigger</td><td><code>FilterMenu</code></td></tr>
+<tr><td>A chosen filter value that people can remove directly</td><td><code>Tag</code></td></tr>
+<tr><td>A general action that is not a filter</td><td><code>Button</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -200,38 +251,22 @@ Leave a gap so neighboring filter buttons read as separate targets.
 
 <DoDontPair
     doExample={<FigureRow><FilterButton text="Subject" /><FilterButton text="Grade" /><FilterButton text="Status" /></FigureRow>}
-    doCaption="A clear gap between filter buttons."
+    doCaption="Leave a clear gap between filter buttons."
     dontExample={<FigureRow gap="none"><FilterButton text="Subject" /><FilterButton text="Grade" /><FilterButton text="Status" /></FigureRow>}
-    dontCaption="Filter buttons touching."
+    dontCaption="Don't let filter buttons touch."
 />
 
 ### Show the active count.
 
-When a filter is applied, the trailing count says how many values are
-active. Pass `trailingMetric` once at least one value is selected, and leave
-it out when none is: `0` renders as a visible count of zero, not an empty
-state.
-
-<DoDontPair
-    doExample={<FigureRow><FilterButton text="Subject" trailingMetric={3} /><FilterButton text="Grade" /></FigureRow>}
-    doCaption="Subject shows its three applied values; Grade, with none, shows no count."
-    dontExample={<FigureRow><FilterButton text="Subject" /><FilterButton text="Grade" /></FigureRow>}
-    dontCaption="Subject has three values applied but shows no count."
-/>
-
-```jsx
-<FilterButton text="Status" trailingMetric={selected.length || undefined} />
-```
+When a filter is applied, the trailing count says how many values are active. Pass `trailingMetric` once at least one value is selected. Leave it out when none is. `0` renders as a visible count of zero, not an empty state.
 
 ### Let it hug its label.
 
-Keep the natural width, so the angle stays right after the name. Filter
-button has no prop to fill its container; don't stretch it across a wide row
-with your own styles.
+Keep the natural width, so the angle stays right after the name. Filter button has no prop to fill its container. Don't stretch it across a wide row with your own styles.
 
 ### Fold into one menu on narrow screens.
 
-Below the desktop breakpoint (`768px`), a row of filter buttons does not fit. Fold them into one filter `IconButton` whose `FilterMenu` stacks the categories, and pass the total applied count as `trailingMetric`.
+Below the desktop breakpoint (`768px`), a row of filter buttons does not fit. Fold them into one filter `IconButton` whose `FilterMenu` stacks the categories. Pass the total applied count as `trailingMetric`.
 
 ```jsx
 <IconButton icon="filter" label="Filters" trailingMetric={applied} />
@@ -239,21 +274,22 @@ Below the desktop breakpoint (`768px`), a row of filter buttons does not fit. Fo
 
 ### Use the filter's name as the label.
 
+Write the name itself, not an action about it.
+
 <DoDontPair
     doExample={<FilterButton text="Status" />}
-    doCaption="The label is the filter's name."
+    doCaption="Use the filter's name as the label."
     dontExample={<FilterButton text="Filter by status" />}
-    dontCaption="A verb phrase repeats what the button already does."
+    dontCaption="Don't write a verb phrase; the button already says it."
 />
 
 ### Turn off the angle only when the button doesn't open a menu.
 
-`hasChevronDown` defaults to `true`. Set it `false` only for a filter that
-toggles directly on click, with nothing to open.
+`hasChevronDown` defaults to `true`. Set it `false` only for a filter that toggles directly on click, with nothing to open.
 
 ### Let a `FilterButton` value longer than the button end in an ellipsis.
 
-The name and the count keep their places, and the Tooltip is on only while the value is clipped. A filter button shows one value; a menu that picks several shows its choice as a count in `trailingMetric`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The name and the count keep their places. The Tooltip is on only while the value is clipped. A filter button shows one value. A menu that picks several shows its choice as a count in `trailingMetric`. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -279,13 +315,10 @@ The name and the count keep their places, and the Tooltip is on only while the v
 
 ## Accessibility
 
-- **A real button, unchanged.** `FilterButton` renders a `Button`
-  underneath, so focus, activation and disabled/loading states all follow
-  `Button`'s own contract.
-- **The angle is decorative.** It signals that a menu opens, but the
-  accessible name comes from `label` when set, `text` and the applied count.
-- **A Filter button that opens a menu** reports `aria-expanded` only. It keeps
-  the selected fill while a filter is on and never carries `aria-pressed`.
+- **A real button, unchanged.** `FilterButton` renders a `Button` underneath. Focus, activation, disabled and loading all follow `Button`.
+- **The angle is decorative.** The accessible name comes from `label` when set, `text` and the applied count.
+- **Selected.** A button that opens nothing sets `aria-pressed`.
+- **Opens a menu.** The button reports `aria-expanded` only. It keeps the selected fill while a filter is on and never carries `aria-pressed`.
 
 </div>
 

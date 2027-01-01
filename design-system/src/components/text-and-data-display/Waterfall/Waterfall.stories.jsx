@@ -5,6 +5,7 @@ import { Card, StaticTable } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import Waterfall from './Waterfall';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * Waterfall: shows the steps of one run as bars on a shared time axis.
@@ -24,7 +25,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Waterfall, {
         items: { table: { disable: true }, control: false },
         label: { control: 'text', table: { category: 'Content' } },
         value: { table: { disable: true }, control: false },
@@ -39,7 +40,7 @@ export default {
         controller: { table: { disable: true }, control: false },
         className: { table: { disable: true }, control: false },
         ref: { table: { disable: true }, control: false },
-    },
+    }),
 };
 
 const frame = { maxWidth: '600px' /* demo frame */ };

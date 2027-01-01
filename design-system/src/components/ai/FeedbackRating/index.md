@@ -14,9 +14,10 @@
 
 ## Usage
 
-Use `FeedbackRating` on an item the reader may want to correct: a Feedback item from the AI or from a supervisor, a suggestion or a lesson recommendation. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error. For a thumbs-up or thumbs-down on a chat answer, use `AiFeedback`.
+Use `FeedbackRating` for an item people may want to correct. That covers AI or supervisor feedback, suggestions and lesson recommendations. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error.
 
-If the item can fold or leave the page before Send, keep the rating and the comment in the page: pass them back as `defaultValue` and `defaultComment`, and hear the comment through `onCommentChange`. A page that shows a rating it has already sent sets `defaultSent`, so nothing is asked again until another rating is pressed.
+Do: Mark the question optional.
+Don't: Don't ask for a reason after a positive rating.
 
 ### Rating guidance
 
@@ -28,7 +29,7 @@ If the item can fold or leave the page before Send, keep the rating and the comm
 
 ## Alternatives
 
-- For thumbs on an AI chat answer, use `AiMessage`, which draws them when you pass `onFeedback`.
+- For thumbs on an AI chat answer (AiFeedback), use `AiMessage`, which draws them when it gets `onFeedback`.
 - For a star rating of something, use `Rating`.
 - For a free-text reply with no rating, use `TextArea`.
 
@@ -38,12 +39,14 @@ If the item can fold or leave the page before Send, keep the rating and the comm
 
 A rating is complete without words. Send works with the field empty.
 
-Do: The question is marked optional.
-Don't: Asking for a reason after a positive rating.
-
 ## Accessibility
 
-- **A named group of toggles.** Each reports `aria-pressed`, true on the chosen one. Tab reaches the group once, and arrow keys move between the toggles without choosing.
+| Key | Result |
+| --- | --- |
+| Tab | Reaches the group once. |
+| Arrow keys | Move between the toggles without choosing. |
+
+- **A named group of toggles.** Each reports `aria-pressed`, true on the chosen one.
 - **Focus follows a press.** It moves into the field when a press opens it or changes its question, never when a saved rating arrives, and back to the chosen button after Send.
 - **The rating is announced.** ui-sdk's announcer says, politely, "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
 - **The follow-up is optional** and labeled by its question, so it needs no placeholder.
@@ -70,6 +73,20 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Rating changed before Send | The question changes, the comment stays and focus is in the field. |
 | Sent | The follow-up closes and focus returns to the chosen toggle. |
 
+## Setup
+
+```jsx
+import { FeedbackRating } from '@/components';
+
+<FeedbackRating onFeedback={saveRating} />
+```
+
+- `onFeedback` receives `{ rating }` on every press, with `null` when cleared. On Send it receives `{ rating, comment }`.
+- Pass `value` to control the rating, or let the component hold it.
+- The item may fold or leave the page before Send. Then keep the rating and comment in the page.
+- Pass them back as `defaultValue` and `defaultComment`, and hear the comment through `onCommentChange`.
+- Set `defaultSent` for a rating already sent. Nothing is asked again until another rating is pressed.
+
 ### Tokens
 
 | Part | Token |
@@ -86,26 +103,29 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 ## Examples
 
-- **Ratings** (Appearance). Three compact subtle toggles in a named group.
-- **One at a time** (Behavior). At most one is chosen, and a second press clears it. `aria-pressed` follows.
-- **Not helpful** (Behavior). Opens "What would have helped?" in place, marked optional, with Send.
-- **Inaccurate** (Behavior). Opens "What is inaccurate?". Send works with the field left empty.
-- **Changing the rating** (Behavior). The comment stays and focus moves to the new question. It goes once it is sent.
-- **Controlled** (Behavior). Pass `value` and the page owns the rating. A rating passed in is one already sent, so nothing opens.
-- **Rest** (State). Three unchosen toggles. Hover, press and focus are the Toggle's own.
+- **Ratings** (Appearance). Use it to rate one item as Helpful, Not helpful or Inaccurate.
+- **One at a time** (Behavior). Shows that at most one rating is chosen, and a second press clears it.
+- **Not helpful** (Behavior). Shows "What would have helped?" in place, marked optional, with Send.
+- **Inaccurate** (Behavior). Shows "What is inaccurate?", and Send works with the field left empty.
+- **Changing the rating** (Behavior). Shows that the comment stays through a change of rating until it is sent.
+- **Controlled** (Behavior). Use `value` when the page owns the rating.
+- **Rest** (State). Shows three unchosen toggles, with the Toggle's own hover, press and focus.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `label` | string | `'Rate this item'` | The group's accessible name. |
+| `defaultSent` | bool | `false` | The rating it starts with was already sent, so its follow-up stays closed. |
+| `defaultComment` | string | `''` | The comment to start with, for one the page kept before it was sent. |
+| `className` | string | `''` | Extra class names added to the component beside its own. |
+| **State**: how it is now | | | |
 | `value` | enum | — | The rating, when the page owns it: `helpful`, `not-helpful`, `inaccurate` or null. |
 | `defaultValue` | enum | `null` | The rating to start with, when the component holds its own. |
-| `defaultSent` | bool | `false` | The rating it starts with was already sent, so its follow-up stays closed. |
+| **Events**: what changes it | | | |
 | `onFeedback` | func | — | Called with `{ rating }` on every press (null when cleared), and with `{ rating, comment }` when Send is pressed. |
-| `defaultComment` | string | `''` | The comment to start with, for one the page kept before it was sent. |
 | `onCommentChange` | func | — | Called with the comment as it is typed, so a page can keep it until Send. |
-| `label` | string | `'Rate this item'` | The group's accessible name. |
-| `className` | string | `''` | Extra class names added to the component beside its own. |
 
 ## Variants
 
@@ -130,4 +150,6 @@ From `design-system/src/components/ai/FeedbackRating/FeedbackRating.scss`. Overr
 
 - "Feedback rating" node 23209:906 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
+
+> Authored guidance is partial: missing correct/incorrect.

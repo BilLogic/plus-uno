@@ -5,6 +5,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { Button } from '@/components';
 import CommandMenu from './CommandMenu';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const SUGGESTED_ACTIONS = [
     {
@@ -143,7 +144,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(CommandMenu, {
         open: { control: 'boolean' },
         shortcut: { control: 'text' },
         loading: { control: 'boolean' },
@@ -154,7 +155,7 @@ export default {
         actions: { control: 'object' },
         suggestedActions: { control: 'object' },
         className: { control: 'text' },
-    },
+    }),
 };
 
 export const InUse = {

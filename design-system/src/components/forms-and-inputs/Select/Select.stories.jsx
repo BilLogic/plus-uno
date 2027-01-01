@@ -8,6 +8,7 @@ import { holdFor } from '../_internal/heldKeyPlay';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid, expectReadOnly } from '../_internal/fieldStatePlays';
 import { computedShadow } from '@/storybook-docs/lib/style-probes.js';
 import Select from './Select';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { Button, Skeleton } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept, expectFullTextReachable, expectReachableByFocus } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -31,7 +32,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Select, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -136,7 +137,7 @@ export default {
         id: { control: false, table: { disable: true, category: 'Development' } },
         name: { control: false, table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    }
+    })
 };
 
 const sampleOptions = [

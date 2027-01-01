@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import SortableTree from './SortableTree';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const outline = [
     { value: 'welcome', label: 'Welcome', disabled: true },
@@ -23,14 +24,14 @@ export default {
     parameters: {
         docs: { description: { component: 'Nested items people put in order and re-nest.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(SortableTree, {
         items: { control: false },
         defaultItems: { control: false },
         onItemsChange: { control: false },
         label: { control: 'text' },
         disabled: { control: 'boolean' },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => <SortableTree label="Handbook sections" defaultItems={outline} />;

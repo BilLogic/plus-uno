@@ -7,6 +7,7 @@ import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { Button } from '@/components';
 import { typeFast } from '@/storybook-docs/lib/type-fast';
 import TextArea from './TextArea';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
 export default {
@@ -21,7 +22,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(TextArea, {
         label: { control: 'text', table: { category: 'Content' } },
         placeholder: { control: 'text', table: { category: 'Content' } },
         rows: { control: 'number', table: { category: 'Layout' } },
@@ -44,7 +45,7 @@ export default {
         id: { control: false, table: { disable: true } },
         name: { control: false, table: { disable: true } },
         className: { control: false, table: { disable: true } },
-    },
+    }),
 };
 
 const fieldWrap = { maxWidth: '400px' /* demo frame */ };

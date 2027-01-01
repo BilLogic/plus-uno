@@ -6,12 +6,13 @@ import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import Spinner, { SPINNER_APPEARANCES, SPINNER_SIZES } from './Spinner';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Progress and loading/Spinner',
     component: Spinner,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Spinner, {
         size: { control: 'select', options: SPINNER_SIZES, description: 'A pixel diameter', table: { category: 'Design' } },
         appearance: {
             control: 'select',
@@ -21,7 +22,7 @@ export default {
         },
         label: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const row = { display: 'flex', gap: 'var(--inline-2xl)', alignItems: 'center' };

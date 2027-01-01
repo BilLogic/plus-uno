@@ -18,7 +18,7 @@ Also asked as: typed date, segmented date, birthday field.
 
 ## Usage
 
-Use `DateInput` when a person already knows the exact date and typing is fastest. Value and `onValueChange(value, details)` use an ISO date, `2026-11-02`.
+Use `DateInput` for an exact date people already know, where typing is fastest.
 
 ## Motion
 
@@ -37,17 +37,22 @@ DateInput reads these motion tokens and no literal duration or curve.
 
 ### Label the field with the date it asks for. {#label-the-field-with-the-date-it-asks-for}
 
-Name the date itself, such as a start date, so the person knows which one to type.
+Name the date itself, such as a start date, so people know which one to type.
 
 ### Store the ISO date that `onValueChange` returns. {#store-the-iso-date-that-onvaluechange-returns}
 
-It keeps one form, whatever order the parts are shown in.
+The stored date keeps one form, whatever order the parts show in.
 
 ## Accessibility
 
+| Key | Result |
+| --- | --- |
+| Digits | Fill a part and move to the next. |
+| `Up Arrow` or `Down Arrow` | Steps the part. |
+| `Left Arrow` or `Right Arrow` | Moves between parts. |
+| Backspace | Empties the part. |
+
 - **Label every field.** A press on the label focuses the first part.
-- **Keyboard.** Digits fill a part and move on; `Up Arrow` and `Down Arrow` step it; `Left Arrow` and `Right Arrow` move between parts; the Backspace key empties it.
-- **Agents** set the whole value at once, under the label.
 
 ## Related
 
@@ -58,10 +63,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** Names the group.
-2. **Box.** The field box every text field shares.
-3. **Parts.** One input for each unit, with the separators between them.
-4. **Message.** Help, or why the value is not accepted.
+1. **Label.** It names the group of parts.
+2. **Box.** It is the field box that every text field shares.
+3. **Parts.** Each unit has its own input, with separators between them.
+4. **Message.** It shows help, or why the value is not accepted.
 
 ### States
 
@@ -72,42 +77,56 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Invalid | Danger border and icon, with the reason under the box. |
 | Read only, disabled | As every field: neutral fill, or disabled colors and out of the tab order. |
 
+## Setup
+
+```jsx
+import { DateInput } from '@/components';
+
+<DateInput label="Start date" value={date} onValueChange={setDate} />
+```
+
+- `value` and `onValueChange(value, details)` use an ISO date, `2026-11-02`.
+- Agents set the whole value at once, under the label.
+
 ## Examples
 
-- **Filled** (Content). The value is month, day and year, each its own part.
-- **Right to left** (Size and layout). The field mirrors; the parts keep the order the locale writes.
-- **States** (State). Empty, help, outside the allowed dates, read only, disabled and compact.
+- **Filled** (Content). A filled date shows month, day and year as separate parts.
+- **Right to left** (Size and layout). On a right-to-left page, the field mirrors and the parts keep their locale order.
+- **States** (State). Compare empty, help, outside the allowed dates, read only, disabled and compact.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id of the group of parts. A generated id is used when omitted. |
-| `name` | string | — | Submits the value with a form. |
+| **Options**: what you set | | | |
+| `spacing` | enum | — | `default` is 40; `compact` is 32. |
 | `label` | node | — | Visible label above the field. It names the group, and a press on it focuses the first part. |
+| `caption` | node | — | Standing help under the field. A message takes its place. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label. |
-| `required` | bool | — | A form does not submit while the field is empty or half typed. |
 | `isLabelHidden` | bool | — | Hides the label visually. It still names the field. |
 | `info` | node | — | Text for an info tooltip beside the label. |
-| `caption` | node | — | Standing help under the field. A message takes its place. |
 | `locale` | string | — | The language whose order, separators and clock it shows. The page's when left out. |
-| `spacing` | enum | — | `default` is 40; `compact` is 32. |
+| `min` | string | — | The earliest date allowed, ISO. |
+| `max` | string | — | The latest date allowed, ISO. |
+| `unavailable` | any | — | Days that can't be chosen, as `Calendar` matchers: dates, ranges, weekdays or a function. |
+| `granularity` | enum | — | The smallest part shown. A time part makes the value a date and time. |
+| `hourCycle` | enum | — | A 12 or 24 hour clock. The locale's when left out. |
+| `id` | string | — | Id of the group of parts. A generated id is used when omitted. |
+| `name` | string | — | Submits the value with a form. |
+| `className` | string | — | Extra class on the field's wrapper. |
+| `style` | object | — | Inline style on the field's wrapper. |
+| **State**: how it is now | | | |
+| `required` | bool | — | A form does not submit while the field is empty or half typed. |
 | `disabled` | bool | — | Dims the field and takes it out of the tab order and the form. |
 | `readOnly` | bool | — | Shows the value without letting it change. |
 | `invalid` | bool | — | Draws the error border; `errorMessage` says why. A value outside `min` and `max` does this by itself. |
 | `errorMessage` | node | — | Why the value is not accepted, under the box. |
 | `warningMessage` | node | — | A caution under the box; the value still stands. |
 | `successMessage` | node | — | Confirmation under the box. |
-| `onValueChange` | func | — | `(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one. |
-| `className` | string | — | Extra class on the field's wrapper. |
-| `style` | object | — | Inline style on the field's wrapper. |
 | `value` | string | — | An ISO date, `2026-11-02`, or `null` for empty. Leave it out to let the field keep its own. |
 | `defaultValue` | string | — | The date an uncontrolled field starts with. |
-| `min` | string | — | The earliest date allowed, ISO. |
-| `max` | string | — | The latest date allowed, ISO. |
-| `unavailable` | any | — | Days that can't be chosen, as `Calendar` matchers: dates, ranges, weekdays or a function. |
-| `granularity` | enum | — | The smallest part shown. A time part makes the value a date and time. |
-| `hourCycle` | enum | — | A 12 or 24 hour clock. The locale's when left out. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | `(value, details)`: a whole value once every part is filled, and `null` once one is emptied. `details.cancel()` keeps the old one. |
 
 ## Variants
 

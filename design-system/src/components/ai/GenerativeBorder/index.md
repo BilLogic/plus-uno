@@ -16,7 +16,10 @@ The border that shows the AI is generating content: a 2px rounded stroke in two 
 
 ## Usage
 
-Use `GenerativeBorder` only while the AI is generating into a piece of content, one ring per piece. It is never decoration, and two must not nest. For other waits, use `Spinner` or `Skeleton`.
+Use `GenerativeBorder` for content the AI is generating into, one ring per piece. Never use it as decoration.
+
+Do: Keep one border active at a time.
+Don't: Don't animate every border at once.
 
 ## Motion
 
@@ -39,32 +42,30 @@ GenerativeBorder reads these motion tokens and no literal duration or curve.
 
 One moving border keeps attention on the content being generated.
 
-Do: One active border.
-Don't: Every border active.
-
 ### Match the GenerativeBorder radius to the pattern. {#match-the-generativeborder-radius-to-the-pattern}
 
 The border traces the content's corners; a pill around a rectangular card looks detached.
 
-Do: Radius that matches the content.
-Don't: A pill around a rectangle.
+Do: Match the radius to the content.
+Don't: Don't put a pill around a rectangle.
 
 ### Stop animating the GenerativeBorder when the work ends. {#stop-animating-the-generativeborder-when-the-work-ends}
 
-Set `isActive` to false when generation ends.
+A moving ring tells people the work is still running.
 
-Do: Inactive once done.
-Don't: Still animating after completion.
+Do: Turn the border off once the work is done.
+Don't: Don't keep animating after completion.
 
 ### Use one GenerativeBorder ring per piece of content. {#use-one-generativeborder-ring-per-piece-of-content}
 
-Do: One ring around the content being generated.
-Don't: Two rings nested around the same content.
+Two rings must not nest.
+
+Do: Put one ring around the content being generated.
+Don't: Don't nest two rings around the same content.
 
 ## Accessibility
 
 - **`aria-busy` says content is changing.** The wrapper sets it from `isActive`; the ring itself is decorative and hidden from assistive technology.
-- **Reduced motion.** The ring keeps its colors without moving; see States above.
 
 ## Related
 
@@ -91,6 +92,16 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Focused | None. It is not in the tab order. |
 | Disabled | None. The border has no disabled state. |
 
+## Setup
+
+```jsx
+import { GenerativeBorder } from '@/components';
+
+<GenerativeBorder isActive={isGenerating}>{summary}</GenerativeBorder>
+```
+
+Wrap the content and toggle `isActive` while the AI generates into it. Set `isActive` to false when generation ends.
+
 ### Tokens
 
 | Part | Token |
@@ -109,18 +120,20 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 ## Examples
 
 - **Radius** (Size and layout). `radius` names the radius token the ring follows; match the content it wraps.
-- **Generating** (Behavior). With `isActive`, the ring lies over the content's edge and turns clockwise.
+- **Generating** (State). With `isActive`, the ring lies over the content's edge and turns clockwise.
 - **Rest** (State). Idle: the content alone, no ring, not busy.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `isActive` | bool | `false` | Whether content is being generated. Shows the ring and sets `aria-busy`. |
-| `radius` | enum | `'radius-xxl'` | The radius token the ring follows. Match the wrapped content. |
+| **Options**: what you set | | | |
 | `children` | node | — | The content being generated into. |
+| `radius` | enum | `'radius-xxl'` | The radius token the ring follows. Match the wrapped content. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
+| **State**: how it is now | | | |
+| `isActive` | bool | `false` | Whether content is being generated. Shows the ring and sets `aria-busy`. |
 
 ## Variants
 

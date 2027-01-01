@@ -40,9 +40,9 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## Layout
 
-<ComponentExample of={CheckboxGroupStories.Overview} title="Stacked" description="A legend over a stacked set of checkboxes, reporting an array of selected values." />
+<ComponentExample of={CheckboxGroupStories.Overview} title="Stacked" description="Use a stacked list under one legend when people may pick several." />
 
-<ComponentExample of={CheckboxGroupStories.Orientation} title="Orientation" description={<><code>stacked</code> (default) or <code>inline</code>. Side-by-side choices sit <code>--inline-xl</code> apart, twice the gap between a box and its label.</>} />
+<ComponentExample of={CheckboxGroupStories.Orientation} title="Orientation" description={<>Use <code>inline</code> for a few short options side by side; <code>stacked</code> is the default.</>} />
 
 </div>
 
@@ -50,11 +50,11 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## Content
 
-<ComponentExample of={CheckboxGroupStories.Descriptions} title="Descriptions and card" description={<>Each option can carry a <code>description</code> under its label, plain or in <code>card</code> appearance.</>} />
+<ComponentExample of={CheckboxGroupStories.Descriptions} title="Descriptions and card" description={<>Add a <code>description</code> when a label needs explaining; <code>card</code> gives each option a border.</>} />
 
-<ComponentExample of={CheckboxGroupStories.OptionTooltip} title="Option tooltip" description={<>An option's <code>tooltip</code> is one line of help about it. It belongs to the option's checkbox, so keyboard focus opens it and a screen reader reads it with the option, and it opens over the label, which a mouse can hover too. A touch on the label still selects the option.</>} />
+<ComponentExample of={CheckboxGroupStories.OptionTooltip} title="Option tooltip" description={<>Use an option <code>tooltip</code> for one line of help about that option.</>} />
 
-<ComponentExample of={CheckboxGroupStories.Reveal} title="Reveal" description={<>An option's <code>reveal</code> content shows while that option is selected.</>} />
+<ComponentExample of={CheckboxGroupStories.Reveal} title="Reveal" description={<>Use <code>reveal</code> for follow-up content that shows while its option is selected.</>} />
 
 </div>
 
@@ -62,26 +62,19 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## Soft appearance
 
-<ComponentExample of={CheckboxGroupStories.Soft} title="Soft options" description={<><code>appearance=&quot;soft&quot;</code> draws neutral option rows without a visible checkbox box; selection is carried by the selected fill, 1px selected border, and trailing check.</>} />
+<ComponentExample of={CheckboxGroupStories.Soft} title="Soft options" description={<>Use <code>appearance=&quot;soft&quot;</code> for neutral rows with no visible box, marked when selected by fill, 1px edge and check.</>} />
 
 <ComponentExample of={CheckboxGroupStories.SoftRest} title="Soft rest" description="Neutral fill, no edge, no check." />
 
-<ComponentExample of={CheckboxGroupStories.SoftSelected} title="Soft selected" description="Selected fill, 1px selected edge, and the trailing check." />
+<ComponentExample of={CheckboxGroupStories.SoftSelected} title="Soft selected" description="A selected row has a selected fill, a 1px selected edge and a trailing check." />
 
-<ComponentExample of={CheckboxGroupStories.SoftInvalid} title="Soft invalid" description="One group error under the rows, with every unselected row edged in danger." />
+<ComponentExample of={CheckboxGroupStories.SoftInvalid} title="Soft invalid" description="One group error sits under the rows, and unselected rows get a danger edge." />
 
 <ComponentExample of={CheckboxGroupStories.SoftInvalidSelected} title="Soft invalid, selected" description="A selected row keeps its fill and check but takes the danger edge." />
 
-<ComponentExample of={CheckboxGroupStories.SoftReadOnly} title="Soft read-only" description="Selected answers and checks stay visible, no hover, still focusable, and the answers are locked." />
+<ComponentExample of={CheckboxGroupStories.SoftReadOnly} title="Soft read-only" description="Use it to show locked answers that stay focusable, with no hover." />
 
-<ComponentExample of={CheckboxGroupStories.SoftDisabled} title="Soft disabled" description="Disabled fill and edge on every row, the check in the disabled icon color, and out of the tab order." />
-
-### Hover, press and focus
-
-- **Soft hovered.** Unselected row steps to the hovered neutral fill.
-- **Soft pressed.** Unselected row steps to the pressed neutral fill.
-- **Soft selected hovered.** Selected row steps to the hovered selected fill and keeps its edge and check.
-- **Soft focused.** Keyboard focus draws the 2px focus ring around the row.
+<ComponentExample of={CheckboxGroupStories.SoftDisabled} title="Soft disabled" description="Every row is muted and leaves the tab order, with a muted check on selected rows." />
 
 </div>
 
@@ -89,22 +82,17 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## Tile appearance
 
-<ComponentExample of={CheckboxGroupStories.Tiles} title="Choice tiles" description={<><code>appearance=&quot;tile&quot;</code> lays out 224px pictured tiles inline and wrapping, with a Checkbox at each tile's top end.</>} />
+<ComponentExample of={CheckboxGroupStories.Tiles} title="Choice tiles" description={<>Use <code>appearance=&quot;tile&quot;</code> for pictured 224px tiles that wrap inline, each with a Checkbox at its top end.</>} />
 
 <ComponentExample of={CheckboxGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered label and description." />
 
 <ComponentExample of={CheckboxGroupStories.TileSelected} title="Tile selected" description="Selected fill, 2px selected border, and the top-end Checkbox checked." />
 
-<ComponentExample of={CheckboxGroupStories.TileInvalid} title="Tile invalid" description="One group error under the tiles, with unselected tiles edged in danger." />
+<ComponentExample of={CheckboxGroupStories.TileInvalid} title="Tile invalid" description="One group error sits under the tiles, and unselected tiles get a danger edge." />
 
-<ComponentExample of={CheckboxGroupStories.TileReadOnly} title="Tile read-only" description="Full contrast, focusable, neutral fill on unselected tiles, and not changeable." />
+<ComponentExample of={CheckboxGroupStories.TileReadOnly} title="Tile read-only" description="Use it to show locked answers at full contrast, still focusable, with neutral unselected tiles." />
 
 <ComponentExample of={CheckboxGroupStories.TileDisabled} title="Tile disabled" description="Disabled fill and border across every tile." />
-
-### Hover, press and focus
-
-- **Tile hovered.** Hovered surface fill and brand border.
-- **Tile focused.** Keyboard focus draws the 2px focus ring outside the tile.
 
 </div>
 
@@ -112,17 +100,25 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## State
 
-<ComponentExample of={CheckboxGroupStories.Unselected} title="Unselected" description={<>No option is selected at the start unless <code>defaultValue</code> names one.</>} />
+<ComponentExample of={CheckboxGroupStories.Unselected} title="Unselected" description={<>Nothing is selected at the start unless <code>defaultValue</code> names an option.</>} />
 
-<ComponentExample of={CheckboxGroupStories.Selected} title="Selected" description="Any number of options can hold the selected bold fill." />
+<ComponentExample of={CheckboxGroupStories.Selected} title="Selected" description="Any number of options can be selected at once." />
 
-<ComponentExample of={CheckboxGroupStories.Required} title="Required" description="Marks the legend when at least one choice is needed." />
+<ComponentExample of={CheckboxGroupStories.Required} title="Required" description="Use it when at least one choice is needed, marked on the legend." />
 
-<ComponentExample of={CheckboxGroupStories.Invalid} title="Invalid" description={<><code>error</code> renders one message for the group and marks unselected boxes invalid.</>} />
+<ComponentExample of={CheckboxGroupStories.Invalid} title="Invalid" description={<>One <code>error</code> message covers the group and marks unselected boxes invalid.</>} />
 
-<ComponentExample of={CheckboxGroupStories.ReadOnly} title="Read-only" description="Focusable, full contrast, and the answers do not change." />
+<ComponentExample of={CheckboxGroupStories.ReadOnly} title="Read-only" description="Use it to show answers that stay focusable, full contrast and unchanged." />
 
-<ComponentExample of={CheckboxGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> on the group overrides every option's own.</>} />
+<ComponentExample of={CheckboxGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> on the group overrides every option&apos;s own setting.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A toggle calls `onValueChange` with `(value, details)`.
 
 </div>
 
@@ -130,7 +126,7 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 ## Overflow
 
-<ComponentExample of={CheckboxGroupStories.Overflow} title="Wrap" description="A legend and options longer than their line take more lines; the group stays inside its well." />
+<ComponentExample of={CheckboxGroupStories.Overflow} title="Wrap" description="A long legend or option wraps to more lines and stays inside its container." />
 
 </div>
 
@@ -157,55 +153,30 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `CheckboxGroup` for one question where a person may pick several answers — or none — from a short list visible all at once. It mirrors `RadioGroup` on `Fieldset`, owning the `legend`, the array `value`, and a single group `error` so each option stays a plain `Checkbox`.
+```jsx
+import { CheckboxGroup } from '@/components';
 
-</div>
+<CheckboxGroup
+    name="subjects"
+    legend="Which subjects can you tutor?"
+    options={['Math', 'Reading', 'Science']}
+    value={subjects}
+    onValueChange={setSubjects}
+/>
+```
 
-<div className="sb-ds-doc-section">
+`CheckboxGroup` is built on `Fieldset`, like `RadioGroup`. It owns the `legend`, the array `value` and one group `error`, so each option stays a plain `Checkbox`.
 
-## Alternatives
-
-- For a single standalone confirmation or a select-all tree, use `Checkbox`.
-- For mutually exclusive answers where only one may be chosen, use `RadioGroup`.
-- For a long list of multi-select options, use `Select` with `multiple`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Legend.** The question. It names the `<fieldset>` and carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text.
-2. **Options.** Checkboxes in a stacked list, an inline row, bordered `card` rows, `soft` rows without a visible checkbox box, or 224px `tile` cards.
-3. **Tile checkbox and illustration.** When `appearance` is `tile`, each tile centers its decorative `illustration`, `label`, and `description`, and anchors its `Checkbox` at the top end so multi-select is clear before clicking.
-4. **Reveal.** Optional content under an option, shown while that option is selected.
-5. **Error.** One message under the group, words alone with no sign, tied to the `<fieldset>` with `aria-describedby`.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Plain/card as Checkbox; <code>soft</code> uses <code>--ds-background-neutral</code> with no border; tile uses <code>--ds-surface</code> fill and 1px <code>--ds-border</code> edge.</td></tr>
-<tr><td>Hovered</td><td>Plain/card as Checkbox; unselected <code>soft</code> uses <code>--ds-background-neutral-hovered</code>; unselected tile uses <code>--ds-surface-hovered</code> and <code>--ds-border-brand</code>; selected <code>soft</code> and tile use <code>--ds-background-selected-hovered</code>.</td></tr>
-<tr><td>Selected</td><td>Each selected Checkbox takes <code>--ds-background-selected-bold</code>; a selected <code>soft</code> row takes <code>--ds-background-selected</code>, a 1px <code>--ds-border-selected</code> edge, and a trailing <code>fa-solid fa-check</code> icon in <code>--ds-icon-selected</code>; a selected tile takes <code>--ds-background-selected</code> and a 2px <code>--ds-border-selected</code> edge.</td></tr>
-<tr><td>Pressed</td><td>In <code>soft</code>, an unselected row steps to <code>--ds-background-neutral-pressed</code> and a selected row steps to <code>--ds-background-selected-pressed</code>.</td></tr>
-<tr><td>Focused</td><td>2px ring in <code>--ds-border-focused</code>: around the box in plain/card, and outside the row or tile in <code>soft</code> and <code>tile</code> appearances.</td></tr>
-<tr><td>Invalid</td><td>Unselected options take <code>--ds-border-danger</code> (and in <code>soft</code>, selected options do too), with one error message announced for the group.</td></tr>
-<tr><td>Read-only</td><td>Full contrast, focusable, no hover, <code>aria-readonly</code> on each Checkbox; unchecked controls and tiles take <code>--ds-background-neutral</code>. In <code>soft</code>, the selected row keeps <code>--ds-background-selected</code>, its <code>--ds-border-selected</code> edge and the trailing check in <code>--ds-icon-selected</code>; unselected rows stay <code>--ds-background-neutral</code>, with no hover or pressed step and a default cursor.</td></tr>
-<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order, and the legend takes <code>--ds-text-disabled</code>. Disabling each option does the same; with one still on, the legend keeps <code>--ds-text</code>. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -219,8 +190,94 @@ Use `CheckboxGroup` for one question where a person may pick several answers —
 <tr><td>Choice tile width</td><td><code>--choice-tile-width</code> (224px), inline and wrapping.</td></tr>
 <tr><td>Tile surface and edge</td><td><code>--ds-surface</code> and <code>--ds-border</code>; selected <code>--ds-background-selected</code> and 2px <code>--ds-border-selected</code>; radius <code>--radius-control-md</code>.</td></tr>
 <tr><td>Reveal indent</td><td><code>--checkbox-control-size</code> plus <code>--stack-md</code>.</td></tr>
+<tr><td>Hovered</td><td>Unselected soft <code>--ds-background-neutral-hovered</code>; unselected tile <code>--ds-surface-hovered</code> and <code>--ds-border-brand</code>; selected soft and tile <code>--ds-background-selected-hovered</code>.</td></tr>
+<tr><td>Pressed, soft</td><td><code>--ds-background-neutral-pressed</code>; selected <code>--ds-background-selected-pressed</code>.</td></tr>
+<tr><td>Selected checkbox and soft check</td><td><code>--ds-background-selected-bold</code>; the soft check is a <code>fa-solid fa-check</code> icon in <code>--ds-icon-selected</code>.</td></tr>
+<tr><td>Focus ring</td><td>2px <code>--ds-border-focused</code>.</td></tr>
+<tr><td>Invalid</td><td><code>--ds-border-danger</code>.</td></tr>
+<tr><td>Read-only</td><td><code>--ds-background-neutral</code> on unchecked controls, tiles and unselected soft rows; a selected soft row keeps <code>--ds-background-selected</code>, <code>--ds-border-selected</code> and <code>--ds-icon-selected</code>.</td></tr>
+<tr><td>Disabled</td><td>Soft rows <code>--ds-background-disabled</code> with a <code>--ds-border-disabled</code> edge and the check in <code>--ds-icon-disabled</code>; legend <code>--ds-text-disabled</code>, or <code>--ds-text</code> while one option is still on.</td></tr>
 </tbody>
 </DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `CheckboxGroup` for one question where a person may pick several answers, or none, from a short list. Every option is visible at once.
+
+<DoDontPair
+    doExample={<CheckboxGroup name="do-cbg-legend" legend="Which subjects can you tutor?" options={['Math', 'Reading', 'Science']} />}
+    doCaption="Name the question with a visible legend."
+    dontExample={<CheckboxGroup name="dont-cbg-legend" aria-label="Which subjects can you tutor?" options={['Math', 'Reading', 'Science']} />}
+    dontCaption="Don't show checkboxes with no visible question."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A single standalone confirmation</td><td><code>Checkbox</code></td></tr>
+<tr><td>A select-all tree</td><td><code>Checkbox</code></td></tr>
+<tr><td>Only one answer out of several</td><td><code>RadioGroup</code></td></tr>
+<tr><td>A long list of multi-select options</td><td><code>Select</code> with <code>multiple</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Legend.** The question. It names the `<fieldset>` and carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text.
+2. **Options.** Checkboxes in a stacked list, an inline row, bordered `card` rows, `soft` rows without a visible checkbox box, or 224px `tile` cards.
+3. **Tile checkbox and illustration.** When `appearance` is `tile`, each tile centers its decorative `illustration`, `label`, and `description`, and anchors its `Checkbox` at the top end so multi-select is clear before clicking.
+4. **Reveal.** Optional content under an option, shown while that option is selected.
+5. **Error.** One message under the group, words alone with no sign, tied to the `<fieldset>` with `aria-describedby`.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Plain and card look like Checkbox. Soft rows have a neutral fill and no border. Tiles have a surface fill and a 1px edge.</td></tr>
+<tr><td>Hovered</td><td>Plain and card look like Checkbox. Unselected soft rows step to the hovered neutral fill. Unselected tiles get a hovered fill and a brand edge. Selected soft rows and tiles step to the hovered selected fill and keep their edge and check.</td></tr>
+<tr><td>Selected</td><td>Each selected Checkbox fills bold. A selected soft row gets a selected fill, a 1px edge and a trailing check. A selected tile gets a selected fill and a 2px edge.</td></tr>
+<tr><td>Pressed</td><td>Soft rows step to the pressed fill, neutral or selected.</td></tr>
+<tr><td>Focused</td><td>A 2px ring, for keyboard focus. It sits around the box in plain and card, and outside the row or tile in soft and tile.</td></tr>
+<tr><td>Invalid</td><td>Unselected options get a danger edge, as do selected soft options. One error is announced for the group.</td></tr>
+<tr><td>Read-only</td><td>Full contrast, focusable and no hover. Each Checkbox sets <code>aria-readonly</code>. Unchecked controls and tiles are neutral. A selected soft row keeps its fill, edge and check. Unselected soft rows have no hover or pressed step and a default cursor.</td></tr>
+<tr><td>Disabled</td><td>Every option is muted and leaves the tab order, and the legend is muted. Disabling each option does the same, but with one still on the legend stays at full color. A selected soft row keeps its muted check.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
 
 </div>
 
@@ -230,7 +287,7 @@ Use `CheckboxGroup` for one question where a person may pick several answers —
 
 ### Mark the minority selection type in a flow of choice questions.
 
-In a flow of choice questions (onboarding, quizzes, check-ins, surveys), pick one default selection type for the flow: the majority type uses `appearance="soft"` without a visible radio dot or checkbox box, while the minority type keeps its visible control (`card` or `plain`) so people notice when a question works differently, following the same exception-marking rule as required and optional fields on [Forms](?path=/docs/patterns-forms--docs).
+Choice flows are onboarding, quizzes, check-ins and surveys. Give the majority selection type `appearance="soft"`, with no radio dot or checkbox box. Keep the visible control (`card` or `plain`) for the minority type, so people notice the difference. Required and optional fields on [Forms](?path=/docs/patterns-forms--docs) mark the exception the same way.
 
 <DoDontPair
     doExample={
@@ -245,7 +302,7 @@ In a flow of choice questions (onboarding, quizzes, check-ins, surveys), pick on
             ]}
         />
     }
-    doCaption="In a mostly single-select flow, the minority multi-select question keeps its visible checkboxes so multi-select is unmistakable."
+    doCaption="In a single-select flow, keep visible checkboxes on the multi-select question."
     dontExample={
         <CheckboxGroup
             name="dont-cbg-minority"
@@ -258,23 +315,16 @@ In a flow of choice questions (onboarding, quizzes, check-ins, surveys), pick on
             ]}
         />
     }
-    dontCaption="Both the majority single-select questions and the minority multi-select question hide their controls, so nothing signals that multiple answers work here."
+    dontCaption="Don't hide the controls on both types; nothing signals multi-select."
 />
 
 ### Name the question with a legend.
 
 The `legend` tells people what the checkboxes answer and names the `<fieldset>` for assistive technology.
 
-<DoDontPair
-    doExample={<CheckboxGroup name="do-cbg-legend" legend="Which subjects can you tutor?" options={['Math', 'Reading', 'Science']} />}
-    doCaption="A visible legend names the question."
-    dontExample={<CheckboxGroup name="dont-cbg-legend" aria-label="Which subjects can you tutor?" options={['Math', 'Reading', 'Science']} />}
-    dontCaption="Checkboxes with no visible question."
-/>
-
 ### Reserve choice tiles for one big question with two to four pictured options.
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists, and five or more options, in `plain` or `card`.
 
 <DoDontPair
     doExample={
@@ -288,7 +338,7 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
             ]}
         />
     }
-    doCaption="Two pictured options for one focal question."
+    doCaption="Use tiles for two pictured options on one focal question."
     dontExample={
         <CheckboxGroup
             name="dont-cbg-tile"
@@ -297,7 +347,7 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
             options={['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']}
         />
     }
-    dontCaption="An ordinary list drawn as tiles."
+    dontCaption="Don't draw an ordinary list as tiles."
 />
 
 ### Explain an error once under the group.
@@ -306,9 +356,9 @@ Pass `error` on `CheckboxGroup` so one message explains what to fix, rather than
 
 <DoDontPair
     doExample={<CheckboxGroup name="do-cbg-error" legend="Which subjects can you tutor?" options={['Math', 'Reading']} required error="Select at least one subject." />}
-    doCaption="One error explains what to select."
+    doCaption="Explain what to select in one error."
     dontExample={<CheckboxGroup name="dont-cbg-error" legend="Which subjects can you tutor?" options={['Math', 'Reading']} required invalid />}
-    dontCaption="Invalid borders with no explanation."
+    dontCaption="Don't show invalid borders with no explanation."
 />
 
 ### Let a `CheckboxGroup` legend and options longer than their line wrap.
@@ -339,10 +389,11 @@ The group grows by lines and nothing in it is clipped. See [Overflow](?path=/doc
 
 ## Accessibility
 
-- **Native `<fieldset>` grouping.** `Fieldset` wires the `legend` to name the group so screen readers announce the question when entering the checkboxes.
-- **Standard checkbox keyboard behavior.** `Tab` moves between checkboxes in the group and `Space` toggles the focused checkbox, in every appearance.
-- **Decorative illustrations.** In `tile` appearance, `illustration` is marked `aria-hidden="true"` so each tile is announced by its `label`, `description` (`aria-describedby`), and checked state.
-- **One error, announced once.** `error` renders a single `role="alert"` message linked to the `<fieldset>` via `aria-describedby`, unless a blocked submit focuses a checkbox, which then reads it once.
+- **Grouping.** A native `<fieldset>` is named by the `legend`, so screen readers announce the question.
+- **Keyboard.** `Tab` moves between checkboxes and `Space` toggles the focused one, in every appearance.
+- **Tooltip.** An option's `tooltip` belongs to its checkbox. Keyboard focus opens it and screen readers read it with the option. It opens over the label, which also opens it on hover. A touch on the label still selects the option.
+- **Decorative illustrations.** A tile `illustration` is `aria-hidden`. The tile is announced by its `label`, `description` (`aria-describedby`) and checked state.
+- **One error, announced once.** `error` renders one `role="alert"` message, linked to the `<fieldset>` with `aria-describedby`. When a blocked submit focuses a checkbox, that checkbox reads it once instead.
 
 </div>
 

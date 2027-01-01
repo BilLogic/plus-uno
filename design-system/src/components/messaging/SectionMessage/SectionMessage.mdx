@@ -35,8 +35,8 @@ import * as LoginCardScreenStories from '../../../screens/login/log-in/LoginCard
 <Meta of={SectionMessageStories} tags={['dev']} />
 
 <Title />
-A message that belongs to the page and stays there until it is resolved or
-dismissed, with an optional title, a leading icon and up to two actions.
+A message that belongs to the page and stays there until it is resolved or dismissed.
+It has an optional title, a leading icon and up to two actions.
 
 <DocsTabs of={SectionMessageStories}>
 
@@ -61,21 +61,21 @@ dismissed, with an optional title, a leading icon and up to two actions.
 
 ## Appearance
 
-<ComponentExample of={SectionMessageStories.Primary} title="Primary" description="The default, on the brand's subtlest ground." />
+<ComponentExample of={SectionMessageStories.Primary} title="Primary" description="The default: use it for a general message, on the brand's subtlest ground, with a circle-info icon." />
 
-<ComponentExample of={SectionMessageStories.Secondary} title="Secondary" description="A neutral ground for a plain notice." />
+<ComponentExample of={SectionMessageStories.Secondary} title="Secondary" description="Use it for a plain notice, on a neutral ground with a circle-info icon." />
 
-<ComponentExample of={SectionMessageStories.Success} title="Success" description="A confirmation, with the filled circle-check icon." />
+<ComponentExample of={SectionMessageStories.Success} title="Success" description="Use it when something went well; it shows the filled circle-check icon." />
 
-<ComponentExample of={SectionMessageStories.Danger} title="Danger" description="Something failed, with the circle-exclamation icon." />
+<ComponentExample of={SectionMessageStories.Danger} title="Danger" description="Use it when something failed and needs attention; it shows the circle-exclamation icon." />
 
-<ComponentExample of={SectionMessageStories.Warning} title="Warning" description="A caution, with the triangle-exclamation icon." />
+<ComponentExample of={SectionMessageStories.Warning} title="Warning" description="Use it to caution before something goes wrong; it shows the triangle-exclamation icon." />
 
-<ComponentExample of={SectionMessageStories.Info} title="Info" description="Something worth knowing, with the circle-info icon." />
+<ComponentExample of={SectionMessageStories.Info} title="Info" description="Use it for something worth knowing; it shows the circle-info icon." />
 
-<ComponentExample of={SectionMessageStories.LeadingIcon} title="Leading icon" description="The style's default icon, replaced by name or node, or removed with icon={false}." />
+<ComponentExample of={SectionMessageStories.LeadingIcon} title="Leading icon" description="Replace the style's default icon by name or node, or remove it with icon={false}." />
 
-<ComponentExample of={SectionMessageStories.GroundAndText} title="Ground and text" description="Each style's ground with the same text color for the title, body and link." />
+<ComponentExample of={SectionMessageStories.GroundAndText} title="Ground and text" description="Compare each ground: the title, body and link share one text color." />
 
 </div>
 
@@ -83,11 +83,11 @@ dismissed, with an optional title, a leading icon and up to two actions.
 
 ## Size and layout
 
-<ComponentExample of={SectionMessageSubStories.ContentStructure} title="Content structure" description="The title and message layout inside the shell." />
+<ComponentExample of={SectionMessageSubStories.ContentStructure} title="Content structure" description="Lay out the title and message inside the shell this way." />
 
 <ComponentExample of={SectionMessageStories.DismissPlacement} title="Dismiss placement" description="The × centers on the first line of text and stays there when the text wraps." />
 
-<ComponentExample of={SectionMessageStories.Overflow} title="Overflow" description="Wrap: a title and a message longer than the section message take more lines and never end in an ellipsis; the dismiss button keeps its place." />
+<ComponentExample of={SectionMessageStories.Overflow} title="Overflow" description="A long title or message wraps without an ellipsis, and the dismiss button keeps its place." />
 
 </div>
 
@@ -95,11 +95,11 @@ dismissed, with an optional title, a leading icon and up to two actions.
 
 ## Behavior
 
-<ComponentExample of={SectionMessageStories.Content} title="Content" description="With a title, body only, non-dismissible, rich content and actions." />
+<ComponentExample of={SectionMessageStories.Content} title="Content" description="Compare a title, body only, non-dismissible, rich content and actions." />
 
-<ComponentExample of={SectionMessageStories.Actions} title="Actions" description="Up to two link-button actions after the body, with a divider between them." />
+<ComponentExample of={SectionMessageStories.Actions} title="Actions" description="Use up to two link-button actions after the body, with a divider between them." />
 
-<ComponentExample of={SectionMessageSubStories.DismissButton} title="Dismiss button" description="The shared CloseButton, centered on the first line of text." />
+<ComponentExample of={SectionMessageSubStories.DismissButton} title="Dismiss button" description="The shared CloseButton centers on the first line of text." />
 
 </div>
 
@@ -107,13 +107,15 @@ dismissed, with an optional title, a leading icon and up to two actions.
 
 ## State
 
-<ComponentExample of={SectionMessageStories.Rest} title="Rest" description="The warning ground, with the leading icon in the warning icon token." />
+<ComponentExample of={SectionMessageStories.Rest} title="Rest" description="At rest, the warning ground shows with the leading icon in the warning icon token." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The message does not react; Dismiss takes the subtle hovered step.
-- **Pressed.** Dismiss takes the subtle pressed step.
-- **Focused.** Dismiss and each action show the focus ring.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Pressing an action calls its `onClick`, and dismissing the message calls `onDismiss`.
 
 </div>
 
@@ -140,81 +142,29 @@ dismissed, with an optional title, a leading icon and up to two actions.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `SectionMessage` for a message that belongs to the page and stays there
-until it is resolved or dismissed: why a session cannot be booked, a notice
-that a report is out of date, a confirmation that survives a scroll. It takes
-children, so the message can carry a link or emphasis, and up to two `actions`
-after the body. An action that sends something returns its promise from `onClick`:
-until it settles, the action is announced as busy, and another press on it does
-nothing.
+```jsx
+import { SectionMessage } from '@/components';
 
-A section message always says something about state, so it has six styles and
-no others. Each style sets the ground to its role's background token and a
-default leading icon in the style's icon color. There is no border or side
-stripe: the fill and the icon carry the style.
+<SectionMessage
+    appearance="warning"
+    actions={[{ text: 'Reschedule', onClick: reschedule }]}
+>
+    This term's schedule is provisional.
+</SectionMessage>
+```
 
-### Appearance guidance
+The message takes `children`, so it can carry a link or emphasis. When an action sends something, return its promise from `onClick`. Until it settles, the action is announced as busy and another press does nothing.
 
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th><th>Default icon</th></tr>
-</thead>
-<tbody>
-<tr><td>Primary</td><td>The default, for a general message.</td><td><code>circle-info</code></td></tr>
-<tr><td>Secondary</td><td>A plain, neutral notice.</td><td><code>circle-info</code></td></tr>
-<tr><td>Success</td><td>Something went well.</td><td><code>circle-check</code></td></tr>
-<tr><td>Danger</td><td>Something failed and needs attention.</td><td><code>circle-exclamation</code></td></tr>
-<tr><td>Warning</td><td>A caution before something goes wrong.</td><td><code>triangle-exclamation</code></td></tr>
-<tr><td>Info</td><td>Something worth knowing.</td><td><code>circle-info</code></td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For validation on a single field, use `TextField` or the field's own error state.
-- For a transient confirmation that needs no reply, use `Flag`.
-- For something that must be acknowledged before continuing, use `Modal`.
-- For a status label on a row, use `StatusTag`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Leading icon.** The appearance glyph on the first line, a filled shape in every appearance, decorative.
-2. **Title.** An optional heading; set `headingLevel` to fit the outline.
-3. **Description.** What the person needs to act. A link in it keeps the text color and is underlined.
-4. **Actions.** Link buttons, separated by a divider.
-5. **Dismiss.** The shared `CloseButton`, centered on the first line.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The fill and icon of the appearance, text in the default color.</td></tr>
-<tr><td>Hovered</td><td>The message does not react; Dismiss takes the subtle hovered step.</td></tr>
-<tr><td>Pressed</td><td>Dismiss takes the subtle pressed step.</td></tr>
-<tr><td>Focused</td><td>Dismiss and each action show the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Disabled</td><td>Not supported.</td></tr>
-<tr><td>Dismissed</td><td>The message is removed and the page keeps no copy.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -232,6 +182,84 @@ stripe: the fill and the icon carry the style.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `SectionMessage` for a message that belongs to the page and stays until it is resolved or dismissed. Examples are why a session cannot be booked, or that a report is out of date. It also suits a confirmation that survives a scroll.
+
+<DoDontPair
+    doExample={<SectionMessage appearance="warning">This term's schedule is provisional.</SectionMessage>}
+    doCaption="Use warning for a provisional schedule."
+    dontExample={<SectionMessage appearance="danger">This term's schedule is provisional.</SectionMessage>}
+    dontCaption="Don't use danger for a caution."
+/>
+
+A section message always says something about state, so it has six styles and no others. Each style sets the fill and a default leading icon. There is no border or side stripe.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Leading icon.** The appearance glyph on the first line. It is a filled shape in every appearance, and decorative.
+2. **Title.** An optional heading. Set `headingLevel` to fit the outline.
+3. **Description.** What the person needs to act. A link in it keeps the text color and is underlined.
+4. **Actions.** Up to two link buttons, separated by a divider.
+5. **Dismiss.** The shared `CloseButton`, centered on the first line.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The appearance's fill and icon show, with text in the default color.</td></tr>
+<tr><td>Hovered</td><td>The message does not react. Dismiss takes the subtle hovered step.</td></tr>
+<tr><td>Pressed</td><td>Dismiss takes the subtle pressed step.</td></tr>
+<tr><td>Focused</td><td>Dismiss and each action show the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Disabled</td><td>Not supported.</td></tr>
+<tr><td>Dismissed</td><td>The message is removed and the page keeps no copy.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Validation on a single field</td><td><code>TextField</code> or the field's own error state</td></tr>
+<tr><td>A transient confirmation that needs no reply</td><td><code>Flag</code></td></tr>
+<tr><td>Something that must be acknowledged before continuing</td><td><code>Modal</code></td></tr>
+<tr><td>A status label on a row</td><td><code>StatusTag</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -242,22 +270,15 @@ stripe: the fill and the icon carry the style.
 
 Warning for a caution; danger only when something failed.
 
-<DoDontPair
-    doExample={<SectionMessage appearance="warning">This term's schedule is provisional.</SectionMessage>}
-    doCaption="Warning for a provisional schedule."
-    dontExample={<SectionMessage appearance="danger">This term's schedule is provisional.</SectionMessage>}
-    dontCaption="Danger for a caution."
-/>
-
 ### Add a SectionMessage title only when the body needs a heading.
 
 A short body speaks for itself.
 
 <DoDontPair
     doExample={<SectionMessage appearance="info">Tutors confirm times by Friday.</SectionMessage>}
-    doCaption="A short body, no title."
+    doCaption="Leave the title off a short body."
     dontExample={<SectionMessage appearance="info" title="Tutors confirm times by Friday">Tutors confirm times by Friday.</SectionMessage>}
-    dontCaption="A title that repeats the body."
+    dontCaption="Don't repeat the body in a title."
 />
 
 ### Let a long SectionMessage title or message wrap.
@@ -271,9 +292,9 @@ default, so turn it off when the message must stay.
 
 <DoDontPair
     doExample={<SectionMessage appearance="danger" dismissible={false}>Sign-in didn't complete. Try again.</SectionMessage>}
-    doCaption="A blocking error cannot be dismissed."
+    doCaption="Keep a blocking error on the page."
     dontExample={<SectionMessage appearance="danger">Sign-in didn't complete. Try again.</SectionMessage>}
-    dontCaption="A blocking error that can be dismissed."
+    dontCaption="Don't let people dismiss a blocking error."
 />
 
 ### Replace the SectionMessage icon through `icon`, not the children.
@@ -283,9 +304,9 @@ it. An icon in the children adds a second one, in the text.
 
 <DoDontPair
     doExample={<SectionMessage appearance="success" icon="trophy">Goal reached.</SectionMessage>}
-    doCaption="icon replaces the default icon."
+    doCaption="Replace the default icon with the icon prop."
     dontExample={<SectionMessage appearance="success"><Icon name="trophy" /> Goal reached.</SectionMessage>}
-    dontCaption="An icon in the children, beside the default one."
+    dontCaption="Don't add an icon in the children."
 />
 
 ### Put field errors on the field, not in a SectionMessage.
@@ -336,8 +357,8 @@ a message back when it genuinely changes, remount it with a new `key`.
   `CloseButton`. The message passes focus on as it goes; a page may choose where.
 - **Say the meaning in the words.** The leading icon is `aria-hidden` and there
   is no text prefix, so `appearance="danger"` on its own does not say "error"
-  to a screen reader. The icon differs in shape per style, so danger and
-  warning do not rely on color alone to look different.
+  to a screen reader. Danger and warning icons differ in shape, so
+  they do not rely on color alone.
 - **Links keep the text color.** A link in the body is told from the text by
   its underline and medium weight.
 

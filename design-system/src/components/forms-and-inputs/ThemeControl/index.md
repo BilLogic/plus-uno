@@ -16,7 +16,7 @@ ThemeControl: lets a person choose light, dark or their device's color mode.
 
 ## Usage
 
-No PLUS screen uses `ThemeControl` yet. It fits a settings page or an account menu. The choice is stored in the browser, and `colorMode` from the same module reads or sets it in code.
+Use `ThemeControl` for choosing a light, dark or system color mode. It fits a settings page or an account menu. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -28,19 +28,25 @@ ThemeControl reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For other choices among a few options, use `SegmentedControl`.
+- For a choice among a few options that are not color modes, use `SegmentedControl`.
 
 ## Best practices
 
 ### Render it once on a page. {#render-it-once-on-a-page}
 
-Two stay in step, but one is enough.
+Two controls stay in step, but one is enough.
 
 ### Start the page in the saved mode. {#start-the-page-in-the-saved-mode}
 
 Import `colorMode` where the app starts, so a returning person does not see the other mode first.
 
 ## Accessibility
+
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move between the modes and pick one. |
 
 - **A radio group.** A screen reader hears the group name and which mode is checked.
 
@@ -54,11 +60,15 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Segments.** Light, Dark and System.
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| Arrow keys | Move between the modes and pick one. |
+```jsx
+import { ThemeControl } from '@/components';
+
+<ThemeControl />
+```
+
+The choice is stored in the browser. `colorMode`, exported beside `ThemeControl`, reads or sets it in code.
 
 ### Tokens
 
@@ -68,20 +78,23 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Icons only** (Appearance). Each name shows in a tooltip.
-- **Compact** (Size and layout). For a toolbar or a menu row.
-- **Disabled** (State). The mode cannot be changed here.
+- **Icons only** (Appearance). Shows the icons alone, with each name in a tooltip.
+- **Compact** (Size and layout). Use it in a toolbar or menu row, at 24 high instead of the default 32.
+- **Disabled** (State). Shows when the mode cannot be changed here.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
+| `spacing` | enum | — | `default` draws a 32 control. `compact` draws 24. |
 | `label` | string | `'Color mode'` | The group's accessible name. |
 | `isIconOnly` | bool | `false` | Shows the icons alone, with each name in a tooltip. |
-| `onValueChange` | func | — | Called with `(value, details)` when a person picks `light`, `dark` or `auto`. |
-| `spacing` | enum | — | `default` draws a 32 control. `compact` draws 24. |
-| `disabled` | bool | — | Prevents changing the color mode here. |
 | `className` | string | — | Extra class on the group. |
+| **State**: how it is now | | | |
+| `disabled` | bool | — | Prevents changing the color mode here. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when a person picks `light`, `dark` or `auto`. |
 
 ## Variants
 

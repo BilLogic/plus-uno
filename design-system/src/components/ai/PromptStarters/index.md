@@ -16,10 +16,12 @@ A few things a person could ask the AI, as a wrapping row of prompt `Suggestion`
 
 ## Usage
 
-Use `PromptStarters` before a person types into an empty chat, new reflection or
-blank prompt field. For a single follow-up during a conversation, use `Suggestion`.
+Use `PromptStarters` for offering first prompts before a person types into an empty chat, new reflection or blank prompt field.
 
-Starters are prompts, not answers: in AI chat, picking one puts its text in the field, where the person can edit it before sending.
+Do: Give a longer prompt a short label.
+Don't: Don't use the whole prompt as the label.
+
+Starters are prompts, not answers. In AI chat, picking one puts its text in the field, where the person can edit it before sending.
 
 ## Motion
 
@@ -40,22 +42,19 @@ PromptStarters reads these motion tokens and no literal duration or curve.
 
 Use a few words for `label` and put the full request in `text`.
 
-Do: A short label for a longer prompt.
-Don't: The whole prompt as the label.
-
 ### Offer a few. {#offer-a-few}
 
 A few starters fit a row and can be read at a glance. The row wraps, so a long list buries the best ones.
 
-Do: A few starters to choose from.
-Don't: So many starters the row becomes a wall.
+Do: Offer a few starters to choose from.
+Don't: Don't offer so many that the row becomes a wall.
 
 ### Write each label as a request. {#write-each-label-as-a-request}
 
 The label says what the person is asking for, starting with a verb.
 
-Do: Labels that read as requests.
-Don't: Topic names that don't say what will be asked.
+Do: Write labels that read as requests.
+Don't: Don't use topic names that hide what will be asked.
 
 ### Let `onSelect` decide what happens. {#let-onselect-decide-what-happens}
 
@@ -93,6 +92,14 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Hovered, pressed, focused | Each tag reacts as a `Suggestion` does. |
 | Empty | An empty `starters` array renders nothing. |
 
+## Setup
+
+```jsx
+import { PromptStarters } from '@/components';
+
+<PromptStarters label="Suggested prompts" starters={starters} onSelect={(starter) => setDraft(starter.text)} />
+```
+
 ### Tokens
 
 | Part | Token |
@@ -110,18 +117,20 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 ## Examples
 
 - **Starters** (Appearance). A wrapping row of prompt tags, each a short label standing for a longer prompt.
-- **Select** (Behavior). Pressing a tag calls `onSelect` with the whole starter (`id`, `label` and `text`) and nothing else.
-- **Fills the prompt input** (Behavior). The common pattern: `onSelect` puts the starter's `text` into a `PromptInput` for a person to read and send.
-- **Empty** (Behavior). An empty `starters` array renders nothing: no empty group, no placeholder.
+- **Empty** (State). An empty `starters` array renders nothing: no empty group, no placeholder.
+- **Select** (Events). Pressing a tag calls `onSelect` with the whole starter (`id`, `label` and `text`) and nothing else.
+- **Fills the prompt input** (Events). The common pattern: `onSelect` puts the starter's `text` into a `PromptInput` for a person to read and send.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `starters` | arrayOf | `[]` | What to offer: `id` for the key, `label` on the tag, `text` for the prompt it stands for. |
-| `onSelect` | func | — | Called with the starter that was pressed. It never sends anything itself. |
+| **Options**: what you set | | | |
 | `label` | string (required) | — | The group's accessible name, such as "Suggested prompts". |
+| `starters` | arrayOf | `[]` | What to offer: `id` for the key, `label` on the tag, `text` for the prompt it stands for. |
 | `className` | string | `''` | — |
+| **Events**: what changes it | | | |
+| `onSelect` | func | — | Called with the starter that was pressed. It never sends anything itself. |
 
 ## Behavior
 

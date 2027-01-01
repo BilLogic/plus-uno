@@ -20,6 +20,9 @@ TreeSelect: a field that picks from options that nest, at any level of the tree.
 
 Use `TreeSelect` when options nest in a hierarchy and someone needs to expand branches in place or pick nodes across multiple branches, such as curriculum units and lessons.
 
+Do: Use multiple so each chosen node is named in the field.
+Don't: Don't use a single value when people need several nodes.
+
 ## Motion
 
 TreeSelect reads these motion tokens and no literal duration or curve.
@@ -32,59 +35,36 @@ TreeSelect reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For a single hierarchical path chosen one column per level in sequence, use `Cascader`.
+- For a single path chosen one column per level, use `Cascader`.
 - For a flat list of options with no hierarchy, use `Select`.
 
 ## Best practices
 
 ### Use multi select for several branches. {#use-multi-select-for-several-branches}
 
-With `multiple` each chosen node is named in the field; a single value holds one.
-
-Do: Each chosen node is named in the field.
-Don't: A single value cannot hold several nodes.
+With `multiple`, the field names each chosen node. A single value holds only one.
 
 ### Open the tree to show nesting. {#open-the-tree-to-show-nesting}
 
-The open tree shows how nodes nest before the choice is made. Arrow keys move through visible rows only: a collapsed branch's children are in the data but not on screen, so expand a branch first to reach what is inside it.
+The open tree shows how nodes nest before people choose. Arrow keys move through visible rows only. Expand a collapsed branch first to reach what is inside it.
 
 ### Show the chosen node in the field. {#show-the-chosen-node-in-the-field}
 
 A filled field shows the choice; an empty one cannot confirm it.
 
-Do: The field names the chosen node.
-Don't: An empty field after a choice cannot confirm it.
+Do: Show the chosen node's name in the field.
+Don't: Don't leave the field empty after a choice.
 
 ### Mark a failed pick on the field. {#mark-a-failed-pick-on-the-field}
 
-With `invalid`, the field draws the danger border and icon, and `errorMessage` replaces the caption.
+With `invalid`, the field draws the danger border and icon. `errorMessage` replaces the caption.
 
-Do: A failed pick draws the danger border, so the error is seen at the field.
-Don't: A failed pick still draws the normal border, so nothing marks the error.
+Do: Draw the danger border so the error shows at the field.
+Don't: Don't keep the normal border on a failed pick.
 
 ### Checking a parent checks its enabled descendants. {#checking-a-parent-checks-its-enabled-descendants}
 
-With `multiple`, picking a parent node cascades the check to its enabled
-descendants, while a disabled child is left alone when its parent is checked.
-A branch with only some descendants checked shows an indeterminate mark rather
-than fully checked or unchecked. `value` reflects the actual set of checked
-nodes, and a parent joins it once every child is checked. A parent with an
-unchecked disabled child stays partly checked and is left out.
-
-```jsx
-<TreeSelect
-    label="Topics"
-    multiple
-    value={topics}
-    onValueChange={setTopics}
-    options={[
-        { value: 'roosevelt-k8', label: 'Roosevelt K-8', children: [
-            { value: 'roosevelt-mon', label: 'Monday 3:30 PM' },
-            { value: 'roosevelt-wed', label: 'Wednesday 3:30 PM' },
-        ] },
-    ]}
-/>
-```
+With `multiple`, checking a parent checks its enabled descendants and leaves disabled children alone. A partly checked branch shows an indeterminate mark. `value` holds the nodes that are actually checked. A parent joins it once every child is checked. A parent with an unchecked disabled child stays partly checked and is left out.
 
 ### Let a `TreeSelect` value longer than the field end in an ellipsis. {#let-a-treeselect-value-longer-than-the-field-end-in-an-ellipsis}
 
@@ -92,12 +72,23 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 
 ## Accessibility
 
-- **Keyboard matches what is visible.** Down, Enter, and Space on the field open the tree. Inside the tree, Up and Down move between visible rows only, Home and End jump to the first and last visible rows, Right opens a branch or steps in, Left closes an open branch or steps out, typing a letter jumps to a matching option, asterisk opens sibling branches, Enter or Space picks or checks a row, and Escape closes the popup.
-- **Focus comes back to the field** after a pick, Escape or a mouse press outside any control; dragging across the page selects its text instead. Tab from the field goes into the open tree, and past it to whatever follows the field, or in a Modal back to its first control.
-- **Replaced rows keep a keyboard user in the tree.** When the page takes away
-  the row with focus, focus goes to the row the tree would open on.
-- **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
-- **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
+| Key | Result |
+| --- | --- |
+| Down, Enter, Space on the field | Open the tree. |
+| Up, Down | Move between visible rows only. |
+| Home, End | Jump to the first or last visible row. |
+| Right | Opens a branch or steps in. |
+| Left | Closes an open branch or steps out. |
+| A letter | Jumps to a matching option. |
+| Asterisk | Opens sibling branches. |
+| Enter, Space | Picks or checks a row. |
+| Escape | Closes the popup. |
+| Tab from the field | Goes into the open tree, then to what follows the field. In a Modal it goes back to the first control. |
+
+- **Focus returns to the field** after a pick, Escape or a mouse press outside any control. Dragging across the page selects its text instead.
+- **Replaced rows keep keyboard users in the tree.** When the page removes the focused row, focus goes to the row the tree would open on.
+- **Checked state is explicit, including partial.** A parent with only some descendants checked is marked indeterminate. A disabled child stays untouched when its parent is checked.
+- **Name a field that has no visible label** with `aria-label` or `aria-labelledby`. `label` is optional, but an accessible name is required.
 
 ## Related
 
@@ -123,6 +114,27 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
 | Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
 
+## Setup
+
+`value` is one node value, or an array with `multiple`.
+
+```jsx
+import { TreeSelect } from '@/components';
+
+<TreeSelect
+    label="Topics"
+    multiple
+    value={topics}
+    onValueChange={setTopics}
+    options={[
+        { value: 'roosevelt-k8', label: 'Roosevelt K-8', children: [
+            { value: 'roosevelt-mon', label: 'Monday 3:30 PM' },
+            { value: 'roosevelt-wed', label: 'Wednesday 3:30 PM' },
+        ] },
+    ]}
+/>
+```
+
 ### Tokens
 
 | Part | Token |
@@ -146,37 +158,40 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Default** (Size and layout). The default spacing draws the field 40 high.
-- **Compact** (Size and layout). Compact spacing draws the field 32 high.
-- **Single select** (Behavior). Clicking any node selects it and closes the panel.
-- **Multi select** (Behavior). Checking a parent cascades to its children, and a partly checked branch shows an indeterminate mark.
-- **Rest** (State). The input fill and edge.
-- **Invalid** (State). The danger edge and icon with the message under the field.
-- **Disabled** (State). The whole field takes its disabled colors and leaves the tab order.
-- **Truncate** (Overflow). A chosen value longer than the field keeps one line and ends in an ellipsis.
+- **Default** (Size and layout). Use the default spacing for a 40 high field.
+- **Compact** (Size and layout). Use compact spacing for a 32 high field.
+- **Single select** (Behavior). Use it for one answer: clicking any node selects it and closes the panel.
+- **Multi select** (Behavior). Use it for several: checking a parent checks its children, and partial branches look indeterminate.
+- **Rest** (State). Before any pick, the field shows the input fill and edge.
+- **Invalid** (State). A failed pick shows a danger edge, icon and message under the field.
+- **Disabled** (State). When the field does not apply, it takes disabled colors and leaves the tab order.
+- **Truncate** (Overflow). A value longer than the field keeps one line and ends in an ellipsis.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
-| `name` | string | — | Submitted with a form through hidden inputs, one per value. |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
-| `info` | node | — | Text for the info tooltip beside the label. |
-| `value` | string or number or arrayOf | — | — |
 | `options` | arrayOf | `[]` | — |
-| `onValueChange` | func | — | Called with the new value and ui-sdk's details when a person or an agent picks. |
-| `multiple` | bool | `false` | Several values, shown as checkboxes beside the toggle. |
 | `placeholder` | string | `'Please select'` | Hint text shown in the field while nothing is selected. Defaults to `Please select`. |
-| `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |
+| `info` | node | — | Text for the info tooltip beside the label. |
+| `multiple` | bool | `false` | Several values, shown as checkboxes beside the toggle. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
+| `id` | string | — | — |
+| `name` | string | — | Submitted with a form through hidden inputs, one per value. |
+| `className` | string | `''` | — |
+| `style` | object | — | — |
+| **State**: how it is now | | | |
+| `value` | string or number or arrayOf | — | — |
+| `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |
 | `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `invalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
 | `errorMessage` | node | — | — |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with the new value and ui-sdk's details when a person or an agent picks. |
 
 ## Variants
 

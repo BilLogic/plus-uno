@@ -10,6 +10,7 @@ import {
     FigureStack,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import { Icon, TextField } from '@/components';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -35,7 +36,8 @@ import * as AddStudentModalScreenStories from '../../../screens/admin/students/A
 <Meta of={TextFieldStories} tags={['dev']} />
 
 <Title />
-A text field is an input that allows a user to write or edit text.
+A text field is a one-line input. People use it to write or edit text.
+Use <DocsLink id="components-forms-and-inputs-text-area">TextArea</DocsLink> for several lines, <DocsLink id="components-forms-and-inputs-search-field">SearchField</DocsLink> to find records, and <DocsLink id="components-forms-and-inputs-select-select">Select</DocsLink> to pick from a list.
 
 <DocsTabs of={TextFieldStories}>
 
@@ -60,9 +62,9 @@ A text field is an input that allows a user to write or edit text.
 
 ## Appearance
 
-<ComponentExample of={TextFieldStories.Overview} title="Standard" description="A labeled field with a placeholder and an element after the control, built on the one box behind every text-like input." />
+<ComponentExample of={TextFieldStories.Overview} title="Standard" description="Use it in forms." />
 
-<ComponentExample of={TextFieldStories.Subtle} title="Subtle" description="Plain text until hovered or edited; it saves on blur or Enter, Esc cancels, and a failed save stays open as invalid." />
+<ComponentExample of={TextFieldStories.Subtle} title="Subtle" description="Use it to edit a value in place on a record or profile page." />
 
 </div>
 
@@ -70,17 +72,15 @@ A text field is an input that allows a user to write or edit text.
 
 ## Size and layout
 
-<ComponentExample of={TextFieldStories.SpacingDefault} title="Default" description="The default spacing draws the field 40 high with 10 corners." />
+<ComponentExample of={TextFieldStories.SpacingDefault} title="Default" description="Use it in forms; the field is 40 high with 10 corners." />
 
-<ComponentExample of={TextFieldStories.SpacingCompact} title="Compact" description="Compact spacing draws the field 32 high with 8 corners." />
+<ComponentExample of={TextFieldStories.SpacingCompact} title="Compact" description="Use it in toolbars, filter bars and table rows; 32 high with 8 corners." />
 
-<ComponentExample of={TextFieldStories.Anatomy} title="All parts" description="A label row, the box with its before, control and after slots, and a caption with a count." />
+<ComponentExample of={TextFieldStories.ElementBefore} title="Element before" description="Put an icon before the text to show what the field is for." />
 
-<ComponentExample of={TextFieldStories.ElementBefore} title="Element before" description="An icon before the control." />
+<ComponentExample of={TextFieldStories.TextAffix} title="Text affix" description="Put a short text in a slot, such as a unit." />
 
-<ComponentExample of={TextFieldStories.TextAffix} title="Text affix" description="A string in a slot is a text affix." />
-
-<ComponentExample of={TextFieldStories.ButtonsInside} title="Button inside" description="A Button in a slot is 32 in the 40 field and 24 in the 32 field, 4 from the edge. Its radius is the field radius minus that 4, which is why buttons are 6 and 4 and do not follow height ÷ 4." />
+<ComponentExample of={TextFieldStories.ButtonsInside} title="Button inside" description="Put a button in a slot when its action belongs to the field." />
 
 </div>
 
@@ -88,15 +88,17 @@ A text field is an input that allows a user to write or edit text.
 
 ## Behavior
 
-<ComponentExample of={TextFieldStories.NumberSteppers} title="Number" description="With type number the steppers sit after the control, minus before plus, named for the field they change. They move along multiples of step, counted from min or 0." />
+<ComponentExample of={TextFieldStories.NumberSteppers} title="Number" description="Use it for a quantity people step; minus and plus sit after the text." />
 
-<ComponentExample of={TextFieldStories.NumberEmptyIsNotZero} title="Empty number" description="An empty field stays empty, and stepping from it starts at 0 or the nearest bound." />
+<ComponentExample of={TextFieldStories.NumberEmptyIsNotZero} title="Empty number" description="An empty number field stays empty until people type or step." />
 
-<ComponentExample of={TextFieldStories.NumberClampOnBlur} title="Clamp on blur" description="A typed value outside min and max is brought inside when the field loses focus, and rounded to step. Set step to 0.1 or 0.5 to allow decimals." />
+<ComponentExample of={TextFieldStories.NumberClampOnBlur} title="Clamp on blur" description="When people leave the field, an out-of-range number moves inside the limits." />
 
-<ComponentExample of={TextFieldStories.Search} title="Search" description="The magnifier goes in the before slot, with a visually hidden label." />
+<ComponentExample of={TextFieldStories.Password} title="Password" description="Use it for a password; a button shows or hides the text." />
 
-<ComponentExample of={TextFieldStories.Autofill} title="Autofill" description="autoComplete reaches the input, for the browser and password managers." />
+<ComponentExample of={TextFieldStories.Search} title="Search" description="Put a magnifier before the text and hide the label visually." />
+
+<ComponentExample of={TextFieldStories.Autofill} title="Autofill" description="The browser or a password manager can fill the field." />
 
 </div>
 
@@ -104,28 +106,31 @@ A text field is an input that allows a user to write or edit text.
 
 ## State
 
-<ComponentExample of={TextFieldStories.Rest} title="Rest" description="The input fill and edge." />
+<ComponentExample of={TextFieldStories.Rest} title="Rest" description="The field waits for input." />
 
-<ComponentExample of={TextFieldStories.Filled} title="Filled" description="The value in the field's text color." />
+<ComponentExample of={TextFieldStories.Filled} title="Filled" description="The field holds a value." />
 
-<ComponentExample of={TextFieldStories.HelperText} title="Helper text" description="Standing help in the caption." />
+<ComponentExample of={TextFieldStories.HelperText} title="Helper text" description="Standing help shows under the field." />
 
-<ComponentExample of={TextFieldStories.Success} title="Success" description="successMessage draws the success edge with its message." />
+<ComponentExample of={TextFieldStories.Success} title="Success" description="A success message confirms the value." />
 
-<ComponentExample of={TextFieldStories.Warning} title="Warning" description="A warning accepts the value: it is described, not announced, and does not set aria-invalid." />
+<ComponentExample of={TextFieldStories.Warning} title="Warning" description="The value is accepted but worth a second look." />
 
-<ComponentExample of={TextFieldStories.FieldInvalid} title="Invalid" description="The danger edge and icon with the message under the field." />
+<ComponentExample of={TextFieldStories.FieldInvalid} title="Invalid" description="The form cannot go on until the value is fixed." />
 
-<ComponentExample of={TextFieldStories.ErrorAndCount} title="Error and count" description="An error and a count share the caption, and neither replaces the other." />
+<ComponentExample of={TextFieldStories.ErrorAndCount} title="Error and count" description="An error and a character count show together under the field." />
 
-<ComponentExample of={TextFieldStories.FieldReadOnly} title="Read-only" description="The read-only fill; the value can be read, selected and copied." />
+<ComponentExample of={TextFieldStories.FieldReadOnly} title="Read-only" description="People can read and copy the value but not change it." />
 
-<ComponentExample of={TextFieldStories.FieldDisabled} title="Disabled" description="The whole field takes its disabled colors and leaves the tab order." />
+<ComponentExample of={TextFieldStories.FieldDisabled} title="Disabled" description="The field does not apply yet." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The edge turns the focused color.
-- **Focused.** The focus ring around the box.
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onValueChange` and `onChange` run as the value changes, `onSave` when a subtle edit is confirmed, and `onFocus`, `onBlur` and `onKeyDown` on those actions.
 
 </div>
 
@@ -133,7 +138,7 @@ A text field is an input that allows a user to write or edit text.
 
 ## Overflow
 
-<ComponentExample of={TextFieldStories.Overflow} title="Truncate" description="A value longer than the field stays on one line and ends in an ellipsis; focusing the field reaches the rest." />
+<ComponentExample of={TextFieldStories.Overflow} title="Truncate" description="A value longer than the field ends in an ellipsis on one line." />
 
 </div>
 
@@ -160,6 +165,82 @@ A text field is an input that allows a user to write or edit text.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { TextField } from '@/components';
+
+<TextField label="Email address" type="email" autoComplete="email" value={email} onValueChange={setEmail} />
+```
+
+### Holding the text
+
+Take the text from `onValueChange` or from `onChange`. Every letter arrives either way, however fast: from a quick typist, a slow computer or a text expander. Don't keep the text in one and other state in the other. `onValueChange` runs first, so what it sets is drawn before `onChange` brings the new text. The field then goes back to its old text.
+
+### Number fields
+
+- The steppers are named for the field they change. They move along multiples of `step`, counted from `min` or 0.
+- An empty field stays empty. Stepping from it starts at 0 or the nearest bound.
+- A typed value outside `min` and `max` is brought inside on blur, and rounded to `step`. Set `step` to 0.1 or 0.5 to allow decimals.
+
+### Subtle saving
+
+- A subtle field reads as plain text until hovered or edited. It saves on blur or Enter, and Esc cancels.
+- A failed save stays open as invalid.
+- Pass `onSave` and return its promise, so the field knows when the save is done. Until then typing goes on, and text typed meanwhile stays. Escape does nothing until then.
+- The same text is never sent twice. Newer confirmed text queues and goes out one at a time, in order, with the handler captured when confirmed.
+- A failed save is reported even when a newer one is waiting.
+- A save that never settles holds later saves and keeps Escape and Cancel waiting. Give its request a timeout.
+
+### Switching records
+
+Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another. That is the only supported way to switch records; the field does not guess from `id`, handler or value. Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created. Reading a ref or store inside it writes waiting text to the wrong record.
+
+### Other props
+
+`autoComplete` reaches the input, for the browser and password managers.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Box</td><td><code>--ds-background-input</code> fill, <code>--border-width-default</code> edge in <code>--ds-border-input</code>.</td></tr>
+<tr><td>Height</td><td>40: <code>--control-lg</code>. Compact 32: <code>--control-md</code>.</td></tr>
+<tr><td>Radius</td><td>10: <code>--radius-control-lg</code>. Compact 8: <code>--radius-control-md</code>.</td></tr>
+<tr><td>Side padding</td><td><code>--pad-x-md</code>; a Button in a slot sits <code>--pad-x-xs</code> (4) from the edge.</td></tr>
+<tr><td>Slot button</td><td><code>--control-md</code> in the 40 field, <code>--control-sm</code> in the 32 field. So it is 32 or 24 high. Its radius is the field radius minus the 4 inset, 6 or 4, so it does not follow height ÷ 4.</td></tr>
+<tr><td>Number steppers</td><td>An <code>IconButton</code> each, <code>--pad-x-xs</code> apart and from the edge.</td></tr>
+<tr><td>Slots</td><td><code>--ds-text-subtle</code>, <code>--stack-sm</code> inside a slot; <code>--field-gap</code> between slot and control.</td></tr>
+<tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
+<tr><td>Label and caption</td><td><code>--body-sm</code>; label <code>--ds-text</code>, caption <code>--ds-text-subtle</code>; the count <code>--ds-text-subtle</code>, over the limit <code>--ds-text-danger</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -168,19 +249,14 @@ A text field is an input that allows a user to write or edit text.
 
 ## Usage
 
-Use `TextField` for single-line text entry: names, emails and numbers. It owns its label, its validation state and its message, which makes it the right home for an error rather than a `SectionMessage` at the top of the form. Use `type="number"` only for stepped quantities; IDs, phone numbers and ZIP codes use `type="text"` with `inputMode`.
+Use `TextField` for one line of text, such as a name, email or number. It holds its own label, state and message. So show its error on the field, not in a `SectionMessage` at the top of the form.
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For multi-line text, use `TextArea`.
-- For a short code sent by email or text, use `OneTimeCode`.
-- For finding a record in a list by typing, use `SearchField`.
-- For picking a value from a list of options, use `Select`.
-- For dates or times, use `DatePicker`, `TimePicker` or `DateTimePicker`.
+<DoDontPair
+    doExample={<TextField label="Email address" placeholder="name@example.com" />}
+    doCaption="The label names the field."
+    dontExample={<TextField label="Enter your email address here" placeholder="name@example.com" />}
+    dontCaption="An instruction where the name should be reads badly in a list of fields."
+/>
 
 </div>
 
@@ -188,11 +264,16 @@ Use `TextField` for single-line text entry: names, emails and numbers. It owns i
 
 ## Parts
 
-1. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text, and an info tooltip sits beside it.
-2. **Before.** An icon, a text affix or a Button before the control.
-3. **Control.** The native input.
-4. **After.** An icon, a text affix, a Button or the number steppers.
+<ComponentExample of={TextFieldStories.Anatomy} />
+
+1. **Label.** Names the field. An optional marker, "(optional)" or "(required)", follows it in plain text, and an info tooltip sits beside it.
+2. **Before** (optional). An icon, a text affix or a button before the control.
+3. **Control.** The native input, inside one box shared by text-like inputs.
+4. **After** (optional). An icon, a text affix, a button or the number steppers.
 5. **Caption.** A message on the left and, with `maxLength`, a count on the right.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -206,28 +287,30 @@ Use `TextField` for single-line text entry: names, emails and numbers. It owns i
 <tr><td>Pressed</td><td>No step of its own. The hovered edge holds while the pointer is down.</td></tr>
 <tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. No fill changes. On a button inside, such as Show password, the ring hugs the button.</td></tr>
 <tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leaves the tab order.</td></tr>
-<tr><td>Invalid</td><td>The edge takes <code>--ds-border-danger</code>, a danger icon (<code>--ds-icon-danger</code>) leads Trailing, and the message takes <code>--ds-text-danger</code>.</td></tr>
+<tr><td>Invalid</td><td>The edge takes <code>--ds-border-danger</code>, a danger icon (<code>--ds-icon-danger</code>) leads the After slot, and the message takes <code>--ds-text-danger</code>.</td></tr>
 <tr><td>Warning, success</td><td>The edge takes <code>--ds-border-warning</code> or <code>--ds-border-success</code>, with the message in the matching text color.</td></tr>
 <tr><td>Read-only</td><td>The <code>--ds-background-neutral</code> fill, full contrast, no hover. The value can be read, selected and copied; number steppers are not drawn. An invalid read-only field keeps its danger edge and message but draws no danger icon.</td></tr>
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Box</td><td><code>--ds-background-input</code> fill, <code>--border-width-default</code> edge in <code>--ds-border-input</code>.</td></tr>
-<tr><td>Height</td><td>40: <code>--control-lg</code>. Compact 32: <code>--control-md</code>.</td></tr>
-<tr><td>Radius</td><td>10: <code>--radius-control-lg</code>. Compact 8: <code>--radius-control-md</code>.</td></tr>
-<tr><td>Side padding</td><td><code>--pad-x-md</code>; a Button in a slot sits <code>--pad-x-xs</code> from the edge.</td></tr>
-<tr><td>Slot button</td><td><code>--control-md</code> in the 40 field, <code>--control-sm</code> in the 32 field.</td></tr>
-<tr><td>Number steppers</td><td>An <code>IconButton</code> each, <code>--pad-x-xs</code> apart and from the edge.</td></tr>
-<tr><td>Slots</td><td><code>--ds-text-subtle</code>, <code>--stack-sm</code> inside a slot; <code>--field-gap</code> between slot and control.</td></tr>
-<tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
-<tr><td>Label and caption</td><td><code>--body-sm</code>; label <code>--ds-text</code>, caption <code>--ds-text-subtle</code>; the count <code>--ds-text-subtle</code>, over the limit <code>--ds-text-danger</code>.</td></tr>
+<tr><td>Several lines of text</td><td><code>TextArea</code></td></tr>
+<tr><td>A short code sent by email or text</td><td><code>OneTimeCode</code></td></tr>
+<tr><td>Finding a record in a list by typing</td><td><code>SearchField</code></td></tr>
+<tr><td>Picking a value from a list of options</td><td><code>Select</code></td></tr>
+<tr><td>A date or a time</td><td><code>DatePicker</code>, <code>TimePicker</code> or <code>DateTimePicker</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -241,16 +324,9 @@ Use `TextField` for single-line text entry: names, emails and numbers. It owns i
 
 The label says what the field is, not what to do.
 
-<DoDontPair
-    doExample={<TextField label="Email address" placeholder="name@example.com" />}
-    doCaption="The label names the field."
-    dontExample={<TextField label="Enter your email address here" placeholder="name@example.com" />}
-    dontCaption="An instruction where the name should be reads badly in a list of fields."
-/>
-
 ### Put one element on each side, at most.
 
-A leading icon or a trailing action, not both crowding the text.
+Use a leading icon or a trailing action, not both crowding the text.
 
 <DoDontPair
     doExample={<FigureStack width="narrow"><TextField label="Search tutors" isLabelHidden placeholder="Search tutors" elemBeforeInput={<Icon name="magnifying-glass" />} /></FigureStack>}
@@ -283,6 +359,8 @@ The field carries the invalid state.
 
 ### Say what to do about an error.
 
+Write the fix in the field's own caption.
+
 <DoDontPair
     doExample={<TextField label="Phone" invalid errorMessage="Enter a 10-digit number." />}
     doCaption="Say what to do about the error, in the field's own caption."
@@ -292,11 +370,11 @@ The field carries the invalid state.
 
 ### Keep slots to decoration.
 
-A string is a text affix; an icon is hidden from assistive technology. Anything the reader must know belongs in the label or the message, not in the glyph. Do not nest interactive elements in a slot, other than the Button the field is built for: a control with its own focus is announced apart from the field.
+Put anything people must know in the label or message, not in an icon. Screen readers skip a slot icon. A string in a slot is a text affix. The only control allowed in a slot is the button the field is built for. Any other control takes focus and is announced apart from the field.
 
 ### Let the message follow the state.
 
-`errorMessage` shows with `invalid`; `warningMessage` and `successMessage` show on their own; otherwise `caption` shows. `maxLength` adds a count on the right beside any of them. A warning accepts the value: use it when the entry is allowed but worth a second look, and `invalid` only when the form cannot go on.
+The caption shows one message at a time. `errorMessage` shows when invalid. `warningMessage` and `successMessage` show on their own. Otherwise the helper `caption` shows. A `maxLength` count sits beside any of them. Use a warning when the entry is allowed but worth a second look. Use `invalid` only when the form cannot go on.
 
 ### Set `autoComplete` on every field the browser can fill.
 
@@ -304,18 +382,11 @@ Login email is `email`, the password is `current-password`, and an access code i
 
 ### Hold the text through one callback.
 
-A page that holds the text can take it from `onValueChange` or from `onChange`. Every letter arrives either way, however fast they come: from a quick typist, a slow computer or a text expander. Don't keep the text in one and other state in the other. `onValueChange` runs first, so what it sets is drawn before `onChange` brings the new text, and the field goes back to its old text.
+Read the text from one change callback, never split between two. See the Code tab.
 
 ### Use subtle for editing in place.
 
-`appearance="subtle"` is for record and profile pages, never in a form someone fills from top to bottom. Pass `onSave`, and return its promise so the field knows when the save is done. Until then typing goes on, and text typed meanwhile stays. The same text is never sent twice; confirming newer text queues it to go out one at a time, in order, with the handler captured when confirmed, and a failed save is reported even when a newer one is waiting. Escape does nothing until then.
-
-Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
-
-- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
-- **A save that fails late** shows its message, and the text it was for, on the new record.
-
-With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
+Use `appearance="subtle"` on record and profile pages, never in a form filled from top to bottom. It saves when people leave the field or press Enter.
 
 ### Pick the spacing by the row it sits in.
 
@@ -323,11 +394,11 @@ Use `default` in forms and `compact` in toolbars, filter bars and table rows.
 
 ### Use `type="number"` for quantities you step.
 
-Use `type="number"` for stepped quantities such as seats; for an ID, phone number or ZIP code, use `type="text"` with `inputMode`.
+Use it for a quantity such as seats. For an ID, phone number or ZIP code, use `type="text"` with `inputMode`.
 
 ### Use read-only for fixed values and disabled for unavailable ones.
 
-`readOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `disabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Use `readOnly` for a value someone could change, but this person cannot right now. It stays in the tab order at full contrast and can be selected and copied. It takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. Use `disabled` for a field that does not apply yet; it leaves the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
     doExample={<TextField label="School email" defaultValue="name@school.edu" readOnly caption="Your school sets this address." />}
@@ -338,7 +409,7 @@ Use `type="number"` for stepped quantities such as seats; for an ID, phone numbe
 
 ### Let a `TextField` value longer than the field end in an ellipsis.
 
-The box keeps its height and the elements in its slots keep their places. Focus is how the rest of the value is reached: the caret walks to the end and the field scrolls with it. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The box keeps its height, and slot elements keep their places. Focus the field to reach the rest: the cursor walks to the end and the text scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -365,27 +436,27 @@ The box keeps its height and the elements in its slots keep their places. Focus 
 
 ## Accessibility
 
-- **The label is associated whether you pass `id` or not.** One id is derived
-  once and used for both the label's `htmlFor` and the input.
-- **`isLabelHidden` hides the label, it does not remove it.** The label is
-  rendered either way and clipped out of sight. A field that has a `label` has an
-  accessible name whether or not you show it. If the visible label is rendered
-  by the caller instead, point it at the input with `htmlFor`; if there is no
-  text anywhere, pass `aria-label`.
-- **`required` sets `required` and `aria-required` regardless of the label marker.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid. The first letter clears the message and stays in the field. Pair it
-  with `labelMarker="required"` only when required fields are the minority in
-  the form; when most fields are required, mark the optional ones with
-  `labelMarker="optional"` instead.
-- **An error is announced.** The message gets an id, the input points at it with
-  `aria-describedby`, and `invalid` sets `aria-invalid` and renders the message
-  with `role="alert"`. A warning, a success message and standing help are
-  described without being announced. Your own `aria-describedby` is kept and the
-  message id is appended.
-- **Focus is a ring**, with no change of fill, so it reads in Light, Dark and
-  More contrast.
-- **The number field is a text input**, so the scroll wheel never changes the
-  value. The steppers are named for the field they change: "Decrease Seats" and "Increase Seats", and ArrowUp/ArrowDown, PageUp/PageDown, Home/End step from the input.
-- **The password field adds a Show password toggle button** with a fixed `"Show password"` name and `aria-pressed` state (`eye` when hidden, `eye-slash` when shown). Tab moves from the input to the toggle, Space or Enter toggles visibility, and Enter in the input submits the form.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Moves to the field. In a password field, Tab again reaches Show password.</td></tr>
+<tr><td>Enter</td><td>Submits the form. In a subtle field, saves.</td></tr>
+<tr><td>Esc</td><td>In a subtle field, cancels the edit. It waits while a save is running.</td></tr>
+<tr><td>Space or Enter on Show password</td><td>Shows or hides the password.</td></tr>
+<tr><td>ArrowUp, ArrowDown, PageUp, PageDown, Home, End</td><td>In a number field, steps the value.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Label.** The label stays tied to the input whether or not you pass `id`. One id serves both the label's `htmlFor` and the input.
+- **Hidden label.** `isLabelHidden` hides the label but keeps the field's name. If you draw your own label, point it at the input with `htmlFor`. With no visible text anywhere, pass `aria-label`.
+- **Required.** `required` sets `required` and `aria-required`, with or without a marker. An empty required field blocks submit and draws itself invalid. The first letter clears the message and stays in the field.
+- **Markers.** Use `labelMarker="required"` only when few fields are required. When most are, mark the optional ones with `labelMarker="optional"`.
+- **Errors.** The input points at the message with `aria-describedby`. `invalid` sets `aria-invalid` and announces the message (`role="alert"`). Warnings, success messages and helper text are described but not announced. Your own `aria-describedby` is kept, with the message id added.
+- **Focus.** Focus draws a ring with no fill change, so it reads in Light, Dark and More contrast.
+- **Number field.** It is a text input, so the scroll wheel never changes the value. The steppers are named for the field, such as "Decrease Seats" and "Increase Seats".
+- **Password field.** The toggle is named "Show password" and sets `aria-pressed`. Its icon is `eye` when hidden and `eye-slash` when shown.
 
 </div>
 

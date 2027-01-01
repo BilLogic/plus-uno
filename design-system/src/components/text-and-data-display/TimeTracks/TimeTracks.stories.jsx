@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import TimeTracks, { TIME_BLOCK_APPEARANCES } from './TimeTracks';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /** Minutes from midnight as a clock time. */
 const clock = (minutes) => {
@@ -32,7 +33,7 @@ export default {
     parameters: {
         docs: { description: { component: 'Blocks with a start and an end on named tracks.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(TimeTracks, {
         tracks: { control: false },
         value: { control: false },
         defaultValue: { control: false },
@@ -44,7 +45,7 @@ export default {
         orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
         spacing: { control: 'inline-radio', options: ['default', 'compact'] },
         className: { control: false },
-    },
+    }),
 };
 
 /** Drags with a real pointer from one point of the track to another, as shares of its width. */

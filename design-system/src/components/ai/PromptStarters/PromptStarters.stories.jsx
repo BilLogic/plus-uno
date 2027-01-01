@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import PromptStarters from './PromptStarters';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { PromptInput } from '@/components';
 /**
  * `PromptStarters` — a few things a person could ask the AI, as a wrapping
@@ -30,9 +31,9 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(PromptStarters, {
         label: { control: 'text' },
-    },
+    }),
 };
 
 const wrap = { maxWidth: '480px' /* demo frame */ };

@@ -34,8 +34,7 @@ export const figmaMeta = {
 <Meta of={ButtonGroupStories} tags={['dev']} />
 
 <Title />
-A plain row of spaced buttons for related actions: a container for `Button`
-children, each keeping its own appearance and spacing.
+A button group is a row of spaced buttons for related actions. Each button keeps its own appearance and spacing.
 
 <DocsTabs of={ButtonGroupStories}>
 
@@ -52,15 +51,15 @@ children, each keeping its own appearance and spacing.
 
 ## Layout
 
-<ComponentExample of={ButtonGroupStories.Overview} title="Default" description="A plain container for Button children. Each keeps its own appearance and spacing." />
+<ComponentExample of={ButtonGroupStories.Overview} title="Default" description="Use it to keep a few actions on one object together." />
 
-<ComponentExample of={ButtonGroupStories.Spaced} title="Spaced" description="Buttons sit apart with the inline gap and keep their own corners." />
+<ComponentExample of={ButtonGroupStories.Spaced} title="Spaced" description="Buttons sit apart by the inline gap and keep their own corners." />
 
-<ComponentExample of={ButtonGroupStories.Appearances} title="Mixed appearances" description="Each child chooses its own appearance." />
+<ComponentExample of={ButtonGroupStories.Appearances} title="Mixed appearances" description="Give each button the appearance its action needs." />
 
-<ComponentExample of={ButtonGroupStories.Spacing} title="Spacing" description="Set compact on every child; the group does not." />
+<ComponentExample of={ButtonGroupStories.Spacing} title="Spacing" description="For a compact row, set compact on every button, because the group sets none." />
 
-<ComponentExample of={ButtonGroupStories.IconOnly} title="Icon only" description="Icon buttons grouped as related actions on one item." />
+<ComponentExample of={ButtonGroupStories.IconOnly} title="Icon only" description="Use icon buttons for related actions on one item." />
 
 </div>
 
@@ -68,9 +67,9 @@ children, each keeping its own appearance and spacing.
 
 ## Overflow
 
-<ComponentExample of={ButtonGroupStories.Overflow} title="Truncate" description="Buttons that do not fit one row shrink, the longest label first, and a cut label ends in an ellipsis; the group stays on one line." />
+<ComponentExample of={ButtonGroupStories.Overflow} title="Truncate" description="By default one row stays, the longest label shrinks first and a cut label ends in an ellipsis." />
 
-<ComponentExample of={ButtonGroupStories.Stacked} title="Stack" description={<>With <code>stack</code>, buttons that must be read whole take a row each when one would be cut, and keep one row when all fit.</>} />
+<ComponentExample of={ButtonGroupStories.Stacked} title="Stack" description={<>Use <code>stack</code> when each label must be read whole, such as answers to a question.</>} />
 
 </div>
 
@@ -89,37 +88,25 @@ children, each keeping its own appearance and spacing.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `ButtonGroup` for a short row of related actions that work on the same object. It spaces the buttons and names the row for assistive technology; it does not join them or track a selection.
+```jsx
+import { Button, ButtonGroup } from '@/components';
 
-</div>
+<ButtonGroup label="Draft actions">
+    <Button text="Edit" onClick={edit} />
+    <Button text="Duplicate" onClick={duplicate} />
+</ButtonGroup>
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For switching how the same content is shown, use `SegmentedControl`.
-- For a single standalone action, use `Button`.
-- For one primary action joined to a menu of variations, use `SplitButton`.
-- For mutually exclusive form answers, use `RadioGroup`.
-- For large illustrated choices with a title and an illustration, use `ChoiceGrid` (or `RadioGroup` / `CheckboxGroup` in `tile` appearance).
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Container.** Groups its children with `role="group"` and the `label` as its name. It paints nothing of its own.
-2. **Buttons.** Button or Icon button children that hug their labels. Each keeps its own appearance, spacing, corners and state.
-3. **Gap.** The buttons sit one inline step apart.
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -129,6 +116,60 @@ Use `ButtonGroup` for a short row of related actions that work on the same objec
 </thead>
 <tbody>
 <tr><td>Gap between buttons</td><td>8: <code>--inline-md</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ButtonGroup` for a short row of related actions that work on the same object. It spaces the buttons and names the row for screen readers. It does not join the buttons or track a selection.
+
+<DoDontPair
+    doExample={<ButtonGroup label="Draft"><Button text="Edit" /><Button text="Duplicate" /><Button text="Archive" /></ButtonGroup>}
+    doCaption="Group actions on one object: Edit, Duplicate and Archive act on a draft."
+    dontExample={<ButtonGroup label="Actions"><Button text="Save" /><Button text="Delete" /><Button text="Help" /></ButtonGroup>}
+    dontCaption="Don't group actions on different things, such as Save, Delete and Help."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Container.** Holds the buttons. It paints nothing of its own.
+2. **Buttons.** `Button` or `IconButton` children that hug their labels. Each keeps its own appearance, spacing, corners and state.
+3. **Gap.** The buttons sit one inline step apart.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Switching how the same content is shown</td><td><code>SegmentedControl</code></td></tr>
+<tr><td>A single standalone action</td><td><code>Button</code></td></tr>
+<tr><td>One primary action joined to a menu of variations</td><td><code>SplitButton</code></td></tr>
+<tr><td>Mutually exclusive form answers</td><td><code>RadioGroup</code></td></tr>
+<tr><td>Large illustrated choices with a title</td><td><code>ChoiceGrid</code> (or <code>RadioGroup</code> / <code>CheckboxGroup</code> in <code>tile</code> appearance)</td></tr>
 </tbody>
 </DocsTable>
 
@@ -142,54 +183,39 @@ Use `ButtonGroup` for a short row of related actions that work on the same objec
 
 A group is one set of actions. Every button in it works on the same object.
 
-<DoDontPair
-    doExample={<ButtonGroup label="Draft"><Button text="Edit" /><Button text="Duplicate" /><Button text="Archive" /></ButtonGroup>}
-    doCaption="Edit, Duplicate and Archive all act on the same draft."
-    dontExample={<ButtonGroup label="Actions"><Button text="Save" /><Button text="Delete" /><Button text="Help" /></ButtonGroup>}
-    dontCaption="Save, Delete and Help act on different things."
-/>
-
 ### Give the group an accessible name.
 
-`ButtonGroup` has no visible title of its own. `label` names the whole group
-for assistive technology, such as "Draft actions".
-
-```jsx
-<ButtonGroup label="Draft actions">
-    <Button text="Edit" onClick={edit} />
-    <Button text="Duplicate" onClick={duplicate} />
-</ButtonGroup>
-```
+`ButtonGroup` has no visible title. Use `label` to name the whole group for screen readers, such as "Draft actions".
 
 ### Keep every button one size.
 
-Buttons in a group share one spacing so the row keeps one height.
+Buttons in a group share one spacing, so the row keeps one height.
 
 <DoDontPair
     doExample={<ButtonGroup label="Draft"><Button text="Edit" /><Button text="Duplicate" /><Button text="Archive" /></ButtonGroup>}
-    doCaption="Every button uses default spacing."
+    doCaption="Give every button the same spacing."
     dontExample={<ButtonGroup label="Draft"><Button text="Edit" /><Button text="Duplicate" spacing="compact" /><Button text="Archive" /></ButtonGroup>}
-    dontCaption="A compact button beside default ones makes the row uneven."
+    dontCaption="Don't put a compact button beside default ones; the row turns uneven."
 />
 
 ### Make the labels parallel.
 
+Write every label in a group as the same kind of word.
+
 <DoDontPair
     doExample={<ButtonGroup label="Draft"><Button text="Edit" /><Button text="Duplicate" /><Button text="Archive" /></ButtonGroup>}
-    doCaption="Every label is a verb of the same kind."
+    doCaption="Use a verb of the same kind for every label."
     dontExample={<ButtonGroup label="Draft"><Button text="Edit" /><Button text="More options" /><Button text="Draft" /></ButtonGroup>}
-    dontCaption="A verb, a phrase and a noun in one group."
+    dontCaption="Don't mix a verb, a phrase and a noun in one group."
 />
 
 ### Use `SegmentedControl` to switch views, not `ButtonGroup`.
 
-A group runs actions and holds no selection. When one choice stays on and the
-view changes at once, such as Day, Week and Month, use `SegmentedControl`.
-
+A group runs actions and holds no selection. Use `SegmentedControl` when one choice stays on and the view changes at once. Day, Week and Month are an example.
 
 ### Let `ButtonGroup` buttons that do not fit shrink and end their labels in an ellipsis.
 
-The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. Where each label must be read whole, as with the answers to a question, set `stack`: the buttons take a row each instead. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, but the full label stays in the accessible name. Keep labels short, so the ellipsis stays the exception. Where each label must be read whole, set `stack`. The group then takes its parent's width. Each button takes its own row when one would be cut, and one row stays when all fit. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -215,10 +241,8 @@ The group keeps one row inside its slot. The longest label gives way first, so a
 
 ## Accessibility
 
-- **A named group.** The row is `role="group"` with `label` as its accessible
-  name, so assistive technology announces the buttons as one related set.
-- **Each button keeps its own accessible name and state.** `ButtonGroup`
-  adds no roles or attributes beyond the group wrapper.
+- **A named group.** The row is `role="group"` with `label` as its accessible name. Screen readers announce the buttons as one related set.
+- **Each button keeps its own name and state.** `ButtonGroup` adds no roles or attributes beyond the group wrapper.
 
 </div>
 

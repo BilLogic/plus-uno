@@ -18,9 +18,10 @@
 
 ## Usage
 
-Use `FileItem` inside `FileUpload`'s `children` slot to represent every chosen file or folder, or standalone to display attachments on session notes, comments, and messages. Every row stays locked to `--file-item-height` (`56px`) across `queued`, `uploading`, `done`, and `error` so a list never shifts height as uploads progress.
+Use `FileItem` for each chosen file or folder, and for attachments on session notes, comments and messages. Inside `FileUpload`, place it in the `children` slot. Every row stays `56px` tall when queued, uploading, done or error. A list never shifts height as uploads progress.
 
-Retry goes away once the file is trying again. Focus stays on that file's row, not on the button that removes it.
+Do: Give a saved attachment the trash button, which confirms first.
+Don't: Don't let an X remove a saved attachment without confirmation.
 
 ## Motion
 
@@ -34,44 +35,47 @@ FileItem reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For choosing or dropping files from a device, use `FileUpload`.
-- For overall progress across a checklist or page section rather than a row's lead slot, use `ProgressBar`.
-- For a compact inline token representing a person or category rather than an attachment, use `Tag`.
+- For overall progress across a checklist or page section, use `ProgressBar`.
+- For a small inline token for a person or category, use `Tag`.
 
 ## Best practices
 
 ### Match the removal mode to whether the file is already saved. {#match-the-removal-mode-to-whether-the-file-is-already-saved}
 
-Use `removal="cancel"` while uploading and `removal="remove"` in an unsaved form so an accidental click is reversible, and reserve `removal="delete"` for saved attachments where removing deletes stored data.
-
-Do: Saved attachment uses trash and asks to confirm before deleting.
-Don't: Saved attachment removed immediately with an X and no confirmation.
+Use `removal="cancel"` while uploading. Use `removal="remove"` in an unsaved form, so a mistaken click is reversible. Keep `removal="delete"` for saved attachments, where removing deletes stored data.
 
 ### State both the cause and the fix on upload errors. {#state-both-the-cause-and-the-fix-on-upload-errors}
 
-Write `error` as one sentence naming why the upload failed and what the person can do next alongside `Retry`.
+Write `error` as one sentence. Name why the upload failed and what to do next.
 
-Do: Names the limit and the next step beside Retry.
-Don't: Leaves the user guessing why Retry will or will not work.
+Do: Name the limit and the next step beside Retry.
+Don't: Don't leave people guessing whether Retry will work.
 
 ### Represent a chosen folder as one folder row with its file count. {#represent-a-chosen-folder-as-one-folder-row-with-its-file-count}
 
-Keep the file list scannable by collapsing a dropped or picked folder into one `kind="folder"` row that reports its item count in `meta`.
+Collapse a dropped or picked folder into one `kind="folder"` row, so the list stays scannable. Report its item count in `meta`.
 
-Do: One folder row with its file count in meta.
-Don't: Folder row hides how many files were included.
+Do: Show one folder row with its file count.
+Don't: Don't hide how many files the folder holds.
 
 ### Let a `FileItem` name longer than its row end in the middle. {#let-a-fileitem-name-longer-than-its-row-end-in-the-middle}
 
-The name keeps its start and its extension, and the full name opens in a Tooltip on hover and focus only while it is clipped; a clipped name becomes a tab stop so the keyboard reaches it. The row keeps its height. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The name keeps its start and its extension. While clipped, the full name opens in a Tooltip on hover and focus. A clipped name becomes a tab stop, so the keyboard reaches it. The row keeps its height. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **Full file name stays accessible.** Visually truncated names expose a single unbroken accessible text node for screen readers and Links, and reveal the full name in a `Tooltip` on hover or focus.
-- **Determinate upload progress.** While `status="uploading"`, `ProgressRing` announces `role="progressbar"` with `aria-label="Uploading <name>"` and `aria-valuenow`.
-- **Named per-file actions.** Cancel, Remove, and Delete `IconButton` controls include the file name in their accessible label (`"Remove zoom_0.mp4"`, `"Delete signed_consent.pdf"`) so screen-reader users can distinguish rows in a batch.
-- **A double press removes one file.** The second half does nothing on the file that takes its place, and a key held down removes one.
-- **Keyboard-accessible delete confirmation.** `removal="delete"` opens a `Popup` dialog with focus on Cancel. Cancel, Escape or a press outside closes it, deletes nothing and returns focus to the trash button.
-- **Delete is a person's press.** An AI assistant can open the confirmation, and only a person can press Delete in it.
+| Key | Result |
+| --- | --- |
+| Enter or Space | Presses the focused Retry, cancel, remove or delete button. |
+| Escape | Closes the delete confirmation, deletes nothing and returns focus to the trash button. |
+
+- **Full name.** A clipped name reads as one unbroken text to screen readers and links. A `Tooltip` shows it on hover or focus.
+- **Upload progress.** While `status="uploading"`, `ProgressRing` announces `role="progressbar"` with `aria-label="Uploading <name>"` and `aria-valuenow`.
+- **Named actions.** Cancel, Remove and Delete `IconButton` labels include the file name, such as `"Remove zoom_0.mp4"` or `"Delete signed_consent.pdf"`. Screen reader users can tell rows apart in a batch.
+- **Focus after Retry.** Retry goes away once the file is trying again. Focus stays on that file's row, not on the button that removes it.
+- **Double press.** A double press removes one file. The second press does nothing on the file that takes its place. A held key removes one.
+- **Delete confirmation.** `removal="delete"` opens a `Popup` dialog with focus on Cancel. Cancel, Escape or a press outside closes it and deletes nothing. Focus returns to the trash button.
+- **Delete is a person's press.** An AI assistant can open the confirmation. Only a person can press Delete in it.
 
 ## Related
 
@@ -83,21 +87,29 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Lead (`start`).** A `--image-md` (`32px`) slot. A `done` item sits in a gray `Tile` 32: the folder icon when `kind="folder"`, or the matching file-type icon when `kind="file"`. A status stays bare and centered in the slot, never in a Tile: a `subtlest` clock when `queued`, a 16 `ProgressRing` when `uploading` (the same 16 as the other status icons, so the row does not jump), a danger icon on `error`.
-2. **Name (`label`).** Single-line name that truncates before the extension so `.mp4` or `.pdf` remains readable, wrapped in a `Tooltip` with the full name. Opens via `Link` when `href` is set on a `done` item.
-3. **Meta (`description`).** Single-line secondary status: `Waiting` when `queued`, `Uploading · <n>%` when `uploading`, `meta` (or `Uploaded`) when `done`, and the `error` message in danger text on `error`.
-4. **Actions (`end`).** Omitted when `readOnly` or `disabled`. Draws a compact subtle X `IconButton` for `cancel` and `remove`, or a trash `IconButton` that confirms via `Popup` for `delete`. On `error`, a compact subtle `Retry` `Button` precedes the X control.
+1. **Lead (`start`).** A `32px` slot. A `done` item sits in a gray `Tile` 32. It shows a folder icon for `kind="folder"`, or a file type icon for `kind="file"`. A status stays bare and centered, never in a Tile. It shows a `subtlest` clock when `queued`, or a danger icon on `error`. When `uploading`, it shows a 16 `ProgressRing`, sized like the status icons so the row does not jump.
+2. **Name (`label`).** One line. It truncates before the extension, so `.mp4` or `.pdf` stays readable. A `Tooltip` shows the full name. With `href`, a `done` item opens as a `Link`.
+3. **Meta (`description`).** One line of status. It reads `Waiting` when `queued` and `Uploading · <n>%` when `uploading`. A `done` item shows `meta`, or `Uploaded`. An `error` item shows the `error` message in danger text.
+4. **Actions (`end`).** Hidden when `readOnly` or `disabled`. `cancel` and `remove` draw a compact subtle X `IconButton`. `delete` draws a trash `IconButton` that confirms in a `Popup`. On `error`, a compact subtle `Retry` `Button` comes before the X.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Queued | Clock icon in `--ds-icon-subtlest`, `Waiting` in `--ds-text-subtle`, and Cancel X. |
-| Uploading | `ProgressRing` at `--icon-md`, `Uploading · &lt;n&gt;%` in `--ds-text-subtle`, and Cancel X. |
-| Done | File-type or folder icon in a gray Tile 32, `meta` (size, count, or date), optional `href` link, and Remove X or Delete trash with confirmation. |
-| Error | Danger icon in `--ds-icon-danger`, cause-and-fix message in `--ds-text-danger`, and `Retry` before Remove X. |
-| Read-only | Full contrast and openable `href` link, with all end actions hidden. |
-| Disabled | `--ds-background-disabled`, `--ds-border-disabled`, and `--ds-text-disabled`, with the lead Tile on `--ds-background-disabled` and a `--ds-icon-disabled` glyph; end actions hidden and links disabled. |
+| Queued | A subtle clock icon, `Waiting` and a cancel X. |
+| Uploading | A `ProgressRing`, `Uploading · &lt;n&gt;%` and a cancel X. |
+| Done | A file type or folder icon in a gray Tile 32, `meta` (size, count or date), an optional `href` link, and a remove X or a delete trash with confirmation. |
+| Error | A danger icon, a cause and fix in danger text, and `Retry` before the remove X. |
+| Read-only | Full contrast and an openable `href` link, with every end action hidden. |
+| Disabled | Disabled fill, border, text and lead Tile, with end actions hidden and links disabled. |
+
+## Setup
+
+```jsx
+import { FileItem } from '@/components';
+
+<FileItem name="session_notes.pdf" status="done" fileType="pdf" meta="2.4 MB" removal="remove" onRemove={removeFile} />
+```
 
 ### Tokens
 
@@ -105,8 +117,9 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Row height and padding | `--file-item-height`, horizontal padding `--pad-x-lg`, gap `--inline-lg`. |
 | Row surface and border | `--ds-surface`, `--ds-border`, radius `--radius-control-md`; list dividers use `--border-width-default` in `--ds-border`. |
-| Lead slot | `--image-md`; a Tile 32 for the kind of item, bare status icons in `--ds-icon-subtlest` and `--ds-icon-danger`, and a `ProgressRing` at `--icon-md`. |
-| Name and meta | `--body-default` in `--ds-text`; meta in `--body-sm` and `--ds-text-subtle` (or `--ds-text-danger` on error). |
+| Lead slot | `--image-md` (32px); a Tile 32 for the kind of item, bare status icons in `--ds-icon-subtlest` (queued) and `--ds-icon-danger` (error), and a `ProgressRing` at `--icon-md`. |
+| Name and meta | `--body-default` in `--ds-text`; meta in `--body-sm` and `--ds-text-subtle` (queued, uploading), or `--ds-text-danger` on error. |
+| Disabled | `--ds-background-disabled`, `--ds-border-disabled` and `--ds-text-disabled`; the lead Tile takes `--ds-background-disabled` with a `--ds-icon-disabled` glyph. |
 
 ## Content guidelines
 
@@ -118,39 +131,42 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Bordered file list** (List). Adjacent rows inside a list container share one border and divide cleanly, holding a constant `--file-item-height` in every state.
-- **Queued** (State matrix). A subtle clock icon and `Waiting` tell the user the file is in line rather than stalled.
-- **Uploading (0%)** (State matrix). `ProgressRing` at zero percent and `Uploading · 0%` as the transfer begins.
-- **Uploading (40%)** (State matrix). `ProgressRing` and `Uploading · 40%` advance together.
-- **Uploading (80%)** (State matrix). `ProgressRing` nears twelve o'clock with `Uploading · 80%`.
-- **Done (remove)** (State matrix). File-type icon, size metadata, optional link to open the file, and a compact X button for an unsaved form.
-- **Done (delete)** (State matrix). Saved attachments use a trash icon and ask to confirm in a `Popup` before calling `onRemove`.
-- **Error with Retry** (State matrix). Danger icon, cause and fix in danger text, and a compact `Retry` button before the X control.
-- **Folder uploading** (State matrix). One row represents the whole folder, pairing `ProgressRing` with the folder's file count.
-- **Folder done** (State matrix). Folder icon and total file count in `meta` once the folder finishes.
-- **Read-only** (State matrix). Full contrast and openable link, with no end action.
-- **Disabled** (State matrix). The disabled fill, text and lead Tile, with no end action and links inert.
-- **Truncate** (Overflow). Truncates in the middle so the extension stays visible, and shows the full name in a tooltip.
+- **Bordered file list** (List). Use it for several files; rows share one border and keep `--file-item-height` in every state.
+- **Truncate** (Overflow). A long name shortens in the middle, keeps its extension and shows in full in a tooltip.
+- **Queued** (State). The file waits in line with a subtle clock, `Waiting` and a cancel X, so it does not look stalled.
+- **Uploading, just started** (State). Nothing has transferred yet, so the row reads `Uploading · 0%`.
+- **Uploading** (State). The file is transferring, so a `ProgressRing` and `Uploading · 40%` advance together beside a cancel X.
+- **Uploading, nearly done** (State). The ring is almost closed and the row reads `Uploading · 80%`.
+- **Done (remove)** (State). The upload finished in an unsaved form, showing a file type icon, size, optional link and compact X.
+- **Done (delete)** (State). A saved attachment shows a trash button that confirms in a `Popup` before calling `onRemove`.
+- **Error with Retry** (State). The upload failed, so a danger icon and red text give cause and fix, with compact `Retry` before the X.
+- **Folder uploading** (State). A whole folder is transferring in one row, with a `ProgressRing` and its file count.
+- **Folder done** (State). The folder finished, so the row shows a folder icon and the total file count in `meta`.
+- **Read-only** (State). Shown where nothing can change, with full contrast, an openable link and no end action.
+- **Disabled** (State). The file is unavailable, with disabled fill, text and lead Tile, no end action and inert links.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | string (required) | — | File or folder display name. Truncates in the middle so the extension stays visible, with the full name in a tooltip. |
+| **Options**: what you set | | | |
+| `kind` | enum | `'file'` | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |
 | `meta` | node | — | Secondary metadata such as file size (`"14.2 MB"`), folder item count (`"6 files"`), or saved date (`"Added Nov 12"`). |
 | `status` | enum (required) | — | Current upload lifecycle state of the item. |
-| `progress` | number | — | Upload percent from 0 to 100 while `status` is `uploading`. |
-| `error` | node | — | One-sentence cause and fix shown on `status="error"`. |
-| `kind` | enum | `'file'` | `file` (default) or `folder` (uses the folder icon when done and shows file count in `meta`). |
 | `fileType` | string | — | Explicit file category or extension (`pdf`, `video`, `audio`, `image`, `archive`, `word`, `spreadsheet`, `presentation`, `code`, `text`, `file`). Inferred from `name` when omitted. |
 | `removal` | enum | — | `cancel` (in-flight upload X), `remove` (unsaved form X), or `delete` (saved attachment trash icon that confirms first). An agent is refused the confirming Delete: a person presses it. `data-agent-confirm` on the item changes the sentence the agent is given. |
-| `onRemove` | func | — | Called when the user cancels, removes, or confirms deleting the item. |
-| `onRetry` | func | — | Called when the user presses Retry on an `error` item. |
 | `href` | string | — | Destination URL that opens a completed (`status="done"`) file. |
-| `readOnly` | bool | `false` | Hides all end actions while keeping full contrast, for read-only views and static attachments. |
-| `disabled` | bool | `false` | Hides end actions, disables opening links, and dims the row. |
+| `name` | string (required) | — | File or folder display name. Truncates in the middle so the extension stays visible, with the full name in a tooltip. |
 | `id` | string | — | Element id on the row container. |
 | `className` | string | `''` | Extra class names added to the row container. |
+| **State**: how it is now | | | |
+| `progress` | number | — | Upload percent from 0 to 100 while `status` is `uploading`. |
+| `error` | node | — | One-sentence cause and fix shown on `status="error"`. |
+| `readOnly` | bool | `false` | Hides all end actions while keeping full contrast, for read-only views and static attachments. |
+| `disabled` | bool | `false` | Hides end actions, disables opening links, and dims the row. |
+| **Events**: what changes it | | | |
+| `onRemove` | func | — | Called when the user cancels, removes, or confirms deleting the item. |
+| `onRetry` | func | — | Called when the user presses Retry on an `error` item. |
 
 ## Variants
 

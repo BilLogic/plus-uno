@@ -20,7 +20,7 @@ Also asked as: formatting bar, action bar, grouped tools.
 
 ## Usage
 
-Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself; wrap any other button, or a menu's trigger, in `ToolbarButton`. Use `appearance="plain"` when another component already draws the box, as the Rich text editor does.
+Use `Toolbar` for a group of related controls that share one tab stop. Use `appearance="plain"` when another component already draws the box, as the Rich text editor does.
 
 ## Motion
 
@@ -39,16 +39,19 @@ Toolbar reads these motion tokens and no literal duration or curve.
 
 ### Name the toolbar for what its controls change. {#name-the-toolbar-for-what-its-controls-change}
 
-`label` is what a screen reader reads on the way in.
+Set the name in `label`. A screen reader reads it on the way in.
 
 ### Wrap any other button or menu trigger in `ToolbarButton`. {#wrap-any-other-button-or-menu-trigger-in-toolbarbutton}
 
-It then joins the single tab stop and the arrow keys.
+It then joins the single tab stop and the arrow keys. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself.
 
 ## Accessibility
 
-- **One tab stop.** Tab enters on the item used last; Tab again leaves.
-- **Arrow keys** move between items and wrap. Home and End jump to the ends.
+| Key | Result |
+| --- | --- |
+| Tab | Enters on the item used last. Tab again leaves, so the toolbar is one tab stop. |
+| Arrow keys | Move between items and wrap. |
+| Home and End | Jump to the ends. |
 
 ## Related
 
@@ -56,17 +59,33 @@ It then joins the single tab stop and the arrow keys.
 
 Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
+## Setup
+
+```jsx
+import { IconButton, Toolbar, ToolbarButton } from '@/components';
+
+<Toolbar label="Whiteboard tools">
+    <ToolbarButton><IconButton icon="pen" label="Pen" appearance="subtle" /></ToolbarButton>
+</Toolbar>
+```
+
+## Examples
+
+- **Disabled** (State). Every control is stopped but still reachable, so the toolbar keeps its tab stop.
+
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `label` | string (required) | — | Names the toolbar for assistive tech, such as "Text formatting". |
+| **Options**: what you set | | | |
 | `orientation` | enum | `'horizontal'` | Which way the items run, and which arrow keys move between them. |
 | `appearance` | enum | `'bordered'` | `bordered` draws its own box; `plain` draws none, for a toolbar inside another component's box. |
-| `disabled` | bool | `false` | Stops every item. They stay reachable by arrow keys, so the toolbar keeps its tab stop. |
+| `label` | string (required) | — | Names the toolbar for assistive tech, such as "Text formatting". |
+| `children` | node | — | The controls. |
 | `loop` | bool | `true` | Whether arrow keys wrap from the last item to the first. |
 | `className` | string | — | Extra class names. |
-| `children` | node | — | The controls. |
+| **State**: how it is now | | | |
+| `disabled` | bool | `false` | Stops every item. They stay reachable by arrow keys, so the toolbar keeps its tab stop. |
 
 ## Variants
 

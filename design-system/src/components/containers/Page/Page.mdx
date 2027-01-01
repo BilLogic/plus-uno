@@ -119,15 +119,13 @@ export const foldedFigmaMeta = {
 
 <ComponentExample of={PageStories.TypeReading} title="Reading" description="The grid capped at 864, for text a person reads through: lessons, help articles and policies." />
 
-The Frame's <code>width</code> sets the type: <code>default</code>, <code>full</code> or <code>reading</code>.
-
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Anatomy
 
-A record page one level down shows every header slot, with markers in the gutter beside each part.
+This record page, one level down, shows every header slot.
 
 <ComponentExample of={PageStories.AnatomyRecord} />
 
@@ -135,7 +133,7 @@ A record page one level down shows every header slot, with markers in the gutter
 2. **Title.** The page's one h1, with its StatusTag after the text when the page is one record.
 3. **Description** (optional). One line under the title.
 4. **Page actions** (optional). At the end of the title row, about the page only.
-5. **Page tabs** (optional). At the bottom of the header; they switch the whole page.
+5. **Page tabs** (optional). At the bottom of the header. They switch the whole page.
 6. **Banner** (optional). Under the header, one at a time.
 7. **Content.** Sections on the grid, under the header.
 
@@ -145,13 +143,13 @@ A record page one level down shows every header slot, with markers in the gutter
 
 ## Key scenarios
 
-<ComponentExample of={PageStories.ScenarioArea} title="Area page, one collection" description={'Title only. The collection\'s "Add student" sits in the Section\'s title row, so that row shows and its title names the collection. One view is no view, so there is no views row. Where the add action goes is the Navigation pattern\'s rule.'} />
+<ComponentExample of={PageStories.ScenarioArea} title="Area page, one collection" description={'Use a title alone, with "Add student" in the Section\'s title row, which names the collection. Where the add action goes is the Navigation pattern\'s rule.'} />
 
-<ComponentExample of={PageStories.ScenarioSeveralSections} title="Area page, several Sections" description="Each Section takes a title and its own actions, since the page holds one Primary at most." />
+<ComponentExample of={PageStories.ScenarioSeveralSections} title="Area page, several Sections" description="Give each Section a title and its own actions when a page holds several." />
 
-<ComponentExample of={PageStories.ScenarioRecordTabs} title="Record page under page tabs" description="One tab system per page: under page tabs a Section has no views row, and Status is a quick filter after Search. Each tab holds one Section with no actions, so its title is hidden." />
+<ComponentExample of={PageStories.ScenarioRecordTabs} title="Record page under page tabs" description="Under page tabs, Status is a quick filter after Search, and each tab hides its one Section title." />
 
-<ComponentExample of={PageStories.ScenarioTwoLevels} title="Two levels down" description="Every parent in order, each a link. With no page tabs the Sections take titles." />
+<ComponentExample of={PageStories.ScenarioTwoLevels} title="Two levels down" description="Two levels down, the breadcrumb links every parent in order, and Sections take titles." />
 
 </div>
 
@@ -159,7 +157,7 @@ A record page one level down shows every header slot, with markers in the gutter
 
 ## Width behavior
 
-Drag the width control. It sets the Frame's width, and the docked Sidebar takes 240 of it. From 1520 the content centers at its 1232 cap; below that, it fills the width beside the Sidebar. The header keeps one h1 at every width.
+Drag the width control to set the Frame's width. The docked Sidebar takes 240 of it. From 1520, the content centers at its 1232 cap. Below that, it fills the width beside the Sidebar. The header keeps one h1 at every width.
 
 <DocsInteractivePlayground of={PageStories.ResponsiveWidth} description="The width control sets the Frame's width, Sidebar included. It opens at 1600, with the content centered at its cap." />
 
@@ -169,11 +167,9 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 
 ## Key states
 
-When the control that holds focus goes away with its own press (Try again, Reset filters, Save), the Page hands focus to what took its place: the first control there, else its heading. A component that moves focus itself keeps its own answer.
+<ComponentExample of={PageStories.KeyBanner} title="Page banner" description="Use a banner for a message about this page, under the header, scrolling with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview." />
 
-<ComponentExample of={PageStories.KeyBanner} title="Page banner" description="A message about this page sits under the page header and scrolls with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview." />
-
-<ComponentExample of={PageStories.HeaderAndBanner} title="Header and banner slots" description="Page owns the spacing from its header to the banner and content, including when the banner is removed." />
+<ComponentExample of={PageStories.HeaderAndBanner} title="Header and banner slots" description="The Page keeps the spacing from header to banner and content, even after the banner is removed." />
 
 </div>
 
@@ -181,7 +177,7 @@ When the control that holds focus goes away with its own press (Try again, Reset
 
 ## Reference screens
 
-Two whole screens built from the containers: a list that keeps search and quick filters in the Section header, and a detail page with its editing Details Panel floating over it.
+Two whole screens built from the containers.
 
 <ComponentExample of={ReferenceScreenStories.ListWithFilters} title="List with filters" description="Search and quick filters sit in the Section header rows, and the empty result keeps them in place." />
 
@@ -191,52 +187,19 @@ Two whole screens built from the containers: a list that keeps search and quick 
 
 <div className="sb-ds-doc-section">
 
-## Sizes
-
-<DocsTable>
-<thead>
-<tr><th>Token</th><th>Used for</th></tr>
-</thead>
-<tbody>
-<tr><td><code>--page-header-stack</code></td><td>Between the breadcrumb, the title row and the page tabs.</td></tr>
-<tr><td><code>--page-header-gap</code></td><td>Between the title and the page actions.</td></tr>
-<tr><td><code>--page-stack-md</code></td><td>Header to the banner and the first Section; between Sections.</td></tr>
-<tr><td><code>--heading-xxl</code>, <code>--body-default</code>, <code>--body-sm</code></td><td>The title, the description, the breadcrumb.</td></tr>
-<tr><td><code>--content-max-width</code>, <code>--content-max-width-reading</code>, <code>--content-min-width</code></td><td>The default cap, the reading cap and the floor of the content grid. Full width has no cap.</td></tr>
-<tr><td><code>--grid-columns</code>, <code>--grid-gutter</code>, <code>--page-pad</code></td><td>The 12-column grid, its gutter and the pad.</td></tr>
-<tr><td><code>--ds-surface</code></td><td>The Page's one fill, with no shadow.</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
 ## Heading outline
-
-Headings step down one size per nesting level, and their tags follow the nesting. The page's one h1 is Heading xxl (32), a section's h2 is Heading md (20), and a subsection's h3 is Heading sm (16).
-
-The outline keeps a page's headings in one order, so a reader and assistive technology see the same structure the sizes show. It applies across the Page, Section, Card, Modal, Popup and Flag.
 
 ### Page, Section and Subsection
 
-<DocsCanvasShell attachSourceBelow description={<>The h1 is 32, the section's h2 is 20 and the subsection's h3 is 16.</>}>
+<DocsCanvasShell attachSourceBelow description="Headings at three levels of nesting.">
     <DsCanvasQuiet of={HeadingOutlineStories.PageSectionSubsection} />
 </DocsCanvasShell>
 
-Use one h1 per page. Each Section opens with an h2, and a subsection inside it with an h3. Do not skip a level to get a different size: the size follows from the level. Container titles keep their own sizes on their pages: <DocsLink id="components-containers-card">Card</DocsLink>, <DocsLink id="components-containers-modal">Modal</DocsLink> and <DocsLink id="components-containers-popup">Popup</DocsLink>.
-
 ### Group labels
 
-<DocsCanvasShell description={<>A menu group label is Label/eyebrow (12 medium, uppercase) and a column head is Heading/xxsmall (12 medium). Neither is a heading.</>}>
+<DocsCanvasShell description="A menu group label and a column head.">
     <DsCanvasQuiet of={HeadingOutlineStories.GroupLabels} />
 </DocsCanvasShell>
-
-A menu's label names a group, and a table's labels are column headers. Neither joins the outline.
-
-### Heading outline accessibility
-
-- **Tags follow nesting.** Heading levels are real `h1` to `h3` elements, not styled text, so screen reader users can move by heading.
 
 </div>
 
@@ -246,25 +209,19 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 
 ### Page header appearance
 
-<ComponentExample of={PageHeaderStories.Basic} title="Title only" description="A title on its own." />
+<ComponentExample of={PageHeaderStories.Basic} title="Title only" description="Use a title alone when the page needs nothing else." />
 
 ### Page header size and layout
 
-<ComponentExample of={PageHeaderStories.WithBreadcrumbsActionsAndBottomBar} title="All parts" description="Breadcrumbs above the title, actions beside it, and a bottom bar below for anything that belongs to the whole page." />
+<ComponentExample of={PageHeaderStories.WithBreadcrumbsActionsAndBottomBar} title="All parts" description="Add breadcrumbs, actions and a bottom bar for what belongs to the whole page." />
 
-<ComponentExample of={PageHeaderStories.SecondaryLevel} title="Explicit level (h2)" description={<>Pass <code>titleAs="h2"</code> when the header sits below another page title, such as inside a dialog body or nested view.</>} />
+<ComponentExample of={PageHeaderStories.SecondaryLevel} title="Explicit level (h2)" description={<>Use <code>titleAs="h2"</code> when the header sits below another page title, such as in a dialog body.</>} />
 
-<ComponentExample of={PageHeaderStories.DisableTitleStyles} title="Unstyled title" description={<><code>disableTitleStyles</code> renders the title as a plain node, for a caller that styles it itself.</>} />
+<ComponentExample of={PageHeaderStories.DisableTitleStyles} title="Unstyled title" description={<>Use <code>disableTitleStyles</code> when the caller styles the title itself.</>} />
 
 ### Page header state
 
-<ComponentExample of={PageHeaderStories.Rest} title="Rest" description="A title, with the Schedule action beside it." />
-
-### Hover, press and focus
-
-- **Hovered.** The header has no hover layer. Only the action inside it reacts.
-- **Pressed.** No pressed layer on the header.
-- **Focused.** The header is not a control, so Tab skips it and lands on the action.
+<ComponentExample of={PageHeaderStories.Rest} title="Rest" description="At rest, a title sits with the Schedule action beside it." />
 
 ### Page header motion
 
@@ -294,6 +251,44 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 <DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Page, PageHeader } from '@/components';
+
+<Page header={<PageHeader title="Sessions" />}>
+    {sections}
+</Page>
+```
+
+The Frame's `width` sets the Page type: `default`, `full` or `reading`.
+
+<details>
+<summary>Tokens</summary>
+
+### Sizes
+
+<DocsTable>
+<thead>
+<tr><th>Token</th><th>Used for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--page-header-stack</code></td><td>Between the breadcrumb, the title row and the page tabs.</td></tr>
+<tr><td><code>--page-header-gap</code></td><td>Between the title and the page actions.</td></tr>
+<tr><td><code>--page-stack-md</code></td><td>Header to the banner and the first Section; between Sections.</td></tr>
+<tr><td><code>--heading-xxl</code>, <code>--body-default</code>, <code>--body-sm</code></td><td>The title, the description, the breadcrumb.</td></tr>
+<tr><td><code>--content-max-width</code>, <code>--content-max-width-reading</code>, <code>--content-min-width</code></td><td>The default cap, the reading cap and the floor of the content grid. Full width has no cap.</td></tr>
+<tr><td><code>--grid-columns</code>, <code>--grid-gutter</code>, <code>--page-pad</code></td><td>The 12-column grid, its gutter and the pad.</td></tr>
+<tr><td><code>--ds-surface</code></td><td>The Page's one fill, with no shadow.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -328,22 +323,44 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 
 ## Usage
 
-Use Page for the content of every default Frame. It carries the page header, the one h1, and the Sections under it. The default type caps the grid at 1232; full width is for a page that fills the window, such as chat, a board or a wide table; reading caps it at 864 for text people read through. A page about progress, such as Onboarding, opens on the one thing to do next, with its Primary.
+Use `Page` for the content of every default Frame. It carries the page header, the one h1 and the Sections under it. A page about progress, such as Onboarding, opens on the one thing to do next, with its Primary.
 
-A Section shows its title row when the page, or the active page tab, holds several Sections, or when the Section has actions; the title then names the collection. A page or tab with one Section and no actions hides that Section's title (`isTitleHidden`). See <DocsLink id="components-containers-section">Section</DocsLink>.
+<DoDontPair
+    doExample={<HeaderIsTheH1 />}
+    doCode={CODE.HeaderIsTheH1}
+    doCaption="The page header is the one h1; the Section under it opens at h2."
+    dontExample={<SectionsAsTitles />}
+    dontCode={CODE.SectionsAsTitles}
+    dontCaption="Sections standing in for the page title: two page-title-sized headings and no page header."
+/>
+
+### Section titles
+
+- Show a Section's title row when the page or active tab holds several Sections, or when the Section has actions. The title names the collection.
+- Hide the title (`isTitleHidden`) when the page or tab has one Section with no actions. See <DocsLink id="components-containers-section">Section</DocsLink>.
+
+### Heading outline
+
+Headings step down one size at each nesting level, so sighted readers and assistive technology get the same structure. The outline applies to Page, Section, Card, Modal, Popup and Flag.
+
+- The page title is an h1, in Heading xxl (32).
+- A Section title is an h2, in Heading md (20).
+- A subsection title is an h3, in Heading sm (16).
+- Use one h1 per page.
+- Do not skip a level to get a different size.
+- Container titles keep their own sizes: <DocsLink id="components-containers-card">Card</DocsLink>, <DocsLink id="components-containers-modal">Modal</DocsLink> and <DocsLink id="components-containers-popup">Popup</DocsLink>.
+- A menu group label is Label/eyebrow (12 medium, uppercase), and a column head is Heading/xxsmall (12 medium). Neither is a heading or joins the outline.
 
 ### Page header usage
 
-A Page header names the page and carries the page's own actions and tabs; a Section header names one Section and carries that Section's views, search and filters.
+A Page header names the page and carries its actions and tabs. A Section header names one Section and carries its views, search and filters.
 
-Use `PageHeader` once per page layout, at the top of the Page container's body,
-to carry the page's title and primary action or page-level actions. A page
-that is one form has none: its page-level Section header is the title
-(<DocsLink id="patterns-forms">Forms</DocsLink>). Pass a
-`Breadcrumb` in `breadcrumbs` above the title, page-level controls in `actions`
-at the end of the title row, and `Tabs` or a filter bar in `bottomBar` below it.
-`disableTitleStyles` lets a custom node such as `InlineEdit` replace the default
-heading wrapper.
+Use `PageHeader` once per page layout, at the top of the Page container's body, to carry the page's title and primary action or page-level actions. A page that is one form has none, because its page-level Section header is the title (<DocsLink id="patterns-forms">Forms</DocsLink>).
+
+- Pass a `Breadcrumb` in `breadcrumbs`, above the title.
+- Pass page-level controls in `actions`, at the end of the title row.
+- Pass `Tabs` or a filter bar in `bottomBar`, below the title row.
+- Use `disableTitleStyles` so a custom node such as `InlineEdit` can replace the default heading.
 
 </div>
 
@@ -351,10 +368,17 @@ heading wrapper.
 
 ## Alternatives
 
-- For one task that takes the whole window, use `Frame`.
-- For a region of the page with its own heading, use `Section`.
-- For one object with an agreed shape, use `Card` inside a Section.
-- For a heading inside a region of the page rather than the page itself, use `Heading`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>One task that takes the whole window</td><td><code>Frame</code></td></tr>
+<tr><td>A region of the page with its own heading</td><td><code>Section</code></td></tr>
+<tr><td>One object with an agreed shape</td><td><code>Card</code> inside a Section</td></tr>
+<tr><td>A heading inside a region rather than for the whole page</td><td><code>Heading</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -369,6 +393,9 @@ heading wrapper.
 3. **Actions.** Optional, at the end of the title row.
 4. **Bottom bar.** Optional, under the row: tabs, a filter bar or a status line.
 
+<details>
+<summary>States and tokens</summary>
+
 #### States
 
 <DocsTable>
@@ -379,7 +406,7 @@ heading wrapper.
 <tr><td>Rest</td><td>A title row with its actions, no ground of its own.</td></tr>
 <tr><td>Hovered</td><td>Nothing changes. Hover belongs to the breadcrumbs, actions and tabs inside.</td></tr>
 <tr><td>Pressed</td><td>Nothing changes.</td></tr>
-<tr><td>Focused</td><td>Not focusable. Focus goes to the controls in the slots.</td></tr>
+<tr><td>Focused</td><td>Not focusable. Tab skips the header and lands on the controls in its slots.</td></tr>
 <tr><td>Disabled</td><td>A header has no disabled state. Disable the controls in it.</td></tr>
 </tbody>
 </DocsTable>
@@ -398,6 +425,8 @@ heading wrapper.
 </tbody>
 </DocsTable>
 
+</details>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -408,16 +437,7 @@ heading wrapper.
 
 <RuleTag kind="automatic" />
 
-Sections inside open at h2. A page that is one form is the one exception: its page-level Section header is the h1, by <DocsLink id="patterns-forms">Forms</DocsLink>.
-
-<DoDontPair
-    doExample={<HeaderIsTheH1 />}
-    doCode={CODE.HeaderIsTheH1}
-    doCaption="The page header is the one h1; the Section under it opens at h2."
-    dontExample={<SectionsAsTitles />}
-    dontCode={CODE.SectionsAsTitles}
-    dontCaption="Sections standing in for the page title: two page-title-sized headings and no page header."
-/>
+Sections inside open at h2. The one exception is a page that is one form: its page-level Section header is the h1. See <DocsLink id="patterns-forms">Forms</DocsLink>.
 
 ### Show the breadcrumb by the Navigation pattern.
 
@@ -468,7 +488,7 @@ Anything longer moves into the first Section.
 
 <RuleTag kind="review" />
 
-The rule and its reasons: the <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern. Page tabs name views of one subject; the Section under them has no views row, and a switch such as Status is a quick filter after Search.
+The rule and its reasons: the <DocsLink id="patterns-navigation">Navigation</DocsLink> pattern. Page tabs name views of one subject, so the Section under them has no views row. A switch such as Status becomes a quick filter after Search.
 
 <DoDontPair
     doExample={<OneTabSystem />}
@@ -487,7 +507,7 @@ Which tier a message belongs to: the <DocsLink id="patterns-notifications">Notif
 
 ### Show the trail on nested pages.
 
-Breadcrumbs tell the person where they are; on a page two levels down they are the way back.
+Breadcrumbs tell people where they are. On a page two levels down, they are the way back.
 
 <DoDontPair
     doExample={<NestedPageWithBreadcrumb />}
@@ -513,7 +533,7 @@ The title shares a row with actions, so it has to stay on one line.
 
 ### Use only the parts the page needs.
 
-Every extra row pushes content down; add a part only when the page uses it.
+Every extra row pushes content down. Add a part only when the page uses it.
 
 <DoDontPair
     doExample={<TitleAndOneAction />}
@@ -526,9 +546,7 @@ Every extra row pushes content down; add a part only when the page uses it.
 
 ### Pass the title through `title` or `children`, not both.
 
-Pass the title through `title`, or through `children` when that reads more
-naturally in the surrounding code; `children` is only used when `title` is
-not given.
+Use `children` when it reads more naturally in the code. It applies only when `title` is not given.
 
 ```jsx
 <PageHeader
@@ -540,14 +558,11 @@ not given.
 
 ### Pass `titleAs="h2"` when the header sits below another page title.
 
-A page has one `h1`. When a `PageHeader` sits under an existing page heading or
-inside a dialog below its `h1` title, pass `titleAs="h2"` so the heading
-outline keeps one `h1`.
+A `PageHeader` may sit under a page heading, or in a dialog below its `h1` title. `titleAs="h2"` keeps one `h1` in the outline.
 
 ### Reach for `disableTitleStyles` only when the title is not plain text.
 
-The default renders the title in a `Heading`. Turn styling off only when the
-title is a custom element already carrying its own heading semantics.
+The default renders the title in a `Heading`. Turn styling off only for a custom element with its own heading semantics.
 
 </div>
 
@@ -576,21 +591,20 @@ title is a custom element already carrying its own heading semantics.
 
 ## Accessibility
 
-- The Page is the `main` landmark. Its header's title is the one h1, or its page-level Section's on a page that is one form (<DocsLink id="patterns-forms">Forms</DocsLink>); Sections open at h2.
+- The Page is the `main` landmark. Its header's title is the one h1, and Sections open at h2.
+- A page that is one form takes its h1 from its page-level Section (<DocsLink id="patterns-forms">Forms</DocsLink>).
+- Heading levels are real `h1` to `h3` elements, so screen reader users can move by heading.
 - The breadcrumb is a `nav` named "Breadcrumb".
-- Page tabs are a tablist; the selected tab names its panel. The two bodies slide together, and reduced motion swaps them in place.
+- Page tabs are a tablist, and the selected tab names its panel. The two bodies slide together. Reduced motion swaps them in place.
 - The StatusTag is text, never color alone.
 - A long title wraps, so its full text always shows: <DocsLink id="patterns-states-overflow">Overflow</DocsLink>.
 - Text on a Page uses `--ds-text` at every level, in every color mode.
+- A press such as Try again, Reset filters or Save can remove the focused control. The Page then focuses the first control in its place, else the heading. A component that moves focus itself keeps its own behavior.
 
 ### Page header accessibility
 
-- **A real heading.** The title renders as a `Heading` (`h1` by default),
-  giving the page one clear entry point for assistive technology navigating by
-  heading; see Best practices when a second header needs `titleAs="h2"`.
-- **Breadcrumbs keep their own semantics.** `PageHeader` does not wrap
-  `breadcrumbs` in extra markup — pass a `Breadcrumb` component, which
-  carries its own navigation landmark.
+- **A real heading.** The title renders as a `Heading` (`h1` by default), a clear entry point for heading navigation. A second header needs `titleAs="h2"`.
+- **Breadcrumbs keep their own semantics.** `PageHeader` adds no markup around `breadcrumbs`. Pass a `Breadcrumb`, which has its own navigation landmark.
 
 </div>
 

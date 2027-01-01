@@ -28,7 +28,7 @@ Keeps a saved choice, such as list or grid view, and lets styles follow it.
 
 ## In use
 
-<ComponentExample of={PreferencesStories.InUse} title="A saved view" description="Pick a view, reload, and it is still picked." />
+<ComponentExample of={PreferencesStories.InUse} title="A saved view" description="Use it for a choice such as a view: pick one, reload, and it is still picked." />
 
 </div>
 
@@ -47,44 +47,34 @@ Keeps a saved choice, such as list or grid view, and lets styles follow it.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use it when a person should find a choice as they left it: list or grid, or how dense a table is. Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`. It is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
+```jsx
+import { Button, Preferences, createSavedPreference, usePreference } from '@/components';
 
-A choice kept on the server is saved with the rest of the account, and one that lasts only while the screen is open stays in component state.
+const view = createSavedPreference({ name: 'view', values: ['list', 'grid'] });
+const PREFERENCES = [view];
 
-</div>
+function ViewSwitch() {
+    const { value } = usePreference(view);
+    return <Button text={value} onClick={() => view.set(value === 'list' ? 'grid' : 'list')} />;
+}
 
-<div className="sb-ds-doc-section">
+<Preferences preferences={PREFERENCES}>
+    <ViewSwitch />
+</Preferences>
+```
 
-## Alternatives
+Make each choice once, outside any component, with `createSavedPreference`, then read it with `usePreference`.
 
-- For light or dark, use `ThemeControl`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Wrapper.** Carries each choice as a data attribute.
-
-### Keyboard
-
-<DocsTable>
-<thead>
-<tr><th>Key</th><th>Action</th></tr>
-</thead>
-<tbody>
-<tr><td>None of its own</td><td>The controls inside it keep their keys.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -94,6 +84,49 @@ A choice kept on the server is saved with the rest of the account, and one that 
 </thead>
 <tbody>
 <tr><td>None</td><td><code>--ds-text</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Preferences` for a choice a person should find as they left it: list or grid, or how dense a table is. The choice is stored in this browser under `plus-` and its name. `ThemeControl` saves the color mode the same way.
+
+A choice kept on the server is saved with the rest of the account. One that lasts only while the screen is open stays in component state.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Wrapper.** Carries each choice as a data attribute and draws nothing of its own.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A light or dark choice</td><td><code>ThemeControl</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -118,6 +151,9 @@ Declare the array outside the component.
 ## Accessibility
 
 - **No announcement of its own.** The control that changes a choice says what changed.
+### Keyboard
+
+- **No keys of its own.** The controls inside it keep their keys.
 
 </div>
 

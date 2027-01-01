@@ -13,6 +13,7 @@ import ChangeTag, {
     CHANGE_TAG_GOOD_DIRECTIONS,
 } from './ChangeTag';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `ChangeTag` — change over time.
@@ -448,13 +449,13 @@ export const Interactive = {
         goodDirection: 'up',
         comparison: 'vs last week',
     },
-    argTypes: {
+    argTypes: groupArgTypes(ChangeTag, {
         value: { control: 'number' },
         format: { control: 'inline-radio', options: CHANGE_TAG_FORMATS },
         goodDirection: { control: 'inline-radio', options: CHANGE_TAG_GOOD_DIRECTIONS },
         comparison: { control: 'text' },
         iconBefore: { control: 'text' },
-    },
+    }),
     render: (args) => <ChangeTag {...args} />,
 };
 

@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import ProvenanceIndicator, { PROVENANCE_DECISIONS, PROVENANCE_SOURCES } from './ProvenanceIndicator';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `ProvenanceIndicator` — who suggested an item, and what a supervisor did
@@ -27,12 +28,12 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ProvenanceIndicator, {
         source: { control: 'inline-radio', options: PROVENANCE_SOURCES },
         decision: { control: 'inline-radio', options: PROVENANCE_DECISIONS },
         name: { control: 'text' },
         className: { control: false },
-    },
+    }),
 };
 
 const column = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', alignItems: 'flex-start' };

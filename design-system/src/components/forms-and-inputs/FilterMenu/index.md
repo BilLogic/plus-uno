@@ -22,10 +22,9 @@ Also asked as: filter dropdown.
 
 ## Usage
 
-Use `FilterMenu` when a section's content takes two or more filter categories staged and applied together from one Filter icon trigger.
+Use `FilterMenu` for two or more filter categories that apply together from one Filter icon.
 
-- **Two or three categories with short lists:** side by side.
-- **Four or more, or long lists:** stacked (`layout="stacked"`).
+Two or three categories with short lists sit side by side. Four or more, or long lists, stack.
 
 ## Motion
 
@@ -38,22 +37,22 @@ FilterMenu reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For one category in a menu that applies as you pick, use `PopupSelect`.
+- For one category in a menu that applies on each pick, use `PopupSelect`.
 - For one to three quick filter triggers in a bar, use `FilterButton`.
 
 ## Best practices
 
 ### Show the applied count on the trigger. {#show-the-applied-count-on-the-trigger}
 
-The trigger's `trailingMetric` is the only place applied filters show; never add a row of filter tags under the bar, and never combine quick `FilterButton` triggers with a `FilterMenu` in the same bar.
+The count on the trigger (`trailingMetric`) is the only place applied filters show. Never add a row of filter tags under the bar. Never put quick `FilterButton` triggers and a `FilterMenu` in the same bar.
 
 ### Apply changes only when Apply is pressed. {#apply-changes-only-when-apply-is-pressed}
 
-The content behind the menu updates once on Apply, not on each checkbox tick, so the page does not jump while someone is still choosing.
+Update the content once on Apply, not on each tick. The page then does not jump while someone is still choosing.
 
 ### Stack categories when lists are long. {#stack-categories-when-lists-are-long}
 
-Pass `layout="stacked"` when a few categories have long option lists so each category gets the full menu width.
+When a few categories have long lists, stack them so each gets the full menu width.
 
 ### Let a `FilterMenu` option longer than its column wrap. {#let-a-filtermenu-option-longer-than-its-column-wrap}
 
@@ -61,12 +60,9 @@ The menu keeps its width and scrolls inside itself past its maximum height. See 
 
 ## Accessibility
 
-- **The trigger is a real button** that says a popup opens and whether it is
-  open. Its name carries the count: "Filters, 2 applied".
-- **The popup is named** by `label`, and each category is a group named by
-  its legend.
-- **Focus moves into the menu** on open and **returns to the trigger** after
-  Apply or Escape.
+- **The trigger is a real button.** It says that a popup opens and whether it is open. Its name carries the count: "Filters, 2 applied".
+- **The popup is named** by `label`. Each category is a group named by its legend.
+- **Focus moves into the menu** on open. It **returns to the trigger** after Apply or Escape.
 
 ## Related
 
@@ -77,10 +73,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Trigger.** The Filter `IconButton`. Once any value is applied it shows the count on the selected fill and reads "Filters, 2 applied".
-2. **Popup.** A `Popup` at a column step: from `3-col` side by side, growing to fit the labels; `3-col` or `4-col` stacked.
-3. **Categories.** A `Fieldset` per category, its label the legend, its options `Checkbox`es. Pick as many as apply.
-4. **Footer.** Clear (subtle) and Apply (default), compact, at the end. No Primary.
+1. **Trigger.** The Filter `IconButton`. Once a value is applied, it shows the count on the selected fill and reads "Filters, 2 applied".
+2. **Popup.** A `Popup` at a column step. Side by side starts at `3-col` and grows to fit the labels. Stacked takes `3-col` or `4-col`.
+3. **Categories.** One `Fieldset` per category. Its label is the legend and its options are `Checkbox`es. People pick as many as apply.
+4. **Footer.** Compact Clear (subtle) and Apply (default) buttons at the end. No Primary.
 
 ### Placement
 
@@ -93,11 +89,28 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | State | What changes |
 | --- | --- |
-| Open | The menu fades in place, on the values applied. A keyboard open is instant. |
+| Open | The menu fades in place, showing the applied values. A keyboard open is instant. |
 | Ticked | The box changes color. The content behind does not change. |
-| Clear | Every box clears with the same color change. Nothing is applied yet. |
+| Clear | Every box clears with the same color change. Nothing is applied until Apply, which applies even an empty set. |
 | Applied | The menu fades, the content behind swaps in place once, and the trigger's count changes. Nothing slides. |
-| Dismissed | Escape or a click away closes it and drops the ticks; the next open starts from what is applied. |
+| Dismissed | Escape or a click away closes the menu and drops the ticks. The next open starts from what is applied. |
+
+## Setup
+
+Pass `layout="stacked"` to stack a few categories with long lists.
+
+```jsx
+import { FilterMenu } from '@/components';
+
+<FilterMenu
+    categories={[
+        { id: 'status', label: 'Status', options: ['Open', 'Resolved'] },
+        { id: 'subject', label: 'Subject', options: ['Math', 'Reading'] },
+    ]}
+    value={filters}
+    onApply={setFilters}
+/>
+```
 
 ### Tokens
 
@@ -118,32 +131,35 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Examples
 
-- **Side by side** (Content). Three categories in columns, from 3-col, wider when the labels need it. Columns sit `--inline-xl` apart, twice the gap inside a choice. Ticks wait for Apply; Apply closes the menu and the sessions under it swap in place once.
-- **Stacked** (Content). Four or more categories, or a few with long lists, stack one under another at 3-col, or 4-col when the options need it.
-- **Placement** (Layout). The menu opens 4 under the Filter icon at the end of the bar, its end edge on the trigger's. Clear and Apply sit compact at the end of the bottom row.
-- **Clear and Apply** (Behavior). Escape or a click away drops what was ticked. Clear clears the boxes without applying; Apply applies what the menu shows, even nothing.
-- **Wrap** (Overflow). An option longer than its column takes more lines beside its checkbox, and the menu stays inside the window.
+- **Side by side** (Content). Use columns for two or three categories, from 3-col, wider when labels need it, `--inline-xl` apart.
+- **Stacked** (Content). Use it for four or more categories, or long lists, at 3-col or 4-col.
+- **Placement** (Layout). Use the default under a Filter icon at a bar's end: 4 below, end edges aligned.
+- **Clear and Apply** (Behavior). Ticks wait for Apply; Clear only empties the boxes, and Escape or a click away drops ticks.
+- **Wrap** (Overflow). An option longer than its column wraps beside its checkbox, and the menu stays inside the window.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `container` | object | — | Where the open menu mounts: an element. Leave it out for the page's overlay layer; name one to keep the menu inside a picture or a scrolling region. |
-| `categories` | arrayOf (required) | `[]` | The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, disabled }`. Each category is a list of checkboxes; pick as many as apply. |
-| `value` | objectOf | — | The applied values, `{ [categoryId]: value[] }`. Leave it out to let the menu keep its own. |
-| `defaultValue` | objectOf | — | The values applied at first, when `value` is left out. |
-| `onApply` | func | — | `(value)`, called on Apply with every category, an empty list for a category with nothing picked. Nothing is called while boxes are ticked. |
-| `label` | string | `'Filters'` | Names the menu and the Filter icon button: "Filters", read "Filters, 2 applied" once two are. |
-| `trigger` | node or func | — | A trigger of your own, or `({ open, count }) => node`. Without it the Filter icon button is drawn. |
+| **Options**: what you set | | | |
 | `placement` | enum | `'bottom-end'` | `bottom-end` (default) for a trigger at the end of a bar, `bottom-start` for one at its start. |
 | `layout` | enum | — | Leave it out to follow the count: two or three categories side by side, four or more stacked. Set `stacked` for a few categories with long lists. |
 | `width` | enum | `'3-col'` | The column step of a stacked menu, `3-col` (default) or `4-col`. A side-by-side menu starts at `3-col` and grows to fit its labels. |
-| `open` | bool | — | Whether the menu is open. Leave it out to let the trigger open and close it. |
-| `defaultOpen` | bool | `false` | Opens the menu on first render, when `open` is left out. |
-| `onOpenChange` | func | — | `(open)`. |
 | `spacing` | enum | `'default'` | The Filter icon button's spacing: `default` draws 32, `compact` 24. |
+| `label` | string | `'Filters'` | Names the menu and the Filter icon button: "Filters", read "Filters, 2 applied" once two are. |
+| `container` | object | — | Where the open menu mounts: an element. Leave it out for the page's overlay layer; name one to keep the menu inside a picture or a scrolling region. |
+| `categories` | arrayOf (required) | `[]` | The filter categories, in order: `{ id, label, options }`. Options are strings, or `{ value, label, disabled }`. Each category is a list of checkboxes; pick as many as apply. |
+| `trigger` | node or func | — | A trigger of your own, or `({ open, count }) => node`. Without it the Filter icon button is drawn. |
 | `className` | string | `''` | Extra classes on the popup. |
 | `id` | string | — | The popup's id. |
+| **State**: how it is now | | | |
+| `value` | objectOf | — | The applied values, `{ [categoryId]: value[] }`. Leave it out to let the menu keep its own. |
+| `defaultValue` | objectOf | — | The values applied at first, when `value` is left out. |
+| `open` | bool | — | Whether the menu is open. Leave it out to let the trigger open and close it. |
+| `defaultOpen` | bool | `false` | Opens the menu on first render, when `open` is left out. |
+| **Events**: what changes it | | | |
+| `onApply` | func | — | `(value)`, called on Apply with every category, an empty list for a category with nothing picked. Nothing is called while boxes are ticked. |
+| `onOpenChange` | func | — | `(open)`. |
 
 ## Variants
 

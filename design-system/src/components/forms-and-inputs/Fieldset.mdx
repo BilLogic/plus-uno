@@ -45,7 +45,7 @@ export const figmaMeta = {
 <Meta of={FieldsetStories} tags={['dev']} />
 
 <Title />
-A fieldset groups related controls under one legend and one validation message.
+A fieldset groups related controls under one legend and one validation message. People read the legend, then answer the fields.
 
 <DocsTabs of={FieldsetStories}>
 
@@ -62,9 +62,9 @@ A fieldset groups related controls under one legend and one validation message.
 
 ## Content
 
-<ComponentExample of={FieldsetStories.Default} title="Default" description="A legend over a set of fields." />
+<ComponentExample of={FieldsetStories.Default} title="Default" description="Use it to put one legend over related fields." />
 
-<ComponentExample of={FieldsetStories.CheckboxGroup} title="Checkbox group" description="The same composition groups a set of checkboxes." />
+<ComponentExample of={FieldsetStories.CheckboxGroup} title="Checkbox group" description="Use the same layout to group a set of checkboxes." />
 
 </div>
 
@@ -72,11 +72,11 @@ A fieldset groups related controls under one legend and one validation message.
 
 ## State
 
-<ComponentExample of={FieldsetStories.Required} title="Required" description="Appends &quot;(required)&quot; in plain text when required fields are the minority; required announces the group to screen readers either way." />
+<ComponentExample of={FieldsetStories.Required} title="Required" description="The legend shows &quot;(required)&quot; when required fields are the minority, and screen readers hear it either way." />
 
-<ComponentExample of={FieldsetStories.Invalid} title="Invalid" description="One error message for the whole group, announced when it appears." />
+<ComponentExample of={FieldsetStories.Invalid} title="Invalid" description="The whole group fails validation, so one error message shows and is announced." />
 
-<ComponentExample of={FieldsetStories.Disabled} title="Disabled" description={<>Nothing in the group can be used, by a person or an agent. The rule: <a target="_top" href="./?path=/docs/patterns-states-disabled--docs#disable-a-group-for-everyone">Disabled</a>.</>} />
+<ComponentExample of={FieldsetStories.Disabled} title="Disabled" description={<>No person or agent can use anything in the group. The rule: <a target="_top" href="./?path=/docs/patterns-states-disabled--docs#disable-a-group-for-everyone">Disabled</a>.</>} />
 
 </div>
 
@@ -95,50 +95,25 @@ A fieldset groups related controls under one legend and one validation message.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Fieldset` when a set of mixed controls shares one legend and one validation message, such as related text fields asked together.
+```jsx
+import { Checkbox, Fieldset } from '@/components';
 
-</div>
+<Fieldset legend="Notify me by" required error={error}>
+    <Checkbox label="Email" />
+    <Checkbox label="Text" />
+</Fieldset>
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a group of radio buttons under one question, use `RadioGroup`.
-- For a group of checkboxes under one question, use `CheckboxGroup`.
-- For a single field with its own label and caption, use `TextField` or `Select`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Legend.** Names the group, in body default. An optional `"(optional)"` or `"(required)"` minority marker follows it in the same type style.
-2. **Fields.** The grouped fields, stacked with `--stack-md` between them.
-3. **Error.** One message under the fields, in body small: words alone, with no sign.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Required</td><td><code>required</code> adds a visually hidden <code>"(required)"</code> to the legend's accessible name when no visible <code>labelMarker="required"</code> is shown; pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
-<tr><td>Invalid</td><td>The error shows in <code>--ds-text-danger</code>, announced with <code>role="alert"</code> and linked with <code>aria-describedby</code>.</td></tr>
-<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables every field inside, and the legend takes <code>--ds-text-disabled</code>. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes and stays closed when the group is enabled again. It does the same when every field inside is disabled one by one; one that is still on keeps it <code>--ds-text</code>. A button is not a field, so a disabled button, or a filter button such as a Date picker with a <code>label</code>, never turns the legend pale by itself.</td></tr>
-</tbody>
-</DocsTable>
-
-A fieldset has no hover, pressed or focus state of its own. The fields inside carry theirs.
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -153,6 +128,78 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Fieldset` for mixed controls that share one legend and one validation message, such as related text fields asked together.
+
+<DoDontPair
+    doExample={<Fieldset legend="Contact details"><TextField label="Email" /><TextField label="Phone" /></Fieldset>}
+    doCaption="Write a legend that names what the fields share."
+    dontExample={<Fieldset legend="Fields"><TextField label="Email" /><TextField label="Phone" /></Fieldset>}
+    dontCaption="Don't write a generic legend that says nothing about the fields."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Radio buttons under one question</td><td><code>RadioGroup</code></td></tr>
+<tr><td>Checkboxes under one question</td><td><code>CheckboxGroup</code></td></tr>
+<tr><td>A single field with its own label and caption</td><td><code>TextField</code> or <code>Select</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Legend.** Names the group, in body default. An `"(optional)"` or `"(required)"` marker can follow it, in the same type style.
+2. **Fields.** The grouped fields, stacked with `--stack-md` between them.
+3. **Error.** One message under the fields, in body small. It is words alone, with no sign.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Required</td><td>With no visible <code>labelMarker="required"</code>, <code>required</code> adds a hidden <code>"(required)"</code> to the legend's name. Pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
+<tr><td>Invalid</td><td>The error shows in <code>--ds-text-danger</code>. It is announced with <code>role="alert"</code> and linked with <code>aria-describedby</code>.</td></tr>
+<tr><td>Disabled</td><td>Every field inside is disabled by the native <code>disabled</code> attribute. The legend turns <code>--ds-text-disabled</code>. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes, and stays closed when the group is enabled again. Disabling every field one by one does the same. One field still on keeps the legend <code>--ds-text</code>. A button is not a field. A disabled button, or a filter button such as a Date picker with a <code>label</code>, never turns the legend pale by itself.</td></tr>
+</tbody>
+</DocsTable>
+
+A fieldset has no hover, pressed or focus state of its own. The fields inside carry theirs.
+
+</details>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -161,7 +208,7 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 
 ### One `error` covers the whole group.
 
-Pass `error` on the Fieldset, not on each field inside it, when the validation applies to the set as a whole: "Choose at least one", for example, rather than a field-by-field message.
+When validation applies to the whole set, pass `error` on the Fieldset. Do not repeat it on each field. "Choose at least one" is one such message.
 
 ```jsx
 <Fieldset legend="Notify me by" required error={error}>
@@ -172,35 +219,28 @@ Pass `error` on the Fieldset, not on each field inside it, when the validation a
 
 ### Build on a fieldset rather than reimplementing it.
 
-`RadioGroup` and `CheckboxGroup` already compose `Fieldset` with `Radio` and `Checkbox` children. Reach for those directly for single-question choice sets, and use `Fieldset` on its own when grouping custom or mixed fields.
+`RadioGroup` and `CheckboxGroup` are already built from `Fieldset` with `Radio` and `Checkbox`. Use them for one question with a set of choices. Use `Fieldset` on its own for custom or mixed fields.
 
 <DoDontPair
     doExample={<Fieldset legend="Notify me by"><Checkbox label="Email" /><Checkbox label="Text" /></Fieldset>}
-    doCaption="A fieldset with one legend for the set."
+    doCaption="Give the set of checkboxes one legend."
     dontExample={<div><Checkbox label="Email" /><Checkbox label="Text" /></div>}
-    dontCaption="Loose boxes in a plain container, with no legend."
+    dontCaption="Don't leave loose checkboxes in a plain container with no legend."
 />
 
 ### Group related fields under one legend.
 
-The legend names what the fields have in common. Without it a screen reader hears loose, unrelated fields.
-
-<DoDontPair
-    doExample={<Fieldset legend="Contact details"><TextField label="Email" /><TextField label="Phone" /></Fieldset>}
-    doCaption="The legend names the group."
-    dontExample={<Fieldset legend="Fields"><TextField label="Email" /><TextField label="Phone" /></Fieldset>}
-    dontCaption="A legend that says nothing."
-/>
+The legend names what the fields have in common. Without it, screen readers announce loose, unrelated fields.
 
 ### Keep the legend to a few words.
 
-A legend is a label, not an instruction. Two or three words stay on one line.
+A legend is a label, not an instruction. Two or three words fit on one line.
 
 <DoDontPair
     doExample={<Fieldset legend="Contact"><TextField label="Email" /><TextField label="Phone" /></Fieldset>}
-    doCaption="One short line."
+    doCaption="Keep the legend to one short line."
     dontExample={<Fieldset legend="Please fill in your contact details in the fields below"><TextField label="Email" /><TextField label="Phone" /></Fieldset>}
-    dontCaption="A whole sentence as the legend."
+    dontCaption="Don't use a whole sentence as the legend."
 />
 
 ### Name the group, not the action.
@@ -209,9 +249,9 @@ The legend says what the fields are. The button says what to do with them.
 
 <DoDontPair
     doExample={<Fieldset legend="Contact details"><TextField label="Email" /><TextField label="Phone" /></Fieldset>}
-    doCaption="A noun phrase."
+    doCaption="Write the legend as a noun phrase."
     dontExample={<Fieldset legend="Fill in below"><TextField label="Email" /><TextField label="Phone" /></Fieldset>}
-    dontCaption="An instruction."
+    dontCaption="Don't write the legend as an instruction."
 />
 
 </div>
@@ -238,10 +278,10 @@ The legend says what the fields are. The button says what to do with them.
 
 ## Accessibility
 
-- **A real `fieldset`, named by its legend.** The legend text is tied to the group with `aria-labelledby`, so a screen reader says the question on the way in.
-- **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there. A blocked submit moves focus to a control in the group instead. While that control has focus the message describes it rather than the group, so it is read once and not announced as well: [Forms](?path=/docs/patterns-forms--docs).
-- **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
-- **A disabled group keeps your place.** If focus was in a list or menu that closes because the group is disabled, it stays beside that field, so Tab goes on from there.
+- **A real `fieldset`, named by its legend.** `aria-labelledby` ties the legend to the group. Screen readers say the question on the way in.
+- **The error is announced once.** `role="alert"` announces it as soon as it appears, without moving focus. A blocked submit instead moves focus to a control in the group. While that control has focus, the message describes it, not the group. It is then read once and not announced as well: [Forms](?path=/docs/patterns-forms--docs).
+- **`required` is spoken even when unmarked.** With no `labelMarker`, a hidden `"(required)"` joins the legend's name. With `labelMarker="required"`, the visible text already says it.
+- **A disabled group keeps your place.** A disabled group closes an open list or menu inside it. Focus stays beside that field, so Tab goes on from there.
 
 </div>
 

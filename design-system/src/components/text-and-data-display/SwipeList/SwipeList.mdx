@@ -27,19 +27,27 @@ Rows with actions behind them, shown by swiping or with the arrow keys.
 
 <div className="sb-ds-doc-section">
 
-## State
+## In use
 
-<ComponentExample of={SwipeListStories.Open} title="Actions showing" description="One row is open at a time." />
-
-<ComponentExample of={SwipeListStories.Disabled} title="Disabled" description="No row opens." />
+<ComponentExample of={SwipeListStories.InUse} title="Inbox" description="Use it for rows people clear: swipe either way, or focus a row and press an arrow." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## State
 
-<ComponentExample of={SwipeListStories.InUse} title="Inbox" description="Swipe a row either way, or focus it and press an arrow." />
+<ComponentExample of={SwipeListStories.Open} title="Actions showing" description="One row shows its actions at a time." />
+
+<ComponentExample of={SwipeListStories.Disabled} title="Disabled" description="Use it when no row should open and no action should run." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onAction` runs when an action button is pressed.
 
 </div>
 
@@ -58,46 +66,24 @@ Rows with actions behind them, shown by swiping or with the arrow keys.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, such as notifications or requests.
+```jsx
+import { SwipeList } from '@/components';
 
-</div>
+<SwipeList label="Requests" items={[{ id: 'swap', label: 'Swap request', description: 'Thursday' }]} endActions={[{ id: 'accept', label: 'Accept', appearance: 'primary' }]} onAction={handleAction} />
+```
 
-<div className="sb-ds-doc-section">
+`startActions` and `endActions` put actions at each side of a row. `onAction` receives `(rowId, actionId)`.
 
-## Alternatives
-
-- For actions that should always show, use `Table` or `DynamicTable`.
-- For a few actions on one item, use `DropdownMenu`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Row.** A name and a short second line.
-2. **Actions.** Buttons behind the start or end of the row.
-
-### Keyboard
-
-<DocsTable>
-<thead>
-<tr><th>Key</th><th>Action</th></tr>
-</thead>
-<tbody>
-<tr><td>Up and down arrows</td><td>Go between rows.</td></tr>
-<tr><td>Left and right arrows</td><td>Open the actions on that side and move among them.</td></tr>
-<tr><td>Escape</td><td>Close the row.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -109,6 +95,49 @@ No PLUS screen uses `SwipeList` yet. It fits a list people clear on a phone, suc
 <tr><td>Row</td><td><code>--pad-y-md</code>, <code>--pad-x-md</code>, <code>--ds-surface</code>, <code>--ds-border</code>, <code>--body-default</code>, <code>--ds-text</code></td></tr>
 <tr><td>Second line</td><td><code>--body-sm</code>, <code>--ds-text-subtle</code></td></tr>
 <tr><td>Behind the row</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--inline-md</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `SwipeList` for a list people clear on a phone, such as notifications or requests. No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Row.** A name and a short second line.
+2. **Actions.** Buttons behind the start or end of the row.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Actions that always show</td><td><code>Table</code> or <code>DynamicTable</code></td></tr>
+<tr><td>A few actions on one item</td><td><code>DropdownMenu</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -124,13 +153,26 @@ Swiping is hidden, so a screen that needs an action should also offer it in plai
 
 ### Ask before a destructive action.
 
-`onAction` reports the press; the screen decides whether to confirm.
+`onAction` reports the press, and the screen decides whether to confirm.
 
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Accessibility
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Up and down arrows</td><td>Go between rows.</td></tr>
+<tr><td>Left and right arrows</td><td>Open the actions on that side and move among them.</td></tr>
+<tr><td>Escape</td><td>Close the row.</td></tr>
+</tbody>
+</DocsTable>
 
 - **Named buttons.** Each action is read with its row name.
 - **Hidden until open.** Closed actions are out of the tab order.

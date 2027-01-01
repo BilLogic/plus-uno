@@ -20,13 +20,14 @@ Also asked as: delta tag, trend indicator.
 
 ## Usage
 
-Use `ChangeTag` beside a number to say how it moved since the last period: in
-a card header, a table cell or a chart tooltip. For the number itself, use plain text.
+Use `ChangeTag` beside a number to say how it moved since the last period. It fits a card header, a table cell or a chart tooltip. For the number itself, use plain text.
+
+Do: Show more no-shows as danger.
+Don't: Don't show more no-shows as success.
 
 ### Good direction
 
-`goodDirection` says which way is good for this metric. The tone follows from
-it, never from the caret alone.
+`goodDirection` says which way is good for this metric. The tone follows from it, never from the caret alone.
 
 | Good direction | When to use |
 | --- | --- |
@@ -53,15 +54,12 @@ ChangeTag reads these motion tokens and no literal duration or curve.
 
 Pass the signed change as a number and set `goodDirection` once per metric. When less is better, up is bad: say so with `goodDirection="down"`.
 
-Do: More no-shows reads as danger.
-Don't: More no-shows reads as success.
-
 ### Keep a change with no value judgment neutral. {#keep-a-change-with-no-value-judgment-neutral}
 
 Not every change is good or bad. Leave `goodDirection` at `none` for those.
 
-Do: Neutral: more hours is neither good nor bad.
-Don't: Success implies a judgment nobody made.
+Do: Keep it neutral; more hours is neither good nor bad.
+Don't: Don't show success; it implies a judgment nobody made.
 
 ### Never make a change tag a button. {#never-make-a-change-tag-a-button}
 
@@ -70,14 +68,10 @@ It renders a `span` with no role and no click handler: `onClick`, `role` and
 
 ## Accessibility
 
-- **The change is spoken in words.** A screen reader hears "Up 3 vs last
-  week" or "Down 12% vs last month"; the visible box and comparison are
-  `aria-hidden`, so nothing is read twice.
-- **Color never carries it alone.** The caret points up or down, and an icon in
-  its place brings the plus or minus back; the tone only reinforces it.
+- **Spoken in words.** A screen reader hears "Up 3 vs last week" or "Down 12% vs last month". The visible box and comparison are `aria-hidden`, so nothing is read twice.
+- **Not color alone.** The caret points up or down, and the tone only reinforces it. A custom icon brings the plus or minus back.
 - **Not a control.** No role, no tab stop, no click handler.
-- **Reduced motion.** The fade and the color change read the motion duration
-  tokens, which drop to 0ms when reduced motion is on.
+- **Reduced motion.** The fade and color change use motion duration tokens, which drop to 0ms when reduced motion is on.
 
 ## Related
 
@@ -101,6 +95,14 @@ Same group: `CompetencyTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` �
 | Hovered, pressed | None. It is a label, not a control. |
 | Focused | None. It is not in the tab order. |
 | Disabled | None. A label is never dimmed. |
+
+## Setup
+
+```jsx
+import { ChangeTag } from '@/components';
+
+<ChangeTag value={-12} format="percent" goodDirection="down" comparison="vs last week" />
+```
 
 ### Tokens
 
@@ -126,27 +128,29 @@ Same group: `CompetencyTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` �
 
 ## Examples
 
-- **Direction and tone** (Appearance). The sign of `value` sets the caret; `goodDirection` sets the tone. Sessions held going up is success, no-shows going up is danger, hours tutored stays neutral.
-- **Formats** (Appearance). A count, a percent or points. The caret says the direction, so there is no plus or minus.
-- **No change and no data** (Appearance). Zero is a dash in the box. `null` says "No data" with no box, so a missing number can't be read as no change.
-- **Custom icon** (Appearance). Pass `iconBefore` to replace the caret. The value then shows its plus or minus, since another icon may not say up or down. No change keeps its dash.
-- **Tones** (Size and layout). Every tone, 16 tall. The comparison sits after the box, outside its fill.
-- **Caret and number** (Size and layout). The caret is about as wide as a digit and level with the number, with about the same space at both ends. A number with no % has a little more after it.
-- **A new value** (Behavior). A new value fades in while the box's color moves to its new tone. Reduced motion makes both instant.
-- **Rest** (State). The only state: a filled box with a caret and a value.
-- **Disabled** (State). Never dimmed.
+- **Direction and tone** (Appearance). Use `value` to set the caret and `goodDirection` to set the tone.
+- **Formats** (Appearance). Show a count, a percent or points; the caret gives direction, so there is no plus or minus.
+- **No change and no data** (Appearance). Zero shows a dash in the box, and `null` says "No data" with no box.
+- **Custom icon** (Appearance). Pass `iconBefore` to replace the caret; the value then shows plus or minus, and no change keeps its dash.
+- **Tones** (Size and layout). Every tone is 16 tall, with the comparison after the box, outside its fill.
+- **Caret and number** (Size and layout). The caret is about a digit wide and level with the number, with about equal space at both ends, slightly more after a number with no %.
+- **A new value** (Behavior). A new value fades in as the box changes tone, and reduced motion makes both instant.
+- **Rest** (State). This is the only state: a filled box with a caret and a value.
+- **Disabled** (State). A change tag is never dimmed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | number | — | The signed change. Above zero is up, below is down, zero is a dash; `null` shows "No data" with no box and reads "No change data". |
+| **Options**: what you set | | | |
+| `iconBefore` | string | — | Replaces the caret: a Font Awesome Free name (`arrow-trend-up`). The value then shows its plus or minus, so the direction never rests on color alone. No change keeps its dash. |
 | `format` | enum | `'number'` | `number` (3), `percent` (12%) or `points` (3 pts). The caret says the direction, so there is no plus or minus. |
 | `goodDirection` | enum | `'none'` | Which way is good: `up` or `down` turn the tag success or danger; `none` keeps it neutral for a change with no value judgment. |
 | `comparison` | node | — | What the change is measured against, such as "vs last week", in subtle text after the tag. |
-| `iconBefore` | string | — | Replaces the caret: a Font Awesome Free name (`arrow-trend-up`). The value then shows its plus or minus, so the direction never rests on color alone. No change keeps its dash. |
 | `className` | string | `''` | Extra class names added to the tag element beside the component's own. |
 | `id` | string | — | The `id` attribute of the tag element. |
+| **State**: how it is now | | | |
+| `value` | number | — | The signed change. Above zero is up, below is down, zero is a dash; `null` shows "No data" with no box and reads "No change data". |
 
 ## Variants
 

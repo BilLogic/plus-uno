@@ -18,29 +18,29 @@ authored half, counted rather than assumed.
   - For toggles that answer one question together, use `ToggleGroup`.
   - For closing a modal or message with ×, use `CloseButton`.
   - For opening or toggling a filter, use `FilterButton`.
-- **[ButtonGroup](ButtonGroup/index.md)** — Use `ButtonGroup` for a short row of related actions that work on the same object. It spaces the buttons and names the row for assistive technology; it does not join them or track a selection.
+- **[ButtonGroup](ButtonGroup/index.md)** — Use `ButtonGroup` for a short row of related actions that work on the same object. It spaces the buttons and names the row for screen readers. It does not join the buttons or track a selection.
   - For switching how the same content is shown, use `SegmentedControl`.
   - For a single standalone action, use `Button`.
   - For one primary action joined to a menu of variations, use `SplitButton`.
   - For mutually exclusive form answers, use `RadioGroup`.
-  - For large illustrated choices with a title and an illustration, use `ChoiceGrid` (or `RadioGroup` / `CheckboxGroup` in `tile` appearance).
+  - For large illustrated choices with a title, use `ChoiceGrid` (or `RadioGroup` / `CheckboxGroup` in `tile` appearance).
 - **[CloseButton](CloseButton/index.md)** — Use `CloseButton` wherever a surface closes as a whole, such as the corner of a `Modal`, the end of a `SectionMessage`, a `Flag` or a `Panel`.
-  - For removing one item from a set or using a different glyph, use `IconButton`.
+  - For removing one item from a set or showing a different glyph, use `IconButton`.
   - For a labeled Cancel action in a footer, use `Button`.
-- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
+- **[DropdownMenu](DropdownMenu/index.md)** — Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links.
   - For picking a value in a form field, use `Select`.
-  - For picking a single view or filter value from a button, use `PopupSelect`.
+  - For picking one view or filter value from a button, use `PopupSelect`.
   - For one primary action joined to an angle menu of related actions, use `SplitButton`.
 - **[FilterButton](FilterButton/index.md)** — Use `FilterButton` for a filter trigger in a Section header that opens a filter's options or toggles a filter on and off.
   - For a single-list filter menu that applies on pick, use `PopupSelect`.
   - For several filter categories staged and applied together from one trigger, use `FilterMenu`.
-  - For showing a chosen filter value that can be removed directly, use `Tag`.
+  - For a chosen filter value that people can remove directly, use `Tag`.
   - For a general action that is not a filter, use `Button`.
-- **[FooterActions](FooterActions/index.md)** — Use `FooterActions` inside Modal, Panel (`PanelFooter`) and the multi-step task footer to place one to three filled `Button` actions on a four-track grid with an optional leading action. Secondary buttons draw the `default` soft neutral fill (`--ds-background-neutral`) with no outline so pairs balance without heavy borders.
-  - For single-page or full-page forms where buttons hug their labels on the left, use `Button`.
+- **[FooterActions](FooterActions/index.md)** — Use `FooterActions` for one to three filled `Button` actions, and an optional leading action, in a Modal, Panel (`PanelFooter`) or multi-step task footer. A form on a page, a Card and a Popup keep buttons that hug their labels. See the footer rule on Common actions.
+  - For a single-page or full-page form with buttons hugging their labels on the left, use `Button`.
   - For switching between views of the same content, use `SegmentedControl`.
   - For a spaced row of related action buttons, use `ButtonGroup`.
-- **[IconButton](IconButton/index.md)** — Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a card header, or the More menu at the end of a table row.
+- **[IconButton](IconButton/index.md)** — Use `IconButton` for an icon-only action where space is limited and the glyph clearly matches it. Common places are a toolbar, a card header and the More menu at the end of a table row.
   - For an action where space allows a text label, use `Button`.
   - For an icon that navigates to another page or site, use `LinkIconButton`.
   - For dismissing a surface as a whole, use `CloseButton`.
@@ -48,25 +48,25 @@ authored half, counted rather than assumed.
   - For an action on the current page, use `Button`.
   - For navigation shown as an icon alone, use `LinkIconButton`.
   - For a link inside a sentence or paragraph, use `Link`.
-- **[LinkIconButton](LinkIconButton/index.md)** — Use `LinkIconButton` when an icon alone opens another page or site and space is limited, such as a Help Center link in a toolbar.
+- **[LinkIconButton](LinkIconButton/index.md)** — Use `LinkIconButton` for an icon-only link to another page or site where space is limited, such as a Help Center link in a toolbar.
   - For an icon that performs an action on the current page, use `IconButton`.
   - For a button-styled link with a visible text label, use `LinkButton`.
   - For an inline text link, use `Link`.
-- **[SplitButton](SplitButton/index.md)** — Use `SplitButton` when one action is clearly primary and a few related variations belong in an attached menu, such as "Send" with "Send and close" or "Save as draft".
+- **[SplitButton](SplitButton/index.md)** — Use `SplitButton` when one action is clearly primary and a few related variations belong in an attached menu. An example is "Send" with "Send and close" or "Save as draft".
   - For a spaced row of actions with no single primary, use `ButtonGroup`.
-  - For a single trigger that opens a menu of actions without a separate primary button, use `DropdownMenu`.
+  - For a single trigger that opens a menu with no separate primary button, use `DropdownMenu`.
   - For a single action with no menu, use `Button`.
-- **[Toggle](Toggle/index.md)** — Use `Toggle` for something a person turns on in place and can turn off with the same button, such as Bold in an editor or Pin on a note. The page keeps showing that it is on.
+- **[Toggle](Toggle/index.md)** — Use `Toggle` for an option people turn on and off with one button, such as Bold or Pin. It works in place, as in an editor or on a note, and the page keeps showing that it is on.
   - For a setting such as email reminders, use `Switch`.
   - For toggles that belong together, use `ToggleGroup`.
-  - For changing how the same content is shown, use `SegmentedControl`.
+  - For a change to how the same content is shown, use `SegmentedControl`.
   - For an action that does not stay on, use `Button`.
 - **[ToggleGroup](ToggleGroup/index.md)** — Use `ToggleGroup` when several `Toggle` buttons answer one question or format one thing, and leaving all of them unpressed is a valid answer.
   - For a choice where one option is always on and the view changes at once, use `SegmentedControl`.
   - For an answer that is saved with a form, use `RadioGroup` or `CheckboxGroup`.
   - For a row of actions that do not stay on, use `ButtonGroup`.
-  - For one toggle, use `Toggle` on its own.
-- **[Toolbar](Toolbar/index.md)** — Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself; wrap any other button, or a menu's trigger, in `ToolbarButton`. Use `appearance="plain"` when another component already draws the box, as the Rich text editor does.
+  - For one toggle on its own, use `Toggle`.
+- **[Toolbar](Toolbar/index.md)** — Use `Toolbar` for a group of related controls that share one tab stop. Use `appearance="plain"` when another component already draws the box, as the Rich text editor does.
   - For a choice of one option, use `SegmentedControl` or `ToggleGroup`.
   - For the actions at the end of a form or a card, use `FooterActions` or `ButtonGroup`.
 
@@ -83,10 +83,10 @@ authored half, counted rather than assumed.
 | [LinkIconButton](LinkIconButton/index.md) | 11 | ✅ | ✅ | ✅ |
 | [SplitButton](SplitButton/index.md) | 3 | ✅ | ✅ | ✅ |
 | [Toggle](Toggle/index.md) | 15 | ✅ | ✅ | ✅ |
-| [ToggleGroup](ToggleGroup/index.md) | 9 | ✅ | ✅ | ✅ |
+| [ToggleGroup](ToggleGroup/index.md) | 9 | ✅ | ✕ | ✅ |
 | [Toolbar](Toolbar/index.md) | 7 | ✅ | ✕ | ✅ |
 
-**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 12/13 (92%) · Accessibility 13/13 (100%)
+**Authored coverage:** When to use 13/13 (100%) · Correct/incorrect 11/13 (85%) · Accessibility 13/13 (100%)
 
 ✕ means the section is not written. It is omitted from the component page
 rather than stubbed — a missing section says nothing, and a stub says

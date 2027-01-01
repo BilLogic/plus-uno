@@ -2,12 +2,12 @@ import { DocsTabs, DocsTab } from '@/storybook-docs/docs-tabs.jsx';
 import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 import * as ToolbarStories from './Toolbar.stories.jsx';
-import { ComponentExample, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
+import { ComponentExample, DocsTable, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 
 <Meta of={ToolbarStories} tags={['dev']} />
 
 <Title />
-A group of related controls with one tab stop.
+A toolbar is a group of related controls with one tab stop. People use it to reach tools that act on the same thing.
 
 <DocsTabs of={ToolbarStories}>
 
@@ -21,15 +21,43 @@ A group of related controls with one tab stop.
 
 ## Types
 
-<ComponentExample of={ToolbarStories.Overview} title="Icon tools" description="Tab enters once; the arrow keys move between the buttons." />
+<ComponentExample of={ToolbarStories.Overview} title="Icon tools" description="Use it for related icon tools, with the default bordered box or none in the plain appearance." />
 
-<ComponentExample of={ToolbarStories.Vertical} title="Vertical" description="Up and Down move between the buttons." />
+<ComponentExample of={ToolbarStories.Vertical} title="Vertical" description="Use it when the items stack, so Up and Down move between them." />
 
-<ComponentExample of={ToolbarStories.WithText} title="Text buttons" description="Actions on a selection." />
+<ComponentExample of={ToolbarStories.WithText} title="Text buttons" description="Use text buttons for actions on a selection." />
 
-<ComponentExample of={ToolbarStories.Disabled} title="Disabled" description="The buttons stay reachable, so the toolbar keeps its tab stop." />
+<ComponentExample of={ToolbarStories.RightToLeft} title="Right to left" description="In right-to-left text, Left and Right swap." />
 
-<ComponentExample of={ToolbarStories.RightToLeft} title="Right to left" description="Left and Right swap." />
+</div>
+
+<div className="sb-ds-doc-section">
+
+## State
+
+<ComponentExample of={ToolbarStories.Disabled} title="Disabled" description="Every control is stopped but still reachable, so the toolbar keeps its tab stop." />
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { IconButton, Toolbar, ToolbarButton } from '@/components';
+
+<Toolbar label="Whiteboard tools">
+    <ToolbarButton><IconButton icon="pen" label="Pen" appearance="subtle" /></ToolbarButton>
+</Toolbar>
+```
 
 </div>
 
@@ -45,7 +73,7 @@ A group of related controls with one tab stop.
 
 ## Usage
 
-Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself; wrap any other button, or a menu's trigger, in `ToolbarButton`. Use `appearance="plain"` when another component already draws the box, as the Rich text editor does.
+Use `Toolbar` for a group of related controls that share one tab stop. Use `appearance="plain"` when another component already draws the box, as the Rich text editor does.
 
 </div>
 
@@ -53,8 +81,15 @@ Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSel
 
 ## Alternatives
 
-- For a choice of one option, use `SegmentedControl` or `ToggleGroup`.
-- For the actions at the end of a form or a card, use `FooterActions` or `ButtonGroup`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A choice of one option</td><td><code>SegmentedControl</code> or <code>ToggleGroup</code></td></tr>
+<tr><td>The actions at the end of a form or a card</td><td><code>FooterActions</code> or <code>ButtonGroup</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -64,11 +99,11 @@ Name it with `label`. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSel
 
 ### Name the toolbar for what its controls change.
 
-`label` is what a screen reader reads on the way in.
+Set the name in `label`. A screen reader reads it on the way in.
 
 ### Wrap any other button or menu trigger in `ToolbarButton`.
 
-It then joins the single tab stop and the arrow keys.
+It then joins the single tab stop and the arrow keys. A `Toggle`, a `ToggleGroup` or an `IconButton` with `isSelected` joins by itself.
 
 </div>
 
@@ -76,8 +111,16 @@ It then joins the single tab stop and the arrow keys.
 
 ## Accessibility
 
-- **One tab stop.** Tab enters on the item used last; Tab again leaves.
-- **Arrow keys** move between items and wrap. Home and End jump to the ends.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Enters on the item used last. Tab again leaves, so the toolbar is one tab stop.</td></tr>
+<tr><td>Arrow keys</td><td>Move between items and wrap.</td></tr>
+<tr><td>Home and End</td><td>Jump to the ends.</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

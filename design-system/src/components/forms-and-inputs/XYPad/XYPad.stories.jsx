@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import XYPad from './XYPad';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const mood = {
     label: 'Feedback tone',
@@ -16,7 +17,7 @@ export default {
     parameters: {
         docs: { description: { component: 'Picks two numbers at once by placing one point on a square.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(XYPad, {
         label: { control: 'text' },
         x: { control: false },
         y: { control: false },
@@ -26,7 +27,7 @@ export default {
         onValueCommit: { control: false },
         disabled: { control: 'boolean' },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => <XYPad {...mood} />;

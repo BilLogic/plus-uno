@@ -20,7 +20,10 @@ Also asked as: token input.
 
 ## Usage
 
-Use `TagInput` when a field's value is a set of short labels the person picks from a list and may create, rename, recolor or reorder in place, such as the topics a session covered. The field holds the picked values as `Tag`s in a `TagGroup`, with a text entry after them, and focusing it opens the option list under it.
+Use `TagInput` for a set of short labels picked from a list, such as the topics a session covered. People may also create, rename, recolor or reorder labels in place. The field holds picked values as `Tag`s in a `TagGroup`, with a text entry after them. Focusing it opens the option list under it.
+
+Do: Name what is being tagged with a label.
+Don't: Don't leave the field unnamed with no label.
 
 ## Motion
 
@@ -34,30 +37,25 @@ TagInput reads these motion tokens and no literal duration or curve.
 
 - For one value from a list, use `Select`.
 - For several values from a fixed list nobody adds to, use `Select` with `multiple`.
-- For up to five multi-select options visible all at once, use `CheckboxGroup`.
+- For up to five multi-select options all visible at once, use `CheckboxGroup`.
 - For a color saved as its own value, use `ColorPicker`.
 
 ## Best practices
 
 ### Label every tag input. {#label-every-tag-input}
 
-A visible label says what the tags are; tags alone do not.
-
-Do: A label names what is being tagged.
-Don't: Tags with no label leave the field unnamed.
+Show a visible label, because tags alone do not say what they are.
 
 ### Show an error on the field itself. {#show-an-error-on-the-field-itself}
 
-The field carries the error state.
+Set `invalid` and `errorMessage`, so the field carries the error state.
 
-Do: The field shows the error state.
-Don't: A default field gives no sign of the problem.
+Do: Show the error state on the field.
+Don't: Don't leave a default field; it shows no problem.
 
 ### Store the options and what people create. {#store-the-options-and-what-people-create}
 
-`options` is required. When the person creates a value, `onCreate` reports it
-once, with the color it was given. Store both on a new option, so the color
-stays the same everywhere the tag appears.
+Pass `options`. When a person creates a value, `onCreate` reports it once, with its color. Store both on a new option, so the color stays the same everywhere.
 
 ```jsx
 // Incorrect — the created value is never stored, so its color is lost on the next render.
@@ -73,15 +71,9 @@ stays the same everywhere the tag appears.
 
 ### Return a promise from `onCreate` when a server stores the tag. {#return-a-promise-from-oncreate-when-a-server-stores-the-tag}
 
-Return a promise from `onCreate` that resolves to the stored id. Until it
-does, the tag is saving and its `value` is a temporary id starting `new-`.
+Resolve the promise to the stored id. Until then, the tag is saving and its `value` is a temporary id starting `new-`.
 
-If it rejects, `onValueChange` reports the list without the tag, and a form
-does not send it. The field keeps it for the person: the tag stays with a danger icon, and
-"Couldn't add" and the tag's text show under the field with Retry. What they are typing
-stays in the entry. Retry, or picking the tag in the list, calls `onCreate` again. The × drops it.
-Until then the tag counts toward `maxTags`, and it stays when you put in another
-`value`, unless that has a tag with its text.
+If it rejects, `onValueChange` reports the list without the tag, and a form does not send it. The field keeps the tag with a danger icon. "Couldn't add" and the tag's text show under the field with Retry. Typed text stays in the entry. Retry, or picking the tag in the list, calls `onCreate` again. The × drops it. Until then, the tag counts toward `maxTags`. It stays when you pass another `value`, unless that has a tag with its text.
 
 ```jsx
 <TagInput
@@ -103,9 +95,7 @@ Until then the tag counts toward `maxTags`, and it stays when you put in another
 
 ### Let people tidy options where they pick them. {#let-people-tidy-options-where-they-pick-them}
 
-Pass a handler for each change the screen can store. The caller owns the
-options, so each handler updates the list. TagInput only reports the change.
-A field with none of them works as before, with no "…" and no handle.
+Pass a handler for each change the screen can store. The caller owns the options, so each handler updates the list. TagInput only reports the change. With no handlers, there is no "…" and no handle.
 
 ```jsx
 <TagInput
@@ -122,51 +112,63 @@ A field with none of them works as before, with no "…" and no handle.
 />
 ```
 
-- **Two options can have the same text.** Give each its own `value`, and each is
-  picked, changed and deleted on its own.
-- **Delete** also removes a picked tag made from that option, through
-  `onValueChange` and `onRemove`. Rename and a color change update that tag too.
-- **Reorder** works on the whole list, so the handles hide while text is
-  typed. `onReorder(fromIndex, toIndex)` gives places in `options`.
+- **Same text.** Give each option its own `value`. Each is then picked, changed and deleted on its own.
+- **Delete** also removes a picked tag made from that option, through `onValueChange` and `onRemove`. Rename and color changes update that tag too.
+- **Reorder** works on the whole list, so handles hide while text is typed. `onReorder(fromIndex, toIndex)` gives places in `options`.
 
 ### Use a `Tag` color for each option. {#use-a-tag-color-for-each-option}
 
-A tag is a category, so it takes a `Tag` color. Any other name draws gray and warns in development.
+Give each option a `Tag` color, because a tag is a category. Any other name draws gray and warns in development.
 
 ### Let a `TagInput` collapse the tags past one line into +n at rest and grow by whole rows with focus. {#let-a-taginput-collapse-the-tags-past-one-line-into-n-at-rest-and-grow-by-whole-rows-with-focus}
 
-No blank line is drawn under the last row, and past its maximum height the field scrolls inside itself, not the page. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+No blank line is drawn under the last row. Past its maximum height, the field scrolls inside itself, not the page. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **The label names the entry.** The text entry is a `combobox` that points at
-  the list with `aria-controls` and at the highlighted row with
-  `aria-activedescendant`, so focus stays in the field while the arrow keys
-  move through the list.
-- **The tags are a named list.** `TagGroup` is a list named "Selected:" and the
-  label, and each × is named `Remove <tag>`.
-- **Removing a tag keeps focus in the field.** After a key, focus goes to the
-  tag beside it. After a pointer press on a ×, it goes to the entry. A double press
-  removes one tag.
-- **Changes are announced.** Adding or removing a tag says so once, through
-  ui-sdk's announcer, such as "Music added". When the page turns the change
-  down, it says "Music is not added" instead.
-- **Each failed save is announced once.** "Couldn't add" and the tag, a retry's
-  failure too. The message describes the entry and the icon on the tag has the same words. Retry,
-  named with the tag, is the next Tab stop after the field.
-- **Invalid is announced.** The message under the field has `role="alert"`,
-  and the entry has `aria-invalid` and is described by it.
-- **Read-only and disabled leave nothing to press.** Neither draws a × or opens
-  the list.
-- **A row's handle and "…" are real buttons.** They sit beside the listbox,
-  laid over the highlighted row, because an option's content is presentational
-  and a button inside one would be lost to a screen reader. They are named `Reorder <option>` and
-  `Options for <option>`, and the handle is described by its keys.
-- **Reordering is announced.** Picking up, each move, the drop and a cancel
-  each say the row and its position through ui-sdk's live region, such as "Dropped Design judgment at position 3 of 4.".
-- **The menu takes focus and gives it back.** Opening it moves focus to the
-  name field, and arrow keys move real focus into the list. Closing it returns focus to the "…".
-- **Deleting an option is a person's press.** An AI assistant can add, remove, rename and recolor tags, and only a person can press Delete in an option's menu.
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Typing | Filters the list and highlights the first match. |
+| ↑ ↓ | Move the highlight; opens the list when it is closed. |
+| Enter | Adds the highlighted option, or creates the typed text when Create is highlighted. Text matching an option, ignoring case, picks that option. |
+| Backspace | In an empty entry, removes the last tag. Held down, it clears the typed text and stops there. |
+| ← → | ← at the start of the entry moves to the last tag. Then both move between the tags, and → from the last tag returns to the entry. |
+| Delete or Backspace on a tag | Removes it, one tag for each press. Focus moves to the tag before it, else the one after, else the entry. |
+| Enter or Space on a × | Removes the tag, with the same focus move. Focus lands on the tag, not its ×, so a second press removes nothing. |
+| Esc | Closes the list and clears only the typed text. The tags stay. |
+| Paste | Text with commas or line breaks becomes one tag per part, trimmed. |
+| Tab | With a handler for the menu or reordering, moves from the entry to the highlighted row's handle, then its "…". From there, or from the entry when there are none, it leaves for what follows the field, and the list closes. |
+
+On a row's handle and in its menu:
+
+| Key | Result |
+| --- | --- |
+| Space or Enter on the handle | Picks the row up. |
+| ↑ ↓ | Move the picked-up row. |
+| Space or Enter | Drops it there. |
+| Esc while a row is picked up | Cancels, and the row goes back. |
+| Esc on the handle or the "…" | Closes the list, and focus goes to the entry. |
+| Enter on the "…" | Opens the menu with focus in the name. |
+| ↑ ↓ in the name | Moves real focus into the menu's list of actions and colors. |
+| Enter in the name | Renames the option. |
+| Esc in the menu | Closes it without renaming, and focus goes back to the "…". |
+
+Esc closes one thing at a time: a row's menu, then the list, then a Modal the field is in.
+A press or a tap outside closes the list too.
+
+- **Entry.** The label names the `combobox` entry. It points at the list with `aria-controls` and the highlighted row with `aria-activedescendant`. Focus stays in the field while arrows move through the list.
+- **Tags.** `TagGroup` is a list named "Selected:" and the label. Each × is named `Remove <tag>`.
+- **Focus after removing.** After a key, focus goes to the tag beside it. After a pointer press on a ×, it goes to the entry. A double press removes one tag.
+- **Changes are announced.** Adding or removing a tag is announced once through ui-sdk, such as "Music added". When the page refuses it, it says "Music is not added".
+- **Failed saves.** Each is announced once with "Couldn't add" and the tag, including a retry's failure. The message describes the entry, and the tag's icon has the same words. Retry, named with the tag, is the next Tab stop after the field.
+- **Invalid.** The message has `role="alert"`, and the entry has `aria-invalid` and is described by it.
+- **Read-only and disabled.** Neither draws a × or opens the list.
+- **Handle and "…".** They are real buttons beside the listbox, laid over the highlighted row. A button inside an option would be lost to a screen reader. They are named `Reorder <option>` and `Options for <option>`, and the handle is described by its keys.
+- **Reordering.** Picking up, each move, drop and cancel announce the row and position, such as "Dropped Design judgment at position 3 of 4.".
+- **Menu focus.** Opening it moves focus to the name field, and arrows move real focus into the list. Closing it returns focus to the "…".
+- **Delete is a person's press.** An AI assistant can add, remove, rename and recolor tags. Only a person can press Delete in an option's menu.
 
 ## Related
 
@@ -188,52 +190,38 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | State | What changes |
 | --- | --- |
-| Rest | The input fill with a `--border-width-default` input edge. Tags past one line collapse into "+n". |
-| Hovered | The edge turns `--ds-border-focused`. |
+| Rest | The input fill with an input edge. Tags past one line collapse into "+n". |
+| Hovered | The edge turns the focused color. |
 | Pressed | No step of its own. The hovered edge holds while the pointer is down. |
-| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box; the tags wrap and the list opens. While a tag or button inside has keyboard focus, only it shows a ring. |
-| Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade; every tag is disabled, with no × and no entry. |
-| Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
+| Focused | A focus ring sits just off the box; the tags wrap and the list opens. While a tag or button inside has keyboard focus, only it shows a ring. |
+| Disabled | The field takes the disabled fill, border and text, never an opacity fade; every tag is disabled, with no × and no entry. |
+| Invalid | The edge takes the danger color, a danger icon leads Trailing, and the message turns danger text. |
 | Not added | A created tag failed to save. The field draws its invalid edge and icon, the tag leads with a danger icon, and "Couldn't add" with the tag's text and Retry shows under the field, below any caption. |
-| Read-only | The `--ds-background-neutral` fill at full contrast, no hover, in the tab order with `aria-readonly`, with no × and no list. An invalid read-only field keeps its danger edge and message but draws no danger icon. |
+| Read-only | The read-only fill at full contrast, no hover, in the tab order with `aria-readonly`, with no × and no list. An invalid read-only field keeps its danger edge and message but draws no danger icon. |
 
-### Keyboard
+## Setup
 
-| Key | In the field |
-| --- | --- |
-| Typing | Filters the list and highlights the first match. |
-| ↑ ↓ | Move the highlight; opens the list when it is closed. |
-| Enter | Adds the highlighted option, or creates the typed text when Create is highlighted. Text matching an option, ignoring case, picks that option. |
-| Backspace | In an empty entry, removes the last tag. Held down, it clears the typed text and stops there. |
-| ← → | ← at the start of the entry moves to the last tag. Then both move between the tags, and → from the last tag returns to the entry. |
-| Delete or Backspace on a tag | Removes it, one tag for each press. Focus moves to the tag before it, else the one after, else the entry. |
-| Enter or Space on a × | Removes the tag, with the same focus move. Focus lands on the tag, not its ×, so a second press removes nothing. |
-| Esc | Closes the list and clears only the typed text. The tags stay. |
-| Paste | Text with commas or line breaks becomes one tag per part, trimmed. |
-| Tab | With a handler for the menu or reordering, moves from the entry to the highlighted row's handle, then its "…". From there, or from the entry when there are none, it leaves for what follows the field, and the list closes. |
+```jsx
+import { TagInput } from '@/components';
 
-On a row's handle and in its menu:
-
-| Key | Does |
-| --- | --- |
-| Space or Enter on the handle | Picks the row up. |
-| ↑ ↓ | Move the picked-up row. |
-| Space or Enter | Drops it there. |
-| Esc while a row is picked up | Cancels, and the row goes back. |
-| Esc on the handle or the "…" | Closes the list, and focus goes to the entry. |
-| Enter on the "…" | Opens the menu with focus in the name. |
-| ↑ ↓ in the name | Moves real focus into the menu's list of actions and colors. |
-| Enter in the name | Renames the option. |
-| Esc in the menu | Closes it without renaming, and focus goes back to the "…". |
-
-Esc closes one thing at a time: a row's menu, then the list, then a Modal the field is in.
-A press or a tap outside closes the list too.
+<TagInput
+    label="Topics"
+    options={topics}
+    value={picked}
+    onValueChange={setPicked}
+    onCreate={({ value, color }) => setTopics((list) => [...list, { value, label: value, color }])}
+/>
+```
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
 | Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |
+| Focused edge and ring | `--ds-border-focused`; ring `--focus-ring-width` wide, `--focus-ring-width` off the box. |
+| Disabled | `--ds-background-disabled`, `--ds-border-disabled`, `--ds-text-disabled`. |
+| Invalid | `--ds-border-danger`, `--ds-icon-danger`, `--ds-text-danger`. |
+| Read-only | `--ds-background-neutral`. |
 | Height | Starts at 40: `--control-lg`. Compact 32: `--control-md`. Grows as tags wrap. |
 | Radius | 10: `--radius-control-lg`. Compact 8: `--radius-control-md`. |
 | Tags and entry | `--stack-md` between them; with focus, up to three rows of tags before the content scrolls. |
@@ -256,48 +244,54 @@ The tags take Tag's own tokens.
 
 ## Examples
 
-- **Default** (Size and layout). The field is 40 high with one row of tags, and grows as they wrap.
-- **Compact** (Size and layout). Compact spacing draws the field 32 high.
-- **Collapse** (Size and layout). Without focus, tags past one line collapse into +n; with focus, they wrap up to three rows, then scroll.
-- **Pick and create** (Behavior). Two tags at rest; focus the field to type, pick and create.
+- **Default** (Size and layout). Use it in most places; the field is 40 high and grows as tags wrap.
+- **Compact** (Size and layout). Use compact spacing in dense places, where the field is 32 high.
+- **Collapse** (Size and layout). Without focus, extra tags collapse into +n; with focus, they wrap to three rows, then scroll.
+- **Pick and create** (Behavior). Focus the field to type, pick and create, starting here with two tags at rest.
 - **Typing filters** (Behavior). Typing filters the list and highlights the first match, and Enter or a click adds it.
 - **Create** (Behavior). When nothing matches, Enter adds the text as a new tag in a random Tag color.
 - **Backspace** (Behavior). Backspace in an empty entry removes the last tag, and Esc clears only the typed text.
-- **Remove tags by key** (Behavior). ← from the entry reaches the tags, Delete removes one, and focus moves to the tag beside it.
+- **Remove tags by key** (Behavior). From the entry, ← reaches the tags, Delete removes one and focus moves to its neighbor.
 - **Pick limit** (Behavior). At maxTags, Create hides and the list says why.
-- **Option menu** (Behavior). With onRename, onDelete or onColorChange, a row's … opens a menu to rename, delete or recolor the option.
-- **Reordering** (Behavior). With onReorder, each row has a handle to drag, or to pick up with Space and move with the arrows.
-- **Controlled** (Behavior). With onValueChange or onRemove the × removes the tag; with neither there is no ×.
-- **Rest** (State). The input fill and edge.
-- **Invalid** (State). The danger edge and icon with the message under the field, which is announced.
-- **Not added** (State). Create a tag: its first save fails, so it stays with a danger icon, and the message under the field offers Retry.
-- **Read-only** (State). The tags on the read-only fill, with no × and no list.
-- **Disabled** (State). Every tag is disabled, with no × and no entry.
-- **Collapse** (Overflow). At rest the tags keep one line and the rest count as +n; clicking +n shows every tag.
-- **Grow** (Overflow). With focus the field grows by whole tag rows with no blank line, and past three rows it scrolls inside the field.
+- **Option menu** (Behavior). Pass onRename, onDelete or onColorChange to let people tidy options from a row's … menu.
+- **Reordering** (Behavior). Pass onReorder to add a handle that drags, or picks up with Space and moves with arrows.
+- **Controlled** (Behavior). Pass onValueChange or onRemove to show the ×, which is missing with neither.
+- **Rest** (State). At rest, the field shows the input fill and edge.
+- **Invalid** (State). When the value is wrong, a danger edge and icon sit over an announced message.
+- **Not added** (State). When a new tag fails to save, it keeps a danger icon and the message offers Retry.
+- **Read-only** (State). When the value cannot change, tags sit on the read-only fill with no × or list.
+- **Disabled** (State). When unavailable, every tag is disabled, with no × and no entry.
+- **Collapse** (Overflow). At rest, tags keep one line with +n, and clicking +n shows every tag.
+- **Grow** (Overflow). With focus, the field grows by whole tag rows and scrolls inside past three.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
-| `name` | string | — | Submits each picked tag's `value` under this name. |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |
 | `label` | node | — | Names the field. Give every TagInput one. |
-| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `info` | node | — | Text for an info tooltip beside the label. |
 | `caption` | node | — | Standing help under the field. A validation message takes its place. |
 | `placeholder` | string | `'Select or create a tag'` | Shown in the entry while there are no tags. |
 | `options` | arrayOf | — | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. With none, a person can still type new tags. The caller owns the list and adds what `onCreate` reports to it. |
+| `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
+| `info` | node | — | Text for an info tooltip beside the label. |
+| `maxLength` | number | — | The longest a new value can be. |
+| `maxTags` | number | — | The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so. |
+| `id` | string | — | — |
+| `name` | string | — | Submits each picked tag's `value` under this name. |
+| `className` | string | `''` | — |
+| `style` | object | — | — |
+| `data-agent-confirm` | string | — | What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good. |
+| **State**: how it is now | | | |
+| `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `value` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` with it. |
 | `defaultValue` | arrayOf | `[]` | The picked tags at first, uncontrolled. |
-| `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |
 | `disabled` | bool | `false` | Disables every tag and the entry. |
 | `readOnly` | bool | `false` | Shows the tags with no × and no entry, on the read-only fill. |
 | `invalid` | bool | `false` | Draws the error state and shows `errorMessage` under the field. |
 | `errorMessage` | node | — | Shown under the field, and announced, while `invalid` is set. |
-| `maxLength` | number | — | The longest a new value can be. |
-| `maxTags` | number | — | The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so. |
+| **Events**: what changes it | | | |
 | `onAdd` | func | — | `(tag)`: a tag was added, picked or created. |
 | `onCreate` | func | — | `({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves. After a rejection the tag is no longer in the value: the field shows it as not added, with a way to try again. |
 | `onRemove` | func | — | `(index, tag)`: a tag was removed. |
@@ -306,9 +300,6 @@ The tags take Tag's own tokens.
 | `onDelete` | func | — | `(value)`: an option was deleted from its "…" menu. Remove it from `options`; a picked tag made from it is removed with it. |
 | `onColorChange` | func | — | `(value, color)`: an option was given another of Tag's ten colors from its "…" menu. Store it on the option. |
 | `onReorder` | func | — | `(fromIndex, toIndex)`: an option was moved by its handle, by drag or by the keyboard. Both are places in `options`; move the option there. |
-| `className` | string | `''` | — |
-| `style` | object | — | — |
-| `data-agent-confirm` | string | — | What changing the tags does, when only a person may: an agent is refused on the field, its list and its option menu. Unset, an agent is still refused the menu's Delete, which removes the option for good. |
 
 ## Variants
 

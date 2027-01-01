@@ -20,26 +20,23 @@ Also asked as: notification, snackbar, success message, undo, temporary message,
 
 ## Usage
 
-Use `Flag` to confirm something that has already happened and needs no reply:
-saved, sent, copied. `open` and `onOpenChange` are yours; the component holds no
-state, and `onOpenChange` says why the flag is closing. `FlagGroup` positions a stack of them,
-and `useFlagQueue` keeps the newest on screen while older ones wait their turn.
+Use `Flag` for confirming something that already happened and needs no reply, such as saved, sent or copied.
 
-`appearance` alone decides the kind of flag and its controls. A **default flag**
-(`normal`) is for passive news a person can clear: the overlay surface, an `icon`
-that carries the meaning (a status icon name or an element such as an `Avatar`), the
-dismiss × and actions as links. A **bold flag** (`information`, `warning`, `error`,
-`success`) takes the appearance's bold fill, starts collapsed to its title, and
-opens its description and actions behind a chevron; its actions are buttons.
+Do: Use success for a saved session.
+Don't: Don't use error for good news.
+
+### Default and bold flags
+
+A **default flag** (`normal`) is for passive news a person can clear. It sits on the overlay surface, with actions as links. Its icon carries the meaning: a status icon or an element such as an `Avatar`.
+
+A **bold flag** (`information`, `warning`, `error`, `success`) fills with its appearance's color. It starts collapsed to its title, and a chevron opens the description and actions. Its actions are buttons.
 
 ### The dismiss rule
 
-- The × is on default flags only, never on bold. Escape on a focused default flag, or a swipe
-  toward the screen edge, closes it too.
-- A bold flag leaves when its action resolves it, or, for information and success,
-  when it times out. Warning and error never close themselves and offer a next action.
-- A `FlagGroup` never mixes dismissible and non-dismissible flags: a stack is all
-  default flags or all bold.
+- The × is on default flags only, never on bold.
+- Escape on a focused default flag closes it. So does a swipe toward the screen edge.
+- A bold flag leaves when its action resolves it. Information and success also time out.
+- Warning and error never close themselves and offer a next action.
 
 ### Appearance guidance
 
@@ -53,7 +50,7 @@ opens its description and actions behind a chevron; its actions are buttons.
 
 ### Sound
 
-A flag plays a sound as it lands: Error for an error flag, Notify for every other appearance, through the app's sound setting. Pass `sound={false}` where a flag should stay quiet, such as during a session.
+A flag plays a sound as it lands, through the app's sound setting. An error flag plays Error and every other appearance plays Notify. Turn it off where a flag should stay quiet, such as during a session.
 
 ## Motion
 
@@ -71,7 +68,7 @@ Flag reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For something the user must read or act on in the page flow, use `SectionMessage`.
+- For something people must read or act on in the page flow, use `SectionMessage`.
 - For a decision that blocks the task until answered, use `Modal`.
 - For help attached to a specific control, use `Tooltip` or `Popup`.
 
@@ -79,10 +76,7 @@ Flag reads these motion tokens and no literal duration or curve.
 
 ### Match the Flag appearance to the outcome. {#match-the-flag-appearance-to-the-outcome}
 
-Success for a finished action; error only when something failed.
-
-Do: Success appearance for a saved session.
-Don't: Error appearance on good news.
+Use success for a finished action. Use error only when something failed.
 
 ### Let a long Flag title or message wrap. {#let-a-long-flag-title-or-message-wrap}
 
@@ -90,62 +84,52 @@ A flag takes more lines and never ends in an ellipsis. Keep it short anyway, bec
 
 ### Keep routine news on the default flag. {#keep-routine-news-on-the-default-flag}
 
-A bold flag competes with the page; routine news stays quiet and can be cleared.
+A bold flag competes with the page. Routine news stays quiet and can be cleared.
 
-Do: Default flag for routine news.
-Don't: Bold fill on a routine confirmation.
+Do: Use the default flag for routine news.
+Don't: Don't put a routine confirmation on a bold fill.
 
 ### Say in a Flag what happened and what to do next. {#say-in-a-flag-what-happened-and-what-to-do-next}
 
-A title names the event; the description gives the next step.
+The title names the event. The description gives the next step.
 
-Do: Event in the title, next step below.
-Don't: A bare title with no next step.
+Do: Name the event in the title and give the next step below.
+Don't: Don't show a bare title with no next step.
 
 ### Show a background failure as an error Flag with Try again. {#show-a-background-failure-as-an-error-flag-with-try-again}
 
-When work fails out of sight, such as a sync or an autosave, use an error flag.
-It stays until the action resolves it and carries **Try again** as its action, so the person can
-retry without leaving what they are doing. A failure to load a view is not a
-flag: it takes the view's `EmptyState`.
+Use an error flag when work fails out of sight, such as a sync or an autosave. Give it **Try again** as its action. It stays until that resolves it, so people retry without leaving their task. A view that fails to load takes the view's `EmptyState`, not a flag.
 
-Do: Error flag with Try again; it stays until the action resolves it.
-Don't: A failure with no next action.
+Do: Give an error flag Try again, so it stays until resolved.
+Don't: Don't report a failure with no next action.
 
 ### Never put required information only in a flag. {#never-put-required-information-only-in-a-flag}
 
-The user can dismiss a flag before reading it, and that takes the only copy
-with it. A rejected form submit stays on the form, in a danger `SectionMessage`
-at the top with an error on each field.
+People can dismiss a flag before reading it, and the only copy goes with it. Keep a rejected form submit on the form. Show a danger `SectionMessage` at the top and an error on each field.
 
 ### Turn off Flag autohide only when the person must act. {#turn-off-flag-autohide-only-when-the-person-must-act}
 
-With `autohide={false}`, or `delay={0}`, a default flag waits for its ×, over whatever is under it. Something to read again belongs on the page or in the Inbox. See [Notifications](?path=/docs/patterns-notifications--docs).
+With `autohide={false}` or `delay={0}`, a default flag waits for its ×, over whatever is under it. Put something to read again on the page or in the Inbox. See [Notifications](?path=/docs/patterns-notifications--docs).
 
 ### Do not mix dismissible and non-dismissible flags in one stack. {#do-not-mix-dismissible-and-non-dismissible-flags-in-one-stack}
 
-The × is on default flags only, so a stack is all default flags or all bold.
+The × is on default flags only, so a `FlagGroup` stack is all default flags or all bold.
 
 ## Accessibility
 
-- **Only warning and error interrupt.** Those two are read out at once. Every other
-  appearance waits for the screen reader to finish what it is saying. A flag's title and
-  description are read once, as one message, and flags that arrive together are read together.
-- **The keyboard reaches a flag.** F6 moves focus to the newest flag, and F6 again goes back.
-  Escape closes a focused default flag; focus then moves to the next flag, or back. It goes back
-  when the whole group leaves the page too. If the place it came from is gone, or isn't the right
-  one, `FlagGroup`'s `finalFocus` says where, as the group leaves.
-- **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give
-  each group its own `aria-label` when a page has two. A `static` group is a named group instead.
-- **The timeout is a timing limit.** Content that disappears on its own has to
-  be dismissible or extendable to satisfy WCAG's timing rule. The ×
-  is what does that on a default flag; a bold flag that times out is information or
-  success, and one that does not is warning or error, which offer an action.
-- **The dismiss button is the shared `CloseButton`** on a default flag's surface, with an `aria-hidden` ×. The × and its focus ring are at least 3:1 on that surface.
-- **The appearance icon is decorative.** It is `aria-hidden`, so the title beside it
-  carries the meaning; the color and icon should never carry it alone.
-- **The chevron reports its state.** It sets `aria-expanded`, so a screen reader
-  hears whether a bold flag is expanded or collapsed.
+| Key | Result |
+| --- | --- |
+| `F6` | Moves focus to the newest flag. Pressed again, it goes back. |
+| `Escape` | Closes a focused default flag. Focus moves to the next flag, or back. |
+
+- **Focus returns.** It also goes back when the whole group leaves the page. If the earlier place is gone or wrong, `FlagGroup`'s `finalFocus` says where, as the group leaves.
+- **Only warning and error interrupt.** Screen readers read those two at once. Other appearances wait for the current speech to finish.
+- **Read once.** A flag's title and description are read as one message. Flags that arrive together are read together.
+- **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give each group its own `aria-label` when a page has two. A `static` group is a named group instead.
+- **The timeout is a timing limit.** WCAG requires content that disappears on its own to be dismissible or extendable. The × does that on a default flag. A bold flag that times out is information or success. Warning and error stay and offer an action.
+- **Dismiss is the shared `CloseButton`** with an `aria-hidden` ×. The × and its focus ring are at least 3:1 on the default flag's surface.
+- **The appearance icon is decorative.** It is `aria-hidden`, so the title carries the meaning. Never rely on color and icon alone.
+- **The chevron reports its state.** It sets `aria-expanded`, so screen readers hear whether a bold flag is open.
 
 ## Related
 
@@ -156,13 +140,13 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 
 ## Parts
 
-1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph, always a filled shape. Decorative.
-2. **Title.** What happened, in a few words, in `--heading-xs` whatever level the page around it is at.
+1. **Icon.** A default flag shows its `icon`, the information icon unless set. A bold flag shows its appearance's filled glyph. Decorative.
+2. **Title.** What happened, in a few words. It keeps one small heading size at any page level.
 3. **Timestamp.** Optional, subtle, after the title.
 4. **Description.** Keep it to one line; longer text wraps.
-5. **Actions.** At most two, under the description: links on a default flag, compact `Button`s on a bold one, whose words start on the description's edge while the hover fill hangs outside it; an action with an `href` navigates either way.
-6. **Expand toggle.** Only on a bold flag that has a description or actions; it starts collapsed to its title.
-7. **Dismiss.** The shared `CloseButton`, named "Dismiss flag", on default flags only.
+5. **Actions.** At most two, under the description: links on a default flag, compact buttons on a bold one. A button's words align with the description, and its hover fill hangs outside. An action with an `href` navigates on both.
+6. **Expand toggle.** A chevron on the title's line, in the inverse icon color. Only on a bold flag with a description or actions; the flag starts collapsed.
+7. **Dismiss.** The shared `CloseButton`, last in the row and named "Dismiss flag", on default flags only.
 
 ### States
 
@@ -175,9 +159,26 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | Disabled | Not supported. |
 | Expanded | A bold flag shows its description and actions; collapsed, only the title. |
 | Autohide | Normal, information and success close after `delay` (default 8000 ms, `FLAG_AUTO_CLOSE_MS`; keep any `delay` at that or longer); warning and error never close themselves. |
+| Timed | A countdown bar caps the top and the corners step down. |
 | Paused | The wait holds for the whole group while one flag is hovered or has keyboard focus, and while the window or tab is away; a countdown bar dims. |
 | Action working | While an action's promise runs, the wait holds and pressing the action again does nothing; a bold flag's Button shows its spinner. |
 | Dismissed | The flag leaves the stack. |
+
+## Setup
+
+```jsx
+import { Flag, FlagGroup } from '@/components';
+
+<FlagGroup>
+    <Flag appearance="success" title="Session saved" open={isSaved} onOpenChange={() => setIsSaved(false)} />
+</FlagGroup>
+```
+
+- You own `open` and `onOpenChange`; the flag holds no open state. `onOpenChange` says why it is closing.
+- `FlagGroup` positions a stack. `useFlagQueue` keeps the newest flags on screen while older ones wait.
+- `appearance` alone decides the kind of flag and its controls.
+- `timer` adds the countdown bar. Put Undo first, and commit the change in `onOpenChange` or when the person leaves the page.
+- `sound={false}` keeps a flag quiet.
 
 ### Tokens
 
@@ -202,43 +203,46 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 
 ## Examples
 
-- **Normal** (Appearance). The default flag: the overlay surface, an icon that carries the meaning, always the dismiss ×, actions as links. It closes itself after 8 seconds.
-- **Information** (Appearance). Bold, on the dark neutral fill. It starts collapsed to its title; the chevron opens the description.
-- **Success** (Appearance). Bold, on the success fill. It closes itself after 8 seconds.
-- **Warning** (Appearance). Bold, on the warning fill with its own dark text. It never closes itself and offers a next action.
-- **Error** (Appearance). Bold, on the danger fill. It never closes itself and offers a next action.
-- **Background failure** (Appearance). Work that fails out of sight, such as a sync, stays until Try again resolves it.
-- **Bold controls** (Appearance). The chevron takes the inverse icon and sits on the title's line; actions are buttons whose words start on the description's edge.
-- **Undo with a timer** (Behavior). `timer` adds a countdown bar as the top cap and steps the corners down. Undo is the first action; the change commits in `onOpenChange`, or when the person leaves the page. Hover or keyboard focus on any flag pauses the wait for the whole group, and the bar dims while it is paused.
-- **Dismiss** (Behavior). The shared CloseButton, last in a default flag's row. A bold flag has none.
-- **Overflow** (Behavior). Wrap: a title and a message longer than the flag take more lines and never end in an ellipsis; the dismiss button keeps its place.
-- **Rest** (State). The flag on the overlay surface with its title and Dismiss.
+- **Normal** (Appearance). Use the default flag for passive news; it closes itself after 8 seconds.
+- **Information** (Appearance). Use the dark neutral bold flag for something worth knowing.
+- **Success** (Appearance). Use the success fill for a finished action; it closes itself after 8 seconds.
+- **Warning** (Appearance). Use the warning fill for something to check; it stays and offers a next action.
+- **Error** (Appearance). Use the danger fill for a failure; it stays and offers a next action.
+- **Background failure** (Appearance). Use it when work fails out of sight, such as a sync; it stays until Try again resolves it.
+- **Bold controls** (Appearance). Bold flags put a chevron on the title's line and show their actions as buttons.
+- **Undo with a timer** (Behavior). Use a countdown bar when people have a limited time to undo.
+- **Dismiss** (Behavior). Use the × to clear a default flag; a bold flag has none.
+- **Overflow** (Behavior). A long title or message wraps without an ellipsis, and the × keeps its place.
+- **Rest** (State). A default flag before anyone points at it or focuses it.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id set on the flag surface. |
+| **Options**: what you set | | | |
 | `appearance` | enum | — | `normal` (default), `information`, `warning`, `error` or `success`. |
 | `title` | node (required) | — | What happened, in a few words. |
 | `children` | node | — | An optional description under the title. |
-| `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. While `onClick`'s promise runs, the flag waits and another press does nothing. `data-agent-confirm` says what an action does when only a person may press it. |
 | `icon` | string or node | — | The default flag's leading icon: a status icon name, or an element such as an Avatar. Unset, the information icon in the subtle icon color. Ignored on a bold flag, which shows its appearance's icon. |
-| `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |
-| `open` | bool | `true` | Whether the flag is open. Defaults to true; false closes it. |
-| `onOpenChange` | func | — | Called with `(open, details)` when the flag asks to close. `open` is `false`, and `details` is ui-sdk's: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. |
+| `actions` | arrayOf | — | Actions under the description, in the order given, at most two. Links on a default flag, buttons on a bold one. An action with an `href` is a link on both; a bold flag draws it as a button. While `onClick`'s promise runs, the flag waits and another press does nothing. `data-agent-confirm` says what an action does when only a person may press it. |
 | `delay` | number | — | How long it stays before closing itself, in ms. `FLAG_AUTO_CLOSE_MS` by default; keep it at that or more so a slow reader is not cut off. |
 | `autohide` | bool | — | Close itself after `delay`. Defaults to true for normal, information and success; warning and error never close themselves. |
 | `timer` | bool | — | Draws a 4 px countdown bar as the flag's top cap, emptying over `delay`, and steps the corners from 12 to 4. For a timed action such as Undo: the first action undoes, `onOpenChange` commits. The bar and the wait pause together. |
-| `className` | string | — | Extra class on the flag surface. |
 | `headerClass` | string | — | Extra class on the header row that holds the title and timestamp. |
 | `bodyClass` | string | — | Extra class on the description container. |
 | `timestamp` | node | — | Small text beside the title, such as "11 mins ago". |
 | `sound` | string or enum | — | The sound token it plays as it lands, through the app's sound setting, or `false` for none. Unset, an `error` flag plays `error` and every other appearance plays `notify`. Pass `false` when a flag should stay quiet, such as during a session. |
 | `reducedMotion` | bool | — | Hold reduced motion on or off for this flag. Unset, it follows its FlagGroup, then the person's setting. |
 | `staggerDelayMs` | number | — | Optional entrance stagger delay in ms when arriving as part of a burst. |
-| `onExited` | func | — | Called once the leaving flag's exit animation finishes and it unmounts. |
+| `id` | string | — | Id set on the flag surface. |
+| `className` | string | — | Extra class on the flag surface. |
 | `style` | object | — | Inline styles applied to the flag surface. |
+| **State**: how it is now | | | |
+| `defaultExpanded` | bool | — | Whether a bold flag starts expanded. |
+| `open` | bool | `true` | Whether the flag is open. Defaults to true; false closes it. |
+| **Events**: what changes it | | | |
+| `onOpenChange` | func | — | Called with `(open, details)` when the flag asks to close. `open` is `false`, and `details` is ui-sdk's: `reason` is `close-press`, `escape-key`, `swipe`, `timeout` or, for an agent, `imperative`. The caller sets `open` to false. |
+| `onExited` | func | — | Called once the leaving flag's exit animation finishes and it unmounts. |
 
 ## Variants
 

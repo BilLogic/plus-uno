@@ -32,13 +32,14 @@ import { StudentsTable } from '@/storybook-docs/lib/view-bar.jsx';
 import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Containers/Page',
     id: 'components-containers-page',
     component: Page,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Page, {
         children: { table: { disable: true } },
         style: { table: { disable: true } },
         as: { table: { disable: true } },
@@ -50,7 +51,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' },
         },
-    },
+    }),
 };
 
 export const Overview = () => (

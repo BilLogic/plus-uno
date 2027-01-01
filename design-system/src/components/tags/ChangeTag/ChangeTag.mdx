@@ -42,8 +42,7 @@ export const figmaMeta = {
 <Meta of={ChangeTagStories} tags={['dev']} />
 
 <Title />
-Change over time, such as "▲ 3 vs last week": a caret says up or down, the
-tone follows which way is good, and the change is spoken in words.
+A change tag shows change over time, such as "▲ 3 vs last week". A caret says up or down, and the tone says which way is good.
 
 <DocsTabs of={ChangeTagStories}>
 
@@ -60,13 +59,13 @@ tone follows which way is good, and the change is spoken in words.
 
 ## Appearance
 
-<ComponentExample of={ChangeTagStories.Overview} title="Direction and tone" description={<>The sign of <code>value</code> sets the caret; <code>goodDirection</code> sets the tone. Sessions held going up is success, no-shows going up is danger, hours tutored stays neutral.</>} />
+<ComponentExample of={ChangeTagStories.Overview} title="Direction and tone" description={<>Use <code>value</code> to set the caret and <code>goodDirection</code> to set the tone.</>} />
 
-<ComponentExample of={ChangeTagStories.Formats} title="Formats" description="A count, a percent or points. The caret says the direction, so there is no plus or minus." />
+<ComponentExample of={ChangeTagStories.Formats} title="Formats" description="Show a count, a percent or points; the caret gives direction, so there is no plus or minus." />
 
-<ComponentExample of={ChangeTagStories.NoChangeAndNoData} title="No change and no data" description={<>Zero is a dash in the box. <code>null</code> says "No data" with no box, so a missing number can't be read as no change.</>} />
+<ComponentExample of={ChangeTagStories.NoChangeAndNoData} title="No change and no data" description={<>Zero shows a dash in the box, and <code>null</code> says "No data" with no box.</>} />
 
-<ComponentExample of={ChangeTagStories.CustomIcon} title="Custom icon" description={<>Pass <code>iconBefore</code> to replace the caret. The value then shows its plus or minus, since another icon may not say up or down. No change keeps its dash.</>} />
+<ComponentExample of={ChangeTagStories.CustomIcon} title="Custom icon" description={<>Pass <code>iconBefore</code> to replace the caret; the value then shows plus or minus, and no change keeps its dash.</>} />
 
 </div>
 
@@ -74,9 +73,9 @@ tone follows which way is good, and the change is spoken in words.
 
 ## Size and layout
 
-<ComponentExample of={ChangeTagStories.Styles} title="Tones" description="Every tone, 16 tall. The comparison sits after the box, outside its fill." />
+<ComponentExample of={ChangeTagStories.Styles} title="Tones" description="Every tone is 16 tall, with the comparison after the box, outside its fill." />
 
-<ComponentExample of={ChangeTagStories.CaretAndNumber} title="Caret and number" description="The caret is about as wide as a digit and level with the number, with about the same space at both ends. A number with no % has a little more after it." />
+<ComponentExample of={ChangeTagStories.CaretAndNumber} title="Caret and number" description="The caret is about a digit wide and level with the number, with about equal space at both ends, slightly more after a number with no %." />
 
 </div>
 
@@ -84,7 +83,7 @@ tone follows which way is good, and the change is spoken in words.
 
 ## Behavior
 
-<ComponentExample of={ChangeTagStories.ValueChange} title="A new value" description="A new value fades in while the box's color moves to its new tone. Reduced motion makes both instant." />
+<ComponentExample of={ChangeTagStories.ValueChange} title="A new value" description="A new value fades in as the box changes tone, and reduced motion makes both instant." />
 
 </div>
 
@@ -92,13 +91,9 @@ tone follows which way is good, and the change is spoken in words.
 
 ## State
 
-<ComponentExample of={ChangeTagStories.Rest} title="Rest" description="The only state: a filled box with a caret and a value." />
+<ComponentExample of={ChangeTagStories.Rest} title="Rest" description="This is the only state: a filled box with a caret and a value." />
 
-<ComponentExample of={ChangeTagStories.Disabled} title="Disabled" description="Never dimmed." />
-
-### Hover, press and focus
-
-- **Focused.** Not in the tab order.
+<ComponentExample of={ChangeTagStories.Disabled} title="Disabled" description="A change tag is never dimmed." />
 
 </div>
 
@@ -125,66 +120,22 @@ tone follows which way is good, and the change is spoken in words.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `ChangeTag` beside a number to say how it moved since the last period: in
-a card header, a table cell or a chart tooltip. For the number itself, use plain text.
+```jsx
+import { ChangeTag } from '@/components';
 
-### Good direction
+<ChangeTag value={-12} format="percent" goodDirection="down" comparison="vs last week" />
+```
 
-`goodDirection` says which way is good for this metric. The tone follows from
-it, never from the caret alone.
-
-<DocsTable>
-<thead>
-<tr><th>Good direction</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Up</td><td>More is better: sessions held, reflections completed. Up is success, down is danger.</td></tr>
-<tr><td>Down</td><td>Less is better: no-shows, absences, missed reflections. Down is success, up is danger.</td></tr>
-<tr><td>None</td><td>The change has no value judgment: hours tutored, students assigned. Neutral either way.</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a count on its own, use `CountTag`.
-- For the condition something is in, use `StatusTag`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Caret.** Up or down, from the sign of `value`. Zero draws a dash alone. `iconBefore` replaces the caret and brings the plus or minus back.
-2. **Value.** The amount with no sign: "3", "12%", "4.5 pts". "No data", with no box, when there is nothing to compare. An amount that rounds to 0 still shows its direction: 0.04 draws "▲ 0" and says "Up 0".
-3. **Box.** A filled ground in the tone, with an inset border so the height stays exact.
-4. **Comparison.** Optional, such as "vs last week", in subtle text after the box.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The only state. The tone (neutral, success, danger) comes from the sign and `goodDirection`.</td></tr>
-<tr><td>Hovered, pressed</td><td>None. It is a label, not a control.</td></tr>
-<tr><td>Focused</td><td>None. It is not in the tab order.</td></tr>
-<tr><td>Disabled</td><td>None. A label is never dimmed.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -205,6 +156,92 @@ it, never from the caret alone.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `ChangeTag` beside a number to say how it moved since the last period. It fits a card header, a table cell or a chart tooltip. For the number itself, use plain text.
+
+<DoDontPair
+    doExample={<FigureRow><span>No-shows</span><ChangeTag value={2} goodDirection="down" comparison="vs last week" /></FigureRow>}
+    doCaption="Show more no-shows as danger."
+    dontExample={<FigureRow><span>No-shows</span><ChangeTag value={2} goodDirection="up" comparison="vs last week" /></FigureRow>}
+    dontCaption="Don't show more no-shows as success."
+/>
+
+### Good direction
+
+`goodDirection` says which way is good for this metric. The tone follows from it, never from the caret alone.
+
+<DocsTable>
+<thead>
+<tr><th>Good direction</th><th>When to use</th></tr>
+</thead>
+<tbody>
+<tr><td>Up</td><td>More is better: sessions held, reflections completed. Up is success, down is danger.</td></tr>
+<tr><td>Down</td><td>Less is better: no-shows, absences, missed reflections. Down is success, up is danger.</td></tr>
+<tr><td>None</td><td>The change has no value judgment: hours tutored, students assigned. Neutral either way.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Caret.** Up or down, from the sign of `value`. Zero draws a dash alone. `iconBefore` replaces the caret and brings the plus or minus back.
+2. **Value.** The amount with no sign: "3", "12%", "4.5 pts". "No data", with no box, when there is nothing to compare. An amount that rounds to 0 still shows its direction: 0.04 draws "▲ 0" and says "Up 0".
+3. **Box.** A filled ground in the tone, with an inset border so the height stays exact.
+4. **Comparison.** Optional, such as "vs last week", in subtle text after the box.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The only state. The tone (neutral, success, danger) comes from the sign and `goodDirection`.</td></tr>
+<tr><td>Hovered, pressed</td><td>None. It is a label, not a control.</td></tr>
+<tr><td>Focused</td><td>None. It is not in the tab order.</td></tr>
+<tr><td>Disabled</td><td>None. A label is never dimmed.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A count on its own</td><td><code>CountTag</code></td></tr>
+<tr><td>The condition something is in</td><td><code>StatusTag</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -215,22 +252,15 @@ it, never from the caret alone.
 
 Pass the signed change as a number and set `goodDirection` once per metric. When less is better, up is bad: say so with `goodDirection="down"`.
 
-<DoDontPair
-    doExample={<FigureRow><span>No-shows</span><ChangeTag value={2} goodDirection="down" comparison="vs last week" /></FigureRow>}
-    doCaption="More no-shows reads as danger."
-    dontExample={<FigureRow><span>No-shows</span><ChangeTag value={2} goodDirection="up" comparison="vs last week" /></FigureRow>}
-    dontCaption="More no-shows reads as success."
-/>
-
 ### Keep a change with no value judgment neutral.
 
 Not every change is good or bad. Leave `goodDirection` at `none` for those.
 
 <DoDontPair
     doExample={<FigureRow><span>Hours tutored</span><ChangeTag value={6} comparison="vs last week" /></FigureRow>}
-    doCaption="Neutral: more hours is neither good nor bad."
+    doCaption="Keep it neutral; more hours is neither good nor bad."
     dontExample={<FigureRow><span>Hours tutored</span><ChangeTag value={6} goodDirection="up" comparison="vs last week" /></FigureRow>}
-    dontCaption="Success implies a judgment nobody made."
+    dontCaption="Don't show success; it implies a judgment nobody made."
 />
 
 ### Never make a change tag a button.
@@ -261,14 +291,10 @@ It renders a `span` with no role and no click handler: `onClick`, `role` and
 
 ## Accessibility
 
-- **The change is spoken in words.** A screen reader hears "Up 3 vs last
-  week" or "Down 12% vs last month"; the visible box and comparison are
-  `aria-hidden`, so nothing is read twice.
-- **Color never carries it alone.** The caret points up or down, and an icon in
-  its place brings the plus or minus back; the tone only reinforces it.
+- **Spoken in words.** A screen reader hears "Up 3 vs last week" or "Down 12% vs last month". The visible box and comparison are `aria-hidden`, so nothing is read twice.
+- **Not color alone.** The caret points up or down, and the tone only reinforces it. A custom icon brings the plus or minus back.
 - **Not a control.** No role, no tab stop, no click handler.
-- **Reduced motion.** The fade and the color change read the motion duration
-  tokens, which drop to 0ms when reduced motion is on.
+- **Reduced motion.** The fade and color change use motion duration tokens, which drop to 0ms when reduced motion is on.
 
 </div>
 
@@ -278,6 +304,7 @@ It renders a `span` with no role and no click handler: `onClick`, `role` and
 
 - `Sparkline`: use when showing the shape of a trend beside a metric and its `ChangeTag`.
 - `CountTag`: use when showing an absolute count rather than a delta.
+
 
 </div>
 

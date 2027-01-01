@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import TimeInput from './TimeInput';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Time input',
     component: TimeInput,
     tags: ['!dev', '!autodocs'],
     parameters: { docs: { description: { component: 'A time typed one part at a time, on the clock the locale uses.' } } },
-    argTypes: {
+    argTypes: groupArgTypes(TimeInput, {
         label: { control: 'text', table: { category: 'Content' } },
         caption: { control: 'text', table: { category: 'Content' } },
         errorMessage: { control: 'text', table: { category: 'Content' } },
@@ -31,7 +32,7 @@ export default {
         warningMessage: { control: false, table: { disable: true, category: 'Development' } },
         successMessage: { control: false, table: { disable: true, category: 'Development' } },
         style: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const frame = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', maxWidth: 'var(--panel-max-width)' };

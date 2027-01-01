@@ -20,17 +20,14 @@ Also asked as: lozenge, pill, state label, status.
 
 ## Usage
 
-Use `StatusTag` for the condition something is in when that condition can change:
-completed, needs review, missed, in progress. It is the same component whether
-the system calculated the state or a person set it.
+Use `StatusTag` for the condition something is in when that condition can change: completed, needs review, missed, in progress. It is the same component whether the system calculated the state or a person set it.
 
-Give it a `menu` where a person changes the status in place: attendance,
-engagement or a workflow status in a row. The tag becomes the trigger of a
-`DropdownMenu` and the rows are Status tags, each in a `ButtonItem`, with the current one `isSelected`.
-Leave `menu` off where nobody changes the status there.
+Do: Use success for a finished thing.
+Don't: Don't use danger on a finished thing.
 
-Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
-`spacing="spacious"` (`32`) beside a heading.
+Give it a `menu` where a person changes the status in place, such as attendance, engagement or workflow status in a row. The tag becomes the trigger of a `DropdownMenu`. The rows are Status tags, each in a `ButtonItem`, with the current one `isSelected`. Leave `menu` off where nobody changes the status there.
+
+A `material` takes the appearance color and the material edge. There is no brand material, because brand is not a status. There is no neutral material, so colored tags keep their meaning.
 
 ### Appearance guidance
 
@@ -56,19 +53,14 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 
 ### Match the appearance to the meaning. {#match-the-appearance-to-the-meaning}
 
-Color carries the verdict, so success never labels a problem. Each appearance
-means one thing (see the guidance above). There is no color prop; a category
-with a color is a `Tag`.
-
-Do: Success for a finished thing.
-Don't: Danger on a finished thing.
+Color carries the verdict, so success never labels a problem. Each appearance means one thing, as listed under Usage. There is no color prop; a category with a color is a `Tag`.
 
 ### Keep labels to one or two words. {#keep-labels-to-one-or-two-words}
 
 A status is read at a glance; a sentence belongs in the row text.
 
-Do: On track.
-Don't: A sentence in the tag.
+Do: Keep the label short, like On track.
+Don't: Don't put a sentence in the tag.
 
 ### Let a label longer than `maxWidth` end in an ellipsis with a Tooltip. {#let-a-label-longer-than-maxwidth-end-in-an-ellipsis-with-a-tooltip}
 
@@ -78,65 +70,56 @@ The Tooltip is on only while the label is clipped. See [Overflow](?path=/docs/pa
 
 Two statuses on one object force people to decide which is true.
 
-Do: One status per row.
-Don't: Two competing statuses.
+Do: Show one status per row.
+Don't: Don't show two competing statuses.
 
 ### Nest a count instead of placing one beside it. {#nest-a-count-instead-of-placing-one-beside-it}
 
-Do: One label; the number reads as part of it.
-Don't: Two labels that read as unrelated.
+A nested count reads as part of its status.
+
+Do: Nest the number so it reads as one label.
+Don't: Don't place two labels that read as unrelated.
 
 ### Give the metric its own appearance when it means something else. {#give-the-metric-its-own-appearance-when-it-means-something-else}
 
-`trailingMetricAppearance` defaults to the Status tag's own appearance. Set it
-only when the number carries a different meaning from the status, such as a
-success status with a danger count of failures.
+`trailingMetricAppearance` defaults to the Status tag's own appearance. Set it only when the number means something else. For example, a success status can carry a danger count of failures.
 
 ### Add a menu where the status changes in place. {#add-a-menu-where-the-status-changes-in-place}
 
-A row full of `Select` fields is heavy for a value a person mostly reads and
-sometimes flips. Give the tag a `menu` there. Elsewhere, leave it a label.
+A row full of `Select` fields is heavy for a value a person mostly reads and sometimes flips. Give the tag a `menu` there. Elsewhere, leave it a label.
 
-Do: A menu where the status is flipped in the row.
-Don't: A menu that only reads is a Popup.
+Do: Add a menu where people flip the status in the row.
+Don't: Don't use a menu to only show text; use Popup.
 
 ### List the other statuses, each one a row. {#list-the-other-statuses-each-one-a-row}
 
-Each row is a Status tag in its own appearance, wrapped in a `ButtonItem`, with the
-same wording as the tag it stands for. The current one is `isSelected`. Picking one
-closes the menu.
+Each row is a Status tag in its own appearance, wrapped in a `ButtonItem`. Use the same wording as the tag it stands for. The current one is `isSelected`. Picking one closes the menu.
 
 ### Name the tag by field, record and status. {#name-the-tag-by-field-record-and-status}
 
-Do: A name with the field, the record and the status.
-Don't: A name that does not say which field or record.
+People then know which value they are changing.
+
+Do: Name the field, the record and the status.
+Don't: Don't leave out which field or record it is.
 
 ### Use spacious beside buttons. {#use-spacious-beside-buttons}
 
-Use `spacing="spacious"` so the heights line up with the buttons around the
-tag, and `default` in table rows and lists.
+Use `spacing="spacious"` (`32`) beside buttons or a heading, so heights line up. Use `spacing="default"` (`20`) in rows, lists, tables and sentences.
 
 ## Accessibility
 
-- **Read as its text.** Without a `menu`, a Status tag is a `span` with no role, so a screen reader
-  announces its text and nothing suggests it can be pressed. An `onClick` is
-  dropped with a development warning.
-- **A button with a menu.** With a `menu` it is a `button` with `aria-haspopup="menu"`
-  and `aria-expanded`. Its name is the `aria-label`, "field, record: status", so
-  a truncated label stays readable through the name and the menu. The name
-  contains the status on the tag. A label that leaves the status out is led by it.
-- **Keyboard.** Enter, Space and ArrowDown open the menu, arrows move through the
-  rows, and Escape closes it and returns focus to the tag.
-- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
-  `aria-disabled`, so picking a status by keyboard leaves focus on the tag.
-- **Not a tab stop, unless truncated.** When the label is clipped, the Status tag
-  takes focus so a keyboard user can reach the tooltip holding the full text;
-  pointer users get the same tooltip on hover. The full text is always in the
-  DOM, so a screen reader hears all of it.
-- **Not color alone.** A state can add `iconBefore` where color alone is
-  not enough. Icons are decorative and hidden from assistive technology.
-- **An edge on any surface.** The inset border keeps a pale fill visible
-  on white and on gray; in forced-colors mode it becomes a real border.
+| Key | Result |
+| --- | --- |
+| Enter, Space, ArrowDown | Open the menu. |
+| Arrow keys | Move through the rows. |
+| Escape | Closes the menu and returns focus to the tag. |
+
+- **Read as its text.** Without a `menu`, the tag is a `span` with no role. A screen reader announces its text, and nothing suggests it can be pressed. An `onClick` is dropped with a development warning.
+- **A button with a menu.** With a `menu` it is a `button` with `aria-haspopup="menu"` and `aria-expanded`. Its name is the `aria-label`, "field, record: status", so a truncated label stays readable through the name and menu. The name contains the status on the tag. A label that leaves the status out is led by it.
+- **Focus while saving.** With `isLoading` the tag carries `aria-busy` and `aria-disabled`, so a keyboard pick leaves focus on the tag.
+- **Truncated labels.** A clipped tag takes focus so keyboard users can reach the tooltip with the full text. Pointer users get the same tooltip on hover. The full text stays in the DOM, so screen readers hear all of it.
+- **Not color alone.** Add `iconBefore` where color alone is not enough. Icons are decorative and hidden from assistive technology.
+- **Edge.** The inset border keeps a pale fill visible on white and gray. In forced-colors mode it becomes a real border.
 
 ## Related
 
@@ -153,18 +136,26 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 2. **Label.** The condition, in a word or two. Past `maxWidth` it ends in an ellipsis and the full text is a tooltip.
 3. **Trailing metric.** Optional: a 16 `CountTag` nested inside, with its own appearance when it means something else.
 4. **Fill.** The appearance's tinted ground with its words and an inset edge one step darker.
-5. **Angle.** With a `menu` only: `angle-down`, and `angle-up` while the menu is open.
+5. **Angle.** With a `menu` only: `angle-down`, and `angle-up` while the menu is open. The tag keeps its box and tone, with equal padding on both sides.
 
 ### States
 
 | State | What changes |
 | --- | --- |
 | Rest | Without a menu, the only state: a label for the condition something is in. |
-| Hovered, pressed | Without a menu, none: it is a label. With a menu, the tone's hovered and pressed backgrounds. |
+| Hovered, pressed | Without a menu, none: it is a label. With a menu, the tone's hovered and pressed backgrounds. The edge does not change. |
 | Focused | Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring. |
 | Open | With a menu only: drawn selected, on the pressed background, with the angle up. |
-| Loading | With a menu only: the content is hidden at `opacity: 0`, keeping its width, with one spinner centered over it. |
-| Disabled | Without a menu, none: a label is never dimmed. With a menu, the disabled background and text, with no opacity. |
+| Loading | With a menu only: the content is hidden at `opacity: 0`, keeping its width, with one spinner centered over it. It keeps focus, and pressing it does nothing. |
+| Disabled | Without a menu, none: a label is never dimmed. With a menu, the disabled background and text, with no opacity. The edge does not change. |
+
+## Setup
+
+```jsx
+import { StatusTag } from '@/components';
+
+<StatusTag appearance="success">Completed</StatusTag>
+```
 
 ### Tokens
 
@@ -192,45 +183,48 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 
 ## Examples
 
-- **Appearances** (Appearance). Six appearances, each with a meaning, at default and spacious spacing: a tinted fill, its text color and an inset border one step darker.
-- **Icon before** (Appearance). `iconBefore` adds one icon before the label, in the text color.
-- **Trailing metric** (Appearance). `trailingMetric` nests a 16 Count tag of the same appearance; a count of 0 is hidden.
-- **Trailing metric appearance** (Appearance). `trailingMetricAppearance` sets the count's own appearance, which otherwise follows the Status tag.
-- **Colored material** (Appearance). `material` (`bold` or `subtle`) gives a colored status a material fill in its appearance color and the material edge, over a picture or a material surface. There is no brand or neutral material: brand is not a status, and neutral stays uncolored so colored tags keep their meaning.
-- **Narrow container** (Size and layout). In a column narrower than 200 the Status tag clamps to the column and truncates the same way.
-- **Overflow** (Behavior). Past `maxWidth` (200) the label ends in an ellipsis, and the full text shows in a tooltip on hover and on keyboard focus.
-- **A label has no click** (Behavior). Without a `menu`, an `onClick` passed to a Status tag is dropped with a development warning.
-- **Menu trigger** (With a menu). `menu` takes the rows, Status tags in `ButtonItem`s, and the tag becomes a button that opens them. It keeps its box and tone and adds an `angle-down` glyph, 12 on default spacing and 16 on spacious, with equal padding on both sides.
-- **Picking a status** (With a menu). A row closes the menu. The app updates the tag's text, appearance and accessible name from the pick.
-- **Rest** (With a menu). The tone's fill and the angle down, in the tab order.
-- **Open** (With a menu). The menu lists the statuses with the current one checked. The tag is drawn selected, on the pressed background, and the angle points up.
-- **Loading** (With a menu). `isLoading` hides the content at `opacity: 0` so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.
-- **Disabled** (With a menu). `disabled` uses the disabled background and text, with no opacity fade. The edge does not change.
-- **Keyboard** (With a menu). Enter, Space and ArrowDown open the menu. Escape closes it and returns focus to the tag.
+- **Appearances** (Appearance). Pick one of six appearances by meaning, each a tinted fill with text color and a darker inset border, at default or spacious spacing.
+- **Icon before** (Appearance). Use `iconBefore` to add one icon before the label, in the text color.
+- **Trailing metric** (Appearance). Use `trailingMetric` to nest a 16 Count tag of the same appearance; a count of 0 is hidden.
+- **Trailing metric appearance** (Appearance). Use `trailingMetricAppearance` when the count needs its own appearance.
+- **Colored material** (Appearance). Use `material` (`bold` or `subtle`) for a colored status over a picture or material surface.
+- **Narrow container** (Size and layout). In a column narrower than 200, the tag clamps to the column and truncates the same way.
+- **Overflow** (Behavior). Past `maxWidth` (200) the label ends in an ellipsis, with the full text in a tooltip on hover and keyboard focus.
+- **A label has no click** (Behavior). Without a `menu`, a passed `onClick` is dropped with a development warning.
+- **Menu trigger** (With a menu). Use `menu` to turn the tag into a button that opens other statuses.
+- **Picking a status** (With a menu). A row closes the menu, and the app updates the tag's text, appearance and accessible name.
+- **Rest** (With a menu). The tag shows its tone fill and an angle down, and sits in the tab order.
+- **Open** (With a menu). The menu lists statuses with the current one checked, and the tag is drawn selected.
+- **Loading** (With a menu). Use `isLoading` while a change saves; a spinner covers the content and presses do nothing.
+- **Disabled** (With a menu). Use `disabled` for the disabled background and text, with no opacity fade.
+- **Keyboard** (With a menu). Enter, Space and ArrowDown open the menu, and Escape closes it and returns focus.
 - **Accessible name** (With a menu). Name it `aria-label="&lt;field&gt;, &lt;record&gt;: &lt;status&gt;"`, such as "Attendance, Ana Ruiz: Present".
-- **Rest** (State). The only state: a filled label for the condition something is in.
-- **Disabled** (State). Never dimmed.
+- **Rest** (State). Without a menu this is the only state, a filled label for a condition.
+- **Disabled** (State). A label is never dimmed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `children` | node (required) | — | The status text, as people say it: "Needs review", "Due tomorrow". |
+| **Options**: what you set | | | |
 | `appearance` | enum | `'neutral'` | The meaning. Info is Tertiary; discovery is the curriculum purple. |
 | `spacing` | enum | `'default'` | `default` (20) in rows, lists and sentences; `spacious` (32) beside a heading. |
-| `material` | enum | — | Colored material for a status over media or a material surface: bold or subtle, in the appearance's color. Not for neutral. |
+| `children` | node (required) | — | The status text, as people say it: "Needs review", "Due tomorrow". |
 | `iconBefore` | string | — | One icon before the label: a Font Awesome Free name (`circle-check`). |
+| `material` | enum | — | Colored material for a status over media or a material surface: bold or subtle, in the appearance's color. Not for neutral. |
 | `trailingMetric` | number or string | — | A small count at the end of the tag, a 16 Count tag nested inside it. Hidden at 0. |
 | `trailingMetricAppearance` | enum | — | The Count tag's appearance. Defaults to the Status tag's own. |
 | `maxWidth` | number or string | `200` | The widest the Status tag grows, in px or any CSS length, and never wider than its container. Past it the label ends in an ellipsis and the full text is a tooltip. |
 | `menu` | node | — | The menu's rows, `ButtonItem`s from `@/components`, the current one `isSelected`. With it the tag is a button that opens the menu; without it the tag is a label. Name it with `aria-label`: "Attendance, Ana Ruiz: Present". |
-| `open` | bool | — | Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. |
-| `defaultOpen` | bool | — | Whether an uncontrolled menu starts open. |
-| `onOpenChange` | func | — | Called with the next open state when the menu opens or closes. |
-| `isLoading` | bool | `false` | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |
-| `disabled` | bool | `false` | Prevents opening the menu. Drawn in the disabled tokens, never faded. |
 | `className` | string | `''` | Extra class names added to the tag element beside the component's own. |
 | `id` | string | — | The `id` attribute of the tag element. |
+| **State**: how it is now | | | |
+| `open` | bool | — | Controlled open state of the menu. Pair it with `onOpenChange`. The open tag is drawn as selected. |
+| `defaultOpen` | bool | — | Whether an uncontrolled menu starts open. |
+| `isLoading` | bool | `false` | A change is saving: the content hides, keeping its width, and a spinner draws over the tag. The tag cannot be pressed. |
+| `disabled` | bool | `false` | Prevents opening the menu. Drawn in the disabled tokens, never faded. |
+| **Events**: what changes it | | | |
+| `onOpenChange` | func | — | Called with the next open state when the menu opens or closes. |
 
 ## Variants
 

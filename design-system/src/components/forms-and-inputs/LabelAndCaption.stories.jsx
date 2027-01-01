@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import TextField from './TextField';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { Label, Caption } from '@/storybook-docs/form-demos.jsx';
 
 export default {
@@ -18,11 +19,11 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Label, {
         text: { description: 'The label above the field.', control: 'text', table: { category: 'Content' } },
         labelMarker: { description: 'Adds `(optional)` or `(required)` after the label, for the few fields in a form that differ from the rest.', control: 'radio', options: ['optional', 'required'], table: { category: 'Behavior' } },
         htmlFor: { table: { disable: true } },
-    },
+    }),
 };
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', maxWidth: '480px' /* demo frame */ };

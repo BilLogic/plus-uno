@@ -49,9 +49,7 @@ import * as ClipCommentsScreenStories from '../../../screens/training/clip/ClipC
 <Meta of={AvatarStories} tags={['dev']} />
 
 <Title />
-The profile picture of a person, an agent or a team, or their initials or an
-icon. A person is round and blue, an agent square and purple, a team square and teal. `AvatarGroup` overlaps a row of them and
-folds the rest into a `+n`.
+An avatar shows who a person, an agent or a team is. It holds their picture, initials or an icon.
 
 <DocsTabs of={AvatarStories}>
 
@@ -76,7 +74,7 @@ folds the rest into a `+n`.
 
 ## Overview
 
-<ComponentExample of={AvatarStories.Sizes} title="Sizes" description={<>Six sizes. 16 to 40 are the Media sizes; 96 and 128 are for profiles, where the icon is half the avatar's width and the letters a third.</>} />
+<ComponentExample of={AvatarStories.Sizes} title="Sizes" description="Use 16, 24, 32 or 40 in rows, and 96 or 128 on profiles." />
 
 </div>
 
@@ -84,9 +82,9 @@ folds the rest into a `+n`.
 
 ## Initials, icons and pictures
 
-<ComponentExample of={AvatarStories.Initials} title="Initials" description={<>Initials are the first letters of the first and last words of the name. A 16 keeps one, even set by hand. An agent shows a robot instead.</>} />
+<ComponentExample of={AvatarStories.Initials} title="Initials" description="Initials stand in when there is no picture." />
 
-<ComponentExample of={AvatarStories.Fallbacks} title="Fallbacks" description={<>The picture shows once it loads. While it loads, or when it fails, the initials show, then the icon. An agent has a robot, and an avatar with no name its type's icon.</>} />
+<ComponentExample of={AvatarStories.Fallbacks} title="Fallbacks" description="A fallback shows while a picture loads, or when it fails." />
 
 </div>
 
@@ -94,13 +92,13 @@ folds the rest into a `+n`.
 
 ## Type, shape and color
 
-<ComponentExample of={AvatarStories.Types} title="Types" description={<><code>type</code> sets the shape and color together: a person is round and blue, an agent square and purple with a robot, a team square and teal. A person, agent or team <code>Tag</code> has the same look.</>} />
+<ComponentExample of={AvatarStories.Types} title="Types" description={<>Set <code>type</code> by who it is. A person is round and blue, an agent purple and square with a robot, a team teal and square.</>} />
 
-<ComponentExample of={AvatarStories.TypeSetByHand} title="Set by hand" description={<>A <code>shape</code>, <code>color</code>, <code>initials</code> or <code>icon</code> of its own wins over the type's.</>} />
+<ComponentExample of={AvatarStories.TypeSetByHand} title="Set by hand" description={<>A <code>shape</code>, <code>color</code>, <code>initials</code> or <code>icon</code> you set wins over the type’s.</>} />
 
-<ComponentExample of={AvatarStories.Shapes} title="Shapes" description={<>A square takes a quarter of its size as its radius, up to <code>--radius-xxl</code>.</>} />
+<ComponentExample of={AvatarStories.Shapes} title="Shapes" description={<>A square’s corner radius is a quarter of its size, up to <code>--radius-xxl</code>.</>} />
 
-<ComponentExample of={AvatarStories.Colors} title="Colors" description={<>Seven of the Tag colors, as categories and never a status.</>} />
+<ComponentExample of={AvatarStories.Colors} title="Colors" description="Colors mark categories, never status: blue, gray, green, purple, magenta, yellow and teal from the Tag set." />
 
 </div>
 
@@ -108,7 +106,7 @@ folds the rest into a `+n`.
 
 ## Presence
 
-<ComponentExample of={AvatarStories.Status} title="Status" description={<>A dot a quarter of the avatar's size and never under 6 px, at the bottom right. A 16 draws no dot. The status is also said in the avatar's accessible name.</>} />
+<ComponentExample of={AvatarStories.Status} title="Status" description="Use a dot to show who is around: online, away, busy or offline." />
 
 </div>
 
@@ -116,13 +114,9 @@ folds the rest into a `+n`.
 
 ## State
 
-<ComponentExample of={AvatarStories.Rest} title="Rest" description="The only state." />
+<ComponentExample of={AvatarStories.Rest} title="Rest" description="The only state, since an avatar is not in the tab order." />
 
-<ComponentExample of={AvatarStories.Disabled} title="Disabled" description="Never dimmed." />
-
-### Hover, press and focus
-
-- **Focused.** Not in the tab order.
+<ComponentExample of={AvatarStories.Disabled} title="Disabled" description="An avatar is never dimmed." />
 
 </div>
 
@@ -141,52 +135,22 @@ folds the rest into a `+n`.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Avatar` for a person's, an agent's or a team's profile picture, initials or icon
-wherever they are named in a row, a thread or a list of attendees. Set `type` to
-`agent` or `team` for those; a person is the default.
+```jsx
+import { Avatar } from '@/components';
 
-</div>
+<Avatar name="Jane Park" />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a short set of people that would crowd a line, use `AvatarGroup`.
-- For a school or tool or lesson in a square frame, use `Tile`.
-- For a workflow state or condition beside a name, use `StatusTag`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Face.** The picture once it loads; until then, and if it fails, the initials, or an agent's robot, then the icon.
-2. **Frame.** A blue circle for a person, a purple square for an agent, a teal square for a team, the square with a radius of a quarter of its size, up to `--radius-xxl`.
-3. **Presence dot.** Optional, a quarter of the avatar's size and never under 6 px, at the bottom right, ringed in the surface color.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The only state. The ground and ink come from the type; a picture covers them.</td></tr>
-<tr><td>Hovered, pressed</td><td>None. An avatar is a picture, not a control; wrap it in a button or link for a click.</td></tr>
-<tr><td>Focused</td><td>None. It is not in the tab order.</td></tr>
-<tr><td>Disabled</td><td>None. A person is never dimmed; a state for the account belongs in the name or the page.</td></tr>
-<tr><td>Presence</td><td>The dot takes the success, warning, danger or neutral bold fill for online, away, busy and offline.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -195,12 +159,86 @@ wherever they are named in a row, a thread or a list of attendees. Set `type` to
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Size</td><td><code>--image-xxs</code> to <code>--image-lg</code> for 16 to 40; 96 and 128 are <code>--avatar-size-96</code> and <code>--avatar-size-128</code>.</td></tr>
+<tr><td>Size</td><td><code>--image-xxs</code> to <code>--image-lg</code> for 16 to 40, the Media sizes. 96 and 128 are <code>--avatar-size-96</code> and <code>--avatar-size-128</code>.</td></tr>
 <tr><td>Ground and ink</td><td><code>--ds-background-accent-blue-subtler</code> and <code>--ds-text-accent-blue</code> for a person, and the same pair in purple for an agent and in teal for a team. <code>color</code> also takes gray, green, magenta and yellow.</td></tr>
 <tr><td>Icon</td><td><code>--icon-sm</code> at 16, <code>--icon-md</code> at 24 and 32, <code>--icon-lg</code> at 40; half the avatar at 96 (<code>--image-xl</code>, 48) and 128 (64).</td></tr>
 <tr><td>Initials</td><td><code>--heading-xxs</code> at 16 and 24, <code>--heading-xs</code> at 32, <code>--heading-sm</code> at 40, <code>--heading-xxl</code> at 96, and the same style at a third of the avatar at 128.</td></tr>
 <tr><td>Radius</td><td><code>--radius-full</code> for a circle; a quarter of the size for a square, capped at <code>--radius-xxl</code>.</td></tr>
 <tr><td>Presence dot</td><td><code>--ds-background-success-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, <code>-neutral-bold</code>; ring <code>--ds-surface</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Avatar` for a person, agent or team in a row, thread or attendee list. It shows their profile picture, initials or icon. A person is the default, so set `type` to `agent` or `team` for the others.
+
+<DoDontPair
+    doExample={<FigureRow><Avatar name="Jane Park" /><Avatar type="agent" name="Study bot" /><Avatar type="team" name="Math team" /></FigureRow>}
+    doCaption="A person, an agent and a team, each with its type's look."
+    dontExample={<FigureRow><Avatar shape="square" name="Jane Park" /><Avatar icon="robot" label="Study bot" /></FigureRow>}
+    dontCaption="A person in a square, and an agent that looks like a person."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Face.** The picture, once it loads. Until then, or if it fails, the initials show, then the icon.
+2. **Frame.** A blue circle for a person. A purple square for an agent, and a teal square for a team. A square’s radius is a quarter of its size, up to `--radius-xxl`. A person, agent or team `Tag` has the same look.
+3. **Presence dot** (optional). A quarter of the avatar’s size, never under 6 px. It sits at the bottom right, ringed in the surface color. A 16 draws no dot.
+
+Initials are the first letters of the name’s first and last words. A 16 keeps one letter, even when set by hand. An agent shows a robot instead of initials. With no name, an avatar shows its type’s icon.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The only state. The type sets the background and text color, and a picture covers them.</td></tr>
+<tr><td>Hovered, pressed</td><td>None. An avatar is a picture, not a control.</td></tr>
+<tr><td>Focused</td><td>None. It is not in the tab order.</td></tr>
+<tr><td>Disabled</td><td>None. A person is never dimmed. Put an account’s state in the name or on the page.</td></tr>
+<tr><td>Presence</td><td>The dot takes the success, warning, danger or neutral bold fill for online, away, busy and offline.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A short set of people that would crowd a line</td><td><code>AvatarGroup</code></td></tr>
+<tr><td>A school or tool or lesson in a square frame</td><td><code>Tile</code></td></tr>
+<tr><td>A workflow state or condition beside a name</td><td><code>StatusTag</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -212,25 +250,16 @@ wherever they are named in a row, a thread or a list of attendees. Set `type` to
 
 ### Say who it is with `type`, not with a shape and a color.
 
-One look per type, in a list and in a tag, tells a person from an agent or a
-team at a glance.
+One look per type tells people, agents and teams apart at a glance. Lists and tags share that look.
 
-<DoDontPair
-    doExample={<FigureRow><Avatar name="Jane Park" /><Avatar type="agent" name="Study bot" /><Avatar type="team" name="Math team" /></FigureRow>}
-    doCaption="A person, an agent and a team, each with its type's look."
-    dontExample={<FigureRow><Avatar shape="square" name="Jane Park" /><Avatar icon="robot" label="Study bot" /></FigureRow>}
-    dontCaption="A person in a square, and an agent that looks like a person."
-/>
 
 ### Keep the name beside bare initials.
 
-Two people can share initials. The name tells them apart, so drop it only where
-the person is already named nearby.
+Two people can share initials, and the name tells them apart. Drop it only where the person is named nearby.
 
 ### Let `AvatarGroup` set the size in a stack.
 
-`AvatarGroup` passes its `size` to every child avatar so the row stays even. Each
-keeps its type's shape and color.
+`AvatarGroup` gives every avatar its `size`, so the row stays even. Each keeps its type’s shape and color.
 
 ```jsx
 <AvatarGroup label="Session attendees" max={5}>
@@ -240,7 +269,7 @@ keeps its type's shape and color.
 
 ### Leave the color to the type.
 
-Color shows whether it's a person, an agent or a team, never which person. So every person is blue. Green, yellow and red belong to the presence dot, so a green avatar reads as "online".
+Color shows a person, agent or team, never which person. So every person is blue. The presence dot owns green, yellow and red. A green avatar reads as "online".
 
 <DoDontPair
     doExample={<FigureRow><Avatar name="Jane Park" /><Avatar name="Sam Lee" /></FigureRow>}
@@ -283,14 +312,10 @@ Use the dot in a list a person scans for who is around. Leave it off a byline or
 
 ## Accessibility
 
-- **Decorative by default.** An avatar with no `name` or `label` is hidden from
-  assistive technology (`aria-hidden="true"`), for use beside a name that
-  already says who it is.
-- **A name makes it one image.** With a `name` or `label` it becomes
-  `role="img"` with that name. A `status` is added to the name ("Jane Park,
-  online"), since the dot's color alone says nothing to a screen reader.
-- **Not a control.** An avatar has no hover or focus state of its own. To make
-  one clickable, wrap it in a button or link that carries the name.
+- **Decorative by default.** An avatar with no `name` or `label` is hidden from screen readers (`aria-hidden="true"`). Use it so beside a name that says who it is.
+- **A name makes it one image.** With a `name` or `label`, it becomes `role="img"` with that name.
+- **Status is spoken.** The `status` joins the name ("Jane Park, online"), since color alone says nothing.
+- **Not a control.** To make an avatar clickable, wrap it in a button or link that carries the name.
 
 </div>
 

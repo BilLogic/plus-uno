@@ -50,11 +50,11 @@ A radio lets a person choose one option from a set.
 
 ## Content
 
-<ComponentExample of={RadioStories.Content} title="Options" description="Concise labels in a logical order, stacked. Radios that share a name form a group." />
+<ComponentExample of={RadioStories.Content} title="Options" description={<>Use short labels in a logical order, stacked, with one shared <code>name</code> per group.</>} />
 
-<ComponentExample of={RadioStories.DescriptionAndCard} title="Description and card" description="A description under the label, and the card appearance for options that need more room." />
+<ComponentExample of={RadioStories.DescriptionAndCard} title="Description and card" description={<>Add a description to explain an option, and use <code>card</code> when options need more room.</>} />
 
-<ComponentExample of={RadioStories.Soft} title="Soft" description={<><code>appearance=&quot;soft&quot;</code> draws a neutral row without a visible radio dot; selection shows the selected fill, 1px selected border, and trailing check.</>} />
+<ComponentExample of={RadioStories.Soft} title="Soft" description={<>Use <code>appearance=&quot;soft&quot;</code> for neutral rows with no dot, marked when selected by fill, 1px edge and check.</>} />
 
 </div>
 
@@ -62,7 +62,7 @@ A radio lets a person choose one option from a set.
 
 ## Tile appearance
 
-<ComponentExample of={RadioStories.Tile} title="Choice tiles" description={<><code>appearance=&quot;tile&quot;</code> draws a 224px pictured tile; the chosen tile takes a 2px selected border and selected fill with no visible dot.</>} />
+<ComponentExample of={RadioStories.Tile} title="Choice tiles" description={<>Use <code>appearance=&quot;tile&quot;</code> for a pictured 224px tile, marked by a 2px edge and fill with no dot.</>} />
 
 </div>
 
@@ -70,24 +70,27 @@ A radio lets a person choose one option from a set.
 
 ## State
 
-<ComponentExample of={RadioStories.Unselected} title="Unselected" description="The resting circle." />
+<ComponentExample of={RadioStories.Unselected} title="Unselected" description="The circle at rest, before a person picks it." />
 
-<ComponentExample of={RadioStories.Selected} title="Selected" description="A ring and a dot in the selected color, with the surface between them." />
+<ComponentExample of={RadioStories.Selected} title="Selected" description="A ring and a dot in the selected color show the chosen option." />
 
-<ComponentExample of={RadioStories.Required} title="Required" description="Draws the marker and requires an answer natively." />
+<ComponentExample of={RadioStories.Required} title="Required" description={<>Use it when an answer is required, shown by the <code>(required)</code> marker.</>} />
 
-<ComponentExample of={RadioStories.Invalid} title="Invalid" description="A danger edge on the unselected radios. A selected radio keeps its ring and dot." />
+<ComponentExample of={RadioStories.Invalid} title="Invalid" description="Unselected radios get a danger edge, and a selected radio keeps its ring and dot." />
 
-<ComponentExample of={RadioStories.ReadOnly} title="Read-only" description="Focusable, full contrast, and the answer does not change." />
+<ComponentExample of={RadioStories.ReadOnly} title="Read-only" description="Use it to show an answer that stays focusable, full contrast and unchanged." />
 
-<ComponentExample of={RadioStories.Disabled} title="Disabled" description="The disabled fill. The radio leaves the tab order." />
+<ComponentExample of={RadioStories.Disabled} title="Disabled" description="A disabled radio is muted and leaves the tab order." />
 
-<ComponentExample of={RadioStories.DisabledWithReason} title="Disabled with a reason" description="The option's description says what to do first and stays at full contrast." />
+<ComponentExample of={RadioStories.DisabledWithReason} title="Disabled with a reason" description="Put what to do first in the description, which stays at full contrast." />
 
-### Hover, press and focus
+</div>
 
-- **Hovered.** The hovered input fill and a brand edge. The ring and the dot of a selected radio take a deeper step together.
-- **Focused.** A 2px ring, 2px off the radio, for keyboard focus only. The circle inside it does not change.
+<div className="sb-ds-doc-section">
+
+## Events
+
+Choosing a radio calls `onCheckedChange` with `(checked, details)`.
 
 </div>
 
@@ -95,7 +98,7 @@ A radio lets a person choose one option from a set.
 
 ## Overflow
 
-<ComponentExample of={RadioStories.Overflow} title="Wrap" description="A label longer than its line takes more lines beside the circle, which keeps its size." />
+<ComponentExample of={RadioStories.Overflow} title="Wrap" description="A long label wraps to more lines beside the circle, which keeps its size." />
 
 </div>
 
@@ -122,56 +125,29 @@ A radio lets a person choose one option from a set.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Radio` directly only when options need custom layout, such as radio cells inside a table.
+```jsx
+import { Radio } from '@/components';
 
-If an option starts selected, make it the safest, lowest-risk one. If a person may decline all options, add a "None" option; if the list cannot be complete, add "Other".
+<Radio
+    name="cell-student-1"
+    value="present"
+    aria-label="Mark Ava present"
+    onCheckedChange={setPresent}
+/>
+```
 
-</div>
+`soft` and `tile` keep native radio semantics, keyboard navigation and form submission. ARIA allows `aria-readonly` on a radiogroup and not on a radio.
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a standard radio question with a shared legend and error, use `RadioGroup`.
-- For a question where several options may be chosen, use `CheckboxGroup` or `Checkbox`.
-- For a list of six or more options, use `Select`.
-- For a setting that turns on or off immediately, use `Switch`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Radio.** A 16 circle with a 1px edge in `plain` and `card` appearances. Selected, it is open: a ring and an 8 dot with the surface between them. It is visually hidden in `soft` and `tile`, keeping native radio semantics, keyboard navigation, and form submission.
-2. **Label.** 14/20 text beside the radio in a 24 row. It names the option. An optional minority marker (`"(optional)"` or `"(required)"`) follows a standalone radio's label in plain text.
-3. **Description.** Optional 12/16 text under the label that describes the option. It does not name it.
-4. **Appearances.** `plain` draws the circle and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a radio dot (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Hovered</td><td>Unselected: <code>--ds-background-input-hovered</code> with a <code>--ds-border-brand</code> edge (or <code>--ds-background-neutral-hovered</code> in <code>soft</code>). Selected: the ring and the dot take the hovered step of the selected bold fill (or <code>--ds-background-selected-hovered</code> in <code>soft</code>).</td></tr>
-<tr><td>Pressed</td><td>No step of its own in plain/card. In <code>soft</code>, an unselected row takes <code>--ds-background-neutral-pressed</code> and a selected row takes <code>--ds-background-selected-pressed</code>.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the radio (or around the row in <code>soft</code> and <code>tile</code>), for keyboard focus only. The circle inside it does not change.</td></tr>
-<tr><td>Selected</td><td>A <code>--ds-border-selected</code> ring and a <code>--ds-background-selected-bold</code> dot, with no fill between them. In <code>soft</code>, <code>--ds-background-selected</code> fill, 1px <code>--ds-border-selected</code> edge, and a trailing check in <code>--ds-icon-selected</code>.</td></tr>
-<tr><td>Invalid</td><td>The unselected radio or tile takes <code>--ds-border-danger</code> (in <code>soft</code>, both unselected and selected rows take <code>--ds-border-danger</code>).</td></tr>
-<tr><td>Read-only</td><td>Full contrast, in the tab order, no hover; a radio takes the <code>--ds-background-neutral</code> fill, and a selected one keeps its ring and dot. Not changeable. In <code>soft</code>, the selected row keeps its selected fill, edge and trailing check.</td></tr>
-<tr><td>Disabled</td><td><code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> edge, <code>--ds-icon-disabled</code> dot or check. Out of the tab order. In <code>soft</code>, the row takes the disabled fill and edge, with the check in <code>--ds-icon-disabled</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -188,8 +164,95 @@ If an option starts selected, make it the safest, lowest-risk one. If a person m
 <tr><td>Card</td><td><code>--radius-control-md</code>, <code>--border-width-default</code> edge in <code>--ds-border</code>, <code>--ds-surface</code> fill.</td></tr>
 <tr><td>Soft row</td><td><code>--radius-control-md</code>, <code>--ds-background-neutral</code> fill at rest; selected <code>--ds-background-selected</code> fill, <code>--border-width-default</code> <code>--ds-border-selected</code> edge, and <code>--icon-md</code> trailing check in <code>--ds-icon-selected</code>.</td></tr>
 <tr><td>Choice tile</td><td><code>--choice-tile-width</code> (224px), <code>--radius-control-md</code>, <code>--ds-surface</code> fill; selected 2px <code>--ds-border-selected</code> and <code>--ds-background-selected</code>.</td></tr>
+<tr><td>Hovered</td><td>Unselected <code>--ds-background-input-hovered</code> with <code>--ds-border-brand</code>, or <code>--ds-background-neutral-hovered</code> in <code>soft</code>; selected, the hovered step of the selected bold fill, or <code>--ds-background-selected-hovered</code> in <code>soft</code>.</td></tr>
+<tr><td>Pressed, soft</td><td><code>--ds-background-neutral-pressed</code>; selected <code>--ds-background-selected-pressed</code>.</td></tr>
+<tr><td>Focus ring</td><td>2px <code>--ds-border-focused</code>.</td></tr>
+<tr><td>Soft check</td><td><code>fa-solid fa-check</code>.</td></tr>
+<tr><td>Read-only</td><td><code>--ds-background-neutral</code>.</td></tr>
+<tr><td>Disabled</td><td><code>--ds-background-disabled</code>, <code>--ds-border-disabled</code>, and <code>--ds-icon-disabled</code> on the dot or check.</td></tr>
 </tbody>
 </DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Radio` directly only when options need custom layout, such as radio cells inside a table.
+
+<DoDontPair
+    doExample={<FigureStack><Radio name="do-one" label="Email" value="a" defaultChecked /><Radio name="do-one" label="Text message" value="b" /><Radio name="do-one" label="No reminders" value="c" /></FigureStack>}
+    doCaption="Keep one radio selected in the group."
+    dontExample={<FigureStack><Radio name="dont-one-a" label="Email" value="a" defaultChecked /><Radio name="dont-one-b" label="Text message" value="b" defaultChecked /><Radio name="dont-one-c" label="No reminders" value="c" /></FigureStack>}
+    dontCaption="Don't show two radios selected at once."
+/>
+
+If a person may decline all options, add a "None" option. If the list cannot be complete, add "Other".
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A standard radio question with a shared legend and error</td><td><code>RadioGroup</code></td></tr>
+<tr><td>Several options chosen together</td><td><code>CheckboxGroup</code> or <code>Checkbox</code></td></tr>
+<tr><td>A list of six or more options</td><td><code>Select</code></td></tr>
+<tr><td>A setting that turns on or off immediately</td><td><code>Switch</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Radio.** A 16 circle with a 1px edge in `plain` and `card`. Selected, it shows a ring and an 8 dot, with the surface between. `soft` and `tile` hide it visually.
+2. **Label.** 14/20 text beside the radio in a 24 row. It names the option. An optional minority marker (`"(optional)"` or `"(required)"`) follows a standalone radio's label in plain text.
+3. **Description.** Optional 12/16 text under the label that describes the option. It does not name it.
+4. **Appearances.** `plain` draws the circle and label inline. `card` wraps them in a bordered surface row. `soft` draws a neutral row with no dot; selected, it shows a fill, a 1px edge and a trailing check. `tile` draws a 224px pictured card.
+
+In a choice flow, `soft` suits the majority selection type. The minority type keeps its visible control.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Hovered</td><td>An unselected radio gets a hovered fill and a brand edge, or a hovered neutral row in <code>soft</code>. A selected one deepens its ring and dot together, or its row in <code>soft</code>.</td></tr>
+<tr><td>Pressed</td><td>No step of its own in plain and card. In <code>soft</code>, the row steps to the pressed fill, neutral or selected.</td></tr>
+<tr><td>Focused</td><td>A 2px ring, 2px off the radio, or around the row in <code>soft</code> and <code>tile</code>. Keyboard focus only. The circle does not change.</td></tr>
+<tr><td>Selected</td><td>A selected ring and a bold dot, with no fill between them. In <code>soft</code>, a selected fill, 1px edge and trailing check.</td></tr>
+<tr><td>Invalid</td><td>The unselected radio or tile gets a danger edge. In <code>soft</code>, both unselected and selected rows do.</td></tr>
+<tr><td>Read-only</td><td>Full contrast, in the tab order, no hover and not changeable. The radio takes a neutral fill, and a selected one keeps its ring and dot. A selected <code>soft</code> row keeps its fill, edge and check.</td></tr>
+<tr><td>Disabled</td><td>Muted fill, edge, dot and check, and out of the tab order. A <code>soft</code> row takes the muted fill and edge, with a muted check.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
 
 </div>
 
@@ -199,25 +262,18 @@ If an option starts selected, make it the safest, lowest-risk one. If a person m
 
 ### Reserve choice tiles for one big question with two to four pictured options.
 
-Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
+Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists, and five or more options, in `plain` or `card`.
 
 <DoDontPair
     doExample={<FigureRow gap="lg"><Radio name="do-tile-r" label="One-on-one" value="a" description="One student." appearance="tile" defaultChecked /><Radio name="do-tile-r" label="Small group" value="b" description="Two to four students." appearance="tile" /></FigureRow>}
-    doCaption="Two tiles with descriptions for one focal question."
+    doCaption="Use tiles with descriptions for one focal question."
     dontExample={<FigureRow gap="lg"><Radio name="dont-tile-r" label="Daily" value="a" appearance="tile" /><Radio name="dont-tile-r" label="Weekly" value="b" appearance="tile" /><Radio name="dont-tile-r" label="Monthly" value="c" appearance="tile" /></FigureRow>}
-    dontCaption="Bare one-word options drawn as tiles."
+    dontCaption="Don't draw bare one-word options as tiles."
 />
 
 ### Show one answer selected at a time.
 
 A radio group holds exactly one answer. Never show two selected.
-
-<DoDontPair
-    doExample={<FigureStack><Radio name="do-one" label="Email" value="a" defaultChecked /><Radio name="do-one" label="Text message" value="b" /><Radio name="do-one" label="No reminders" value="c" /></FigureStack>}
-    doCaption="One radio selected in the group."
-    dontExample={<FigureStack><Radio name="dont-one-a" label="Email" value="a" defaultChecked /><Radio name="dont-one-b" label="Text message" value="b" defaultChecked /><Radio name="dont-one-c" label="No reminders" value="c" /></FigureStack>}
-    dontCaption="Two radios selected at once."
-/>
 
 ### Never preselect a high-risk answer.
 
@@ -227,9 +283,9 @@ one.
 
 <DoDontPair
     doExample={<FigureStack><Radio name="do-risk" label="Keep my history" value="a" defaultChecked /><Radio name="do-risk" label="Delete my history" value="b" /></FigureStack>}
-    doCaption="The safe option, Keep my history, starts selected."
+    doCaption="Start the safe option, Keep my history, selected."
     dontExample={<FigureStack><Radio name="dont-risk" label="Keep my history" value="a" /><Radio name="dont-risk" label="Delete my history" value="b" defaultChecked /></FigureStack>}
-    dontCaption="The high-risk option, Delete my history, starts selected."
+    dontCaption="Don't preselect the high-risk option, Delete my history."
 />
 
 ### Keep labels short and parallel.
@@ -238,23 +294,25 @@ Short labels scan as a list; long ones wrap and blur the choices.
 
 <DoDontPair
     doExample={<FigureStack><Radio name="do-short" label="Daily" value="a" /><Radio name="do-short" label="Weekly" value="b" /><Radio name="do-short" label="Monthly" value="c" /></FigureStack>}
-    doCaption="Short, parallel labels."
+    doCaption="Write short, parallel labels."
     dontExample={<FigureStack><Radio name="dont-short" label="Every day, before my first session starts" value="a" /><Radio name="dont-short" label="Once a week, on the day I choose in settings" value="b" /><Radio name="dont-short" label="Monthly" value="c" /></FigureStack>}
-    dontCaption="Long labels that wrap, beside a one-word one."
+    dontCaption="Don't mix long, wrapping labels with a one-word one."
 />
 
 ### Order options by likelihood or risk.
+
+Put the most likely or least risky option first.
 
 <DoDontPair
     doExample={<FigureStack><Radio name="do-order" label="In person" value="a" /><Radio name="do-order" label="Online" value="b" /><Radio name="do-order" label="Either" value="c" /></FigureStack>}
     doCaption="Order options from most to least likely, or from least to most risk."
     dontExample={<FigureStack><Radio name="dont-order" label="Either" value="a" /><Radio name="dont-order" label="In person" value="b" /><Radio name="dont-order" label="Online" value="c" /></FigureStack>}
-    dontCaption="Alphabetical order cannot be localized and says nothing about which option fits most people."
+    dontCaption="Don't order alphabetically; it cannot be localized and hides the likely choice."
 />
 
 ### A lone Radio is not a group.
 
-Radios that share a `name` hold one answer between them, and that is all they share: each is its own tab stop, with no group name or arrow keys. Use `RadioGroup` for a question. ARIA allows `aria-readonly` on a radiogroup and not on a radio, so a read-only question belongs in RadioGroup, which announces it.
+Radios that share a `name` hold one answer between them, and share nothing else. Each is its own tab stop, with no group name or arrow keys. Use `RadioGroup` for a question. Put a read-only question in `RadioGroup` too, because only a radiogroup can announce it.
 
 ### Avoid long lists and overlapping ranges.
 
@@ -293,10 +351,23 @@ The circle keeps its size, level with the first line of the label, and the label
 
 ## Accessibility
 
-- **Unique ids.** Each instance derives its own id so labels never resolve to the first radio of the group; pass `aria-label` only when there is no visible label.
-- **Required or invalid group.** Include an error message, for example "Select an option".
-- **Disabled options.** Disable an option only for something the person can fix on the same screen, and put the reason in `description` at full contrast, never a tooltip; a disabled option leaves the tab order. For a choice that must stay reachable, keep it enabled and use validation, so a screen reader user hears why it cannot be chosen. See [Disabled](?path=/docs/patterns-states-disabled--docs).
-- **Keyboard.** Tab reaches each standalone `Radio` and Space picks it. Arrow keys move between options only inside a `RadioGroup`. Focus is a 2px ring on `--ds-border-focused`, 2px off the radio.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Tab</code></td><td>Reaches each standalone <code>Radio</code>.</td></tr>
+<tr><td><code>Space</code></td><td>Picks the focused radio.</td></tr>
+<tr><td>Arrow keys</td><td>Move between options only inside a <code>RadioGroup</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Focus.** A 2px ring, 2px off the radio.
+- **Unique ids.** Each instance makes its own id, so a label never resolves to the group's first radio.
+- **Label.** Pass `aria-label` only when there is no visible label.
+- **Required or invalid group.** Include an error message, such as "Select an option".
+- **Disabled options.** Disable an option only for something the person can fix on the same screen. Put the reason in `description` at full contrast, never in a tooltip. A disabled option leaves the tab order.
+- **Reachable choices.** To keep a choice reachable, leave it enabled and use validation. Screen reader users then hear why it cannot be chosen. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 </div>
 

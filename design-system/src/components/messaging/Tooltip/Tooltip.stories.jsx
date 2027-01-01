@@ -12,12 +12,13 @@ import { Tooltip, Button, Popup, Link, StatusTag } from '@/components';
 import { Do, Dont, DoDont } from '@/storybook-docs/foundation-blocks.jsx';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { DocsOverlayBoundary } from '@/storybook-docs/lib/docs-overlay-boundary.jsx';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Messaging/Tooltip',
     component: Tooltip,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(Tooltip, {
         children: { table: { disable: true } },
         onClick: {
             storyOnly: true,
@@ -45,7 +46,7 @@ export default {
         delayShow: {
             table: { disable: true, category: 'Development' }
         }
-    },
+    }),
 };
 
 const containerStyle = {

@@ -41,8 +41,7 @@ export const figmaMeta = {
 <Meta of={PopupSelectStories} tags={['dev']} />
 
 <Title />
-One list in a popup, applied the moment a row is picked. It switches a view
-or sets one filter from a button, with no field and no Apply.
+A popup select is one list in a popup. People pick a row, and it applies at once.
 
 <DocsTabs of={PopupSelectStories}>
 
@@ -59,11 +58,11 @@ or sets one filter from a button, with no field and no Apply.
 
 ## Content
 
-<ComponentExample of={PopupSelectStories.Overview} title="Labeled trigger" description="The view switch under page tabs. The trigger reads the label and the current value; a pick swaps the content under it in place." />
+<ComponentExample of={PopupSelectStories.Overview} title="Labeled trigger" description="Use it as the view switch under page tabs: the trigger reads label and value." />
 
-<ComponentExample of={PopupSelectStories.Searchable} title="Search" description="A long list keeps its search field. Typing filters the rows; Enter picks the first match." />
+<ComponentExample of={PopupSelectStories.Searchable} title="Search" description="Use search for a long list: typing filters the rows, and Enter picks the first match." />
 
-<ComponentExample of={PopupSelectStories.LongList} title="Long list" description="Past 100 options only the rows in view are drawn, so 1,000 open as fast as 100. The list opens at the current value, and a screen reader hears each row's place in the whole list. Group headings aren't drawn." />
+<ComponentExample of={PopupSelectStories.LongList} title="Long list" description="Past 100 options, only rows in view are drawn, so 1,000 open as fast as 100." />
 
 </div>
 
@@ -71,9 +70,9 @@ or sets one filter from a button, with no field and no Apply.
 
 ## Layout
 
-<ComponentExample of={PopupSelectStories.Placement} title="Placement" description="A trigger at the start of a bar opens bottom-start; one at the end opens bottom-end. Here the start trigger is a Filter button of the caller's own." />
+<ComponentExample of={PopupSelectStories.Placement} title="Placement" description="Match the trigger's side: bottom-start at a bar's start (here your own Filter button), bottom-end at its end." />
 
-<ComponentExample of={PopupSelectStories.Spacing} title="Spacing" description="Default draws the trigger and the rows 32 high; compact draws both 24." />
+<ComponentExample of={PopupSelectStories.Spacing} title="Spacing" description="Use default for a 32 high trigger and rows, or compact for 24." />
 
 </div>
 
@@ -81,9 +80,17 @@ or sets one filter from a button, with no field and no Apply.
 
 ## Behavior
 
-<ComponentExample of={PopupSelectStories.Keyboard} title="Keyboard" description="Enter or Space opens it on the current value. Arrow keys move, Enter picks and closes, Escape closes and keeps the value. Focus goes back to the trigger." />
+<ComponentExample of={PopupSelectStories.Keyboard} title="Keyboard" description="Enter or Space opens the menu on the current value, and focus returns to the trigger after." />
 
-<ComponentExample of={PopupSelectStories.InsideAPopup} title="Inside a Popup" description="The menu opens over the Popup that holds it. A pick or Escape closes the menu and leaves the Popup open." />
+<ComponentExample of={PopupSelectStories.InsideAPopup} title="Inside a Popup" description="Inside a Popup, a pick or Escape closes only the menu and leaves the Popup open." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onValueChange` runs the moment a row is picked. `onOpenChange` runs when the menu opens or closes.
 
 </div>
 
@@ -91,7 +98,7 @@ or sets one filter from a button, with no field and no Apply.
 
 ## Overflow
 
-<ComponentExample of={PopupSelectStories.Overflow} title="Truncate" description="A chosen value longer than the trigger ends in an ellipsis and opens its full text in a Tooltip." />
+<ComponentExample of={PopupSelectStories.Overflow} title="Truncate" description="A value longer than the trigger ends in an ellipsis and shows in full in a Tooltip." />
 
 </div>
 
@@ -118,65 +125,30 @@ or sets one filter from a button, with no field and no Apply.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `PopupSelect` when one pick from one list immediately changes what the page shows, with no field and no Apply button:
+`onValueChange` receives `(value, details)`. Call `details.cancel()` to refuse a pick.
 
-- **A view switch** under page tabs, such as "Status: Upcoming" (pass `label` and no `trigger`).
-- **One filter** in a Section header, such as Subject (pass a `FilterButton` as `trigger`).
+```jsx
+import { PopupSelect } from '@/components';
 
-</div>
+<PopupSelect
+    label="Status"
+    options={['Upcoming', 'Past']}
+    value={status}
+    onValueChange={setStatus}
+    isSearchable={false}
+/>
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a value that belongs to a form field, use `Select`.
-- For several filter categories staged and applied together, use `FilterMenu`.
-- For a menu of actions rather than values, use `DropdownMenu`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Trigger.** The labeled trigger is a subtle `FilterButton` reading "Label: Value" with an angle. Any other trigger is the caller's.
-2. **Popup.** A `Popup` at `width="auto"`: at least the trigger's width, never under 160, up to 320. It sits 4 from the trigger.
-3. **Search** (optional). A compact search field above the list, on by default. Turn it off with `isSearchable={false}` for a short list.
-4. **List.** `Select`'s list: the same rows, groups, descriptions and messages. The picked row takes the selected fill and a radio before its label, since the menu picks one value. `marker="check"` draws a check at the row's end instead.
-
-### Placement
-
-<DocsTable>
-<thead>
-<tr><th>Trigger</th><th><code>placement</code></th></tr>
-</thead>
-<tbody>
-<tr><td>At the start of a bar, or alone</td><td><code>bottom-start</code> (default): the menu's start edge meets the trigger's.</td></tr>
-<tr><td>At the end of a bar</td><td><code>bottom-end</code>: the menu's end edge meets the trigger's.</td></tr>
-</tbody>
-</DocsTable>
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Open</td><td>The menu fades in place. A keyboard open is instant.</td></tr>
-<tr><td>Hovered row</td><td>The row takes the hovered fill; it is also the keyboard cursor.</td></tr>
-<tr><td>Picked</td><td>The row changes color, then the menu fades and the content behind it swaps in place. Nothing slides.</td></tr>
-<tr><td>No match</td><td>One "No results" row; set your own with <code>emptyMessage</code>.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -193,6 +165,87 @@ Use `PopupSelect` when one pick from one list immediately changes what the page 
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `PopupSelect` when one pick from one list changes what the page shows at once. It needs no field and no Apply button.
+
+- **A view switch** under page tabs, such as "Status: Upcoming" (pass `label` and no `trigger`).
+- **One filter** in a Section header, such as Subject (pass a `FilterButton` as `trigger`).
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Trigger.** The labeled trigger is a subtle `FilterButton` reading "Label: Value" with an angle. You supply any other trigger.
+2. **Popup.** A `Popup` at least as wide as the trigger, never under 160, up to 320 (`width="auto"`). It sits 4 from the trigger.
+3. **Search** (optional). A compact search field above the list, on by default.
+4. **List.** `Select`'s list, with the same rows, groups, descriptions and messages. The picked row takes the selected fill and a radio before its label, since the menu picks one value. `marker="check"` draws a check at the row's end instead. Long lists open at the current value.
+
+### Placement
+
+<DocsTable>
+<thead>
+<tr><th>Trigger</th><th><code>placement</code></th></tr>
+</thead>
+<tbody>
+<tr><td>At the start of a bar, or alone</td><td><code>bottom-start</code> (default): the menu's start edge meets the trigger's.</td></tr>
+<tr><td>At the end of a bar</td><td><code>bottom-end</code>: the menu's end edge meets the trigger's.</td></tr>
+</tbody>
+</DocsTable>
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Open</td><td>The menu fades in place. A keyboard open is instant.</td></tr>
+<tr><td>Hovered row</td><td>The row takes the hovered fill. It is also the keyboard cursor.</td></tr>
+<tr><td>Picked</td><td>The row changes color, then the menu fades and the content behind it swaps in place. Nothing slides.</td></tr>
+<tr><td>No match</td><td>One "No results" row. Set your own with <code>emptyMessage</code>.</td></tr>
+<tr><td>Long list</td><td>A screen reader hears each row's place in the whole list. Group headings are not drawn past 100 options.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A value that belongs to a form field</td><td><code>Select</code></td></tr>
+<tr><td>Several filter categories staged and applied together</td><td><code>FilterMenu</code></td></tr>
+<tr><td>A menu of actions rather than values</td><td><code>DropdownMenu</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -201,23 +254,23 @@ Use `PopupSelect` when one pick from one list immediately changes what the page 
 
 ### Line the menu up with its trigger's side.
 
-Start-of-bar triggers open `bottom-start` and end-of-bar triggers open `bottom-end`, so the menu never hangs past its own bar.
+Open start-of-bar triggers `bottom-start` and end-of-bar triggers `bottom-end`. The menu then never hangs past its own bar.
 
 ### Turn search off for a short list.
 
-Pass `isSearchable={false}` when a list has only a few options that scan at a glance.
+A few options scan at a glance. Set `isSearchable={false}` for them.
 
 ### Show the active value on the trigger.
 
-The built-in labeled trigger shows the value automatically; with a custom `FilterButton` trigger, pass the applied count as `trailingMetric`.
+The built-in labeled trigger shows the value for you. On your own `FilterButton` trigger, pass the applied count as `trailingMetric`.
 
 ### Keep it to one list.
 
-Two lists, or picks that wait for an Apply, are a different menu.
+Two lists, or picks that wait for Apply, need a different menu.
 
 ### Let a `PopupSelect` value longer than its trigger end in an ellipsis.
 
-The Tooltip is on only while the value is clipped; the angle keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The Tooltip is on only while the value is clipped, and the angle keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -241,21 +294,26 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
 
 ## Accessibility
 
-- **The trigger is a real button** that says a popup opens and whether it is
-  open. The labeled trigger's name carries the value: "Status: Upcoming".
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Enter, Space</td><td>On the trigger, opens the menu on the current value.</td></tr>
+<tr><td>Arrow keys</td><td>Move the highlighted row.</td></tr>
+<tr><td>Enter</td><td>Picks the row and closes the menu.</td></tr>
+<tr><td>Escape</td><td>Closes the menu and keeps the value.</td></tr>
+<tr><td>Tab</td><td>Closes the menu and goes to the control after the trigger, in one press.</td></tr>
+</tbody>
+</DocsTable>
+
+- **The trigger is a real button.** It says that a popup opens and whether it is open. The labeled trigger's name carries the value: "Status: Upcoming".
 - **The popup is named** by `label`, and so is the list inside it.
-- **The search field is the list's combobox.** Focus stays in it while the
-  arrow keys move the highlighted row (`aria-activedescendant`). Without
-  search, focus goes to the list itself, which shows the focus ring along the
-  popup's inner edge.
-- **Focus returns to the trigger** the moment the menu starts to close, after a
-  pick or Escape. Tab closes the menu and goes on to the control after the
-  trigger, in one press.
-- **It opens inside other surfaces.** In a `Popup`, a `Modal`, a `Panel` or an
-  `InlineEdit`, the menu opens over what holds it, and closing the menu leaves
-  that open.
-- **The trigger reads what the page holds.** With `value`, a pick the page turns
-  down is not shown.
+- **The search field is the list's combobox.** Focus stays in it while arrow keys move the highlighted row (`aria-activedescendant`).
+- **Without search, focus goes to the list.** The list shows the focus ring along the popup's inner edge.
+- **Focus returns to the trigger** the moment the menu starts to close, after a pick or Escape.
+- **It opens inside other surfaces.** In a `Popup`, `Modal`, `Panel` or `InlineEdit`, the menu opens over what holds it. Closing the menu leaves that open.
+- **The trigger reads what the page holds.** With `value`, a pick the page turns down is not shown.
 
 </div>
 

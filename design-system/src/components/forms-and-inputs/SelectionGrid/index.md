@@ -18,7 +18,7 @@ Also asked as: lasso select, drag to select, select many tiles.
 
 ## Usage
 
-No PLUS screen uses `SelectionGrid` yet. It fits picking several people or items that are shown as tiles.
+Use `SelectionGrid` for picking several people or items that are shown as tiles. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -37,13 +37,23 @@ SelectionGrid reads these motion tokens and no literal duration or curve.
 
 ### Never make dragging the only way. {#never-make-dragging-the-only-way}
 
-Presses and the keyboard do the same job; dragging is a shortcut.
+Presses and the keyboard do the same job; dragging is a shortcut. Shift with a press picks a range.
 
 ### Keep tiles short. {#keep-tiles-short}
 
 A name and one short line scan best.
 
 ## Accessibility
+
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Arrow keys, Home, End | Move between tiles. |
+| Space or Enter | Pick or unpick the tile. |
+| Shift with an arrow | Grow the range. |
+| Control or Command with A | Pick every tile, or none. |
+| Escape while dragging | Cancel the drag without selecting. |
 
 - **A listbox.** A screen reader hears each tile as an option, selected or not.
 - **Drag announcement.** After a drag, a screen reader hears how many tiles are selected.
@@ -60,15 +70,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 2. **Check.** Shows on a selected tile.
 3. **Drag area.** The highlighted rectangle that follows the pointer while you drag from empty space. Every tile it touches is selected, and it goes away when you let go.
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| Arrow keys, Home, End | Move between tiles. |
-| Space or Enter | Pick or unpick the tile. |
-| Shift with an arrow | Grow the range. |
-| Control or Command with A | Pick every tile, or none. |
-| Escape while dragging | Cancel the drag without selecting. |
+```jsx
+import { SelectionGrid } from '@/components';
+
+<SelectionGrid label="Students to invite" items={students} value={picked} onValueChange={setPicked} />
+```
 
 ### Tokens
 
@@ -81,19 +89,22 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 ## Examples
 
 - **Selected** (State). A selected tile has a fill, a border and a check.
-- **Disabled** (State). Nothing can be picked.
+- **Disabled** (State). A disabled grid lets people pick nothing.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `items` | arrayOf (required) | — | The tiles, in reading order. |
 | `label` | string (required) | — | Accessible name of the list. |
+| `className` | string | `''` | Additional class name on the list. |
+| **State**: how it is now | | | |
 | `value` | arrayOf | — | Controlled selected values. |
 | `defaultValue` | arrayOf | `[]` | First selected values when uncontrolled. |
-| `onValueChange` | func | — | Called with `(value, details)` when the selection changes. |
 | `disabled` | bool | `false` | Nothing can be picked. |
-| `className` | string | `''` | Additional class name on the list. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when the selection changes. |
 
 ## Behavior
 

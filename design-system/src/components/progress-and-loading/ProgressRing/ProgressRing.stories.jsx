@@ -8,12 +8,13 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { progressContrast, TRACK_ON_PAGE } from '@/storybook-docs/lib/contrast.js';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Progress and loading/Progress ring',
     component: ProgressRing,
     tags: ['!dev', '!autodocs'],
-    argTypes: {
+    argTypes: groupArgTypes(ProgressRing, {
         value: {
             control: { type: 'range', min: 0, max: 100 },
             description: 'Percent complete, from 0 to 100',
@@ -38,7 +39,7 @@ export default {
         },
         className: { control: false, table: { disable: true, category: 'Development' } },
         id: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const row = { display: 'flex', gap: 'var(--inline-lg)', alignItems: 'center' };

@@ -18,7 +18,7 @@ Also asked as: spreadsheet, bulk entry, paste a roster, editable cells.
 
 ## Usage
 
-No PLUS screen uses `CellGrid` yet. It fits bulk entry, such as pasting a roster from a spreadsheet.
+Use `CellGrid` for bulk entry of many values, such as pasting a roster from a spreadsheet. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -30,7 +30,7 @@ CellGrid reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For sortable or selectable rows that people act on, use `DynamicTable`.
+- For rows that people sort or select and act on, use `DynamicTable`.
 - For one choice per row from fixed columns, use `ChoiceGrid`.
 
 ## Best practices
@@ -48,23 +48,9 @@ A screen reader hears the column and row of the cell being edited.
 - **One tab stop.** Tab reaches the grid once, and the arrows move inside it.
 - **Range announcements.** A screen reader hears the size of a range made from the keyboard.
 
-## Related
-
-- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): use when each row takes one choice.
-
-Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
-
-## Parts
-
-1. **Column headers.** Name what each column holds.
-2. **Row headers.** Name each row, when `rowLabels` is given.
-3. **Corner.** `cornerLabel` names the row headers. Without it the cell is empty.
-4. **Cell.** One value of text.
-5. **Range.** The selected rectangle of cells.
-
 ### Keyboard
 
-| Key | Action |
+| Key | Result |
 | --- | --- |
 | Arrow keys, Home, End, Page Up, Page Down | Move between cells. |
 | Shift with a move | Grow the range. |
@@ -75,6 +61,34 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `D
 | Delete or Backspace | Clear the selected cells. |
 | Control or Command with C, X, V | Copy, cut and paste. |
 | Control or Command with Z | Undo the last change. |
+
+## Related
+
+- [Choice grid](?path=/docs/components-forms-and-inputs-radio-choice-grid--docs): use when each row takes one choice.
+
+Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `SortableTree` · `StaticTable` · `SwipeList` · `Table` · `TimeTracks` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`
+
+## Parts
+
+1. **Column headers.** Name what each column holds.
+2. **Row headers.** Name each row, when `rowLabels` is given.
+3. **Corner.** Names the row headers with `cornerLabel`. Without it the cell is empty.
+4. **Cell.** One value of text.
+5. **Range.** The selected rectangle of cells.
+
+## Setup
+
+```jsx
+import { CellGrid } from '@/components';
+
+<CellGrid
+    label="Tutors by room"
+    columns={[{ key: 'mon', label: 'Monday' }, { key: 'tue', label: 'Tuesday' }]}
+    rowLabels={['Room A', 'Room B']}
+    cornerLabel="Room"
+    onValueChange={saveRoster}
+/>
+```
 
 ### Tokens
 
@@ -88,23 +102,26 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `Code` · `CodeBlock` · `D
 ## Examples
 
 - **Type in a cell** (Behavior). Start typing, press Enter or double click. Enter saves and moves down.
-- **Read only** (State). Cells can be selected and copied, not changed.
-- **Disabled** (State). Nothing can be selected or changed.
+- **Read only** (State). Use it when people may select and copy cells, not change them.
+- **Disabled** (State). Use it when nothing can be selected or changed.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string (required) | — | Accessible name of the grid. |
 | `columns` | arrayOf (required) | — | The columns, left to right. |
 | `rowLabels` | arrayOf | `EMPTY` | One name per row, shown as the row header. |
 | `cornerLabel` | string | — | Heading over the row names. Without it the corner is an empty cell. Needs `rowLabels`. |
+| `className` | string | `''` | Additional class name on the wrapper. |
+| **State**: how it is now | | | |
 | `value` | arrayOf | — | Controlled cells: one array per row, with one string per column. |
 | `defaultValue` | arrayOf | — | First cells when uncontrolled. Defaults to an empty row per row label. |
-| `onValueChange` | func | — | Called with `(value, details)` when cells are typed, pasted or cleared. |
 | `readOnly` | bool | `false` | Cells can be selected and copied, not changed. |
 | `disabled` | bool | `false` | Nothing can be selected or changed. |
-| `className` | string | `''` | Additional class name on the wrapper. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when cells are typed, pasted or cleared. |
 
 ## Behavior
 

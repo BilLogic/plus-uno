@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { AiFeedback } from './AiFeedback';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `AiFeedback` -- thumbs up and down on an AI answer.
@@ -14,12 +15,12 @@ export default {
     component: AiFeedback,
     tags: ['!dev', '!autodocs'],
     args: { onFeedback: fn() },
-    argTypes: {
+    argTypes: groupArgTypes(AiFeedback, {
         value: { description: 'The rating, owned by the page: `up`, `down` or null.', control: 'select', options: [null, 'up', 'down'], table: { category: 'Content' } },
         defaultValue: { description: 'The first rating when the component holds its own.', control: 'select', options: [null, 'up', 'down'], table: { category: 'Content' } },
         onFeedback: { description: "Called with `{ rating }` on a press, and `{ rating: 'down', comment }` when a comment is sent.", table: { category: 'Development' } },
         className: { table: { disable: true } },
-    },
+    }),
 };
 
 /** Two buttons in a group named "Rate this answer". */

@@ -27,27 +27,30 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | — |
+| **Options**: what you set | | | |
+| `spacing` | enum | `'default'` | Field and button height: `default` (40) or `compact` (32). |
 | `label` | node | — | Shown above both views and naming the field. |
-| `value` | string | — | The saved text, when the parent holds it. |
-| `defaultValue` | string | `''` | The starting text when the field holds it itself. |
 | `placeholder` | string | — | Shown in the read view when there is no text, and in the field. |
 | `maxLength` | number | — | — |
-| `type` | string | `'text'` | — |
-| `required` | bool | `false` | Sets `aria-required` on the field. |
-| `onConfirm` | func | — | Called with the new text. Throw or reject to keep the field open with the error. |
 | `validate` | func | — | Returns a message to refuse the text, or nothing to accept it. May be async. |
-| `onCancel` | func | — | — |
-| `onEdit` | func | — | — |
 | `keepEditViewOpenOnBlur` | bool | — | — |
 | `startWithEditViewOpen` | bool | — | — |
 | `hideActionButtons` | bool | — | — |
-| `spacing` | enum | `'default'` | Field and button height: `default` (40) or `compact` (32). |
 | `readViewFitContainerWidth` | bool | — | — |
 | `editLabel` | string | — | — |
 | `confirmLabel` | string | — | — |
 | `cancelLabel` | string | — | — |
+| `id` | string | — | — |
+| `type` | string | `'text'` | — |
 | `className` | string | — | — |
+| **State**: how it is now | | | |
+| `value` | string | — | The saved text, when the parent holds it. |
+| `defaultValue` | string | `''` | The starting text when the field holds it itself. |
+| `required` | bool | `false` | Sets `aria-required` on the field. |
+| **Events**: what changes it | | | |
+| `onConfirm` | func | — | Called with the new text. Throw or reject to keep the field open with the error. |
+| `onCancel` | func | — | — |
+| `onEdit` | func | — | — |
 
 ## Variants
 

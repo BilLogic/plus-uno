@@ -14,10 +14,12 @@ Tile: a small square frame that holds a logo, thumbnail or icon standing for a t
 
 ## Usage
 
-Use `Tile` wherever a small square picture stands for a thing: a tool's logo in
-a list of integrations, a school's crest beside its name, a lesson's thumbnail,
-or an icon marking the kind of item in a row. Putting all of them in one frame
-keeps them the same size and shape wherever they appear.
+Use `Tile` for a small square picture, 16 to 48, that stands for a thing, such as a tool's logo.
+It also holds a school's crest, a lesson thumbnail or an icon marking an item's kind.
+One frame keeps these the same size and shape wherever they appear.
+
+Do: Use one color for each kind of item, across the app.
+Don't: Don't show the same kind of item in two colors.
 
 ## Alternatives
 
@@ -30,31 +32,29 @@ keeps them the same size and shape wherever they appear.
 ### Pick the content, then the color. {#pick-the-content-then-the-color}
 
 Icons take `appearance` and `color`. Logos take a ground color only, since the
-logo keeps its own. Images cover the whole tile, so color does not apply.
+logo keeps its own colors. Images cover the whole tile, so color does not apply.
 
-Do: Icons take appearance and color; logos keep their own.
-Don't: A bold appearance on a logo, which does nothing.
+Do: Give icons an appearance and color, and leave logos their own.
+Don't: Don't set a bold appearance on a logo; it does nothing.
 
 ### Use colors as categories, never statuses. {#use-colors-as-categories-never-statuses}
 
-`color` takes seven of the Tag colors (gray, blue, green, purple, magenta, yellow and teal), plus `white` for a logo: plain names, never a status. Keep one color per kind of
-item across the app, or leave tiles gray.
-
-Do: One color for each kind of item, across the app.
-Don't: The same kind of item in two colors.
+Keep one color per kind of item across the app, or leave tiles gray.
+`color` takes seven of the Tag colors: gray, blue, green, purple, magenta, yellow and teal.
+It also takes `white` for a logo. These are plain names, never a status.
 
 ### Give a logo its own ground. {#give-a-logo-its-own-ground}
 
 Logos default to white. Set a ground color only to match a surface; never recolor the logo.
 
-Do: A logo on the default white ground.
-Don't: A bold ground on the logo, which keeps its own.
+Do: Keep a logo on the default white ground.
+Don't: Don't give a logo a bold ground; it keeps its own.
 
 ## Accessibility
 
 - **Decorative by default.** A tile usually sits beside a name that already
-  says what it is, so it is hidden from assistive technology
-  (`aria-hidden="true"`) unless it has a `label`.
+  says what it is. Without a `label`, it is hidden from assistive technology
+  (`aria-hidden="true"`).
 - **`label` makes it one image with a name.** The tile becomes `role="img"`
   with that name, and the picture inside it stays hidden, so the square is
   announced once. Give a tile a label whenever it stands alone, such as a
@@ -82,6 +82,14 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Hovered, pressed, focused | None. Wrap the tile in a button or link that carries the name and the focus. |
 | Disabled | None. Dim the control around it. |
 
+## Setup
+
+```jsx
+import { Tile } from '@/components';
+
+<Tile icon="book-open" color="blue" />
+```
+
 ### Tokens
 
 | Part | Token |
@@ -92,7 +100,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Icon ground and glyph, subtle | Per color: the subtler accent background and the accent icon of that color; gray uses `--ds-background-neutral` and `--ds-icon-subtle`. |
 | Icon ground and glyph, bold | Per color: the bolder accent background and `--ds-icon-inverse`; gray uses `--ds-background-neutral-bold` and `--ds-icon-inverse`. |
 | Logo ground | The color's subtler accent background; white is `--ds-surface`. |
-| Border | `--border-width-default` in `--ds-border`. |
+| Border | `--border-width-default` in `--ds-border`, drawn inset. |
 
 ## Content guidelines
 
@@ -103,25 +111,26 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 ## Examples
 
-- **Sizes** (Overview). Six sizes, from 16 to 48, for every kind of content. The icon scales with the tile: 12 in a 16 tile, 24 in a 48.
-- **Icon subtle** (Icon colors). Subtle is the color's subtler accent ground with its accent icon. Gray is the neutral ground with the subtle icon.
-- **Icon bold** (Icon colors). Bold is the bolder accent ground with the inverse icon. Gray bold is the bold neutral fill.
-- **With border** (Border). `hasBorder` adds an inset border (`--border-width-default`), for a logo or image whose edge fades into the page.
+- **Sizes** (Overview). Pick from six sizes, 16 to 48, for any content; the icon scales from 12 in a 16 tile to 24 in a 48.
+- **Icon subtle** (Icon colors). Use subtle, the default, for a quiet icon: a subtler accent ground, or a neutral ground in gray.
+- **Icon bold** (Icon colors). Use bold for a solid ground with an inverse icon; gray bold is the bold neutral fill.
+- **With border** (Border). Add `hasBorder` when the edge of a logo or image fades into the page.
 - **Rest** (State). A tile is a picture, not a control, so rest is its one state.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `content` | enum | `'icon'` | What the tile frames. Icons and logos are inset; an image fills and crops. |
+| **Options**: what you set | | | |
 | `size` | enum | `32` | 16, 20, 24, 32, 40 or 48, for every kind of content. |
 | `appearance` | enum | `'subtle'` | Icons only. `subtle` is the color's container; `bold` is the solid color. |
-| `color` | enum | — | A category color from the Tag set. `white` is for logos. Defaults to white for a logo, gray otherwise. |
 | `icon` | string or node | — | `icon` only: a Font Awesome Free name (`book-open`), a class list, or a node. |
-| `src` | string | — | `logo` or `image`: the picture's URL. |
 | `children` | node | — | `logo` or `image`: the picture as a node, in place of `src`. |
-| `hasBorder` | bool | `false` | Adds a 1px border inside the tile. |
 | `label` | string | — | Makes the tile an image with this name. Without it the tile is decorative and hidden. |
+| `content` | enum | `'icon'` | What the tile frames. Icons and logos are inset; an image fills and crops. |
+| `color` | enum | — | A category color from the Tag set. `white` is for logos. Defaults to white for a logo, gray otherwise. |
+| `src` | string | — | `logo` or `image`: the picture's URL. |
+| `hasBorder` | bool | `false` | Adds a 1px border inside the tile. |
 | `className` | string | `''` | — |
 
 ## Variants

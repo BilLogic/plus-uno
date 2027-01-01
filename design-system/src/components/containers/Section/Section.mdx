@@ -75,7 +75,7 @@ import * as TutorGroupsSectionScreenStories from '../../../screens/admin/session
 
 ## Types
 
-Each Section type combines a header and body, with an optional side or detail. These are starting layouts of the same component.
+Each type is a starting layout of the same component: a header and body, with an optional side or detail.
 
 <TypeGrid>
 <TypeCard of={SectionStories.TypeList} to="#list" title="List">The views alone, one table, paging. The default for an area page.</TypeCard>
@@ -88,17 +88,17 @@ Each Section type combines a header and body, with an optional side or detail. T
 <TypeCard of={SectionStories.TypeSubsections} to="#subsections" title="Subsections">Sections nested one level, each an h3, for a long settings page.</TypeCard>
 </TypeGrid>
 
-<ComponentExample of={SectionStories.TypeList} title="List" description="The views alone, one table, paging. The default for an area page." />
+<ComponentExample of={SectionStories.TypeList} title="List" description="Use it for an area page by default: views alone, one table and paging." />
 
-<ComponentExample of={SectionStories.TypeCards} title="Cards" description="Title and actions, a grid of cards three across." />
+<ComponentExample of={SectionStories.TypeCards} title="Cards" description="Use it for a title with actions over cards three across." />
 
-<ComponentExample of={SectionStories.TypeStats} title="Stats" description="A row of cards, each one number and its label, four at most." />
+<ComponentExample of={SectionStories.TypeStats} title="Stats" description="Use it for up to four cards, each one number and its label." />
 
-<ComponentExample of={SectionStories.TypeDetails} title="Details" description="Label and value pairs in two columns, with Edit in the title row." />
+<ComponentExample of={SectionStories.TypeDetails} title="Details" description="Use it for label and value pairs in two columns, with Edit in the title row." />
 
-<ComponentExample of={SectionStories.TypeForm} title="Form" description="A form on the Forms pattern under a page-level Section: one Fieldset with its legend, one column, the required field checked when it loses focus, and the submit named for its outcome at the start under the last field. A Card footer never holds a form's submit." />
+<ComponentExample of={SectionStories.TypeForm} title="Form" description="A form on the Forms pattern under a page-level header, with the submit under the last field." />
 
-<ComponentExample of={SectionStories.TypeSubsections} title="Subsections" description="Sections nested one level, each an h3, for a long settings page." />
+<ComponentExample of={SectionStories.TypeSubsections} title="Subsections" description="Use it for a long settings page, with Sections nested one level." />
 
 </div>
 
@@ -106,14 +106,14 @@ Each Section type combines a header and body, with an optional side or detail. T
 
 ## Anatomy
 
-A Section with its header rows, a detail and a footer. The title, the first pill's box and the first table row's box share one left edge; the pill's label and the first cell's text sit inside their boxes.
+This Section has header rows, a detail and a footer. The title, the first pill's box and the first table row's box share one left edge. The pill label and first cell text sit inside their boxes.
 
 <ComponentExample of={SectionStories.AnatomyQueue} />
 
-1. **Title row.** The h2, an optional one-line description, and the actions at the end: More and the labeled Primary. It shows when the page or tab has several Sections, or when the Section has actions.
-2. **Header rows** (optional). Row 2 holds the pill views, two or more, at the start and the format switch at the end. Row 3 holds Search, then one to three filter triggers or one Filter menu.
+1. **Title row.** The h2, an optional one-line description and, at the end, More and the labeled Primary.
+2. **Header rows** (optional). Row 2 holds the views and format switch. Row 3 holds Search, then the filters.
 3. **Body.** A Table, a card grid, a list, a form or subsections. A Table's head row follows the header rows with nothing between.
-4. **Detail** (optional). An inline expand, drawn as a sunken Card, that opens in place inside the Section and pushes the content below it down. Never use it for a queue page, which opens a floating `Panel` over the list.
+4. **Detail** (optional). An inline expand inside the Section, drawn as a sunken Card.
 5. **Footer** (optional). Paging or "View all".
 
 </div>
@@ -122,53 +122,47 @@ A Section with its header rows, a detail and a footer. The title, the first pill
 
 ## Header rows
 
-A starting set, picked by what the Section holds. Every control state lives on its component: <DocsLink id="components-buttons-icon-button">Icon button</DocsLink>, <DocsLink id="components-buttons-filter-button">Filter button</DocsLink> and <DocsLink id="components-navigation-tabs">Tabs</DocsLink>. Which filters the header takes is <DocsLink id="patterns-filtering">Filtering</DocsLink>; how the search field behaves is the Search pattern, listed in <DocsLink id="patterns-overview">Patterns</DocsLink>.
-
-A header has up to three rows, all on one 32 line, `--section-stack-sm` apart and `--section-stack-md` above the body. Row 1 is the title with its actions: usually one Primary standing alone, with a `…` Icon button at `appearance="default"` beside it. Row 2 is the views at the start and the format switch at the end. Row 3 is Search, then the filter triggers, each reading "Field: value". A Section with no views drops row 2 and the format switch moves to the end of row 3; one with nothing to search or filter drops row 3.
-
-The title row shows when the page, or the active page tab, has several Sections, or when the Section has actions, since actions live only in the title row. The title then names the collection. A lone Section with no actions sets `isTitleHidden` and keeps only the rows it needs, or no header at all. Views need two or more: one view is no view, so a Section never shows a lone pill. Under page tabs there is no views row; a switch such as Status is a quick filter after Search.
-
-Every control in a header row is 32: Buttons, Icon buttons and Filter buttons at default spacing, Search and text fields at compact spacing. A Tag beside them is 20. Applied filters take the selected state, and the row ends with the count and Reset filters. With Search, the row ends with the `count` whether or not a filter is applied; Reset filters joins it once one is. A Filter menu is the exception: the Section cannot see what it applies, so pass its `count` once a value is applied. One to three categories are "Field: value" triggers; four or more go in one Filter menu, the `filterMenu` slot, never three triggers and More filters. The header is always two lines. Search stays 240 wide, the triggers follow it, and the count and Reset filters end the row. By the header's own width: when they do not all fit, two or more triggers fold into one Filter button, which holds the same triggers and Clear; narrower still, Search fills up to the button, Reset filters is dropped and the count is only announced. Under 768 of page width (from the Frame; outside a Frame the page counts as wide) the triggers always fold, and the Primary becomes an icon-only primary Icon button named by its text. A trigger can open a list: give its `filters` entry a `menu` that hands the trigger to a Popup select.
+This is a starting set, picked by what the Section holds.
 
 <TypeGrid>
 <TypeCard of={SectionStories.Full} to="#full" title="Full">Title and actions, views and the format switch, then Search and three triggers.</TypeCard>
-<TypeCard of={SectionStories.FiltersApplied} to="#filters-applied" title="Filters applied">Applied triggers take the selected state; the row ends with the count and Reset filters.</TypeCard>
-<TypeCard of={SectionStories.NoViews} to="#no-views" title="No views">Row 2 goes; the format switch joins the end of row 3.</TypeCard>
-<TypeCard of={SectionStories.ViewsOnly} to="#views-only" title="Views only">Nothing to search or filter, so row 3 goes.</TypeCard>
-<TypeCard of={SectionStories.TitleHidden} to="#title-hidden" title="Title hidden">The page title is enough, so the Section starts at its rows and keeps its name.</TypeCard>
-<TypeCard of={SectionStories.LoadingFullHeader} to="#loading" title="Loading">A skeleton shape at each control's place, no text; the header keeps its height.</TypeCard>
-<TypeCard of={SectionStories.ManyFilters} to="#many-filters" title="Many filters">Four or more categories: one Filter menu after Search.</TypeCard>
-<TypeCard of={SectionStories.WrappedFilters} to="#wrapped-filters" title="Folded filters">When the triggers do not fit beside Search they fold into one Filter button.</TypeCard>
-<TypeCard of={SectionStories.RowsSelected} to="#rows-selected" title="Rows selected">The header stays; the table's head row becomes the bulk bar.</TypeCard>
-<TypeCard of={SectionStories.Narrow} to="#narrow" title="Narrow">The Primary is icon-only; Search takes the row and the triggers fold into one Filter button.</TypeCard>
-<TypeCard of={SectionStories.Subsection} to="#subsection" title="Subsection">A smaller title; its primary acts on it alone.</TypeCard>
+<TypeCard of={SectionStories.FiltersApplied} to="#filters-applied" title="Filters applied">Applied triggers are selected, and the row ends with the count and Reset filters.</TypeCard>
+<TypeCard of={SectionStories.NoViews} to="#no-views" title="No views">The format switch moves to the end of the Search row.</TypeCard>
+<TypeCard of={SectionStories.ViewsOnly} to="#views-only" title="Views only">There is nothing to search or filter, so the Search row goes.</TypeCard>
+<TypeCard of={SectionStories.TitleHidden} to="#title-hidden" title="Title hidden">The page title is enough, so the Section starts at its header rows.</TypeCard>
+<TypeCard of={SectionStories.LoadingFullHeader} to="#loading" title="Loading">Skeleton shapes hold each control's place.</TypeCard>
+<TypeCard of={SectionStories.ManyFilters} to="#many-filters" title="Many filters">Four or more categories go in one Filter menu after Search.</TypeCard>
+<TypeCard of={SectionStories.WrappedFilters} to="#wrapped-filters" title="Folded filters">Triggers that do not fit beside Search fold into one Filter button.</TypeCard>
+<TypeCard of={SectionStories.RowsSelected} to="#rows-selected" title="Rows selected">The header stays, and the table's head row becomes the bulk bar.</TypeCard>
+<TypeCard of={SectionStories.Narrow} to="#narrow" title="Narrow">The Primary is icon-only, and the triggers fold into one Filter button.</TypeCard>
+<TypeCard of={SectionStories.Subsection} to="#subsection" title="Subsection">A smaller title, with a primary that acts on it alone.</TypeCard>
 </TypeGrid>
 
-<ComponentExample of={SectionStories.Full} title="Full" description="Title and actions, views and the format switch, then Search and three triggers." />
+<ComponentExample of={SectionStories.Full} title="Full" description="Use every row when the Section has actions, views, search and filters." />
 
-<ComponentExample of={SectionStories.FiltersApplied} title="Filters applied" description="Applied triggers take the selected state; the row ends with the count and Reset filters." />
+<ComponentExample of={SectionStories.FiltersApplied} title="Filters applied" description="Once a filter is on, its trigger is selected and the row ends with the count and Reset filters." />
 
-<ComponentExample of={SectionStories.NoViews} title="No views" description="Row 2 goes; the format switch joins the end of row 3." />
+<ComponentExample of={SectionStories.NoViews} title="No views" description="With fewer than two views, the format switch moves to the Search row." />
 
-<ComponentExample of={SectionStories.ViewsOnly} title="Views only" description="Nothing to search or filter, so row 3 goes." />
+<ComponentExample of={SectionStories.ViewsOnly} title="Views only" description="With nothing to search or filter, the Search row goes." />
 
-<ComponentExample of={SectionStories.TitleHidden} title="Title hidden" description="With one Section on the page and no actions, the page title is enough. The title stays as the Section's heading and accessible name but is not drawn, so the Section starts at its header rows. Pages with several Sections, and a Section with actions, keep the title row." />
+<ComponentExample of={SectionStories.TitleHidden} title="Title hidden" description="With one Section and no actions, hide the title and start at the header rows." />
 
-<ComponentExample of={SectionStories.LoadingFullHeader} title="Loading" description="The title, description, pills, actions, Search and triggers draw as skeleton shapes at their real size and position, with no text and nothing shown as disabled. The loaded header, above, is the same height." />
+<ComponentExample of={SectionStories.LoadingFullHeader} title="Loading" description="While loading, skeleton shapes hold each control at its real size and position." />
 
-<ComponentExample of={SectionStories.ManyFilters} title="Many filters" description="Four or more categories go in one Filter menu after Search, never three triggers and More filters. Pass the count once a value is applied, and the row ends with it and Reset filters." />
+<ComponentExample of={SectionStories.ManyFilters} title="Many filters" description="With four or more categories, put one Filter menu after Search." />
 
-<ComponentExample of={SectionStories.WrappedFilters} title="Folded filters" description="When the triggers do not fit beside Search they fold into one Filter button that holds them; with room again they return beside Search." />
+<ComponentExample of={SectionStories.WrappedFilters} title="Folded filters" description="When triggers do not fit beside Search, they fold into one Filter button." />
 
-<ComponentExample of={SectionStories.RowsSelected} title="Rows selected" description={'The header stays. The Dynamic table\'s head row becomes the bulk bar at its 40 height: the part-ticked select-all, "3 selected", up to three subtle compact actions and a …, all at the start. The checkboxes clear it, so it has no Clear. Which actions go in the bar, and their words, are the Common actions pattern.'} />
+<ComponentExample of={SectionStories.RowsSelected} title="Rows selected" description="While rows are selected, the Dynamic table's head row becomes the bulk bar. Which actions go in the bar, and their words, are the Common actions pattern." />
 
-<ComponentExample of={SectionStories.Narrow} title="Narrow" description="At 600 wide the Primary is an icon-only primary Icon button named by its text, so the title row stays one row. The views scroll sideways and the format switch stays; Search takes row 3 and the triggers fold into one Filter button with a count." />
+<ComponentExample of={SectionStories.Narrow} title="Narrow" description="At 600 wide, the Primary is icon-only, views scroll and the filters fold." />
 
-<ComponentExample of={SectionStories.Subsection} title="Subsection" description="Any header nests once. The title drops to the subsection size and its primary acts on it alone." />
+<ComponentExample of={SectionStories.Subsection} title="Subsection" description="Nest a header once when a part needs its own title and primary." />
 
-<ComponentExample of={HeaderCombinationStories.Catalog} title="Header combinations" description="Every case from the real Page header and Section: S1–S6 with several Sections, O1–O9 with one, and the modifiers M1–M3." />
+<ComponentExample of={HeaderCombinationStories.Catalog} title="Header combinations" description="Compare every real case: S1–S6 with several Sections, O1–O9 with one, and modifiers M1–M3." />
 
-<ComponentExample of={SectionStories.SearchInHeader} title="Search" description={<>The Search field, a collapsible compact <code>SearchField</code>, grows left into a field. Esc clears it, a second Esc closes it, and it stays open while it holds text.</>} />
+<ComponentExample of={SectionStories.SearchInHeader} title="Search" description={<>Use a collapsible compact <code>SearchField</code>, which grows left into a field.</>} />
 
 </div>
 
@@ -176,13 +170,11 @@ Every control in a header row is 32: Buttons, Icon buttons and Filter buttons at
 
 ## Side and detail
 
-<ComponentExample of={SectionStories.SideAtEnd} title="Side at the end" description="A summary beside the body with no fill. The header spans the full width; body and side split under it." />
+<ComponentExample of={SectionStories.SideAtEnd} title="Side at the end" description="Use a side with no fill for a summary beside the body." />
 
-<ComponentExample of={SectionStories.FilterSideAtStart} title="Filter side at the start" description={'When filtering is the main job: "Reset filters" at the top and a count beside each category. The tiers are the Filtering pattern.'} />
+<ComponentExample of={SectionStories.FilterSideAtStart} title="Filter side at the start" description="Use it when filtering is the main job. The tiers are the Filtering pattern." />
 
-The Section's `side` sits at the end, so a filter side at the start is set inside the body, as here.
-
-<ComponentExample of={SectionStories.Detail} title="Detail" description="An inline expand: the disclosure row opens in place inside the Section and pushes the content below it down. Pointing at the row lifts the whole Card, open or closed. Queue pages open a floating Panel over the list instead." />
+<ComponentExample of={SectionStories.Detail} title="Detail" description="Use a detail to open an item in place, pushing the content below it down." />
 
 </div>
 
@@ -190,7 +182,7 @@ The Section's `side` sits at the end, so a filter side at the start is set insid
 
 ## Width behavior
 
-Drag the width through 960 and 768. From 960 the filter side sits at the start. Below it the side hides and the Filter button returns with its count; pressing it gives the filters the Section's whole width, and "Show results" goes back. The screen that sets the side does this; the Section does not do it for you. The title row and the header rows stay separate rows at every width.
+Drag the width through 960 and 768. From 960, the filter side sits at the start. Below 960, the side hides and the Filter button returns with its count. Pressing it gives the filters the Section's whole width, and "Show results" goes back. The title row and header rows stay separate at every width.
 
 <DocsInteractivePlayground of={SectionStories.ResponsiveWidth} description="The width control sets the Section's own width." />
 
@@ -200,9 +192,7 @@ Drag the width through 960 and 768. From 960 the filter side sits at the start. 
 
 ## Section with a table
 
-<ComponentExample of={SectionStories.WithTable} title="Header and table" description="The Section header carries the title, the action, Search, the filters and the count; the table spans the Section under it and keeps no toolbar of its own." />
-
-A table spans its Section, and its first and last cells sit flush with the Section edge. The header carries the views, then Search and the "Field: value" filters, with the record count at the end of that row, counting the same rows as the range in the footer. The bulk bar never sits in the header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the header stays usable; loading and error states happen inside the table, under its head row. Paging stays under the rows, inside the same Section. Which table to use is on <DocsLink id="components-text-and-data-display-table">Table</DocsLink>.
+<ComponentExample of={SectionStories.WithTable} title="Header and table" description="Use a Section header for the title, action, Search and filters of the table under it." />
 
 </div>
 
@@ -210,7 +200,7 @@ A table spans its Section, and its first and last cells sit flush with the Secti
 
 ## Key states
 
-<ComponentExample of={SectionStories.EmptyInTable} title="Empty, in a table" description={'The empty state replaces the whole table, column headers and footer too, and offers "Reset filters". The rule is the Empty pattern\'s.'} />
+<ComponentExample of={SectionStories.EmptyInTable} title="Empty, in a table" description={'When nothing matches, the empty state replaces the whole table and offers "Reset filters". The rule is the Empty pattern\'s.'} />
 
 Loading, errors and the search field follow their patterns and components: Loading, Errors and Search, listed in <DocsLink id="patterns-overview">Patterns</DocsLink>.
 
@@ -218,22 +208,9 @@ Loading, errors and the search field follow their patterns and components: Loadi
 
 <div className="sb-ds-doc-section">
 
-## Sizes
+## Events
 
-<DocsTable>
-<thead>
-<tr><th>Token</th><th>Used for</th></tr>
-</thead>
-<tbody>
-<tr><td><code>--section-stack-sm</code></td><td>Title row to header rows, and between the rows: 8.</td></tr>
-<tr><td><code>--section-stack-md</code></td><td>Header to body; body to footer.</td></tr>
-<tr><td><code>--section-stack-lg</code></td><td>Between subsections.</td></tr>
-<tr><td><code>--section-min-width-main</code>, <code>--section-min-width-side</code></td><td>The main and side columns of a split.</td></tr>
-<tr><td><code>--card-pad</code>, <code>--card-radius</code></td><td>The detail, which is a sunken Card, on <code>--ds-surface-sunken</code>. Pointing at its row lifts it as a clickable Card lifts: <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>, and <code>--ds-surface-raised-pressed</code> while pressed.</td></tr>
-<tr><td><code>--heading-md</code>, <code>--heading-sm</code></td><td>A Section title (20) and a subsection title (16).</td></tr>
-<tr><td><code>--body-default</code></td><td>The description under the title: 14.</td></tr>
-</tbody>
-</DocsTable>
+`onClearAll` runs on Reset filters, `onOpenFilters` on the Filter button, and `onDetailOpenChange` when the detail opens or closes.
 
 </div>
 
@@ -252,6 +229,45 @@ Loading, errors and the search field follow their patterns and components: Loadi
 <DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Section, Button } from '@/components';
+
+<Section title="Upcoming sessions" actions={<Button appearance="primary" text="Add session" />}>
+    {table}
+</Section>
+```
+
+- The screen that sets a filter side hides it and brings the Filter button back. The Section does not do this.
+- `side` sits at the end, so set a filter side at the start inside the body.
+
+<details>
+<summary>Tokens</summary>
+
+### Sizes
+
+<DocsTable>
+<thead>
+<tr><th>Token</th><th>Used for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--section-stack-sm</code></td><td>Title row to header rows, and between the rows: 8.</td></tr>
+<tr><td><code>--section-stack-md</code></td><td>Header to body; body to footer.</td></tr>
+<tr><td><code>--section-stack-lg</code></td><td>Between subsections.</td></tr>
+<tr><td><code>--section-min-width-main</code>, <code>--section-min-width-side</code></td><td>The main and side columns of a split.</td></tr>
+<tr><td><code>--card-pad</code>, <code>--card-radius</code></td><td>The detail, which is a sunken Card, on <code>--ds-surface-sunken</code>. Pointing at its row lifts it as a clickable Card lifts: <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>, and <code>--ds-surface-raised-pressed</code> while pressed.</td></tr>
+<tr><td><code>--heading-md</code>, <code>--heading-sm</code></td><td>A Section title (20) and a subsection title (16).</td></tr>
+<tr><td><code>--body-default</code></td><td>The description under the title: 14.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
 
 <div className="sb-ds-doc-section">
 
@@ -298,9 +314,80 @@ The bulk bar lives in the Dynamic table's head row, through its <code>bulkAction
 
 ## Usage
 
-Use `Section` when content has a heading, shares actions, shows or hides as a unit, or takes its own span of the grid; otherwise the content belongs to the Section above it. The header is the Section's, not the Table's: the title row names it and carries its actions, and the header rows under it hold the views, then Search and the filters, so switching views can swap a table for cards while the rows stay put.
+Use `Section` when content has a heading, shares actions, shows or hides as a unit, or takes its own span of the grid. Otherwise, the content belongs to the Section above it.
 
-A Section takes no fill and no pad, and has five parts: header, body, side, detail and footer. The detail is an inline expand, drawn as a sunken Card, that opens in place inside the Section and pushes the content below it down.
+<DoDontPair
+    doExample={<CardStandsAlone />}
+    doCode={CODE.CardStandsAlone}
+    doCaption="A card with its own title stands on its own in the page."
+    dontExample={<SectionRepeatsCard />}
+    dontCode={CODE.SectionRepeatsCard}
+    dontCaption="A Section whose heading repeats its only card's title: two headings for one thing."
+/>
+
+### Header and parts
+
+A Section has five parts: header, body, side, detail and footer. The header spans the full width, and body and side split under it. It takes no fill and no pad. The header belongs to the Section, not the Table. So switching views can swap a table for cards while the header rows stay put.
+
+### Header rows
+
+A header has up to three rows, all on one 32 line. The rows are `--section-stack-sm` apart and `--section-stack-md` above the body.
+
+<DocsTable>
+<thead>
+<tr><th>Row</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td>Title</td><td>Title and actions: usually one Primary, with a `…` Icon button (`appearance="default"`) beside it.</td></tr>
+<tr><td>Views</td><td>Views at the start and the format switch at the end. With no views, the row goes and the switch ends the Search row.</td></tr>
+<tr><td>Search</td><td>Search, then filter triggers reading "Field: value". With nothing to search or filter, the row goes.</td></tr>
+</tbody>
+</DocsTable>
+
+- Show the title row when the page or active tab has several Sections, or the Section has actions. The title names the collection.
+- Give a lone Section with no actions `isTitleHidden`. Keep only the rows it needs, or no header at all. The title stays its heading and accessible name.
+- Show two or more views, never a lone pill.
+- Under page tabs, use no views row. Make a switch such as Status a quick filter after Search.
+- Every header control is 32. Buttons, Icon buttons and Filter buttons use default spacing. Search and text fields use compact spacing. A Tag beside them is 20.
+- A collapsible Search stays open while it holds text.
+- While loading, title, description, pills, actions, Search and triggers draw as skeleton shapes with no text. Nothing shows as disabled, and the height matches the loaded header.
+
+Each control's states live on its page: <DocsLink id="components-buttons-icon-button">Icon button</DocsLink>, <DocsLink id="components-buttons-filter-button">Filter button</DocsLink> and <DocsLink id="components-navigation-tabs">Tabs</DocsLink>. Which filters the header takes is <DocsLink id="patterns-filtering">Filtering</DocsLink>; how the search field behaves is the Search pattern, listed in <DocsLink id="patterns-overview">Patterns</DocsLink>.
+
+### Header filters
+
+- Applied filters are selected.
+- With Search, the row ends with the `count`, filtered or not. Reset filters joins it once a filter is on.
+- The Section cannot see what a Filter menu applies. Pass its `count` once a value is applied.
+- Use "Field: value" triggers for one to three categories. Put four or more in one Filter menu (`filterMenu`), never three triggers and More filters.
+- A trigger can open a list. Give its `filters` entry a `menu` that hands the trigger to a Popup select.
+- The header is always two lines. Search stays 240 wide, the triggers follow, and the count and Reset filters end the row.
+- When two or more triggers do not fit, they fold into one Filter button with the same triggers and Clear. With room again, they return.
+- Narrower still, Search fills up to the button, Reset filters drops and the count is only announced.
+- Under 768 page width, the triggers always fold. The Primary becomes an icon-only Icon button named by its text. Outside a Frame, the page counts as wide.
+- In a narrow Section, such as 600 wide, the title row stays one line and the format switch stays. Search takes row 3, and the triggers fold into one Filter button with a count.
+- A filter side shows "Reset filters" at the top and a count beside each category. <DocsLink id="patterns-filtering">Filtering</DocsLink> has the tiers.
+
+### Rows selected
+
+The Dynamic table's head row becomes the bulk bar at its 40 height. It holds the part-ticked select-all, "3 selected", up to three subtle compact actions and a "…", all at the start. The checkboxes clear the selection, so it has no Clear. <DocsLink id="patterns-common-actions">Common actions</DocsLink> names the actions and their words.
+
+### Section with a table
+
+- A table spans its Section. Its first and last cells sit flush with the Section edge.
+- The record count ends the filter row, counting the same rows as the range in the footer.
+- The bulk bar never sits in the header, so the header rows stay put.
+- Empty and no results replace the whole table, column headers and footer too, so the header stays usable.
+- Loading and error states happen inside the table, under its head row.
+- Paging stays under the rows, inside the same Section.
+
+For which table to use, see <DocsLink id="components-text-and-data-display-table">Table</DocsLink>.
+
+### Forms and details
+
+- A form under a page-level Section uses one Fieldset with its legend, in one column (<DocsLink id="patterns-forms">Forms</DocsLink>).
+- Check a required field when it loses focus. Name the submit for its outcome and put it at the start under the last field.
+- Pointing at a detail's row lifts the whole Card, open or closed.
 
 </div>
 
@@ -308,9 +395,18 @@ A Section takes no fill and no pad, and has five parts: header, body, side, deta
 
 ## Alternatives
 
-- For one object with an agreed shape, use `Card` inside a Section.
-- For a queue page or a quick look at a row from a table, use `Panel`.
-- For the page's own title, use `PageHeader`, with Sections under it; a page that is one form takes its title from a page-level Section instead (<DocsLink id="patterns-forms">Forms</DocsLink>).
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>One object with an agreed shape</td><td><code>Card</code> inside a Section</td></tr>
+<tr><td>A queue page or a quick look at a table row</td><td><code>Panel</code></td></tr>
+<tr><td>The page's own title</td><td><code>PageHeader</code> with Sections under it</td></tr>
+</tbody>
+</DocsTable>
+
+A page that is one form takes its title from a page-level Section instead (<DocsLink id="patterns-forms">Forms</DocsLink>).
 
 </div>
 
@@ -322,22 +418,13 @@ A Section takes no fill and no pad, and has five parts: header, body, side, deta
 
 <RuleTag kind="review" />
 
-A Section earns its own heading, its own actions or its own place in the grid. When its heading would repeat its only card's title, drop the Section and let the card stand on its own.
-
-<DoDontPair
-    doExample={<CardStandsAlone />}
-    doCode={CODE.CardStandsAlone}
-    doCaption="A card with its own title stands on its own in the page."
-    dontExample={<SectionRepeatsCard />}
-    dontCode={CODE.SectionRepeatsCard}
-    dontCaption="A Section whose heading repeats its only card's title: two headings for one thing."
-/>
+Give a Section its own heading, actions or place in the grid. When its heading would repeat its only card's title, drop the Section.
 
 ### Put the title row first and the header rows under it.
 
 <RuleTag kind="automatic" />
 
-The title row sits `--section-stack-sm` above the header rows, and the header sits `--section-stack-md` above the body. The title, the first pill's box and the first table row's box share one left edge; the pill's label and the first cell's text sit inside their boxes. Actions that do not fit beside the heading drop under it, still at the end of the row. At every width the two stay separate rows. In a narrow Section the filters fold into one Filter button and the views scroll sideways.
+Actions that do not fit beside the heading drop under it, still at the end of the row. At every width, the title row and header rows stay separate. In a narrow Section the filters fold into one Filter button and the views scroll sideways.
 
 <DoDontPair
     doExample={<TitleRowAboveHeaderRows />}
@@ -352,7 +439,7 @@ The title row sits `--section-stack-sm` above the header rows, and the header si
 
 <RuleTag kind="review" />
 
-Actions sit at the end of the title row, More then the labeled Primary, whether or not the Section has views. The views row is for views and the format switch, the third for Search and filters, so an action there is a second home. A Section with actions therefore always shows its title row, and its title names the collection.
+Put actions at the end of the title row, whether or not the Section has views. An action in the views or Search row is a second home.
 
 <DoDontPair
     doExample={<ActionsInTitleRow />}
@@ -367,13 +454,13 @@ Actions sit at the end of the title row, More then the labeled Primary, whether 
 
 <RuleTag kind="review" />
 
-Views are a fixed set the product defines, two or more: with one view the Section has no views row, and never a lone pill. The strip stays on one line and scrolls sideways when the pills do not fit. Under page tabs there is no views row, so the page keeps one tab system; a switch such as Status is a quick filter after Search.
+Views are a fixed set the product defines. The strip stays on one line and scrolls sideways when the pills do not fit. This keeps one tab system on a page with page tabs.
 
 ### Order the header: actions, then views and format, then Search and filters.
 
 <RuleTag kind="review" />
 
-The title row ends with More, then the labeled Primary, which is last. The views row holds the views at the start and the format switch at the end. The filters row holds a compact `SearchField` (`spacing="compact"`, and `isCollapsible` where the row is tight), then one to three filter triggers or one Filter menu; a trigger that opens a list takes a `menu`. More is an Icon button at `appearance="default"` with a Tooltip. Fold extras into More.
+End the title row with More, then the labeled Primary. Lead the filter row with a compact `SearchField` (`spacing="compact"`, `isCollapsible` where tight). More is an Icon button at `appearance="default"` with a Tooltip. Fold extra actions into it.
 
 <DoDontPair
     doExample={<RightSideInOrder />}
@@ -388,25 +475,25 @@ The title row ends with More, then the labeled Primary, which is last. The views
 
 <RuleTag kind="automatic" />
 
-The part-ticked select-all, the count of selected rows, then the actions, all at the start. The checkboxes clear the selection, so the bar carries no Cancel. Only rows still in the table count as selected. Selected rows take the selected fill and the header rows stay put. Only the Dynamic table selects rows.
+The bar carries no Cancel. Only rows still in the table count as selected. Selected rows take the selected fill, and the header rows stay put. Only the Dynamic table selects rows.
 
 ### Drop the Filter icon while a filter side shows.
 
 <RuleTag kind="review" />
 
-Each control has one home. The Filter button returns with its count once the side hides, below `SECTION_DETAIL_FLOOR`. Your screen hides the side and brings the button back; the Section does not.
+Each control has one home. The Filter button returns with its count once the side hides, below `SECTION_DETAIL_FLOOR`.
 
 ### Use a Section detail as an inline expand, never on a queue page.
 
 <RuleTag kind="review" />
 
-A **Section detail** is an inline expand: a row or card opens in place inside its Section and pushes the content below it down. It is never the detail view on a queue page — a queue page opens a floating `Panel` over the list instead, and the record opens on demand.
+A **Section detail** opens a row or card in place and pushes the content below it down. On a queue page, open a floating `Panel` over the list instead, on demand.
 
 ### Keep the footer for paging and "View all".
 
 <RuleTag kind="review" />
 
-A form's submit sits at the start under its last field. It never goes in the Section footer, and never in a Card footer, which holds only a link or a compact pair with no Primary.
+Keep a form's submit out of the Section footer and any Card footer. A Card footer holds only a link or a compact pair with no Primary.
 
 <DoDontPair
     doExample={<SaveUnderFields />}
@@ -421,7 +508,7 @@ A form's submit sits at the start under its last field. It never goes in the Sec
 
 <RuleTag kind="review" />
 
-A padded box with a fill is a Card. A Section takes no fill and no pad, so a part that stands apart from its neighbor, such as a detail, is a sunken Card.
+A padded box with a fill is a Card. A part that stands apart from its neighbor, such as a detail, is a sunken Card.
 
 ### Nest a Section once at most.
 
@@ -434,6 +521,8 @@ The table's empty state replaces the whole table, by the Empty pattern; elevatio
 ### Put nothing between the Section header and a table's head row.
 
 <RuleTag kind="review" />
+
+A table has no toolbar of its own.
 
 <DoDontPair
     doExample={<FiltersInHeader />}
@@ -483,12 +572,23 @@ Never mix a Static, Dynamic or Tree table in one Section either.
 
 ## Accessibility
 
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Esc in Search</td><td>Clears the field. A second Esc closes a collapsible Search.</td></tr>
+<tr><td>Enter or Space on the detail button</td><td>Opens or closes the detail.</td></tr>
+<tr><td>Escape inside an open detail</td><td>Closes it and returns focus to its button.</td></tr>
+</tbody>
+</DocsTable>
+
 - **Reset filters hands focus to the first filter** once the button is gone.
 - The title is a heading whose level follows nesting: h2 for a Section, h3 for a subsection. With a custom header the title stays in the page, hidden from sight.
-- The pill views are a tablist; the selected tab says which rows the body shows. Views swap in place.
+- The pill views are a tablist, and the selected tab says which rows the body shows. Views swap in place.
 - Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A filter that is on is heard in its name.
-- The table announces a selection politely, "2 selected", and the bulk bar's actions follow the select-all checkbox in the tab order.
-- The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button. Closing keeps what was typed in it, hidden and out of reach until it opens again.
+- The table announces a selection politely, "2 selected". The bulk bar's actions follow the select-all checkbox in the tab order.
+- The detail is a collapsible region named by its title. Closing keeps what was typed in it, hidden and out of reach until it opens again.
 
 </div>
 

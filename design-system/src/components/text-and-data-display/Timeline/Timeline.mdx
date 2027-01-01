@@ -36,7 +36,7 @@ export const figmaMeta = {
 <Meta of={TimelineStories} tags={['dev']} />
 
 <Title />
-Dated events in order.
+Dated events in order. People read what happened and what is coming up.
 
 <DocsTabs of={TimelineStories}>
 
@@ -51,19 +51,23 @@ Dated events in order.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={TimelineStories.InUse} title="What happened with one student" description="Five events for one student, newest first, with one coming up, one current, and older events below." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## State
 
-<ComponentExample of={TimelineStories.ComingUp} title="Coming up" description="A hollow ring in the subtle icon color for an event that has not happened yet." />
+<ComponentExample of={TimelineStories.ComingUp} title="Coming up" description="An event that has not happened yet shows a hollow ring." />
 
-<ComponentExample of={TimelineStories.Latest} title="Latest" description="A filled dot in the brand icon color for the current event." />
+<ComponentExample of={TimelineStories.Latest} title="Latest" description="The current event shows a filled dot in the brand color." />
 
-<ComponentExample of={TimelineStories.Past} title="Past" description="A filled dot in the subtle icon color for an event that already happened." />
+<ComponentExample of={TimelineStories.Past} title="Past" description="A past event shows a filled dot in the subtle color." />
 
-<ComponentExample of={TimelineStories.LoadingMore} title="Loading more" description="A spinner and label below the list while older events load in a feed." />
-
-### Hover, press and focus
-
-- **Focused.** Tabbing draws the focus ring around the text column only, without moving the dot or text.
+<ComponentExample of={TimelineStories.LoadingMore} title="Loading more" description="While older events load, a spinner and label show below the list." />
 
 </div>
 
@@ -72,14 +76,6 @@ Dated events in order.
 ## Overflow
 
 <ComponentExample of={TimelineStories.LongText} title="Wrapping in a narrow column" description="Long titles and long links wrap inside the text column while the dot stays centered on the first line." />
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## In use
-
-<ComponentExample of={TimelineStories.InUse} title="What happened with one student" description="Five events for one student, newest first, with one coming up, one current, and older events below." />
 
 </div>
 
@@ -98,53 +94,24 @@ Dated events in order.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `Timeline` yet. It fits a chronological record for one person or item, such as what happened with one student across goal check-ins, reflections, and missed sessions.
+```jsx
+import { Timeline } from '@/components';
 
-</div>
+<Timeline label="Student history" items={[{ id: '1', title: 'Goal check-in', date: 'Wed, Nov 25', status: 'current' }]} />
+```
 
-<div className="sb-ds-doc-section">
+Items render in the order given. `dateTime` is the machine date on the `time` element. Set `isLoading` to show the loading row, with `loadingLabel` beside the spinner. Set `feed` when older events load on scroll.
 
-## Alternatives
-
-- For steps a person has to finish in sequence, use `ProgressTracker`.
-- For many records people sort or filter or compare, use `DynamicTable`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Dot.** Marks the event and shows whether it has passed, is current, or is coming up.
-2. **Connector.** Vertical line linking one dot to the next. Omitted after the last event.
-3. **Title.** Short heading for what happened.
-4. **Date.** Formatted date text people read, backed by a machine date on `time`.
-5. **Description** (optional). Extra detail or a link below the date.
-6. **Loading row** (optional). Spinner and label below the list while older events load.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Coming up</td><td>Hollow dot with a border in the subtle icon color.</td></tr>
-<tr><td>Latest</td><td>Filled dot in the brand icon color; announced as current.</td></tr>
-<tr><td>Past</td><td>Filled dot in the subtle icon color.</td></tr>
-<tr><td>Focused</td><td>Focus ring around the text column only; layout does not move.</td></tr>
-<tr><td>Loading more</td><td>Spinner and label shown below the list; a feed marks itself busy.</td></tr>
-<tr><td>Hovered, pressed, disabled</td><td>Does not react and is never dimmed.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -163,6 +130,74 @@ No PLUS screen uses `Timeline` yet. It fits a chronological record for one perso
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Timeline` for a chronological record of one person or item, such as a student's goal check-ins, reflections and missed sessions. No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Dot.** Marks the event and shows whether it is past, current or coming up.
+2. **Connector.** A vertical line from one dot to the next, left off after the last event.
+3. **Title.** A short heading for what happened.
+4. **Date.** The date text people read.
+5. **Description** (optional). Extra detail or a link below the date.
+6. **Loading row** (optional). A spinner and label below the list while older events load.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Coming up</td><td>Hollow dot with a border in the subtle icon color.</td></tr>
+<tr><td>Latest</td><td>Filled dot in the brand icon color; announced as current.</td></tr>
+<tr><td>Past</td><td>Filled dot in the subtle icon color.</td></tr>
+<tr><td>Focused</td><td>Focus ring around the text column only; layout does not move.</td></tr>
+<tr><td>Loading more</td><td>Spinner and label shown below the list; a feed marks itself busy.</td></tr>
+<tr><td>Hovered, pressed, disabled</td><td>Does not react and is never dimmed.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Steps people finish in sequence</td><td><code>ProgressTracker</code></td></tr>
+<tr><td>Many records people sort or filter or compare</td><td><code>DynamicTable</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -171,11 +206,11 @@ No PLUS screen uses `Timeline` yet. It fits a chronological record for one perso
 
 ### Say the status in words too.
 
-Color and dot fill should not carry the meaning alone. When an event has not happened yet, include words such as `"coming up"` in the date text.
+Never let color and dot fill carry the meaning alone. When an event has not happened yet, include words such as `"coming up"` in the date text.
 
 ### Keep one direction and mark one current event.
 
-Pass events newest first (`Timeline` renders items in the order given and never sorts). Mark only the latest event as `current`.
+Pass events newest first, because `Timeline` never sorts them. Mark only the latest event as `current`.
 
 ```jsx
 // Incorrect: relies only on dot fill and marks two events current.
@@ -218,9 +253,22 @@ Pass events newest first (`Timeline` renders items in the order given and never 
 
 ## Accessibility
 
-- **One tab stop with keyboard navigation.** `Tab` enters the list on the `current` event (or the first event if none is current). Links stay in the tab order, so when an earlier event's title or description holds one, `Tab` lands on that link first. `Up Arrow` and `Down Arrow` move between events and wrap at the ends. `Home` and `End` jump to the first and last events. `Tab` moves from an event to links inside its description, and arrow keys on a link stay on that link. When an event with focus is removed, focus moves to the next event, or the one before it at the end.
-- **Current event announcement.** Setting `status` to `current` adds `aria-current="step"` so screen readers announce which event is latest.
-- **Feed mode.** Set `feed` when older events load on scroll. The list becomes a `feed` of `article` items with position in set, adds `Page Up` and `Page Down` navigation, and sets `aria-busy` while `isLoading` is true. The loading row sits outside the list as a `status` region.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Enters the list on the <code>current</code> event, or the first if none is current. Moves from an event to links in its description.</td></tr>
+<tr><td>Up Arrow, Down Arrow</td><td>Move between events and wrap at the ends. On a link, focus stays on the link.</td></tr>
+<tr><td>Home, End</td><td>Jump to the first or last event.</td></tr>
+<tr><td>Page Up, Page Down</td><td>Move through a feed (<code>feed</code> only).</td></tr>
+</tbody>
+</DocsTable>
+
+- **One tab stop.** Links stay in the tab order. When an earlier event's title or description holds a link, `Tab` lands on that link first.
+- **Removed events.** When the focused event is removed, focus moves to the next event, or the one before it at the end.
+- **Current event.** A `current` event carries `aria-current="step"`, so screen readers announce which event is latest.
+- **Feed mode.** The list becomes a `feed` of `article` items with their position in the set. It sets `aria-busy` while `isLoading` is true. The loading row sits outside the list as a `status` region.
 
 </div>
 

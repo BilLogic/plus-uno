@@ -10,6 +10,7 @@ import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { expectGroundUnder, expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * `StatusTag` — the condition something is in.
@@ -483,10 +484,10 @@ export const Interactive = {
         trailingMetric: 0,
         maxWidth: 200,
     },
-    argTypes: {
+    argTypes: groupArgTypes(StatusTag, {
         appearance: { control: 'select', options: STATUS_TAG_APPEARANCES },
         spacing: { control: 'inline-radio', options: STATUS_TAG_SPACINGS },
-    },
+    }),
     render: ({ iconBefore, ...args }) => <StatusTag {...args} iconBefore={iconBefore || undefined} />,
 };
 

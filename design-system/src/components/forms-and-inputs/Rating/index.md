@@ -18,7 +18,10 @@ Also asked as: stars, score.
 
 ## Usage
 
-Use `Rating` for a five-point satisfaction score given in one gesture, such as end-of-session feedback. Five items is the whole scale; there is no other length. `type` is `comments` (one caption below the row) or `numeric` (1 to 5 above each item); `icon` is `star` or `thumbs-up`.
+Use `Rating` for a five-point satisfaction score given in one gesture, such as end-of-session feedback. Five items is the whole scale; there is no other length.
+
+Do: Start with no rating, so people give their own.
+Don't: Don't fill four stars before the person has rated.
 
 ## Motion
 
@@ -32,7 +35,7 @@ Rating reads these motion tokens and no literal duration or curve.
 
 - For a continuous or wider numeric span, use `Range`.
 - For a labeled Likert scale or mutually exclusive options, use `RadioGroup`.
-- For the written feedback that accompanies a score, use `TextArea`.
+- For the written feedback that goes with a score, use `TextArea`.
 
 ## Best practices
 
@@ -40,22 +43,19 @@ Rating reads these motion tokens and no literal duration or curve.
 
 Match the icon to the question.
 
-Do: Stars rate the quality of a session.
-Don't: Thumbs on a graded five-point scale.
+Do: Use stars to rate the quality of a session.
+Don't: Don't use thumbs on a graded five-point scale.
 
 ### Start empty for new input. {#start-empty-for-new-input}
 
 A pre-filled rating biases the answer.
 
-Do: No rating yet, so the person gives their own.
-Don't: Four stars filled before the person has rated.
-
 ### Show a recorded rating as plain text. {#show-a-recorded-rating-as-plain-text}
 
-`Rating` has no read-only state, and `disabled` is for a rating that does not apply yet. A rating nobody can change is a result, so write it as text. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+`Rating` has no read-only state. Use `disabled` for a rating that does not apply yet. A rating nobody can change is a result, so write it as text. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
-Do: A recorded rating, written as text.
-Don't: Disabled dims a result people need to read.
+Do: Write a recorded rating as text.
+Don't: Don't disable it; that dims a result people need to read.
 
 ### Always control it. {#always-control-it}
 
@@ -80,17 +80,24 @@ A hidden input carries the score with its form, so `name` is how a server reads 
 
 ### Give it a `label`. {#give-it-a-label}
 
-Do: A label names the row, so a page with two ratings tells them apart.
-Don't: With no label the row is named only "Rating", and `commentsLabel` is a caption, not a substitute.
+A visible label names what is rated.
+
+Do: Label the row, so two ratings on a page stay apart.
+Don't: Don't rely on `commentsLabel`; it is a caption, and the row is named only "Rating".
 
 ## Accessibility
 
-- **It is one value out of five, and says so.** The row is a `radiogroup` and each item is a `radio` carrying `aria-checked` and an `aria-label` of "Rate 1" through "Rate 5". The chosen value is in the accessibility tree, not only in the fill color.
-- **One tab stop, arrow keys within it.** Tab reaches the group once, landing on the checked item, or the first when nothing is checked; Left/Right and Up/Down move the value and stop at 1 and 5. Space sets the focused item.
-- **Moving the selection is changing it.** An arrow key calls `onValueChange`, so a keyboard user cannot browse the scale without setting it. That is the usual radio-group behavior.
-- **Disabled stays announced.** The items keep their role, label and `aria-checked` and take `aria-disabled`, and drop out of the tab order.
-- **The label names the row** through `aria-labelledby`. Pressing it focuses the chosen star, or the first when none is chosen, and scores nothing.
-- **`required` sets `aria-required` on the radiogroup.** Pair it with `labelMarker="required"` only when required fields are the minority in the form.
+| Key | Result |
+| --- | --- |
+| Tab | Reaches the group once, on the checked item, or the first when none is checked. |
+| Left, Right, Up, Down | Move the value and stop at 1 and 5. |
+| Space | Sets the focused item. |
+
+- **One value of five.** The row is a `radiogroup`. Each item is a `radio` with `aria-checked` and an `aria-label` of "Rate 1" through "Rate 5". The chosen value is in the accessibility tree, not only in the fill color.
+- **Moving changes the value.** An arrow key calls `onValueChange`, so keyboard users cannot browse without setting it. That is usual radio-group behavior.
+- **Disabled stays announced.** Items keep their role, label and `aria-checked`, take `aria-disabled` and leave the tab order.
+- **Label.** It names the row through `aria-labelledby`. Pressing it focuses the chosen star, or the first, and scores nothing.
+- **Required.** `required` sets `aria-required` on the radiogroup. Pair it with `labelMarker="required"` only when required fields are the minority in the form.
 
 ## Related
 
@@ -119,7 +126,17 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Disabled | `--ds-background-disabled` fill and `--ds-icon-disabled` icon; the label, the numbers and the caption take `--ds-text-disabled`. Out of the tab order, still announced. |
 | Invalid, read-only | Not drawn. Validate the answer in the form and explain the error beside the rating. |
 
-The selected fill is the bold brand step because an item is a small filled control, the same ground Checkbox, Switch, Range and Select draw when checked. The soft tint is for larger choice surfaces.
+An item is a small filled control, so its selected fill is the bold brand step. Checkbox, Switch, Range and Select draw the same fill when checked. The soft tint is for larger choice surfaces.
+
+## Setup
+
+```jsx
+import { Rating } from '@/components';
+
+<Rating label="How was the session?" value={score} onValueChange={setScore} />
+```
+
+`type` is `comments` or `numeric`. `icon` is `star` or `thumbs-up`.
 
 ### Tokens
 
@@ -142,33 +159,36 @@ The selected fill is the bold brand step because an item is a small filled contr
 
 ## Examples
 
-- **Label** (Content). A labeled comments-style rating.
-- **Comments and numeric** (Variant). `comments` puts one caption under the row; `numeric` puts 1 to 5 above each item.
-- **Unrated** (State). No item is chosen. The row rests on the neutral fill.
+- **Label** (Content). Give a comments-style rating a label that names what is rated.
+- **Comments and numeric** (Variant). Use `comments` for one caption under the row, or `numeric` for 1 to 5 above each item.
+- **Unrated** (State). No item is chosen yet, so the row rests on the neutral fill.
 - **Rated** (State). Every item up to the score takes the brand selected fill, with an inverse icon.
-- **Required** (State). Draws the marker on the label.
-- **Disabled** (State). The disabled fill and icon. The items stay announced and leave the tab order.
+- **Required** (State). The label shows the marker.
+- **Disabled** (State). The items take the disabled fill and icon, stay announced and leave the tab order.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id of the star group, which the label names. A generated id is used when omitted. |
-| `name` | string | — | Form key under which the chosen rating is sent with its form. |
+| **Options**: what you set | | | |
 | `label` | node | — | Visible label above the stars. It names the group; without one the group is named "Rating". |
-| `aria-label` | string | — | Accessible label when no visible Label is rendered. |
-| `aria-labelledby` | string | — | Id of an element that labels this rating. |
+| `icon` | enum | `'star'` | The glyph used for every choice: `star` (default) or `thumbs-up`. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
-| `required` | bool | `false` | Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. |
-| `value` | number | `0` | Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. |
-| `type` | enum | `'comments'` | `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. |
 | `showCommentsLabel` | bool | `true` | Shows `commentsLabel` under the stars. Applies to the `comments` type only. |
 | `commentsLabel` | node | `'Comments'` | Text under the stars in the `comments` type. Defaults to "Comments". |
-| `disabled` | bool | `false` | Disables every icon so no rating can be picked. |
-| `onValueChange` | func | — | Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. |
+| `id` | string | — | Id of the star group, which the label names. A generated id is used when omitted. |
+| `name` | string | — | Form key under which the chosen rating is sent with its form. |
+| `aria-label` | string | — | Accessible label when no visible Label is rendered. |
+| `aria-labelledby` | string | — | Id of an element that labels this rating. |
+| `type` | enum | `'comments'` | `comments` (default) shows the icons alone, with an optional comments label under them; `numeric` prints each number above its icon. |
 | `className` | string | `''` | Extra class on the wrapper around the label and stars. |
 | `style` | object | — | Inline style on the wrapper around the label and stars. |
-| `icon` | enum | `'star'` | The glyph used for every choice: `star` (default) or `thumbs-up`. |
+| **State**: how it is now | | | |
+| `required` | bool | `false` | Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. |
+| `value` | number | `0` | Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. |
+| `disabled` | bool | `false` | Disables every icon so no rating can be picked. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when a different star is picked. `value` is 1 to 5, or `null` when the rating is cleared. |
 
 ## Variants
 

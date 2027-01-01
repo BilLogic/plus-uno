@@ -8,6 +8,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import ChoiceGrid from './ChoiceGrid';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Radio/Choice grid',
@@ -21,7 +22,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(ChoiceGrid, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -66,7 +67,7 @@ export default {
             description: 'Option-label font size in px, and the control width that goes with it. Unset keeps the default rendering.',
             table: { category: 'Design' },
         },
-    },
+    }),
 };
 
 const columns = [

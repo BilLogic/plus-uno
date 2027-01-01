@@ -18,7 +18,10 @@ Split button: a primary action joined to an angle that opens a menu of related a
 
 ## Usage
 
-Use `SplitButton` when one action is clearly primary and a few related variations belong in an attached menu, such as "Send" with "Send and close" or "Save as draft".
+Use `SplitButton` when one action is clearly primary and a few related variations belong in an attached menu. An example is "Send" with "Send and close" or "Save as draft".
+
+Do: Join both halves in one outline.
+Don't: Don't split the halves into two buttons with a gap.
 
 ## Motion
 
@@ -33,7 +36,7 @@ SplitButton reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a spaced row of actions with no single primary, use `ButtonGroup`.
-- For a single trigger that opens a menu of actions without a separate primary button, use `DropdownMenu`.
+- For a single trigger that opens a menu with no separate primary button, use `DropdownMenu`.
 - For a single action with no menu, use `Button`.
 
 ## Best practices
@@ -42,30 +45,66 @@ SplitButton reads these motion tokens and no literal duration or curve.
 
 The primary action and the menu trigger share one outline and one height.
 
-Do: One outline around both halves.
-Don't: Two separate buttons with a gap.
-
 ### The menu holds related actions only. {#the-menu-holds-related-actions-only}
 
-Every menu item is a variation of the primary action: "Save", then "Save as draft" and "Save as template". "Delete account" or "Invite tutor" belong somewhere else.
+Every menu item is a variation of the primary action, such as "Save as draft" or "Save as template" under "Save". "Delete account" or "Invite tutor" belong somewhere else.
 
 ### Put the common action on the face. {#put-the-common-action-on-the-face}
 
-The half people use most sits on the face; the rarer ones go in the menu.
+The action people use most sits on the face. Rarer ones go in the menu.
 
-Do: "Save" on the face.
-Don't: The rarely used "Save as template" on the face.
+Do: Put the common action, "Save", on the face.
+Don't: Don't put a rare action, "Save as template", on the face.
 
 ### Match appearance and spacing on both children yourself. {#match-appearance-and-spacing-on-both-children-yourself}
 
-`SplitButton` draws the seam but sets no styling of its own. Pass the same
-`appearance` and `spacing` to the `Button` and the angle `IconButton` so
-the control reads as one piece.
+Give the `Button` and the angle `IconButton` the same `appearance` and `spacing`, so they read as one control.
 
-Do: Both halves use the primary appearance.
-Don't: The two halves disagree on appearance, so they read as two controls.
+Do: Use the same appearance on both halves.
+Don't: Don't mix appearances; the halves read as two controls.
+
+### Give the angle its own menu. {#give-the-angle-its-own-menu}
+
+`SplitButton` has no menu of its own. Make the angle the `trigger` of a `DropdownMenu`. The menu opens under it, and screen readers hear whether it is open.
+
+### Let a `SplitButton` action label longer than its room end in an ellipsis. {#let-a-splitbutton-action-label-longer-than-its-room-end-in-an-ellipsis}
+
+The menu button keeps its size at the seam, and the pair stays inside its slot. A clipped label has no Tooltip, so shorten it. The full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+
+## Accessibility
+
+- **A group of two controls.** The wrapper is `role="group"`, so screen readers read the action and its menu trigger as related.
+- **Each half keeps its own name.** Label the primary action. Label the angle for what its menu holds, not a generic "more".
+
+## Related
+
+- `Popup`: use when the angle opens a custom overlay panel.
+
+Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `Toggle` · `ToggleGroup` · `Toolbar`
+
+## Parts
+
+1. **Action.** A `Button` for the primary action.
+2. **Seam.** The two halves meet at a flat edge. Inner corners are square and outer corners keep the button radius.
+3. **Menu trigger.** An `IconButton` with an angle that opens the related actions.
+
+### States
+
+| State | What changes |
+| --- | --- |
+| Rest | Each child draws its own rest look; the seam joins them. |
+| Hovered | Set independently on each child. |
+| Pressed | Set independently on each child. |
+| Focused | The focused child rises above its neighbor so its ring is not covered. |
+| Selected | Set independently on each child. |
+| Disabled | Set independently on each child. |
+| Loading | Set independently on each child. |
+
+## Setup
 
 ```jsx
+import { Button, ButtonItem, DropdownMenu, Icon, IconButton, SplitButton } from '@/components';
+
 <SplitButton>
     <Button text="Send" onClick={send} appearance="primary" />
     <DropdownMenu
@@ -77,45 +116,8 @@ Don't: The two halves disagree on appearance, so they read as two controls.
 </SplitButton>
 ```
 
-### Give the angle its own menu. {#give-the-angle-its-own-menu}
-
-`SplitButton` has no menu of its own. Pass the angle as the `trigger` of a `DropdownMenu`, which opens under it and tells a screen reader whether it is open.
-
-### Let a `SplitButton` action label longer than its room end in an ellipsis. {#let-a-splitbutton-action-label-longer-than-its-room-end-in-an-ellipsis}
-
-The menu button keeps its size at the seam, and the pair stays inside its slot. A clipped label has no Tooltip, so shorten it; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
-
-## Accessibility
-
-- **A group of two controls.** The wrapper is `role="group"`, so
-  assistive technology reads the action and its menu trigger as related. It
-  has no name of its own; pass `aria-label` to give it one.
-- **Each child keeps its own accessible name.** The primary action needs its
-  own label; the angle's `IconButton` needs a label describing what its
-  menu holds, not a generic "more."
-
-## Related
-
-- `Popup`: use when the angle opens a custom overlay panel.
-
-Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `Toggle` · `ToggleGroup` · `Toolbar`
-
-## Parts
-
-1. **Action.** A Button for the primary action.
-2. **Seam.** The two children meet at a flat edge: inner corners are square, outer corners keep the button radius.
-3. **Menu trigger.** An Icon button with an angle that opens the related actions.
-
-### States
-
-| State | What changes |
-| --- | --- |
-| Rest | Each child draws its own rest look; the seam joins them. |
-| Hovered | Set independently on each child. |
-| Pressed | Set independently on each child. |
-| Focused | The focused child rises above its neighbor so its ring is not covered. |
-| Disabled | Set independently on each child. |
-| Loading | Set independently on each child. |
+- `SplitButton` draws the seam and groups its two children. It sets no styling of its own.
+- The wrapper has no name. Pass `aria-label` to give it one.
 
 ### Tokens
 
@@ -135,17 +137,18 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Examples
 
-- **Default** (Layout). A main action beside an angle that opens related actions.
-- **Appearance** (Layout). Match appearance on both children.
-- **Spacing** (Layout). Match spacing on both children.
+- **Default** (Layout). Use it for one main action with a few related variations.
+- **Appearance** (Layout). Use default or primary, the same on both halves.
+- **Spacing** (Layout). Use default or compact spacing, the same on both halves.
 - **Menu open** (State). The angle shows the menu is open.
-- **States** (State). Selected, disabled and loading.
+- **States** (State). Each half can be disabled or loading on its own.
 - **Truncate** (Overflow). The action's label ends in an ellipsis; the menu button keeps its size and place.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `children` | node (required) | — | Two Button-family elements: the primary action and the menu trigger. |
 | `className` | string | — | — |
 | `testId` | string | — | Maps to `data-testid`, for test queries. |

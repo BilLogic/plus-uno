@@ -3,6 +3,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 import * as TooltipStories from './Tooltip.stories.jsx';
 import { ComponentExample, DocsInteractivePlayground, DocsTable, ResourcesBlock, DoDontStory } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 export const figmaMeta = {
@@ -28,7 +29,8 @@ import * as AttendanceStripScreenStories from '../../../screens/admin/tutor-reco
 <Meta of={TooltipStories} tags={['dev']} />
 
 <Title />
-A short label on a control whose purpose is not obvious from what you can see.
+A tooltip is a short label that appears on hover or focus. People read it to learn what a control does.
+Use <DocsLink id="components-containers-popup">Popup</DocsLink> when people need to click or focus something inside it.
 
 <DocsTabs of={TooltipStories}>
 
@@ -51,15 +53,23 @@ A short label on a control whose purpose is not obvious from what you can see.
 
 <div className="sb-ds-doc-section">
 
+## Appearance
+
+<ComponentExample of={TooltipStories.Toggletip} title="Toggletip" description={<>Use it for text or a tag that says more; a press, hover or focus shows the tip.</>} />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Placement
 
-<ComponentExample of={TooltipStories.PlacementTop} title="Top" description={<>The default. The tooltip opens above its trigger, 4 away.</>} />
+<ComponentExample of={TooltipStories.PlacementTop} title="Top" description={<>Use it by default; it opens 4 above its trigger.</>} />
 
-<ComponentExample of={TooltipStories.PlacementBottom} title="Bottom" description={<>Below the trigger.</>} />
+<ComponentExample of={TooltipStories.PlacementBottom} title="Bottom" description={<>Use it to open below the trigger.</>} />
 
-<ComponentExample of={TooltipStories.PlacementLeft} title="Left" description={<>To the left of the trigger.</>} />
+<ComponentExample of={TooltipStories.PlacementLeft} title="Left" description={<>Use it to open left of the trigger.</>} />
 
-<ComponentExample of={TooltipStories.PlacementRight} title="Right" description={<>To the right of the trigger.</>} />
+<ComponentExample of={TooltipStories.PlacementRight} title="Right" description={<>Use it to open right of the trigger.</>} />
 
 </div>
 
@@ -67,7 +77,7 @@ A short label on a control whose purpose is not obvious from what you can see.
 
 ## Size and layout
 
-<ComponentExample of={TooltipStories.Overflow} title="Overflow" description={<>Wrap: text wraps at the maximum width and never ends in an ellipsis. Keep it to one line.</>} />
+<ComponentExample of={TooltipStories.Overflow} title="Overflow" description={<>Text past the maximum width wraps and never ends in an ellipsis.</>} />
 
 </div>
 
@@ -75,15 +85,15 @@ A short label on a control whose purpose is not obvious from what you can see.
 
 ## State
 
-<ComponentExample of={TooltipStories.Rest} title="Rest" description={<>The inverse neutral fill with inverse text, no shadow.</>} />
+<ComponentExample of={TooltipStories.Rest} title="Rest" description={<>Open, it shows inverse text on the inverse neutral fill, with no shadow.</>} />
 
-<ComponentExample of={TooltipStories.Hovered} title="Hovered" description={<>The tooltip itself does not react to a pointer.</>} />
+<ComponentExample of={TooltipStories.Hovered} title="Hovered" description={<>Pointing at the tooltip changes nothing.</>} />
 
-<ComponentExample of={TooltipStories.Pressed} title="Pressed" description={<>A press changes nothing.</>} />
+<ComponentExample of={TooltipStories.Pressed} title="Pressed" description={<>Pressing the tooltip changes nothing.</>} />
 
-<ComponentExample of={TooltipStories.Focused} title="Focused" description="The trigger shows the focus ring and the tooltip opens with it." />
+<ComponentExample of={TooltipStories.Focused} title="Focused" description={<>Keyboard focus on the trigger shows its ring and opens the tooltip.</>} />
 
-<ComponentExample of={TooltipStories.Disabled} title="Disabled" description={<>An empty <code>trigger</code> list turns the tooltip off.</>} />
+<ComponentExample of={TooltipStories.Disabled} title="Disabled" description={<>With an empty <code>trigger</code> list, the tooltip never opens.</>} />
 
 </div>
 
@@ -110,56 +120,108 @@ A short label on a control whose purpose is not obvious from what you can see.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Tooltip` for a short label on a control whose purpose is not obvious from
-what you can see — an icon-only `IconButton`, a truncated cell, an abbreviation.
-It wraps a single trigger element and shows on hover and focus by default,
-after `600` ms of hover, at once on keyboard focus, and hides when you leave.
+```jsx
+import { Button, Tooltip } from '@/components';
 
-`open` opens or closes it from outside. Set `open` back to undefined to hand
-the tooltip back to hover and focus: it stays open while keyboard focus is on
-its trigger and closes otherwise. A pointer resting on the trigger does not
-keep it open.
+<Tooltip text="Save this draft">
+  <Button appearance="primary" text="Save" />
+</Tooltip>
+```
 
-</div>
+### Opening and closing
 
-<div className="sb-ds-doc-section">
+- It shows on hover after `600` ms and at once on keyboard focus (`delayShow`). It hides after `delayHide` once both leave.
+- `open` opens or closes it from outside. Once `open` is set, `trigger`, `delayShow` and `delayHide` are ignored.
+- Set `open` back to undefined to return to hover and focus. It stays open while keyboard focus is on its trigger, and closes otherwise. A pointer resting on the trigger does not keep it open.
+- Any non-empty `trigger` value leaves hover and focus both active.
 
-## Alternatives
+<details>
+<summary>Common mistakes</summary>
 
-- For anything the user must click or focus inside the overlay, use `Popup`.
-- For a transient confirmation after an action, use `Flag`.
+### Passing `open` for hover
 
-</div>
+```jsx
+// Incorrect — once `open` is defined, `trigger`, `delayShow` and `delayHide`
+// are ignored, and the tooltip is only as visible as `open` says.
+<Tooltip text="Saved" open={justSaved} trigger="hover" delayHide={2000}>
+  <Button appearance="primary" text="Save" />
+</Tooltip>
 
-<div className="sb-ds-doc-section">
+// Correct — let the component drive itself for hover, and use Flag for a
+// transient confirmation.
+<Tooltip text="Save this draft"><Button appearance="primary" text="Save" /></Tooltip>
+```
 
-## Parts
+### A tooltip on a disabled button
 
-1. **Trigger.** The control the tooltip describes.
-2. **Surface.** One line of text (`--body-sm`) on the inverse fill (`--ds-background-neutral-bold`), wrapping past `--tooltip-max-width`, with no arrow.
+```jsx
+// Incorrect: the disabled button cannot show the tooltip.
+<Tooltip text="Add the session notes first">
+  <Button appearance="primary" text="Save notes" disabled />
+</Tooltip>
 
-### States
+// Correct: the button stays enabled and the reason is text on the page.
+<Button appearance="primary" text="Save notes" onClick={explainWhatIsMissing} />
+```
 
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Hidden</td><td>Only the trigger shows.</td></tr>
-<tr><td>Shown</td><td>After <code>delayShow</code> of hover, or at once on keyboard focus; hides after <code>delayHide</code> once both leave. Stays shut on the focus a blocked submit makes, where it would cover the question.</td></tr>
-<tr><td>Hovered, pressed</td><td>The tooltip does not react.</td></tr>
-<tr><td>Focused</td><td>The trigger shows the focus ring, a toggletip’s text or tag included; the tooltip is never a focus stop.</td></tr>
-<tr><td>Disabled</td><td>An empty <code>trigger</code> list turns it off, for a trigger that only needs one when its text is truncated.</td></tr>
-</tbody>
-</DocsTable>
+### An icon button with no name
+
+```jsx
+// Incorrect — the icon-only button has no accessible name of its own, so it is
+// announced as "button" with a description hanging off it.
+<Tooltip text="Archive session">
+  <IconButton appearance="primary" icon="box-archive" />
+</Tooltip>
+
+// Correct — name the control, then describe it.
+<Tooltip text="Moves this session out of the active list">
+  <IconButton appearance="primary" icon="box-archive" label="Archive session" />
+</Tooltip>
+```
+
+### A focusable span instead of a toggletip
+
+```jsx
+// Incorrect — a span that takes focus has no role, so a screen reader reads
+// neither its name nor the tip.
+<Tooltip text="No need to call off. It does not count against you.">
+  <span tabIndex={0}><StatusTag>Canceled by the school</StatusTag></span>
+</Tooltip>
+
+// Correct — toggleable draws a button around the tag that keeps its look. Its
+// press only shows the tip, and reaches no row or card around it.
+<Tooltip text="No need to call off. It does not count against you." toggleable>
+  <StatusTag>Canceled by the school</StatusTag>
+</Tooltip>
+```
+
+### A link inside a tooltip
+
+```jsx
+// Incorrect — the link cannot be clicked. Moving the pointer toward it leaves
+// the trigger, and the tooltip hides.
+<Tooltip text={<a href="/help">Read the guide</a>}>
+  <IconButton appearance="primary" icon="circle-question" label="Help" />
+</Tooltip>
+
+// Correct — a Popup is the overlay that holds content you can interact with.
+<Popup title="Scheduling" trigger={<IconButton appearance="primary" icon="circle-question" label="Help" />}>
+  <a href="/help">Read the guide</a>
+</Popup>
+```
+
+</details>
+
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -176,6 +238,71 @@ keep it open.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Tooltip` for a short label on a control whose purpose you cannot see. Examples are an icon-only `IconButton`, a cut-off cell or an abbreviation. It shows on hover and focus by default.
+
+<DoDontStory of={TooltipStories.SayWhatControlDoes} doCaption="A few words on what the control does." dontCaption="Repeats the label the control already shows." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Trigger.** The single control the tooltip describes.
+2. **Surface.** One line of text (`--body-sm`) on the inverse fill (`--ds-background-neutral-bold`), with no arrow. It wraps past `--tooltip-max-width`.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Hidden</td><td>Only the trigger shows.</td></tr>
+<tr><td>Shown</td><td>After <code>delayShow</code> (600 ms) of hover, or at once on keyboard focus; hides after <code>delayHide</code> once both leave. Stays shut on the focus a blocked submit makes, where it would cover the question.</td></tr>
+<tr><td>Hovered, pressed</td><td>The tooltip does not react.</td></tr>
+<tr><td>Focused</td><td>The trigger shows the focus ring, a toggletip’s text or tag included; the tooltip is never a focus stop.</td></tr>
+<tr><td>Disabled</td><td>An empty <code>trigger</code> list turns it off, for a trigger that only needs one when its text is truncated.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Content people click or focus inside the overlay</td><td><code>Popup</code></td></tr>
+<tr><td>A brief confirmation after an action</td><td><code>Flag</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -184,45 +311,29 @@ keep it open.
 
 ### Let the component drive hover and focus rather than passing `open`.
 
-```jsx
-// Incorrect — once `open` is defined, `trigger`, `delayShow` and `delayHide`
-// are ignored, and the tooltip is only as visible as `open` says.
-<Tooltip text="Saved" open={justSaved} trigger="hover" delayHide={2000}>
-  <Button appearance="primary" text="Save" />
-</Tooltip>
-
-// Correct — let the component drive itself for hover, and use Flag for a
-// transient confirmation.
-<Tooltip text="Save this draft"><Button appearance="primary" text="Save" /></Tooltip>
-```
+Leave `open` unset, so hover, focus and their delays keep working. Use `Flag` for a brief confirmation.
 
 ### Let a long tooltip wrap at its maximum width.
 
-The text wraps and stays whole; a Tooltip never truncates. Keep it short. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The text wraps and stays whole; a tooltip never cuts it off. Keep it short. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Say what the control does.
 
-<DoDontStory of={TooltipStories.SayWhatControlDoes} doCaption="A few words on what the control does." dontCaption="Repeats the label the control already shows." />
+Add what the visible label does not already say.
 
 ### Keep it to one short line.
+
+Write one short sentence.
 
 <DoDontStory of={TooltipStories.KeepToOneLine} doCaption="One line, sentence case, no closing period." dontCaption="Two sentences that wrap, with a closing period." />
 
 ### Never put a tooltip on a control that can't take focus.
 
-A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked step of a task in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: <a href="?path=/docs/patterns-states-disabled--docs">Disabled</a>.
-
-```jsx
-// Incorrect: the disabled button cannot show the tooltip.
-<Tooltip text="Add the session notes first">
-  <Button appearance="primary" text="Save notes" disabled />
-</Tooltip>
-
-// Correct: the button stays enabled and the reason is text on the page.
-<Button appearance="primary" text="Save notes" onClick={explainWhatIsMissing} />
-```
+A disabled button takes no focus, so its tooltip never opens for a keyboard. Touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception. A locked step of a task in the Sidebar stays in the tab order, so its tooltip opens on hover and focus. The whole rule: <a href="?path=/docs/patterns-states-disabled--docs">Disabled</a>.
 
 ### Put anything the user can click in a `Popup`.
+
+Keep links and buttons out of the tooltip.
 
 <DoDontStory of={TooltipStories.InteractiveContentInPopup} doCaption="A popup holds content the user can reach." dontCaption="A link in a tooltip: moving toward it leaves the trigger, and the tooltip hides." />
 
@@ -250,72 +361,33 @@ A disabled button takes no focus, so its tooltip never opens for a keyboard, and
 
 ## Accessibility
 
-- **Focus shows it.** The default trigger is `['hover', 'focus']`, so a keyboard
-  user tabbing to the control gets the tooltip. Any other non-empty value leaves
-  hover and focus both active; an empty array or a falsy value turns the
-  tooltip off, for everyone.
-- **It is wired as a description.** The overlay renders with `role="tooltip"`,
-  and the positioning layer adds `aria-describedby` on the trigger pointing at
-  it. That is a description, which is why an `IconButton` still needs its own
-  `label`.
-- **Touch has no hover.** On a touch device the tooltip is absent, so never let
-  it carry the only copy of anything. A toggletip (below) opens on a press, so
-  a tablet shows it.
-- **The trigger is named.** ui-sdk warns when a trigger has no role or name: a
-  plain `<span>` or `<div>` is never named by the text inside it, so a screen
-  reader is told of no tip. Put the tooltip on the control, or on the `Icon`
-  with its `label`, not on a wrapper around them.
-- **Escape closes it, and focus never enters it.** Escape hides the tooltip and
-  leaves focus on the trigger. There is no way to move focus into the tooltip,
-  so its content must stay non-interactive.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Moves to the trigger and opens the tooltip. Focus never enters the tooltip.</td></tr>
+<tr><td>Esc</td><td>Hides the tooltip and keeps focus on the trigger.</td></tr>
+<tr><td>Enter or Space on a toggletip</td><td>Shows or hides its tip.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Focus shows it.** The default `trigger` is `['hover', 'focus']`. An empty array or a falsy value turns the tooltip off for everyone.
+- **It is a description.** The overlay has `role="tooltip"`, and the trigger points at it with `aria-describedby`.
+- **Touch has no hover.** A touch device shows no tooltip, so never put the only copy of anything in it. A toggletip opens on a press, so a tablet shows it.
+- **Name the trigger.** ui-sdk warns when a trigger has no role or name. A plain `span` or `div` is never named by its text, so a screen reader hears no tip. Put the tooltip on the control, or on an `Icon` with its `label`, not on a wrapper.
 
 ### A tooltip describes; it does not name.
 
-```jsx
-// Incorrect — the icon-only button has no accessible name of its own, so it is
-// announced as "button" with a description hanging off it.
-<Tooltip text="Archive session">
-  <IconButton appearance="primary" icon="box-archive" />
-</Tooltip>
-
-// Correct — name the control, then describe it.
-<Tooltip text="Moves this session out of the active list">
-  <IconButton appearance="primary" icon="box-archive" label="Archive session" />
-</Tooltip>
-```
+Give an icon-only button its own `label`, then describe it.
 
 ### Text or a tag that says more is a toggletip.
 
-```jsx
-// Incorrect — a span that takes focus has no role, so a screen reader reads
-// neither its name nor the tip.
-<Tooltip text="No need to call off. It does not count against you.">
-  <span tabIndex={0}><StatusTag>Canceled by the school</StatusTag></span>
-</Tooltip>
-
-// Correct — toggleable draws a button around the tag that keeps its look. Its
-// press only shows the tip, and reaches no row or card around it.
-<Tooltip text="No need to call off. It does not count against you." toggleable>
-  <StatusTag>Canceled by the school</StatusTag>
-</Tooltip>
-```
-
-<ComponentExample of={TooltipStories.Toggletip} title="Toggletip" description={<>A tag that says more. A press, hover or focus shows its tip.</>} />
+Set `toggleable`, which draws a button around the tag and keeps its look. A press only shows the tip and reaches no row or card around it.
 
 ### Do not put anything reachable inside it.
 
-```jsx
-// Incorrect — the link cannot be clicked. Moving the pointer toward it leaves
-// the trigger, and the tooltip hides.
-<Tooltip text={<a href="/help">Read the guide</a>}>
-  <IconButton appearance="primary" icon="circle-question" label="Help" />
-</Tooltip>
-
-// Correct — a Popup is the overlay that holds content you can interact with.
-<Popup title="Scheduling" trigger={<IconButton appearance="primary" icon="circle-question" label="Help" />}>
-  <a href="/help">Read the guide</a>
-</Popup>
-```
+Moving the pointer to a link leaves the trigger, and the tooltip hides. Use a `Popup`.
 
 </div>
 

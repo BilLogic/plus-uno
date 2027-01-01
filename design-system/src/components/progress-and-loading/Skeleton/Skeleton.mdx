@@ -40,9 +40,8 @@ export const figmaMeta = {
 <Meta of={SkeletonStories} tags={['dev']} />
 
 <Title />
-A gray placeholder shape while content loads. One component draws every
-placeholder: a rectangle, a circle or a text bar, plus presets the exact size of
-Status tag, Count tag and Tag, so nothing moves when the value arrives.
+A gray placeholder shape that shows while content loads. It draws a rectangle, a circle,
+a text bar or a preset the size of Status tag, Count tag or Tag, so nothing moves on arrival.
 
 <DocsTabs of={SkeletonStories}>
 
@@ -61,11 +60,11 @@ Status tag, Count tag and Tag, so nothing moves when the value arrives.
 
 <ComponentExample of={SkeletonStories.Rect} title="Rect" description={<>The default shape, sized by <code>width</code> and <code>height</code>, with <code>radius</code> as a token name.</>} />
 
-<ComponentExample of={SkeletonStories.Circle} title="Circle" description="For avatars and round counts, 32 unless given a size." />
+<ComponentExample of={SkeletonStories.Circle} title="Circle" description="Use it for avatars and round counts; it is 32 unless given a size." />
 
-<ComponentExample of={SkeletonStories.Text} title="Text" description={<>A 16-tall bar that can repeat as <code>lines</code>.</>} />
+<ComponentExample of={SkeletonStories.Text} title="Text" description={<>Use it for text: a 16-tall bar that can repeat as <code>lines</code>.</>} />
 
-<ComponentExample of={SkeletonStories.LabelPresets} title="Label presets" description="Each preset beside the label it stands in for, with the label's height and corners and a stand-in width." />
+<ComponentExample of={SkeletonStories.LabelPresets} title="Label presets" description="Use the matching preset for a lone label; it has the label's height, corners and a stand-in width." />
 
 <ComponentExample of={SkeletonStories.PresetNamesAShape} title="Shape presets" description={<><code>preset="rect"</code>, <code>"circle"</code> and <code>"text"</code> draw what <code>shape</code> does and resize the same way.</>} />
 
@@ -77,11 +76,11 @@ Status tag, Count tag and Tag, so nothing moves when the value arrives.
 
 <ComponentExample of={SkeletonStories.Paragraph} title="Lines" description={<><code>lines</code> repeats the text bar 8 apart with a shorter last line; <code>preset="paragraph"</code> is three lines.</>} />
 
-<ComponentExample of={SkeletonStories.TagGroupPreset} title="Tag group" description={<><code>preset="tag-group"</code> is three tag shapes at the TagGroup gap, for a tag group that loads on its own.</>} />
+<ComponentExample of={SkeletonStories.TagGroupPreset} title="Tag group" description={<>Use <code>preset="tag-group"</code>, three tag shapes at the TagGroup gap, for a tag group loading on its own.</>} />
 
-<ComponentExample of={SkeletonStories.LoadingTable} title="Loading table" description={<>The region carries <code>aria-busy</code> with a status beside it; <strong>Finish loading</strong> shows the students arriving.</>} />
+<ComponentExample of={SkeletonStories.LoadingTable} title="Loading table" description={<>Put <code>aria-busy</code> on the loading region with a status beside it; <strong>Finish loading</strong> shows students arriving.</>} />
 
-<ComponentExample of={SkeletonStories.LoadingCard} title="Loading card" description={<>A loading card; <strong>Finish loading</strong> shows the content arriving.</>} />
+<ComponentExample of={SkeletonStories.LoadingCard} title="Loading card" description={<>Use this for a loading card; <strong>Finish loading</strong> shows the content arriving.</>} />
 
 </div>
 
@@ -99,11 +98,7 @@ Status tag, Count tag and Tag, so nothing moves when the value arrives.
 
 ## State
 
-<ComponentExample of={SkeletonStories.Rest} title="Rest" description="A status label placeholder with the shimmer." />
-
-### Hover, press and focus
-
-- **Focused.** Never focusable, so Tab skips it.
+<ComponentExample of={SkeletonStories.Rest} title="Rest" description="At rest, a status label placeholder shimmers." />
 
 </div>
 
@@ -130,55 +125,32 @@ Status tag, Count tag and Tag, so nothing moves when the value arrives.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `Skeleton` for a loading state while content loads, so the space it will
-fill is already on screen and the layout does not jump when it arrives.
+```jsx
+import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components';
 
-- **One label loading on its own** (a status calculated after the row appears, a
-  tag group fetched separately): the matching preset.
-- **A thumbnail, avatar or header:** a rectangle or circle with its own size.
+const [message, setMessage] = useState('');
+useEffect(() => {
+  setMessage(loading ? 'Loading students…' : 'Students loaded');
+}, [loading]);
 
-</div>
+<div role="status" className="visually-hidden">{message}</div>
+<section aria-labelledby="students" aria-busy={loading || undefined}>
+  <h3 id="students">Students</h3>
+  {loading ? <Skeleton shape="text" lines={3} /> : renderStudents(students)}
+</section>
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For an action in progress or a short wait with no layout shape yet, use `Spinner`.
-- For a wait whose percentage is known, use `ProgressBar` or `ProgressRing`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Bar.** A flat fill in the skeleton color: a rectangle, a circle, a text line or a label shape.
-2. **Shimmer.** A band that sweeps across. Off, it is a flat fill.
-3. **Group.** Lines and tag groups are columns or rows of bars.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The fill shimmers.</td></tr>
-<tr><td>Not shimmering</td><td><code>isShimmering={'{false}'}</code> is a flat fill, which is also what reduced motion gets.</td></tr>
-<tr><td>Hovered</td><td>None. It ignores the pointer.</td></tr>
-<tr><td>Pressed</td><td>None.</td></tr>
-<tr><td>Focused</td><td>None. It never takes focus.</td></tr>
-<tr><td>Disabled</td><td>None. A placeholder has no disabled state.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -197,6 +169,81 @@ fill is already on screen and the layout does not jump when it arrives.
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Skeleton` for a loading state, so the space content will fill is already on screen. The layout then does not jump when it arrives.
+
+<DoDontPair
+    doExample={<FigureBox tone="surface"><Skeleton preset="paragraph" width={240} /></FigureBox>}
+    doCaption="Use the paragraph preset for a paragraph."
+    dontExample={<FigureBox tone="surface"><Skeleton width={160} /></FigureBox>}
+    dontCaption="Don't use a rectangle to stand in for text."
+/>
+
+- **One label loading on its own** (a status calculated after the row appears, a tag group fetched separately): use the matching preset.
+- **A thumbnail, avatar or header:** use a rectangle or circle with its own size.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Bar.** A flat fill in the skeleton color: a rectangle, a circle, a text line or a label shape.
+2. **Shimmer.** A band that sweeps across. When off, the bar is a flat fill.
+3. **Group.** Lines and tag groups are columns or rows of bars.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The fill shimmers.</td></tr>
+<tr><td>Not shimmering</td><td><code>isShimmering={'{false}'}</code> is a flat fill, which is also what reduced motion gets.</td></tr>
+<tr><td>Hovered</td><td>None. It ignores the pointer.</td></tr>
+<tr><td>Pressed</td><td>None.</td></tr>
+<tr><td>Focused</td><td>None. It never takes focus.</td></tr>
+<tr><td>Disabled</td><td>None. A placeholder has no disabled state.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>An action in progress or a short wait with no layout shape yet</td><td><code>Spinner</code></td></tr>
+<tr><td>A wait whose percentage is known</td><td><code>ProgressBar</code> or <code>ProgressRing</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -207,28 +254,20 @@ fill is already on screen and the layout does not jump when it arrives.
 
 A paragraph placeholder promises lines of text; a block promises an image.
 
-<DoDontPair
-    doExample={<FigureBox tone="surface"><Skeleton preset="paragraph" width={240} /></FigureBox>}
-    doCaption="Paragraph preset for a paragraph."
-    dontExample={<FigureBox tone="surface"><Skeleton width={160} /></FigureBox>}
-    dontCaption="A rectangle standing in for text."
-/>
-
 ### Pair a circle with text for people.
 
 An avatar placeholder is round; a square one misleads about what will load.
 
 <DoDontPair
     doExample={<FigureBox tone="surface"><FigureRow><Skeleton shape="circle" /><Skeleton shape="text" width={160} /></FigureRow></FigureBox>}
-    doCaption="Circle beside a text line."
+    doCaption="Put a circle beside a text line."
     dontExample={<FigureBox tone="surface"><FigureRow><Skeleton width={32} height={32} /><Skeleton shape="text" width={160} /></FigureRow></FigureBox>}
-    dontCaption="Rectangle beside a text line."
+    dontCaption="Don't put a rectangle beside a text line for a person."
 />
 
 ### Keep the shimmer on while loading.
 
-The shimmer tells the person the content is still coming; a frozen skeleton
-reads as a broken page. Leave `isShimmering` at its default.
+The shimmer tells the person the content is still coming. A frozen skeleton reads as a broken page. Leave `isShimmering` at its default.
 
 ### Use a label preset when one label loads after its row is on screen.
 
@@ -236,9 +275,9 @@ A preset has the label's height and corners, so nothing moves when the value arr
 
 <DoDontPair
     doExample={<FigureBox tone="surface"><FigureRow><span>Unit 3 review</span><Skeleton preset="status" /></FigureRow></FigureBox>}
-    doCaption="The status preset, the size of the Status tag it stands in for."
+    doCaption="Use the status preset to match the Status tag's size."
     dontExample={<FigureBox tone="surface"><FigureRow><span>Unit 3 review</span><Skeleton /></FigureRow></FigureBox>}
-    dontCaption="A free rectangle at its default size, so the row jumps when the status arrives."
+    dontCaption="Don't use a default rectangle; the row jumps when the status arrives."
 />
 
 ### Use plain text bars inside a loading table or card.
@@ -248,9 +287,9 @@ so a loading table does not fill with dozens of label shapes.
 
 <DoDontPair
     doExample={<FigureBox tone="surface"><FigureRow><Skeleton shape="text" width={120} /><Skeleton shape="text" width={64} /><Skeleton shape="text" width={64} /></FigureRow></FigureBox>}
-    doCaption="Text bars throughout the row."
+    doCaption="Use text bars throughout the row."
     dontExample={<FigureBox tone="surface"><FigureRow><Skeleton shape="text" width={120} /><Skeleton preset="status" /><Skeleton preset="tag-group" /></FigureRow></FigureBox>}
-    dontCaption="Label shapes inside a loading container."
+    dontCaption="Don't put label shapes inside a loading container."
 />
 
 ### Skip the skeleton on a count in a button, tab or nav item.
@@ -300,19 +339,6 @@ own spinner (`isLoading`), so saving and loading look different.
   mounted, and update its text when content arrives ("Students loaded"). `aria-busy` alone is not announced by every screen reader.
 - **Contrast in any theme.** The fill is `--ds-skeleton` and the shimmer
   `--skeleton-subtle`, both theme tokens.
-
-```jsx
-const [message, setMessage] = useState('');
-useEffect(() => {
-  setMessage(loading ? 'Loading students…' : 'Students loaded');
-}, [loading]);
-
-<div role="status" className="visually-hidden">{message}</div>
-<section aria-labelledby="students" aria-busy={loading || undefined}>
-  <h3 id="students">Students</h3>
-  {loading ? <Skeleton shape="text" lines={3} /> : renderStudents(students)}
-</section>
-```
 - **Reduced motion.** Under `prefers-reduced-motion: reduce` the shimmer stops
   and the fill is flat.
 

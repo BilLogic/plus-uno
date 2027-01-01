@@ -16,7 +16,7 @@
 
 ## Usage
 
-Use `AiSourceTrail` while the AI reads records before it writes, so a person can see what it is reading. It only draws: the page that owns it moves `read` as the work finishes. `AiQuestionBlock` already includes it.
+Use `AiSourceTrail` while the AI reads records before it writes, so a person can see what it is reading. `AiQuestionBlock` already includes it.
 
 ## Motion
 
@@ -62,10 +62,10 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 ## Parts
 
 1. **Trail.** One step per source, with its icon and name. A finished step shows a check.
-2. **Preview.** The current source's lines with one marked, or a recording's clip with its marked span painted behind the waveform (no blend mode, so it reads in both light and dark themes) and its marked time centered under the stretch. The marked time stays inside the row's edges, hiding the start or end time when they would touch.
+2. **Preview.** The current source's lines with one marked, or a recording's clip. The clip paints its marked span behind the waveform, with no blend mode, so it reads in light and dark. The marked time sits centered under the span and stays inside the row. It hides the start or end time when they would touch.
 3. **Finding.** One line on what the source showed.
 
-Below 520px wide (measured from the trail's container), the trail and preview stack into one column with `--stack-lg` between them.
+Below 520px wide, measured from the trail's container, the trail and preview stack into one column.
 
 ### States
 
@@ -75,6 +75,17 @@ Below 520px wide (measured from the trail's container), the trail and preview st
 | Current | The source's icon on the discovery ground, with its preview beside the trail. |
 | Done | A check, and the line to the next step filled. When all are done, the preview stays on the last. |
 
+## Setup
+
+```jsx
+import { AiSourceTrail } from '@/components';
+
+<AiSourceTrail sources={sources} read={read} />
+```
+
+- The component only draws. The page that owns it moves `read`, the number of finished sources.
+- A source with a `clip` draws a recording. Otherwise it draws its `lines`.
+
 ### Tokens
 
 | Part | Token |
@@ -82,7 +93,7 @@ Below 520px wide (measured from the trail's container), the trail and preview st
 | Current and done steps | `--ds-background-discovery` and `--ds-icon-discovery`. |
 | Preview | `--ds-surface-sunken` inside `--ds-border`. |
 | Marked line or span | `--ds-background-discovery-subtler`, painted behind the waveform with no blend mode. |
-| Stacked gap | `--stack-lg` between the trail and preview below 520px wide. |
+| Stacked gap | `--stack-lg` between the trail and preview when stacked. |
 | Words | Names in `--heading-xs`, lines in `--body-sm`. |
 
 ## Content guidelines
@@ -95,18 +106,20 @@ Below 520px wide (measured from the trail's container), the trail and preview st
 
 ## Examples
 
-- **Reading** (Appearance). The first source is current. Its preview marks the line that mattered and says what it showed.
-- **Recording** (Appearance). A recording shows its clip with the marked span behind the waveform and the marked time centered under it.
-- **Narrow screens** (Appearance). Below 520px wide, the trail and preview stack into one column with `--stack-lg` between them.
+- **Reading** (Appearance). Use it for a source with text, where the preview marks the line that mattered.
+- **Recording** (Appearance). Use it for a recording, which shows its clip with the marked span and time.
+- **Narrow screens** (Appearance). Shows on narrow screens, where the trail and preview stack into one column.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `sources` | arrayOf (required) | — | The sources, in the order they are read. |
-| `read` | number | `0` | How many sources are finished. |
 | `stepMs` | number | `AI_SOURCE_STEP_MS` | How long one source's preview plays, in milliseconds. |
 | `className` | string | `''` | Extra class names. |
+| **State**: how it is now | | | |
+| `read` | number | `0` | How many sources are finished. |
 
 ## Behavior
 

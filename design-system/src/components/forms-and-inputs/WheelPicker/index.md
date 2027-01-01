@@ -18,7 +18,7 @@ Also asked as: scroll picker, drum picker, wheel select.
 
 ## Usage
 
-No PLUS screen uses `WheelPicker` yet. It fits a short ordered set picked on a phone, such as a session length.
+Use `WheelPicker` for a short ordered set picked on a phone, such as a session length. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -41,6 +41,14 @@ People scroll past neighbors, so sort by time or size.
 
 ## Accessibility
 
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Up and down arrows | Choose the previous or next option. |
+| Home and End | Choose the first or last. |
+| Typing | Jumps to a matching option. |
+
 - **A listbox.** A screen reader hears the name, the option and whether it is chosen.
 
 ## Related
@@ -54,13 +62,23 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 1. **List.** Five rows show, fading at the ends.
 2. **Band.** The middle row, which is the choice.
 
-### Keyboard
+## Setup
 
-| Key | Action |
-| --- | --- |
-| Up and down arrows | Choose the previous or next option. |
-| Home and End | Choose the first or last. |
-| Typing | Jumps to a matching option. |
+`label` is required and names the list.
+
+```jsx
+import { WheelPicker } from '@/components';
+
+<WheelPicker
+    label="Session length"
+    options={[
+        { value: '30', label: '30 minutes' },
+        { value: '60', label: '60 minutes' },
+    ]}
+    value={length}
+    onValueChange={setLength}
+/>
+```
 
 ### Tokens
 
@@ -77,13 +95,16 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `label` | string (required) | — | Accessible name of the list. |
 | `options` | arrayOf (required) | — | The choices, in order. |
+| `className` | string | `''` | Additional class name on the wrapper. |
+| **State**: how it is now | | | |
 | `value` | string | — | Controlled chosen value. |
 | `defaultValue` | string | — | First chosen value when uncontrolled. Defaults to the first option. |
-| `onValueChange` | func | — | Called with `(value, details)` when another option is chosen. |
 | `disabled` | bool | `false` | Nothing can be chosen. |
-| `className` | string | `''` | Additional class name on the wrapper. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when another option is chosen. |
 
 ## Behavior
 

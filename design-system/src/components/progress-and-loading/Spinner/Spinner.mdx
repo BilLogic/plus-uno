@@ -12,6 +12,7 @@ import {
     FigureRow,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
+import { DocsLink } from '@/storybook-docs/foundation-page.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 export const figmaMeta = {
@@ -34,8 +35,8 @@ export const figmaMeta = {
 <Meta of={SpinnerStories} tags={['dev']} />
 
 <Title />
-
-An animated ring that says a wait is in progress, with no duration to report.
+A spinner is an animated ring for a wait with no known length. People see it and know work is in progress.
+Use <DocsLink id="components-progress-and-loading-skeleton">Skeleton</DocsLink> for a known layout, and <DocsLink id="components-progress-and-loading-progress-bar">ProgressBar</DocsLink> for a known percentage.
 
 <DocsTabs of={SpinnerStories}>
 
@@ -52,9 +53,9 @@ An animated ring that says a wait is in progress, with no duration to report.
 
 ## Appearance
 
-<ComponentExample of={SpinnerStories.Overview} title="Inherit" description="The default: the ring takes the surrounding text color." />
+<ComponentExample of={SpinnerStories.Overview} title="Inherit" description="Use it by default, so the ring matches the text around it, such as a label or panel." />
 
-<ComponentExample of={SpinnerStories.Invert} title="Invert" description={<><code>invert</code> is for a bold or colored background.</>} />
+<ComponentExample of={SpinnerStories.Invert} title="Invert" description={<>Use <code>invert</code> on a bold or colored background.</>} />
 
 </div>
 
@@ -62,13 +63,13 @@ An animated ring that says a wait is in progress, with no duration to report.
 
 ## Size and layout
 
-<ComponentExample of={SpinnerStories.Size12} title="12" description="Inside a small tag or a line of 12-point text, where it stands in for an icon at the same size." />
+<ComponentExample of={SpinnerStories.Size12} title="12" description="Use it in a small tag or a 12-point line, in place of an icon." />
 
-<ComponentExample of={SpinnerStories.Size16} title="16" description="For a small control or a line of text." />
+<ComponentExample of={SpinnerStories.Size16} title="16" description="Use it in a small control or a line of text." />
 
-<ComponentExample of={SpinnerStories.Size24} title="24" description="The default." />
+<ComponentExample of={SpinnerStories.Size24} title="24" description="Use it by default." />
 
-<ComponentExample of={SpinnerStories.Size48} title="48" description="The largest; size is a pixel diameter with nothing in between." />
+<ComponentExample of={SpinnerStories.Size48} title="48" description="Use it when you need the largest ring; there are no other sizes between these four." />
 
 </div>
 
@@ -76,11 +77,7 @@ An animated ring that says a wait is in progress, with no duration to report.
 
 ## State
 
-<ComponentExample of={SpinnerStories.Rest} title="Rest" description="The default 24 ring, inheriting the text color." />
-
-### Hover, press and focus
-
-- **Focused.** Not a control, so Tab skips it.
+<ComponentExample of={SpinnerStories.Rest} title="Rest" description="The ring turns while the work runs." />
 
 </div>
 
@@ -107,6 +104,43 @@ An animated ring that says a wait is in progress, with no duration to report.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Spinner } from '@/components';
+
+<Spinner size={16} label="Loading session plans" />
+```
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Ring</td><td><code>currentColor</code>; <code>--ds-icon-inverse</code> for <code>invert</code>.</td></tr>
+<tr><td>Size</td><td><code>--icon-sm</code> (12), <code>--spinner-size-sm</code> (16), <code>--spinner-size-md</code> (24), <code>--spinner-size-lg</code> (48), on the size scale (<code>--size-100</code>, <code>--size-150</code>, <code>--size-300</code>), read through <code>--plus-spinner-size</code>.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -115,31 +149,14 @@ An animated ring that says a wait is in progress, with no duration to report.
 
 ## Usage
 
-Use `Spinner` when the wait is short, indeterminate, and the user has nothing
-to do but wait: a submit in flight, a panel fetching on open. For a wait under
-about 300 ms, show nothing so the indicator does not flicker.
+Use `Spinner` for a short wait with no known length, when people can only wait. Examples are a submit being sent or a panel loading. For a wait under about 300 ms, show nothing, so the ring does not flicker.
 
-### Appearance guidance
-
-<DocsTable>
-<thead>
-<tr><th>Appearance</th><th>When to use</th></tr>
-</thead>
-<tbody>
-<tr><td>Inherit</td><td>The default. The ring takes the surrounding text color, so it matches a label, a panel or a disabled control.</td></tr>
-<tr><td>Invert</td><td>On a bold or colored background.</td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For a wait whose percentage is known, use `ProgressBar` or `ProgressRing`.
-- For content loading into a layout that already has a shape, use `Skeleton`.
-- For a result once the wait ends, use `SectionMessage` or `Flag`.
+<DoDontPair
+    doExample={<FigureRow><Spinner /></FigureRow>}
+    doCaption="A single spinner."
+    dontExample={<FigureRow><Spinner /><Spinner /><Spinner /></FigureRow>}
+    dontCaption="A spinner on every block."
+/>
 
 </div>
 
@@ -148,7 +165,10 @@ about 300 ms, show nothing so the indicator does not flicker.
 ## Parts
 
 1. **Ring.** A circle with one side open, turning. Its stroke is an eighth of the diameter.
-2. **Label.** Visually hidden text read as a status, "Loading" unless `label` names more.
+2. **Label.** Hidden text that screen readers read as a status. It says "Loading" unless `label` says more.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -165,15 +185,22 @@ about 300 ms, show nothing so the indicator does not flicker.
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Ring</td><td><code>currentColor</code>; <code>--ds-icon-inverse</code> for <code>invert</code>.</td></tr>
-<tr><td>Size</td><td><code>--icon-sm</code> (12), <code>--spinner-size-sm</code> (16), <code>--spinner-size-md</code> (24), <code>--spinner-size-lg</code> (48), on the size scale (<code>--size-100</code>, <code>--size-150</code>, <code>--size-300</code>), read through <code>--plus-spinner-size</code>.</td></tr>
+<tr><td>A wait with a known percentage</td><td><code>ProgressBar</code> or <code>ProgressRing</code></td></tr>
+<tr><td>Content loading into a layout that already has a shape</td><td><code>Skeleton</code></td></tr>
+<tr><td>A result once the wait ends</td><td><code>SectionMessage</code> or <code>Flag</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -185,7 +212,7 @@ about 300 ms, show nothing so the indicator does not flicker.
 
 ### Size the spinner to its container.
 
-A small control takes the `size={16}` spinner, and a 20-tall tag the `size={12}` one; `size={48}` dwarfs the label it replaces.
+Give a small control the `size={16}` spinner, and a 20-tall tag the `size={12}` one. A `size={48}` spinner dwarfs the label it replaces.
 
 <DoDontPair
     doExample={<FigureRow><Spinner size={16} /><span>Saving notes</span></FigureRow>}
@@ -196,8 +223,7 @@ A small control takes the `size={16}` spinner, and a 20-tall tag the `size={12}`
 
 ### Use invert on dark surfaces.
 
-Inherit takes the text color around it; on a dark ground use invert so it
-stays visible. There is no color prop: a spinner is not a status color.
+The default takes the text color around it. Use invert on a dark ground, so the ring stays visible. A spinner has no color prop, because it is not a status color.
 
 <DoDontPair
     doExample={<FigureGround ground="neutral"><Spinner appearance="invert" /></FigureGround>}
@@ -208,16 +234,11 @@ stays visible. There is no color prop: a spinner is not a status color.
 
 ### Show one spinner per wait.
 
-Several spinners on one view compete for attention; show one for the whole load.
-
-<DoDontPair
-    doExample={<FigureRow><Spinner /></FigureRow>}
-    doCaption="A single spinner."
-    dontExample={<FigureRow><Spinner /><Spinner /><Spinner /></FigureRow>}
-    dontCaption="A spinner on every block."
-/>
+Several spinners on one view compete for attention. Show one for the whole load.
 
 ### Show a busy button with its own loading state.
+
+Set `isLoading` on the button instead of placing a loose spinner beside it.
 
 <DoDontPair
     doExample={<Button appearance="primary" text="Save notes" isLoading />}
@@ -248,16 +269,11 @@ Several spinners on one view compete for attention; show one for the whole load.
 
 ## Accessibility
 
-- **It announces itself as a status.** `role="status"` is the default, with a
-  visually hidden label: "Loading" unless `label` names something more
-  specific.
-- **A status region is only announced when it changes.** A spinner rendered
-  into a region that was already on the page is announced; one that arrives
-  with a whole new screen usually is not. If the wait matters, put the live
-  region where it will still be there afterward and swap its contents.
-- **Say what is loading when it is not obvious.** "Loading" beside a form is
-  fine; "Loading" as the only thing on a page needs a specific `label`.
-- **Reduced motion is handled.** The ring holds still under `prefers-reduced-motion: reduce`, and the hidden status label still names the wait.
+- **Status.** A screen reader announces the spinner as a status (`role="status"`). The hidden label is "Loading" unless `label` names something more specific.
+- **Only changes are announced.** A spinner added to a page already open is announced. One that arrives with a whole new screen usually is not.
+- **Waits that matter.** Put the live region where it stays after the wait, and swap its contents.
+- **Unclear waits.** "Loading" beside a form is fine. When it is the only thing on a page, give a specific `label`.
+- **Reduced motion.** The ring holds still under `prefers-reduced-motion: reduce`. The hidden label still names the wait.
 
 </div>
 
@@ -265,7 +281,7 @@ Several spinners on one view compete for attention; show one for the whole load.
 
 ## Related
 
-- `Button`: use when a button is busy by setting its `isLoading` prop rather than placing a loose `Spinner` beside it.
+- `Button`: use when the thing that is busy is a button.
 - <a href="?path=/docs/patterns-states-loading--docs">Loading</a>: use when choosing wait thresholds and loading states across a view.
 
 </div>

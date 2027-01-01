@@ -26,38 +26,67 @@ Also asked as: summary card, object card.
 
 ## Usage
 
-Use a card when one object needs its own container on the page. Pick `surface` by the card's role: `sunken` (default) groups static content on `--ds-surface-sunken` without a shadow; `default` pairs `--ds-surface` with a 1px `--ds-border` on the Frame, on Sunken or colored areas, and for dense rows; `raised` pairs `--ds-surface-raised` with `--ds-shadow-raised` for the one primary card per view, first in reading order. A card holds a heading, content and an optional footer for actions. Fill its slots with your own parts.
+Use `Card` for one object that needs its own container, such as a student, session or metric. It holds a heading, content and an optional footer for actions. Fill its slots with your own parts.
+
+Do: One card; three metrics stacked in its body, spaced by the card's own rhythm.
+Don't: Three mini cards inside the card; borders and shadows pile up and the hierarchy flattens.
+
+### Build a card
 
 1. Pick the size by what the card holds.
 2. Choose a header, or omit it when the body carries its own title.
 3. Fill the body slot. Add spacing only inside slot content, using Card stack tokens.
-4. Add a footer only for the card's own actions: a link for one that goes somewhere, or a compact pair with no Primary.
+4. Add a footer only for the card's own actions.
 
 ### Color
 
-To give a card a semantic or accent fill, swap its surface token for a solid brand (`--ds-background-brand-subtlest`, or `--ds-background-brand-bold` with `--ds-text-inverse`), status (`--ds-background-information`, `--ds-background-success`), accent-subtlest (`--ds-background-accent-teal-subtlest`), or selected (`--ds-background-selected`) background token. `surface="raised"` keeps `--ds-shadow-raised`. On a clickable colored card, hovered and pressed states use that same token's `-hovered` and `-pressed` steps.
+Give a card a semantic or accent fill by swapping its surface token for a background token:
+
+- Brand: `--ds-background-brand-subtlest`, or `--ds-background-brand-bold` with `--ds-text-inverse`.
+- Status: `--ds-background-information` or `--ds-background-success`.
+- Accent subtlest: `--ds-background-accent-teal-subtlest`.
+- Selected: `--ds-background-selected`.
+
+A raised card keeps `--ds-shadow-raised`. A clickable colored card uses that token's `-hovered` and `-pressed` steps.
 
 ### Width guidance
 
-Content picks the minimum width. Choose the narrowest card that holds the content without clipping, then let the row decide how many fit. Height always hugs the content, and a card in a row stretches to the tallest card.
+Choose the narrowest minimum width that holds the content without clipping. Then let the row decide how many cards fit. Set it with `minWidth`. Every width uses `--card-pad` and `--card-radius`.
 
-| Minimum width | When to use | Pad | Radius | Token |
-| --- | --- | --- | --- | --- |
-| `224` | One number or one line. | `--card-pad` | `--card-radius` | `--card-min-width-sm` |
-| `304` | A short list or a few lines. | `--card-pad` | `--card-radius` | `--card-min-width-md` |
-| `480` | A summary with several parts. | `--card-pad` | `--card-radius` | `--card-min-width-lg` |
+The content sets the height, and a card in a row stretches to the tallest one. A top image takes its `imageRatio` height from the card width, rounded to a multiple of 4. Cap the height with `style`'s `maxHeight`; the card clips what passes it.
 
-`minWidth` sets the minimum width; every width uses `--card-pad` and `--card-radius`. The text sets the height, and a top image takes its `imageRatio` height from the card width, rounded to a multiple of 4. Set a height cap with `style`'s `maxHeight`; the card clips what passes it.
+On a screen under 768, actions that leave the title less than 160 drop under it.
 
 ### Cards in a row
 
 In a row, place the most cards that keep each card at its minimum width. Each row is the content width of its mode, with the `--grid-gutter` between cards. That gutter equals `--card-pad`. The count switches between viewport widths of 1224 and 1256 with the sidebar docked.
+
+Use one image placement per row of cards.
 
 | Mode | Content width | Min 224 | Min 304 | Min 480 |
 | --- | --- | --- | --- | --- |
 | Medium, `768` | `720` | `3` | `2` | `1` |
 | Large, `1024` | `736` | `3` | `2` | `1` |
 | X-Large, `1440` | `1152` | `4` | `3` | `2` |
+
+### Checklist
+
+A checklist tracks setup or compliance steps. Build it from `Card`, `Section` and `ProgressBar`.
+
+| Layout | Use | Behavior |
+| --- | --- | --- |
+| Dismissible card | Optional setup steps on Home | When complete, shrinks to one line for a day, then disappears. |
+| Persistent card | Required training or compliance steps on a page | Keeps every completed row visible and ticked. |
+| Compact card | Foot of the Sidebar | Shows the count, progress bar and next open step on any page. A press opens the full list. |
+
+- Give each row an `Icon`, step text with one fact, and an action.
+- Keep the action column one width: `--checklist-action-width`, with `--checklist-action-min-width` as its floor. The column is 128 wide with a floor of 120.
+- Let buttons fill the column, so they align down the list.
+- Put the title at the header's start. Put the count of steps done, such as "2 of 5 done", with a `ProgressBar` at the end.
+- Align the bar's start edge with the action column. On a persistent card, the bar fills the column.
+- Beside a 32 dismiss `IconButton`, the bar is 96 wide.
+- Keep open steps in order above completed steps.
+- Center a check icon and the word "Completed" (Body small, subtle) in each completed row's action column.
 
 ## Motion
 
@@ -70,8 +99,8 @@ Card reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For something that must be decided before the page can continue, use `Modal`.
-- For many objects of the same shape that people compare across columns, use `Table`.
+- For a decision before the page can continue, use `Modal`.
+- For many objects of the same shape compared across columns, use `Table`.
 
 ## Best practices
 
@@ -84,14 +113,11 @@ Don't: The same number at `--card-min-width-lg` leaves most of the card empty; n
 
 ### Let a title longer than the card wrap. {#let-a-title-longer-than-the-card-wrap}
 
-A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Never put a card inside a card. {#never-put-a-card-inside-a-card}
 
 A card's fill and edge are its own object boundary. Group related cards in a Section instead.
-
-Do: One card; three metrics stacked in its body, spaced by the card's own rhythm.
-Don't: Three mini cards inside the card; borders and shadows pile up and the hierarchy flattens.
 
 ### Keep the card in place while it loads. {#keep-the-card-in-place-while-it-loads}
 
@@ -123,12 +149,19 @@ Same group: `Frame` · `Modal` · `Page` · `Panel` · `Popup` · `Section`
 
 ## Parts
 
-1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.
-2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the first line of a title that wraps. With a description, or an element in the title such as an Avatar beside the name, they center on the whole heading. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
+1. **Image** (optional). Sits above the content, or beside it. It runs edge to edge, outside the pad, and the card radius clips its corners.
+    - On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width. The height rounds to a multiple of 4, and the picture crops to cover.
+    - At the side (`imagePlacement` `start` or `end`), it fills the card height and crops to cover. It takes one third (`imageSplit` `1/3`, default) or one half (`1/2`).
+    - A side image has no padding and takes the card's corners on its side only.
+    - Side placement needs a card at least 480 wide, whatever the viewport. A narrower card puts the image on top at its ratio height.
+2. **Header.** The title, an optional description and an optional actions slot. A custom `header` replaces all three.
+    - Actions sit level with the first line of a wrapped title. With a description, or an element such as an Avatar in the title, they center on the whole heading.
+    - The title uses Heading xs at every heading level. Beside a half side image it uses Heading md; top placement and narrow cards keep Heading xs.
+    - The description uses Body default. In Figma, the title truncates to one line. The description's `text` variant truncates at three lines or wraps. Code leaves wrapping to CSS.
 3. **Body.** A slot for text, a list or media.
-4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.
+4. **Footer** (optional). A start-aligned slot for the card's actions, `--card-stack-lg` under the body. A link's words start on the text's edge.
 
-The image sits above (or, in a side layout, beside) a padded frame, and the header, body and footer sit inside it.
+The header, body and footer sit in a padded frame, below or beside the image.
 
 ### States
 
@@ -141,6 +174,20 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 | Disabled | A card is never disabled. Disable the controls inside it. |
 | Dragging | `--ds-surface-overlay` with `--ds-shadow-overlay`, held under hover and press. |
 | Loading | Skeleton bars in the body, with `aria-busy` on the card. Figma's `loading?` has no prop in code. |
+
+## Setup
+
+```jsx
+import { Card, LinkButton } from '@/components';
+
+<Card
+    title="Ana Ruiz"
+    description="Lincoln Middle · Thu 4:00 PM"
+    footer={<LinkButton text="View session" href={sessionUrl} appearance="link" spacing="compact" />}
+>
+    {lastNote}
+</Card>
+```
 
 ### Tokens
 
@@ -169,46 +216,47 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 
 ## Examples
 
-- **Minimum width 224** (Size and layout). `--card-min-width-sm`, for one number or one line.
-- **Minimum width 304** (Size and layout). `--card-min-width-md`, for a short list or a few lines.
-- **Minimum width 480** (Size and layout). `--card-min-width-lg`, for a summary with several parts.
+- **Minimum width 224** (Size and layout). Use `--card-min-width-sm` for one number or one line.
+- **Minimum width 304** (Size and layout). Use `--card-min-width-md` for a short list or a few lines.
+- **Minimum width 480** (Size and layout). Use `--card-min-width-lg` for a summary with several parts.
 - **Cards in a row** (Size and layout). Six cards at the 304 minimum width at each content width: 2, 2 and 3 to a row.
-- **Image 16:9** (Size and layout). The default `imageRatio`. The image runs edge to edge across the top, outside the pad, and the card radius clips it.
-- **Image 4:3** (Size and layout). `imageRatio="4:3"`.
-- **Image 1:1** (Size and layout). `imageRatio="1:1"`.
+- **Image 16:9** (Size and layout). Use the default `imageRatio` for a wide picture across the top.
+- **Image 4:3** (Size and layout). Use `imageRatio="4:3"` for a taller picture.
+- **Image 1:1** (Size and layout). Use `imageRatio="1:1"` for a square picture.
 - **Height follows the width** (Size and layout). Each ratio at three card widths: the image height is the width times the ratio, rounded to a multiple of 4.
-- **Overflow** (Size and layout). Wrap: a title longer than the card takes more lines and never ends in an ellipsis; the actions keep their place at the end of the row. On a screen under 768, actions that leave the title less than 160 drop under it.
-- **Image on top** (Image placement). The default, for a grid or a narrow card. The image takes its ratio height.
-- **Image start** (Image placement). A picture leads a wide announcement, taking one third of the card.
-- **Image end** (Image placement). The text leads, with the picture at the end.
-- **Half at the start** (Image placement). Give a finished moment equal space for its picture and words. The title uses Heading md.
-- **Half at the end** (Image placement). The text leads a finished moment with an equal image split.
-- **Below 480** (Image placement). Narrow cards return to an image on top, including on wide pages.
-- **Header and body** (Behavior). The common case: a title and a description over the body.
-- **Body only** (Behavior). No header, for a body that carries its own title, such as a metric tile. A stat label above the metric uses `label-eyebrow`.
-- **Actions and footer** (Behavior). Actions at the end of the header row, and a footer `--card-stack-lg` under the body: a link for one action that leaves, a compact pair for two.
-- **Custom header** (Behavior). `header` replaces the title, the description and the actions, for tabs or a toolbar.
+- **Overflow** (Size and layout). A title longer than the card wraps to more lines and never ends in an ellipsis.
+- **Image on top** (Image placement). Use `imagePlacement="top"`, the default, in a grid or a narrow card.
+- **Image start** (Image placement). Use `imagePlacement="start"` when a picture leads a wide announcement, taking one third.
+- **Image end** (Image placement). Use `imagePlacement="end"` when the text leads and the picture ends the card.
+- **Half at the start** (Image placement). Use `imageSplit="1/2"` to give a finished moment equal picture and words.
+- **Half at the end** (Image placement). Use it when the text leads a finished moment with an equal image split.
+- **Below 480** (Image placement). A card narrower than 480 returns its image to the top, even on wide pages.
+- **Header and body** (Behavior). Use a title and a description over the body for the common case.
+- **Body only** (Behavior). Skip the header when the body has its own title, such as a metric tile with a `label-eyebrow` label.
+- **Actions and footer** (Behavior). Put header actions at the end of the row and the card’s own actions in the footer.
+- **Custom header** (Behavior). Use `header` for tabs or a toolbar, in place of the title, description and actions.
 - **Every slot** (Behavior). Image, header with actions, body and footer.
 - **One shell, three jobs** (Behavior). A metric tile, a progress display and a session summary: only the slot content changes.
-- **Sunken** (Surface). `surface="sunken"` (default): `--ds-surface-sunken`, flat, for grouping static content.
-- **Default** (Surface). `surface="default"`: `--ds-surface` with a 1px `--ds-border`, flat, for cards on the Frame, on Sunken or colored areas, or dense with rows.
-- **Raised** (Surface). `surface="raised"`: `--ds-surface-raised` with `--ds-shadow-raised`, for the one primary card per view.
-- **Rest** (State). A card defaults to the flat sunken surface.
-- **Clickable** (State). With `onClick`, a sunken or default card lifts to Raised on hover in place and settles to the raised shadow while pressed. A press on a component with a control inside it, or in a layer opened from it, never runs the card's `onClick`. Hover it.
-- **Dragging** (State). `dragging` puts the card on the overlay pair while it moves.
-- **Forced colors** (State). Every card carries a 1px border (transparent on sunken and raised) so forced colors draw its edge.
-- **Loading** (State). Skeleton bars at the text line heights, in a card kept at its final size.
-- **Checklist: card on Home** (Checklist). Optional setup steps in a dismissible Card on Home: the title sits at the start, '2 of 5 done' and a 96-wide Progress bar sit beside the 32 dismiss Icon button so the bar's start edge lands on the 128 action column, open steps keep their order on top, and done steps move below with centered Completed text. Finish every step to shrink it to one line.
-- **Checklist: card in a page** (Checklist). Required training or compliance steps in a persistent Card inside a page Section: the Progress bar fills the full 128 action column, and completing every step keeps the card on screen with all five steps ticked.
-- **Checklist: compact in the sidebar** (Checklist). At the foot of the Sidebar, a compact Card shows the count, the Progress bar and the next open step from any page; pressing it opens the full checklist.
+- **Sunken** (Surface). Use `surface="sunken"`, the flat default, to group static content.
+- **Default** (Surface). Use `surface="default"`, flat with a border, on the Frame, on Sunken or colored areas, or for dense rows.
+- **Raised** (Surface). Use `surface="raised"`, with a shadow, for the one primary card per view, first in reading order.
+- **Rest** (State). A card rests on the flat sunken surface unless you set another.
+- **Clickable** (State). A sunken or default card with `onClick` lifts on hover and settles while pressed.
+- **Dragging** (State). While the card moves, `dragging` lifts it to the overlay surface and shadow.
+- **Forced colors** (State). In forced colors, a 1px border draws every card’s edge.
+- **Loading** (State). While data arrives, skeleton bars fill a card kept at its final size.
+- **Checklist: card on Home** (Checklist). Use a dismissible card on Home for optional setup steps.
+- **Checklist: card in a page** (Checklist). Use a persistent card in a page Section for required training or compliance steps.
+- **Checklist: compact in the sidebar** (Checklist). Use a compact card at the foot of the Sidebar to show the next open step.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | string | — | Id set on the card element. |
+| **Options**: what you set | | | |
 | `title` | node | — | The card's title, in the card title type (`styles/_card-title.scss`), tagged one heading level below its section |
 | `description` | node | — | Body/default 14 under the title |
+| `children` | node | — | Body content slot |
 | `actions` | node | — | Actions at the end of the header row: buttons, a pager or an overflow |
 | `header` | node | — | Custom header that replaces title, description and actions (tabs, a toolbar) |
 | `image` | node | — | Image slot, full bleed: above the content, or at the start or end edge per `imagePlacement` |
@@ -219,13 +267,15 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 | `surface` | enum | `'sunken'` | Surface level: sunken (default, flat), default (page fill with a 1px border, flat), or raised (raised fill and shadow) |
 | `gap` | enum | `'md'` | Header-to-body stack: Card/stack-sm · md · lg (4 · 8 · 12) |
 | `minWidth` | number or string | — | Minimum width constraint (number of px or any CSS length) |
-| `onClick` | func | — | Runs on a press on the card itself, never on one on a component inside it that holds a control, or in a layer opened from it. Its presence adds the clickable class: a pointer cursor and the hover lift. On its own it adds no way in by keyboard; pass `role="button"` for a card pressed as a whole. |
+| `id` | string | — | Id set on the card element. |
 | `role` | string | — | With `onClick`, `button` draws the card as a native button: it takes focus and answers Enter and Space, with no `tabIndex` or `onKeyDown` of your own. Such a card holds no other control. Any other role goes on the card's root element. |
-| `onKeyDown` | func | — | Key handler, passed to the card's root element. A card with `role="button"` needs none for Enter and Space. |
-| `dragging` | bool | `false` | The card is being dragged: it lifts to the overlay pair |
 | `className` | string | `''` | Extra class names added to the card element beside the component's own. |
 | `style` | object | — | Inline styles on the card element. |
-| `children` | node | — | Body content slot |
+| **State**: how it is now | | | |
+| `dragging` | bool | `false` | The card is being dragged: it lifts to the overlay pair |
+| **Events**: what changes it | | | |
+| `onClick` | func | — | Runs on a press on the card itself, never on one on a component inside it that holds a control, or in a layer opened from it. Its presence adds the clickable class: a pointer cursor and the hover lift. On its own it adds no way in by keyboard; pass `role="button"` for a card pressed as a whole. |
+| `onKeyDown` | func | — | Key handler, passed to the card's root element. A card with `role="button"` needs none for Enter and Space. |
 
 ## Variants
 

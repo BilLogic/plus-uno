@@ -13,6 +13,7 @@ import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Navigation/Tabs',
@@ -25,7 +26,7 @@ export default {
             }
         }
     },
-    argTypes: {
+    argTypes: groupArgTypes(Tabs, {
         children: { table: { disable: true } },
         style: {
             storyOnly: true,
@@ -62,7 +63,7 @@ export default {
             control: false,
             table: { disable: true, category: 'Development' }
         }
-    }
+    })
 };
 
 const col = { display: 'flex', flexDirection: 'column', gap: '48px' /* token gap: 48px */ };

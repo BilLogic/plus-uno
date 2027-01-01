@@ -20,7 +20,7 @@ Tree: a list where items open to show the items inside them. Supports single sel
 
 ## Usage
 
-No PLUS screen uses `Tree` yet. It fits a navigation or browsing panel where items nest inside groups, such as browsing lessons by skill.
+Use `Tree` for a navigation or browsing panel where items nest inside groups, such as lessons by skill. No PLUS screen uses it yet.
 
 ## Motion
 
@@ -34,8 +34,8 @@ Tree reads these motion tokens and no literal duration or curve.
 
 - For picking from nested options in a form, use `TreeSelect`.
 - For items that each have columns of data, use `TreeTable`.
-- For expandable sections of content, use `Accordion`.
-- For one path chosen one column per level, use `Cascader`.
+- For sections of content that expand, use `Accordion`.
+- For one path chosen with one column per level, use `Cascader`.
 
 ## Best practices
 
@@ -68,9 +68,24 @@ Mark an unloaded branch with an empty `children` array, then update `items` insi
 
 ## Accessibility
 
-- **One Tab stop.** Tab enters the active row and leaves the tree on the next Tab. Closing a branch with focus inside it moves focus to the parent row.
-- **Full tree keyboard navigation.** Up and Down move through visible rows; Home and End jump to the first and last visible rows; Right opens a closed branch or moves into its first child; Left closes an open branch or moves to its parent; Enter activates or selects the row; Space checks the row when `checkable`, and otherwise selects it or clears it when it is already selected; typing letters jumps to a matching label; asterisk opens all sibling branches at the current level.
-- **Screen reader output.** Each row exposes its level, position, set size, expanded state, and any message under it. Expanding, collapsing, loading, and load failures are announced automatically. A failed load can be tried again with its button or Right Arrow.
+- **One Tab stop.** Tab enters the active row, and the next Tab leaves the tree.
+- **Focus after closing.** Closing a branch with focus inside it moves focus to the parent row.
+- **Screen reader output.** Each row exposes its level, position, set size, expanded state and any message under it.
+- **Announcements.** Expanding, collapsing, loading and load failures are announced automatically.
+- **Retry.** A failed load can be tried again with its button or Right Arrow.
+
+### Keyboard
+
+| Key | Result |
+| --- | --- |
+| Up and Down Arrow | Move through visible rows. |
+| Home and End | Jump to the first and last visible rows. |
+| Right Arrow | Open a closed branch, or move into its first child. |
+| Left Arrow | Close an open branch, or move to its parent. |
+| Enter | Activate or select the row. |
+| Space | Check the row when `checkable`. Otherwise select it, or clear it when already selected. |
+| Typing letters | Jump to a matching label. |
+| Asterisk | Open all sibling branches at the current level. |
 
 ## Related
 
@@ -103,6 +118,20 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 | Loading | The row sets `aria-busy` and displays a spinner with `loadingLabel` below it. |
 | Failed | Shows a failure note and a Try again button below the row. |
 
+## Setup
+
+```jsx
+import { Tree } from '@/components';
+
+<Tree
+    label="Lessons by skill"
+    items={[
+        { value: 'motivation', label: 'Motivation to Learn', elemAfter: '1', children: [{ value: 'goals', label: 'Goal Setting' }] },
+    ]}
+    onValueChange={openLesson}
+/>
+```
+
 ### Tokens
 
 | Part | Token |
@@ -124,36 +153,39 @@ Same group: `Accordion` · `Canvas` · `Carousel` · `CellGrid` · `Code` · `Co
 
 ## Examples
 
-- **Nested** (Size and layout). Each deeper level steps inward without guide lines.
-- **With checkboxes** (Behavior). Checking a group checks the enabled items inside it. A group shows a dash when only some of its items are checked.
-- **Selected** (State). The whole row takes the selected fill.
-- **Rest and hover** (State). Rows sit flush on the surface and tint on hover.
+- **Nested** (Size and layout). Use nesting to show which items sit inside a group.
+- **With checkboxes** (Behavior). Use checkboxes to check a group and its enabled items at once, with a dash when only some are checked.
+- **Selected** (State). When a row is selected, the whole row takes the selected fill.
+- **Rest and hover** (State). At rest, rows sit flush on the surface, and they tint on hover.
 - **Disabled** (State). A disabled row stays reachable by keyboard and ignores activation.
-- **Loading items** (State). A branch with unloaded children shows a spinner and loading message until its items arrive.
-- **Failed to load** (State). A failed load shows a short message and a button to try again.
+- **Loading items** (State). While unloaded children arrive, a branch shows a spinner and loading message.
+- **Failed to load** (State). When a load fails, a short message and a button to try again appear.
 - **Long text** (Overflow). Long labels stay inside the tree width and never scroll sideways.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `items` | arrayOf (required) | — | Nested items shown in the tree. |
 | `label` | string (required) | — | Accessible name for the tree (`aria-label`). |
-| `value` | string | — | Controlled selected item value. |
-| `defaultValue` | string | — | Initial selected item value when uncontrolled. |
-| `onValueChange` | func | — | Called with `(value, details)` when the selected item changes. |
-| `expanded` | arrayOf | — | Controlled array of expanded item values. |
-| `defaultExpanded` | arrayOf | `[]` | Initial array of expanded item values when uncontrolled. |
-| `onExpandedChange` | func | — | Called with `(expanded, details)` when items expand or collapse. |
 | `checkable` | bool | `false` | Shows a checkbox on every row instead of selecting a single row. |
-| `checked` | arrayOf | — | Controlled array of checked item values when `checkable` is true. |
-| `defaultChecked` | arrayOf | `[]` | Initial array of checked item values when `checkable` is true. |
-| `onCheckedChange` | func | — | Called with `(checked, details)` when checked items change. |
 | `loadChildren` | func | — | Called with `(value, { signal })` when an item with `children: []` expands. |
 | `loadingLabel` | string | `'Loading items'` | Text shown while a branch loads its children. |
-| `disabled` | bool | `false` | Disables every item in the tree. |
 | `className` | string | `''` | Additional class name on the tree element. |
 | `ref` | func or object | — | Ref forwarded to the root tree element. |
+| **State**: how it is now | | | |
+| `value` | string | — | Controlled selected item value. |
+| `defaultValue` | string | — | Initial selected item value when uncontrolled. |
+| `expanded` | arrayOf | — | Controlled array of expanded item values. |
+| `defaultExpanded` | arrayOf | `[]` | Initial array of expanded item values when uncontrolled. |
+| `checked` | arrayOf | — | Controlled array of checked item values when `checkable` is true. |
+| `defaultChecked` | arrayOf | `[]` | Initial array of checked item values when `checkable` is true. |
+| `disabled` | bool | `false` | Disables every item in the tree. |
+| **Events**: what changes it | | | |
+| `onValueChange` | func | — | Called with `(value, details)` when the selected item changes. |
+| `onExpandedChange` | func | — | Called with `(expanded, details)` when items expand or collapse. |
+| `onCheckedChange` | func | — | Called with `(checked, details)` when checked items change. |
 
 ## Behavior
 

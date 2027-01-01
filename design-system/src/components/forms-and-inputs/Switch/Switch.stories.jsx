@@ -6,6 +6,7 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { expectChoiceReadOnly } from '@/storybook-docs/lib/field-states.js';
 import Switch from './Switch';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { expectOnFirstLine } from '../../_internal/linePlays';
@@ -48,7 +49,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Switch, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -83,7 +84,7 @@ export default {
         defaultChecked: { table: { disable: true, category: 'Development' } },
         onCheckedChange: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
-    },
+    }),
 };
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', maxWidth: '360px' /* token gap: 360px */ };

@@ -28,7 +28,7 @@ import * as NoShowModalScreenStories from '../../../screens/toolkit/no-show/NoSh
 <Meta of={TextAreaStories} tags={['dev']} />
 
 <Title />
-A text area lets a person enter plain multi-line text.
+A text area is a box for plain text over several lines. People type notes, feedback or reasons in it.
 
 <DocsTabs of={TextAreaStories}>
 
@@ -53,9 +53,9 @@ A text area lets a person enter plain multi-line text.
 
 ## Appearance
 
-<ComponentExample of={TextAreaStories.Overview} title="Standard" description="A labeled text area, 80 high at least, sharing its box, label, caption and states with Text field." />
+<ComponentExample of={TextAreaStories.Overview} title="Standard" description="Use it for most multi-line entry, at least 80 high and styled like Text field." />
 
-<ComponentExample of={TextAreaStories.Subtle} title="Subtle" description="Plain text until hovered or edited; Save and Cancel show while editing, and the field stays open when focus leaves it." />
+<ComponentExample of={TextAreaStories.Subtle} title="Subtle" description="Use it to edit text in place, with Save and Cancel while editing." />
 
 </div>
 
@@ -63,13 +63,13 @@ A text area lets a person enter plain multi-line text.
 
 ## Size and layout
 
-<ComponentExample of={TextAreaStories.Rows1} title="1 row" description="The box starts at 80 whatever rows says." />
+<ComponentExample of={TextAreaStories.Rows1} title="1 row" description="The answer is a short note, and the box still starts at 80." />
 
-<ComponentExample of={TextAreaStories.Rows3} title="3 rows" description="Three rows still fit in the 80 minimum." />
+<ComponentExample of={TextAreaStories.Rows3} title="3 rows" description="The answer is a short note, and three rows fit the 80 minimum." />
 
-<ComponentExample of={TextAreaStories.Rows6} title="6 rows" description="Six rows grow the box past 80." />
+<ComponentExample of={TextAreaStories.Rows6} title="6 rows" description="The answer is a longer paragraph, so six rows grow the box past 80." />
 
-<ComponentExample of={TextAreaStories.SpacingDefault} title="Default" description="The default spacing draws the corners 10." />
+<ComponentExample of={TextAreaStories.SpacingDefault} title="Default" description="Use the default spacing for a box with 10 corners." />
 
 </div>
 
@@ -77,7 +77,7 @@ A text area lets a person enter plain multi-line text.
 
 ## Behavior
 
-<ComponentExample of={TextAreaStories.Count} title="Count" description="With maxLength, a count sits on the right of the caption, beside any error." />
+<ComponentExample of={TextAreaStories.Count} title="Count" description={<>Set <code>maxLength</code> for a real limit, and a count shows right of the caption, beside any error.</>} />
 
 </div>
 
@@ -85,19 +85,19 @@ A text area lets a person enter plain multi-line text.
 
 ## State
 
-<ComponentExample of={TextAreaStories.Rest} title="Rest" description="The input fill and edge." />
+<ComponentExample of={TextAreaStories.Rest} title="Rest" description="Nobody is using the field, so it shows the input fill and edge." />
 
-<ComponentExample of={TextAreaStories.Filled} title="Filled" description="The value in the field's text color." />
+<ComponentExample of={TextAreaStories.Filled} title="Filled" description="The field holds a value, shown in its text color." />
 
-<ComponentExample of={TextAreaStories.Success} title="Success" description="successMessage draws the success edge with its message." />
+<ComponentExample of={TextAreaStories.Success} title="Success" description={<>A value is confirmed, so <code>successMessage</code> draws a success edge and message.</>} />
 
-<ComponentExample of={TextAreaStories.Warning} title="Warning" description="warningMessage draws the warning edge with its message, and the value is accepted." />
+<ComponentExample of={TextAreaStories.Warning} title="Warning" description={<>A value is accepted but worth checking, so <code>warningMessage</code> draws a warning edge and message.</>} />
 
-<ComponentExample of={TextAreaStories.FieldInvalid} title="Invalid" description="The danger edge with the message under the field." />
+<ComponentExample of={TextAreaStories.FieldInvalid} title="Invalid" description="The value blocks the form, so a danger edge and message show." />
 
-<ComponentExample of={TextAreaStories.FieldReadOnly} title="Read-only" description="The read-only fill; the value can be read, selected and copied." />
+<ComponentExample of={TextAreaStories.FieldReadOnly} title="Read-only" description="This person cannot change the value now, but can read, select and copy it." />
 
-<ComponentExample of={TextAreaStories.FieldDisabled} title="Disabled" description="The whole field takes its disabled colors and leaves the tab order." />
+<ComponentExample of={TextAreaStories.FieldDisabled} title="Disabled" description="The field does not apply yet, so it takes disabled colors and leaves the tab order." />
 
 ### Hover, press and focus
 
@@ -110,7 +110,15 @@ A text area lets a person enter plain multi-line text.
 
 ## Overflow
 
-<ComponentExample of={TextAreaStories.Overflow} title="Grow" description="A long note wraps inside the field's width and grows the box to 10 lines, then scrolls inside it. It never scrolls sideways." />
+<ComponentExample of={TextAreaStories.Overflow} title="Grow" description="A long note wraps and grows the box to 10 lines, then scrolls inside, never sideways." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+`onValueChange` and `onChange` fire on each edit, `onSave` on Save in subtle, and `onFocus`, `onBlur` and `onKeyDown` on focus and keys.
 
 </div>
 
@@ -137,6 +145,59 @@ A text area lets a person enter plain multi-line text.
 
 </DocsTab>
 
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { TextArea } from '@/components';
+
+<TextArea label="Session notes" rows={3} value={notes} onValueChange={setNotes} />
+```
+
+Hold the text with `onValueChange` or `onChange`. Every letter arrives either way, from a quick typist, a slow computer or a text expander. Do not keep the text in one and other state in the other. `onValueChange` runs first. What it sets is drawn before `onChange` brings the new text, so the field goes back to its old text.
+
+**Saving in the subtle appearance.** Return the promise from `onSave`, so the field knows when the save is done. Until then, typing goes on. If more was typed, the field stays open with it. The same text is never sent twice. Confirming newer text queues it. Saves go out one at a time, in order, with the handler captured when confirmed. A failed save is reported even when a newer one is waiting. Escape and Cancel do nothing until the save is done.
+
+**One field, many records.** Remount with a React `key` per record (`key={student.id}`). That is the only supported way to switch records, which are not guessed from `id`, handler or value. Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when it is created. Reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting. Give its request a timeout.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Box</td><td><code>--ds-background-input</code> fill, <code>--border-width-default</code> edge in <code>--ds-border-input</code>.</td></tr>
+<tr><td>Height</td><td>At least <code>--field-min-height-sm</code> (80). A subtle one is as tall as its text, from two lines (64), or one line (44) with <code>rows={'{1}'}</code>.</td></tr>
+<tr><td>Radius</td><td>10: <code>--radius-control-lg</code>, including compact. A compact text area is taller than 40.</td></tr>
+<tr><td>Padding</td><td><code>--pad-x-md</code> on every side. Above and below it scrolls with the text, so a long note reaches the edge of its box.</td></tr>
+<tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
+<tr><td>Label and caption</td><td><code>--body-sm</code>; label <code>--ds-text</code>, caption <code>--ds-text-subtle</code>; the count <code>--ds-text-subtle</code>, over the limit <code>--ds-text-danger</code>.</td></tr>
+<tr><td>Save and Cancel</td><td><code>--stack-sm</code> apart, aligned to the end.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
 <DocsTab tab="usage">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
@@ -147,14 +208,28 @@ A text area lets a person enter plain multi-line text.
 
 Use `TextArea` for free-form plain text over several lines, such as session notes, feedback or a reason.
 
+<DoDontPair
+    doExample={<TextArea label="Session notes" rows={1} placeholder="What happened in the session?" />}
+    doCaption="Hint at what the answer should say."
+    dontExample={<TextArea label="Session notes" rows={1} placeholder="Type here" />}
+    dontCaption="Don't write a hint that only describes the control."
+/>
+
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Alternatives
 
-- For a single-line answer, use `TextField`.
-- For multi-line text that requires formatting such as lists or links, use `RichTextEditor`.
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A single-line answer</td><td><code>TextField</code></td></tr>
+<tr><td>Multi-line text with formatting such as lists or links</td><td><code>RichTextEditor</code></td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 
@@ -162,11 +237,14 @@ Use `TextArea` for free-form plain text over several lines, such as session note
 
 ## Parts
 
-1. **Label.** Names the field. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text, and an info tooltip sits beside it.
-2. **Box.** 80 high at least, or taller with `rows`. It grows with the text to 10 lines, then scrolls.
+1. **Label.** Names the field. An `"(optional)"` or `"(required)"` marker can follow it in plain text, and an info tooltip can sit beside it.
+2. **Box.** At least 80 high, or taller with `rows`. It grows with the text to 10 lines, then scrolls.
 3. **Control.** The native textarea, with no resize handle.
 4. **Caption.** A message on the left and, with `maxLength`, a count on the right.
 5. **Save and Cancel** (subtle only). Shown below a subtle text area while it is edited.
+
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -186,22 +264,7 @@ Use `TextArea` for free-form plain text over several lines, such as session note
 </tbody>
 </DocsTable>
 
-### Tokens
-
-<DocsTable>
-<thead>
-<tr><th>Part</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td>Box</td><td><code>--ds-background-input</code> fill, <code>--border-width-default</code> edge in <code>--ds-border-input</code>.</td></tr>
-<tr><td>Height</td><td>At least <code>--field-min-height-sm</code> (80). A subtle one is as tall as its text, from two lines (64), or one line (44) with <code>rows={'{1}'}</code>.</td></tr>
-<tr><td>Radius</td><td>10: <code>--radius-control-lg</code>, including compact. A compact text area is taller than 40.</td></tr>
-<tr><td>Padding</td><td><code>--pad-x-md</code> on every side. Above and below it scrolls with the text, so a long note reaches the edge of its box.</td></tr>
-<tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
-<tr><td>Label and caption</td><td><code>--body-sm</code>; label <code>--ds-text</code>, caption <code>--ds-text-subtle</code>; the count <code>--ds-text-subtle</code>, over the limit <code>--ds-text-danger</code>.</td></tr>
-<tr><td>Save and Cancel</td><td><code>--stack-sm</code> apart, aligned to the end.</td></tr>
-</tbody>
-</DocsTable>
+</details>
 
 </div>
 
@@ -213,76 +276,62 @@ Use `TextArea` for free-form plain text over several lines, such as session note
 
 A placeholder shows what a good answer looks like.
 
-<DoDontPair
-    doExample={<TextArea label="Session notes" rows={1} placeholder="What happened in the session?" />}
-    doCaption="Hint names the answer."
-    dontExample={<TextArea label="Session notes" rows={1} placeholder="Type here" />}
-    dontCaption="Hint describes the control."
-/>
-
 ### Show an error on the field itself.
 
-The field carries the invalid state. Use `invalid` only when the form cannot go on.
+Let the field carry the invalid state. Use `invalid` only when the form cannot go on.
 
 <DoDontPair
     doExample={<TextArea label="Note for the tutor" rows={1} placeholder="Add a note for the tutor" invalid errorMessage="Add a note before you send." />}
-    doCaption="The field shows the invalid state."
+    doCaption="Show the invalid state and message on the field."
     dontExample={<TextArea label="Note for the tutor" rows={1} placeholder="Add a note for the tutor" />}
-    dontCaption="A default field gives no sign of the problem."
+    dontCaption="Don't leave a default field with no sign of the problem."
 />
 
 ### Put help in the caption.
 
+Help in the caption stays on screen while people type.
+
 <DoDontPair
     doExample={<TextArea label="Session notes" rows={3} caption="What went well, and what to try next time." />}
-    doCaption="Put help in the caption, where it stays after the person types."
+    doCaption="Write help in the caption, where it stays."
     dontExample={<TextArea label="Session notes" rows={3} placeholder="Write what went well and what to try next time" />}
-    dontCaption="Help in the placeholder disappears when the person starts typing."
+    dontCaption="Don't put help in the placeholder, which disappears on typing."
 />
 
 ### Match `rows` to the expected answer.
 
-One or three rows fit a short note; six rows fit a longer paragraph. The box starts at `--field-min-height-sm` (`80px`), or taller when `rows` needs more. A subtle text area starts at two lines whatever `rows` says, or one line with `rows={1}`.
+Use one or three rows for a short note, and six for a longer paragraph. The box starts at `--field-min-height-sm` (`80px`), or taller when `rows` needs more. A subtle text area starts at two lines whatever `rows` says, or one line with `rows={1}`.
 
 ### Set a count only for a real limit.
 
-Set `maxLength` when something downstream truncates; do not add a limit just to show a count.
+Set `maxLength` when something downstream truncates. Do not add a limit just to show a count.
 
 ### Hold the text through one callback.
 
-A page that holds the text can take it from `onValueChange` or from `onChange`. Every letter arrives either way, however fast they come: from a quick typist, a slow computer or a text expander. Don't keep the text in one and other state in the other. `onValueChange` runs first, so what it sets is drawn before `onChange` brings the new text, and the field goes back to its old text.
+Take the text from `onValueChange` or from `onChange`, not both. Every letter arrives either way.
 
 ### Use subtle for editing in place.
 
-`appearance="subtle"` shows Save and Cancel while editing and does not save when focus leaves the field, so a click elsewhere in the middle of a paragraph does not publish half a thought.
-
-Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice; confirming newer text queues it to go out one at a time, in order, with the handler captured when confirmed, and a failed save is reported even when a newer one is waiting. Escape and Cancel do nothing until the save is done.
-
-Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
-
-- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
-- **A save that fails late** shows its message, and the text it was for, on the new record.
-
-With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
+A subtle text area looks like plain text until hovered or edited. `appearance="subtle"` shows Save and Cancel while editing. The field stays open and does not save when focus leaves, so a click elsewhere does not publish half a thought. Give each record its own field with a React `key`, such as `key={student.id}`. Without one, unsaved text can be written to the wrong record.
 
 ### Let a warning accept the value.
 
-`warningMessage` draws the warning edge and `successMessage` the success edge, each with its message. The value is accepted in both.
+`warningMessage` draws the warning edge, and `successMessage` the success edge, each with its message. Both accept the value.
 
 ### Use read-only for fixed values and disabled for unavailable ones.
 
-`readOnly` shows a value someone could change but this person cannot right now: it stays in the tab order at full contrast, can be selected and copied, takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. `disabled` is for a field that does not apply yet, and takes it out of the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
+Use `readOnly` for a value someone could change but this person cannot right now. It stays in the tab order at full contrast and can be selected and copied. It takes the neutral fill, has no hover and says `aria-readonly`. Say why in the caption. Use `disabled` for a field that does not apply yet, which leaves the tab order. Never swap one for the other, and never clip a read-only value. Content nobody can edit is plain text, not a field. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
     doExample={<TextArea label="Session summary" defaultValue="Worked through fractions." readOnly caption="Locked after the session ends." />}
-    doCaption="Read-only keeps the value readable, and the caption says why."
+    doCaption="Use read-only to keep the value readable, and say why."
     dontExample={<TextArea label="Session summary" defaultValue="Worked through fractions." disabled caption="Locked after the session ends." />}
-    dontCaption="Disabled dims a value people need to read."
+    dontCaption="Don't disable a value people need to read."
 />
 
 ### Let a `TextArea` note longer than its rows wrap and scroll inside the field.
 
-The field keeps its width and grows with the text to its tallest, given under Parts, then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The field keeps its width and grows with the text to its tallest, given under Parts. It then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -308,15 +357,22 @@ The field keeps its width and grows with the text to its tallest, given under Pa
 
 ## Accessibility
 
-- **The label is associated whether you pass `id` or not**, and `isLabelHidden`
-  clips it out of sight without removing the name.
-- **`required` sets `required` and `aria-required`.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid. The first letter clears the message and stays in the field.
-- **An error is announced.** `invalid` sets `aria-invalid` and renders the
-  message with `role="alert"`; a warning, a success message and standing help are
-  described. A count is part of the description.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Tab</td><td>Reaches the field, then Save and Cancel when subtle.</td></tr>
+<tr><td>Escape</td><td>Cancels a subtle edit.</td></tr>
+<tr><td>Ctrl or Cmd with Enter</td><td>Saves a subtle edit.</td></tr>
+</tbody>
+</DocsTable>
+
+- **The label is associated with or without `id`.** `isLabelHidden` clips it out of sight without removing the name.
+- **`required` sets `required` and `aria-required`.** An empty required field fails the form's own check. Submit is blocked and the field draws itself invalid. The first letter clears the message and stays in the field.
+- **An error is announced.** `invalid` sets `aria-invalid` and renders the message with `role="alert"`. A warning, a success message and standing help are described. A count is part of the description.
 - **Focus is a ring**, with no change of fill.
-- **Save and Cancel are real buttons**, reached in the tab order after the field.
-  Esc cancels, and Ctrl or Cmd with Enter saves.
+- **Save and Cancel are real buttons**, reached after the field in the tab order.
 
 </div>
 

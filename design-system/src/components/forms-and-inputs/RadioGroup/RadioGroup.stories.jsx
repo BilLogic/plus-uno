@@ -7,6 +7,7 @@ import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.j
 import CheckboxGroup from '../CheckboxGroup';
 import RadioGroup from './RadioGroup';
 import { LONG_SENTENCE, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 export default {
     title: 'Components/Forms and inputs/Radio/Radio group',
@@ -21,7 +22,7 @@ export default {
             },
         },
     },
-    argTypes: {
+    argTypes: groupArgTypes(RadioGroup, {
         children: {
             storyOnly: true,
             table: { disable: true },
@@ -48,7 +49,7 @@ export default {
         required: { control: 'boolean', table: { category: 'Behavior' } },
         disabled: { control: 'boolean', table: { category: 'Behavior' } },
         readOnly: { control: 'boolean', table: { category: 'Behavior' } },
-    },
+    }),
 };
 
 const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)', maxWidth: '560px' /* token gap: 560px */ };

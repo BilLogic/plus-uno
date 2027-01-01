@@ -6,8 +6,6 @@ PanelContainer: the panel's own surface, at a fixed or the provider's width.
 
 A full-height layer with no Blanket. Two types: Details, a record on the right of the Page, and Notifications, the Inbox beside the Sidebar.
 
-Import the Panel and its parts from `@/components`. This page documents the parts and its layout within the Frame.
-
 Also asked as: right panel, detail panel, side pane, slide-over, sheet, side sheet, off-canvas, right sidebar, side panel, inspector.
 
 > Implemented as `PanelContainer` in the source and exported as `Panel`. Import the exported name; read the source under the implementation name.
@@ -28,23 +26,39 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 ## Usage
 
-Use a Panel when content is read beside the page and outlives a click: a quick look at a row, a short edit with the table in view, the Inbox. It never has a Blanket. From 768 up the page behind Details stays usable; under 768 Details covers it.
+Use `Panel` for content that is read beside the page and outlives a click, such as a quick look at a row, a short edit or the Inbox. It never has a Blanket.
 
-While an agent's question is up, a Panel that code opens waits until the person answers: Modal.
+From 768 up, the page behind Details stays usable. Under 768, Details covers it. While an agent's question is up, a Panel opened by code waits until the person answers. See Modal.
+
+Do: The Panel floats on its shadow and the page beside it stays undimmed.
+Don't: The same details in a Modal: a Blanket dims the whole page.
 
 ### What docks and what floats
 
-Only the AI panel docks. Details floats over the right of the Page at every width, and the Page and the Sidebar keep their full width under it. The Frame decides from its own width, not the window's, so the content beside a docked panel never drops under 720.
+Only the AI panel docks. Details floats over the right of the Page at every width. The Page and the Sidebar keep their full width under it. The Frame decides from its own width, not the window's, so content beside a docked panel never drops under 720.
 
 | The Frame has room for | AI panel (`panelKind="ai"`) | Details (`panelKind="details"`, the default) |
 | --- | --- | --- |
 | The Sidebar, the panel and the content | Docks beside the Page, with the Sidebar docked too | Floats |
-| The panel and the content only | Docks. A Sidebar that is open by default closes, and comes back when the panel closes. If the person opened the Sidebar, it stays and the panel floats | Floats |
+| The panel and the content only | Docks. A Sidebar open by default closes, and returns when the panel closes. A Sidebar the person opened stays, and the panel floats | Floats |
 | Less than that | Floats | Floats |
 
-With the panel at its default 400, the first row starts at 1408 and the second at 1168; a wider panel needs that much more. Both kinds open at 400 from 1024 up, are 320 from 768 to 1023, and take the full width under 768. The AI panel is a region of the Frame, so it stays put as a person moves between pages.
+With the panel at its default 400, the first row starts at 1408 and the second at 1168. A wider panel needs that much more. Both kinds open at 400 from 1024 up. They are 320 from 768 to 1023, and full width under 768. The AI panel is a Frame region, so it stays put across pages.
+
+From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a resize.
 
 The Inbox opens from the Sidebar's bell, beside the Sidebar at the start, 360 wide, over the page.
+
+### Reading order
+
+A Panel about one record reads in this order, on one left edge. Say each fact once.
+
+1. The title and a plain ×.
+2. The thing itself in `--heading-sm`, such as the session or flagged moment, with its plain facts in small text.
+3. What is urgent, if anything: one tag, one line and one button, between two hairlines. Use no filled box.
+4. The facts that change the answer, each label above its value in small subtle text. Do not right-align or box a quote.
+5. What does not change the answer, under a closed More details.
+6. The answer in the footer, each choice saying what it does. Previous and Next sit at its start, the choice button at the end.
 
 ## Motion
 
@@ -64,7 +78,7 @@ Panel reads these motion tokens and no literal duration or curve.
 ## Alternatives
 
 - For a decision that must happen before the page continues, use `Modal`.
-- For a record that opens in place and pushes the content below it down, use `Section` with a detail.
+- For a record that opens in place and pushes content down, use `Section` with a detail.
 - For a short aside off a control, use `Popup`.
 - For complex or multi-step work, use `Frame` with a multi-step task.
 
@@ -74,16 +88,13 @@ Panel reads these motion tokens and no literal duration or curve.
 
 **Checked:** Automatic
 
-Until the Panel takes the full width, the page keeps scrolling and stays clickable. A press on the page outside the Panel, or Escape, closes it. With a menu open in it, the first press closes only the menu, and the next closes the Panel. A confirm Modal over a Panel brings its own Blanket.
-
-Do: The Panel floats on its shadow and the page beside it stays undimmed.
-Don't: The same details in a Modal: a Blanket dims the whole page.
+Until the Panel takes the full width, the page scrolls and stays clickable. A press outside the Panel, or Escape, closes it. With a menu open, the first press closes only the menu. A confirm Modal over a Panel brings its own Blanket.
 
 ### Open one floating Panel at a time. {#open-one-floating-panel-at-a-time}
 
 **Checked:** Review
 
-Another row swaps the content. Opening the Inbox closes Details, and opening Details closes the Inbox, by pointer or keyboard.
+Picking another row swaps the content. Opening the Inbox closes Details, and opening Details closes the Inbox, by pointer or keyboard.
 
 Do: One Panel; another row swaps what it shows.
 Don't: Two Panels open at once, the second covering the first.
@@ -92,13 +103,13 @@ Don't: Two Panels open at once, the second covering the first.
 
 **Checked:** Review
 
-Picking the same row again closes it; Up and Down step through the rows. When the record goes, or someone else decides it, the Panel stays, says what happened and offers a way back.
+Picking the same row again closes it. Up and Down step through the rows. When the record goes, or someone else decides it, the Panel says what happened and offers a way back.
 
 ### Show a footer only while editing — except when stepping. {#show-a-footer-only-while-editing-except-when-stepping}
 
 **Checked:** Review
 
-Discard (Default) and Save (Primary), full bleed; Close in the header dismisses, so no Cancel. A declining action such as "Keep editing" is Default, in the left half. Reading needs no footer, except when you step through records: stepping is the exception to "reading has no footer", and places the plain Previous and Next pair at the start of the footer's button row.
+Use Discard (Default) and Save (Primary), full bleed. Close in the header dismisses, so add no Cancel. A declining action such as "Keep editing" is Default, in the left half. Reading needs no footer. Note that stepping is the exception to "reading has no footer". It places the Previous and Next pair at the start of the button row.
 
 Do: Reading: a header and a body, nothing to save.
 Don't: A footer of buttons on a Panel that is only read.
@@ -134,7 +145,7 @@ An icon, a back action and a subheader together bury the title; pick the one the
 
 **Checked:** Review
 
-Wrap the region that can open Panels in a `PanelProvider`, and read or change the shared width with `usePanelManager`, so Panels opened over time stay the same size instead of each picking its own. Calling `usePanelManager` without a `PanelProvider` ancestor throws, rather than silently falling back, so a missing provider is caught during development.
+Wrap the region that opens Panels in a `PanelProvider`, so they keep one size. Read or change that width with `usePanelManager`. Without a `PanelProvider` ancestor it throws, so you catch a missing provider in development.
 
 ```jsx
 <PanelProvider>
@@ -149,35 +160,42 @@ Wrap the region that can open Panels in a `PanelProvider`, and read or change th
 
 **Checked:** Review
 
-`PanelBackAction`, `PanelCloseAction` and the rest already carry the right icon, label and size (compact in the header, default size for Previous and Next); a custom `IconButton` for the same job risks a different icon or label than the rest of the system uses.
+`PanelBackAction`, `PanelCloseAction` and the rest carry the right icon, label and size. They are compact in the header and default size for Previous and Next. A custom `IconButton` risks a different icon or label.
 
 ### Title the Panel with the object. {#title-the-panel-with-the-object}
 
 **Checked:** Review
 
-"Session · Ana", not "Details", so someone who opened it from elsewhere still knows.
+Write "Session · Ana", not "Details", so people who opened it from elsewhere know what it is.
 
 ### Keep the plain "…" for panels only. {#keep-the-plain-for-panels-only}
 
 **Checked:** Review
 
-The plain "…" (`appearance="subtle"`) is for panels only: page, Section and Card headers keep the gray (`default`) one. Show "…" in a panel only when its menu holds something, such as "Open as page" for the step up when the quick look is not enough.
+The plain "…" (`appearance="subtle"`) is for panels only: page, Section and Card headers keep the gray (`default`) one. Show "…" only when its menu holds something.
 
 ### Offer "Open as page" in More. {#offer-open-as-page-in-more}
 
 **Checked:** Review
 
-For the step up when the quick look is not enough. Only draw the More button when the menu holds something.
+Use it as the step up when the quick look is not enough.
 
 ## Accessibility
 
-- **Details from 768 up** is a complementary landmark named by `panelLabel`. Focus moves to its first control when it opens. Tab goes on from its last stop, the resize handle from 1024 up, to what follows on the page, and Shift+Tab goes back to the page's last control. The page and the Sidebar stay usable.
+| Key | Result |
+| --- | --- |
+| Escape or Close | Closes the Panel and returns focus to what opened it. |
+| Escape with focus on the page | Closes a floating Panel and leaves focus. A docked AI panel closes only from inside. |
+| Tab from the last stop in Details | Moves on to the page. From 1024 up, the last stop is the resize handle. |
+| Shift+Tab | Goes back to the page's last control. |
+
+- **Details from 768 up** is a complementary landmark named by `panelLabel`. Focus moves to its first control when it opens. The page and Sidebar stay usable.
 - **Details under 768** covers the page, so it is a dialog. Tab stays inside it, and the page behind can't be reached.
 - **The AI panel** is a dialog that keeps Tab inside it wherever it floats, at any width. Docked, it is a complementary landmark, and Tab moves on to the page.
 - **The Inbox** (`PanelOverlay`) is a complementary landmark named by its `label`. The page stays usable while it is open.
-- **Closing.** Escape or Close closes the Panel and returns focus to what opened it. If focus is already on the page, Escape still closes a floating Panel and focus stays where it is; a docked AI panel closes on Escape only from inside. After a press outside, focus stays where the press landed, except after a floating AI panel, which returns it to what opened it.
+- **Outside press.** Focus stays where the press landed. A floating AI panel returns it to what opened it.
 - The Frame closes the Panel on Escape unless an inner control handles it, such as an open menu or a resize under way. A Tooltip showing in the Panel doesn't use up the press.
-- Previous and Next sit as a plain pair at the start of the footer's button row, are named "Previous" and "Next" (or for the record type, such as "Previous request" and "Next request"), and move focus to the other arrow when one runs out.
+- **Previous and Next** are named "Previous" and "Next", or for the record type, such as "Previous request". When one runs out, focus moves to the other arrow.
 - An unread dot is paired with the text "unread" for a screen reader.
 
 ## Related
@@ -192,7 +210,7 @@ Same group: `Card` · `Frame` · `Modal` · `Page` · `Popup` · `Section`
 
 ## Types
 
-Neither has a Blanket. Details opens on the right of the Page. Notifications opens at the start, beside the Sidebar.
+Neither type has a Blanket. Details opens on the right of the Page. Notifications opens at the start, beside the Sidebar.
 
 - **Details.** A quick look at a row, over the right of the Page. The picked row stays highlighted.
 - **Notifications.** The Inbox, opened from the bell beside your name. It opens beside the Sidebar, 360 wide, and stays open as you pick one.
@@ -203,10 +221,10 @@ Neither has a Blanket. Details opens on the right of the Page. Notifications ope
 
 Opened from a session row. The page behind stays usable.
 
-1. **Splitter.** On the Page-facing edge; it resizes from 320 to 640.
+1. **Splitter.** On the Page-facing edge. It resizes the Panel from 320 to 640.
 2. **Header.** The title (up to two lines) and a plain Close (×), level with the title's first line. Status sits in the Subheader row under it.
-3. **Body.** The record's Sections. It scrolls between the header and the footer. Each block's Edit button sits at the end of the heading of the block it edits.
-4. **Footer.** When stepping through records, a plain Previous and Next pair sits at the start of the footer's button row. While editing, Discard and Save fill the footer.
+3. **Body.** The record's Sections, scrolling between the header and footer. Each Edit button ends the heading of the block it edits.
+4. **Footer.** While stepping through records, a plain Previous and Next pair starts its button row. While editing, Discard and Save fill it.
 
 The picked row stays highlighted on the page while the Panel is open.
 
@@ -218,11 +236,11 @@ Picking an item opens its page behind the Panel and marks it read. The Inbox sta
 2. **Tabs.** Unread, with its count, and All.
 3. **Items.** One `NotificationItem` per update, grouped by day. An unread item says "Unread" to a screen reader.
 
-The bell at the end of the main Sidebar's account row, with its unread count, opens the Inbox. The Inbox opens beside the Sidebar at `--inbox-width` (360) over the page, never covers the Sidebar, and closes on Escape, with focus back on the bell, on an outside click or on Close.
+The bell at the end of the main Sidebar's account row shows the unread count and opens the Inbox. The Inbox opens beside the Sidebar at `--inbox-width` (360), over the page. It never covers the Sidebar. It closes on Escape, an outside click or Close, and Escape returns focus to the bell.
 
 ## Width behavior
 
-Drag the Frame's width to see Details at each size. The widths: What docks and what floats.
+Drag the Frame's width to see Details at each size. For the widths, see What docks and what floats.
 
 ## Composition
 
@@ -230,22 +248,27 @@ The parts on their own, outside a Frame, at the width they are given.
 
 ## Key states
 
-- **Editing.** The same Panel with the form open and its full-bleed footer: Discard (Default) left and Save (Primary) right; Close in the header dismisses, so no Cancel. Save returns to reading, which shows only the stepping footer when you step through records.
+- **Editing.** While editing, a full-bleed footer holds Discard and Save, and Save returns to reading.
 
-- **With a form.** A short edit of a row with the page still in view: the fields in the body and the Panel's own footer. Validation and leaving with edits: Forms.
+- **With a form.** Use it for a short edit of a row with the page in view, under the Forms rules.
 
-- **Record gone.** When the row no longer exists the body shows its empty state with a way back: Empty.
+- **Record gone.** When the row no longer exists, the body shows its Empty state with a way back.
 
-- **Under 1024.** Details is narrower here, still over the Page with no Blanket.
+- **Under 1024.** Under 1024, Details is narrower and still has no Blanket.
 
 ## Parts
 
-1. **Container** (`PanelContainer`). The outer surface. Its `width` falls back to the nearest `PanelProvider`'s width, then to `--panel-width-default`; inside the Frame's Panel area it fills the area instead.
-2. **Header** (`PanelHeader`). The title (up to two lines) and a plain `PanelCloseAction` (×), level with its first line. Optional `backAction`, `titleIcon` and `actions` remain for panels that need them, such as Inbox's "Mark all as read" or AI review. All panel icon actions (`PanelCloseAction`, `PanelMoreAction`, `PanelUpAction`, `PanelDownAction`, `PanelBackAction`) are plain (`appearance="subtle"`).
+1. **Container** (`PanelContainer`). The outer surface. Its `width` falls back to the nearest `PanelProvider`, then `--panel-width-default`. In the Frame's Panel area, it fills the area.
+2. **Header** (`PanelHeader`). The title (up to two lines) and a plain `PanelCloseAction` (×), level with its first line. Add `backAction`, `titleIcon` or `actions` only when needed, such as Inbox's "Mark all as read" or AI review. Panel icon actions (`PanelCloseAction`, `PanelMoreAction`, `PanelUpAction`, `PanelDownAction`, `PanelBackAction`) are plain (`appearance="subtle"`).
 3. **Subheader** (`PanelSubheader`). An optional row of secondary content under the header: tabs, a filter summary.
 4. **Body** (`PanelBody`). The main content, which scrolls.
-5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them. A panel you step through keeps a footer even while reading, with the plain `PanelUpAction` / `PanelDownAction` pair at the start of its button row. A plain `PanelMoreAction` ("…") sits beside × in the header, only when its menu holds something.
-6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape, a press outside or another floating Panel opening. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside or another floating Panel opening, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
+5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print. While stepping, it holds the `PanelUpAction` and `PanelDownAction` pair. A `PanelMoreAction` ("…") sits beside × in the header.
+6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger.
+    - `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`. `"end"` opens it at the far edge.
+    - Pass `open` to show it. It calls `onOpenChange(false, details)` on Escape, a press outside or another floating Panel opening.
+    - A press on the trigger is its own toggle.
+    - Focus returns to the trigger. After a press outside or another Panel opening, focus stays where it landed.
+    - It fades on `appearance.fast`, like a menu.
 
 ### States
 
@@ -256,6 +279,32 @@ The parts on their own, outside a Frame, at the width they are given.
 | Pressed | Nothing changes on the panel. |
 | Focused | Not a tab stop. Focus goes to the fixed actions and the content. A floating Panel with nothing to focus takes focus itself and shows no ring. |
 | Disabled | A panel has no disabled state. Disable the controls in it. |
+
+## Setup
+
+```jsx
+import { PanelContainer, PanelHeader, PanelBody, PanelCloseAction } from '@/components';
+
+<PanelContainer>
+    <PanelHeader title="Student detail" actions={<PanelCloseAction onClick={close} />} />
+    <PanelBody>{record}</PanelBody>
+</PanelContainer>
+```
+
+- Import every part from `@/components`, including `Frame`, `PanelFooter` and `PanelOverlay`.
+- The parts are the header with its fixed actions, subheader, body, footer and disclaimer. The Panel is their filled layout, one per type.
+- The Frame hosts a Panel in its `panel` slot. `panelKind="details"` (default) is Details, and `"ai"` is the AI panel.
+- `PanelDrawer` keeps focus inside until it closes. With `snapPoints`, a top or bottom sheet rests at set heights. A press or the arrow keys on the handle step between them.
+
+### Sizes
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `--panel-width-default` | 400 | The width a Panel opens at. |
+| `--inbox-width` | 360 | The width the Inbox opens at, beside the Sidebar. |
+| `--panel-min-width` | 320 | The narrowest. |
+| `--ds-surface-overlay`, `--ds-border-material`, `--ds-shadow-overlay` | pair | The floating Panel's fill, edge and elevation. The fill is solid: see Elevation, Color. A `PanelContainer` on its own, outside a Frame and a `PanelOverlay`, uses `--ds-surface` and an edge line. |
+| `--ds-border`, `--border-width-default` | color, 1 | The edge line on a standalone Panel (and a docked AI panel inside Frame): the color and its width. |
 
 ### Tokens
 
@@ -270,12 +319,6 @@ The parts on their own, outside a Frame, at the width they are given.
 
 ## Slots
 
-```jsx
-import { Frame, PanelContainer, PanelHeader, PanelBody, PanelFooter, PanelOverlay } from '@/components';
-```
-
-The Panel components are the parts: header with its fixed actions, subheader, body, footer and disclaimer. The Frame hosts one in its `panel` slot: `panelKind="details"`, the default, for Details, or `"ai"` for the AI panel. The Panel is its filled layout, one per type.
-
 | Slot | Details | Notifications |
 | --- | --- | --- |
 | `title` | The record's name (up to two lines), with its StatusTag under it | "Inbox" |
@@ -285,18 +328,6 @@ The Panel components are the parts: header with its fixed actions, subheader, bo
 | `body` | Sections of the record, with Edit at the end of the heading of the block it edits; the form while editing | Items grouped by day, in Unread and All tabs |
 | `footer` · `disclaimer` (`PanelFooter`, `PanelDisclaimer`) | When stepping through records: plain Previous and Next at the start of the button row (the exception to "reading has no footer"). While editing: Discard and Save, full bleed; Close in the header dismisses, so no Cancel. The page composes it from Button. A `PanelDisclaimer` carries small print beside the actions. | None |
 | Placement | Right, in the Frame's `panel` slot. | Start, beside the Sidebar, 360 wide (`--inbox-width`), over the page with no Blanket. `PanelOverlay` with `placement="start"`, opened from the Sidebar's bell rather than the Frame's Panel area. |
-
-## Sizes
-
-| Token | Value | Used for |
-| --- | --- | --- |
-| `--panel-width-default` | 400 | The width a Panel opens at. |
-| `--inbox-width` | 360 | The width the Inbox opens at, beside the Sidebar. |
-| `--panel-min-width` | 320 | The narrowest. |
-| `--ds-surface-overlay`, `--ds-border-material`, `--ds-shadow-overlay` | pair | The floating Panel's fill, edge and elevation. The fill is solid: see Elevation, Color. A `PanelContainer` on its own, outside a Frame and a `PanelOverlay`, uses `--ds-surface` and an edge line. |
-| `--ds-border`, `--border-width-default` | color, 1 | The edge line on a standalone Panel (and a docked AI panel inside Frame): the color and its width. |
-
-From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a resize.
 
 ## Content guidelines
 
@@ -310,15 +341,16 @@ From 1024 up, Details resizes from 320 to 640 by drag or keys. Escape cancels a 
 
 ## Examples
 
-- **Drawer** (As a drawer). PanelDrawer slides a Panel in from an edge of the window over a Blanket. Focus stays in it until it closes. With snapPoints a top or bottom sheet rests at set heights, and the handle steps between them with a press or the arrow keys.
+- **Drawer** (As a drawer). Use PanelDrawer to slide a Panel in from a window edge, over a Blanket.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| **Options**: what you set | | | |
 | `width` | string | — | Falls back to the nearest PanelProvider's width, then `--panel-width-default` (400). Inside the Frame's Panel area it fills the area instead. |
-| `className` | string | — | Extra class names added to the panel element beside the component's own. |
 | `children` | node | — | Panel parts: header, body and footer. |
+| `className` | string | — | Extra class names added to the panel element beside the component's own. |
 
 ## Behavior
 

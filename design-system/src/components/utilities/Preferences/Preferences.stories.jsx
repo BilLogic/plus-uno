@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import SegmentedControl from '../../forms-and-inputs/SegmentedControl';
 import Preferences, { createSavedPreference, usePreference } from './Preferences';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const view = createSavedPreference({ name: 'demo-view', values: ['list', 'grid'] });
 const PREFERENCES = [view];
@@ -26,11 +27,11 @@ export default {
     parameters: {
         docs: { description: { component: 'Keeps a saved choice, such as list or grid view, and lets styles follow it.' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(Preferences, {
         preferences: { control: false },
         children: { control: false },
         className: { control: false },
-    },
+    }),
 };
 
 export const InUse = () => (

@@ -20,6 +20,9 @@ The one dismiss control for a surface that closes as a whole — Modal, Section 
 
 Use `CloseButton` wherever a surface closes as a whole, such as the corner of a `Modal`, the end of a `SectionMessage`, a `Flag` or a `Panel`.
 
+Do: Use one close button for the whole message.
+Don't: Don't put a close button on each item inside the message.
+
 ## Motion
 
 CloseButton reads these motion tokens and no literal duration or curve.
@@ -30,49 +33,42 @@ CloseButton reads these motion tokens and no literal duration or curve.
 
 ## Alternatives
 
-- For removing one item from a set or using a different glyph, use `IconButton`.
+- For removing one item from a set or showing a different glyph, use `IconButton`.
 - For a labeled Cancel action in a footer, use `Button`.
 
 ## Best practices
 
 ### Sit top-right in its container. {#sit-top-right-in-its-container}
 
-The close button anchors the top-right corner of the modal, panel or message it closes.
+Anchor the close button to the top-right corner of the modal, panel or message it closes.
 
-Do: Top-right of the message.
-Don't: Bottom-left, under the content.
+Do: Put it at the top-right of the message.
+Don't: Don't put it at the bottom-left, under the content.
 
 ### Name what it closes. {#name-what-it-closes}
 
-Use "Close" for a surface that blocks, like a Modal, and "Dismiss" plus what goes away for a message: "Dismiss update", "Dismiss message". The × glyph is the same either way, so `label` is the only thing that tells a screen reader user what just went away.
-
-```jsx
-<CloseButton label="Dismiss update" onClick={dismiss} />
-```
+Use "Close" for a surface that blocks, like a Modal. For a message, use "Dismiss" plus what goes away: "Dismiss update", "Dismiss message". The × looks the same either way. Only `label` tells a screen reader user what just went away.
 
 ### Use inverse only on colored grounds. {#use-inverse-only-on-colored-grounds}
 
 The inverse appearance is for the declared colored and dark grounds. Neutral surfaces use default.
 
-Do: Default appearance on a neutral surface.
-Don't: Inverse appearance on a neutral surface: the glyph disappears.
+Do: Use the default appearance on a neutral surface.
+Don't: Don't use inverse on a neutral surface; the glyph disappears.
 
 ### Close a whole surface, not one item. {#close-a-whole-surface-not-one-item}
 
-A close button dismisses the surface it sits on. Inside a step-by-step view within a Modal it leaves that view first, and its `label` says so: "Close check-in". To remove one item from a set, use an `IconButton` with its own icon and label.
-
-Do: One close button for the whole message.
-Don't: A close button on each item inside the message.
+A close button dismisses the surface it sits on. Inside a step-by-step view within a Modal, it leaves that view first. Its `label` says so: "Close check-in". To remove one item from a set, use an `IconButton` with its own icon and label.
 
 ### Keep the close button enabled. {#keep-the-close-button-enabled}
 
-A close control stays available even while the surface it closes is loading or in error. `CloseButton` has no disabled prop.
+Keep it available even while its surface is loading or in error. `CloseButton` has no disabled prop.
 
 ## Accessibility
 
-- **A real, always-focusable button.** Reached with Tab and activated with Enter or Space, same as any `IconButton`.
-- **The accessible name is the whole contract.** The `xmark` glyph is decorative; `label` is the accessible name and hover title, so it must say what closes.
-- **The inverse appearance preserves contrast** on dark or bold-colored surfaces.
+- **A real, always-focusable button.** Tab reaches it. Enter or Space activates it, as on any `IconButton`.
+- **The accessible name is the whole contract.** The `xmark` glyph is decorative. `label` is the accessible name and hover title, so it must say what closes.
+- **Inverse keeps contrast.** Use it to keep the × visible on dark or bold-colored surfaces.
 
 ## Related
 
@@ -97,6 +93,14 @@ Same group: `Button` · `ButtonGroup` · `DropdownMenu` · `FilterButton` · `Fo
 | Focused | A 2px ring in `--ds-border-focused`; `--ds-border-focused-inverse` for the inverse appearance. |
 | Disabled | There is none. A close control is always available. |
 
+## Setup
+
+```jsx
+import { CloseButton } from '@/components';
+
+<CloseButton label="Dismiss update" onClick={dismiss} />
+```
+
 ### Tokens
 
 | Part | Token |
@@ -115,19 +119,21 @@ Same group: `Button` · `ButtonGroup` · `DropdownMenu` · `FilterButton` · `Fo
 
 ## Examples
 
-- **Default** (Layout). The dismiss control for a surface that closes as a whole.
-- **Spacing** (Layout). Default draws 32; compact draws 24.
-- **Appearance** (Tone). Default for neutral surfaces; inverse for the declared colored and dark grounds.
+- **Default** (Appearance). Use it to dismiss a surface that closes as a whole.
+- **Default and inverse** (Appearance). Use default on neutral surfaces and inverse on the declared colored and dark grounds.
+- **Spacing** (Size and layout). Pick default spacing for a 32 button, or compact for 24.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `label` | string | `'Close'` | "Close" for a surface that blocks; "Dismiss {what}" for a message |
+| **Options**: what you set | | | |
 | `appearance` | enum | `'default'` | `default` on neutral surfaces; `inverse` only on the declared colored and dark grounds |
 | `spacing` | enum | `'default'` | `default` draws 32. `compact` draws 24. |
-| `onClick` | func | — | Called with the click event. The surface that owns the close button closes itself here. |
+| `label` | string | `'Close'` | "Close" for a surface that blocks; "Dismiss {what}" for a message |
 | `className` | string | — | Extra class names added to the button beside the component's own. |
+| **Events**: what changes it | | | |
+| `onClick` | func | — | Called with the click event. The surface that owns the close button closes itself here. |
 
 ## Variants
 

@@ -5,6 +5,7 @@ import LinkButton from './LinkButton';
 import { BUTTON_APPEARANCES, Icon } from '@/components';
 import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inline-xl)', alignItems: 'center' };
 const LABELS = { ai: 'AI' };
@@ -18,14 +19,14 @@ export default {
     parameters: {
         docs: { toc: { title: 'On this page' } },
     },
-    argTypes: {
+    argTypes: groupArgTypes(LinkButton, {
         href: { control: 'text', table: { category: 'Content' } },
         text: { control: 'text', table: { category: 'Content' } },
         appearance: { control: 'select', options: BUTTON_APPEARANCES, table: { category: 'Design' } },
         spacing: { control: 'inline-radio', options: ['default', 'compact'], table: { category: 'Design' } },
         shouldFitContainer: { control: 'boolean', table: { category: 'Design' } },
         onClick: { table: { disable: true } },
-    },
+    }),
     args: { href: '#sessions', text: 'View sessions', appearance: 'default', spacing: 'default' },
 };
 

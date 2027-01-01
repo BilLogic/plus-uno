@@ -34,7 +34,7 @@ export const figmaMeta = {
 <Meta of={NavigationMenuStories} tags={['dev']} />
 
 <Title />
-A website's main links, with groups that open as panels.
+A navigation menu holds a website's main links, with groups that open as panels. People use it to move between pages.
 
 <DocsTabs of={NavigationMenuStories}>
 
@@ -49,13 +49,21 @@ A website's main links, with groups that open as panels.
 
 <div className="sb-ds-doc-section">
 
+## In use
+
+<ComponentExample of={NavigationMenuStories.InUse} title="Public header" description="Use it in a public header: logo, main links, described pages in a panel and a Log in action." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Size and layout
 
-<ComponentExample of={NavigationMenuStories.SmallScreen} title="Small screen" description="Moves links into one Menu button with collapsible groups when the row does not fit. Descriptions are left out." />
+<ComponentExample of={NavigationMenuStories.SmallScreen} title="Small screen" description="When the row does not fit, links move into one Menu button with collapsible groups, without descriptions." />
 
-<ComponentExample of={NavigationMenuStories.SmallScreenClosed} title="Small screen closed" description="Keeps the logo, end action, and Menu button aligned when collapsed." />
+<ComponentExample of={NavigationMenuStories.SmallScreenClosed} title="Small screen closed" description="When the small menu is closed, the logo, end action and Menu button stay aligned." />
 
-<ComponentExample of={NavigationMenuStories.SmallScreenLongNames} title="Small screen with long names" description="Wraps long group and link names inside the narrow menu without overflowing." />
+<ComponentExample of={NavigationMenuStories.SmallScreenLongNames} title="Small screen with long names" description="Expect long group and link names to wrap inside the narrow menu." />
 
 </div>
 
@@ -63,9 +71,9 @@ A website's main links, with groups that open as panels.
 
 ## Behavior
 
-<ComponentExample of={NavigationMenuStories.Keyboard} title="Keyboard navigation" description="Arrow keys open a group, move through its links, and Escape closes back to the button." />
+<ComponentExample of={NavigationMenuStories.Keyboard} title="Keyboard navigation" description="Use arrow keys to open a group and move through its links; Escape closes back to the button." />
 
-<ComponentExample of={NavigationMenuStories.Hover} title="Hover" description="Resting the pointer on a group opens its panel, moving to the next group swaps it, and leaving closes it." />
+<ComponentExample of={NavigationMenuStories.Hover} title="Hover" description="Rest the pointer on a group to open it; the next group swaps it and leaving closes it." />
 
 </div>
 
@@ -73,19 +81,15 @@ A website's main links, with groups that open as panels.
 
 ## State
 
-<ComponentExample of={NavigationMenuStories.Rest} title="Rest" description="Closed bar showing plain links, group buttons, logo, and Log in action." />
+<ComponentExample of={NavigationMenuStories.Rest} title="Rest" description="At rest, the closed bar shows plain links, group buttons, logo and Log in." />
 
-<ComponentExample of={NavigationMenuStories.Open} title="Open" description="Plain links inside a panel hug their text width without extra description lines." />
+<ComponentExample of={NavigationMenuStories.Open} title="Open" description="When a panel has links without descriptions, they hug their text width." />
 
-<ComponentExample of={NavigationMenuStories.CurrentPage} title="Current page" description="The current link in the row has the selected fill and an edge." />
+<ComponentExample of={NavigationMenuStories.CurrentPage} title="Current page" description="When the current page is a link in the row, it has the selected fill and an edge." />
 
-<ComponentExample of={NavigationMenuStories.CurrentInPanel} title="Current page in panel" description="The current page has the selected fill, an edge and a medium label." />
+<ComponentExample of={NavigationMenuStories.CurrentInPanel} title="Current page in panel" description="When the current page is inside a panel, it has the selected fill, an edge and a medium label." />
 
-<ComponentExample of={NavigationMenuStories.Disabled} title="Disabled" description="A disabled group button takes the disabled colors and its panel does not open." />
-
-### Hover, press and focus
-
-- **Focused.** Draws the focus ring around a focused item in the row.
+<ComponentExample of={NavigationMenuStories.Disabled} title="Disabled" description="When a group is disabled, its button takes the disabled colors and its panel stays closed." />
 
 </div>
 
@@ -93,17 +97,17 @@ A website's main links, with groups that open as panels.
 
 ## Overflow
 
-<ComponentExample of={NavigationMenuStories.LongNames} title="Long names" description="Wraps long labels inside the panel's maximum width so no row overflows." />
+<ComponentExample of={NavigationMenuStories.LongNames} title="Long names" description="Expect long labels to wrap inside the panel's maximum width." />
 
-<ComponentExample of={NavigationMenuStories.ManyLinks} title="Many links" description="A panel taller than the space under it scrolls." />
+<ComponentExample of={NavigationMenuStories.ManyLinks} title="Many links" description="Expect a panel taller than the space under it to scroll." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## Events
 
-<ComponentExample of={NavigationMenuStories.InUse} title="Public header" description="Logo, main links with an open panel of described pages, and a Log in action." />
+`onValueChange` fires when a group panel opens or closes, and a link's `onClick` when it is pressed.
 
 </div>
 
@@ -130,57 +134,40 @@ A website's main links, with groups that open as panels.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `NavigationMenu` in the top header of a public PLUS site, where visitors move between overview pages and topic groups. No PLUS screen uses it yet.
+`value` controls which group panel is open in the row. It does not open a group inside the small menu.
+`onValueChange` receives `(value, details)` when a group panel opens or closes. A link's `onClick` runs when it is pressed.
 
-When the row does not fit the available width, the links move into one Menu button and each group opens in place. An open panel closes, and focus in the row moves to Menu. `value` controls which group panel is open in the row and does not open a group inside the small menu.
+```jsx
+import { LinkButton, Logo, NavigationMenu } from '@/components';
 
-</div>
+<NavigationMenu
+    label="Main"
+    elemBefore={<a href="/" aria-label="PLUS home"><Logo /></a>}
+    elemAfter={<LinkButton href="/log-in" appearance="primary">Log in</LinkButton>}
+    items={[
+        {
+            value: 'schools',
+            label: 'For schools',
+            links: [
+                { label: 'How PLUS works', description: 'Math tutoring in the school day', href: '/how', current: true },
+                { label: 'Results', description: 'What students gained last year', href: '/results' },
+            ],
+        },
+        { label: 'About', href: '/about' },
+    ]}
+/>
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For navigation that stays on screen inside the PLUS app, use `Sidebar`.
-- For switching views of one subject on the same page, use `Tabs`.
-- For a menu of actions rather than site links, use `DropdownMenu`.
-- For a single link inside a sentence, use `Link`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Before slot** (`elemBefore`). Holds the site logo at the start of the bar.
-2. **Row or Menu** (`items`). Shows plain links and group buttons across the bar, or a single Menu button when collapsed.
-3. **Panel.** A floating surface below the open group button holding the group's links and optional descriptions.
-4. **After slot** (`elemAfter`). Holds one primary end action such as Log in.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>Subtle links and group buttons sit in one row with closed chevrons.</td></tr>
-<tr><td>Hovered</td><td>Neutral subtle background on links; hovering a group opens its panel.</td></tr>
-<tr><td>Pressed</td><td>Pressed neutral background, or selected pressed background on a current link.</td></tr>
-<tr><td>Open</td><td>The active group button stays selected with an up chevron and its panel opens below.</td></tr>
-<tr><td>Focused</td><td>Draws the focus ring inside links and around top-level buttons.</td></tr>
-<tr><td>Current page</td><td>Marks the active link with <code>aria-current="page"</code>, the selected fill and edge, and a medium label.</td></tr>
-<tr><td>Disabled</td><td>Disabled group buttons take the disabled colors and do not open in either the row or the small menu.</td></tr>
-<tr><td>Small</td><td>The links move into one Menu, and each group opens in place.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -195,6 +182,79 @@ When the row does not fit the available width, the links move into one Menu butt
 <tr><td>Link states</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code>, <code>--focus-ring-width</code></td></tr>
 <tr><td>Described and current links</td><td><code>--stack-sm</code>, <code>--pad-y-lg</code>, <code>--type-weight-medium</code>, <code>--body-default</code>, <code>--body-default-tracking</code>, <code>--ds-text-subtle</code>, <code>--ds-background-selected</code>, <code>--ds-background-selected-hovered</code>, <code>--ds-background-selected-pressed</code>, <code>--ds-text-selected</code>, <code>--ds-border-selected</code></td></tr>
 <tr><td>Small menu and groups</td><td><code>--ds-icon-subtle</code>, <code>--ds-text-disabled</code>, <code>--ds-icon-disabled</code>, <code>--ds-border</code></td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `NavigationMenu` for the top header of a public PLUS site, where visitors move between overview pages and topic groups.
+No PLUS screen uses it yet.
+
+When the row does not fit, the links move into one Menu button and each group opens in place.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Before slot** (`elemBefore`). Holds the site logo at the start of the bar.
+2. **Row or Menu** (`items`). Shows plain links and group buttons across the bar, or a single Menu button when collapsed.
+3. **Panel.** A floating surface below the open group button, holding the group's links and optional descriptions.
+4. **After slot** (`elemAfter`). Holds one primary end action such as Log in.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>Subtle links and group buttons sit in one row with closed chevrons.</td></tr>
+<tr><td>Hovered</td><td>Neutral subtle background on links; hovering a group opens its panel.</td></tr>
+<tr><td>Pressed</td><td>Pressed neutral background, or selected pressed background on a current link.</td></tr>
+<tr><td>Open</td><td>The active group button stays selected with an up chevron and its panel opens below.</td></tr>
+<tr><td>Focused</td><td>Draws the focus ring around a focused item in the row: inside links and around top-level buttons.</td></tr>
+<tr><td>Current page</td><td>Marks the active link with <code>aria-current="page"</code>, the selected fill and edge, and a medium label.</td></tr>
+<tr><td>Disabled</td><td>Disabled group buttons take the disabled colors and do not open in either the row or the small menu.</td></tr>
+<tr><td>Small</td><td>The links move into one Menu, and each group opens in place.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Navigation that stays on screen inside the PLUS app</td><td><code>Sidebar</code></td></tr>
+<tr><td>Switching views of one subject on the same page</td><td><code>Tabs</code></td></tr>
+<tr><td>A menu of actions rather than site links</td><td><code>DropdownMenu</code></td></tr>
+<tr><td>A single link inside a sentence</td><td><code>Link</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -224,25 +284,6 @@ A group's name opens a panel and is not itself a link, so visitors need an overv
 
 Reserve `elemAfter` for a single primary action like Log in so the header stays uncluttered.
 
-```jsx
-<NavigationMenu
-    label="Main"
-    elemBefore={<a href="/" aria-label="PLUS home"><Logo /></a>}
-    elemAfter={<LinkButton href="/log-in" appearance="primary">Log in</LinkButton>}
-    items={[
-        {
-            value: 'schools',
-            label: 'For schools',
-            links: [
-                { label: 'How PLUS works', description: 'Math tutoring in the school day', href: '/how', current: true },
-                { label: 'Results', description: 'What students gained last year', href: '/results' },
-            ],
-        },
-        { label: 'About', href: '/about' },
-    ]}
-/>
-```
-
 </div>
 
 <div className="sb-ds-doc-section">
@@ -265,11 +306,23 @@ Reserve `elemAfter` for a single primary action like Log in so the header stays 
 
 ## Accessibility
 
-- **Navigation landmark.** Renders real links inside a navigation landmark, never menu or menuitem roles. Name the landmark with `label` whenever a page has more than one navigation region.
-- **Collapse and expand transitions.** When a menu collapses, any open panel closes and focus passes to the Menu button. When it expands again, focus passes to the navigation row.
-- **Row and panel keys.** Left and Right arrow keys move along the top row. Pressing Down arrow on a group opens its panel and focuses the first link. Up and Down arrow keys move through links inside an open panel, and Home and End jump to the first or last item.
-- **Tab and Escape.** Tab walks through the open panel and continues to the next item in the bar. Escape closes the open panel or the small menu and returns focus to the button that opened it.
-- **Touch and hover.** Tapping or clicking opens a group reliably on touch and pointer devices. Hover is an extra convenience on desktop and never the only way to open a panel.
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Left and Right arrows</td><td>Move along the top row.</td></tr>
+<tr><td>Down arrow (on a group)</td><td>Opens its panel and focuses the first link.</td></tr>
+<tr><td>Up and Down arrows</td><td>Move through links inside an open panel.</td></tr>
+<tr><td>Home and End</td><td>Jump to the first or last item.</td></tr>
+<tr><td>Tab</td><td>Walks through the open panel and continues to the next item in the bar.</td></tr>
+<tr><td>Escape</td><td>Closes the open panel or the small menu and returns focus to the button that opened it.</td></tr>
+</tbody>
+</DocsTable>
+
+- **Navigation landmark.** Renders real links inside a navigation landmark, never menu or menuitem roles. Name the landmark with `label` when a page has more than one navigation region.
+- **Collapse and expand.** When the menu collapses, any open panel closes and focus in the row passes to the Menu button. When it expands again, focus passes to the navigation row.
+- **Touch and hover.** Tapping or clicking opens a group on touch and pointer devices. Hover is an extra on desktop, never the only way to open a panel.
 - **Reduced motion.** With reduced motion enabled, panel transitions keep only a simple fade.
 
 </div>

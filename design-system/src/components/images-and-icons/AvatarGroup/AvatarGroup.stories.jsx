@@ -8,6 +8,7 @@ import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { Avatar, AVATAR_SIZES } from '@/components';
 import AvatarGroup from './AvatarGroup';
+import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_TUTOR, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
 
 /**
@@ -201,10 +202,10 @@ Interactive.args = {
     size: 32,
     shape: 'circle',
 };
-Interactive.argTypes = {
+Interactive.argTypes = groupArgTypes(AvatarGroup, {
     size: { control: 'select', options: AVATAR_SIZES },
     shape: { control: 'select', options: ['circle', 'square'] },
-};
+});
 
 /* ------------------------------------------------------- one per state */
 

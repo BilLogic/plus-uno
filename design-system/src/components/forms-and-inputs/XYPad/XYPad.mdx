@@ -12,7 +12,7 @@ import {
 <Meta of={XYPadStories} tags={['dev']} />
 
 <Title />
-Picks two numbers at once by placing one point on a square.
+An XY pad is a square for picking two numbers at once. People place one point on it.
 
 <DocsTabs of={XYPadStories}>
 
@@ -27,19 +27,27 @@ Picks two numbers at once by placing one point on a square.
 
 <div className="sb-ds-doc-section">
 
-## State
+## In use
 
-<ComponentExample of={XYPadStories.Placed} title="A set value" description="The numbers show under the square." />
-
-<ComponentExample of={XYPadStories.Disabled} title="Disabled" description="The point cannot move." />
+<ComponentExample of={XYPadStories.InUse} title="Feedback tone" description="Use it to set two related amounts by dragging or pressing anywhere on the square." />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## In use
+## State
 
-<ComponentExample of={XYPadStories.InUse} title="Feedback tone" description="Drag or press anywhere on the square." />
+<ComponentExample of={XYPadStories.Placed} title="A set value" description="A set value shows both numbers under the square." />
+
+<ComponentExample of={XYPadStories.Disabled} title="Disabled" description="Use it when people cannot move the point." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+Moving the point calls `onValueChange`. Ending a drag or key press calls `onValueCommit`.
 
 </div>
 
@@ -58,46 +66,22 @@ Picks two numbers at once by placing one point on a square.
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge together, such as warmth and detail of AI feedback.
+```jsx
+import { XYPad } from '@/components';
 
-</div>
+<XYPad label="Feedback tone" x={{ label: 'Warmth' }} y={{ label: 'Detail' }} onValueChange={setTone} />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For one number, use `Range`.
-- For exact numbers, use `TextField`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Square.** Both axes, with center lines.
-2. **Thumb.** The picked point.
-3. **Values.** Each axis name and number.
-
-### Keyboard
-
-<DocsTable>
-<thead>
-<tr><th>Key</th><th>Action</th></tr>
-</thead>
-<tbody>
-<tr><td>Arrow keys</td><td>Move by one step.</td></tr>
-<tr><td>Shift with an arrow</td><td>Move by a larger step.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -112,6 +96,50 @@ No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge t
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `XYPad` for two related amounts that people judge together, such as warmth and detail of AI feedback. No PLUS screen uses it yet.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>One number</td><td><code>Range</code></td></tr>
+<tr><td>Exact numbers</td><td><code>TextField</code></td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Square.** It holds both axes, with center lines.
+2. **Thumb.** It marks the picked point.
+3. **Values.** Each axis shows its name and number.
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -120,13 +148,25 @@ No PLUS screen uses `XYPad` yet. It fits two related amounts that people judge t
 
 ### Name both axes.
 
-A screen reader reads the two names with their numbers.
+Name each axis, so screen readers can read it with its number.
 
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Accessibility
+
+### Keyboard
+
+<DocsTable>
+<thead>
+<tr><th>Key</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Arrow keys</td><td>Move by one step.</td></tr>
+<tr><td>Shift with an arrow</td><td>Move by a larger step.</td></tr>
+</tbody>
+</DocsTable>
 
 - **A slider on two axes.** A screen reader hears both names and numbers after each move.
 

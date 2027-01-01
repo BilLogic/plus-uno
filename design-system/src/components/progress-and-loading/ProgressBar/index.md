@@ -20,27 +20,10 @@ Also asked as: percent complete, determinate loading, meter.
 
 ## Usage
 
-Use `ProgressBar` with `type="progress"` (the default) for progress through a
-task moving toward completion: an upload, a course, a multi-step form. When the
-task's length is unknown, set `isIndeterminate`.
+Use `ProgressBar` for progress through a task moving toward completion, such as an upload, a course or a multi-step form. It also shows a current reading in a fixed range that is not a task, such as minutes tutored out of 60, storage used or capacity.
 
-Use `type="measurement"` when showing a current reading within a fixed range
-(`min` to `max`) that is not a task moving to completion — such as minutes
-tutored out of 60, storage used, or capacity. `isIndeterminate` has no meaning
-for a measurement and is ignored. Set `min` and `max` (defaulting to `0` and
-`100`) to match the real scale, and pass `getValueLabel(value, details)` to
-announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
-
-Set `segments` to divide the bar into equal pieces for a few countable steps,
-such as modules, up to about 8.
-
-### Appearance guidance
-
-| Appearance | When to use |
-| --- | --- |
-| Default | Most bars: a brand fill on a neutral track. |
-| Success | Marks completion. Show a finished task at `100` in success. |
-| Inverse | On a bold or colored background. |
+Do: Say what the fill means in a caption beside the bar.
+Don't: Don't leave a bare bar and a number to guess.
 
 ## Motion
 
@@ -63,41 +46,36 @@ ProgressBar reads these motion tokens and no literal duration or curve.
 
 ### Use `isIndeterminate` when the length is unknown. {#use-isindeterminate-when-the-length-is-unknown}
 
-A bar that fills implies a known total; use the moving bar when the work has
-no measurable end. `isIndeterminate` drops `aria-valuenow` on a `progress` bar
-and is ignored when `type="measurement"`.
+A bar that fills implies a known total. Use the moving bar when the work has no measurable end.
 
 ### Use `type="measurement"` for readings, `type="progress"` for tasks. {#use-type-measurement-for-readings-type-progress-for-tasks}
 
-If the number represents a bounded level or quota rather than a task moving
-toward completion, set `type="measurement"` with `min`, `max`, and
-`getValueLabel` so assistive technology announces a `meter` on the true scale.
+For a bounded level or quota, set `type="measurement"` with `min`, `max` and `getValueLabel`. Assistive technology then announces a `meter` on the true scale.
 
 ### Use inverse on bold surfaces. {#use-inverse-on-bold-surfaces}
 
 The default track disappears on a bold ground; inverse keeps the bar readable.
 
-Do: Inverse appearance on a bold surface.
-Don't: Default appearance on a bold surface.
+Do: Use the inverse appearance on a bold surface.
+Don't: Don't use the default appearance on a bold surface.
 
 ### Show one bar per task. {#show-one-bar-per-task}
 
-Stacked bars for one task read as separate jobs; show a single bar for the whole.
+Stacked bars for one task read as separate jobs.
 
-Do: A single bar.
-Don't: Three bars for one task.
+Do: Show a single bar for the whole task.
+Don't: Don't split one task across three bars.
 
 ### Put the number in text beside the bar. {#put-the-number-in-text-beside-the-bar}
 
 The bar (`--progress-bar-height`) carries no visible text of its own.
 
-Do: A caption beside the bar says what the fill means.
-Don't: A bare bar leaves the reader to guess the number.
-
 ### Show a finished task as success. {#show-a-finished-task-as-success}
 
-Do: When complete, the success appearance marks the task done.
-Don't: A finished task left as a brand bar.
+At `100`, the success appearance tells people the task is done.
+
+Do: Mark a complete task with the success appearance.
+Don't: Don't leave a finished task as a brand bar.
 
 ## Accessibility
 
@@ -122,8 +100,8 @@ Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skele
 
 ## Parts
 
-1. **Track.** The full-width bar the fill runs along, a pill (`--progress-bar-height` tall).
-2. **Fill.** The done or measured part, scaled between `min` and `max`. Above `min` it is at least `--progress-bar-height` long, so the smallest values look the same; at `min` it is empty. Indeterminate, it is a moving segment.
+1. **Track.** The full-width pill the fill runs along, `--progress-bar-height` tall.
+2. **Fill.** The done or measured part, scaled between `min` and `max`. Above `min` it is at least `--progress-bar-height` long, so the smallest values look the same. At `min` it is empty. When the length is unknown, it is a moving segment.
 
 ### States
 
@@ -135,6 +113,16 @@ Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skele
 | Pressed | None. |
 | Focused | None. It is not in the tab order. |
 | Disabled | None. A bar has no disabled state. |
+
+## Setup
+
+```jsx
+import { ProgressBar } from '@/components';
+
+<ProgressBar value={68} ariaLabel="68% of goals met" />
+```
+
+`type` is `progress` by default. `min` and `max` default to `0` and `100`; set them to the real scale. `isIndeterminate` drops `aria-valuenow` on a `progress` bar and is ignored for `measurement`. `segments` takes `2` or more and is ignored when indeterminate. `getValueLabel(value, details)` returns the words announced, such as "35 of 60 minutes".
 
 ### Tokens
 
@@ -153,31 +141,33 @@ Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skele
 
 ## Examples
 
-- **Default** (Appearance). A brand fill on a neutral track, the 8 height every bar shares.
-- **Success** (Appearance). Marks completion.
-- **Inverse** (Appearance). Reads on a bold or colored background.
-- **With a caption** (Size and layout). The bar's own height has no room for a label, so put the text beside it.
-- **Just started** (Behavior). Values 0, 1, 2 and 8. Above 0 the fill is never shorter than it is tall, so its round end is whole; at 0 the bar is empty.
-- **Indeterminate** (Behavior). The duration is unknown: a segment sweeps the track instead of a fixed width.
-- **Measurement** (Behavior). `type="measurement"` shows a reading in a known range — here 35 of 60 minutes tutored — with `getValueLabel` formatting the spoken value.
-- **Segments** (Behavior). A bar drawn as equal pieces for a few countable steps, such as modules or lessons.
-- **Rest** (State). A determinate bar at 50%.
+- **Default** (Appearance). Use it for most bars: a brand fill on a neutral track, 8 tall like every bar.
+- **Success** (Appearance). Use it to mark completion.
+- **Inverse** (Appearance). Use it on a bold or colored background.
+- **With a caption** (Size and layout). Put the text beside the bar, because the bar's own height has no room for a label.
+- **Just started** (Behavior). Above 0 the fill is never shorter than it is tall, so its round end stays whole (values 0, 1, 2 and 8).
+- **Indeterminate** (Behavior). Use it when the duration is unknown; a segment sweeps the track instead of a fixed width.
+- **Measurement** (Behavior). Use `type="measurement"` for a reading in a known range, such as 35 of 60 minutes tutored.
+- **Segments** (Behavior). Use it for a few countable steps, such as modules or lessons, up to about 8.
+- **Rest** (State). At rest, a determinate bar shows its value, here 50%.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | number | `0` | Value within min to max |
+| **Options**: what you set | | | |
+| `appearance` | enum | `'default'` | success marks completion; inverse reads on a bold background |
 | `min` | number | `0` | Lower bound of the range |
 | `max` | number | `100` | Upper bound of the range |
-| `type` | enum | `'progress'` | progress tracks a task toward completion; measurement shows a reading in a known range |
-| `appearance` | enum | `'default'` | success marks completion; inverse reads on a bold background |
-| `isIndeterminate` | bool | `false` | The duration is unknown |
-| `segments` | number | — | Countable equal pieces (2 or more) |
 | `getValueLabel` | func | — | Returns the words a screen reader hears for the value, such as "35 of 60 minutes". |
+| `type` | enum | `'progress'` | progress tracks a task toward completion; measurement shows a reading in a known range |
 | `ariaLabel` | string | `'Progress'` | Names what the bar measures. "Progress" says nothing when a page has two bars. |
 | `className` | string | `''` | — |
 | `id` | string | — | — |
+| **State**: how it is now | | | |
+| `value` | number | `0` | Value within min to max |
+| `isIndeterminate` | bool | `false` | The duration is unknown |
+| `segments` | number | — | Countable equal pieces (2 or more) |
 
 ## Variants
 

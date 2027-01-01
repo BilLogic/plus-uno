@@ -14,17 +14,20 @@
 
 ## Usage
 
-Use `AiQuestionBlock` for an AI-written question inside a form, such as the reflection question for a student, for the session or for the tutor's own practice. The page adds it once there is enough to ask about, and nobody has to accept it: in the reflection form, the page adds the card once Goal progress and Effort are answered. The answer is optional, and a question that fails to arrive ends in a quiet empty state, so the form can always be submitted.
+Use `AiQuestionBlock` for an AI-written follow-up question inside a form. The answer is optional, so the form can always be submitted.
+
+Do: Show a quiet empty state when there is no question.
+Don't: Don't dress up a failure as a question.
+
+The question can be a reflection question for a student, for the session or for the tutor's own practice.
 
 ### Status guidance
 
 | Status | When to use |
 | --- | --- |
-| Generating | While the AI reads and writes. Pass `sources` and move `read` as each one is finished. Without sources the card shows only its pulsing header and "Writing a question about {name}". |
+| Generating | While the AI reads and writes, for 20 seconds at most. A question that comes later is not shown. Without sources the card shows only its pulsing header and "Writing a question about {name}". |
 | Ready | The question has arrived. Ready with no `question` shows the empty state. |
 | Empty | There is no question. The block also lands here when generating times out. |
-
-Generating lasts 20 seconds at most (`timeoutMs`), and a question that comes later is not shown. Each source stays on screen for at least `stepMs`, so a question that arrives early waits for the trail to finish. Setting `status` back to generating, or changing `name`, starts over.
 
 ## Alternatives
 
@@ -36,7 +39,7 @@ Generating lasts 20 seconds at most (`timeoutMs`), and a question that comes lat
 
 ### Add the block only when there is something to ask about. {#add-the-block-only-when-there-is-something-to-ask-about}
 
-The page decides. Nothing in the form offers a question first.
+The page decides, and nobody has to accept the question. Nothing in the form offers a question first. In the reflection form, the card appears once Goal progress and Effort are answered.
 
 ### Move `read` only as real work finishes. {#move-read-only-as-real-work-finishes}
 
@@ -45,9 +48,6 @@ The trail tells the person what the AI has read, so it must not run ahead of the
 ### End in the empty state, never an error. {#end-in-the-empty-state-never-an-error}
 
 A failed or empty question is not the person's problem. Say there is no question and move on.
-
-Do: A quiet empty state.
-Don't: A failure dressed up as a question.
 
 ## Accessibility
 
@@ -84,6 +84,16 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiSourceT
 
 Under reduced motion the icon holds still and each state fades in briefly.
 
+## Setup
+
+```jsx
+import { AiQuestionBlock } from '@/components';
+
+<AiQuestionBlock name="Maya" status={status} sources={sources} read={read} question={question} />
+```
+
+Pass `sources` while generating, and move `read` as each one is finished. `timeoutMs` sets how long generating lasts. Each source stays on screen for at least `stepMs`, so a question that arrives early waits for the trail to finish. Setting `status` back to `generating`, or changing `name`, starts over.
+
 ### Tokens
 
 | Part | Token |
@@ -103,30 +113,33 @@ Under reduced motion the icon holds still and each state fades in briefly.
 
 ## Examples
 
-- **Generating** (Appearance). A sunken Card. The AI icon pulses, a status line names what is being read and the source trail shows one source at a time.
-- **Ready** (Appearance). The question, then an answer field. "Thought through 4 sources" opens what each source showed.
-- **Empty** (Appearance). A compact Empty state. No error role and no retry.
-- **Read, then ask** (Behavior). Each source is read in turn, then the question appears word by word. Play again starts over.
-- **Gives up quietly** (Behavior). Generating ends in the empty state after `timeoutMs` and calls `onTimeout`.
-- **Never blocks Submit** (Behavior). The answer is not required, so a form around the block submits with it empty.
+- **Generating** (State). A sunken Card. The AI icon pulses, a status line names what is being read and the source trail shows one source at a time.
+- **Ready** (State). The question, then an answer field. "Thought through 4 sources" opens what each source showed.
+- **Empty** (State). A compact Empty state. No error role and no retry.
+- **Read, then ask** (State). Each source is read in turn, then the question appears word by word. Play again starts over.
+- **Gives up quietly** (State). Generating ends in the empty state after `timeoutMs` and calls `onTimeout`.
+- **Never blocks Submit** (State). The answer is not required, so a form around the block submits with it empty.
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `name` | string (required) | — | Who the question is about: the student, "the session" or "yourself". |
+| **Options**: what you set | | | |
 | `status` | enum | `'generating'` | Where the block is: being written, ready or quietly empty. |
 | `sources` | arrayOf | `[]` | What the AI reads, in order. See AiSourceTrail. |
-| `read` | number | `0` | How many sources the AI has finished reading. |
 | `stepMs` | number | `AI_QUESTION_STEP_MS` | The least time one source stays on screen, in milliseconds. |
 | `question` | string | — | The AI's question, once ready. Ready with none shows the empty state. |
 | `acknowledgment` | string | — | One optional line of acknowledgment before the question. |
+| `timeoutMs` | number | `AI_QUESTION_TIMEOUT_MS` | How long generating may last, in milliseconds. |
+| `name` | string (required) | — | Who the question is about: the student, "the session" or "yourself". |
+| `className` | string | `''` | Extra class names added to the block beside the component's own. |
+| **State**: how it is now | | | |
+| `read` | number | `0` | How many sources the AI has finished reading. |
 | `answer` | string | — | The answer, when the page owns it. Pair it with `onAnswerChange`. |
 | `defaultAnswer` | string | `''` | The answer to start with, when the block holds its own. |
+| **Events**: what changes it | | | |
 | `onAnswerChange` | func | — | Called with the answer's text on each edit. |
 | `onTimeout` | func | — | Called when generating runs past `timeoutMs` and the block gives up. |
-| `timeoutMs` | number | `AI_QUESTION_TIMEOUT_MS` | How long generating may last, in milliseconds. |
-| `className` | string | `''` | Extra class names added to the block beside the component's own. |
 
 ## Variants
 
@@ -149,4 +162,6 @@ From `design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.scss`. Ove
 
 - "AI question block" node 23209:788 in file PHmUnivNcuL93FFbW41iQO
 
-<!-- authored coverage: whenToUse=yes correctIncorrect=yes accessibility=yes -->
+<!-- authored coverage: whenToUse=yes correctIncorrect=no accessibility=yes -->
+
+> Authored guidance is partial: missing correct/incorrect.

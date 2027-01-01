@@ -67,24 +67,23 @@ The examples on this page follow the toolbar's Color mode switch.
 
 ## Size and layout
 
-<ComponentExample of={CardStories.MinWidth224} title="Minimum width 224" description={<><code>--card-min-width-sm</code>, for one number or one line.</>} />
+<ComponentExample of={CardStories.MinWidth224} title="Minimum width 224" description={<>Use <code>--card-min-width-sm</code> for one number or one line.</>} />
 
-<ComponentExample of={CardStories.MinWidth304} title="Minimum width 304" description={<><code>--card-min-width-md</code>, for a short list or a few lines.</>} />
+<ComponentExample of={CardStories.MinWidth304} title="Minimum width 304" description={<>Use <code>--card-min-width-md</code> for a short list or a few lines.</>} />
 
-<ComponentExample of={CardStories.MinWidth480} title="Minimum width 480" description={<><code>--card-min-width-lg</code>, for a summary with several parts.</>} />
+<ComponentExample of={CardStories.MinWidth480} title="Minimum width 480" description={<>Use <code>--card-min-width-lg</code> for a summary with several parts.</>} />
 
 <ComponentExample of={CardStories.Rows} title="Cards in a row" description="Six cards at the 304 minimum width at each content width: 2, 2 and 3 to a row." />
 
-<ComponentExample of={CardStories.ImageWide} title="Image 16:9" description={<>The default <code>imageRatio</code>. The image runs edge to edge across the top, outside the pad, and the card radius clips it.</>} />
+<ComponentExample of={CardStories.ImageWide} title="Image 16:9" description={<>Use the default <code>imageRatio</code> for a wide picture across the top.</>} />
 
-<ComponentExample of={CardStories.ImageStandard} title="Image 4:3" description={<><code>imageRatio="4:3"</code>.</>} />
+<ComponentExample of={CardStories.ImageStandard} title="Image 4:3" description={<>Use <code>imageRatio="4:3"</code> for a taller picture.</>} />
 
-<ComponentExample of={CardStories.ImageSquare} title="Image 1:1" description={<><code>imageRatio="1:1"</code>.</>}
-/>
+<ComponentExample of={CardStories.ImageSquare} title="Image 1:1" description={<>Use <code>imageRatio="1:1"</code> for a square picture.</>} />
 
 <ComponentExample of={CardStories.ImageRatioGrid} title="Height follows the width" description="Each ratio at three card widths: the image height is the width times the ratio, rounded to a multiple of 4."  />
 
-<ComponentExample of={CardStories.Overflow} title="Overflow" description="Wrap: a title longer than the card takes more lines and never ends in an ellipsis; the actions keep their place at the end of the row. On a screen under 768, actions that leave the title less than 160 drop under it." />
+<ComponentExample of={CardStories.Overflow} title="Overflow" description="A title longer than the card wraps to more lines and never ends in an ellipsis." />
 
 </div>
 
@@ -92,21 +91,17 @@ The examples on this page follow the toolbar's Color mode switch.
 
 ## Image placement
 
-`imagePlacement` is `top` (default), `start` or `end`. Side placement applies when the card itself is at least the 480 minimum width, independently of the viewport. Below that width the image returns to the top and takes its `imageRatio` height. Use one placement per row of cards.
+<ComponentExample of={CardStories.ImageTop} title="Image on top" description={<>Use <code>imagePlacement="top"</code>, the default, in a grid or a narrow card.</>} />
 
-`imageSplit` is `1/3` (default) or `1/2`, for side placement only. A side image fills the card height, crops to cover, has no padding and takes the card's corners on its side only. The half split steps the title up to Heading md; top placement and narrow cards keep the regular card title.
+<ComponentExample of={CardStories.ImageStart} title="Image start" description={<>Use <code>imagePlacement="start"</code> when a picture leads a wide announcement, taking one third.</>} />
 
-<ComponentExample of={CardStories.ImageTop} title="Image on top" description="The default, for a grid or a narrow card. The image takes its ratio height." />
+<ComponentExample of={CardStories.ImageEnd} title="Image end" description={<>Use <code>imagePlacement="end"</code> when the text leads and the picture ends the card.</>} />
 
-<ComponentExample of={CardStories.ImageStart} title="Image start" description="A picture leads a wide announcement, taking one third of the card." />
+<ComponentExample of={CardStories.ImageStartHalf} title="Half at the start" description={<>Use <code>imageSplit="1/2"</code> to give a finished moment equal picture and words.</>} />
 
-<ComponentExample of={CardStories.ImageEnd} title="Image end" description="The text leads, with the picture at the end." />
+<ComponentExample of={CardStories.ImageEndHalf} title="Half at the end" description="Use it when the text leads a finished moment with an equal image split." />
 
-<ComponentExample of={CardStories.ImageStartHalf} title="Half at the start" description="Give a finished moment equal space for its picture and words. The title uses Heading md." />
-
-<ComponentExample of={CardStories.ImageEndHalf} title="Half at the end" description="The text leads a finished moment with an equal image split." />
-
-<ComponentExample of={CardStories.PlacementBoundary} title="Below 480" description="Narrow cards return to an image on top, including on wide pages." />
+<ComponentExample of={CardStories.PlacementBoundary} title="Below 480" description="A card narrower than 480 returns its image to the top, even on wide pages." />
 
 </div>
 
@@ -114,13 +109,13 @@ The examples on this page follow the toolbar's Color mode switch.
 
 ## Behavior
 
-<ComponentExample of={CardStories.Overview} title="Header and body" description="The common case: a title and a description over the body." />
+<ComponentExample of={CardStories.Overview} title="Header and body" description="Use a title and a description over the body for the common case." />
 
-<ComponentExample of={CardStories.BodyOnly} title="Body only" description={<>No header, for a body that carries its own title, such as a metric tile. A stat label above the metric uses <code>label-eyebrow</code>.</>} />
+<ComponentExample of={CardStories.BodyOnly} title="Body only" description={<>Skip the header when the body has its own title, such as a metric tile with a <code>label-eyebrow</code> label.</>} />
 
-<ComponentExample of={CardStories.WithFooter} title="Actions and footer" description={<>Actions at the end of the header row, and a footer <code>--card-stack-lg</code> under the body: a link for one action that leaves, a compact pair for two.</>} />
+<ComponentExample of={CardStories.WithFooter} title="Actions and footer" description="Put header actions at the end of the row and the card’s own actions in the footer." />
 
-<ComponentExample of={CardStories.CustomHeader} title="Custom header" description={<><code>header</code> replaces the title, the description and the actions, for tabs or a toolbar.</>} />
+<ComponentExample of={CardStories.CustomHeader} title="Custom header" description={<>Use <code>header</code> for tabs or a toolbar, in place of the title, description and actions.</>} />
 
 <ComponentExample of={CardStories.Anatomy} title="Every slot" description="Image, header with actions, body and footer." />
 
@@ -132,11 +127,11 @@ The examples on this page follow the toolbar's Color mode switch.
 
 ## Surface
 
-<ComponentExample of={CardStories.SurfaceSunken} title="Sunken" description={<><code>surface="sunken"</code> (default): <code>--ds-surface-sunken</code>, flat, for grouping static content.</>} />
+<ComponentExample of={CardStories.SurfaceSunken} title="Sunken" description={<>Use <code>surface="sunken"</code>, the flat default, to group static content.</>} />
 
-<ComponentExample of={CardStories.SurfaceDefault} title="Default" description={<><code>surface="default"</code>: <code>--ds-surface</code> with a 1px <code>--ds-border</code>, flat, for cards on the Frame, on Sunken or colored areas, or dense with rows.</>} />
+<ComponentExample of={CardStories.SurfaceDefault} title="Default" description={<>Use <code>surface="default"</code>, flat with a border, on the Frame, on Sunken or colored areas, or for dense rows.</>} />
 
-<ComponentExample of={CardStories.SurfaceRaised} title="Raised" description={<><code>surface="raised"</code>: <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>, for the one primary card per view.</>} />
+<ComponentExample of={CardStories.SurfaceRaised} title="Raised" description={<>Use <code>surface="raised"</code>, with a shadow, for the one primary card per view, first in reading order.</>} />
 
 </div>
 
@@ -144,15 +139,23 @@ The examples on this page follow the toolbar's Color mode switch.
 
 ## State
 
-<ComponentExample of={CardStories.Static} title="Rest" description="A card defaults to the flat sunken surface." />
+<ComponentExample of={CardStories.Static} title="Rest" description="A card rests on the flat sunken surface unless you set another." />
 
-<ComponentExample of={CardStories.Clickable} title="Clickable" description={<>With <code>onClick</code>, a sunken or default card lifts to Raised on hover in place and settles to the raised shadow while pressed. A press on a component with a control inside it, or in a layer opened from it, never runs the card's <code>onClick</code>. Hover it.</>} />
+<ComponentExample of={CardStories.Clickable} title="Clickable" description={<>A sunken or default card with <code>onClick</code> lifts on hover and settles while pressed.</>} />
 
-<ComponentExample of={CardStories.Dragging} title="Dragging" description={<><code>dragging</code> puts the card on the overlay pair while it moves.</>} />
+<ComponentExample of={CardStories.Dragging} title="Dragging" description={<>While the card moves, <code>dragging</code> lifts it to the overlay surface and shadow.</>} />
 
-<ComponentExample of={CardStories.ForcedColors} title="Forced colors" description="Every card carries a 1px border (transparent on sunken and raised) so forced colors draw its edge." />
+<ComponentExample of={CardStories.ForcedColors} title="Forced colors" description="In forced colors, a 1px border draws every card’s edge." />
 
-<ComponentExample of={CardStories.LoadingCard} title="Loading" description="Skeleton bars at the text line heights, in a card kept at its final size." />
+<ComponentExample of={CardStories.LoadingCard} title="Loading" description="While data arrives, skeleton bars fill a card kept at its final size." />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Events
+
+A press on the card calls `onClick`. A key press on the card calls `onKeyDown`.
 
 </div>
 
@@ -160,34 +163,11 @@ The examples on this page follow the toolbar's Color mode switch.
 
 ## Checklist
 
-A checklist tracks setup or compliance steps in three layouts: a dismissible Card on Home, a persistent Card in a page, and a compact Card at the foot of the Sidebar.
+<ComponentExample of={ChecklistStories.ChecklistCardOnHome} title="Checklist: card on Home" description="Use a dismissible card on Home for optional setup steps." />
 
-<ComponentExample of={ChecklistStories.ChecklistCardOnHome} title="Checklist: card on Home" description="Optional setup steps in a dismissible Card on Home: the title sits at the start, '2 of 5 done' and a 96-wide Progress bar sit beside the 32 dismiss Icon button so the bar's start edge lands on the 128 action column, open steps keep their order on top, and done steps move below with centered Completed text. Finish every step to shrink it to one line." />
+<ComponentExample of={ChecklistStories.ChecklistCardInPage} title="Checklist: card in a page" description="Use a persistent card in a page Section for required training or compliance steps." />
 
-<ComponentExample of={ChecklistStories.ChecklistCardInPage} title="Checklist: card in a page" description="Required training or compliance steps in a persistent Card inside a page Section: the Progress bar fills the full 128 action column, and completing every step keeps the card on screen with all five steps ticked." />
-
-<ComponentExample of={ChecklistStories.ChecklistCompactInSidebar} title="Checklist: compact in the sidebar" description="At the foot of the Sidebar, a compact Card shows the count, the Progress bar and the next open step from any page; pressing it opens the full checklist." />
-
-Build the checklist from `Card`, `Section` and `ProgressBar`:
-
-- Compose each row from an `Icon`, step text with one fact, and an action column of one width (`--checklist-action-width`, with `--checklist-action-min-width` as its floor). Buttons fill the column and align down the list.
-- Put the title at the header's start and the count of steps done with a `ProgressBar` at the end. Align the bar's start edge with the action column. On a persistent card the bar fills the column; where a dismiss `IconButton` occupies the end, the bar is shorter by its width.
-- Keep open steps in order above completed steps. Center a check icon and the word "Completed" (Body small, subtle) in each completed row's action column.
-
-Choose the layout by where the checklist appears:
-
-<DocsTable>
-<thead>
-<tr><th>Layout</th><th>Use</th><th>Behavior</th></tr>
-</thead>
-<tbody>
-<tr><td>Dismissible card</td><td>Home</td><td>When complete, shrinks to one line for a day, then disappears.</td></tr>
-<tr><td>Persistent card</td><td>Required work on a page</td><td>Keeps every completed row visible.</td></tr>
-<tr><td>Compact card</td><td>Foot of the Sidebar</td><td>Shows the count, progress bar and next step, which opens the full list.</td></tr>
-</tbody>
-</DocsTable>
-
-The action column is 128 wide with a floor of 120; beside a 32 dismiss Icon button the Progress bar is 96.
+<ComponentExample of={ChecklistStories.ChecklistCompactInSidebar} title="Checklist: compact in the sidebar" description="Use a compact card at the foot of the Sidebar to show the next open step." />
 
 </div>
 
@@ -219,99 +199,28 @@ The action column is 128 wide with a floor of 120; beside a 32 dismiss Icon butt
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use a card when one object needs its own container on the page. Pick `surface` by the card's role: `sunken` (default) groups static content on `--ds-surface-sunken` without a shadow; `default` pairs `--ds-surface` with a 1px `--ds-border` on the Frame, on Sunken or colored areas, and for dense rows; `raised` pairs `--ds-surface-raised` with `--ds-shadow-raised` for the one primary card per view, first in reading order. A card holds a heading, content and an optional footer for actions. Fill its slots with your own parts.
+```jsx
+import { Card, LinkButton } from '@/components';
 
-1. Pick the size by what the card holds.
-2. Choose a header, or omit it when the body carries its own title.
-3. Fill the body slot. Add spacing only inside slot content, using Card stack tokens.
-4. Add a footer only for the card's own actions: a link for one that goes somewhere, or a compact pair with no Primary.
+<Card
+    title="Ana Ruiz"
+    description="Lincoln Middle · Thu 4:00 PM"
+    footer={<LinkButton text="View session" href={sessionUrl} appearance="link" spacing="compact" />}
+>
+    {lastNote}
+</Card>
+```
 
-### Color
-
-To give a card a semantic or accent fill, swap its surface token for a solid brand (`--ds-background-brand-subtlest`, or `--ds-background-brand-bold` with `--ds-text-inverse`), status (`--ds-background-information`, `--ds-background-success`), accent-subtlest (`--ds-background-accent-teal-subtlest`), or selected (`--ds-background-selected`) background token. `surface="raised"` keeps `--ds-shadow-raised`. On a clickable colored card, hovered and pressed states use that same token's `-hovered` and `-pressed` steps.
-
-### Width guidance
-
-Content picks the minimum width. Choose the narrowest card that holds the content without clipping, then let the row decide how many fit. Height always hugs the content, and a card in a row stretches to the tallest card.
-
-<DocsTable>
-<thead>
-<tr><th>Minimum width</th><th>When to use</th><th>Pad</th><th>Radius</th><th>Token</th></tr>
-</thead>
-<tbody>
-<tr><td><code>224</code></td><td>One number or one line.</td><td><code>--card-pad</code></td><td><code>--card-radius</code></td><td><code>--card-min-width-sm</code></td></tr>
-<tr><td><code>304</code></td><td>A short list or a few lines.</td><td><code>--card-pad</code></td><td><code>--card-radius</code></td><td><code>--card-min-width-md</code></td></tr>
-<tr><td><code>480</code></td><td>A summary with several parts.</td><td><code>--card-pad</code></td><td><code>--card-radius</code></td><td><code>--card-min-width-lg</code></td></tr>
-</tbody>
-</DocsTable>
-
-`minWidth` sets the minimum width; every width uses `--card-pad` and `--card-radius`. The text sets the height, and a top image takes its `imageRatio` height from the card width, rounded to a multiple of 4. Set a height cap with `style`'s `maxHeight`; the card clips what passes it.
-
-### Cards in a row
-
-In a row, place the most cards that keep each card at its minimum width. Each row is the content width of its mode, with the `--grid-gutter` between cards. That gutter equals `--card-pad`. The count switches between viewport widths of 1224 and 1256 with the sidebar docked.
-
-<DocsTable>
-<thead>
-<tr><th>Mode</th><th>Content width</th><th>Min 224</th><th>Min 304</th><th>Min 480</th></tr>
-</thead>
-<tbody>
-<tr><td>Medium, <code>768</code></td><td><code>720</code></td><td><code>3</code></td><td><code>2</code></td><td><code>1</code></td></tr>
-<tr><td>Large, <code>1024</code></td><td><code>736</code></td><td><code>3</code></td><td><code>2</code></td><td><code>1</code></td></tr>
-<tr><td>X-Large, <code>1440</code></td><td><code>1152</code></td><td><code>4</code></td><td><code>3</code></td><td><code>2</code></td></tr>
-</tbody>
-</DocsTable>
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For something that must be decided before the page can continue, use `Modal`.
-- For many objects of the same shape that people compare across columns, use `Table`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.
-2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the first line of a title that wraps. With a description, or an element in the title such as an Avatar beside the name, they center on the whole heading. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
-3. **Body.** A slot for text, a list or media.
-4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.
-
-The image sits above (or, in a side layout, beside) a padded frame, and the header, body and footer sit inside it.
-
-<DocsCanvasShell description="A card in a section and in a subsection.">
-    <DsCanvasQuiet of={HeadingOutlineStories.CardTitles} />
-</DocsCanvasShell>
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td><code>sunken</code> (default): <code>--ds-surface-sunken</code>, flat. <code>default</code>: <code>--ds-surface</code> with a 1px <code>--ds-border</code>, flat. <code>raised</code>: <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>. Every surface keeps a 1px border (transparent on sunken and raised) for forced colors.</td></tr>
-<tr><td>Hovered</td><td>A clickable card only: <code>sunken</code> and <code>default</code> lift in place to <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>; <code>raised</code> lifts to <code>--ds-surface-raised-hovered</code> with <code>--ds-shadow-overlay</code>. A card with no <code>onClick</code> does not change, except the Card around a Section's detail, which lifts from its row.</td></tr>
-<tr><td>Pressed</td><td>A clickable card only: settles to <code>--ds-surface-raised-pressed</code> with <code>--ds-shadow-raised</code>.</td></tr>
-<tr><td>Focused</td><td>A card made clickable as a whole draws the focus ring when the keyboard reaches it; a pointer click does not. <code>role="button"</code> with <code>onClick</code> makes it one.</td></tr>
-<tr><td>Disabled</td><td>A card is never disabled. Disable the controls inside it.</td></tr>
-<tr><td>Dragging</td><td><code>--ds-surface-overlay</code> with <code>--ds-shadow-overlay</code>, held under hover and press.</td></tr>
-<tr><td>Loading</td><td>Skeleton bars in the body, with <code>aria-busy</code> on the card. Figma's <code>loading?</code> has no prop in code.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -332,6 +241,162 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 <tr><td><code>--heading-xs</code>, <code>--card-description-font</code></td><td>type</td><td>The regular title and the description (<code>--body-default</code>).</td></tr>
 <tr><td><code>--card-title-font-lg</code></td><td>type</td><td>The title beside a half-width side image (<code>--heading-md</code>).</td></tr>
 <tr><td><code>--card-text</code>, <code>--card-text-subtle</code></td><td>color</td><td>The title and the description (<code>--ds-text</code>, <code>--ds-text-subtle</code>).</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `Card` for one object that needs its own container, such as a student, session or metric. It holds a heading, content and an optional footer for actions. Fill its slots with your own parts.
+
+<DoDontPair
+    doExample={<MetricsInOneCard />}
+    doCode={CODE.MetricsInOneCard}
+    doCaption="One card; three metrics stacked in its body, spaced by the card's own rhythm."
+    dontExample={<MetricsAsNestedCards />}
+    dontCode={CODE.MetricsAsNestedCards}
+    dontCaption="Three mini cards inside the card; borders and shadows pile up and the hierarchy flattens."
+/>
+
+### Build a card
+
+1. Pick the size by what the card holds.
+2. Choose a header, or omit it when the body carries its own title.
+3. Fill the body slot. Add spacing only inside slot content, using Card stack tokens.
+4. Add a footer only for the card's own actions.
+
+### Color
+
+Give a card a semantic or accent fill by swapping its surface token for a background token:
+
+- Brand: `--ds-background-brand-subtlest`, or `--ds-background-brand-bold` with `--ds-text-inverse`.
+- Status: `--ds-background-information` or `--ds-background-success`.
+- Accent subtlest: `--ds-background-accent-teal-subtlest`.
+- Selected: `--ds-background-selected`.
+
+A raised card keeps `--ds-shadow-raised`. A clickable colored card uses that token's `-hovered` and `-pressed` steps.
+
+### Width guidance
+
+Choose the narrowest minimum width that holds the content without clipping. Then let the row decide how many cards fit. Set it with `minWidth`. Every width uses `--card-pad` and `--card-radius`.
+
+The content sets the height, and a card in a row stretches to the tallest one. A top image takes its `imageRatio` height from the card width, rounded to a multiple of 4. Cap the height with `style`'s `maxHeight`; the card clips what passes it.
+
+On a screen under 768, actions that leave the title less than 160 drop under it.
+
+### Cards in a row
+
+In a row, place the most cards that keep each card at its minimum width. Each row is the content width of its mode, with the `--grid-gutter` between cards. That gutter equals `--card-pad`. The count switches between viewport widths of 1224 and 1256 with the sidebar docked.
+
+Use one image placement per row of cards.
+
+<DocsTable>
+<thead>
+<tr><th>Mode</th><th>Content width</th><th>Min 224</th><th>Min 304</th><th>Min 480</th></tr>
+</thead>
+<tbody>
+<tr><td>Medium, <code>768</code></td><td><code>720</code></td><td><code>3</code></td><td><code>2</code></td><td><code>1</code></td></tr>
+<tr><td>Large, <code>1024</code></td><td><code>736</code></td><td><code>3</code></td><td><code>2</code></td><td><code>1</code></td></tr>
+<tr><td>X-Large, <code>1440</code></td><td><code>1152</code></td><td><code>4</code></td><td><code>3</code></td><td><code>2</code></td></tr>
+</tbody>
+</DocsTable>
+
+### Checklist
+
+A checklist tracks setup or compliance steps. Build it from `Card`, `Section` and `ProgressBar`.
+
+<DocsTable>
+<thead>
+<tr><th>Layout</th><th>Use</th><th>Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td>Dismissible card</td><td>Optional setup steps on Home</td><td>When complete, shrinks to one line for a day, then disappears.</td></tr>
+<tr><td>Persistent card</td><td>Required training or compliance steps on a page</td><td>Keeps every completed row visible and ticked.</td></tr>
+<tr><td>Compact card</td><td>Foot of the Sidebar</td><td>Shows the count, progress bar and next open step on any page. A press opens the full list.</td></tr>
+</tbody>
+</DocsTable>
+
+- Give each row an `Icon`, step text with one fact, and an action.
+- Keep the action column one width: `--checklist-action-width`, with `--checklist-action-min-width` as its floor. The column is 128 wide with a floor of 120.
+- Let buttons fill the column, so they align down the list.
+- Put the title at the header's start. Put the count of steps done, such as "2 of 5 done", with a `ProgressBar` at the end.
+- Align the bar's start edge with the action column. On a persistent card, the bar fills the column.
+- Beside a 32 dismiss `IconButton`, the bar is 96 wide.
+- Keep open steps in order above completed steps.
+- Center a check icon and the word "Completed" (Body small, subtle) in each completed row's action column.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Image** (optional). Sits above the content, or beside it. It runs edge to edge, outside the pad, and the card radius clips its corners.
+    - On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width. The height rounds to a multiple of 4, and the picture crops to cover.
+    - At the side (`imagePlacement` `start` or `end`), it fills the card height and crops to cover. It takes one third (`imageSplit` `1/3`, default) or one half (`1/2`).
+    - A side image has no padding and takes the card's corners on its side only.
+    - Side placement needs a card at least 480 wide, whatever the viewport. A narrower card puts the image on top at its ratio height.
+2. **Header.** The title, an optional description and an optional actions slot. A custom `header` replaces all three.
+    - Actions sit level with the first line of a wrapped title. With a description, or an element such as an Avatar in the title, they center on the whole heading.
+    - The title uses Heading xs at every heading level. Beside a half side image it uses Heading md; top placement and narrow cards keep Heading xs.
+    - The description uses Body default. In Figma, the title truncates to one line. The description's `text` variant truncates at three lines or wraps. Code leaves wrapping to CSS.
+3. **Body.** A slot for text, a list or media.
+4. **Footer** (optional). A start-aligned slot for the card's actions, `--card-stack-lg` under the body. A link's words start on the text's edge.
+
+The header, body and footer sit in a padded frame, below or beside the image.
+
+<DocsCanvasShell description="A card in a section and in a subsection.">
+    <DsCanvasQuiet of={HeadingOutlineStories.CardTitles} />
+</DocsCanvasShell>
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td><code>sunken</code> (default): <code>--ds-surface-sunken</code>, flat. <code>default</code>: <code>--ds-surface</code> with a 1px <code>--ds-border</code>, flat. <code>raised</code>: <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>. Every surface keeps a 1px border (transparent on sunken and raised) for forced colors.</td></tr>
+<tr><td>Hovered</td><td>A clickable card only: <code>sunken</code> and <code>default</code> lift in place to <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>; <code>raised</code> lifts to <code>--ds-surface-raised-hovered</code> with <code>--ds-shadow-overlay</code>. A card with no <code>onClick</code> does not change, except the Card around a Section's detail, which lifts from its row.</td></tr>
+<tr><td>Pressed</td><td>A clickable card only: settles to <code>--ds-surface-raised-pressed</code> with <code>--ds-shadow-raised</code>.</td></tr>
+<tr><td>Focused</td><td>A card made clickable as a whole draws the focus ring when the keyboard reaches it; a pointer click does not. <code>role="button"</code> with <code>onClick</code> makes it one.</td></tr>
+<tr><td>Disabled</td><td>A card is never disabled. Disable the controls inside it.</td></tr>
+<tr><td>Dragging</td><td><code>--ds-surface-overlay</code> with <code>--ds-shadow-overlay</code>, held under hover and press.</td></tr>
+<tr><td>Loading</td><td>Skeleton bars in the body, with <code>aria-busy</code> on the card. Figma's <code>loading?</code> has no prop in code.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>A decision before the page can continue</td><td><code>Modal</code></td></tr>
+<tr><td>Many objects of the same shape compared across columns</td><td><code>Table</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -356,20 +421,11 @@ Visible empty space inside the card means a narrower minimum width. A clipped or
 
 ### Let a title longer than the card wrap.
 
-A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Never put a card inside a card.
 
 A card's fill and edge are its own object boundary. Group related cards in a Section instead.
-
-<DoDontPair
-    doExample={<MetricsInOneCard />}
-    doCode={CODE.MetricsInOneCard}
-    doCaption="One card; three metrics stacked in its body, spaced by the card's own rhythm."
-    dontExample={<MetricsAsNestedCards />}
-    dontCode={CODE.MetricsAsNestedCards}
-    dontCaption="Three mini cards inside the card; borders and shadows pile up and the hierarchy flattens."
-/>
 
 ### Keep the card in place while it loads.
 

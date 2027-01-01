@@ -20,6 +20,7 @@ import DocsAiAgent from '@/storybook-docs/chrome/DocsAiAgent';
 import { buildDocsEntries } from '@/storybook-docs/chrome/docsSearch';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { AI_CHAT_FULLSCREEN_BELOW } from './aiChatState.js';
+import { groupArgTypes } from '@/lib/propGroups.js';
 
 /**
  * AI chat — a floating action button at the bottom right of the Page opens
@@ -96,7 +97,7 @@ export default {
     ),
     // Called while a story plays or renders: an explicit spy, so Storybook has no implicit action to flag.
     args: { onModeChange: fn(), onFeedback: fn() },
-    argTypes: {
+    argTypes: groupArgTypes(AiChat, {
         defaultMode: { control: 'select', options: ['popup', 'panel', 'fullscreen'], table: { category: 'Design' } },
         withModal: {
             storyOnly: true,
@@ -115,7 +116,7 @@ export default {
         panelLabel: { control: false, table: { disable: true } },
         onModeChange: { control: false, table: { disable: true } },
         onFeedback: { control: false, table: { disable: true } },
-    },
+    }),
 };
 
 /* ------------------------------------------------------------- probes */

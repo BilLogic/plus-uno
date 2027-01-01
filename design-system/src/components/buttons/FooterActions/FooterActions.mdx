@@ -35,11 +35,7 @@ export const figmaMeta = {
 <Meta of={FooterActionsStories} tags={['dev']} />
 
 <Title />
-The 4-track footer action bar for `Modal`, `Panel` and a multi-step task's footer. Every
-filled button is sized at `spacing="spacious"` (`48`) with `shouldFitContainer`,
-and when the footer itself is `400` px wide or less with no leading action, a
-single action spans the full width. When a label does not fit its place, the
-buttons stack.
+Footer actions lay out up to three buttons and an optional side action across a footer.
 
 <DocsTabs of={FooterActionsStories}>
 
@@ -56,71 +52,27 @@ buttons stack.
 
 ## Placement
 
-<ComponentExample
-    of={FooterActionsStories.OneButton}
-    title="One action"
-    description="A single acknowledgement action sits in the right half (tracks 3–4) when the footer is wider than 400 px."
-/>
+<ComponentExample of={FooterActionsStories.OneButton} title="One action" description="Use it for a single acknowledgement; on a wide footer it sits in the right half." />
 
-<ComponentExample
-    of={FooterActionsStories.TwoButtons}
-    title="Two actions"
-    description="Two actions split 50/50 across tracks 1–2 and 3–4: soft-fill secondary on the left, primary on the right. Labels that need more room stack; see Overflow."
-/>
+<ComponentExample of={FooterActionsStories.TwoButtons} title="Two actions" description="Use it for a secondary and a primary outcome, split in halves." />
 
-<ComponentExample
-    of={FooterActionsStories.ThreeButtons}
-    title="Three actions"
-    description="Three actions take one track each in tracks 2, 3 and 4; only the rightmost is primary."
-/>
+<ComponentExample of={FooterActionsStories.ThreeButtons} title="Three actions" description="Use it for three outcomes, with only the rightmost primary." />
 
-<ComponentExample
-    of={FooterActionsStories.DeclineInLeftHalf}
-    title="Declining action"
-    description={<>"Not now" is a <code>default</code> secondary in the left half (tracks 1–2), beside the primary in tracks 3–4.</>}
-/>
+<ComponentExample of={FooterActionsStories.DeclineInLeftHalf} title="Declining action" description={'Put a declining action such as "Not now" in the left half.'} />
 
-<ComponentExample
-    of={FooterActionsStories.SubtleFillsTrack}
-    title="Subtle is an ordinary action"
-    description="A subtle first child is not a leading action. It fills a track like any other action."
-/>
+<ComponentExample of={FooterActionsStories.SubtleFillsTrack} title="Subtle is an ordinary action" description="A subtle first button is not a leading action, so it fills a track." />
 
-<ComponentExample
-    of={FooterActionsStories.LinkLeft}
-    title="Link in the leading slot"
-    description="A link that leaves the task hugs the left content edge without taking a filled track, while filled actions sit in tracks 3 and 4."
-/>
+<ComponentExample of={FooterActionsStories.LinkLeft} title="Link in the leading slot" description="Use it for a link that leaves the task." />
 
-<ComponentExample
-    of={FooterActionsStories.DangerLeft}
-    title="Danger action in the leading slot"
-    description={<>A destructive side action such as "Delete session" hugs the left edge in danger text ink while the two outcomes stay on the right.</>}
-/>
+<ComponentExample of={FooterActionsStories.DangerLeft} title="Danger action in the leading slot" description={'Use it for a destructive side action, such as "Delete session".'} />
 
-<ComponentExample
-    of={FooterActionsStories.LeadingWithThreeFilled}
-    title="Leading action with three filled tracks"
-    description="When three filled buttons occupy tracks 2–4, the leading action clamps to track 1."
-/>
+<ComponentExample of={FooterActionsStories.LeadingWithThreeFilled} title="Leading action with three filled tracks" description="With three filled buttons, the leading action narrows to the first track." />
 
-<ComponentExample
-    of={FooterActionsStories.DestructiveSplit}
-    title="Destructive confirmation"
-    description="In a destructive confirmation, the safer alternative sits on the left and the danger action sits rightmost, splitting 50/50."
-/>
+<ComponentExample of={FooterActionsStories.DestructiveSplit} title="Destructive confirmation" description="Use it to confirm a destructive action beside a safer alternative." />
 
-<ComponentExample
-    of={FooterActionsStories.Steps}
-    title="Steps"
-    description="In a multi-step flow, Back and Next split 50/50 across the footer."
-/>
+<ComponentExample of={FooterActionsStories.Steps} title="Steps" description="Use Back and Next in halves for a multi-step flow." />
 
-<ComponentExample
-    of={FooterActionsStories.NarrowPanel}
-    title="Narrow footer (400 px and below)"
-    description="Measured on the footer container and marked with data-narrow at 400px or less: when there is no leading action, a single button fills all 4 tracks."
-/>
+<ComponentExample of={FooterActionsStories.NarrowPanel} title="Narrow footer (400 px and below)" description="On a footer 400 px wide or less, a lone action with no leading action fills it." />
 
 </div>
 
@@ -128,11 +80,58 @@ buttons stack.
 
 ## Overflow
 
-When any label needs more than its place, the whole footer stacks, however many buttons it holds. The trigger is the label, not a width, so a footer whose labels all fit keeps one row.
+<ComponentExample of={FooterActionsStories.StackedWithLeading} title="Three or two buttons and a side action" description="When a label does not fit, the side action takes its own row and the buttons stack." />
 
-<ComponentExample of={FooterActionsStories.StackedWithLeading} title="Three or two buttons and a side action" description="The side action takes its own row at the left edge. Three buttons put the first at full width and the last two in halves; two buttons take halves." />
+<ComponentExample of={FooterActionsStories.Overflow} title="Labels longer than half" description="When a label needs more than half, the last two buttons each take a full row." />
 
-<ComponentExample of={FooterActionsStories.Overflow} title="Labels longer than half" description="The last two buttons also stack at full width when either label needs more than its half: the secondary on top, the primary at the bottom. A label longer than the whole footer ends in an ellipsis." />
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="code">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Setup
+
+```jsx
+import { Button, FooterActions } from '@/components';
+
+<FooterActions>
+    <Button text="Discard" onClick={discard} />
+    <Button appearance="primary" text="Save" onClick={save} />
+</FooterActions>
+```
+
+- Pass a side action as `leadingAction`.
+- Each filled button is cloned with `spacing="spacious"` and `shouldFitContainer`, unless it sets its own `spacing`.
+- `FooterActions` measures its own width and labels, and stacks the row when one does not fit.
+- A footer `400` px wide or less carries `data-narrow`.
+
+<details>
+<summary>Tokens</summary>
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Height</td><td>48: <code>--footer-height</code>.</td></tr>
+<tr><td>Height in the Frame footer</td><td>32: <code>--control-md</code>.</td></tr>
+<tr><td>Secondary fill</td><td><code>--ds-background-neutral</code>, with no outline.</td></tr>
+<tr><td>Track gap</td><td><code>--inline-md</code> between the 4 equal tracks, and between rows when stacked.</td></tr>
+<tr><td>Link leading action</td><td><code>--ds-link</code> label and <code>--ds-icon-brand</code> icon with no fill, underlined on hover and <code>--ds-link-pressed</code> when pressed. Its start padding is <code>0</code>, so the text sits on the content edge.</td></tr>
+<tr><td>Danger-link leading action</td><td><code>--ds-text-danger</code> label and <code>--ds-icon-danger</code> icon with no fill, underlined on hover and <code>--ds-text-danger-bolder</code> when pressed.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
 
 </div>
 
@@ -148,21 +147,65 @@ When any label needs more than its place, the whole footer stacks, however many 
 
 ## Usage
 
-Use `FooterActions` inside <DocsLink id="components-containers-modal">Modal</DocsLink>, <DocsLink id="components-containers-panel">Panel</DocsLink> (`PanelFooter`) and the <DocsLink id="components-containers-frame">multi-step task</DocsLink> footer to place one to three filled `Button` actions on a four-track grid with an optional leading action. Secondary buttons draw the `default` soft neutral fill (`--ds-background-neutral`) with no outline so pairs balance without heavy borders.
+Use `FooterActions` for one to three filled `Button` actions, and an optional leading action, in a <DocsLink id="components-containers-modal">Modal</DocsLink>, <DocsLink id="components-containers-panel">Panel</DocsLink> (`PanelFooter`) or <DocsLink id="components-containers-frame">multi-step task</DocsLink> footer. A form on a page, a Card and a Popup keep buttons that hug their labels. See the footer rule on <DocsLink id="patterns-common-actions">Common actions</DocsLink>.
 
-What the footer finishes picks its layout, and this component is the answer for a Modal, a Panel and a multi-step task only. A form on a page, a Card and a Popup keep buttons that hug their labels; see the footer rule on <DocsLink id="patterns-common-actions">Common actions</DocsLink>. An action that leaves is a link and an action that does something is a button, so the leading slot is always a `link` or a `danger-link`, and Cancel never appears here.
+<DoDontPair
+    doExample={
+        <div>
+            <FooterActions>
+                <Button text="Discard" />
+                <Button text="Save" appearance="primary" />
+            </FooterActions>
+        </div>
+    }
+    doCaption="Put the secondary action on the left and the primary on the right."
+    dontExample={
+        <div>
+            <FooterActions>
+                <Button text="Save" appearance="primary" />
+                <Button text="Discard" appearance="primary" />
+            </FooterActions>
+        </div>
+    }
+    dontCaption="Don't put two primary buttons in one footer."
+/>
 
-1. **Four equal tracks.** `FooterActions` divides the width inside container padding into four equal tracks separated by `--inline-md`; every filled track button is cloned with `spacing="spacious"` (`48` high) and `shouldFitContainer`.
-2. **One action.** Sits in the right half (tracks `3` and `4`). A single action fills the full width (all four tracks) only when the footer itself is `400` px wide or less (it then carries `data-narrow`) and there is no leading action.
-3. **Two actions.** Split `50/50` across tracks `1`–`2` and `3`–`4`: secondary on the left in the `default` soft neutral fill (`--ds-background-neutral`), `primary` on the right. When either label needs more than its half, they stack at full width with the secondary on top and the `primary` at the bottom.
-4. **Three actions.** Take one quarter each in tracks `2`, `3` and `4`; only the rightmost is `primary`. When a label needs more than its quarter, the first takes a full row and the last two share the next in halves.
-5. **Leading action.** The leading slot holds only a side action that is not one of the footer's two outcomes: a destructive action such as "Delete", or a `link` that leaves the task, such as "Save and exit". It is always drawn as text with no fill: a `danger` action there becomes a `danger-link`, and any other leading action a `link`. It hugs the left content edge when it is the first child (of two or more) or is passed as `leadingAction`. It is never "Not now", "Cancel" or "Back". An action that declines or postpones ("Not now", "Skip", "Keep editing", "Save for later") is a `default` secondary in the left half, beside the primary. Filled actions sit in tracks `3`–`4` (one filled), `3` and `4` (two filled), or `2`, `3` and `4` (three filled, clamping the leading action to track `1`).
-6. **Destructive confirmations.** Place the safer alternative (`default` secondary, such as "Archive instead") on the left and the `danger` action as the rightmost child, splitting `50/50` across tracks `1`–`2` and `3`–`4`.
-7. **No Cancel in footers.** `Modal` and `Panel` already carry a corner close button, so footers name real outcomes ("Discard", "Save", never Cancel).
-8. **Stacking.** When any label needs more than its place, the buttons stack before the label is cut: the leading action on its own row at the left edge, then the filled buttons, the last two in halves, or each at full width when a label needs more than its half. A single filled button takes the full width. The order stays, with the `primary` last.
-9. **Steps.** In a multi-step flow, "Back" (`default`) and "Next" (`primary`) split `50/50` across tracks `1`–`2` and `3`–`4`.
+</div>
 
-**The Frame footer is the one exception.** `FooterActions` buttons are `48` high (`--footer-height`) in a `Modal` and a `Panel`. The <DocsLink id="components-containers-frame">Frame</DocsLink> footer, including a multi-step task whose footer is the Frame footer, keeps `32` high buttons (`--control-md`). Do not raise them to `48` there.
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Grid container.** Four equal tracks inside the container padding.
+2. **Leading action** (optional). A side action, never one of the footer's two outcomes. It hugs the left edge and never stretches across a filled track.
+3. **Filled actions.** One to three buttons, `48` high, each filling its tracks.
+
+### Layout by number of actions
+
+<DocsTable>
+<thead>
+<tr><th>Filled actions</th><th>In one row</th><th>With a leading action</th><th>When a label does not fit</th></tr>
+</thead>
+<tbody>
+<tr><td>One</td><td>Tracks <code>3</code> and <code>4</code>, the right half.</td><td>Tracks <code>3</code> and <code>4</code>.</td><td>The button takes the full width.</td></tr>
+<tr><td>Two</td><td>Halves: secondary on the left, <code>primary</code> on the right.</td><td>Tracks <code>3</code> and <code>4</code>.</td><td>Halves; full width each when a label needs more than half, with the <code>primary</code> at the bottom.</td></tr>
+<tr><td>Three</td><td>Tracks <code>2</code>, <code>3</code> and <code>4</code>; only the rightmost is <code>primary</code>.</td><td>Tracks <code>2</code>, <code>3</code> and <code>4</code>; the leading action takes track <code>1</code>.</td><td>The first takes a full row and the last two share the next in halves.</td></tr>
+</tbody>
+</DocsTable>
+
+A lone action also fills all four tracks when the footer is `400` px wide or less and has no leading action. The footer's own width decides this, not the screen's.
+
+### Leading action
+
+The leading slot holds a destructive action such as "Delete", or a link that leaves the task, such as "Save and exit". It is always text with no fill: a `danger` action becomes a `danger-link`, any other a `link`. It goes there when passed as `leadingAction`. The first of two or more buttons also goes there when it is `danger` or a link. An action that leaves is a link, and an action that does something is a button. It is never "Not now", "Cancel" or "Back".
+
+### Stacking
+
+When any label needs more than its place, the buttons stack before the label is cut. This holds however many buttons there are. The label decides, not a width, so a footer whose labels all fit keeps one row. A leading action takes its own row at the left edge. The order stays, with the `primary` last.
+
+### Frame footer
+
+The <DocsLink id="components-containers-frame">Frame</DocsLink> footer is the one exception to `48` high buttons. It keeps `32` high buttons, also in a multi-step task. Do not raise them to `48` there.
 
 ### Hug or fill
 
@@ -184,25 +227,8 @@ Buttons fill in only two places: filled tracks inside `FooterActions`, stacked o
 </tbody>
 </DocsTable>
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For single-page or full-page forms where buttons hug their labels on the left, use `Button`.
-- For switching between views of the same content, use `SegmentedControl`.
-- For a spaced row of related action buttons, use `ButtonGroup`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Grid container.** Four equal tracks separated by `--inline-md`, and footers `400` px wide or narrower adapt automatically. `FooterActions` measures its own width and the labels and stacks the row when one does not fit.
-2. **Leading action** (`leadingAction`, or the first child of two or more when it is a `danger` action or a link). A side action, never one of the two outcomes. Hugs the left content edge and never stretches across a filled track.
-3. **Filled actions.** One to three `Button` children cloned at `spacing="spacious"` (`48`) with `shouldFitContainer`.
+<details>
+<summary>States</summary>
 
 ### States
 
@@ -219,18 +245,22 @@ Buttons fill in only two places: filled tracks inside `FooterActions`, stacked o
 </tbody>
 </DocsTable>
 
-### Tokens
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
 
 <DocsTable>
 <thead>
-<tr><th>Part</th><th>Token</th></tr>
+<tr><th>When you need</th><th>Use</th></tr>
 </thead>
 <tbody>
-<tr><td>Height</td><td>48: <code>--footer-height</code>.</td></tr>
-<tr><td>Height in the Frame footer</td><td>32: <code>--control-md</code>.</td></tr>
-<tr><td>Track gap</td><td><code>--inline-md</code> between the 4 equal tracks, and between rows when stacked.</td></tr>
-<tr><td>Link leading action</td><td><code>--ds-link</code> label and <code>--ds-icon-brand</code> icon with no fill, underlined on hover and <code>--ds-link-pressed</code> when pressed. Its start padding is <code>0</code>, so the text sits on the content edge.</td></tr>
-<tr><td>Danger-link leading action</td><td><code>--ds-text-danger</code> label and <code>--ds-icon-danger</code> icon with no fill, underlined on hover and <code>--ds-text-danger-bolder</code> when pressed.</td></tr>
+<tr><td>A single-page or full-page form with buttons hugging their labels on the left</td><td><code>Button</code></td></tr>
+<tr><td>Switching between views of the same content</td><td><code>SegmentedControl</code></td></tr>
+<tr><td>A spaced row of related action buttons</td><td><code>ButtonGroup</code></td></tr>
 </tbody>
 </DocsTable>
 
@@ -242,32 +272,11 @@ Buttons fill in only two places: filled tracks inside `FooterActions`, stacked o
 
 ### Keep the primary action on the right.
 
-Only the rightmost filled button carries the `primary` (or `danger`) appearance; secondary actions sit to its left in the `default` soft neutral fill.
-
-<DoDontPair
-    doExample={
-        <div>
-            <FooterActions>
-                <Button text="Discard" />
-                <Button text="Save" appearance="primary" />
-            </FooterActions>
-        </div>
-    }
-    doCaption="Secondary on the left, primary on the right."
-    dontExample={
-        <div>
-            <FooterActions>
-                <Button text="Save" appearance="primary" />
-                <Button text="Discard" appearance="primary" />
-            </FooterActions>
-        </div>
-    }
-    dontCaption="Two primary buttons competing in the same footer."
-/>
+Only the rightmost filled button takes `primary` or `danger`. Secondary actions sit to its left in the soft `default` fill, with no outline.
 
 ### Put a side action in the leading slot, and a declining action in the left half.
 
-The leading slot holds a `danger` destructive action or a `link` that leaves the task. A declining action such as "Not now" is a `default` secondary, left of the primary.
+A declining or postponing action is a `default` button left of the primary. Examples are "Not now", "Skip", "Keep editing" and "Save for later".
 
 <DoDontPair
     doExample={
@@ -279,7 +288,7 @@ The leading slot holds a `danger` destructive action or a `link` that leaves the
             </FooterActions>
         </div>
     }
-    doCaption="A destructive side action hugs the left edge while the two outcomes sit in the rightmost tracks."
+    doCaption="Put the destructive side action at the left edge and both outcomes on the right."
     dontExample={
         <div>
             <FooterActions leadingAction={<Button text="Not now" />}>
@@ -288,12 +297,12 @@ The leading slot holds a `danger` destructive action or a `link` that leaves the
             </FooterActions>
         </div>
     }
-    dontCaption={<>"Not now" in the leading slot instead of the left half.</>}
+    dontCaption={'Don\'t put "Not now" in the leading slot.'}
 />
 
 ### Pair a destructive confirmation with a safer alternative.
 
-Put the safer alternative in the left half and the `danger` action rightmost; a `danger` button placed first of two moves to the leading slot instead, drawn as a `danger-link`.
+Put the safer alternative, such as "Archive instead", in the left half and the `danger` action rightmost. A `danger` button placed first of two moves to the leading slot as a `danger-link`.
 
 <DoDontPair
     doExample={
@@ -304,7 +313,7 @@ Put the safer alternative in the left half and the `danger` action rightmost; a 
             </FooterActions>
         </div>
     }
-    doCaption="Safer alternative on the left and danger rightmost, splitting equally across both halves."
+    doCaption="Put the safer alternative on the left and danger rightmost."
     dontExample={
         <div>
             <FooterActions>
@@ -313,12 +322,12 @@ Put the safer alternative in the left half and the `danger` action rightmost; a 
             </FooterActions>
         </div>
     }
-    dontCaption="Danger placed first of two moves to the leading slot instead of being the confirmation."
+    dontCaption="Don't place danger first of two; it moves to the leading slot."
 />
 
 ### Omit Cancel when the corner close button dismisses.
 
-`Modal` and `Panel` already provide a corner close control, so the footer names the real secondary outcome (`Discard`, `Keep editing`, `Archive instead`), as a `default` secondary in the left half, rather than a generic Cancel.
+`Modal` and `Panel` already have a corner close button. Name the real secondary outcome instead, such as "Discard" or "Keep editing", as a `default` button in the left half.
 
 <DoDontPair
     doExample={
@@ -329,19 +338,19 @@ Put the safer alternative in the left half and the `danger` action rightmost; a 
             </FooterActions>
         </div>
     }
-    doCaption="Real verbs split equally across both halves of the footer."
+    doCaption="Name real outcomes with verbs and let them split the footer."
     dontExample={
         <FigureRow justify="end">
             <Button text="Cancel" />
             <Button appearance="primary" text="Save changes" />
         </FigureRow>
     }
-    dontCaption="Default-height hugging buttons and a Cancel label that duplicates the corner close button."
+    dontCaption="Don't add Cancel beside the corner close button, or use hugging buttons."
 />
 
 ### Split Back and Next across the footer in multi-step flows.
 
-Keep `Back` in the `default` appearance so the step pair splits `50/50` across both halves rather than moving `Back` to the leading slot.
+Keep "Back" in the `default` appearance, so the pair splits in halves. Don't move it to the leading slot.
 
 <DoDontPair
     doExample={
@@ -352,7 +361,7 @@ Keep `Back` in the `default` appearance so the step pair splits `50/50` across b
             </FooterActions>
         </div>
     }
-    doCaption="Back in the left half and Next in the right half, splitting the footer equally."
+    doCaption="Put Back in the left half and Next in the right half."
     dontExample={
         <div>
             <FooterActions leadingAction={<Button text="Back" />}>
@@ -360,12 +369,12 @@ Keep `Back` in the `default` appearance so the step pair splits `50/50` across b
             </FooterActions>
         </div>
     }
-    dontCaption="Back in the leading slot, so Next stands alone instead of an equal step pair."
+    dontCaption="Don't put Back in the leading slot, which leaves Next alone."
 />
 
 ### Shorten a label that ends in an ellipsis.
 
-Buttons stack before a label is cut, however many there are and with or without a leading action. Only a label longer than the whole footer ends in an ellipsis. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Only a label longer than the whole footer ends in an ellipsis. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 
@@ -390,7 +399,7 @@ Buttons stack before a label is cut, however many there are and with or without 
 ## Accessibility
 
 - **Focus order follows reading order.** The leading action receives focus first, followed by the secondary actions and the primary action last, in one row or stacked.
-- **Full-track hit targets.** Every filled action uses `spacing="spacious"` (`48`) and fills its track, or its row when stacked.
+- **Full-track hit targets.** Every filled action is `48` high and fills its track, or its row when stacked.
 
 </div>
 

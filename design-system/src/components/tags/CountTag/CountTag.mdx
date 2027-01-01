@@ -41,8 +41,7 @@ export const figmaMeta = {
 <Meta of={CountTagStories} tags={['dev']} />
 
 <Title />
-A number on its own: unread items on a nav row, results on a tab, errors in a
-section header, or a presence dot on a bell.
+A count tag shows a number on its own, or a presence dot. People read it on nav rows, tabs, section headers and bells.
 
 <DocsTabs of={CountTagStories}>
 
@@ -59,9 +58,9 @@ section header, or a presence dot on a bell.
 
 ## Appearance
 
-<ComponentExample of={CountTagStories.Appearances} title="Subtle, bold, inverse and dot" description={<>Subtle by default; <code>isBold</code> when it asks for action now; <code>isInverse</code> on filled buttons and dark surfaces; <code>isDot</code> for presence without a number.</>} />
+<ComponentExample of={CountTagStories.Appearances} title="Subtle, bold, inverse and dot" description={<>Use subtle by default, <code>isBold</code> for action now, <code>isInverse</code> on filled buttons and dark surfaces, and <code>isDot</code> for presence.</>} />
 
-<ComponentExample of={CountTagStories.Styles} title="Appearances" description="Neutral, success, warning, danger, info and discovery, subtle and bold. Use an appearance only when the number carries it." />
+<ComponentExample of={CountTagStories.Styles} title="Appearances" description="Use neutral, success, warning, danger, info or discovery only when the number carries that meaning, subtle or bold." />
 
 </div>
 
@@ -69,9 +68,9 @@ section header, or a presence dot on a bell.
 
 ## Size and layout
 
-<ComponentExample of={CountTagStories.Size} title="Size" description="Always 16 high and at least 24 wide, so one digit is a small rectangle and more digits grow the tag from the trailing edge." />
+<ComponentExample of={CountTagStories.Size} title="Size" description="Every tag is 16 high and at least 24 wide, and more digits grow it from the trailing edge." />
 
-<ComponentExample of={CountTagStories.Ring} title="Ring" description={<><code>hasRing</code> adds a ring in the surface color, for a count pinned to an icon or an avatar.</>} />
+<ComponentExample of={CountTagStories.Ring} title="Ring" description={<>Use <code>hasRing</code> to add a surface-color ring to a count pinned on an icon or avatar.</>} />
 
 </div>
 
@@ -79,13 +78,13 @@ section header, or a presence dot on a bell.
 
 ## Behavior
 
-<ComponentExample of={CountTagStories.Max} title="Max" description={<><code>max</code> caps the number with a <code>+</code>. The default is 99.</>} />
+<ComponentExample of={CountTagStories.Max} title="Max" description={<><code>max</code> caps the number with a <code>+</code>, at 99 by default.</>} />
 
-<ComponentExample of={CountTagStories.Zero} title="Zero" description={<>A count of 0 renders nothing, unless <code>showZero</code> is set.</>} />
+<ComponentExample of={CountTagStories.Zero} title="Zero" description={<>A count of 0 renders nothing unless <code>showZero</code> is set.</>} />
 
-<ComponentExample of={CountTagStories.LabeledNumber} title="Labeled number" description={<>With <code>label</code>, a screen reader reads the number as information rather than a bare digit.</>} />
+<ComponentExample of={CountTagStories.LabeledNumber} title="Labeled number" description={<>Add <code>label</code> so a screen reader hears information, not a bare digit.</>} />
 
-<ComponentExample of={CountTagStories.DotNeedsALabel} title="Dot label" description={<>A dot needs <code>label</code>. Without one it warns in development.</>} />
+<ComponentExample of={CountTagStories.DotNeedsALabel} title="Dot label" description={<>Give a dot a <code>label</code>; without one it warns in development.</>} />
 
 </div>
 
@@ -93,13 +92,9 @@ section header, or a presence dot on a bell.
 
 ## State
 
-<ComponentExample of={CountTagStories.Rest} title="Rest" description="The only state: a number in a near-square pill." />
+<ComponentExample of={CountTagStories.Rest} title="Rest" description="This is the only state: a number in a near-square pill." />
 
-<ComponentExample of={CountTagStories.Disabled} title="Disabled" description="Never dimmed." />
-
-### Hover, press and focus
-
-- **Focused.** Not in the tab order.
+<ComponentExample of={CountTagStories.Disabled} title="Disabled" description="A count tag is never dimmed." />
 
 </div>
 
@@ -114,60 +109,26 @@ section header, or a presence dot on a bell.
 
 </div>
 
-
 </div>
 
 </DocsTab>
 
-<DocsTab tab="usage">
+<DocsTab tab="code">
 
 <div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
 
 <div className="sb-ds-doc-section">
 
-## Usage
+## Setup
 
-Use `CountTag` for a number on its own: unread messages on a nav item, results on a
-tab, errors in a section header, a notification on a bell. It is always `16` tall,
-including inside `Button`, `Tabs`, `Sidebar` rows, `StatusTag` (`trailingMetric`)
-and selectable `Tag` (`trailingMetric`).
+```jsx
+import { CountTag } from '@/components';
 
-</div>
+<CountTag value={unread} label={`${unread} unread messages`} />
+```
 
-<div className="sb-ds-doc-section">
-
-## Alternatives
-
-- For the condition something is in, use `StatusTag`.
-- For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
-- For a due or event date, use `DateTag`.
-- For a category or subject or person, use `Tag`.
-- For progress toward a total, use `ProgressBar`.
-
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Parts
-
-1. **Number.** The count in the body-sm size with tabular digits, hidden at 0 unless `showZero`, capped at `max` with a `+`.
-2. **Pill.** `16` tall, `24` wide at minimum, so one digit is a small rectangle and more digits grow it from the trailing edge.
-3. **Dot.** Presence without a number: an `8` circle that needs a `label` for its name.
-4. **Ring.** Optional, in the surface color, for a count pinned to the corner of an icon or an avatar.
-
-### States
-
-<DocsTable>
-<thead>
-<tr><th>State</th><th>What changes</th></tr>
-</thead>
-<tbody>
-<tr><td>Rest</td><td>The only state. Subtle neutral by default; bold, inverse and the dot are choices of ground, not states.</td></tr>
-<tr><td>Hovered, pressed</td><td>None. It is a label, not a control; the thing around it is what responds.</td></tr>
-<tr><td>Focused</td><td>None. It is not in the tab order.</td></tr>
-<tr><td>Disabled</td><td>None. A label is never dimmed; a disabled thing is described by the control beside it.</td></tr>
-</tbody>
-</DocsTable>
+<details>
+<summary>Tokens</summary>
 
 ### Tokens
 
@@ -186,6 +147,80 @@ and selectable `Tag` (`trailingMetric`).
 </tbody>
 </DocsTable>
 
+</details>
+
+</div>
+
+</div>
+
+</DocsTab>
+
+<DocsTab tab="usage">
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Usage
+
+Use `CountTag` for a number on its own: unread messages, tab results, section errors or a bell notification. It stays `16` tall inside `Button`, `Tabs`, `Sidebar` rows, `StatusTag` and selectable `Tag` (`trailingMetric`).
+
+<DoDontPair
+    doExample={<FigureRow><CountTag value={12} /><CountTag value={4} /><CountTag value={3} isBold appearance="danger" label="3 errors" /></FigureRow>}
+    doCaption="Keep counts subtle neutral, with bold only where action is needed now."
+    dontExample={<FigureRow><CountTag value={12} isBold appearance="danger" /><CountTag value={4} isBold appearance="info" /><CountTag value={3} isBold appearance="warning" /></FigureRow>}
+    dontCaption="Don't bold every item; when every count shouts, none does."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Parts
+
+1. **Number.** The count in the body-sm size with tabular digits, hidden at 0 unless `showZero`, capped at `max` with a `+`.
+2. **Pill.** `16` tall and at least `24` wide, so one digit is a small rectangle and more digits grow it from the trailing edge.
+3. **Dot.** Presence without a number: an `8` circle that needs a `label` for its name.
+4. **Ring.** Optional, in the surface color, for a count pinned to the corner of an icon or an avatar.
+
+<details>
+<summary>States</summary>
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Rest</td><td>The only state. Subtle neutral by default; bold, inverse and the dot are choices of ground, not states.</td></tr>
+<tr><td>Hovered, pressed</td><td>None. It is a label, not a control; the thing around it is what responds.</td></tr>
+<tr><td>Focused</td><td>None. It is not in the tab order.</td></tr>
+<tr><td>Disabled</td><td>None. A label is never dimmed; a disabled thing is described by the control beside it.</td></tr>
+</tbody>
+</DocsTable>
+
+</details>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Alternatives
+
+<DocsTable>
+<thead>
+<tr><th>When you need</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>The condition something is in</td><td><code>StatusTag</code></td></tr>
+<tr><td>A change over time such as "▲ 3 vs last week"</td><td><code>ChangeTag</code></td></tr>
+<tr><td>A due or event date</td><td><code>DateTag</code></td></tr>
+<tr><td>A category or subject or person</td><td><code>Tag</code></td></tr>
+<tr><td>Progress toward a total</td><td><code>ProgressBar</code></td></tr>
+</tbody>
+</DocsTable>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -196,27 +231,20 @@ and selectable `Tag` (`trailingMetric`).
 
 Subtle neutral is the default. Bold asks for action now, so use at most one bold count per area.
 
-<DoDontPair
-    doExample={<FigureRow><CountTag value={12} /><CountTag value={4} /><CountTag value={3} isBold appearance="danger" label="3 errors" /></FigureRow>}
-    doCaption="Subtle neutral by default, with bold only where something needs doing now."
-    dontExample={<FigureRow><CountTag value={12} isBold appearance="danger" /><CountTag value={4} isBold appearance="info" /><CountTag value={3} isBold appearance="warning" /></FigureRow>}
-    dontCaption="Bold on every item in a list: when every count shouts, none of them does."
-/>
-
 ### Let the component decide zero and overflow.
 
 It renders nothing at `value={0}` and caps past `max` with a `+`, so pass the raw number.
 
 <DoDontPair
     doExample={<FigureRow gap="sm"><span>Messages</span><CountTag value={0} /></FigureRow>}
-    doCaption="Pass the raw number: at zero the tag leaves the empty tab bare."
+    doCaption="Pass the raw number; at zero the empty tab stays bare."
     dontExample={<FigureRow gap="sm"><span>Messages</span><CountTag value={0} showZero /></FigureRow>}
-    dontCaption="Force a zero onto an empty tab, unless the zero is the news."
+    dontCaption="Don't force a zero onto an empty tab unless zero is news."
 />
 
 ### Show the bare number, and put the meaning in the label.
 
-The tag shows the number alone, never words alongside it; `label="4 unread messages"` tells a screen reader what it counts.
+The tag shows the number alone, never words beside it. `label="4 unread messages"` tells a screen reader what it counts.
 
 ### Use inverse on filled buttons and dark surfaces.
 
@@ -224,14 +252,14 @@ Inverse is a solid ground in the surface color with subtle text, so it passes co
 
 <DoDontPair
     doExample={<FigureGround ground="brand"><CountTag value={4} isInverse /></FigureGround>}
-    doCaption="Inverse on a filled, dark ground."
+    doCaption="Use inverse on a filled, dark ground."
     dontExample={<CountTag value={4} isInverse />}
-    dontCaption="Inverse on a light surface, where it barely separates from the page."
+    dontCaption="Don't use inverse on a light surface; it barely separates."
 />
 
 ### Give a dot a name.
 
-A dot has no number, so `label` is its accessible name; without one it is announced as nothing.
+A dot has no number, so `label` is its accessible name. Without one it is announced as nothing.
 
 </div>
 
@@ -257,17 +285,10 @@ A dot has no number, so `label` is its accessible name; without one it is announ
 
 ## Accessibility
 
-- **A dot needs a name.** It has no number, so `label` is its accessible name,
-  exposed as an image with that name. Without one it is announced as nothing,
-  and the component warns in development.
-- **A label turns a digit into information.** "Messages 4" is ambiguous; with
-  `label="4 unread"` a screen reader hears "Messages 4 unread", while the tag
-  still shows 4.
-- **The count is not a control.** It is a `span` that sits inside buttons, tabs
-  and nav items; whatever is pressable is the thing around it.
-- **Contrast.** Subtle uses each appearance's text color, and bold warning uses the
-  warning inverse pair so it clears AA. Inverse clears AA on any bold fill, including
-  a primary button.
+- **Dot name.** A dot has no number, so `label` is its accessible name, exposed as an image. Without one it is announced as nothing, and the component warns in development.
+- **Meaning.** "Messages 4" is ambiguous. With `label="4 unread"` a screen reader hears "Messages 4 unread", while the tag still shows 4.
+- **Not a control.** It is a `span` inside buttons, tabs and nav items; the thing around it is what people press.
+- **Contrast.** Subtle uses each appearance's text color. Bold warning uses the warning inverse pair to clear AA. Inverse clears AA on any bold fill, including a primary button.
 
 </div>
 
@@ -276,6 +297,7 @@ A dot has no number, so `label` is its accessible name; without one it is announ
 ## Related
 
 - `Tag`: use when nesting a `CountTag` on a selectable filter tag through `trailingMetric`.
+
 
 </div>
 
