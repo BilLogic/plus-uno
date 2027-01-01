@@ -235,14 +235,16 @@ Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Popup`
 
 Each type is a starting layout of the same component: a header and body, with an optional side or detail.
 
-- **List.** The views alone, one table, paging. The default for an area page.
-- **Detail.** A list with a detail that opens an item in place.
-- **Cards.** Title and actions, a grid of cards three across.
-- **Stats.** A row of cards, each one number and its label, four at most.
-- **Details.** Label and value pairs in two columns, with Edit in the title row.
-- **Main and side.** A split with the side at the end and no fill: facts beside the main content.
-- **Form.** A form under a page-level header: one Fieldset, one column, the submit under the last field.
-- **Subsections.** Sections nested one level, each an h3, for a long settings page.
+| Type | Use it for |
+| --- | --- |
+| List | An area page by default: views alone, one table and paging. |
+| Detail | A list with a detail that opens an item in place. |
+| Cards | A title with actions over cards three across. |
+| Stats | Up to four cards, each one number and its label. |
+| Details | Label and value pairs in two columns, with Edit in the title row. |
+| Main and side | A side at the end with no fill, for facts beside the main content. |
+| Form | A form on the Forms pattern under a page-level header: one Fieldset, one column, the submit under the last field. |
+| Subsections | A long settings page, with Sections nested one level, each an h3. |
 
 ## Anatomy
 
@@ -324,22 +326,10 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 
 ## Examples
 
-- **Full** (Header rows). Use every row when the Section has actions, views, search and filters.
-- **Filters applied** (Header rows). Once a filter is on, its trigger is selected and the row ends with the count and Reset filters.
-- **No views** (Header rows). With fewer than two views, the format switch moves to the Search row.
-- **Views only** (Header rows). With nothing to search or filter, the Search row goes.
-- **Title hidden** (Header rows). With one Section and no actions, hide the title and start at the header rows.
-- **Loading** (Header rows). While loading, skeleton shapes hold each control at its real size and position.
-- **Many filters** (Header rows). With four or more categories, put one Filter menu after Search.
-- **Folded filters** (Header rows). When triggers do not fit beside Search, they fold into one Filter button.
-- **Rows selected** (Header rows). While rows are selected, the Dynamic table's head row becomes the bulk bar. Which actions go in the bar, and their words, are the Common actions pattern.
-- **Narrow** (Header rows). At 600 wide, the Primary is icon-only, views scroll and the filters fold.
-- **Subsection** (Header rows). Nest a header once when a part needs its own title and primary.
 - **Header combinations** (Header rows). Compare every real case: S1–S6 with several Sections, O1–O9 with one, and modifiers M1–M3.
 - **Search** (Header rows). Use a collapsible compact `SearchField`, which grows left into a field.
 - **Side at the end** (Side and detail). Use a side with no fill for a summary beside the body.
 - **Filter side at the start** (Side and detail). Use it when filtering is the main job. The tiers are the Filtering pattern.
-- **Detail** (Side and detail). Use a detail to open an item in place, pushing the content below it down.
 - **Header and table** (Section with a table). Use a Section header for the title, action, Search and filters of the table under it.
 
 ## Props

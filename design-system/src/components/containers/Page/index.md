@@ -206,9 +206,9 @@ Same group: `Card` · `Frame` · `Modal` · `Panel` · `Popup` · `Section`
 
 ## Types
 
-- **Default.** The content grid, centered and capped at its content width. Nearly every page.
+- **Default.** The content grid, centered and capped at 1232. Nearly every page.
 - **Full width.** The content runs to the pad with no cap, for a page that fills it, such as chat, a board or a wide table.
-- **Reading.** The grid capped at 864, the readable measure: training lessons, help articles and policies. A multi-step task and sign-in use it too.
+- **Reading.** The grid capped at 864, the readable measure for text a person reads through: training lessons, help articles and policies. A multi-step task and sign-in use it too.
 
 ## Anatomy
 
