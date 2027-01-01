@@ -8,7 +8,7 @@ import { artifacts, run } from './export-kit-art.mjs';
 
 test('the exported kit SVGs contain resolved light/dark colors', () => {
   const exported = artifacts();
-  assert.equal(exported.length, 4);
+  assert.equal(exported.length, 6);
 
   const bySuffix = (suffix) => exported.find((entry) => entry.path.endsWith(suffix));
   const summaryLight = bySuffix('session-summary-light.svg');
@@ -19,6 +19,7 @@ test('the exported kit SVGs contain resolved light/dark colors', () => {
   assert.ok(summaryLight && summaryDark && partnerLight && partnerDark);
   assert.notEqual(summaryLight.content, summaryDark.content);
   assert.notEqual(partnerLight.content, partnerDark.content);
+  assert.notEqual(bySuffix('card-art-light.svg').content, bySuffix('card-art-dark.svg').content);
   for (const entry of exported) {
     assert.doesNotMatch(entry.content, /var\(--/);
   }
