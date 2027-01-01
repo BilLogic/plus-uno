@@ -6,7 +6,6 @@
  * Used by the generator (the props table in `index.md`) and by the stories
  * (the playground's categories), so the two cannot disagree.
  */
-import PropTypes from 'prop-types';
 
 /** How the component is right now: the on/off states, and each value it holds with its `default` pair. */
 const STATE = [
@@ -46,11 +45,7 @@ export const inReadingOrder = (names, nameOf = (x) => x, isInline = () => false)
 
 /** `argTypes` with every declared prop filed under its group; what each entry already says about its control stays. */
 export const groupArgTypes = (component, argTypes = {}) => Object.fromEntries(
-    inReadingOrder(
-        [...new Set([...Object.keys(component.propTypes ?? {}), ...Object.keys(argTypes)])],
-        (name) => name,
-        (name) => name === 'style' && component.propTypes?.style === PropTypes.object,
-    ).map((name) => [
+    inReadingOrder([...new Set([...Object.keys(component.propTypes ?? {}), ...Object.keys(argTypes)])]).map((name) => [
         name,
         { ...argTypes[name], table: { ...argTypes[name]?.table, category: propGroupOf(name) } },
     ]),
