@@ -59,14 +59,10 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 Neither type has a Blanket. Details opens on the right of the Page. Notifications opens at the start, beside the Sidebar.
 
-<TypeGrid>
+<TypeGrid live>
 <TypeCard of={PanelStories.TypeDetails} to="#details-panel" title="Details" stage={1100}>A quick look at a row, over the right of the Page. The picked row stays highlighted.</TypeCard>
 <TypeCard of={PanelStories.TypeNotifications} to="#notifications-panel" title="Notifications" stage={1100}>The Inbox, opened from the bell beside your name. It opens beside the Sidebar, 360 wide, and stays open as you pick one.</TypeCard>
 </TypeGrid>
-
-<ComponentExample of={PanelStories.TypeDetails} title="Details panel" description="Use it for a quick look at a row, over the right of the Page." />
-
-<ComponentExample of={PanelStories.TypeNotifications} title="Notifications panel" description="Use it for the Inbox, which opens beside the Sidebar, over the page." />
 
 </div>
 

@@ -85,6 +85,7 @@ export const ManualIgnoresRootClose = () => (
             trigger={<Button appearance="primary" text="Pinned" />}
             title="Pinned"
             triggerType="manual"
+            placement="bottom"
             open
         >
             Stays until the caller says otherwise.

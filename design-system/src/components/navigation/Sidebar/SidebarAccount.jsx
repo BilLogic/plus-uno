@@ -41,6 +41,7 @@ const SidebarAccount = ({
     inboxOpen = false,
     onInbox,
     defaultMenuOpen = false,
+    menuContainer,
     className = '',
 }) => {
     const [open, setOpen] = useState(defaultMenuOpen);
@@ -85,6 +86,7 @@ const SidebarAccount = ({
                     open={open}
                     onOpenChange={setOpen}
                     placement="top-start"
+                    container={menuContainer}
                     spacing="compact"
                 >
                     <Section title={full} className="plus-sidebar-account__menu">
@@ -145,6 +147,8 @@ SidebarAccount.propTypes = {
     onInbox: PropTypes.func,
     /** Start with the menu open (stories) */
     defaultMenuOpen: PropTypes.bool,
+    /** Where the account menu mounts; the page's top layer when unset */
+    menuContainer: PropTypes.any,
     className: PropTypes.string,
 };
 

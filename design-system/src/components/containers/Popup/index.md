@@ -94,13 +94,13 @@ It hugs the longest item. The width is set once, on open, so it holds still whil
 Do: The menu is at least as wide as its trigger, so their edges line up.
 Don't: A menu narrower than the trigger it hangs off: the edges no longer line up.
 
-### Cap a Popup at 4-col, and keep it a short aside. {#cap-a-popup-at-4-col-and-keep-it-a-short-aside}
+### Keep a Popup a short aside. {#keep-a-popup-a-short-aside}
 
 **Checked:** Review
 
-Move anything wider or longer to a Panel or a Modal. Inputs the person must finish, steps or a long scroll belong in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger.
+A Popup is 4-col wide at most. Move anything wider or longer to a Panel or a Modal. Inputs the person must finish, steps or a long scroll belong in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger.
 
-Do: A content Popup at 4-col, the cap, holding a short explanation.
+Do: A short explanation, read at a glance.
 Don't: A long read in a Popup: anything this long is a Panel or a Modal.
 
 ### Put fields the person must finish in a Modal. {#put-fields-the-person-must-finish-in-a-modal}
@@ -259,7 +259,7 @@ This filter menu off the Filter icon shows every part once. The layer is padded 
 
 ## Widths
 
-Auto follows the words, at least as wide as the trigger, from 160 to 320. The column steps follow the screen grid, shown here at 1024.
+Auto follows the words, at least as wide as the trigger, from 160 to 320. The column steps follow the screen grid, shown here at 1024. Content past 320 wraps, and only a wider trigger makes an `auto` layer wider. `3-col` and `4-col` follow the same rule as a Modal’s widths.
 
 ## Placement
 
@@ -368,24 +368,8 @@ import { Popup, Button } from '@/components';
 
 ## Examples
 
-- **Top** (Popup component). Use `top`, the default, to open above the trigger, 4 away.
-- **Bottom** (Popup component). Use `bottom` to open below the trigger.
-- **Left** (Popup component). Use `left` to open left of the trigger.
-- **Right** (Popup component). Use `right` to open right of the trigger.
-- **Auto** (Popup component). Use `width="auto"`, the default, to hug one list.
-- **Auto, long content** (Popup component). Content past 320 wraps, and only a wider trigger makes the layer wider.
-- **Column steps** (Popup component). Use `width="3-col"` or `width="4-col"` to span screen-grid columns plus the pad, as a Modal does.
-- **Body only** (Popup component). Leave out `title` when the body stands alone.
-- **Click** (Popup component). By default, a click opens it, and a click away or Escape closes it.
-- **Hover** (Popup component). Opens on hover and on a press.
-- **Focus** (Popup component). On a button, `focus` acts like `hover`, but a link differs.
-- **Hover and click** (Popup component). Pass an array, such as `['hover', 'click']`, to combine types.
-- **Rest** (Popup component). At rest, one overlay surface with an overlay shadow holds the title over the body.
-- **Hovered** (Popup component). The popup does not react to a pointer.
-- **Pressed** (Popup component). A press on the popup changes nothing.
-- **Focused** (Popup component). The trigger shows the focus ring and keeps it once focus returns.
-- **Open** (Popup component). While open, the trigger announces it with `aria-haspopup` and `aria-expanded`.
-- **Opens with a fade** (Popup component). It fades in and out in place on `--ds-motion-appearance-fast`, without clipping, scaling or moving.
+- **Hover** (Triggers). Opens on hover and on a press.
+- **Focus** (Triggers). On a button, `focus` acts like `hover`, but a link differs.
 - **Click away and Escape** (Behavior). A click-triggered popup closes on a click elsewhere and on Escape.
 - **Manual ignores root close** (Behavior). With triggerType='manual', the caller owns open, so outside clicks and Escape do nothing.
 - **Trigger semantics** (Behavior). A string trigger renders a real button with aria-haspopup and aria-expanded.

@@ -8,15 +8,21 @@
  * this file holds the in-page measurement and the judgment, so `test:scripts` can
  * exercise the judgment without one.
  *
- * SCOPE, on purpose. Only Do and Don't examples and canvases that show a Dialog.
- * Measuring every canvas would flag examples that sit at a side or clip by design,
- * and a check that cries wolf gets ignored.
+ * A third fault got past both: an open popup or menu is `position: fixed`, so no
+ * stage or well clips it, and it painted over the next card and off the page.
+ *
+ * SCOPE, on purpose. Centering and shadows: Do and Don't examples and canvases
+ * that show a Dialog. Measuring every canvas for those would flag examples that sit
+ * at a side or clip by design, and a check that cries wolf gets ignored. Open
+ * layers (popup, menu, tooltip, picker): every canvas.
  */
 
 /** A centered stage may differ by this much between its two gaps: rounding and a scrollbar's half-px. */
 const OFF_CENTER = 2;
 /** A box this far past its canvas is not seen to be cut. */
 const CUT = 1;
+/** An open layer this far out of its picture shows it. */
+const SPILL = 2;
 /**
  * How dark a shadow may still be where a clip ends it. Over the docs' off-white
  * ground 4% is about ten levels of 255; above it the straight line shows.
@@ -43,12 +49,18 @@ const VISIBLE_INK = 0.04;
  * @property {Box} box
  * @property {Partial<Box>} clip  the nearest edge, per side, past which nothing paints
  *
+ * @typedef {object} Layer  an open floating layer and the picture that shows it
+ * @property {string} label
+ * @property {Box} box
+ * @property {Box} canvas  the canvas's border box; a side it scrolls along is left out
+ *
  * @typedef {object} PageMeasurement
  * @property {string} page
  * @property {number} width
  * @property {Stage[]} stages
  * @property {Dialog[]} dialogs
  * @property {Shadow[]} shadows
+ * @property {Layer[]} layers
  */
 
 /** The share of a standard normal below `z` (Abramowitz and Stegun 7.1.26). */
@@ -110,6 +122,18 @@ export function overCanvas({ box, canvas }) {
   );
 }
 
+/** The sides of an open layer that hang out of its picture, in px. */
+export function spills({ box, canvas }) {
+  return Object.fromEntries(
+    Object.entries({
+      left: canvas.left - box.left,
+      top: canvas.top - box.top,
+      right: box.right - canvas.right,
+      bottom: box.bottom - canvas.bottom,
+    }).filter(([, past]) => past > SPILL),
+  );
+}
+
 /** The two side gaps of a stage that is not centered, or null. */
 export function offCenter({ box, canvas }) {
   const left = box.left - canvas.left;
@@ -129,7 +153,11 @@ export function exampleFitFailures(measurements) {
     entry.widths.add(width);
     found.set(key, entry);
   };
-  for (const { page, width, stages, dialogs, shadows } of measurements) {
+  for (const { page, width, stages, dialogs, shadows, layers = [] } of measurements) {
+    for (const layer of layers) {
+      const past = Object.entries(spills(layer));
+      if (past.length) add(`${page}: ${layer.label} spills out of its picture`, width, past.map(([side, px]) => `${Math.round(px)}px past the ${side}`).join(', '));
+    }
     for (const dialog of dialogs) {
       const past = Object.entries(overCanvas(dialog));
       if (past.length) add(`${page}: ${dialog.label} is cut off`, width, past.map(([side, px]) => `${Math.round(px)}px past the ${side}`).join(', '));
@@ -157,7 +185,7 @@ export function exampleFitFailures(measurements) {
  * clip the docs draw; a component clipping inside itself is the component's rule.
  */
 export function measureScript() {
-  return `(() => {
+  return `(async () => {
     const pick = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
     const px = (v) => parseFloat(v) || 0;
     const shown = (el) => {
@@ -187,8 +215,8 @@ export function measureScript() {
       }
       return names.get(canvas) + ' ' + kind;
     };
-    const canvases = [...document.querySelectorAll('.sbdocs .sb-ds-dodont-card__well, .sbdocs .docs-story')]
-      .filter((c) => c.matches('.sb-ds-dodont-card__well') || c.querySelector('.plus-dialog'));
+    const pictures = [...document.querySelectorAll('.sbdocs .sb-ds-dodont-card__well, .sbdocs .docs-story')];
+    const canvases = pictures.filter((c) => c.matches('.sb-ds-dodont-card__well') || c.querySelector('.plus-dialog'));
     const stages = [];
     const cut = [];
     const shadows = [];
@@ -248,6 +276,32 @@ export function measureScript() {
         shadows.push({ label: label(canvas, kind), boxShadow, scale: el.offsetWidth ? r.width / el.offsetWidth : 1, box: pick(r), clip });
       }
     }
-    return { stages, dialogs: cut, shadows };
+    // An open layer floats: fixed or absolute with a shadow (popup, menu, picker), or a tooltip.
+    const open = [];
+    // A layer places itself against the window, so each picture is read where a reader sees it: at the top.
+    const held = () => new Promise((done) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(done)), 150));
+    const layered = '[role="tooltip"], [class*="popup"], [class*="menu"], [class*="popover"], [class*="tooltip"], [class*="picker"], [role="dialog"], [role="listbox"]';
+    for (const canvas of pictures) {
+      if (!canvas.querySelector(layered)) continue;
+      canvas.scrollIntoView({ block: 'start', behavior: 'instant' });
+      await held();
+      // A well inside a story canvas, or the reverse, is measured once, against the inner one.
+      for (const el of canvas.querySelectorAll('*')) {
+        if (el.closest('.sbdocs .sb-ds-dodont-card__well, .sbdocs .docs-story') !== canvas) continue;
+        const s = getComputedStyle(el);
+        const floats = el.matches('[role="tooltip"]') || ((s.position === 'fixed' || s.position === 'absolute') && s.boxShadow !== 'none');
+        // A stage that cuts on purpose shows a layer running off the page, and holds it.
+        if (!floats || el.closest('[data-docs-cut]') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 24 || r.height < 24) continue;
+        const c = canvas.getBoundingClientRect();
+        const box = pick(c);
+        if (canvas.scrollWidth > canvas.clientWidth + 1) { box.left = -1e9; box.right = 1e9; }
+        if (canvas.scrollHeight > canvas.clientHeight + 1) { box.top = -1e9; box.bottom = 1e9; }
+        const kind = '.' + ([...el.classList].find((c) => c.startsWith('plus-')) || el.tagName.toLowerCase());
+        open.push({ label: label(canvas, kind), box: pick(r), canvas: box });
+      }
+    }
+    return { stages, dialogs: cut, shadows, layers: open };
   })()`;
 }

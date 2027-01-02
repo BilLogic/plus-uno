@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Story } from '@storybook/addon-docs/blocks';
+import { Source, Story } from '@storybook/addon-docs/blocks';
 
 import { Tag } from '@/components';
 import { MotionPreferenceContext } from '@/lib/motionPreference.jsx';
@@ -50,7 +50,7 @@ export const ScaledStory = ({ width, live = false, children }) => {
     }, []);
     return (
         // `docs-story` puts the picture's headings on Tocbot's ignore list, so "On this page" lists the page's own.
-        <div ref={ref} className="docs-story not-prose sb-unstyled" inert={!live} aria-hidden={live ? undefined : 'true'} style={{ width: '100%', height: height * scale, flexShrink: 0, overflow: 'hidden' }}>
+        <div ref={ref} className="docs-story not-prose sb-unstyled" inert={!live} aria-hidden={live ? undefined : 'true'} style={{ width: '100%', height: height * scale, flexShrink: 0, overflow: live && scale === 1 ? 'visible' : 'hidden' }}>
             <div ref={inner} style={{ width, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
                 {children}
             </div>
@@ -65,33 +65,56 @@ ScaledStory.propTypes = {
     children: PropTypes.node,
 };
 
+/** Set by a `live` TypeGrid: its cards are the page's working examples, so nothing below repeats them. */
+const LiveTypesContext = React.createContext(false);
+
+/** A live card's code, behind the same "Show code" wording a canvas uses. The block draws only once it is open. */
+const TypeSource = ({ of }) => {
+    const [open, setOpen] = React.useState(false);
+    return (
+        <details className="sb-docs-type-card__source" onToggle={(event) => setOpen(event.currentTarget.open)} style={{ marginBlockStart: 'auto' }}>
+            <summary style={{ ...typeStyle('body-sm'), color: 'var(--ds-link)', cursor: 'pointer' }}>Show code</summary>
+            {open ? <Source of={of} /> : null}
+        </details>
+    );
+};
+
+TypeSource.propTypes = { of: PropTypes.any };
+
 /** The stage a type card's story lays out at, so every card shows one scale; wide enough for a list beside its detail. */
 const TYPE_STAGE = 1024;
 
 /**
  * the opening grid of a page's types: two across, a Section group apart.
+ * `live` draws the types as working examples in place, each with its code.
  * `wide` puts one type per row, for types that each show a whole screen, so
  * the screen draws at a size that reads.
  */
-export const TypeGrid = ({ wide = false, children }) => (
-    <div
-        className="not-prose"
-        style={{ display: 'grid', gridTemplateColumns: wide ? 'minmax(0, 1fr)' : 'repeat(auto-fill, minmax(min(100%, var(--card-min-width-lg)), 1fr))', gap: 'var(--section-stack-md)' }}
-    >
-        {children}
-    </div>
+export const TypeGrid = ({ wide = false, live = false, children }) => (
+    <LiveTypesContext.Provider value={live}>
+        <div
+            className="not-prose"
+            style={{ display: 'grid', gridTemplateColumns: wide ? 'minmax(0, 1fr)' : `repeat(auto-fill, minmax(min(100%, ${live ? 'max(var(--card-min-width-md), 40%)' : 'var(--card-min-width-lg)'}), 1fr))`, gridAutoRows: live ? '1fr' : undefined, gap: 'var(--section-stack-md)' }}
+        >
+            {children}
+        </div>
+    </LiveTypesContext.Provider>
 );
 
-TypeGrid.propTypes = { wide: PropTypes.bool, children: PropTypes.node };
+TypeGrid.propTypes = { wide: PropTypes.bool, live: PropTypes.bool, children: PropTypes.node };
 
 const typeHref = (to) => (to.startsWith('#') ? to : `?path=/docs/${to}--docs`);
 
 /** One type: its live story (or, with `hero`, a page's registry hero) on the raised card, then its name and one line. */
 export const TypeCard = ({ of, thumb, hero, title, stage = TYPE_STAGE, to, thumbRatio, children }) => {
-    const href = to ? typeHref(to) : undefined;
+    const live = React.useContext(LiveTypesContext);
+    // A live card is the example, so a same-page `to` is the card's own anchor rather than a link away.
+    const anchor = live && to?.startsWith('#') ? to.slice(1) : undefined;
+    const href = to && !anchor ? typeHref(to) : undefined;
     const ThumbTag = href ? 'a' : 'div';
     return (
         <figure
+            id={anchor}
             className="sb-docs-type-card"
             style={{
                 margin: 0,
@@ -119,7 +142,7 @@ export const TypeCard = ({ of, thumb, hero, title, stage = TYPE_STAGE, to, thumb
                     <HeroCard page={hero} />
                 ) : (
                     <TypeThumbContext.Provider value={true}>
-                        <ScaledStory width={stage}>
+                        <ScaledStory width={stage} live={live}>
                             {thumb ?? <Story of={of} inline />}
                         </ScaledStory>
                     </TypeThumbContext.Provider>
@@ -131,6 +154,7 @@ export const TypeCard = ({ of, thumb, hero, title, stage = TYPE_STAGE, to, thumb
                 </span>
                 <span style={{ ...typeStyle('body-default'), color: 'var(--ds-text-subtle)' }}>{children}</span>
             </figcaption>
+            {live && of ? <TypeSource of={of} /> : null}
         </figure>
     );
 };
@@ -332,6 +356,9 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
     }, []);
     const [marks, setMarks] = React.useState([]);
     const [boxWidth, setBoxWidth] = React.useState(0);
+    // The room above the figure for a marker over its top edge, and how often the reads have asked for it. Giving the room moves the figure under a popup that has not moved yet, which can clip the part that asked; taken back and given again without end, that freezes the page, so the third ask keeps it.
+    const [topRoom, setTopRoom] = React.useState(false);
+    const topAsks = React.useRef({ count: 0, last: false });
     React.useLayoutEffect(() => {
         const root = box.current;
         if (!root) return undefined;
@@ -408,7 +435,13 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                 });
                 return { part, candidates, head: headOf(found[i]) };
             });
-            setMarks(placeMarkers(placed, localWidth, docsZoom));
+            const next = placeMarkers(placed, localWidth, docsZoom);
+            setMarks(next);
+            const asks = topAsks.current;
+            const ask = next.some((m) => m?.side === 'top' || m?.markerTop < 0);
+            if (ask && !asks.last) asks.count += 1;
+            asks.last = ask;
+            setTopRoom(ask || asks.count > 2);
         };
         read();
         root.addEventListener('animationend', read);
@@ -446,7 +479,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                 paddingInline: GUTTER,
                 // An outline draws just outside its part: room for it at the figure's own edges, which a scroll box would cut.
                 paddingBlockEnd: OUTLINE_ROOM,
-                paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top' || m?.markerTop < 0) ? GUTTER : OUTLINE_ROOM,
+                paddingBlockStart: parts.some((p) => p.side === 'top') || topRoom ? GUTTER : OUTLINE_ROOM,
             }}
         >
             <div ref={holdBox} style={{ position: 'relative' }}>
