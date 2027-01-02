@@ -742,6 +742,8 @@ AsADrawer.play = async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole('button', { name: 'Filters from the end' });
     await userEvent.click(trigger);
     await waitFor(() => expect(page.getByRole('dialog', { name: 'Session filters' })).toBeVisible());
+    // The drawer is on screen a moment before focus moves in, and Escape pressed in between does nothing.
+    await waitFor(() => expect(page.getByRole('dialog').contains(document.activeElement)).toBe(true));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(trigger).toHaveFocus());
@@ -749,6 +751,7 @@ AsADrawer.play = async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Filters from the bottom' }));
     // Resting at half height, the footer is still on screen.
     await waitFor(() => expect(rect(page.getByRole('button', { name: 'Apply' })).bottom).toBeLessThanOrEqual(window.innerHeight + 1));
+    await waitFor(() => expect(page.getByRole('dialog').contains(document.activeElement)).toBe(true));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
     document.activeElement.blur();

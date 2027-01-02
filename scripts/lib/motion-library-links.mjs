@@ -113,7 +113,11 @@ export function deriveMotionLibraryLinksFromPages(pages, registry = MOTION_REGIS
       const anchor = [...anchors].reverse().find((a) => a.index < m.index)?.id ?? 'motion';
       const tab = activeDocsTabAt(masked, m.index);
       const tabQuery = tab === 'usage' ? '&tab=plus-usage' : '';
-      entries.push([`${row.tier}:${row.name}`, `?path=/docs/${page.docsId}${tabQuery}#${anchor}`]);
+      const href = `?path=/docs/${page.docsId}${tabQuery}#${anchor}`;
+      entries.push([`${row.tier}:${row.name}`, href]);
+      // `covers="component"`: this one table also answers the same-named component's row, so the page shows it once.
+      const covered = attrOf(m[1], 'covers');
+      if (covered && motionRowOf(component, registry, covered)) entries.push([`${covered}:${row.name}`, href]);
     }
   }
 

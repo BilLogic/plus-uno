@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import { Avatar, Button, ButtonItem, DropdownMenu, DropdownMenuSection, FilterMenu, Icon, IconButton, LinkItem, Popup, PopupSelect, initialsOf } from '@/components';
+import { Button, ButtonItem, DropdownMenu, FilterMenu, IconButton, Popup, PopupSelect, SidebarAccount } from '@/components';
 
 /**
  * The Popup container's examples: the real PLUS parts, each layer open on load in a
@@ -26,11 +26,13 @@ const STAGE_PAD = 'var(--page-pad)';
  * @param {object} props
  * @param {number} props.height  the stage's height: docs geometry, in px
  * @param {'start'|'center'|'end'} [props.side]  where on the bar the trigger sits
+ * @param {'start'|'end'} [props.align]  whether the bar sits at the top of the stage or the bottom, where a layer has no room below
  * @param {boolean} [props.cut]  the picture is of a layer running off the page: the stage cuts it
  * @param {boolean} [props.framed]  the stage's edge is part of what the picture teaches, so a Do and Don't well draws it
- * @param {'start'|'end'} [props.align]  whether the bar sits at the top of the stage or the bottom, where a layer has no room below
+ * @param {boolean} [props.bare]  no fill or border, for a stage that already sits in a card
+ * @param {object} [props.style]  extra styles for the stage, such as a shorter layer height
  */
-export const PopupStage = ({ height, side = 'start', align = 'start', cut, framed = cut, children }) => {
+export const PopupStage = ({ height, side = 'start', align = 'start', cut, framed = cut, bare = false, style, children }) => {
     const [mount, setMount] = useState(null);
     // A held-open picture shows the open layer, not the focus ring a real open moves into it.
     useEffect(() => {
@@ -59,9 +61,9 @@ export const PopupStage = ({ height, side = 'start', align = 'start', cut, frame
                 alignItems: align === 'end' ? 'flex-end' : 'flex-start',
                 justifyContent: { start: 'flex-start', center: 'center', end: 'flex-end' }[side],
                 '--plus-overlay-screen': `${READ_SCREEN}px`,
-                background: 'var(--ds-surface)',
-                border: 'var(--border-width-default) solid var(--ds-border)',
-                borderRadius: 'var(--radius-md)',
+                // A type card is the picture's frame already, so its stage draws none of its own.
+                ...(bare ? undefined : { background: 'var(--ds-surface)', border: 'var(--border-width-default) solid var(--ds-border)', borderRadius: 'var(--radius-md)' }),
+                ...style,
             }}
         >
             {mount ? children(mount) : null}
@@ -116,22 +118,11 @@ export const FilterMenuLayer = ({ mount, categories = SIDE_BY_SIDE, defaultValue
     <FilterMenu defaultOpen container={mount} categories={categories} defaultValue={defaultValue} {...props} />
 );
 
-/** Profile menu: who is signed in, then links and Log out. */
-export const ProfileMenu = ({ mount, ...props }) => (
-    <DropdownMenu
-        defaultOpen
-        container={mount}
-        placement="bottom-start"
-        spacing="compact"
-        trigger={<Button text={'\u200BMaya Chen'} appearance="subtle" spacing="compact" iconBefore={<Avatar initials={initialsOf('Maya Chen')} size={24} />} aria-label={`${initialsOf('Maya Chen')} Maya Chen, Tutor: account menu`} />}
-        {...props}
-    >
-        <DropdownMenuSection title="Maya Chen · Tutor" className="plus-sidebar-account__menu">
-            <ButtonItem elemBefore={<Icon name="user" />}>Profile</ButtonItem>
-            <LinkItem href="#help" elemBefore={<Icon name="circle-question" />}>Help Center</LinkItem>
-            <ButtonItem elemBefore={<Icon name="arrow-right-from-bracket" />}>Log out</ButtonItem>
-        </DropdownMenuSection>
-    </DropdownMenu>
+/** Profile menu: the Sidebar's own account row, its menu opening upward as it does there. */
+export const ProfileMenu = ({ mount }) => (
+    <div style={{ inlineSize: 'var(--frame-sidebar-width)', paddingInline: 'var(--frame-sidebar-pad)' }}>
+        <SidebarAccount name="Maya Chen" role="Tutor" helpHref="#help" onInbox={() => {}} defaultMenuOpen menuContainer={mount} />
+    </div>
 );
 
 /** Content: a short explanation at 4-col, the cap. */

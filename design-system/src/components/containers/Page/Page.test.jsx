@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
 import { CODE as POPUP_CODE } from '../Popup/PopupCases.jsx';
 import { CODE as FORMS_CODE } from '@/storybook-docs/patterns/Forms/FormsCases.jsx';
@@ -103,7 +103,7 @@ describe('Page live cases', () => {
         expect(screen.getAllByRole('tablist')).toHaveLength(2);
     });
 
-    it('links Page TypeCard anchors to unique ComponentExample and heading ids in Page.mdx', () => {
+    it('anchors each live type card to its own unique id in Page.mdx', () => {
         const typeCards = [...pageMdx.matchAll(/<TypeCard\s+[^>]*to="#([^"]+)"[^>]*title="([^"]+)"/g)]
             .map(([, to, title]) => ({ to, title }));
         const exampleTitles = [...pageMdx.matchAll(/<ComponentExample\s+[^>]*title="([^"]+)"/g)]
@@ -115,14 +115,19 @@ describe('Page live cases', () => {
         ];
 
         expect(new Set(headingSlugs).size).toBe(headingSlugs.length);
-        typeCards.forEach(({ to }) => expect(headingSlugs).toContain(to));
+        // The card is the example, so its anchor is its own: no heading below may repeat it.
+        const ids = [...typeCards.map(({ to }) => to), ...headingSlugs];
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(pageMdx).toMatch(/<TypeGrid( wide)? live>/);
 
         const Stub = { render: () => <div /> };
         render(
             <div>
-                {typeCards.map(({ to, title }) => (
-                    <TypeCard key={title} of={Stub} to={`#${to}`} title={title}>{title}</TypeCard>
-                ))}
+                <TypeGrid live>
+                    {typeCards.map(({ to, title }) => (
+                        <TypeCard key={title} of={Stub} to={`#${to}`} title={title}>{title}</TypeCard>
+                    ))}
+                </TypeGrid>
                 {exampleTitles.map((title) => (
                     <ComponentExample key={title} of={Stub} title={title} description={title} />
                 ))}
@@ -130,7 +135,8 @@ describe('Page live cases', () => {
         );
 
         for (const { to, title } of typeCards) {
-            expect(screen.getByRole('link', { name: new RegExp(title) })).toHaveAttribute('href', `#${to}`);
+            expect(document.getElementById(to)).toHaveTextContent(title);
+            expect(screen.queryByRole('link', { name: title })).toBeNull();
         }
         for (const title of exampleTitles) {
             expect(within(document.body).getByRole('heading', { level: 3, name: title })).toHaveAttribute('id', exampleSlug(title));
@@ -193,7 +199,8 @@ describe('Page docs match the code', () => {
     it('shows the three types live, by Frame width', () => {
         ['TypeDefault', 'TypeFullWidth', 'TypeReading'].forEach((name) => {
             expect(pageMdx).toContain(`<TypeCard of={PageStories.${name}}`);
-            expect(pageMdx).toContain(`<ComponentExample of={PageStories.${name}}`);
+            // The card is the live example: a second copy below would repeat it.
+            expect(pageMdx).not.toContain(`<ComponentExample of={PageStories.${name}}`);
         });
         expect(pageMdx).not.toMatch(/Two types/);
     });

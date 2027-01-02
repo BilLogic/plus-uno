@@ -14,6 +14,7 @@ import { DocsCanvasShell, DsCanvasQuiet } from '@/storybook-docs/ds-docs-layout.
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 import {
     ComponentExample,
+    ExampleSwitch,
     DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
@@ -97,7 +98,7 @@ export const foldedFigmaMeta = {
 
 ## Types
 
-<TypeGrid>
+<TypeGrid live>
 <TypeCard of={PopupStories.TypeMenu} to="#menu" title="Menu" stage={480}>Use it for actions from a More button, applied on pick.</TypeCard>
 <TypeCard of={PopupStories.TypeProfileMenu} to="#profile-menu" title="Profile menu" stage={480}>Use it on the account row, with who is signed in, links and Log out.</TypeCard>
 <TypeCard of={PopupStories.TypeSelectList} to="#select-list" title="Select list" stage={480}>Use it for one list that applies as you pick, with radios or checkboxes.</TypeCard>
@@ -105,18 +106,6 @@ export const foldedFigmaMeta = {
 <TypeCard of={PopupStories.TypeFilterMenu} to="#filter-menu" title="Filter menu" stage={480}>Use it for two or three categories, held until Apply.</TypeCard>
 <TypeCard of={PopupStories.TypeFilterMenuStacked} to="#filter-menu-stacked" title="Filter menu, stacked" stage={480}>Use it for four or more categories, or long lists.</TypeCard>
 </TypeGrid>
-
-<ComponentExample of={PopupStories.TypeMenu} title="Menu" description="Use it for actions from a More button, applied on pick." />
-
-<ComponentExample of={PopupStories.TypeProfileMenu} title="Profile menu" description="Use it on the account row, with who is signed in, links and Log out." />
-
-<ComponentExample of={PopupStories.TypeSelectList} title="Select list" description="Use it for one list that applies as you pick, with radios or checkboxes." />
-
-<ComponentExample of={PopupStories.TypeContent} title="Content" description="Use it for a preview or a short explanation." />
-
-<ComponentExample of={PopupStories.TypeFilterMenu} title="Filter menu" description="Use it for two or three categories, held until Apply." />
-
-<ComponentExample of={PopupStories.TypeFilterMenuStacked} title="Filter menu, stacked" description="Use it for four or more categories, or long lists." />
 
 </div>
 
@@ -143,7 +132,7 @@ This filter menu off the Filter icon shows every part once. The layer is padded 
 
 ## Widths
 
-Auto follows the words, at least as wide as the trigger, from 160 to 320. The column steps follow the screen grid, shown here at 1024.
+Auto follows the words, at least as wide as the trigger, from 160 to 320. The column steps follow the screen grid, shown here at 1024. Content past 320 wraps, and only a wider trigger makes an `auto` layer wider. `3-col` and `4-col` follow the same rule as a Modal’s widths.
 
 <ComponentExample of={PopupStories.WidthSteps} title="auto · 3-col · 4-col" description="Compare each layer against the screen grid at 1024." />
 
@@ -156,6 +145,14 @@ Auto follows the words, at least as wide as the trigger, from 160 to 320. The co
 A layer aligns to the trigger's edge on the side where the trigger sits.
 
 <ComponentExample of={PopupStories.Placement} title="Start and end" description="Use a start-aligned layer under a start trigger and an end-aligned one under an end trigger." />
+
+<ExampleSwitch label="Sides">
+<ComponentExample of={PopupComponentStories.PlacementTop} title="Top" description={<>Use <code>top</code>, the default, to open above the trigger, 4 away.</>} />
+<ComponentExample of={PopupComponentStories.PlacementLeft} title="Left" description={<>Use <code>left</code> to open left of the trigger.</>} />
+<ComponentExample of={PopupComponentStories.PlacementRight} title="Right" description={<>Use <code>right</code> to open right of the trigger.</>} />
+</ExampleSwitch>
+
+<ComponentExample of={PopupComponentStories.BodyOnly} title="Body only" description={<>Leave out <code>title</code> when the body stands alone.</>} />
 
 </div>
 
@@ -177,62 +174,15 @@ A layer aligns to the trigger's edge on the side where the trigger sits.
 
 <div className="sb-ds-doc-section">
 
-## Popup component
+## Triggers
 
-### Popup component placement
+A click is the default. Pass an array, such as `['hover', 'click']`, to combine types.
 
-<ComponentExample of={PopupComponentStories.PlacementTop} title="Top" description={<>Use <code>top</code>, the default, to open above the trigger, 4 away.</>} />
-
-<ComponentExample of={PopupComponentStories.PlacementBottom} title="Bottom" description={<>Use <code>bottom</code> to open below the trigger.</>} />
-
-<ComponentExample of={PopupComponentStories.PlacementLeft} title="Left" description={<>Use <code>left</code> to open left of the trigger.</>} />
-
-<ComponentExample of={PopupComponentStories.PlacementRight} title="Right" description={<>Use <code>right</code> to open right of the trigger.</>} />
-
-### Popup component size and content
-
-<ComponentExample of={PopupComponentStories.WidthAuto} title="Auto" description={<>Use <code>width="auto"</code>, the default, to hug one list.</>} />
-
-<ComponentExample of={PopupComponentStories.WidthAutoCaps} title="Auto, long content" description="Content past 320 wraps, and only a wider trigger makes the layer wider." />
-
-<ComponentExample of={PopupComponentStories.WidthColumns} title="Column steps" description={<>Use <code>width="3-col"</code> or <code>width="4-col"</code> to span screen-grid columns plus the pad, as a Modal does.</>} />
-
-<ComponentExample of={PopupComponentStories.BodyOnly} title="Body only" description={<>Leave out <code>title</code> when the body stands alone.</>} />
-
-### Popup component trigger type
-
-<ComponentExample of={PopupComponentStories.TriggerClick} title="Click" description="By default, a click opens it, and a click away or Escape closes it." />
-
+<ExampleSwitch label="Triggers">
 <ComponentExample of={PopupComponentStories.TriggerHover} title="Hover" description="Opens on hover and on a press." />
-
 <ComponentExample of={PopupComponentStories.TriggerFocus} title="Focus" description={<>On a button, <code>focus</code> acts like <code>hover</code>, but a link differs.</>} />
-
-<ComponentExample of={PopupComponentStories.TriggerHoverAndClick} title="Hover and click" description={<>Pass an array, such as <code>['hover', 'click']</code>, to combine types.</>} />
-
-### Popup component state
-
-<ComponentExample of={PopupComponentStories.Rest} title="Rest" description="At rest, one overlay surface with an overlay shadow holds the title over the body." />
-
-<ComponentExample of={PopupComponentStories.Hovered} title="Hovered" description="The popup does not react to a pointer." />
-
-<ComponentExample of={PopupComponentStories.Pressed} title="Pressed" description="A press on the popup changes nothing." />
-
-<ComponentExample of={PopupComponentStories.Focused} title="Focused" description="The trigger shows the focus ring and keeps it once focus returns." />
-
-<ComponentExample of={PopupComponentStories.Open} title="Open" description={<>While open, the trigger announces it with <code>aria-haspopup</code> and <code>aria-expanded</code>.</>} />
-
-### Popup component motion
-
-<ComponentExample of={PopupComponentStories.OpensWithAFade} title="Opens with a fade" description={<>It fades in and out in place on <code>--ds-motion-appearance-fast</code>, without clipping, scaling or moving.</>} />
-
-<MotionSection component="Popup" />
-
-### Popup component interactive playground
-
-<DocsInteractivePlayground
-    of={PopupComponentStories.Interactive}
-    description="Change props in the table below."
-/>
+<ComponentExample of={PopupComponentStories.TriggerHoverAndClick} title="Hover and click" />
+</ExampleSwitch>
 
 </div>
 
@@ -268,7 +218,18 @@ A layer aligns to the trigger's edge on the side where the trigger sits.
 
 ## Motion
 
-<MotionSection component="Popup" tier="container" />
+<MotionSection component="Popup" tier="container" covers="component" />
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Playground
+
+<DocsInteractivePlayground
+    of={PopupComponentStories.Interactive}
+    description="Change props in the table below."
+/>
 
 </div>
 

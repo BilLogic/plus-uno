@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Breadcrumb, ButtonItem, DropdownMenu, PanelOverlay } from '@/components';
 import { reportTooltipEscape } from '@/lib/overlay';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { BarInOrder, BarScrambled, BareColumn, BareWithSidebar, CODE, MultiStepInnerSidebar, MultiStepStepsInPage } from './FrameCases.jsx';
 import Frame, { FrameToggle } from './Frame.jsx';
 import { usePanelControl } from './PanelControl.js';
@@ -353,7 +353,7 @@ describe('Frame live cases', () => {
         keys.forEach((key) => expect(CODE[key]?.length, key).toBeGreaterThan(20));
     });
 
-    it('links TypeCard anchors to unique ComponentExample and heading ids in Frame.mdx', () => {
+    it('anchors each live type card to its own unique id in Frame.mdx', () => {
         const typeCards = [...frameMdx.matchAll(/<TypeCard\s+[^>]*to="#([^"]+)"[^>]*title="([^"]+)"/g)]
             .map(([, to, title]) => ({ to, title }));
         const exampleTitles = [...frameMdx.matchAll(/<ComponentExample\s+[^>]*title="([^"]+)"/g)]
@@ -365,14 +365,19 @@ describe('Frame live cases', () => {
         ];
 
         expect(new Set(headingSlugs).size).toBe(headingSlugs.length);
-        typeCards.forEach(({ to }) => expect(headingSlugs).toContain(to));
+        // The card is the example, so its anchor is its own: no heading below may repeat it.
+        const ids = [...typeCards.map(({ to }) => to), ...headingSlugs];
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(frameMdx).toMatch(/<TypeGrid( wide)? live>/);
 
         const Stub = { render: () => <div /> };
         render(
             <div>
-                {typeCards.map(({ to, title }) => (
-                    <TypeCard key={title} of={Stub} to={`#${to}`} title={title}>{title}</TypeCard>
-                ))}
+                <TypeGrid live>
+                    {typeCards.map(({ to, title }) => (
+                        <TypeCard key={title} of={Stub} to={`#${to}`} title={title}>{title}</TypeCard>
+                    ))}
+                </TypeGrid>
                 {exampleTitles.map((title) => (
                     <ComponentExample key={title} of={Stub} title={title} description={title} />
                 ))}
@@ -380,7 +385,8 @@ describe('Frame live cases', () => {
         );
 
         for (const { to, title } of typeCards) {
-            expect(screen.getByRole('link', { name: new RegExp(title) })).toHaveAttribute('href', `#${to}`);
+            expect(document.getElementById(to)).toHaveTextContent(title);
+            expect(screen.queryByRole('link', { name: title })).toBeNull();
         }
         for (const title of exampleTitles) {
             expect(within(document.body).getByRole('heading', { level: 3, name: title })).toHaveAttribute('id', exampleSlug(title));

@@ -223,7 +223,7 @@ test('the live Library links shared container/component names to their own pages
   assert.equal(find('container', 'Panel').href, '?path=/docs/components-containers-panel--docs#motion');
   assert.equal(find('component', 'Panel'), undefined);
   assert.equal(find('container', 'Popup').href, '?path=/docs/components-containers-popup--docs#motion');
-  assert.equal(find('component', 'Popup').href, '?path=/docs/components-containers-popup--docs#popup-component-motion');
+  assert.equal(find('component', 'Popup').href, '?path=/docs/components-containers-popup--docs#motion');
   assert.equal(find('container', 'Blanket').href, '?path=/docs/components-containers-modal--docs#blanket-motion');
   assert.equal(find('component', 'Sidebar').href, '?path=/docs/components-navigation-sidebar-sidebar--docs#motion');
   assert.equal(find('pattern', 'Errors').href, '?path=/docs/patterns-states-errors--docs#motion');

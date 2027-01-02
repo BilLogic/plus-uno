@@ -14,7 +14,6 @@ import {
     DoDontPair,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
-import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import {
     ActionsInTitleRow,
@@ -78,28 +77,33 @@ import * as TutorGroupsSectionScreenStories from '../../../screens/admin/session
 
 Each type is a starting layout of the same component: a header and body, with an optional side or detail.
 
-<TypeGrid>
-<TypeCard of={SectionStories.TypeList} to="#list" title="List">The views alone, one table, paging. The default for an area page.</TypeCard>
-<TypeCard of={SectionStories.Detail} to="#detail" title="Detail">A list with a detail that opens an item in place.</TypeCard>
-<TypeCard of={SectionStories.TypeCards} to="#cards" title="Cards">Title and actions, a grid of cards three across.</TypeCard>
-<TypeCard of={SectionStories.TypeStats} to="#stats" title="Stats">A row of cards, each one number and its label, four at most.</TypeCard>
-<TypeCard of={SectionStories.TypeDetails} to="#details" title="Details">Label and value pairs in two columns, with Edit in the title row.</TypeCard>
-<TypeCard of={SectionStories.TypeMainAndSide} to="#side-at-the-end" title="Main and side">A split with the side at the end and no fill: facts beside the main content.</TypeCard>
-<TypeCard of={SectionStories.TypeForm} to="#form" title="Form">A form under a page-level header: one Fieldset, one column, the submit under the last field.</TypeCard>
-<TypeCard of={SectionStories.TypeSubsections} to="#subsections" title="Subsections">Sections nested one level, each an h3, for a long settings page.</TypeCard>
-</TypeGrid>
+<DocsTable>
+<thead>
+<tr><th>Type</th><th>Use it for</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#list">List</a></td><td>An area page by default: views alone, one table and paging.</td></tr>
+<tr><td><a href="#detail">Detail</a></td><td>A list with a detail that opens an item in place.</td></tr>
+<tr><td><a href="#cards">Cards</a></td><td>A title with actions over cards three across.</td></tr>
+<tr><td><a href="#stats">Stats</a></td><td>Up to four cards, each one number and its label.</td></tr>
+<tr><td><a href="#details">Details</a></td><td>Label and value pairs in two columns, with Edit in the title row.</td></tr>
+<tr><td><a href="#side-at-the-end">Main and side</a></td><td>A side at the end with no fill, for facts beside the main content.</td></tr>
+<tr><td><a href="#form">Form</a></td><td>A form on the Forms pattern under a page-level header: one Fieldset, one column, the submit under the last field.</td></tr>
+<tr><td><a href="#subsections">Subsections</a></td><td>A long settings page, with Sections nested one level, each an h3.</td></tr>
+</tbody>
+</DocsTable>
 
-<ComponentExample of={SectionStories.TypeList} title="List" description="Use it for an area page by default: views alone, one table and paging." />
+<ComponentExample of={SectionStories.TypeList} title="List" />
 
-<ComponentExample of={SectionStories.TypeCards} title="Cards" description="Use it for a title with actions over cards three across." />
+<ComponentExample of={SectionStories.TypeCards} title="Cards" />
 
-<ComponentExample of={SectionStories.TypeStats} title="Stats" description="Use it for up to four cards, each one number and its label." />
+<ComponentExample of={SectionStories.TypeStats} title="Stats" />
 
-<ComponentExample of={SectionStories.TypeDetails} title="Details" description="Use it for label and value pairs in two columns, with Edit in the title row." />
+<ComponentExample of={SectionStories.TypeDetails} title="Details" />
 
-<ComponentExample of={SectionStories.TypeForm} title="Form" description="A form on the Forms pattern under a page-level header, with the submit under the last field." />
+<ComponentExample of={SectionStories.TypeForm} title="Form" />
 
-<ComponentExample of={SectionStories.TypeSubsections} title="Subsections" description="Use it for a long settings page, with Sections nested one level." />
+<ComponentExample of={SectionStories.TypeSubsections} title="Subsections" />
 
 </div>
 
@@ -125,41 +129,46 @@ This Section has header rows, a detail and a footer. The title, the first pill's
 
 This is a starting set, picked by what the Section holds.
 
-<TypeGrid>
-<TypeCard of={SectionStories.Full} to="#full" title="Full">Title and actions, views and the format switch, then Search and three triggers.</TypeCard>
-<TypeCard of={SectionStories.FiltersApplied} to="#filters-applied" title="Filters applied">Applied triggers are selected, and the row ends with the count and Reset filters.</TypeCard>
-<TypeCard of={SectionStories.NoViews} to="#no-views" title="No views">The format switch moves to the end of the Search row.</TypeCard>
-<TypeCard of={SectionStories.ViewsOnly} to="#views-only" title="Views only">There is nothing to search or filter, so the Search row goes.</TypeCard>
-<TypeCard of={SectionStories.TitleHidden} to="#title-hidden" title="Title hidden">The page title is enough, so the Section starts at its header rows.</TypeCard>
-<TypeCard of={SectionStories.LoadingFullHeader} to="#loading" title="Loading">Skeleton shapes hold each control's place.</TypeCard>
-<TypeCard of={SectionStories.ManyFilters} to="#many-filters" title="Many filters">Four or more categories go in one Filter menu after Search.</TypeCard>
-<TypeCard of={SectionStories.WrappedFilters} to="#wrapped-filters" title="Folded filters">Triggers that do not fit beside Search fold into one Filter button.</TypeCard>
-<TypeCard of={SectionStories.RowsSelected} to="#rows-selected" title="Rows selected">The header stays, and the table's head row becomes the bulk bar.</TypeCard>
-<TypeCard of={SectionStories.Narrow} to="#narrow" title="Narrow">The Primary is icon-only, and the triggers fold into one Filter button.</TypeCard>
-<TypeCard of={SectionStories.Subsection} to="#subsection" title="Subsection">A smaller title, with a primary that acts on it alone.</TypeCard>
-</TypeGrid>
+<DocsTable>
+<thead>
+<tr><th>Header</th><th>Use it for</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#full">Full</a></td><td>Every row, when the Section has actions, views, search and filters.</td></tr>
+<tr><td><a href="#filters-applied">Filters applied</a></td><td>A filter is on: its trigger is selected and the row ends with the count and Reset filters.</td></tr>
+<tr><td><a href="#no-views">No views</a></td><td>Fewer than two views: the format switch moves to the Search row.</td></tr>
+<tr><td><a href="#views-only">Views only</a></td><td>Nothing to search or filter, so the Search row goes.</td></tr>
+<tr><td><a href="#title-hidden">Title hidden</a></td><td>One Section and no actions: hide the title and start at the header rows.</td></tr>
+<tr><td><a href="#loading">Loading</a></td><td>Skeleton shapes hold each control at its real size and position.</td></tr>
+<tr><td><a href="#many-filters">Many filters</a></td><td>Four or more categories, in one Filter menu after Search.</td></tr>
+<tr><td><a href="#folded-filters">Folded filters</a></td><td>Triggers that do not fit beside Search fold into one Filter button.</td></tr>
+<tr><td><a href="#rows-selected">Rows selected</a></td><td>The Dynamic table’s head row becomes the bulk bar. Which actions go in the bar, and their words, are the Common actions pattern.</td></tr>
+<tr><td><a href="#narrow">Narrow</a></td><td>At 600 wide, the Primary is icon-only, views scroll and the filters fold.</td></tr>
+<tr><td><a href="#subsection">Subsection</a></td><td>A part that needs its own title and primary. Nest a header once.</td></tr>
+</tbody>
+</DocsTable>
 
-<ComponentExample of={SectionStories.Full} title="Full" description="Use every row when the Section has actions, views, search and filters." />
+<ComponentExample of={SectionStories.Full} title="Full" />
 
-<ComponentExample of={SectionStories.FiltersApplied} title="Filters applied" description="Once a filter is on, its trigger is selected and the row ends with the count and Reset filters." />
+<ComponentExample of={SectionStories.FiltersApplied} title="Filters applied" />
 
-<ComponentExample of={SectionStories.NoViews} title="No views" description="With fewer than two views, the format switch moves to the Search row." />
+<ComponentExample of={SectionStories.NoViews} title="No views" />
 
-<ComponentExample of={SectionStories.ViewsOnly} title="Views only" description="With nothing to search or filter, the Search row goes." />
+<ComponentExample of={SectionStories.ViewsOnly} title="Views only" />
 
-<ComponentExample of={SectionStories.TitleHidden} title="Title hidden" description="With one Section and no actions, hide the title and start at the header rows." />
+<ComponentExample of={SectionStories.TitleHidden} title="Title hidden" />
 
-<ComponentExample of={SectionStories.LoadingFullHeader} title="Loading" description="While loading, skeleton shapes hold each control at its real size and position." />
+<ComponentExample of={SectionStories.LoadingFullHeader} title="Loading" />
 
-<ComponentExample of={SectionStories.ManyFilters} title="Many filters" description="With four or more categories, put one Filter menu after Search." />
+<ComponentExample of={SectionStories.ManyFilters} title="Many filters" />
 
-<ComponentExample of={SectionStories.WrappedFilters} title="Folded filters" description="When triggers do not fit beside Search, they fold into one Filter button." />
+<ComponentExample of={SectionStories.WrappedFilters} title="Folded filters" />
 
-<ComponentExample of={SectionStories.RowsSelected} title="Rows selected" description="While rows are selected, the Dynamic table's head row becomes the bulk bar. Which actions go in the bar, and their words, are the Common actions pattern." />
+<ComponentExample of={SectionStories.RowsSelected} title="Rows selected" />
 
-<ComponentExample of={SectionStories.Narrow} title="Narrow" description="At 600 wide, the Primary is icon-only, views scroll and the filters fold." />
+<ComponentExample of={SectionStories.Narrow} title="Narrow" />
 
-<ComponentExample of={SectionStories.Subsection} title="Subsection" description="Nest a header once when a part needs its own title and primary." />
+<ComponentExample of={SectionStories.Subsection} title="Subsection" />
 
 <ComponentExample of={SectionStories.SearchInHeader} title="Search" description={<>Use a collapsible compact <code>SearchField</code>, which grows left into a field.</>} />
 
@@ -184,7 +193,7 @@ Every real case of the header rows, a group at a time.
 
 <ComponentExample of={SectionStories.FilterSideAtStart} title="Filter side at the start" description="Use it when filtering is the main job. The tiers are the Filtering pattern." />
 
-<ComponentExample of={SectionStories.Detail} title="Detail" description="Use a detail to open an item in place, pushing the content below it down." />
+<ComponentExample of={SectionStories.Detail} title="Detail" />
 
 </div>
 
