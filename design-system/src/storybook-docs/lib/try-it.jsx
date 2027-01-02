@@ -6,7 +6,9 @@ import { isDocsView } from './docs-open-at-top.js';
 /**
  * Small wrappers that let a reader use a docs example whose component leaves the
  * next value to its caller. Each draws exactly its child until the reader presses,
- * and calls the child's own handler too, so a play can still watch it.
+ * and calls the child's own handler too, so a play can still watch it. A button
+ * that brings a thing back takes focus as it appears: the press that removed the
+ * thing would otherwise leave focus on the page.
  */
 
 const alsoCall = (own, then) => (...args) => {
@@ -28,7 +30,7 @@ Toggleable.propTypes = { children: PropTypes.element.isRequired };
 /** Something a reader can remove, with a way to bring it back. `on` names the handler that asks. */
 export const Removable = ({ on = 'onAfterRemoveAction', restore = 'Restore', children }) => {
     const [removed, setRemoved] = useState(false);
-    if (removed) return <Button text={restore} appearance="link" spacing="compact" onClick={() => setRemoved(false)} />;
+    if (removed) return <Button text={restore} appearance="link" spacing="compact" autoFocus onClick={() => setRemoved(false)} />;
     return cloneElement(children, { [on]: alsoCall(children.props[on], () => setRemoved(true)) });
 };
 
@@ -44,7 +46,7 @@ Removable.propTypes = {
  */
 export const Closable = ({ reopen = 'Show again', children }) => {
     const [open, setOpen] = useState(true);
-    if (!open) return <Button text={reopen} appearance="link" spacing="compact" onClick={() => setOpen(true)} />;
+    if (!open) return <Button text={reopen} appearance="link" spacing="compact" autoFocus onClick={() => setOpen(true)} />;
     return children(() => setOpen(false));
 };
 
@@ -57,7 +59,7 @@ Closable.propTypes = { reopen: PropTypes.string, children: PropTypes.func.isRequ
 export const LiveFileItem = ({ onRemove, onRetry, ...props }) => {
     const [removed, setRemoved] = useState(false);
     const [retried, setRetried] = useState(false);
-    if (removed) return <Button text={`Restore ${props.name}`} appearance="link" spacing="compact" onClick={() => setRemoved(false)} />;
+    if (removed) return <Button text={`Restore ${props.name}`} appearance="link" spacing="compact" autoFocus onClick={() => setRemoved(false)} />;
     const retrying = retried ? { status: 'uploading', progress: 0, error: undefined, removal: 'cancel' } : {};
     return (
         <FileItem

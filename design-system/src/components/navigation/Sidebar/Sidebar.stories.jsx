@@ -112,7 +112,7 @@ const Box = ({ children, height = 760 }) => {
                 style={{ height }}
             >
                 <div style={{ display: open ? 'contents' : 'none' }}>{children}</div>
-                {open ? null : <IconButton appearance="subtle" icon="angles-right" label="Open sidebar" onClick={() => setOpen(true)} />}
+                {open ? null : <IconButton appearance="subtle" icon="angles-right" label="Open sidebar" autoFocus onClick={() => setOpen(true)} />}
             </div>
         </CloseBox.Provider>
     );

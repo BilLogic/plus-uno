@@ -335,21 +335,26 @@ Dismiss.play = async ({ canvasElement }) => {
  */
 export const UndoTimer = () => {
     const [state, setState] = useState('timed');
+    // The button that starts the example again takes focus only after a press: a timer that runs out leaves focus where it is.
+    const [pressed, setPressed] = useState(false);
+    if (state === 'committed') {
+        return <Button text="Show again" appearance="link" spacing="compact" autoFocus={pressed} onClick={() => { setPressed(false); setState('timed'); }} />;
+    }
     return (
-        <FlagGroup containerPosition="static">
-            <Flag
-                title={state === 'restored' ? 'Session restored' : 'Session archived'}
-                timer={state === 'timed'}
-                open={state !== 'committed'}
-                delay={60000}
-                actions={state === 'timed' ? [{ text: 'Undo', onClick: () => setState('restored') }] : undefined}
-                onOpenChange={(open) => !open && setState((current) => (current === 'timed' ? 'committed' : current))}
-                data-testid="undo-flag"
-            />
-        </FlagGroup>
+        <div onClickCapture={() => setPressed(true)}>
+            <FlagGroup containerPosition="static">
+                <Flag
+                    title={state === 'restored' ? 'Session restored' : 'Session archived'}
+                    timer={state === 'timed'}
+                    delay={60000}
+                    actions={state === 'timed' ? [{ text: 'Undo', onClick: () => setState('restored') }] : undefined}
+                    onOpenChange={(open) => !open && setState('committed')}
+                    data-testid="undo-flag"
+                />
+            </FlagGroup>
+        </div>
     );
 };
-
 UndoTimer.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const flag = canvas.getByTestId('undo-flag');

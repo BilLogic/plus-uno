@@ -193,7 +193,7 @@ export const DetailsFrame = ({ editing: start = false, ...frame }) => {
             behind={(
                 <>
                     <SessionsBehind picked={open ? picked : -1} />
-                    {open ? null : <Button text="Open details" appearance="subtle" onClick={() => setOpen(true)} />}
+                    {open ? null : <Button text="Open details" appearance="subtle" autoFocus onClick={() => setOpen(true)} />}
                 </>
             )}
             panelOpen={open}
