@@ -2,7 +2,9 @@
 
 # Switch
 
-Switch — turns one setting on or off, and the change takes effect at once. Controlled with `checked` or uncontrolled with `defaultChecked`. Built on ui-sdk's Switch: a `role="switch"` button with a hidden checkbox beside it for form submission. Space switches it; Enter submits the form around it, as on a Checkbox. Extra attributes (`aria-label`, `aria-describedby`) go to the switch button.
+Switch — turns one setting on or off, and the change takes effect at once. Controlled with `checked` or uncontrolled with `defaultChecked`.
+
+Built on ui-sdk's Switch: a `role="switch"` button with a hidden checkbox beside it for form submission. Space switches it; Enter submits the form around it, as on a Checkbox. Extra attributes (`aria-label`, `aria-describedby`) go to the switch button.
 
 Also asked as: enable disable, on/off setting.
 

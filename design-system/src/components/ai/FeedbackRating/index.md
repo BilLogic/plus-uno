@@ -2,7 +2,13 @@
 
 # FeedbackRating
 
-`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: "What would have helped?" or "What is inaccurate?" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that shows a rating already sent says so with `defaultSent`, and nothing is asked again until another rating is pressed. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.
+`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate.
+
+THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer.
+
+A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: "What would have helped?" or "What is inaccurate?" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field.
+
+`onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that shows a rating already sent says so with `defaultSent`, and nothing is asked again until another rating is pressed. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.
 
 **Import:** `import { FeedbackRating } from '@/components';`
 

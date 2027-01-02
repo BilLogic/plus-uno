@@ -2,7 +2,11 @@
 
 # Page
 
-The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. When the control that holds focus goes away with its press (Try again, Reset filters, Save), the Page hands focus to what took its place. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.
+The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none.
+
+When the control that holds focus goes away with its press (Try again, Reset filters, Save), the Page hands focus to what took its place.
+
+A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.
 
 The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading.
 

@@ -2,7 +2,9 @@
 
 # Waterfall
 
-Waterfall: shows the steps of one run as bars on a shared time axis. Steps can nest into groups, run at the same time, and mark running or failed states with one roving keyboard Tab stop.
+Waterfall: shows the steps of one run as bars on a shared time axis.
+
+Steps can nest into groups, run at the same time, and mark running or failed states with one roving keyboard Tab stop.
 
 Also asked as: run steps, trace, step timing.
 

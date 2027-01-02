@@ -79,8 +79,10 @@ export const OneFloatingPanel = () => {
     return (
         <>
             <Section title="Upcoming sessions">
-                <Button text="Ana Ruiz · Thu 4:00 PM" onClick={() => setRow('Ana Ruiz · Thu 4:00 PM')} />
-                <Button text="Ben Okafor · Thu 5:00 PM" onClick={() => setRow('Ben Okafor · Thu 5:00 PM')} />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-md)' }}>
+                    <Button text="Ana Ruiz · Thu 4:00 PM" onClick={() => setRow('Ana Ruiz · Thu 4:00 PM')} />
+                    <Button text="Ben Okafor · Thu 5:00 PM" onClick={() => setRow('Ben Okafor · Thu 5:00 PM')} />
+                </div>
             </Section>
             <PanelOverlay open={row !== null} onOpenChange={(next) => next || setRow(null)} placement="end" label="Session details">
                 <DetailsPanel title={row} onClose={() => setRow(null)} />

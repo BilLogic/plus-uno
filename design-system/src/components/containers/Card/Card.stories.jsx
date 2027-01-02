@@ -10,8 +10,8 @@ import Card from './';
 import { CardJobs } from './CardCases.jsx';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
-import sessionSummaryLight from '@/assets/images/kit/session-summary-light.svg';
-import sessionSummaryDark from '@/assets/images/kit/session-summary-dark.svg';
+import cardArtLight from '@/assets/images/kit/card-art-light.svg';
+import cardArtDark from '@/assets/images/kit/card-art-dark.svg';
 import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { expectOnFirstLine, expectOnTextEdge } from '../../_internal/linePlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -45,7 +45,7 @@ const viewSession = <LinkButton text="View session" href="#view-session" appeara
 
 const imagePlaceholder = (ratio) => (
     <Image
-        src={sessionSummaryLight}
+        src={cardArtLight}
         alt={`Weekly tutoring session summary (${ratio})`}
     />
 );
@@ -372,7 +372,7 @@ export const ImageDarkVariant = {
             {['light', 'dark'].map((mode) => (
                 <div key={mode} data-color-mode={mode} data-testid={`card-${mode}`}>
                     <Card
-                        image={<Image src={sessionSummaryLight} srcDark={sessionSummaryDark} alt="Session summary" />}
+                        image={<Image src={cardArtLight} srcDark={cardArtDark} alt="Session summary" />}
                         imageRatio="16:9"
                         title="Session summary"
                         style={{ width: 'var(--card-min-width-md)' }}
@@ -438,7 +438,7 @@ export const ImageRatioDefault = {
 const placementStory = (imagePlacement, state = 'rest', imageSplit = '1/3') => ({
     render: () => (
         <Card surface="raised" imagePlacement={imagePlacement} imageSplit={imageSplit}
-            image={<Image alt="Session illustration" src={sessionSummaryLight}
+            image={<Image alt="Session illustration" src={cardArtLight}
                 />}
             title="Ana Ruiz" description="Lincoln Middle · Thu 4:00 PM" footer={viewSession}
             role="article" aria-label="Session summary" dragging={state === 'dragging'}
@@ -968,8 +968,8 @@ const headerActionKinds = {
 /** Pictures and marks that can lead a title, as an element beside the words. */
 const titleLeads = {
     tile: <Tile size={48} icon="book" label="Lesson" />,
-    photo: <Avatar src={sessionSummaryLight} name="Ana Ruiz" size={40} />,
-    image: <img src={sessionSummaryLight} alt="" style={{ width: 'var(--image-lg)', height: 'var(--image-lg)' }} />,
+    photo: <Avatar src={cardArtLight} name="Ana Ruiz" size={40} />,
+    image: <img src={cardArtLight} alt="" style={{ width: 'var(--image-lg)', height: 'var(--image-lg)' }} />,
     // A checkbox takes the first line of the words beside it, where the other leads take their middle.
     checkbox: <span style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', blockSize: '1lh' }}><input type="checkbox" aria-label="Pick" style={{ margin: 0 }} /></span>,
     skeleton: <Skeleton shape="rect" width={24} height={24} />,

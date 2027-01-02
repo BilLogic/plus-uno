@@ -8,6 +8,7 @@ import * as HeaderCombinationStories from './SectionHeaderCombinations.stories.j
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 import {
     ComponentExample,
+    ExampleSwitch,
     DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
@@ -160,9 +161,18 @@ This is a starting set, picked by what the Section holds.
 
 <ComponentExample of={SectionStories.Subsection} title="Subsection" description="Nest a header once when a part needs its own title and primary." />
 
-<ComponentExample of={HeaderCombinationStories.Catalog} title="Header combinations" description="Compare every real case: S1–S6 with several Sections, O1–O9 with one, and modifiers M1–M3." />
-
 <ComponentExample of={SectionStories.SearchInHeader} title="Search" description={<>Use a collapsible compact <code>SearchField</code>, which grows left into a field.</>} />
+
+### Header combinations
+
+Every real case of the header rows, a group at a time.
+
+<ExampleSwitch label="Header combinations">
+<ComponentExample of={HeaderCombinationStories.SeveralSections} title="Many Sections" description="With several Sections on a page, every Section shows its title (S1–S6)." />
+<ComponentExample of={HeaderCombinationStories.TitleHidden} title="No actions" description="One Section with no actions hides its title (O1–O5)." />
+<ComponentExample of={HeaderCombinationStories.WithActions} title="With actions" description="One Section with actions shows its title row, since actions live only there (O6–O9)." />
+<ComponentExample of={HeaderCombinationStories.Modifiers} title="Modifiers" description="Filtered, many filter categories and a narrow page (M1–M3)." />
+</ExampleSwitch>
 
 </div>
 

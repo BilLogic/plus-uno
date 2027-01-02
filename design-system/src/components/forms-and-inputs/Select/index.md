@@ -2,7 +2,14 @@
 
 # Select
 
-Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **`readTyped`** makes the typed text an answer, not only a search: Enter and leaving the field pick what it means, and a text it cannot read stays in the field with the reason under it. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into "+n" without focus. `displayMode="text"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle "Clear" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).
+Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`.
+
+- **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on.
+- **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself.
+- **`readTyped`** makes the typed text an answer, not only a search: Enter and leaving the field pick what it means, and a text it cannot read stays in the field with the reason under it.
+- **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not.
+- **`multiple`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into "+n" without focus. `displayMode="text"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word.
+- **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle "Clear" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).
 
 Also asked as: combobox, picklist, option list, async select.
 

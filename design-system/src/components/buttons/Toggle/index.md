@@ -2,7 +2,9 @@
 
 # Toggle
 
-Toggle: a button that stays pressed until it is pressed again, such as Bold or Pin. Controlled with `pressed` or uncontrolled with `defaultPressed`. Inside a `ToggleGroup`, give it a `value` and the group holds the state. Built on ui-sdk's Toggle and drawn as a Button: `aria-pressed` says whether it is pressed, and Enter or Space presses it.
+Toggle: a button that stays pressed until it is pressed again, such as Bold or Pin. Controlled with `pressed` or uncontrolled with `defaultPressed`. Inside a `ToggleGroup`, give it a `value` and the group holds the state.
+
+Built on ui-sdk's Toggle and drawn as a Button: `aria-pressed` says whether it is pressed, and Enter or Space presses it.
 
 Also asked as: pressed button, stays pressed, formatting button.
 

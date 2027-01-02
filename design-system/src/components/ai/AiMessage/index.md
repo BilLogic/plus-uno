@@ -2,7 +2,13 @@
 
 # AiMessage
 
-An assistant reply, marked as AI by the small AI icon at its start (named "AI" for assistive technology), so no answer reads as a person's. Text is Markdown: paragraphs, lists, headings, code, bold, italic and links. The content is `text`, or `parts` when a reply mixes text with other content: a part is `{ type: 'text', text }` or any other `{ type, ... }`, which `renderPart` draws. - `status="complete"` is a finished message. - `status="streaming"` is text still arriving: a caret follows the last character and the message is marked busy for assistive technology. - `status="thinking"` is before any text exists: the AI icon pulses beside the status line "AI is writing". `sources` lists what a finished answer read, folded under the message behind one toggle: the answer links what it names in its own text, so the list is there to check, not to read. `onFeedback` puts thumbs up and down under a finished answer; `feedback` holds the rating when the page owns it.
+An assistant reply, marked as AI by the small AI icon at its start (named "AI" for assistive technology), so no answer reads as a person's. Text is Markdown: paragraphs, lists, headings, code, bold, italic and links. The content is `text`, or `parts` when a reply mixes text with other content: a part is `{ type: 'text', text }` or any other `{ type, ... }`, which `renderPart` draws.
+
+- `status="complete"` is a finished message.
+- `status="streaming"` is text still arriving: a caret follows the last character and the message is marked busy for assistive technology.
+- `status="thinking"` is before any text exists: the AI icon pulses beside the status line "AI is writing".
+
+`sources` lists what a finished answer read, folded under the message behind one toggle: the answer links what it names in its own text, so the list is there to check, not to read. `onFeedback` puts thumbs up and down under a finished answer; `feedback` holds the rating when the page owns it.
 
 **Import:** `import { AiMessage } from '@/components';`
 

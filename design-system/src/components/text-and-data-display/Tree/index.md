@@ -2,7 +2,9 @@
 
 # Tree
 
-Tree: a list where items open to show the items inside them. Supports single selection or branch-cascading checkboxes, full keyboard navigation on one roving Tab stop, and async child loading.
+Tree: a list where items open to show the items inside them.
+
+Supports single selection or branch-cascading checkboxes, full keyboard navigation on one roving Tab stop, and async child loading.
 
 **Import:** `import { Tree } from '@/components';`
 

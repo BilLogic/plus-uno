@@ -2,7 +2,9 @@
 
 # SettingRow
 
-SettingRow — puts a setting's name and one-line description at the start and its control (`Switch`, compact `Select`, or `Button`) at the end, top-aligned to the label. Any `status` (`StatusTag`) sits beside the label so the end slot holds only the action. The row's `label` names `control` through `aria-labelledby`; controls that carry their own visible action text (such as a `Disconnect` `Button`) combine their own id with the row label id so both the action and the setting name are announced.
+SettingRow — puts a setting's name and one-line description at the start and its control (`Switch`, compact `Select`, or `Button`) at the end, top-aligned to the label.
+
+Any `status` (`StatusTag`) sits beside the label so the end slot holds only the action. The row's `label` names `control` through `aria-labelledby`; controls that carry their own visible action text (such as a `Disconnect` `Button`) combine their own id with the row label id so both the action and the setting name are announced.
 
 **Import:** `import { SettingRow } from '@/components';`
 

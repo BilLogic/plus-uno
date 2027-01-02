@@ -2,7 +2,9 @@
 
 # SegmentedControl
 
-Segmented control: switches how the same content is shown (Table / Cards, Day / Week / Month, Form / Code). Exactly one segment is selected and the view changes at once, with no apply step. Built on ui-sdk's SegmentedControl: a `radiogroup` of `radio` segments with one tab stop. An arrow key selects the next segment as it moves there, and wraps at the ends.
+Segmented control: switches how the same content is shown (Table / Cards, Day / Week / Month, Form / Code). Exactly one segment is selected and the view changes at once, with no apply step.
+
+Built on ui-sdk's SegmentedControl: a `radiogroup` of `radio` segments with one tab stop. An arrow key selects the next segment as it moves there, and wraps at the ends.
 
 **Import:** `import { SegmentedControl } from '@/components';`
 

@@ -2,7 +2,9 @@
 
 # Field
 
-`Field` -- the label, caption and error every PLUS field draws, around a control PLUS has no field for, such as a list that stays open or a picker of your own. `TextField`, `Select` and the rest already draw theirs. The one child gets `id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`, `aria-required` and `disabled`. A function child is called with the same, to put them on the right element.
+`Field` -- the label, caption and error every PLUS field draws, around a control PLUS has no field for, such as a list that stays open or a picker of your own. `TextField`, `Select` and the rest already draw theirs.
+
+The one child gets `id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`, `aria-required` and `disabled`. A function child is called with the same, to put them on the right element.
 
 Also asked as: label wrapper, error message.
 

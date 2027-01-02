@@ -2,7 +2,13 @@
 
 # Icon
 
-One Font Awesome Free glyph, drawn from its name. - **name** is a Free name: regular where Free has a regular weight, solid where it does not. A name that carries its family (`fa-brands fa-slack`) is kept. - **iconStyle** is `regular` or `solid`. Unset, the glyph is regular where Free has a regular and solid where it does not; `regular` falls back to solid the same way. `solid` always draws solid. A name that carries its family ignores it. - **size** is 12 or 16, each bound to its icon size token. Without it the glyph is 16 (`--icon-md`), or the size the component around it sets. - **color** is an icon color role. Without it the glyph takes the color around it. - **label** names the icon for assistive technology. Without it the icon is hidden, so the words beside it carry the meaning.
+One Font Awesome Free glyph, drawn from its name.
+
+- **name** is a Free name: regular where Free has a regular weight, solid where it does not. A name that carries its family (`fa-brands fa-slack`) is kept.
+- **iconStyle** is `regular` or `solid`. Unset, the glyph is regular where Free has a regular and solid where it does not; `regular` falls back to solid the same way. `solid` always draws solid. A name that carries its family ignores it.
+- **size** is 12 or 16, each bound to its icon size token. Without it the glyph is 16 (`--icon-md`), or the size the component around it sets.
+- **color** is an icon color role. Without it the glyph takes the color around it.
+- **label** names the icon for assistive technology. Without it the icon is hidden, so the words beside it carry the meaning.
 
 **Import:** `import { Icon } from '@/components';`
 

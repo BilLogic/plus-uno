@@ -103,6 +103,8 @@ it.each(Object.keys(OPTIONS))('filters by what is chosen in the %s menu', async 
         const onFilterChange = vi.fn();
         render(<TutorsPageBody tutors={TUTORS} view="all-tutors" onFilterChange={onFilterChange} />);
         fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${LABELS[key]}: All$`) }));
+        // A screen reader names the open list, not only its button.
+        expect(await screen.findByRole('listbox', { name: LABELS[key] })).toBeTruthy();
         fireEvent.click(await screen.findByRole('option', { name: label }));
         expect(onFilterChange, label).toHaveBeenLastCalledWith({ ...ALL_FILTERS, [key]: value });
         cleanup();

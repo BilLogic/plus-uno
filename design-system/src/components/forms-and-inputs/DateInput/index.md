@@ -2,7 +2,9 @@
 
 # DateInput
 
-DateInput — a date typed one part at a time (month, day, year, in the order the locale writes them), for a date a person knows by heart, such as a birthday. There is no calendar; to choose a day by looking at a month, use `DatePicker`. ui-sdk's DateInput in a PLUS field. The value is an ISO date, `2026-11-02`, or with a time `granularity` a local date and time, `2026-11-02T14:30`.
+DateInput — a date typed one part at a time (month, day, year, in the order the locale writes them), for a date a person knows by heart, such as a birthday. There is no calendar; to choose a day by looking at a month, use `DatePicker`.
+
+ui-sdk's DateInput in a PLUS field. The value is an ISO date, `2026-11-02`, or with a time `granularity` a local date and time, `2026-11-02T14:30`.
 
 Also asked as: typed date, segmented date, birthday field.
 

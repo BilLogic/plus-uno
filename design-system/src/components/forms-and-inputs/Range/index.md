@@ -2,7 +2,13 @@
 
 # Range
 
-Range — slider over a numeric span. A range input carries its value, never its meaning: "49" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away. A `value` of two numbers draws two handles that stop at each other; the label then names the pair and `thumbLabels` name the handles. Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.
+Range — slider over a numeric span.
+
+A range input carries its value, never its meaning: "49" says nothing about what is being set. `label` is the only thing that names it, so it takes the same pair as `Input` — `label` for the text, `showLabel={false}` to hide that text without taking the name away.
+
+A `value` of two numbers draws two handles that stop at each other; the label then names the pair and `thumbLabels` name the handles.
+
+Built on ui-sdk's Slider, wrapped in `FieldFrame` (A7) for the disabled color. The focusable control is the native range input inside the thumb, so the name and the description go to `SliderThumb`, which puts them on it.
 
 Also asked as: slider, range slider, two-handle slider, trim handles.
 

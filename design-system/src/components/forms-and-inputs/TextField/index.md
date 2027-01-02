@@ -2,7 +2,11 @@
 
 # TextField
 
-Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing="compact"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance="subtle"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type="number"` renders ui-sdk's NumberInput with minus/plus IconButton steppers (hidden when read-only). `type="password"` renders ui-sdk's PasswordInput with a Show password toggle button.
+Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing="compact"`.
+
+Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance="subtle"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`.
+
+`type="number"` renders ui-sdk's NumberInput with minus/plus IconButton steppers (hidden when read-only). `type="password"` renders ui-sdk's PasswordInput with a Show password toggle button.
 
 Also asked as: search box, single-line, text box.
 

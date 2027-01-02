@@ -2,7 +2,9 @@
 
 # FileItem
 
-`FileItem` — one 56px row representing a file or a folder in a `FileUpload` list or as a standalone attachment on a note, comment or message. Anatomy (`start`, `label`, `description`, `end`) is structured for reuse: a 32px lead slot holding a Tile for the kind of item, or a bare status icon or ring, middle-truncated name with a full-name tooltip, one status/meta line, and at most one removal control (preceded by Retry on `error`).
+`FileItem` — one 56px row representing a file or a folder in a `FileUpload` list or as a standalone attachment on a note, comment or message.
+
+Anatomy (`start`, `label`, `description`, `end`) is structured for reuse: a 32px lead slot holding a Tile for the kind of item, or a bare status icon or ring, middle-truncated name with a full-name tooltip, one status/meta line, and at most one removal control (preceded by Retry on `error`).
 
 **Import:** `import { FileItem } from '@/components';`
 

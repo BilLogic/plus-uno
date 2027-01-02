@@ -26,6 +26,10 @@ import {
   PARTNER_MARK_BOX,
   partnerMarkNodes,
 } from '../design-system/src/storybook-docs/illustrations/partner-mark-scene.js';
+import {
+  CARD_ART_BOX,
+  cardArtNodes,
+} from '../design-system/src/storybook-docs/illustrations/card-art-scene.js';
 import { isEntry, main } from './lib/findings.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,6 +47,12 @@ const KIT_ART_SCENES = [
     source: 'design-system/src/storybook-docs/illustrations/partner-mark-scene.js',
     box: PARTNER_MARK_BOX,
     nodes: partnerMarkNodes,
+  },
+  {
+    name: 'card-art',
+    source: 'design-system/src/storybook-docs/illustrations/card-art-scene.js',
+    box: CARD_ART_BOX,
+    nodes: cardArtNodes,
   },
 ];
 

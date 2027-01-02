@@ -2,7 +2,11 @@
 
 # NotificationItem
 
-`NotificationItem` — one row for an update that arrived over time, shared by the Inbox, a Home card and a full notifications page. The whole row is a single link (`href`). When `unread` is true, the row shows the selected fill and an unread dot paired with the visually hidden word "Unread" so assistive technology announces it. When `onMarkRead` is also passed, a compact "Mark as read" `IconButton` sits as a sibling of the link over the trailing slot. It takes the dot's place on hover and keyboard focus. A touch doesn't bring it up: a touched row keeps its dot. While it isn't showing it takes no press, so a press there opens the update. Anatomy (`__start`, `__body` [`__label`, `__description`], `__end`) matches `FileItem` and `SettingRow` so all three can lift onto a shared row base.
+`NotificationItem` — one row for an update that arrived over time, shared by the Inbox, a Home card and a full notifications page.
+
+The whole row is a single link (`href`). When `unread` is true, the row shows the selected fill and an unread dot paired with the visually hidden word "Unread" so assistive technology announces it. When `onMarkRead` is also passed, a compact "Mark as read" `IconButton` sits as a sibling of the link over the trailing slot. It takes the dot's place on hover and keyboard focus. A touch doesn't bring it up: a touched row keeps its dot. While it isn't showing it takes no press, so a press there opens the update.
+
+Anatomy (`__start`, `__body` [`__label`, `__description`], `__end`) matches `FileItem` and `SettingRow` so all three can lift onto a shared row base.
 
 **Import:** `import { NotificationItem } from '@/components';`
 

@@ -275,6 +275,8 @@ const FlagsTable = ({
     const select = (key, value, options) => (trigger) => (
         <PopupSelect
             id={`${id}-${key}`}
+            // Names the open list; `status` is drawn as the View select.
+            label={key === 'status' ? 'View' : `${key[0].toUpperCase()}${key.slice(1)}`}
             trigger={trigger}
             value={value}
             options={options}

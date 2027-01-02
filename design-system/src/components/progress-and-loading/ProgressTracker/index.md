@@ -2,7 +2,9 @@
 
 # ProgressTracker
 
-The steps of a journey, each done, current or upcoming. When `onValueChange` is given or any non-`disabled`, non-current item has `href` or `onClick`, every step renders inside a roving-focus trigger so one Tab stop enters the tracker and arrow keys move between steps; steps that cannot open stay focusable with `aria-disabled="true"`. Otherwise every step renders as plain text with no Tab stop. `status` alone drives how a step looks. Every done step's check is named "Completed". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.
+The steps of a journey, each done, current or upcoming.
+
+When `onValueChange` is given or any non-`disabled`, non-current item has `href` or `onClick`, every step renders inside a roving-focus trigger so one Tab stop enters the tracker and arrow keys move between steps; steps that cannot open stay focusable with `aria-disabled="true"`. Otherwise every step renders as plain text with no Tab stop. `status` alone drives how a step looks. Every done step's check is named "Completed". A `visited-current` step is done and the one in view, as when a finished task is reviewed: the check on the selected ground, announced as completed and as the current step.
 
 Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 

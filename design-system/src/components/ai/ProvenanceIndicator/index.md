@@ -2,7 +2,13 @@
 
 # ProvenanceIndicator
 
-`ProvenanceIndicator` — who suggested an item, and what a supervisor did with it. - **source** is `ai`, `research-team` or `supervisor`. The AI is a plain Tag led by the generate icon, a Research-team suggestion is a team Tag and a supervisor's is a person Tag. - **decision** is `none`, `approved` or `edited`. An approved or edited item keeps its source and gains a note beside it. A supervisor's own suggestion never carries one: nobody approves their own words. - **name** replaces "Research team" or "Supervisor" with the team's or the person's own name, and is ignored for the AI. The visible label is short ("AI"); the words assistive technology hears are the full "Suggested by AI". The source stays after a decision, so an edit never erases where an item came from.
+`ProvenanceIndicator` — who suggested an item, and what a supervisor did with it.
+
+- **source** is `ai`, `research-team` or `supervisor`. The AI is a plain Tag led by the generate icon, a Research-team suggestion is a team Tag and a supervisor's is a person Tag.
+- **decision** is `none`, `approved` or `edited`. An approved or edited item keeps its source and gains a note beside it. A supervisor's own suggestion never carries one: nobody approves their own words.
+- **name** replaces "Research team" or "Supervisor" with the team's or the person's own name, and is ignored for the AI.
+
+The visible label is short ("AI"); the words assistive technology hears are the full "Suggested by AI". The source stays after a decision, so an edit never erases where an item came from.
 
 **Import:** `import { ProvenanceIndicator } from '@/components';`
 

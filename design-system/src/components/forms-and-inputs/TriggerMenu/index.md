@@ -2,7 +2,9 @@
 
 # TriggerMenu
 
-`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. An agent reads the names on each character and calls `mention(char, name)`. Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.
+`TriggerMenu` -- a list that opens as a person types a character, such as `@` for people or `#` for sessions, in any PLUS text field. Focus stays in the field; a pick writes into the text. An agent reads the names on each character and calls `mention(char, name)`.
+
+Wrap one `TextArea` or `TextField`. Writing to the AI already has this: `PromptInput` with `mentions` and `skills`.
 
 Also asked as: mention menu, slash command menu.
 

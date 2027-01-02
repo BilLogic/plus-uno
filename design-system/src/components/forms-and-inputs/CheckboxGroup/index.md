@@ -2,7 +2,9 @@
 
 # CheckboxGroup
 
-CheckboxGroup — one question and its checkbox answers, any number of which may be chosen. Built on ui-sdk's `CheckboxGroup` rendered as `Fieldset`: a `<fieldset>` named by `legend`, stacked or inline (wrapping 224px tiles when `appearance` is `tile`), with an array `value`, `onValueChange(nextArray, details)`, and one group `error` announced via `Fieldset`. `disabled` on the group overrides every `Checkbox`'s own.
+CheckboxGroup — one question and its checkbox answers, any number of which may be chosen.
+
+Built on ui-sdk's `CheckboxGroup` rendered as `Fieldset`: a `<fieldset>` named by `legend`, stacked or inline (wrapping 224px tiles when `appearance` is `tile`), with an array `value`, `onValueChange(nextArray, details)`, and one group `error` announced via `Fieldset`. `disabled` on the group overrides every `Checkbox`'s own.
 
 **Import:** `import { CheckboxGroup } from '@/components';`
 

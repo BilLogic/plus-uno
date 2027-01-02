@@ -2,7 +2,11 @@
 
 # EvidenceBlock
 
-`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken block titled "Evidence". - **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, "Show conversation around it", that opens the `before` and `after` lines around them ("Hide conversation around it" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button. - **chart** holds a chart passed as `children`, for a point that compares things. - **recording** adds a link to the recording at the span: "Open recording at 9:09" for an excerpt, "Open recording" for a chart. The address carries the span as `#t=start,end`.
+`EvidenceBlock` — what a proposal rests on, close enough to check without opening another page: a sunken block titled "Evidence".
+
+- **excerpt** (the default) shows `lines`, the claim line highlighted, and a link button, "Show conversation around it", that opens the `before` and `after` lines around them ("Hide conversation around it" closes them again, and `aria-expanded` follows). Without surrounding lines there is no button.
+- **chart** holds a chart passed as `children`, for a point that compares things.
+- **recording** adds a link to the recording at the span: "Open recording at 9:09" for an excerpt, "Open recording" for a chart. The address carries the span as `#t=start,end`.
 
 **Import:** `import { EvidenceBlock } from '@/components';`
 

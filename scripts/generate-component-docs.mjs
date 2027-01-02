@@ -35,6 +35,7 @@ import { readBarrel } from './lib/ds-facts.mjs';
 import { DS_GLOSSARY, aliasInputs, searchAliases } from './lib/ds-vocabulary.mjs';
 import { buildComponentsManifest, serializeManifest, withPassedProps } from './lib/agent-manifests.mjs';
 import { forwardedProps } from './lib/ds-placements.mjs';
+import { jsdocFor, jsdocLines } from './lib/jsdoc.mjs';
 import { behaviorOf } from './lib/component-behavior.mjs';
 import { helperSources } from './lib/component-helpers.mjs';
 import { AGENT_ROOT } from './agent-views-paths.js';
@@ -85,35 +86,6 @@ const fail = (msg) => {
 };
 
 /* ------------------------------------------------------------------ parsing */
-
-/** The lines of the JSDoc block immediately above `export const <Name> =` / `const <Name> =`, tags included. */
-function jsdocLines(source, name) {
-  const decl = new RegExp(`(?:export\\s+)?(?:const\\s+${name}\\s*=|function\\s+${name}\\s*\\()`, 'g');
-  let declIndex = -1;
-  for (const m of source.matchAll(decl)) declIndex = m.index;
-  if (declIndex === -1) return [];
-
-  // nearest preceding /** ... */, and only if nothing but whitespace separates them
-  const before = source.slice(0, declIndex);
-  const close = before.lastIndexOf('*/');
-  if (close === -1 || before.slice(close + 2).trim() !== '') return [];
-  const open = before.lastIndexOf('/**', close);
-  if (open === -1) return [];
-
-  return before
-    .slice(open + 3, close)
-    .split('\n')
-    .map((l) => l.replace(/^\s*\*\s?/, '').trim())
-    .filter(Boolean);
-}
-
-/** What that block says about the component, its tags left out. */
-function jsdocFor(source, name) {
-  const lines = jsdocLines(source, name).filter((l) => !l.startsWith('@'));
-  // A first line that is only a title ("<Name> Component") is not a description; one that goes on ("<Name>: a …", "<Name> — …") is.
-  if (lines[0] && new RegExp(`^${name}\\b`, 'i').test(lines[0]) && !new RegExp(`^${name}\\s*[:—–-]\\s`, 'i').test(lines[0]) && lines.length > 1) lines.shift();
-  return lines.join(' ').trim();
-}
 
 /**
  * The component this one says it takes the props of: `@passes-props-to Frame`.

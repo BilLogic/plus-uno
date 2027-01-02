@@ -2,7 +2,16 @@
 
 # AiNoteCleanup
 
-`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change. THREE STATES, set by `status`: - **idle**: a TextArea with "Tidy up" inside it. With nothing written there is no Tidy up. - **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, "Reading your note" then "Fixing wording only". - **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers "Undo all" and "Keep all". Mod and Z takes back the last Keep or Undo while changes are left, and Mod, Shift and Z makes it again. `segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. When it returns a promise that rejects, every change can be decided again. Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.
+`AiNoteCleanup` — a note field the AI can tidy. It fixes wording only, and the person keeps or undoes each change.
+
+THREE STATES, set by `status`:
+- **idle**: a TextArea with "Tidy up" inside it. With nothing written there is no Tidy up.
+- **working**: the Generative border turns, light sweeps the field, and two steps are named in turn, "Reading your note" then "Fixing wording only".
+- **review**: each change is tinted in place. Hover one, or press Enter on it, to see what it was, then Keep or Undo it; the field counts what is left and offers "Undo all" and "Keep all". Mod and Z takes back the last Keep or Undo while changes are left, and Mod, Shift and Z makes it again.
+
+`segments` is the tidied note in order: plain strings, and changes as `{ id, from, to }`. When the last change is decided, `onResolve` gets the note as it now reads and the page goes back to `idle` with it. When it returns a promise that rejects, every change can be decided again.
+
+Focus that is inside the component stays inside: on the note while it works, on the first change when the review arrives, on the next change after Keep or Undo, and on the note once all are decided. Focus elsewhere is left alone. One status line announces the step, the changes left and the finish.
 
 **Import:** `import { AiNoteCleanup } from '@/components';`
 
