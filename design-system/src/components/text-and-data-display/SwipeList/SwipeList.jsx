@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import Button from '@/components/buttons/Button';
 import { useDisabled } from '@/lib/disabled';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import { swipeList } from './swipeListBehavior';
 import './SwipeList.scss';
 
@@ -51,6 +52,11 @@ const SwipeList = ({
     });
     const { api } = handle;
 
+    // A row that an action takes away hands focus to the next row, not to its
+    // action, so that a second press of Enter does not run on another row.
+    const listRef = useRef(null);
+    useFocusRecovery(listRef, { items: '.plus-swipe-list__row', onto: (row) => row });
+
     const list = usePart(handle, 'root', {}, {
         ref: groupRef,
         className: 'plus-swipe-list__list',
@@ -82,7 +88,7 @@ const SwipeList = ({
     });
 
     return (
-        <div className={['plus-swipe-list', className].filter(Boolean).join(' ')} {...props}>
+        <div ref={listRef} className={['plus-swipe-list', className].filter(Boolean).join(' ')} {...props}>
             {list}
         </div>
     );
