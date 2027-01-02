@@ -268,7 +268,7 @@ describe('Select, multiple', () => {
         const said = screen.getAllByText('You can pick up to 1');
         expect(said).toHaveLength(2);
         expect(said.filter((node) => node.closest('[role="listbox"], .plus-listbox'))).toHaveLength(1);
-        expect(field('Schools')).toHaveAccessibleDescription('You can pick up to 1');
+        expect(field('Schools')).toHaveAccessibleDescription('You can pick up to 1 Press Delete to clear.');
         await user.click(option('South High'));
         expect(onChange).toHaveBeenCalledTimes(1);
     });

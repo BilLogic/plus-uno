@@ -34,13 +34,16 @@ const setup = (props) => {
     return { user: userEvent.setup(), onValueChange };
 };
 
+/** What a field with something to clear says after its own description. */
+const CLEAR_HINT = 'Press Delete to clear.';
+
 describe.each([['two', TWO], ['five', FIVE]])('Select, %s picks as text in a field you type in', (_, picks) => {
     const all = textOf(picks);
 
     it('shows them at rest, as the field you only pick from does', () => {
         setup({ defaultValue: picks });
         expect(field()).toHaveValue(all);
-        expect(field()).not.toHaveAccessibleDescription();
+        expect(field()).toHaveAccessibleDescription(CLEAR_HINT);
     });
 
     it('hides them behind the typed word, and still tells a screen reader', async () => {
@@ -50,7 +53,7 @@ describe.each([['two', TWO], ['five', FIVE]])('Select, %s picks as text in a fie
         await user.keyboard('oak');
         expect(field()).toHaveValue('oak');
         expect(field().selectionStart).toBe(3);
-        expect(field()).toHaveAccessibleDescription(`${all} Pick your sites`);
+        expect(field()).toHaveAccessibleDescription(`${all} Pick your sites ${CLEAR_HINT}`);
         expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual(['Oak Elementary']);
     });
 
@@ -74,7 +77,7 @@ describe.each([['two', TWO], ['five', FIVE]])('Select, %s picks as text in a fie
         await user.keyboard('oak');
         await user.keyboard(keys);
         await waitFor(() => expect(field()).toHaveValue(all));
-        expect(field()).not.toHaveAccessibleDescription();
+        expect(field()).toHaveAccessibleDescription(CLEAR_HINT);
         expect(onValueChange).not.toHaveBeenCalled();
     });
 
