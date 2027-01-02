@@ -27,8 +27,13 @@ export const axePath = () => {
   return createRequire(require.resolve('@storybook/addon-a11y/package.json')).resolve('axe-core/axe.min.js');
 };
 
-/** Runs in the page, after the axe script is added. */
-export const axeScript = () => `window.axe.run({ include: document.body, exclude: [['${THIRD_PARTY}'], ['${SHOWN_WRONG}']] }, { resultTypes: ['violations'], iframes: false })
+/**
+ * Runs in the page, after the axe script is added. A line still fading in reads as
+ * faint text, so every animation that ends is jumped to its end first, in the same
+ * turn as the scan.
+ */
+export const axeScript = () => `document.getAnimations().forEach((a) => { if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish(); });
+window.axe.run({ include: document.body, exclude: [['${THIRD_PARTY}'], ['${SHOWN_WRONG}']] }, { resultTypes: ['violations'], iframes: false })
   .then((res) => res.violations.flatMap((v) => v.nodes.map((n) => ({
     rule: v.id, impact: v.impact, target: n.target.join(' '), help: v.help,
   }))))`;
