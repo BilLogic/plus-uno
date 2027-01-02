@@ -18,7 +18,7 @@ import { EmptyTableBoxCase, EmptyType, FullPage, InCard, InPanel, InTable, SMALL
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/States/Empty (Empty.mdx).
-    title: 'Patterns/States/Empty/Examples',
+    title: 'Patterns/States/Empty examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

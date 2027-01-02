@@ -16,7 +16,7 @@ import SuggestionCard from './SuggestionCard.jsx';
  */
 export default {
     // A test harness and the AI suggests, you decide page's figures: `!dev` keeps it out of the sidebar. The page is AI UI/AI suggests, you decide.
-    title: 'AI UI/AI suggests, you decide/Suggestion card',
+    title: 'AI UI/AI suggests, you decide suggestion card',
     component: SuggestionCard,
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },

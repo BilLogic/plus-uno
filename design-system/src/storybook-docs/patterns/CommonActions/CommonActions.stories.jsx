@@ -42,7 +42,7 @@ import * as FullSizeCases from './CommonActionsCases.jsx';
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/Common actions (CommonActions.mdx).
-    title: 'Patterns/Common actions/Examples',
+    title: 'Patterns/Common actions examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

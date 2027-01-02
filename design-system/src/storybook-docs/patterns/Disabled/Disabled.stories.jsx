@@ -29,7 +29,7 @@ import {
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/States/Disabled (Disabled.mdx).
-    title: 'Patterns/States/Disabled/Examples',
+    title: 'Patterns/States/Disabled examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

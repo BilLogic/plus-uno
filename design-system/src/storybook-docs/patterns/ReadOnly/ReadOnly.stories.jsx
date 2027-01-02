@@ -18,7 +18,7 @@ import { CARD_STAGE, LongValue, OwnedForm, PlainText, ReadOnlyChoices, ReadOnlyF
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/States/Read-only (ReadOnly.mdx).
-    title: 'Patterns/States/Read-only/Examples',
+    title: 'Patterns/States/Read-only examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

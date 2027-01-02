@@ -24,7 +24,7 @@ import { expect } from 'storybook/test';
 import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 
 export default {
-    title: 'Patterns/Overview/Code examples',
+    title: 'Patterns/Overview code examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

@@ -24,7 +24,7 @@ import * as FullSizeCases from './ErrorsCases.jsx';
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/States/Errors (Errors.mdx).
-    title: 'Patterns/States/Errors/Examples',
+    title: 'Patterns/States/Errors examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

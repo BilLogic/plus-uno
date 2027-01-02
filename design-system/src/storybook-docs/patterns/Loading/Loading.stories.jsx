@@ -35,7 +35,7 @@ import {
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/States/Loading (Loading.mdx).
-    title: 'Patterns/States/Loading/Examples',
+    title: 'Patterns/States/Loading examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

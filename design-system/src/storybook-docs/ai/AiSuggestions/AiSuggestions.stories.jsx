@@ -18,7 +18,7 @@ import { AcceptEditDismiss, STAGE } from './aiSuggestionsDemo.jsx';
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is AI UI/AI suggests, you decide (AiSuggestions.mdx).
-    title: 'AI UI/AI suggests, you decide/Examples',
+    title: 'AI UI/AI suggests, you decide examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

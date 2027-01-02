@@ -48,22 +48,22 @@
         "Components/Tags/Tag/Tag|Remove … (plus-tag__remove)": {
           "count": 1
         },
-        "Patterns/Notifications/Examples|Dismiss … (plus-btn)": {
+        "Patterns/Notifications examples|Dismiss … (plus-btn)": {
           "count": 1
         },
-        "Patterns/Search/Examples|Reset … (plus-btn)": {
+        "Patterns/Search examples|Reset … (plus-btn)": {
           "count": 1
         },
-        "Patterns/States/Disabled/Examples|Add … (plus-section-message-action)": {
+        "Patterns/States/Disabled examples|Add … (plus-section-message-action)": {
           "count": 1
         },
-        "Patterns/States/Empty/Examples|Reset … (plus-btn)": {
+        "Patterns/States/Empty examples|Reset … (plus-btn)": {
           "count": 1
         },
-        "Patterns/States/Empty/Examples|Try … (plus-btn)": {
+        "Patterns/States/Empty examples|Try … (plus-btn)": {
           "count": 1
         },
-        "Patterns/States/Errors/Examples|Try … (plus-btn)": {
+        "Patterns/States/Errors examples|Try … (plus-btn)": {
           "count": 1
         }
       }

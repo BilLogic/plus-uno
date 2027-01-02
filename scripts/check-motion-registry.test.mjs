@@ -193,13 +193,13 @@ test('a container row of the same name does not satisfy a Patterns page', () => 
   assert.match(f[0].message, /Filtering/);
 });
 
-test('patternPages reads titles under Patterns/ and skips the Overview', () => {
+test('patternPages reads docs page titles under Patterns/, not the story files beside them, and skips the Overview', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pattern-pages-'));
   const dir = path.join(root, 'design-system/src/storybook-docs/patterns');
   fs.mkdirSync(path.join(dir, 'Filtering'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'Overview.mdx'), '<Meta title="Patterns/Overview" />');
   fs.writeFileSync(path.join(dir, 'Filtering/Filtering.mdx'), '<Meta title="Patterns/Filtering" />');
-  fs.writeFileSync(path.join(dir, 'Filtering/Filtering.stories.jsx'), "export default { title: 'Patterns/Filtering/Examples' };");
+  fs.writeFileSync(path.join(dir, 'Filtering/Filtering.stories.jsx'), "export default { title: 'Patterns/Filtering examples' };");
   assert.deepEqual(patternPages(root), ['Filtering']);
 });
 

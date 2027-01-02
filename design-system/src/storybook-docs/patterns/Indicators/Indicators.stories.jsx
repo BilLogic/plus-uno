@@ -31,7 +31,7 @@ import {
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/Indicators (Indicators.mdx).
-    title: 'Patterns/Indicators/Examples',
+    title: 'Patterns/Indicators examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

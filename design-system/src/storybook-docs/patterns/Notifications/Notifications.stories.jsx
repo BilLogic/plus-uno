@@ -38,7 +38,7 @@ import { INBOX_STAGE, InboxInSidebar } from '@/storybook-docs/lib/inbox-demo.jsx
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/Notifications (Notifications.mdx).
-    title: 'Patterns/Notifications/Examples',
+    title: 'Patterns/Notifications examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

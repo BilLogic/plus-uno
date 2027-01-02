@@ -88,10 +88,10 @@ const pageOfTitle = (title) => {
   return parts[0] === 'States' && parts.length > 1 ? parts[1] : parts[0];
 };
 
-/** Patterns pages by Storybook title (`Patterns/<Page>[/...]`, or `Patterns/States/<Page>[/...]` for the States group), the Overview excluded. */
+/** Patterns pages by their docs page title (`Patterns/<Page>`, or `Patterns/States/<Page>` for the States group), the Overview excluded. Story files sit beside a page, so their titles name none. */
 export function patternPages(repoRoot = REPO_ROOT) {
   const names = new Set();
-  for (const { text } of trackedSources(repoRoot, [PATTERNS_DIR], /\.(mdx|stories\.jsx?)$/)) {
+  for (const { text } of trackedSources(repoRoot, [PATTERNS_DIR], /\.mdx$/)) {
     for (const m of text.matchAll(/title[:=]\s*['"]Patterns\/([^'"]+)['"]/g)) {
       const parts = m[1].split('/');
       const page = pageOfTitle(m[1]);
