@@ -492,6 +492,8 @@ const Select = ({
     // While typing covers the picks, they describe the field, so a screen reader still has them.
     const picksId = typeable && picksAsText && !showsPicks ? `${fieldId}-picks` : undefined;
     const comboName = label || props['aria-label'] || props['aria-labelledby'] ? undefined : placeholder;
+    // The clear button is no tab stop (Delete clears from the field), so the field says so.
+    const clearHintId = canClear && hasValue && live ? `${fieldId}-clear-hint` : undefined;
 
     // ui-sdk sets the combobox role, `aria-expanded`, `aria-controls`, `aria-activedescendant` and
     // `aria-autocomplete` on the typed input and the picked trigger; only a read-only div needs its own.
@@ -504,7 +506,7 @@ const Select = ({
         'aria-required': required || undefined,
         ...tones.control,
         'aria-readonly': readOnly || undefined,
-        'aria-describedby': [picksId, describedBy].filter(Boolean).join(' ') || undefined,
+        'aria-describedby': [picksId, describedBy, clearHintId].filter(Boolean).join(' ') || undefined,
         onKeyDown: handleKeyDown,
     };
 
@@ -765,6 +767,7 @@ const Select = ({
                 {surface}
             </Root>
             {picksId && <span id={picksId} hidden>{valueText}</span>}
+            {clearHintId && <span id={clearHintId} hidden>Press Delete to clear.</span>}
         </div>
     );
 

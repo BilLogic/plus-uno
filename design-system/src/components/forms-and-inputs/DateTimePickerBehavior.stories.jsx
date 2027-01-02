@@ -198,7 +198,7 @@ TypedTimeIsSavedOrExplained.play = async ({ args, canvasElement }) => {
     await userEvent.click(time);
     await userEvent.keyboard('99:99{Enter}');
     await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Enter a time, like 2:30 PM'));
-    await expect(time).toHaveAccessibleDescription('Enter a time, like 2:30 PM');
+    await expect(time).toHaveAccessibleDescription('Enter a time, like 2:30 PM Press Delete to clear.');
     await expect(canvas.getByRole('combobox', { name: 'Session time Date' })).not.toHaveAttribute('aria-invalid', 'true');
     await expect(args.onChange).toHaveBeenCalledTimes(1);
 };

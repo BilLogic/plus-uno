@@ -736,7 +736,7 @@ ValidationTones.play = async ({ canvasElement }) => {
     const school = canvas.getByRole('combobox', { name: 'School' });
     await expect(boxOf('School')).toHaveClass('plus-field--valid');
     await expect(school).not.toHaveAttribute('aria-invalid');
-    await expect(school).toHaveAccessibleDescription('School saved');
+    await expect(school).toHaveAccessibleDescription('School saved Press Delete to clear.');
 
     const district = canvas.getByRole('combobox', { name: 'District' });
     await expect(boxOf('District')).toHaveClass('plus-field--invalid');
