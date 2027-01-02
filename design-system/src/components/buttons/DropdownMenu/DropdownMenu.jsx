@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { announce } from '@ui-sdk/core';
 import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu';
 import { useTriggerDisabled } from '@/lib/disabled';
 import { focusSuccessor } from '@/lib/focusSuccessor';
@@ -68,6 +69,12 @@ const DropdownMenu = ({
         onOpenChange: handleOpenChange,
     });
 
+    // `aria-busy` on the menu is not read out, so the wait is said.
+    const waiting = layer.open && Boolean(isLoading);
+    useEffect(() => {
+        if (waiting) announce('Loading options');
+    }, [waiting]);
+
     // ui-sdk names the content from its own trigger id; a trigger with an id of
     // its own has to be named by that id instead.
     const triggerId = trigger.props?.id;
@@ -114,8 +121,7 @@ const DropdownMenu = ({
                         </MenuGroup>
                     ) : isLoading ? (
                         // The spinner's own `role="status"` is hidden from the tree
-                        // rather than left in a menu; `aria-busy` above carries the
-                        // loading announcement.
+                        // rather than left in a menu; the words are announced above.
                         <div className="plus-dropdown-menu-loading" aria-hidden="true">
                             <Spinner size={16} label="" />
                             <span>Loading options</span>

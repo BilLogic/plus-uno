@@ -713,7 +713,7 @@ export const PicksAsText = {
             await userEvent.click(field);
             await userEvent.keyboard('oak');
             await expect(field).toHaveValue('oak');
-            await expect(field).toHaveAccessibleDescription(picks);
+            await expect(field).toHaveAccessibleDescription(`${picks} Press Delete to clear.`);
             await expect(heightOf(field)).toBe(height);
             await userEvent.keyboard('{Escape}');
             await waitFor(() => expect(field).toHaveValue(picks));
