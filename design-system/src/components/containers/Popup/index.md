@@ -94,13 +94,13 @@ It hugs the longest item. The width is set once, on open, so it holds still whil
 Do: The menu is at least as wide as its trigger, so their edges line up.
 Don't: A menu narrower than the trigger it hangs off: the edges no longer line up.
 
-### Cap a Popup at 4-col, and keep it a short aside. {#cap-a-popup-at-4-col-and-keep-it-a-short-aside}
+### Keep a Popup a short aside. {#keep-a-popup-a-short-aside}
 
 **Checked:** Review
 
-Move anything wider or longer to a Panel or a Modal. Inputs the person must finish, steps or a long scroll belong in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger.
+A Popup is 4-col wide at most. Move anything wider or longer to a Panel or a Modal. Inputs the person must finish, steps or a long scroll belong in a Modal. An auto-width Popup grows past `--popup-max-width` only to match a wider trigger.
 
-Do: A content Popup at 4-col, the cap, holding a short explanation.
+Do: A short explanation, read at a glance.
 Don't: A long read in a Popup: anything this long is a Panel or a Modal.
 
 ### Put fields the person must finish in a Modal. {#put-fields-the-person-must-finish-in-a-modal}

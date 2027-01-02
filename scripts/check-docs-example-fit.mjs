@@ -141,7 +141,7 @@ try {
   for (const width of WIDTHS) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     // The first width reads every page; the others only those that had something to measure.
-    const queue = width === WIDTHS[0] ? [...pages] : [...new Set(measurements.filter((m) => m.stages.length + m.dialogs.length + m.shadows.length).map((m) => m.id))];
+    const queue = width === WIDTHS[0] ? [...pages] : [...new Set(measurements.filter((m) => m.stages.length + m.dialogs.length + m.shadows.length + m.layers.length).map((m) => m.id))];
     const worker = async () => {
       let page = await context.newPage();
       for (let id = queue.shift(); id; id = queue.shift()) {
@@ -179,16 +179,16 @@ try {
 
 const count = (key) => measurements.reduce((n, m) => n + m[key].length, 0);
 const failures = [...unopened, ...exampleFitFailures(measurements)];
-console.log(`[docs-example-fit] ${pages.length} docs pages at ${WIDTHS.join(' and ')}: ${count('stages')} Dialog stages and ${count('shadows')} shadows measured`);
+console.log(`[docs-example-fit] ${pages.length} docs pages at ${WIDTHS.join(' and ')}: ${count('stages')} Dialog stages, ${count('shadows')} shadows and ${count('layers')} open layers measured`);
 if (failures.length) {
   console.error(`[docs-example-fit] ${failures.length} failing:\n${failures.map((f) => `  - ${f}`).join('\n')}`);
   process.exit(1);
 }
 // A pass over nothing is not a pass: the selectors have drifted from the docs' own.
-if (!filter && (!count('stages') || !count('shadows'))) {
-  console.error('[docs-example-fit] found no Dialog stage or no shadow to measure; the selectors no longer match the docs');
+if (!filter && (!count('stages') || !count('shadows') || !count('layers'))) {
+  console.error('[docs-example-fit] found no Dialog stage, shadow or open layer to measure; the selectors no longer match the docs');
   process.exit(1);
 }
-console.log('[docs-example-fit] all centered and whole');
+console.log('[docs-example-fit] all centered, whole and inside their pictures');
 // Said, not left to the event loop: the server's pipes would hold this process open after a pass.
 process.exit(0);

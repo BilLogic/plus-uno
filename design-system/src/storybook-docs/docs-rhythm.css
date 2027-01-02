@@ -604,6 +604,24 @@
     flex-direction: row !important;
 }
 
+/*
+ * A Do and Don't pair differs only in what it teaches. A stand-in page that draws its own
+ * frame came out a different height on each side: a popup stage drops the frame (unless its
+ * edge is the lesson), and a case surface fills its well.
+ */
+.sbdocs .sb-ds-dodont-card__well [data-popup-stage]:not([data-stage-framed]) {
+    border-color: transparent !important; /* the stage sets both inline */
+    background: transparent !important;
+}
+
+.sbdocs .sb-ds-dodont-card__example:has(> .docs-case-surface) {
+    align-self: stretch;
+}
+
+.sbdocs .sb-ds-dodont-card__example > .docs-case-surface {
+    flex: 1 0 auto;
+}
+
 /* A component example can be scrolled, and at its end the wheel goes on to the page. */
 .sbdocs [data-docs-example] * {
     overscroll-behavior: auto !important;
