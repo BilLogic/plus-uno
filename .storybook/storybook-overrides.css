@@ -383,6 +383,17 @@ a.sbdocs-a {
     color: var(--ds-link-pressed) !important;
 }
 
+/* A link among words is marked by more than its color (WCAG 1.4.1). */
+.sbdocs :is(p, li, td) > a:is(.sbdocs-a, [target="_top"]):not([class*="plus-"]) {
+    text-decoration: underline;
+}
+
+/* The props table's True/False switch: Storybook's grey for the unpicked word is 2.75:1. */
+.sbdocs .docblock-argstable label[aria-label] > input:checked + span,
+.sbdocs .docblock-argstable label[aria-label] > input:not(:checked) + span + span {
+    color: var(--ds-text-subtle) !important;
+}
+
 /* A component that renders its own action as a link keeps that action's
    color: the rule above would paint Spotlight's link actions in link blue. */
 .sbdocs a.plus-spotlight-action--primary {

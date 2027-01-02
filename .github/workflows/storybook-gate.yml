@@ -212,7 +212,8 @@ jobs:
 
       # >>> GENERATED (docs-example-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
       # Docs examples against their canvases: no lone Dialog off center or cut off,
-      # and no Do and Don't shadow ended in a straight line. Starts its own Storybook.
+      # and no Do and Don't shadow ended in a straight line. Each page also passes
+      # axe's serious rules, light and dark. Starts its own Storybook.
       - name: npm run check:docs-example-fit
         run: npm run check:docs-example-fit -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
       # <<< END GENERATED (docs-example-checks)
