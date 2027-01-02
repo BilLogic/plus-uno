@@ -389,7 +389,8 @@ a.sbdocs-a {
 }
 
 /* The props table's True/False switch: Storybook's grey for the unpicked word is 2.75:1. */
-.sbdocs .docblock-argstable label[aria-label] > span[aria-hidden="true"] {
+.sbdocs .docblock-argstable label[aria-label] > input:checked + span,
+.sbdocs .docblock-argstable label[aria-label] > input:not(:checked) + span + span {
     color: var(--ds-text-subtle) !important;
 }
 
