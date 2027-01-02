@@ -1,5 +1,6 @@
 /**
- * Every Google Fonts link that loads Google Sans Flex loads weight 500.
+ * Every entry page loads the fonts the type tokens name, and every Google Fonts
+ * link that loads Google Sans Flex loads weight 500.
  *
  * A button or tab label is `--body-default` at `--type-weight-medium` (500),
  * and the body family is Google Sans Flex. A weight the stylesheet never
@@ -51,6 +52,41 @@ test('weights reads a family out of a css2 URL', () => {
   const url = 'https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400..500&family=Google+Sans+Flex:opsz,wght,ROND@6..144,400..600,100&display=swap';
   assert.deepEqual(weights(url, 'Google\\+Sans\\+Flex'), [400, 500, 600]);
   assert.equal(weights(url, 'Open\\+Sans'), null);
+});
+
+/** The web font each `--type-family-*` token names first: what a page has to fetch. */
+export function tokenFamilies(scss) {
+  return [...new Set([...scss.matchAll(/--type-family-[a-z]+:\s*"([^"]+)"/g)].map((m) => m[1]))];
+}
+
+/** The token families none of these stylesheet URLs asks Google Fonts for. */
+export function unloaded(urls, families) {
+  return families.filter((family) => !urls.some((url) => new RegExp(`family=${family.replaceAll(' ', '\\+')}(?=[:&]|$)`).test(url)));
+}
+
+test('unloaded names a token family no link asks for', () => {
+  const old = 'https://fonts.googleapis.com/css2?family=Lato:wght@400&family=Merriweather+Sans:wght@400&display=swap';
+  assert.deepEqual(unloaded([old], ['Google Sans Flex']), ['Google Sans Flex']);
+  assert.deepEqual(unloaded(['https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400'], ['Google Sans Flex']), []);
+});
+
+// A page that asks for none of them falls back to system fonts and nothing
+// fails, so this starts from the pages rather than from the links.
+test('every entry page, the preview, the scaffold and the setup snippet load the token fonts', () => {
+  const families = tokenFamilies(fs.readFileSync(path.join(REPO_ROOT, 'design-system/src/tokens/_type.scss'), 'utf8'));
+  assert.ok(families.length >= 2, `only ${families.length} token families found`);
+  const entries = [
+    ...documents('prototypes', { root: REPO_ROOT, ext: ['.html'], skipDotDirs: false }).filter((file) => path.basename(file) === 'index.html'),
+    '.storybook/preview-head.html',
+    'design-system/README.md',
+    'skills/uno-prototype/scripts/scaffold-prototype.sh',
+  ];
+  const found = links(REPO_ROOT);
+  const failing = entries.flatMap((file) => {
+    const missing = unloaded(found.filter((link) => link.file === file).map(({ url }) => url), families);
+    return missing.length ? [`${file} does not load ${missing.join(', ')}`] : [];
+  });
+  assert.deepEqual(failing, []);
 });
 
 test('every link that loads Google Sans Flex loads 500, the medium weight', () => {
