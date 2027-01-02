@@ -332,6 +332,9 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
     }, []);
     const [marks, setMarks] = React.useState([]);
     const [boxWidth, setBoxWidth] = React.useState(0);
+    // The room above the figure for a marker over its top edge, and how often the reads have asked for it. Giving the room moves the figure under a popup that has not moved yet, which can clip the part that asked; taken back and given again without end, that freezes the page, so the third ask keeps it.
+    const [topRoom, setTopRoom] = React.useState(false);
+    const topAsks = React.useRef({ count: 0, last: false });
     React.useLayoutEffect(() => {
         const root = box.current;
         if (!root) return undefined;
@@ -408,7 +411,13 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                 });
                 return { part, candidates, head: headOf(found[i]) };
             });
-            setMarks(placeMarkers(placed, localWidth, docsZoom));
+            const next = placeMarkers(placed, localWidth, docsZoom);
+            setMarks(next);
+            const asks = topAsks.current;
+            const ask = next.some((m) => m?.side === 'top' || m?.markerTop < 0);
+            if (ask && !asks.last) asks.count += 1;
+            asks.last = ask;
+            setTopRoom(ask || asks.count > 2);
         };
         read();
         root.addEventListener('animationend', read);
@@ -446,7 +455,7 @@ export const LiveAnatomy = ({ width, live = false, scrollable = false, parts, ti
                 paddingInline: GUTTER,
                 // An outline draws just outside its part: room for it at the figure's own edges, which a scroll box would cut.
                 paddingBlockEnd: OUTLINE_ROOM,
-                paddingBlockStart: parts.some((p) => p.side === 'top') || marks.some((m) => m?.side === 'top' || m?.markerTop < 0) ? GUTTER : OUTLINE_ROOM,
+                paddingBlockStart: parts.some((p) => p.side === 'top') || topRoom ? GUTTER : OUTLINE_ROOM,
             }}
         >
             <div ref={holdBox} style={{ position: 'relative' }}>
