@@ -1249,7 +1249,8 @@ export const WORKFLOW_STEPS = [
     name: "npm run check:docs-example-fit",
     note: [
       "Docs examples against their canvases: no lone Dialog off center or cut off,",
-      "and no Do and Don't shadow ended in a straight line. Starts its own Storybook.",
+      "and no Do and Don't shadow ended in a straight line. Each page also passes",
+      "axe's serious rules, light and dark. Starts its own Storybook.",
     ],
     runs: ["check:docs-example-fit"],
     args: "--shard=${{ matrix.part }}/${{ strategy.job-total }}",

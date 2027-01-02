@@ -261,7 +261,7 @@ export const WithScope = {
 export const FocusedPanel = {
     name: 'Focused panel',
     args: { text: '' },
-    argTypes: { text: { control: 'inline-radio', options: ['', 'a', 'zzz'] } },
+    argTypes: { text: { control: { type: 'inline-radio', labels: { '': 'empty' } }, options: ['', 'a', 'zzz'] } },
     parameters: { controls: { include: ['text'] } },
     render: ({ text }) => <FocusedStudents text={text} holdFocus />,
     play: async ({ canvasElement }) => {
