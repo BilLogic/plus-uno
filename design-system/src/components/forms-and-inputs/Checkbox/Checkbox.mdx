@@ -30,6 +30,7 @@ export const figmaMeta = {
 };
 
 import * as ReportCardScreenStories from '../../../screens/toolkit/report-what-happened/ReportCard.stories.jsx';
+import { SKILL_TILES } from '@/storybook-docs/lib/tile-art.jsx';
 
 <Meta of={CheckboxStories} tags={['dev']} />
 
@@ -281,7 +282,7 @@ The appearance changes what surrounds the parts:
 Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists, and sets of five or more options, in `plain` or `card`.
 
 <DoDontPair
-    doExample={<FigureRow gap="lg"><Checkbox label="Mastering content" description="Concept fluency." appearance="tile" defaultChecked /><Checkbox label="Student advocacy" description="Self-advocacy skills." appearance="tile" /></FigureRow>}
+    doExample={<FigureRow gap="lg">{SKILL_TILES.slice(0, 2).map(({ value, ...skill }, i) => <Checkbox key={value} {...skill} appearance="tile" defaultChecked={i === 0} />)}</FigureRow>}
     doCaption="Use two described tiles, each with a checkbox, for one focal question."
     dontExample={<FigureRow gap="lg"><Checkbox label="Monday" appearance="tile" /><Checkbox label="Tuesday" appearance="tile" /><Checkbox label="Wednesday" appearance="tile" /></FigureRow>}
     dontCaption="Don't draw bare one-word options as tiles."

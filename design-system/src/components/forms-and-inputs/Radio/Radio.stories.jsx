@@ -9,6 +9,7 @@ import { expectChoiceReadOnly } from '@/storybook-docs/lib/field-states.js';
 import Radio from './Radio';
 import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { VIEW_TILES } from '@/storybook-docs/lib/tile-art.jsx';
 
 export default {
     title: 'Components/Forms and inputs/Radio/Radio',
@@ -457,35 +458,26 @@ Soft.play = async ({ canvasElement }) => {
 };
 
 export const Tile = () => {
-    const [value, setValue] = useState('one');
+    const [value, setValue] = useState('supervisor');
     return (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-lg)' }}>
-            <Radio
-                id="radio-tile-one"
-                name="radio-tile"
-                value="one"
-                label="One-on-one"
-                description="Work with one student."
-                appearance="tile"
-                checked={value === 'one'}
-                onCheckedChange={(next) => next && setValue('one')}
-            />
-            <Radio
-                id="radio-tile-group"
-                name="radio-tile"
-                value="group"
-                label="Small group"
-                description="Guide two to four students."
-                appearance="tile"
-                checked={value === 'group'}
-                onCheckedChange={(next) => next && setValue('group')}
-            />
+            {VIEW_TILES.map((view) => (
+                <Radio
+                    key={view.value}
+                    id={`radio-tile-${view.value}`}
+                    name="radio-tile"
+                    {...view}
+                    appearance="tile"
+                    checked={value === view.value}
+                    onCheckedChange={(next) => next && setValue(view.value)}
+                />
+            ))}
         </div>
     );
 };
 Tile.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const first = canvas.getByRole('radio', { name: 'One-on-one' });
+    const first = canvas.getByRole('radio', { name: 'Supervisor' });
     const tile = first.closest('.plus-choice-tile');
     await expect(px(getComputedStyle(tile).width)).toBe(224);
     await expect(px(getComputedStyle(tile).borderTopWidth)).toBe(2);

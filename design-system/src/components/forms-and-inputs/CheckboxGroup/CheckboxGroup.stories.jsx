@@ -5,6 +5,7 @@ import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.j
 import CheckboxGroup from './CheckboxGroup';
 import { groupArgTypes } from '@/lib/propGroups.js';
 import { LONG_SENTENCE, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { SKILL_QUESTION, SKILL_TILES } from '@/storybook-docs/lib/tile-art.jsx';
 
 export default {
     title: 'Components/Forms and inputs/Checkbox/Checkbox group',
@@ -270,14 +271,14 @@ Soft.play = async ({ canvasElement }) => {
 };
 
 export const Tiles = () => {
-    const [picked, setPicked] = useState(['mastering-content']);
+    const [picked, setPicked] = useState(['trust']);
     return (
         <CheckboxGroup
             name="cbg-tiles"
-            legend="Which training topics do you want next?"
+            legend={SKILL_QUESTION}
             appearance="tile"
             orientation="inline"
-            options={tileChoices}
+            options={SKILL_TILES}
             value={picked}
             onValueChange={setPicked}
         />
@@ -285,13 +286,13 @@ export const Tiles = () => {
 };
 Tiles.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const group = canvas.getByRole('group', { name: 'Which training topics do you want next?' });
+    const group = canvas.getByRole('group', { name: SKILL_QUESTION });
     const tiles = [...group.querySelectorAll('.plus-choice-tile')];
     await expect(tiles).toHaveLength(3);
     await expect(px(getComputedStyle(tiles[0]).width)).toBe(224);
 
     // Pick many: visible checkbox at the top end of the tile.
-    const firstBox = within(tiles[0]).getByRole('checkbox', { name: 'Mastering content' });
+    const firstBox = within(tiles[0]).getByRole('checkbox', { name: 'Building trust' });
     const tileRect = tiles[0].getBoundingClientRect();
     const boxRect = firstBox.getBoundingClientRect();
     await expect(boxRect.width).toBeGreaterThan(0);
@@ -300,7 +301,7 @@ Tiles.play = async ({ canvasElement }) => {
 
     // Clicking a second tile adds it to the selection.
     await userEvent.click(tiles[1]);
-    await expect(within(tiles[1]).getByRole('checkbox', { name: 'Student advocacy' })).toHaveAttribute('aria-checked', 'true');
+    await expect(within(tiles[1]).getByRole('checkbox', { name: 'Growth mindset' })).toHaveAttribute('aria-checked', 'true');
 };
 
 export const Unselected = {

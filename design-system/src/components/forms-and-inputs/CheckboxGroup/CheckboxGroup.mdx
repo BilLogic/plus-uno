@@ -5,6 +5,7 @@ import { CheckboxGroup } from '@/components';
 import * as CheckboxGroupStories from './CheckboxGroup.stories.jsx';
 import { ComponentExample, DocsInteractivePlayground, DocsTable, DoDontPair, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
+import { SKILL_QUESTION, SKILL_TILES } from '@/storybook-docs/lib/tile-art.jsx';
 
 export const figmaMeta = {
     "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -328,15 +329,7 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
 
 <DoDontPair
     doExample={
-        <CheckboxGroup
-            name="do-cbg-tile"
-            legend="Which areas do you want to practice?"
-            appearance="tile"
-            options={[
-                { value: 'content', label: 'Mastering content', description: 'Concept fluency.' },
-                { value: 'advocacy', label: 'Student advocacy', description: 'Self-advocacy skills.' },
-            ]}
-        />
+        <CheckboxGroup name="do-cbg-tile" legend={SKILL_QUESTION} appearance="tile" options={SKILL_TILES.slice(0, 2)} />
     }
     doCaption="Use tiles for two pictured options on one focal question."
     dontExample={
