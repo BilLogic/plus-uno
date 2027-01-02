@@ -13,6 +13,7 @@ import {
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
+import { VIEW_TILES } from '@/storybook-docs/lib/tile-art.jsx';
 
 export const figmaMeta = {
   "fileKey": "PHmUnivNcuL93FFbW41iQO",
@@ -265,7 +266,7 @@ In a choice flow, `soft` suits the majority selection type. The minority type ke
 Use `appearance="tile"` when a step asks one focal question with two to four options. Give every option a short `description`. Keep ordinary form lists, and five or more options, in `plain` or `card`.
 
 <DoDontPair
-    doExample={<FigureRow gap="lg"><Radio name="do-tile-r" label="One-on-one" value="a" description="One student." appearance="tile" defaultChecked /><Radio name="do-tile-r" label="Small group" value="b" description="Two to four students." appearance="tile" /></FigureRow>}
+    doExample={<FigureRow gap="sm">{VIEW_TILES.map((view, i) => <Radio key={view.value} name="do-tile-r" {...view} appearance="tile" defaultChecked={i === 0} />)}</FigureRow>}
     doCaption="Use tiles with descriptions for one focal question."
     dontExample={<FigureRow gap="lg"><Radio name="dont-tile-r" label="Daily" value="a" appearance="tile" /><Radio name="dont-tile-r" label="Weekly" value="b" appearance="tile" /><Radio name="dont-tile-r" label="Monthly" value="c" appearance="tile" /></FigureRow>}
     dontCaption="Don't draw bare one-word options as tiles."

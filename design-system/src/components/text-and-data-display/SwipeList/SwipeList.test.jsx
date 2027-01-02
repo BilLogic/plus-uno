@@ -46,4 +46,25 @@ describe('SwipeList', () => {
         expect(result).toMatchObject({ ok: true });
         expect(onAction).toHaveBeenCalledWith('a', 'archive');
     });
+
+    it('moves focus to the next row when an action takes the row away', async () => {
+        const Removing = () => {
+            const [left, setLeft] = React.useState(items);
+            return (
+                <SwipeList
+                    label="Inbox"
+                    items={left}
+                    endActions={endActions}
+                    onAction={(id) => setLeft((prev) => prev.filter((item) => item.id !== id))}
+                />
+            );
+        };
+        render(<Removing />);
+        const button = screen.getByRole('button', { name: 'Archive, Ana asked for help', hidden: true });
+        button.closest('[inert]')?.removeAttribute('inert');
+        act(() => button.focus());
+        fireEvent.click(button);
+        await waitFor(() => expect(rows()).toHaveLength(1));
+        await waitFor(() => expect(rows()[0]).toHaveFocus());
+    });
 });

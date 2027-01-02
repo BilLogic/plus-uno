@@ -125,10 +125,10 @@ const benchIn = (canvasElement) => {
 const OVERFLOWS = ['Tag group +n', 'Avatar group +n'];
 
 /** Presses, taps and types on each example in a disabled group, where none may open or change. */
-const tryEach = (names) => async ({ canvasElement }) => {
+const tryEach = (names, groups = Object.keys(GROUPS)) => async ({ canvasElement }) => {
     if (!inTestRunner()) return;
     const bench = benchIn(canvasElement);
-    for (const group of Object.keys(GROUPS)) {
+    for (const group of groups) {
         for (const name of names) {
             const at = `${name} in a disabled ${group}`;
             await bench.put({ name, group, disabled: true });
@@ -153,10 +153,18 @@ const tryEach = (names) => async ({ canvasElement }) => {
     await bench.put({ name: null });
 };
 
+/** Every field and control whose own trigger opens it. One story per kind of group: both at once ran close to the time limit. */
+const PRESSED = [...Object.keys(FIELDS), ...Object.keys(CONTROLS)].filter((name) => !OVERFLOWS.includes(name));
+
 /** No field or control in a disabled group opens or changes by mouse, by touch or by keyboard. */
 export const NobodyGetsThrough = {
     render: () => <Bench startsDisabled />,
-    play: tryEach([...Object.keys(FIELDS), ...Object.keys(CONTROLS)].filter((name) => !OVERFLOWS.includes(name))),
+    play: tryEach(PRESSED, ['Fieldset']),
+};
+
+export const NobodyGetsThroughPlainFieldset = {
+    render: () => <Bench startsDisabled />,
+    play: tryEach(PRESSED, ['plain fieldset']),
 };
 
 /** The `+n` of a row of tags or avatars stays closed in a disabled group. */

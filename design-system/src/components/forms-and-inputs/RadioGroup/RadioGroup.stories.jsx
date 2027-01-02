@@ -8,6 +8,7 @@ import CheckboxGroup from '../CheckboxGroup';
 import RadioGroup from './RadioGroup';
 import { LONG_SENTENCE, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { groupArgTypes } from '@/lib/propGroups.js';
+import { VIEW_QUESTION, VIEW_TILES } from '@/storybook-docs/lib/tile-art.jsx';
 
 export default {
     title: 'Components/Forms and inputs/Radio/Radio group',
@@ -472,14 +473,14 @@ Soft.play = async ({ canvasElement }) => {
 
 /** Pictured 224px tiles laid out inline and wrapping; selection uses the 2px border and fill with no visible dot. */
 export const Tiles = () => {
-    const [value, setValue] = useState('one-on-one');
+    const [value, setValue] = useState('supervisor');
     return (
         <RadioGroup
             name="rg-tiles"
-            legend="How would you like to tutor?"
+            legend={VIEW_QUESTION}
             appearance="tile"
             orientation="inline"
-            options={tileChoices}
+            options={VIEW_TILES}
             value={value}
             onValueChange={setValue}
         />
@@ -487,23 +488,23 @@ export const Tiles = () => {
 };
 Tiles.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const group = canvas.getByRole('radiogroup', { name: 'How would you like to tutor?' });
+    const group = canvas.getByRole('radiogroup', { name: VIEW_QUESTION });
     const tiles = [...group.querySelectorAll('.plus-choice-tile')];
-    await expect(tiles).toHaveLength(3);
+    await expect(tiles).toHaveLength(2);
     await expect(px(getComputedStyle(tiles[0]).width)).toBe(224);
 
     // Pick one: selected border (2px) and selected fill, no visible dot.
-    const firstRadio = within(tiles[0]).getByRole('radio', { name: 'One-on-one' });
+    const firstRadio = within(tiles[0]).getByRole('radio', { name: 'Supervisor' });
     await expect(getComputedStyle(firstRadio).opacity).toBe('0');
     await expect(px(getComputedStyle(tiles[0]).borderTopWidth)).toBe(2);
     await expect(getComputedStyle(tiles[0]).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-selected'));
     await expect(getComputedStyle(tiles[0]).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
-    await expect(firstRadio).toHaveAccessibleDescription('Work with one student on a focused goal.');
+    await expect(firstRadio).toHaveAccessibleDescription('Supervise tutors and sessions.');
 
     // Arrow keys move focus and selection across tiles.
     firstRadio.focus();
     await userEvent.keyboard('{ArrowRight}');
-    const secondRadio = within(tiles[1]).getByRole('radio', { name: 'Small group' });
+    const secondRadio = within(tiles[1]).getByRole('radio', { name: 'Tutor' });
     await expect(document.activeElement).toBe(secondRadio);
     await expect(secondRadio).toHaveAttribute('aria-checked', 'true');
     secondRadio.blur();
