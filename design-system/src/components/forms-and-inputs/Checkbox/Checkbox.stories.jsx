@@ -10,6 +10,7 @@ import Checkbox from './Checkbox';
 import { CheckboxGroup as CheckboxGroupComponent } from '@/components';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { groupArgTypes } from '@/lib/propGroups.js';
+import { SKILL_TILES } from '@/storybook-docs/lib/tile-art.jsx';
 export default {
     title: 'Components/Forms and inputs/Checkbox/Checkbox',
     component: Checkbox,
@@ -503,25 +504,13 @@ Soft.play = async ({ canvasElement }) => {
 
 export const Tile = () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-lg)' }}>
-        <Checkbox
-            id="cb-ex-tile-on"
-            name="cb-ex-tile"
-            label="Mastering content"
-            description="Build concept fluency."
-            appearance="tile"
-            defaultChecked
-        />
-        <Checkbox
-            id="cb-ex-tile-off"
-            name="cb-ex-tile"
-            label="Student advocacy"
-            description="Coach students to ask questions."
-            appearance="tile"
-        />
+        {SKILL_TILES.slice(0, 2).map(({ value, ...skill }, i) => (
+            <Checkbox key={value} id={`cb-ex-tile-${value}`} name="cb-ex-tile" value={value} {...skill} appearance="tile" defaultChecked={i === 0} />
+        ))}
     </div>
 );
 Tile.play = async ({ canvasElement }) => {
-    const first = box(canvasElement, 'Mastering content');
+    const first = box(canvasElement, 'Building trust');
     const tile = first.closest('.plus-choice-tile');
     await expect(px(getComputedStyle(tile).width)).toBe(224);
     await expect(px(getComputedStyle(tile).borderTopWidth)).toBe(2);

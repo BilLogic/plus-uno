@@ -28,6 +28,7 @@ export const figmaMeta = {
 };
 
 import * as StudentQuestionsSectionScreenStories from '../../../screens/toolkit/reflection/StudentQuestionsSection.stories.jsx';
+import { VIEW_QUESTION, VIEW_TILES } from '@/storybook-docs/lib/tile-art.jsx';
 
 <Meta of={RadioGroupStories} tags={['dev']} />
 
@@ -435,15 +436,7 @@ Use `appearance="tile"` when a step asks one focal question with two to four opt
 
 <DoDontPair
     doExample={
-        <RadioGroup
-            name="do-rg-tile"
-            legend="How would you like to tutor?"
-            appearance="tile"
-            options={[
-                { value: 'one', label: 'One-on-one', description: 'One student per session.' },
-                { value: 'group', label: 'Small group', description: 'Two to four students.' },
-            ]}
-        />
+        <RadioGroup name="do-rg-tile" legend={VIEW_QUESTION} appearance="tile" orientation="inline" shouldFitContainer options={VIEW_TILES} />
     }
     doCaption="Use two pictured options for one focal question."
     dontExample={
