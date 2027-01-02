@@ -78,6 +78,8 @@ const DocsAiAgent = ({ loadEntries = loadDocsEntries, hrefFor = docsHref, fetchF
             <AiChat
                 storageKey={`${AI_CHAT_STORAGE_KEY}-storybook`}
                 launcher={false}
+                // The docs page and the story have their own main landmark; this Frame only holds the button.
+                contentAs="div"
                 linkTarget="_top"
                 title="AI chat"
                 placeholder="Ask about the design system"

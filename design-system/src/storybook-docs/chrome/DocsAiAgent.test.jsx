@@ -29,6 +29,11 @@ describe('the docs floating button steps aside for a full-page story', () => {
         expect(fab()).toBeInTheDocument();
     });
 
+    it('adds no main landmark beside the page', () => {
+        const { container } = render(<DocsAiAgent loadEntries={async () => []} />);
+        expect(container.querySelector('main')).toBeNull();
+    });
+
     it('stays away when it loads after the story', async () => {
         render(<Preview fullPage viewMode="story" />);
         render(<DocsAiAgent loadEntries={async () => []} />);

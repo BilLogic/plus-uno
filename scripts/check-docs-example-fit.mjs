@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
- * `npm run check:docs-example-fit` — no docs example sits off center or loses its shadow.
+ * `npm run check:docs-example-fit` — no docs example sits off center or loses its shadow,
+ * and no docs page fails a serious accessibility rule.
  *
  * WHY IT EXISTS. Story tests passed while a lone Dialog sat against its canvas's
  * left edge and a scaled stage cut a Do and Don't example's shadow in a straight
  * line. Both are faults of the docs page around a story, which no story test reads.
+ *
+ * It also runs axe on each page (and its Usage tab) at 1440, light and dark
+ * (`scripts/docs-a11y.mjs`): the story suite scans stories, never the page around them.
  *
  * WHAT IT DOES. Opens every docs page (and its Usage tab) at 1440, and again at 1024 the pages that had
  * something to measure: Do and Don't examples and canvases that show a Dialog
@@ -24,6 +28,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { a11yFailures, axePath, axeScript } from './docs-a11y.mjs';
 import { exampleFitFailures, measureScript } from './docs-example-fit.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -137,6 +142,7 @@ const settled = () => {
 const browser = await chromium.launch();
 const measurements = [];
 const unopened = [];
+const scans = [];
 try {
   for (const width of WIDTHS) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
@@ -148,10 +154,15 @@ try {
         try {
           await page.goto(`${base}/iframe.html?viewMode=docs&id=${encodeURIComponent(id)}`, { waitUntil: 'load', timeout: 60_000 });
           await page.waitForSelector('.sbdocs-content', { timeout: 60_000 });
+          const scan = async (name, mode) => {
+            if (!(await page.evaluate(() => Boolean(window.axe)))) await page.addScriptTag({ path: axePath() });
+            scans.push({ page: name, mode, found: await page.evaluate(axeScript()) });
+          };
           const measure = async (name) => {
             await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
             await page.waitForFunction(settled, null, { polling: 400, timeout: 10_000 }).catch(() => {});
             measurements.push({ page: name, id, width, ...(await page.evaluate(measureScript())) });
+            if (width === WIDTHS[0]) await scan(name, 'light');
           };
           await measure(id);
           // A tabbed page mounts only the open tab, and the Do and Don't pairs live in Usage.
@@ -161,6 +172,12 @@ try {
             const open = usage.first().and(page.locator('[aria-selected="true"]'));
             await open.waitFor({ timeout: 10_000 });
             await measure(`${id} (Usage tab)`);
+          }
+          if (width === WIDTHS[0]) {
+            await page.goto(`${base}/iframe.html?viewMode=docs&id=${encodeURIComponent(id)}&globals=plusColorMode:dark`, { waitUntil: 'load', timeout: 60_000 });
+            await page.waitForSelector('.sbdocs-content', { timeout: 60_000 });
+            await page.waitForFunction(settled, null, { polling: 400, timeout: 10_000 }).catch(() => {});
+            await scan(id, 'dark');
           }
         } catch (err) {
           unopened.push(`${id} @${width}: could not be measured (${err.message.split('\n')[0]})`);
@@ -178,8 +195,8 @@ try {
 }
 
 const count = (key) => measurements.reduce((n, m) => n + m[key].length, 0);
-const failures = [...unopened, ...exampleFitFailures(measurements)];
-console.log(`[docs-example-fit] ${pages.length} docs pages at ${WIDTHS.join(' and ')}: ${count('stages')} Dialog stages, ${count('shadows')} shadows and ${count('layers')} open layers measured`);
+const failures = [...unopened, ...exampleFitFailures(measurements), ...a11yFailures(scans)];
+console.log(`[docs-example-fit] ${pages.length} docs pages at ${WIDTHS.join(' and ')}: ${count('stages')} Dialog stages, ${count('shadows')} shadows and ${count('layers')} open layers measured, ${scans.length} accessibility scans`);
 if (failures.length) {
   console.error(`[docs-example-fit] ${failures.length} failing:\n${failures.map((f) => `  - ${f}`).join('\n')}`);
   process.exit(1);
@@ -189,6 +206,6 @@ if (!filter && (!count('stages') || !count('shadows') || !count('layers'))) {
   console.error('[docs-example-fit] found no Dialog stage, shadow or open layer to measure; the selectors no longer match the docs');
   process.exit(1);
 }
-console.log('[docs-example-fit] all centered, whole and inside their pictures');
+console.log('[docs-example-fit] all centered, whole, inside their pictures and accessible');
 // Said, not left to the event loop: the server's pipes would hold this process open after a pass.
 process.exit(0);
