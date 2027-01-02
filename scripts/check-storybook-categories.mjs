@@ -60,6 +60,10 @@
  *      purpose is listed under `sharedNames` in scripts/exceptions.json, with its reason.
  *  16. Every name in the sidebar sort is a page or folder a reader sees. A hidden test story
  *      (`!dev`) needs no entry, and an entry left behind by a moved page is red.
+ *  17. No story is titled beneath the title of a docs page that stands alone (`<Meta title>`,
+ *      attached to no stories): `Patterns/Forms/Examples` under `Patterns/Forms`. Storybook
+ *      makes the page a folder holding one "Docs" entry, even when every story is tagged
+ *      `!dev`. Title it beside the page (`Patterns/Forms examples`): the story ids stay the same.
  *  13. A Part is one sidebar entry: a Screens title that no Screen page shares has no visible child
  *      story. Each state is tagged `!dev` and renders on the Part page.
  *
@@ -588,6 +592,19 @@ const inputs = byRoot((repoRoot) => {
   return { taxonomy, folders, tracked, stories, pages };
 });
 
+/** Story titles that turn a docs page into a folder in the sidebar (rule 17). */
+export function wrappedPageFindings({ pages }) {
+  const docs = new Set(pages.filter((p) => p.rel.endsWith('.mdx') && p.title && !p.storiesFile).map((p) => p.title));
+  return pages.flatMap(({ rel, title }) => {
+    if (rel.endsWith('.mdx') || !title) return [];
+    const segments = title.split('/');
+    const page = segments.map((_, i) => segments.slice(0, i).join('/')).find((prefix) => docs.has(prefix));
+    if (!page) return [];
+    const rest = segments.slice(page.split('/').length).map((s) => s.charAt(0).toLowerCase() + s.slice(1));
+    return [`${rel}  is titled "${title}", which makes "${page}" a folder in Storybook.\n      -> Title it "${page} ${rest.join(' ')}"; the story ids stay the same.`];
+  });
+}
+
 /** @returns {import('./lib/findings.mjs').Finding[]} */
 export function run({ repoRoot = REPO_ROOT } = {}) {
   const { taxonomy, folders, tracked, stories, pages } = inputs(repoRoot);
@@ -685,6 +702,9 @@ export function run({ repoRoot = REPO_ROOT } = {}) {
 
   // (15) A component page does not share its title with a chart, a pattern or an AI part.
   for (const message of nameClashFindings({ pages })) found.push(message);
+
+  // (17) No docs page is wrapped in a folder by its own stories.
+  for (const message of wrappedPageFindings({ pages })) found.push(message);
 
   // (6) Site sections lead the sidebar.
   const roots = sortRoots(taxonomy);

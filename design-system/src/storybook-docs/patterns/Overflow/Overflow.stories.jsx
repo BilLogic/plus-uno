@@ -38,7 +38,7 @@ import {
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/States/Overflow (Overflow.mdx).
-    title: 'Patterns/States/Overflow/Examples',
+    title: 'Patterns/States/Overflow examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

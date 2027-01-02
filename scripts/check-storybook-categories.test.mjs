@@ -19,6 +19,7 @@ import {
   screenShelfOrderFindings,
   flatAreasOf,
   shelfNames,
+  wrappedPageFindings,
 } from './check-storybook-categories.mjs';
 
 test('sentence case allows a capitalized first word and acronyms, and refuses Title Case', () => {
@@ -756,4 +757,15 @@ test('a name in the sidebar sort that no visible page has is red, and a hidden s
   assert.ok(found(hidden).some((m) => m.includes('"Components/Tags"')), found(hidden).join('\n'));
   const shown = fixture({ 'design-system/src/components/tags/Chip.stories.jsx': story('Components/Tags/Chip') });
   assert.deepEqual(found(shown), []);
+});
+
+test('a story titled beneath a docs page is red, hidden or not; one titled beside it is green', () => {
+  const page = { rel: 'a.mdx', title: 'Patterns/Forms' };
+  const story = (title) => ({ rel: 'a.stories.jsx', title });
+  assert.deepEqual(wrappedPageFindings({ pages: [page, story('Patterns/Forms examples'), story('Patterns/Forms')] }), []);
+  // A page attached to its stories is one sidebar entry whatever sits beneath it.
+  assert.deepEqual(wrappedPageFindings({ pages: [{ ...page, storiesFile: 'b.stories.jsx' }, story('Patterns/Forms/Examples')] }), []);
+  const [message] = wrappedPageFindings({ pages: [page, story('Patterns/Forms/Examples')] });
+  assert.match(message, /makes "Patterns\/Forms" a folder/);
+  assert.match(message, /Title it "Patterns\/Forms examples"/);
 });

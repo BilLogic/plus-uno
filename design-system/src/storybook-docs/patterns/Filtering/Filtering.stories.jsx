@@ -22,7 +22,7 @@ import { FilteredStudents, STAGE } from './filteringDemo.jsx';
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/Filtering (Filtering.mdx).
-    title: 'Patterns/Filtering/Examples',
+    title: 'Patterns/Filtering examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };

@@ -33,7 +33,7 @@ import {
  */
 export default {
     // A test harness and the page's figures: `!dev` keeps it out of the sidebar. The page is Patterns/Navigation (Navigation.mdx).
-    title: 'Patterns/Navigation/Examples',
+    title: 'Patterns/Navigation examples',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'padded' },
 };
